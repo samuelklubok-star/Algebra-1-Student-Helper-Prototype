@@ -219,7 +219,7 @@
     var skill = o.skill || o.target, solved = setOf(o.solved), seen = setOf(o.seen), list = o.problems || [], out = [], i;
     for (i = 0; i < list.length; i++) {
       var p = list[i], sk = (p && p.skills) || [];
-      if (!p || typeof p.id !== 'string' || !has(sk, skill) || solved[p.id]) continue;
+      if (!p || typeof p.id !== 'string' || !has(sk, skill) || solved[p.id] || p.warmOnly) continue;   // (never a warm-up, step A2: it counts toward nothing)
       out.push({ key: p.id, skills: sk.slice(), main: sk[0] === skill, level: levelOf(p), lines: (p.solution || []).length,
         guess: typeof o.guessable === 'function' ? !!o.guessable(p.target || p.text || '') : false,
         finish: o.finish !== false && finishLine(p, o.check, opts).ok, seen: !!seen[p.id] });
@@ -299,7 +299,7 @@
     var out = [], keys = {}, i;
     for (i = 0; i < (list || []).length; i++) {
       var x = list[i], key = typeof x === 'string' ? x : x && typeof x.key === 'string' ? x.key : x && typeof x.id === 'string' ? x.id : null;
-      if (!key || keys[key]) continue;
+      if (!key || keys[key] || (isObj(x) && x.warmOnly)) continue;
       keys[key] = true;
       var c = isObj(x) ? x : {};
       out.push({ key: key, skill: skill, skills: isArr(c.skills) ? c.skills.slice() : [skill], main: c.main !== false,
@@ -336,7 +336,7 @@
     var exit = null;
     if (own(o, 'exitProblem') && o.exitProblem !== undefined) {
       var given = idOf(o.exitProblem) || (o.exitProblem && o.exitProblem.key) || null;
-      if (given && !solved[given] && !seen[given]) {
+      if (given && !solved[given] && !seen[given] && !(isObj(o.exitProblem) && o.exitProblem.warmOnly)) {
         var gAt = -1;
         for (i = 0; i < C.length; i++) if (C[i].key === given) gAt = i;
         var gc = gAt >= 0 ? C[gAt] : norm([o.exitProblem], tgt)[0];

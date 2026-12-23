@@ -7193,12 +7193,15 @@
     var list = state.aoTried && state.aoTried[problemKey()];
     return !!list && list.length >= NX.answerOnlyConfig().guessTries;
   }
+  // A warm-up problem (`warmOnly` in data/problems-pool.json, step A2): plain arithmetic a skill leans on, not the skill's
+  // own question. It is still practice, but its solve counts toward nothing (src/progress.js), and the band says why
+  function warmUpNow() { var p = practice(progressKey()); return !!(p && p.warmOnly); }
   function progressCheck(r, opts) {
-    var A = state.attempt, skills = attemptSkills();
+    var A = state.attempt, skills = attemptSkills(), warmUp = warmUpNow();
     guessNoteCheck(r, opts);   // a problem a guess can answer: was the first check that picked right? (Part 4 review)
     if (!recReady() || !A || A.key !== problemKey() || !skills.length) return;
-    if (!A.attempted && !A.sample) { A.attempted = true; progSend({ type: 'attempt', key: progressKey(), skills: skills }); }   // the first check of the problem (item 4a: spacing, the guard)
-    if (r.firstWrong >= 0 && !opts.byModel && !A.sample) progSend({ type: 'flagged', key: progressKey(), skills: skills });   // a sample's planted slip is not the student's
+    if (!A.attempted && !A.sample) { A.attempted = true; progSend({ type: 'attempt', key: progressKey(), skills: skills, warmOnly: warmUp }); }   // the first check of the problem (item 4a: spacing, the guard)
+    if (r.firstWrong >= 0 && !opts.byModel && !A.sample) progSend({ type: 'flagged', key: progressKey(), skills: skills, warmOnly: warmUp });   // a sample's planted slip is not the student's
     inNoteCheck(r);   // a meaning question: the pick made, and whether the first pick was the key (Part 4, item 14)
     if (!opts.byModel && !A.xpAttempt) { A.xpAttempt = true; var xp0 = tree.meta.xp; gameXp('attempt'); A.xpTry = tree.meta.xp - xp0; }   // (kept, so the solve's line can name it)
     if (r.state !== 'complete') return;
@@ -7217,9 +7220,10 @@
     var solvedEv = { type: 'solved', key: progressKey(), skills: skills, help: help }, inF = inSolvedFields(r);
     if (inF) solvedEv.interpret = inF;   // a meaning question: first pick right, words saved (Part 4, item 14)
     if (guessIs(r)) solvedEv.guess = { firstTry: guessFirstRight() };   // a problem a guess can answer (Part 4 review)
+    if (warmUp) solvedEv.warmOnly = true;   // a warm-up: counts toward nothing, for its skill and for the skills of its steps (step A2)
     if (aoIs(r)) { solvedEv.answerOnly = true; A.answerOnly = true; }   // only the answer line on a problem with steps: "answer only" on the teacher card (build step 2)
     // credit 'used' (step K): the step skills of this work count too; while naming the skills is offered they wait
-    var stepIds = usStepSkills(r, skills), hold = stepIds.length > 0 && usHold(r);
+    var stepIds = warmUp ? [] : usStepSkills(r, skills), hold = stepIds.length > 0 && usHold(r);
     if (stepIds.length && !hold) solvedEv.used = stepIds;
     var sev = msSolvedEvent(whichSolvedEvent(solvedEv)), prevMove = tree.prog.lastMove || null;   // item 4a: the first move taken, when item 2 did not set it
     var changes = progSend(sev);
@@ -7241,8 +7245,8 @@
       opened: changes.filter(function (c) { return c.was === 'locked' && (c.now === 'open' || c.now === 'working'); }).map(function (c) { return c.id; }), game: game };
     var guessed = guessIs(r) && !guessFirstRight();   // right on a later try: counts toward nothing (Part 4 review)
     // step R5: why this solve does not count toward done, for the band's pips (null: it counts)
-    state.treeNote.whyNot = given ? 'given' : guessed ? 'guess' : !clean ? 'help' : null;
-    A.stripInfo = { skill: main, clean: clean, given: given, guess: guessed };
+    state.treeNote.whyNot = warmUp ? 'warm' : given ? 'given' : guessed ? 'guess' : !clean ? 'help' : null;
+    A.stripInfo = { skill: main, clean: clean, given: given, guess: guessed, warm: warmUp };
     state.strip = stripRecord(r, A.stripInfo);   // the "What you just practiced" card (Tree, part 1), with the skills the problem used
     ssProblemDone(progressKey(), clean, main);   // "Today's session" keeps alone / with help (it counts nothing itself)
   }
@@ -7274,7 +7278,7 @@
   // Its numbers live only in src/tree-config.js (usedSkills); without it, the display is on with no small maps.
   function usCfg() { var C = window.StepCheckTreeConfig && window.StepCheckTreeConfig.usedSkills; return C || {}; }
   function stripRecord(r, info) {
-    var out = { key: problemKey(), pkey: progressKey(), sig: nmSig(r), skill: info.skill, clean: info.clean, given: !!info.given, guess: info.guess, used: [info.skill], steps: [], nameable: false };
+    var out = { key: problemKey(), pkey: progressKey(), sig: nmSig(r), skill: info.skill, clean: info.clean, given: !!info.given, guess: info.guess, warm: !!info.warm, used: [info.skill], steps: [], nameable: false };
     var nm = tree.nmNamedSig && Object.prototype.hasOwnProperty.call(tree.nmNamedSig, out.sig) ? tree.nmNamedSig[out.sig] : null;
     if (nm && nm.length) out.named = nm.slice();
     if (usCfg().light === false) return out;   // the main skill alone, as before
@@ -7449,6 +7453,7 @@
     if (!Sp || Sp.key !== problemKey() || !progReady()) return '';
     var v = PG.view(tree.cat, tree.prog, Sp.skill, today()), name = skillName(Sp.skill);
     if (!v) return '';
+    if (Sp.warm) return t('strip-warm', { skill: name });   // a warm-up (step A2): whatever the help, it counts toward nothing
     if (!Sp.clean) return t(Sp.given ? 'strip-given' : 'strip-help', { skill: name });   // help first: a helped solve never reads as done
     if (Sp.guess) return t('strip-guess', { skill: name });   // a guessable problem right on a later try (Part 4 review)
     if (v.status === 'done') return t('strip-done', { skill: name });
@@ -7585,7 +7590,7 @@
     var words = String(text || '').trim().split(/\s+/).filter(Boolean).length, skills = attemptSkills();
     if (!skills.length) return false;
     // credit 'used': the step skills the solve counted for hear the explanation too; held ones keep it for usRelease
-    var A = state.attempt, ev = { type: 'explained', skills: skills, words: words }, H = usHeldFor(progressKey());
+    var A = state.attempt, ev = { type: 'explained', skills: skills, words: words, warmOnly: warmUpNow() }, H = usHeldFor(progressKey());
     if (H) H.words = Math.max(H.words, words);
     else if (A && A.key === problemKey() && A.usCredited && A.usCredited.length) ev.used = A.usCredited.slice();
     var changes, fin = celeCollect(function () { changes = progSend(ev); });
@@ -7635,7 +7640,7 @@
   }
   // The skill's pips in the band, with a caption that never leaves the count bare. A solve that counted: "1 of 3 for
   // this skill". A solve that did not count toward done (the done rule's help, src/tree-config.js progress.done.help:
-  // solveHelp; line 1 done for you; a problem a guess can answer, right on a later try): the reason in one kind
+  // solveHelp; line 1 done for you; a problem a guess can answer, right on a later try; a warm-up): the reason in one kind
   // sentence, and that the next ones can count.
   function bandPips(N) {
     var p = ownPips(N.skill, 'band-pips');
@@ -7783,9 +7788,10 @@
   // a problem's level (section 2: practice sets build up): its own `level`, else from its solution's length (one move,
   // two moves, a full problem)
   function problemLevel(p) { if (!p) return 3; if (p.level) return p.level; var n = (p.solution || []).length; return n <= 1 ? 1 : n === 2 ? 2 : 3; }
+  // the problems that count first, by level; the warm-ups (step A2) after them
   function gradedProblems(ids) {
-    return ids.map(function (pid, i) { return { pid: pid, i: i, level: problemLevel(practice(pid)) }; })
-      .sort(function (a, b) { return a.level - b.level || a.i - b.i; }).map(function (x) { return x.pid; });
+    return ids.map(function (pid, i) { var p = practice(pid); return { pid: pid, i: i, warm: p && p.warmOnly ? 1 : 0, level: problemLevel(p) }; })
+      .sort(function (a, b) { return a.warm - b.warm || a.level - b.level || a.i - b.i; }).map(function (x) { return x.pid; });
   }
   function practiceSkill(id, opts) {
     if (!skillOpenNow(id)) { selectSkill(id); return; }   // open skills only: a locked skill shows what it needs first, on the tree
@@ -12670,7 +12676,7 @@
     if (!nmReady() || !r || !r.ok || r.state !== 'complete' || state.topic === 'path' || state.topic === 'regents') return false;   // (nor inside a Regents practice set)
     if (nmShownNow()) return false;   // "Show the skills it used" ended the naming of this problem (also typed another way)
     var k = r.problem.kind;
-    if (k === 'interpret' || k === 'classify' || k === 'graph') return false;
+    if (k === 'interpret' || k === 'classify' || k === 'graph' || warmUpNow()) return false;   // (nor a warm-up: its skill is not in its own arithmetic)
     return r.lastOkIndex >= 0 && attemptSkills().length > 0;
   }
   // what the checker saw on the student's own lines (src/steps.js skillsUsed): the naming compares with it, and "What

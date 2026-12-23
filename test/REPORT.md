@@ -1,18 +1,18 @@
 # Math checker test report
 
-Engine version 0.13.0, run 2026-12-22.
+Engine version 0.13.0, run 2026-12-23.
 
 ```
-Step cases: 1863
-  First wrong step found in the right place: 1863/1863 (100%)
-  Finished / unfinished state correct: 1863/1863 (100%)
-  Mistake type detected (where specified): 574/574 (100%)
-  Cases fully passing: 1863/1863 (100%)
+Step cases: 1901
+  First wrong step found in the right place: 1901/1901 (100%)
+  Finished / unfinished state correct: 1901/1901 (100%)
+  Mistake type detected (where specified): 588/588 (100%)
+  Cases fully passing: 1901/1901 (100%)
 Rounding switches (Step A1): 151 rounding cases as they were before the step with strictLast: false and exactFinishes: true (28 of them with another verdict as shipped), each switch alone, and no config: all pass
 Answer-leak guard: 615/615; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
-Classify reasons (extension 7): 73 classify cases, reasons right, deterministic, worded in both languages and never holding the answer word: all pass
+Classify reasons (extension 7): 86 classify cases, reasons right, deterministic, worded in both languages and never holding the answer word: all pass
 Problem bank: 1351/1351 problems valid; samples with a detected mistake type: 1238/1351; planted mistake listed by its skills: 1351/1351
 Written terms (StepCheck.terms): hand cases 150/150; generated expressions 2000/2000; shapes that must be refused 300/300
   Practice and real-work lines: 7020/7020 pass (4452 read, 2568 refused with a known reason, 0 mismatches)
@@ -160,6 +160,28 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | NW11 | word | guard: a true line whose value is no part of the target keeps "doesn't match the story" | line 1 | line 1 (wrong) |  | pass |
 | NW12 | word | guard: the story's numbers put together the wrong way keep "doesn't match the story" | line 1 | line 1 (wrong) |  | pass |
 | NW13 | numeric | guard: on a plain Simplify problem (no story) a number line is the work itself, judged as before | line 1 | line 1 (wrong) |  | pass |
+| SW1 | word | an average rate from a rule: the two function values first, with their names | none | none (complete) |  | pass |
+| SW2 | word | the same, each value worked out on its line | none | none (complete) |  | pass |
+| SW3 | word | a line that uses what two parts of the target come to: 18 − 3 = 15 | none | none (complete) |  | pass |
+| SW4 | word | guard: a function value that is not a part of the target keeps "doesn't match the story" | line 1 | line 1 (wrong) | order-of-operations | pass |
+| SW5 | word | guard: the change alone, with a name that is not a function value, is still a slip (the rate was not finished) | line 1 | line 1 (wrong) | rate-ignores-x-step | pass |
+| SW6 | word | a part of one row as a decimal, the row total worked out in the head | none | none (complete) |  | pass |
+| SW7 | word | guard: two parts of a mean put together another way keep "doesn't match the story" | line 1 | line 1 (wrong) |  | pass |
+| SW8 | word | a discriminant story: a, b and c named first | none | none (complete) |  | pass |
+| SW9 | word | one letter to a line | none | none (complete) |  | pass |
+| SW10 | word | the equation read with a sign lost: c = 5 is flagged on its line, a sign slip | line 1 | line 1 (wrong) | coefficient-sign | pass |
+| SW11 | word | an axis of symmetry story: a and b named first (c is not in the target, so it is not judged) | none | none (complete) |  | pass |
+| SW12 | word | and b = 12 is a sign slip | line 1 | line 1 (wrong) | coefficient-sign | pass |
+| SW13 | word | guard: "a = 3" names an answer on a story with no a, b, c of its own | none | none (complete) |  | pass |
+| SW14 | word | the next term of 4, 11, 18, 25: the student finds the difference first (was: not read) | none | none (complete) |  | pass |
+| SW15 | word | the difference named d | none | none (complete) |  | pass |
+| SW16 | word | a ratio, then the term before the one asked for | none | none (complete) |  | pass |
+| SW17 | word | guard: the term before the one asked for, given as the answer, is flagged | line 1 | line 1 (wrong) |  | pass |
+| SW18 | word | a difference with a slip is a slip with the arithmetic | line 1 | line 1 (wrong) |  | pass |
+| SW19 | word | guard: added where each term is multiplied is flagged (54 − 18 is no part of the list's ratio) | line 1 | line 1 (wrong) |  | pass |
+| SW19b | word | a term named with a small number, or with none of the marks: a₅, a6 | none | none (complete) |  | pass |
+| SW20 | word | a slope from a table: another pair of rows, worked out one part at a time | none | none (complete) |  | pass |
+| SW21 | word | guard: on that table the rise alone called m is still a slip | line 1 | line 1 (wrong) | rate-ignores-x-step | pass |
 | NW14 | word | side work alone is correct so far (was: no-steps, "Write a full step") | none | none (incomplete) |  | pass |
 | NW15 | word | one signed term of a sum (−3 · −2 = 6 in 2(−2)² − 3(−2)) is side work (was: model-mismatch on line 3) | none | none (complete) |  | pass |
 | NW16 | word | the sum written with no "=" before any line checks out is side work (was: model-mismatch) | none | none (complete) |  | pass |
@@ -1082,6 +1104,22 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | CL77 | classify | "an irrational number" answers irrational (was: side) | none | none (complete) |  | pass |
 | CL78 | classify | 0.12112111... is the textbook pattern that never repeats: not read as a repeating decimal (was: rational, 109009/900000) | none | n/a |  | pass |
 | CL79 | classify | guard: 0.1666... still repeats (rational) | none | none (complete) |  | pass |
+| SQ1 | classify | sequence: the same number added each time is arithmetic (was: not read) | none | none (complete) |  | pass |
+| SQ2 | classify | sequence: the same number multiplied each time is geometric | none | none (complete) |  | pass |
+| SQ3 | classify | sequence: "arithmetic" for a list that is multiplied is named add-vs-multiply | line 1 | line 1 (wrong) | add-vs-multiply | pass |
+| SQ4 | classify | sequence: going down by the same number is still arithmetic | line 1 | line 1 (wrong) | add-vs-multiply | pass |
+| SQ5 | classify | sequence: halving is geometric, the ratio as a fraction | none | none (complete) |  | pass |
+| SQ5b | classify | sequence: a list with decimals gives the difference as a decimal | none | none (complete) |  | pass |
+| SQ6 | classify | sequence in Spanish, a Spanish word with its accent | none | none (complete) |  | pass |
+| SQ7 | classify | sequence in Spanish, the other word flagged | line 1 | line 1 (wrong) | add-vs-multiply | pass |
+| SQ8 | classify | sequence: squares are neither; "neither" is always an answer | none | none (complete) |  | pass |
+| SQ9 | classify | sequence: "arithmetic" for a list with neither pattern is named too, so the name never tells the answer | line 1 | line 1 (wrong) | add-vs-multiply | pass |
+| SQ10 | classify | sequence: work with no word yet asks for the word | none | none (incomplete) |  | pass |
+| SQ11 | classify | sequence: false work is flagged | line 1 | line 1 (wrong) |  | pass |
+| SQ12 | classify | "Classify the sequence ... as arithmetic or geometric" is read | none | none (complete) |  | pass |
+| SQ13 | classify | the same number every time is both (difference 0, ratio 1): not asked | none | n/a |  | pass |
+| SQ14 | classify | two terms show no pattern: not asked | none | n/a |  | pass |
+| SQ15 | classify | guard: a geometric sequence whose formula is asked for is still a writing problem | none | none (complete) |  | pass |
 | CL44 | classify | guard: Simplify √50 is still a Simplify problem | none | none (complete) |  | pass |
 | CL45 | classify | guard: Evaluate 1/3 + 0.5 is still a number problem | none | none (complete) |  | pass |
 | CL46 | classify | guard: Solve is unchanged | none | none (complete) |  | pass |

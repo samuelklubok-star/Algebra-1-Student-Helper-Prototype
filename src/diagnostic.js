@@ -85,7 +85,7 @@
       for (j = 0; j < list.length && !pick; j++) if (!usedItems[list[j].key] && !guess(list[j].text)) { pick = list[j].key; P.items[order[i]] = list[j]; }
       for (j = 0; j < c.problems.length && !pick; j++) {
         var p = byProblem[c.problems[j]];
-        if (p && p.text && !p.story && !P.used[p.id] && !guess(p.text)) pick = p.id;
+        if (p && p.text && !p.story && !p.warmOnly && !P.used[p.id] && !guess(p.text)) pick = p.id;   // (never a warm-up, step A2: its text is arithmetic, not the skill's own question)
       }
       if (!pick) continue;
       P.used[pick] = order[i];
@@ -269,7 +269,7 @@
     });
     (problems || []).forEach(function (p) {
       var id = p && p.skills && p.skills[0];
-      if (!id || byLevel[id] || !p.text || p.story || guess(p.text)) return;
+      if (!id || byLevel[id] || !p.text || p.story || p.warmOnly || guess(p.text)) return;
       var s = byLevel['bank:' + id] = byLevel['bank:' + id] || { 0: [] };
       s[0].push({ key: p.id, text: p.text, textEs: p.textEs || null, level: 0, lines: p.solution instanceof Array ? p.solution.length : null });
     });

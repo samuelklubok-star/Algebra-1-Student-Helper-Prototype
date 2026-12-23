@@ -1533,7 +1533,21 @@
     return { a: a, b: b, body: '(' + b + ') - (' + a + ')' };
   }
 
+  // "[uses 11 − 4; 18 − 11]" at the end of a story's hidden number target (step A2): number work the story also allows on
+  // the way (the differences of a list of terms, another pair of rows of a table). storySide counts each as a part of the
+  // target. Written by the content templates only; the page shows a story's words, never its target
+  var USES_RE = /\s*\[\s*uses\s+([^\[\]]+)\]\s*$/i;
+  function readUses(raw) {
+    var m = raw == null ? null : USES_RE.exec(String(raw)), P, list = [];
+    if (!m) return null;
+    P = analyzeProblem(String(raw).slice(0, m.index));
+    m[1].split(';').forEach(function (x) { var e = parseExpr(normalize(x)); list.push(e.error || e.vars.length ? null : e); });
+    if (!P.ok || P.kind !== 'expr' || !P.numeric || list.indexOf(null) >= 0) return withMsg({ ok: false, error: 'problem-unreadable' }, 'problem-unreadable');
+    P.raw = String(raw).trim(); P.uses = list;
+    return P;
+  }
   function analyzeProblem(raw) {
+    var pUs = readUses(raw); if (pUs) return pUs;
     // "Solve … algebraically (for x)": the word names no method the checker needs (any valid steps are accepted), and
     // read as letters it would turn the problem into one with many letters
     if (raw != null && /\balgebraic(?:ally|amente)\b/i.test(String(raw))) raw = String(raw).replace(/\s*,?\s*\balgebraic(?:ally|amente)\b/ig, '');
@@ -2345,20 +2359,48 @@
   // signed term of one of its sums (−3 · −2 = 6 in 2(−2)² − 3(−2)), or the sum or product of two or more terms or
   // factors of one of its sums or products, in any order. A line whose value is unrelated to the target keeps
   // "doesn't match the story".
+  // Step A2 (an average rate from a rule, a part of a table): a side may also use what a whole part of the target comes to
+  // (18 − 3 in ((4² + 2) − (1² + 2))/(4 − 1), 14/40 in 14/(14 + 26)) when it is itself worth a whole part; and a function
+  // value (`fn`: "f(4) = 18", "f(1) = 1² + 2") is side work when it is worth a whole part. storyGivens / storyGivensLine:
+  // on a target written as b² − 4ac or −b/(2a), a line that names a, b or c is side work when it is right.
   var SIDE_MAX_TERMS = 10;
   function sideNum(n) {
     try { var x = n.compile().evaluate({}); return typeof x === 'number' && isFinite(x) ? x : null; } catch (e) { return null; }
   }
   function sideIn(x, list) { return list.some(function (y) { return near(x, y, 1e-9); }); }
-  function storySide(P, L, trees, known) {
+  // a term's name on such a line, as a student types it: "a₅ =", "a5 =", "a_{5} =" → "a_5 ="
+  function seqName(line) {
+    return String(line == null ? '' : line).replace(/^(\s*)a\s*_?\s*\{?\s*([\u2080-\u2089]{1,2}|\d{1,2})\s*\}?\s*=/i, function (all, sp, k) {
+      return sp + 'a_' + k.replace(/[\u2080-\u2089]/g, function (c) { return String(c.charCodeAt(0) - 0x2080); }) + ' =';
+    });
+  }
+  var SEQ_LABEL = /^\s*(?:d|r|a_\{?\d+\}?)\s*=/i;
+  var FN_VALUE_LABEL = /^\s*[a-z]\s*\(\s*[-\u2212]?\s*[0-9.]+\s*\)\s*=/i;
+  function storyGivens(P) {
+    if (!(P && P.kind === 'expr' && P.numeric) || P.evaluate) return null;
+    var s = normalize(String(P.body || '')).replace(/\s+/g, '').replace(/\*/g, ''), num = '\\((-?\\d+(?:\\.\\d+)?)\\)', m;
+    if ((m = new RegExp('^' + num + '\\^2-4' + num + num + '$').exec(s))) return { b: Number(m[1]), a: Number(m[2]), c: Number(m[3]) };
+    if ((m = new RegExp('^-' + num + '/\\(2\\(?(-?\\d+(?:\\.\\d+)?)\\)?\\)$').exec(s))) return { b: Number(m[1]), a: Number(m[2]) };
+    return null;
+  }
+  // the verdict of a line of a, b, c values, or null when the line is no such line (or is the answer with a letter's name)
+  function storyGivensLine(P, G0, s) {
+    var G = parseGivens(s), k, n = 0, off = [], flips = true;
+    if (!G) return null;
+    for (k in G) if (G.hasOwnProperty(k)) { n++; if (G0.hasOwnProperty(k) && !near(G[k], G0[k], 1e-9)) { off.push(k); if (!near(G[k], -G0[k], 1e-9)) flips = false; } }
+    if (!off.length) return { status: 'side', named: G };
+    if (n === 1 && near(G[off[0]], sideNum(P.expr.node), 1e-9)) return null;
+    return { status: 'wrong', named: G, tags: flips ? ['coefficient-sign'] : [] };
+  }
+  function storySide(P, L, trees, known, fn) {
     if (!(P && P.kind === 'expr' && P.numeric) || !L || (L.vars || []).length) return null;
     var lone = L.kind === 'expr', plainOps = true;
     if (!lone && (L.kind !== 'statement' || L.special || L.parts.length !== 1 || !isEquationOnly(L) || L.parts[0].sides.length < 2)) return null;
     // an expression with no "=" only adds, subtracts and multiplies the story's numbers ("9√3/9" on 9/√3 is a try at
     // the whole problem, never side work)
     if (lone) L.node.traverse(function (n) { if (n.isFunctionNode || (n.isOperatorNode && !/^(?:add|subtract|multiply|unaryMinus|unaryPlus)$/.test(n.fn))) plainOps = false; });
-    if (!plainOps) return null;
-    var nums = (known || []).slice(), vals = [];
+    if (!plainOps && !fn) return null;
+    var nums = (known || []).slice(), vals = [], whole = [];   // whole: what each whole part of the target comes to
     // the values of every sum (or product) of two or more of the items: a running total over the subsets
     var combos = function (items, add) {
       if (items.length < 2 || items.length > SIDE_MAX_TERMS || items.some(function (x) { return x === null; })) return;
@@ -2374,7 +2416,7 @@
         if (n.isConstantNode) { if (typeof n.value === 'number') nums.push(Math.abs(n.value)); return; }
         if (!n.isOperatorNode && !n.isFunctionNode) return;
         var x = sideNum(n);
-        if (x !== null) vals.push(x);
+        if (x !== null) { vals.push(x); if (n.isOperatorNode && n.fn !== 'unaryMinus') whole.push(x); }
         var pf = parent && parent.isOperatorNode ? parent.fn : null;
         if (n.isOperatorNode && (n.fn === 'add' || n.fn === 'subtract') && !/^(?:add|subtract|unaryMinus)$/.test(pf || '')) {
           var tv = signedTerms(n).map(function (t) { var v = sideNum(t.node); return v === null ? null : t.sign * v; });
@@ -2389,12 +2431,17 @@
     });
     var worked = 0, plain = 0;
     var sides = lone ? [L] : L.parts[0].sides;
+    // a function value: every side is the same number, and a whole part of the target comes to it
+    // ("d = 7", "r = 12/4 = 3", "a_5 = 324": a sequence's name, when the story's `uses` come to it, never a part of the target)
+    if (fn === 'seq') return P.uses && sides.every(function (sd) { var y = sideNum(sd.node); return P.uses.some(function (u) { return near(sideNum(u.node), y, 1e-9); }); }) && (lone || stmtTruth(L, 0)) ? 'side' : null;
+    if (fn) return sides.every(function (sd) { return sideIn(sideNum(sd.node), whole); }) && (lone || stmtTruth(L, 0)) ? 'side' : null;
     for (var i = 0; i < sides.length; i++) {
       var sn = strip(sides[i].node), x = sideNum(sides[i].node);
       if (x === null) return null;
       if (sn.isConstantNode || (sn.isOperatorNode && sn.fn === 'unaryMinus' && strip(sn.args[0]).isConstantNode)) { plain++; continue; }
       var own = true;
-      sides[i].node.traverse(function (n) { if (n.isConstantNode && !sideIn(Math.abs(Number(n.value)), nums)) own = false; });
+      var parts = sideIn(x, whole);
+      sides[i].node.traverse(function (n) { if (n.isConstantNode && !sideIn(Math.abs(Number(n.value)), nums) && !(parts && sideIn(Math.abs(Number(n.value)), whole))) own = false; });
       if (!own || !sideIn(x, vals)) return null;
       worked++;
     }
@@ -5071,7 +5118,7 @@
     lineTexts.forEach(function (t, i) { if (normalize(t)) nonEmpty.push(i); });
     var lastIdx = nonEmpty.length ? nonEmpty[nonEmpty.length - 1] : -1;
     // a, b and c lines (givensLine): the values named on the coefficient lines just before
-    var canGiven = givensEligible(P, word), group = null;
+    var canGiven = givensEligible(P, word), group = null, givens = word ? storyGivens(P) : null;
     // one factor, or one part, at a time: the pieces of lastFull, how they join and the latest line on each (branchPieces)
     var zp = null, zpLine = false;
     // the results of the story's side lines so far (storySide): a later side line may use them; the last one's index
@@ -5083,8 +5130,9 @@
       // "prime" ("can't be factored") is read only on Factor problems.
       // "all real numbers except 2" is read only in one-variable statement work (not next to an expression)
       // number-only work after a label ("m = 12/3", "f(3) = 11") on a number-only problem: the work is read
-      var labelWork = P.kind === 'expr' && P.numeric ? numberLabel(lineTexts[i], P.evaluate ? P.evaluate.variable : null) : null;
-      var lineText = labelWork || lineTexts[i];
+      var named = P.uses ? seqName(lineTexts[i]) : lineTexts[i];
+      var labelWork = P.kind === 'expr' && P.numeric ? numberLabel(named, P.evaluate ? P.evaluate.variable : null) : null;
+      var lineText = labelWork || named;
       if (labelWork) r.labelText = labelWork;
       // a comma chain of steps that each keep the problem's whole solution set ("x + 4 = 9, x = 5"): judged as its last
       // piece (Simplify review K14, part 2); any other comma list keeps today's "or" reading (x = 3, x = −3 on x² = 9)
@@ -5104,14 +5152,15 @@
       if (L.error && canGiven) {
         try { jg = givensLine(P, normalize(lineTexts[i]), group, lastFull); } catch (eg) { jg = null; }
       }
+      if (!jg && givens) { try { jg = storyGivensLine(P, givens, normalize(lineTexts[i])); } catch (esg) { jg = null; } }
       group = jg && jg.status === 'side' ? jg.named : null;
       if (jg) {
         r.normalized = normalize(lineTexts[i]);
         r.status = jg.status;
-        if (jg.status === 'side') { r.note = 'side calculation'; lastZeroCheck = false; continue; }
+        if (jg.status === 'side') { r.note = 'side calculation'; lastZeroCheck = false; if (givens) lastSide = i; continue; }
         r.reason = 'coefficients';
         r.prevIndex = lastOkIndex;
-        r.diag = { tags: jg.tags, facts: { correctSolution: P.exact ? P.exact.text : P.set.text } };
+        r.diag = { tags: jg.tags, facts: { correctSolution: P.exact ? P.exact.text : P.set ? P.set.text : P.answerText } };
         firstWrong = i; stopped = true; continue;
       }
       if (L.error) {
@@ -5127,7 +5176,7 @@
       // side work on a story with a number answer (storySide): a true line that works out a part of the target is a
       // side line; one with its result off, where it would be the student's equation, is a slip with the arithmetic
       if (word && j.status === 'wrong' && P.kind === 'expr' && P.numeric && (L.kind === 'statement' || (L.kind === 'expr' && !lastOk))) {
-        var sw = storySide(P, L, [P.expr, lastOk && lastOk.kind === 'expr' ? lastOk : null], storyKnown);
+        var sw = storySide(P, L, [P.expr, lastOk && lastOk.kind === 'expr' ? lastOk : null].concat(P.uses || []), storyKnown, !labelWork ? null : FN_VALUE_LABEL.test(named) ? 'value' : P.uses && SEQ_LABEL.test(named) ? 'seq' : null);
         if (sw === 'side') {
           j = { status: 'side', note: 'side calculation' };
           storyKnown.push(sideNum(L.kind === 'expr' ? L.node : L.parts[0].sides[0].node));
@@ -5818,6 +5867,7 @@
   // Does a hint give away the answer? Returns null or what leaked.
   function modelLeak(text, model) {
     var tight = tightMath;
+    model = String(model).replace(USES_RE, '');
     var t = tight(text), forms = [tight(model)], L = parseLine(model);
     // a model written with its verb ("Solve x² = x + 20") is held back whole, never side by side: a side as short as
     // "x^2" sits in many a safe hint ("Factor x² + 7x + 12")
@@ -7846,7 +7896,8 @@
   // ------------------------------------------------- one-word classifications (Algebra 1 plan, Part 3, item 8; extension 7)
   // A classify problem asks for one word or short phrase from a fixed vocabulary: rational / irrational (a number, or a
   // sum or product of numbers), linear / exponential (a table, or a story that names a constant change or a constant
-  // factor), function / not a function (pairs or a table), mean / median and IQR / standard deviation (a data list).
+  // factor), function / not a function (pairs or a table), mean / median and IQR / standard deviation (a data list), and
+  // arithmetic / geometric (step A2: a list of terms; "neither" is always an answer).
   // The engine judges from the numbers and the words of the problem alone (never an AI) and also gives, as plain data,
   // the right reason and one or two wrong ones ({ key, params, right }, keys in src/strings.js) in a shuffled but
   // deterministic order: the page asks "Why?" after the classification, so a lucky guess does not count as done.
@@ -7860,12 +7911,14 @@
   MESSAGES['cl-why-rational'] = 'Look again at {x}. Can it be written as a fraction of two whole numbers, or does its decimal go on forever with no pattern?';
   MESSAGES['cl-why-table'] = 'Look at how the outputs change from one step to the next. Is the same amount added each time, or are they multiplied by the same number?';
   MESSAGES['cl-why-context'] = 'Read the story again. Does the amount change by the same number each time, or by the same factor or percent?';
+  MESSAGES['cl-why-sequence'] = 'Look at how each term becomes the next one. Is the same number added each time, or is each term multiplied by the same number?';
   MESSAGES['cl-why-function'] = 'Look at the inputs, the first number of each pair. Does any input show up with two different outputs?';
   MESSAGES['cl-why-center'] = 'Look at the data again. Is there a value far from the rest, or is one side stretched out?';
   MESSAGES['cl-why-spread'] = 'Look at the data again. Is there a value far from the rest, or is one side stretched out?';
   MESSAGES['cl-fin-rational'] = 'Every line so far is fine. Now write your answer as one word: rational or irrational.';
   MESSAGES['cl-fin-table'] = 'Every line so far is fine. Now write your answer as one word: linear, exponential, or neither.';
   MESSAGES['cl-fin-context'] = 'Every line so far is fine. Now write your answer as one word: linear or exponential.';
+  MESSAGES['cl-fin-sequence'] = 'Every line so far is fine. Now write your answer as one word: arithmetic, geometric, or neither.';
   MESSAGES['cl-fin-function'] = 'Every line so far is fine. Now write your answer: function or not a function.';
   MESSAGES['cl-fin-yesno'] = 'Every line so far is fine. Now write your answer as one word: yes or no.';
   MESSAGES['cl-fin-center'] = 'Every line so far is fine. Now write your answer as one word: mean or median.';
@@ -7877,6 +7930,10 @@
       'neither linear nor exponential', 'neither linear or exponential', 'not linear or exponential', 'not linear nor exponential', 'not linear and not exponential',
       'no es lineal ni exponencial', 'no lineal ni exponencial'] },
     context: { linear: ['linear', 'lineal'], exponential: ['exponential', 'exponencial'] },
+    sequence: { arithmetic: ['arithmetic', 'aritmetica', 'aritmetico', 'arithmetic sequence', 'an arithmetic sequence', 'sucesion aritmetica', 'una sucesion aritmetica', 'secuencia aritmetica'],
+      geometric: ['geometric', 'geometrica', 'geometrico', 'geometric sequence', 'a geometric sequence', 'sucesion geometrica', 'una sucesion geometrica', 'secuencia geometrica'],
+      neither: ['neither', 'neither one', 'ninguna', 'ninguno', 'ninguna de las dos', 'neither arithmetic nor geometric', 'neither arithmetic or geometric', 'not arithmetic or geometric', 'not arithmetic nor geometric',
+        'ni aritmetica ni geometrica', 'no es aritmetica ni geometrica'] },
     'function': { 'function': ['function', 'a function', 'is a function', 'funcion', 'es funcion', 'es una funcion', 'una funcion', 'si es funcion', 'si es una funcion'],
       'not a function': ['not a function', 'not function', 'isnt a function', 'is not a function', 'no es funcion', 'no es una funcion', 'no funcion', 'no una funcion'] },
     yesno: { yes: ['yes', 'si', 'yes it is', 'si lo es'], no: ['no', 'no it is not', 'no it isnt', 'no lo es'] },
@@ -7887,7 +7944,7 @@
   // the words the leak guard watches: the full phrases only (yes / no count only when they stand alone or follow
   // "the answer is", so a hint's "no input repeats" is not a leak)
   var CL_ES_WORD = { rational: 'racional', irrational: 'irracional', linear: 'lineal', exponential: 'exponencial', neither: 'ninguno', 'function': 'función', 'not a function': 'no es función',
-    yes: 'sí', no: 'no', mean: 'media', median: 'mediana', IQR: 'rango intercuartil', 'standard deviation': 'desviación estándar' };
+    arithmetic: 'aritmética', geometric: 'geométrica', yes: 'sí', no: 'no', mean: 'media', median: 'mediana', IQR: 'rango intercuartil', 'standard deviation': 'desviación estándar' };
   function clPlain(s) {
     return stripAccents(String(s || '').toLowerCase())
       .replace(/[’']/g, '').replace(/[¿?¡!.,;:]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -8142,6 +8199,43 @@
     }
     return { answer: answer, right: right, wrong: wrong, data: { diffs: diffs, ratios: ratios } };
   }
+  // ---- a list of terms: the same number added, or multiplied, each time (seq-identify-type; step A2), in exact
+  // fractions. A list with no change at all is both, and fewer than three terms show no pattern: neither is asked
+  var CL_SEQ_RE = /-?\d+(?:\.\d+)?(?:\/\d+)?(?:\s*,\s*-?\d+(?:\.\d+)?(?:\/\d+)?){2,}/;
+  function clSequence(text) {
+    var m = CL_SEQ_RE.exec(clDashes(text)), i, terms, sub, div, d, k, right, wrong, answer;
+    if (!m) return null;
+    terms = m[0].split(/\s*,\s*/).map(function (x) {
+      var p = x.split('/'), dec = (p[0].split('.')[1] || '').length, ten = Math.pow(10, dec);
+      return clFrac(Math.round(Number(p[0]) * ten), ten * (p[1] ? Number(p[1]) : 1));
+    });
+    sub = function (a, b) { return clFrac(a[0] * b[1] - b[0] * a[1], a[1] * b[1]); };
+    div = function (a, b) { return b[0] === 0 ? null : clFrac(a[0] * b[1], a[1] * b[0]); };
+    // a value as the list writes its numbers: a decimal when the list has one, else a whole number or a fraction
+    var say = function (f) { return m[0].indexOf('.') >= 0 ? String(Math.round(f[0] / f[1] * 1e6) / 1e6) : clFracText(f); };
+    d = sub(terms[1], terms[0]); k = div(terms[1], terms[0]);
+    if (terms.some(function (t) { return !isFinite(t[0]) || !isFinite(t[1]) || !t[1]; }) || d[0] === 0) return null;
+    var adds = true, times = !!k && k[0] !== 0;
+    for (i = 2; i < terms.length; i++) {
+      var di = sub(terms[i], terms[i - 1]), ki = div(terms[i], terms[i - 1]);
+      if (di[0] !== d[0] || di[1] !== d[1]) adds = false;
+      if (!ki || !k || ki[0] !== k[0] || ki[1] !== k[1]) times = false;
+    }
+    if (adds) {
+      answer = 'arithmetic';
+      right = { key: 'cl-r-seq-diff', params: { d: say(d) } };
+      wrong = [{ key: 'cl-r-seq-ratio-wrong', params: {} }, { key: d[0] > 0 ? 'cl-r-seq-grows' : 'cl-r-seq-shrinks', params: {} }];
+    } else if (times) {
+      answer = 'geometric';
+      right = { key: 'cl-r-seq-ratio', params: { k: say(k) } };
+      wrong = [{ key: 'cl-r-seq-diff-wrong', params: {} }, { key: 'cl-r-first-step', params: { a: say(terms[0]), b: say(terms[1]), d: say(d) } }];
+    } else {
+      answer = 'neither';
+      right = { key: 'cl-r-seq-neither', params: {} };
+      wrong = [{ key: 'cl-r-seq-diff-wrong', params: {} }, { key: 'cl-r-seq-ratio-wrong', params: {} }];
+    }
+    return { answer: answer, right: right, wrong: wrong, start: m.index, end: m.index + m[0].length, data: { terms: terms.map(function (t) { return t[0] / t[1]; }) } };
+  }
   // ---- a story with a constant change or a constant factor (exp-linear-or-exp-context)
   var CL_CTX_EXP = /\b(doubles?|doubling|doubled|triples?|tripling|tripled|halves?|halving|halved|half of|loses half|half (?:its|of|the)|cut in half|quadruples?|multipl(?:y|ies|ied) by|by a factor of|por un factor de|times as (?:much|many|big|tall|large)|se duplica|se triplica|se reduce a la mitad|la mitad de|se multiplica por)\b|(\d+(?:[.,]\d+)?)\s*(%|percent|por ciento|porciento)/i;
   var CL_CTX_LIN = /\b(grows?|increases?|rises?|goes up|climbs?|gains?|adds?|earns?|saves?|charges?|costs?|pays?|puts? in|decreases?|drops?|falls?|loses?|shrinks?|declines?|goes down|takes? out|spends?|crece|aumenta|sube|gana|ahorra|cobra|cuesta|paga|agrega|añade|baja|pierde|disminuye|gasta|saca|quita)\b[^.;]*?\$?\s*(\d+(?:[.,]\d+)?)(?!\s*(?:%|percent|por ciento))/i;
@@ -8253,6 +8347,8 @@
   var CL_RAT_C = /^(?:classify|clasifica|clasifique)\s+(?:the number\s+|el n[uú]mero\s+)?(.+?)\s+(?:as|como)\s+(?:rational or irrational|racional o irracional)\s*\.?\s*$/i;
   var CL_RAT_S = /^(?:classify|clasifica|clasifique)\s+(?:the number\s+|el n[uú]mero\s+)?([^a-wyz]+?)\s*\.?\s*$/i;
   var CL_LIN_EXP = /\b(?:linear or exponential|exponential or linear|lineal o exponencial|exponencial o lineal)\b/i;
+  // "arithmetic or geometric", in either order, with ", or neither" after it or not (a list of terms; step A2)
+  var CL_SEQ = /\b(?:arithmetic\s*(?:,|or)\s+geometric|geometric\s*(?:,|or)\s+arithmetic|aritm[eé]tica\s*(?:,|o)\s+geom[eé]trica|geom[eé]trica\s*(?:,|o)\s+aritm[eé]tica)\b/i;
   var CL_TABLE_S = /^(?:classify|clasifica|clasifique)\s+(?:the table|this table|la tabla|esta tabla)\b/i;
   var CL_CTX_S = /^(?:classify|clasifica|clasifique)\s+(?:the change|this change|the situation|el cambio|este cambio|la situaci[oó]n)\s*(?::|\.(?!\d))?\s*/i;
   var CL_FUNC_Q = /^(?:is|does|¿?\s*es|¿?\s*(?:esta|la) relaci[oó]n es)\b[^?{(]*?\b(?:a function|function|una funci[oó]n|funci[oó]n)\b[^?{(]*\?/i;
@@ -8310,6 +8406,11 @@
       if (!c) return null;
       return clFinish(text0, story.trim(), { type: 'context', vocab: CL_WORDS.context, answer: c.answer, right: c.right, wrong: c.wrong, skills: ['exp-linear-or-exp-context'], topic: 'exponential', data: c.data });
     }
+    // arithmetic or geometric: a list of at least three terms
+    if (CL_SEQ.test(text0)) {
+      c = clSequence(text0);
+      return c ? clFinish(text0, text0.slice(c.start, c.end), { type: 'sequence', vocab: CL_WORDS.sequence, answer: c.answer, right: c.right, wrong: c.wrong, skills: ['seq-identify-type'], topic: 'exponential', data: c.data }) : null;
+    }
     // a function? pairs or a table; a yes / no question, "does each input have one output?", or "classify the relation"
     if (CL_FUNC_Q.test(text0) || CL_FUNC_SET.test(text0) || CL_FUNC_S.test(text0) || CL_ONE_OUT.test(text0)) {
       pairs = clPairs(text0);
@@ -8350,6 +8451,7 @@
       pr = clPairs(P.raw);
       if (pr) return 'p:' + pr.pairs.map(function (q) { return fmtNum(q[0]) + ',' + fmtNum(q[1]); }).sort().join(';');
     }
+    if (type === 'sequence') return 'l:' + P.classify.data.terms.join(',');
     if (type === 'center' || type === 'spread') {
       dl = clDataList(P.raw);
       if (dl) return 'd:' + dl.values.slice().sort(function (a, b) { return a - b; }).join(',');
@@ -8435,6 +8537,7 @@
         // the slip's name depends on the word written alone, never on the answer: naming it only when the answer is not
         // "neither" would let a student who wrote "linear" tell "exponential" from "neither" by whether a name shows
         if ((P.classify.type === 'table' || P.classify.type === 'context') && (w === 'linear' || w === 'exponential')) tags.push('add-vs-multiply');
+        if (P.classify.type === 'sequence' && w !== 'neither') tags.push('add-vs-multiply');
         r.diag = { tags: tags, facts: { correctSolution: P.answerText, given: w } };
       }
     }
