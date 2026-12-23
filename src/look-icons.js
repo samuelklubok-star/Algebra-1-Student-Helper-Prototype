@@ -73,6 +73,8 @@
     map: ['M3.5 6.5l5.5-2 6 2 5.5-2v13l-5.5 2-6-2-5.5 2z', 'M9 4.5v13', 'M15 6.5v13'],
     plus: ['M12 5v14', 'M5 12h14'],
     minus: ['M5 12h14'],
+    // a choice that was tried: a ring with a bar, set aside (never an X)
+    aside: [circle(12, 12, 8), 'M8.5 12h7'],
     // more for the skill tree, the check-up, the session, the review and Regents practice (Friendly look, part B)
     // stop for now: two rounded bars (a pause, never a stop sign)
     pause: ['M9 6.5v11', 'M15 6.5v11'],
@@ -177,7 +179,7 @@
   // "look again" is the glass with a dot, shown on an amber disc: a mark on a line, never the search glass of a box.
   var ROLES = {
     'go-on': 'next', 'go-back': 'back', 'close': 'close', 'add': 'plus', 'stop-for-now': 'pause',
-    'follows': 'check', 'look-again': 'look', 'not-checked': 'pending',
+    'follows': 'check', 'look-again': 'look', 'not-checked': 'pending', 'tried': 'aside',
     'read-aloud': 'read-aloud', 'stop-reading': 'stop',
     'hint': 'hint', 'example': 'example', 'whats-next': 'compass', 'math-keys': 'keys', 'pick': 'list',
     'display': 'settings', 'can-do': 'check', 'not-sure': 'wave', 'new-to-me': 'sprout', 'save-code': 'key', 'trail-end': 'flag',

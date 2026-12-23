@@ -59,7 +59,7 @@ const SAID = ['find-spot-yes', 'find-spot-found', 'find-spot-before', 'find-spot
   'find-say-kept', 'find-fix-start', 'find-fix-yes', 'find-fix-again', 'find-fix-same', 'find-fix-side', 'find-fix-unread', 'find-fix-shown'];
 // the page's own words that are on screen before the fix step is over (src/app.js renderFindRound), with their blanks:
 // each goes through the leak guard for every item, like the module's messages
-const PAGE_BEFORE = ['find-title', 'find-intro', 'find-step-1', 'find-step-2', 'find-step-3', 'find-step-4', 'find-mark-ok', 'find-mark-after', 'find-mark-slip', 'find-choice-no',
+const PAGE_BEFORE = ['find-title', 'find-intro', 'find-step-1', 'find-step-2', 'find-step-3', 'find-step-4', 'find-mark-ok', 'find-mark-after', 'find-mark-slip', 'choice-tried',
   'find-choice-yes', 'find-say-note', 'find-say-btn', 'find-said-label', 'find-fix-btn', 'find-hint-tag', 'find-fix-change', 'find-stop-btn', 'pm-hint', 'warm-show-btn'];
 const str = (lang, key) => (typeof T[lang][key] === 'string' ? T[lang][key] : undefined);
 const lineName = (lang, i) => (i > 0 ? T[lang].line.replace('{n}', i) : T[lang]['the-problem']);   // as the page's lineLabel()

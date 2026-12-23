@@ -193,7 +193,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
 sup { font-size: var(--t-sup); line-height: 0; position: relative; top: -.45em; vertical-align: baseline; }
 .problem-line, .warm-problem, .line-input, .look-line, .warm-input, .warm-shown, .next-line, .exm-line, .example ol, .key,
 .problem-btn, .diag-problem, .diag-answer, .find-line, .find-side__line, .rv-problem:not(.story), .rv-answer, .rv-yours__text,
-.rv-worked__line, .rg-choice__text, .rg-ref__formula, .path-problem, .path-line__text, .gl-pop__example, .te-boss__problem,
+.rv-worked__line, .choice__words, .rg-ref__formula, .path-problem, .path-line__text, .gl-pop__example, .te-boss__problem,
 .te-problem__text, .ss-idea__math {
   font-family: var(--font-math); font-variant-numeric: tabular-nums;
 }
@@ -245,7 +245,6 @@ sup { font-size: var(--t-sup); line-height: 0; position: relative; top: -.45em; 
 .problem-btn__skill { display: block; margin-top: var(--space-1); font-size: var(--t-rel-sm); color: var(--ink-2); }
 .story-tag { display: inline-block; vertical-align: .12em; margin-right: var(--space-2); font-family: var(--font-body); font-size: var(--t-xs); font-weight: 700; letter-spacing: .05em; text-transform: uppercase; line-height: 1.5;
   color: var(--ink-2); background: var(--neutral-soft); border-radius: var(--radius-pill); padding: 0 var(--space-2); white-space: nowrap; }
-.custom { display: flex; flex-direction: column; gap: var(--space-2); }
 .custom-row { display: flex; gap: var(--space-2); flex-wrap: wrap; }
 .custom-row input { flex: 1 1 14rem; min-width: 0; min-height: 44px; border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); background: var(--sheet); font-size: var(--t-sm); }
 .field-note { font-size: var(--t-xs); color: var(--ink-3); }
@@ -363,8 +362,6 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 }
 .link-intro, .link-none { margin: 0 0 var(--space-3); color: var(--ink-2); }
 .school-note { margin: 0 0 var(--space-3); color: var(--ink-2); font-size: var(--t-xs); }
-.own-work-box { display: flex; flex-direction: column; gap: var(--space-2); margin-top: var(--space-3); }
-.own-work { width: 100%; max-width: 32rem; min-height: 6rem; border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); font: inherit; font-size: var(--t-md); background: var(--sheet); color: var(--ink); }
 .ao-nudge { display: flex; align-items: flex-start; gap: var(--space-2); margin: 0 0 var(--space-3); color: var(--ink); }
 .warm { display: flex; flex-direction: column; gap: var(--space-4); }
 .warm-q { border: 1px solid var(--rule); border-radius: var(--radius); padding: var(--space-4); background: var(--desk); display: flex; flex-direction: column; gap: var(--space-3); }
@@ -467,9 +464,9 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .btn--ghost:hover:not([disabled]) { border-color: var(--ink-2); background: var(--desk); }
 .btn--quiet { background: transparent; color: var(--ink-2); padding: var(--space-2) var(--space-3); }
 .btn--quiet:hover:not([disabled]) { color: var(--ink); background: var(--go-soft); }
-.btn:active:not([disabled]), .tab:active, .view-tab:active, .problem-btn:active, button.find-choice:active:not([aria-disabled="true"]), .rg-choice:active:not([aria-disabled="true"]) { filter: brightness(.94); }
+.btn:active:not([disabled]), .tab:active, .view-tab:active, .problem-btn:active, .choice:active:not([aria-disabled="true"]) { filter: brightness(.94); }
 @media (prefers-reduced-motion: no-preference) {
-  .btn:active:not([disabled]), .tab:active, .view-tab:active, .problem-btn:active, button.find-choice:active:not([aria-disabled="true"]) { transform: translateY(1px); }
+  .btn:active:not([disabled]), .tab:active, .view-tab:active, .problem-btn:active, .choice:active:not([aria-disabled="true"]) { transform: translateY(1px); }
 }
 @media (prefers-reduced-motion: reduce) { .btn, .tab, .problem-btn, .key { transition: none; } }
 .check-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
@@ -570,7 +567,6 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
   .row-del { width: 2.75rem; height: 2.75rem; }
 }
 .is-rg-day #regents, .is-rg-day #work { font-size: var(--t-rel-md); }
-.rg-choice.is-picked { border-color: var(--go); }
 .teacher { background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: 1rem; display: flex; flex-direction: column; gap: .75rem; }
 .teacher h3 { font-size: var(--t-md); }
 .adult-brief { border-left: 4px solid var(--rule-strong); padding: .25rem 0 .25rem .75rem; display: flex; flex-direction: column; gap: .4rem; }
@@ -670,8 +666,6 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .row-badge svg { width: 1rem; height: 1rem; }
 .explore-rows { margin: 0; padding-left: 1.2rem; font-size: var(--t-xs); }
 .explore-rows__head { font-weight: 700; color: var(--ink); font-size: var(--t-xs); }
-.path { display: flex; flex-direction: column; gap: .7rem; margin-top: .9rem; }
-.path-intro { margin: 0; color: var(--ink-2); }
 .path-strip { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
 .path-stage { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 36px; padding: var(--space-1) var(--space-3); border: 1px solid var(--rule); border-radius: var(--radius-pill); background: var(--sheet);
   font-size: var(--t-xs); color: var(--ink-2); }
@@ -680,15 +674,9 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .path-stage__mark { display: inline-grid; place-items: center; width: 1.1rem; height: 1.1rem; border: 2px solid currentColor; border-radius: 50%; }
 .path-stage__mark .ico { display: grid; }
 .path-stage__mark svg { width: .8rem; height: .8rem; }
-.path-level { margin: 0; font-size: var(--t-md); }
 .path-msg { margin: 0; display: flex; gap: var(--space-2); align-items: flex-start; padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); background: var(--ok-soft); color: var(--ink); }
 .path-msg .ico { display: inline-grid; color: var(--ok); }
 .path-msg svg { width: 1.1rem; height: 1.1rem; }
-.path-stage-intro { margin: 0; font-weight: 600; }
-.path-actions { margin-top: 0; }
-.path-watch { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-3) var(--space-4); border: 1px solid var(--rule); border-left: 4px solid var(--go); border-radius: var(--radius); background: var(--desk); }
-.path-watch__title { margin: 0; font-size: var(--t-sm); }
-.path-problem { margin: 0; font-size: var(--t-lg); }
 .path-lines { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .35rem; }
 .path-line { display: grid; grid-template-columns: 2rem minmax(0, 1fr); align-items: baseline; gap: .1rem var(--space-2); padding: var(--space-2) var(--space-3); border: 1px solid var(--rule);
   border-radius: var(--radius-sm); background: var(--sheet); }
@@ -723,7 +711,6 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
   .explore-hit:focus-visible { outline-color: CanvasText; }
   .explore { border-left-color: Highlight; }
   .path-stage.is-now, .path-check { border-color: Highlight; }
-  .path-watch { border-left-color: Highlight; }
 }
 .page--app { max-width: 90rem; --page-col: calc(46rem - 32px); }
 .page--app > :not(main):not(.skip-link):not(.sr-only), .page--app > #main > :not(#view-tree):not(.sr-only) { width: 100%; max-width: var(--page-col); margin-inline: auto; box-sizing: border-box; }
@@ -871,10 +858,6 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .te-pace__icon { display: inline-grid; flex: none; color: var(--ink-3); }
 .te-pace__icon svg { width: 1.05rem; height: 1.05rem; }
 .unit-pace { margin: 0 0 var(--space-2); }
-.look-done { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-width: 0; }
-.look-done > :first-child { flex: 1 1 auto; min-width: 0; }
-.look-done .art-slot svg { width: 5rem; }
-@media (max-width: 30rem) { .look-done .art-slot svg { width: 3.75rem; } }
 .tree-node--start { outline: 3px solid var(--go); outline-offset: 3px; }
 .tree-node__start, .tree-node__suggest { display: inline-flex; align-items: center; gap: var(--space-1); margin-top: var(--space-1); padding: 0 var(--space-2); border-radius: var(--radius-pill); font-size: var(--t-xs); font-weight: 700; }
 .tree-node__start { color: var(--on-go); background: var(--go); }
@@ -1003,7 +986,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
   .chip, .hud-rocket__next { font-size: var(--t-xs); }
 }
 @media (forced-colors: active) {
-  .mark:not(:empty), .row-status, .row.is-wrong .row-note, .row-badge, .step-no, .find-line__mark, .hint-tag, .ex-tag, .story-tag, .chip, .pill, .path-stage { border: 1px solid CanvasText; }
+  .mark:not(:empty), .row-status, .row.is-wrong .row-note, .row-badge, .step-no, .hint-tag, .ex-tag, .story-tag, .chip, .pill, .path-stage { border: 1px solid CanvasText; }
   .ladder i { forced-color-adjust: none; background: Canvas; box-shadow: inset 0 0 0 1px CanvasText; }
   .ladder i.on { background: Highlight; box-shadow: none; }
   .coach::before { border-color: CanvasText; }
@@ -1062,63 +1045,11 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .cc-from { color: var(--ink-2); }
 .tv-cc { display: flex; flex-direction: column; gap: var(--space-2); border-top: 1px solid var(--rule); padding-top: .75rem; min-width: 0; }
 @media (forced-colors: active) { .ho-card { border-color: CanvasText; } .ho-rows li[data-flags]:not([data-flags=""]) .tree-go, .ho-short li[data-item="focus"] { border-left-color: Highlight; } .ho-details { border-top-color: CanvasText; } }
-.which { display: flex; flex-direction: column; gap: .8rem; margin-top: .9rem; }
-.which-intro, .which-note { margin: 0; color: var(--ink-2); }
-.which-locked { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-3) var(--space-4); border: 1px solid var(--rule); border-radius: var(--radius); background: var(--sheet); box-shadow: var(--shadow-1); }
-.which-locked p { margin: 0; }
-.which-locked ul, .tree-which ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem 1rem; }
-.which-locked .which-needs { flex-direction: column; flex-wrap: nowrap; gap: var(--space-2); }
-.which-need { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding-top: var(--space-2); border-top: 1px solid var(--rule); min-width: 0; }
-.which-need__words { flex: 1 1 14rem; display: flex; flex-direction: column; min-width: 0; }
-.which-need__name { font-weight: 600; overflow-wrap: anywhere; }
-.which-need__st { font-size: var(--t-xs); color: var(--ink-2); }
-.which-need[data-met="true"] .which-need__st { color: var(--ok); font-weight: 700; }
-.which-need .which-item__st { flex: none; align-self: flex-start; margin-top: .1rem; }
-.which-need__go { flex: none; margin-left: auto; }
-@media (max-width: 30rem) { .which-need__go, .which-need .btn--primary { width: auto; margin-left: calc(1.35rem + var(--space-3)); } }
-.which-items { position: relative; display: flex; flex-direction: row; align-items: flex-start; gap: var(--space-3); overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; padding: 2px 2px var(--space-2); scrollbar-width: thin; }
-.which-items > .which-item { flex: 0 0 100%; scroll-snap-align: start; }
-.which-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
-.which-nav__count { order: -1; flex: 1 0 100%; font-weight: 700; color: var(--ink-2); white-space: nowrap; }
-@media (min-width: 30.01rem) { .which-nav__count { order: 0; flex: 0 1 auto; text-align: center; } }
-.which-nav__btn { min-height: 44px; padding-inline: var(--space-3); }
-.which-nav__btn[aria-disabled="true"] { opacity: .45; cursor: default; }
-.which-nav__icon { display: inline-grid; }
-.which-item { margin: 0; padding: var(--space-3) var(--space-4); border: 1px solid var(--rule); border-radius: var(--radius); background: var(--sheet); box-shadow: var(--shadow-1); min-width: 0; }
-.which-item legend { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; padding: 0 .3rem; font-size: var(--t-md); font-weight: 700; }
-.which-item > legend { float: left; width: 100%; padding: 0 0 var(--space-1); box-sizing: border-box; }
-.which-item > legend + * { clear: both; }
-.which-item__st { display: inline-flex; align-items: center; gap: .3rem; font-size: var(--t-xs); font-weight: 700; color: var(--ink-3); }
-.which-item__st.is-works { color: var(--ok); }
-.which-item__st .which-ico { display: inline-grid; place-items: center; width: 1.35rem; height: 1.35rem; border: 2px solid currentColor; border-radius: 50%; font-size: var(--t-xs); line-height: 1; }
-.which-item__st .which-ico svg { width: .85rem; height: .85rem; }
-.which-item__st.is-works .which-ico { background: var(--ok-soft); }
-.which-choices { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .35rem; }
-.which-choice { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; padding: var(--space-1) var(--space-4); border: 1px solid var(--rule-strong); border-radius: var(--radius-pill); background: var(--sheet); cursor: pointer; font-weight: 600; font-size: var(--t-xs); }
-.which-choice:has(input:checked) { border: 2px solid var(--go); background: var(--go-soft); }
-.which-choice:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
-.which-choice input { margin: 0; width: 1rem; height: 1rem; accent-color: var(--go); }
-.which-fb { margin: var(--space-2) 0 0; padding: var(--space-2) var(--space-3); border-left: 4px solid var(--go); background: var(--go-soft); border-radius: var(--radius-sm); }
-.which-fb.is-not { border-left-color: var(--mark); background: var(--mark-soft); }
-.which-reason { margin-top: .5rem; display: flex; flex-direction: column; gap: .35rem; }
-.which-reason__q { margin: 0; font-weight: 600; }
-.which-ready { margin: 0; font-weight: 700; }
-.which-mixed { display: flex; flex-direction: column; gap: .5rem; }
-.which-mixed h3 { margin: 0; font-size: var(--t-md); }
-.which-pick { display: flex; flex-direction: column; gap: var(--space-2); margin: var(--space-2) 0 var(--space-4); padding: var(--space-3) var(--space-4); border: 2px solid var(--go); border-radius: var(--radius); background: var(--go-soft); }
-.which-pick h4 { margin: 0; font-size: var(--t-sm); }
-.which-pick p { margin: 0; }
-.which-pick .which-choices { margin-top: 0; }
-.which-pick .btn { min-height: 44px; }
 .sheet.is-waiting .line-input { opacity: .55; }
 .tree-which { margin-top: .9rem; padding: .7rem .9rem; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--go-soft); }
 .tree-which h4 { margin: 0 0 .3rem; }
 .tree-which p { margin: 0 0 .5rem; }
 @media (forced-colors: active) {
-  .which-choice:has(input:checked) { border: 2px solid Highlight; }
-  .which-fb { border-left-color: CanvasText; }
-  .which-pick, .which-item, .tree-which, .which-locked, .which-need { border-color: CanvasText; }
-  .which-item__st .which-ico { border-color: CanvasText; }
 }
 .speak { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); margin: 0; }
 .speak-btn { min-height: 44px; border: 1px solid transparent; background: var(--go-soft); color: var(--ink); font-family: var(--font-body); font-size: var(--t-xs); text-align: left; padding: var(--space-2) var(--space-4) var(--space-2) var(--space-3); }
@@ -1150,104 +1081,23 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
   .gl-term:focus-visible .gl-term__w { outline-color: Highlight; }
   .gl-pop { border-color: CanvasText; }
 }
-.find { display: flex; flex-direction: column; gap: .7rem; margin-top: .9rem; min-width: 0; }
-.find-title { font-size: var(--t-md); }
 .pr-save { margin: .5rem 0; }
 .pr-save__sum { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--ink); }
 .pr-save .save-load { margin-top: .5rem; }
-.find-proj { align-self: flex-start; }
 .is-projector .masthead, .is-projector #class-bar, .is-projector #view-tabs, .is-projector #ss-box, .is-projector #ss-opt,
-.is-projector #rv-slot-top, .is-projector #pick-title, .is-projector #topic-tabs, .is-projector #pick-fold > summary,
+.is-projector #rv-slot-top, .is-projector #pick-title, .is-projector #pick-fold, .is-projector #here,
 .is-projector .foot, .is-projector #teacher, .is-projector #tree-strip { display: none !important; }
 .is-projector #find { font-size: var(--t-rel-xl); }
-.is-projector #find .find-title { font-size: var(--t-rel-lg); }
-.find-title:focus, .find-step:focus, .find-hint:focus { outline: none; }
-.find-title:focus-visible, .find-step:focus-visible, .find-hint:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-.find-lede, .find-intro { color: var(--ink-2); }
-.find-problem { margin: 0; }
 .find-skill { min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 0 .3rem; }
 .find-skill__n { color: var(--ok); font-weight: 700; }
-.find-step { margin: .4rem 0 0; font-family: var(--font-heading); font-size: var(--t-md); text-wrap: balance; }
-.find-lines { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .4rem; }
-.find-line { display: grid; grid-template-columns: 2rem minmax(0, 1fr); align-items: center; gap: .1rem var(--space-3); width: 100%; min-height: 44px; padding: var(--space-2) var(--space-4); text-align: left;
-  border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); background: var(--sheet); font-size: var(--t-md); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-button.find-line { cursor: pointer; }
-button.find-line:hover:not([aria-disabled="true"]) { border-color: var(--ink-3); }
-button.find-line[aria-disabled="true"] { cursor: default; }
-.find-line__no { font-family: var(--font-math); font-weight: 700; font-size: var(--t-md); color: var(--ink-2); text-align: center; font-variant-numeric: tabular-nums; }
-.find-line__mark { grid-column: 2; justify-self: start; display: inline-flex; align-items: center; gap: var(--space-1); padding: .05rem var(--space-3) .05rem var(--space-2); border-radius: var(--radius-pill); background: var(--neutral-soft); font-size: var(--t-xs); font-weight: 700; color: var(--ink-2); }
-.find-line__mark .ico, .find-choice__mark .ico, .find-xp .ico { display: inline-grid; }
-.find-line__mark svg, .find-choice__mark svg, .find-xp svg { width: 1rem; height: 1rem; }
-.find-line[data-mark="slip"] { border: 2px solid var(--mark); background: var(--mark-soft); box-shadow: inset 4px 0 0 var(--mark); }
-.find-line[data-mark="slip"] .find-line__mark { color: var(--warn); background: var(--warn-soft); }
-.find-line[data-mark="checks-out"] .find-line__mark { color: var(--ok); background: var(--ok-soft); }
-.find-msg { margin: 0; padding: var(--space-2) var(--space-3); border-left: 4px solid var(--go); background: var(--go-soft); border-radius: var(--radius-sm); }
-.find-msg.is-yes { border-left-color: var(--ok); background: var(--ok-soft); }
-.find-xp { display: inline-flex; align-items: center; gap: var(--space-1); font-weight: 700; color: var(--ok); }
-.find-q { font-weight: 700; margin-top: .3rem; }
-.find-choices { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .4rem; }
-.find-choice { display: block; width: 100%; min-height: 44px; padding: var(--space-2) var(--space-4); text-align: left; border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); background: var(--sheet); overflow-wrap: anywhere; }
-button.find-choice { cursor: pointer; font-weight: 600; }
-button.find-choice:hover:not([aria-disabled="true"]) { border-color: var(--ink-3); }
-button.find-choice[aria-disabled="true"] { cursor: default; color: var(--ink-3); border-style: dashed; }
-.find-choice__mark { display: inline-flex; align-items: center; gap: var(--space-1); vertical-align: middle; font-size: var(--t-xs); font-weight: 700; color: var(--ink-2);
-  margin-inline-start: .6em; white-space: nowrap; }
-.find-choice--still { min-height: 0; padding: var(--space-2) var(--space-4); color: var(--ink-2); border-color: var(--rule); }
-.find-choice--still.is-right { color: var(--ink); border: 2px solid var(--ok); }
-.find-choice--still.is-right .find-choice__mark { color: var(--ok); }
-.find-words { max-width: 34rem; }
-.find-said { color: var(--ink-2); overflow-wrap: anywhere; }
-.find-fix { min-height: 44px; }
 .find-keys .key { min-width: 44px; height: 44px; }
 .find-keys .keys-toggle { height: 44px; }
-.find-actions .btn { min-height: 44px; }
-.find-hint { padding: .55rem .75rem; border: 1px dashed var(--rule); border-radius: var(--radius); }
-.find-side { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(12.5rem, 100%), 1fr)); gap: .6rem; }
-.find-side__col { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; padding: var(--space-3) var(--space-4); border: 1px solid var(--rule); border-radius: var(--radius); background: var(--sheet); }
-.find-side__col--slip { border: 2px solid var(--mark); background: var(--mark-soft); }
-.find-side__col--fixed { border: 2px solid var(--ok); background: var(--ok-soft); }
-.find-done { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
-.find-done .art-slot svg { width: 5rem; }
-.find-side__title { font-size: var(--t-xs); font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-2); }
-.find-side__line { font-size: var(--t-md); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.find-side__move, .find-side__what { font-size: var(--t-xs); color: var(--ink-2); }
-.find-picture { margin: 0; }
 #work.is-asking > #lines, #work.is-asking > .sheet-tools, #work.is-asking > .check-row, #work.is-asking > #grid-panel,
 #work.is-asking > #explore-offer, #work.is-asking > #explore, #work.is-asking > #ss-sure, #work.is-asking > #next-offer,
 #work.is-asking > #sample-undo, #work.is-asking > #example-note, #work.is-asking .sheet-more { display: none; }
-.ask { display: flex; flex-direction: column; gap: var(--space-3); margin: var(--space-3) 0; }
-.ask[hidden] { display: none; }
-.ask__step { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3) var(--space-4); border: 1px solid var(--rule); border-left: 4px solid var(--go); border-radius: var(--radius-sm); background: var(--sheet); }
-.ask__step.ask__work { border-left-color: var(--ok); gap: var(--space-1); }
-.ask__label, .ask__title { font-weight: 700; margin: 0; }
-.ask__step .field-note { margin: 0; }
-.ask__words { min-height: 44px; width: 100%; max-width: 34rem; padding: var(--space-2) var(--space-3); border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); background: var(--sheet); color: var(--ink); font: inherit; }
-.ask__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
-.ask__acts .btn { min-height: 44px; }
-.ask__msg { color: var(--ink-2); }
-.ask__choices { display: flex; flex-direction: column; gap: .4rem; }
-.ask__choice { display: flex; align-items: center; gap: var(--space-2); width: 100%; min-height: 44px; padding: var(--space-2) var(--space-4); text-align: left; border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); background: var(--sheet); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; overflow-wrap: anywhere; }
-.ask__choice:hover:not([aria-disabled="true"]) { border-color: var(--ink-3); }
-.ask__choice[aria-disabled="true"] { cursor: default; }
-.ask__choice.is-off { color: var(--ink-3); border-style: dashed; }
-.ask__choice.is-right { border: 2px solid var(--ok); background: var(--ok-soft); color: var(--ink); }
-.ask__mark { display: inline-grid; flex: none; }
-.ask__mark svg { width: 1rem; height: 1rem; }
-.ask__choice.is-right .ask__mark, .ask__yes .ask__mark { color: var(--ok); }
-.ask__choice-words { flex: 1 1 auto; min-width: 0; }
-.ask__tag { flex: none; white-space: nowrap; margin-left: auto; padding: .05rem var(--space-3); border-radius: var(--radius-pill); background: var(--neutral-soft); font-size: var(--t-xs); font-weight: 700; color: var(--ink-2); }
-.ask__hint { margin: 0; padding: var(--space-2) var(--space-3); border-left: 4px solid var(--go); background: var(--go-soft); border-radius: var(--radius-sm); }
-.ask__yes { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-weight: 700; }
-.ask__yours { margin: 0; color: var(--ink-2); overflow-wrap: anywhere; }
-.ask__yours-label { font-weight: 700; }
-.ask__find { margin: 0; font-weight: 700; font-size: var(--t-md); overflow-wrap: anywhere; }
 .qc-answer--steps { min-height: 6rem; resize: vertical; }
 @media (forced-colors: active) {
-  .ask__step, .ask__choice, .ask__words { border-color: CanvasText; }
-  .ask__choice.is-right { border-color: Highlight; }
-  .ask__hint { border-left-color: Highlight; }
 }
-.find-next { font-weight: 700; }
 .tree-find { margin-top: .9rem; padding: .7rem .9rem; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--go-soft); }
 .tree-find h4 { margin: 0 0 .3rem; }
 .tree-find p { margin: 0 0 .5rem; }
@@ -1256,10 +1106,8 @@ button.find-choice[aria-disabled="true"] { cursor: default; color: var(--ink-3);
 .tree-find__go { min-height: 44px; }
 .ho-find { margin: .5rem 0 0; }
 @media (forced-colors: active) {
-  .find-line, .find-choice, .find-side__col, .tree-find, .find-hint { border-color: CanvasText; }
-  .find-line[data-mark="slip"], .find-side__col--slip, .find-choice--still.is-right, .find-side__col--fixed { border-color: Highlight; box-shadow: none; }
-  .find-msg { border-left-color: CanvasText; }
-  .find-line__mark, .find-choice__mark, .find-xp, .find-skill__n, .tree-find__n { color: CanvasText; }
+  .find-skill__n, .tree-find__n { color: CanvasText; }
+  .tree-find { border-color: CanvasText; }
 }
 .ct-pics { display: block; }
 .ct-pics .vz--contrast { max-width: 100%; height: auto; }
@@ -1321,14 +1169,6 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
   .te-student .te-body.has-panel { padding-bottom: 0; }
   html:has(#view-tree:not([hidden]) .te-body.has-panel) { scroll-padding-bottom: calc(min(80vh, 100vh - 10rem) + 1vh); }
 }
-.own-label { font-weight: 700; }
-.own-msg { display: flex; flex-direction: column; gap: .35rem; }
-.own-reading { margin: .1rem 0 0; padding: var(--space-2) var(--space-3); border-left: 3px solid var(--go); border-radius: var(--radius-sm); background: var(--desk); font-size: var(--t-md); overflow-wrap: anywhere; }
-.own-reading__label { font-size: var(--t-xs); font-weight: 700; color: var(--ink-2); }
-.own-examples { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
-.own-ex { border: 1px dashed var(--rule-strong); min-height: 44px; text-align: left; max-width: 100%; overflow-wrap: anywhere; }
-.own-photo { margin-top: .3rem; }
-.own-or { margin: 0; font-size: var(--t-xs); font-weight: 700; color: var(--ink-2); text-transform: uppercase; letter-spacing: .06em; }
 .nm-offer { display: flex; gap: var(--space-3); align-items: flex-start; border: 1px solid var(--rule); border-left: 6px solid var(--go); border-radius: var(--radius); padding: var(--space-3) var(--space-4); margin-top: var(--space-3); background: var(--go-soft); }
 .nm-offer__icon { color: var(--go); font-size: var(--t-xs); line-height: 1.6; }
 .nm-offer h3 { font-size: var(--t-sm); margin: 0 0 .2rem; }
@@ -1538,7 +1378,6 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
   .ss-sure__btn.is-picked { border: 3px solid Highlight; }
   .ss-sure__verdict[data-ok="true"] > span:first-child, .ss-sure__verdict[data-ok="true"] .ss-sure__icon { color: CanvasText; }
   .ss-sure { border-left-color: Highlight; }
-  .look-done .art [class^="art-"] { fill: none; stroke: CanvasText; }
 }
 .rg-entry { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); margin-top: var(--space-1); min-width: 0; }
 .rg-entry p { margin: 0; }
@@ -1561,46 +1400,6 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .rg-switch__input:checked:focus-visible + .rg-switch__track { outline-color: var(--ink); }
 .rg-switch__input:disabled + .rg-switch__track { opacity: .7; }
 .rg-switch__input:checked + .rg-switch__track + .rg-switch__words::after { content: ' ✓'; }
-.rg { border-top: 4px solid var(--go); }
-.rg-body { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
-.rg-body p, .rg-body h2, .rg-body h3, .rg-body h4, .rg-body h5, .rg-body ul { margin: 0; }
-.rg-title { font-family: var(--font-heading); font-weight: 700; font-size: var(--t-xl); line-height: 1.25; }
-.rg-title:focus { outline: none; }
-.rg-title:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
-.rg-part { font-weight: 700; color: var(--ink-2); }
-.rg-notes { display: flex; flex-direction: column; gap: var(--space-1); }
-.rg-note { border-left: 4px solid var(--go); padding: var(--space-1) 0 var(--space-1) var(--space-3); }
-.rg-note__icon { display: inline-grid; vertical-align: -.2em; margin-right: var(--space-1); color: var(--go); }
-.rg-note__icon svg { width: 1.1rem; height: 1.1rem; }
-.rg-note--teacher { border-left-color: var(--rule-strong); }
-.rg-question { font-size: var(--t-md); line-height: 1.55; overflow-wrap: anywhere; }
-.rg-ask { font-weight: 600; }
-.rg-choices { display: flex; flex-direction: column; gap: var(--space-2); }
-.rg-choice { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); min-height: 48px; width: 100%; text-align: left; padding: var(--space-3) var(--space-4); border: 2px solid var(--rule-strong); border-radius: var(--radius); background: var(--sheet); color: var(--ink); font: inherit; font-size: var(--t-md); cursor: pointer; overflow-wrap: anywhere;
-  transition: background-color var(--dur-quick) var(--ease-out), border-color var(--dur-quick) var(--ease-out); }
-.rg-choice:hover:not([aria-disabled="true"]) { border-color: var(--go); background: var(--go-soft); }
-.rg-choice:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-.rg-choice__n { font-weight: 700; color: var(--ink-2); }
-.rg-choice__text { flex: 1 1 auto; min-width: 0; font-variant-numeric: tabular-nums; }
-.rg-choice__tag { display: inline-flex; align-items: center; gap: var(--space-1); font-size: var(--t-xs); font-weight: 700; }
-.rg-choice__icon { display: inline-grid; flex: none; }
-.rg-choice__icon svg { width: 1.05rem; height: 1.05rem; }
-.rg-choice[aria-disabled="true"] { cursor: default; }
-.rg-choice.is-tried { border-style: dashed; background: var(--mark-soft); }
-.rg-choice.is-tried .rg-choice__tag { color: var(--warn); }
-.rg-choice.is-right { border-color: var(--ok); background: var(--ok-soft); }
-.rg-choice.is-right .rg-choice__tag { color: var(--ok); }
-.rg-fb { display: flex; gap: var(--space-3); align-items: flex-start; border-radius: var(--radius); padding: var(--space-3) var(--space-4); background: var(--warn-soft); border: 1px solid var(--rule); }
-.rg-fb--right { background: var(--ok-soft); border-color: var(--rule); }
-.rg-fb__icon { flex: none; width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center; background: var(--sheet); color: var(--warn); }
-.rg-fb--right .rg-fb__icon { color: var(--ok); }
-.rg-fb__icon svg { width: 1.15rem; height: 1.15rem; }
-.rg-fb__words { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
-.rg-nav { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
-.rg-btn { min-height: 44px; }
-.rg-nav .btn--primary { width: auto; }
-.rg-calc { max-width: 40rem; }
-.rg-calc, .rg-entry__note, .rg-ref__source { color: var(--ink-2); }
 .rg-sheet { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); min-width: 0; }
 .rg-sheet__toggle { align-self: flex-start; }
 .rg-sheet__icon { display: inline-grid; flex: none; color: var(--go); }
@@ -1614,20 +1413,6 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .rg-ref__formula { font-size: var(--t-md); font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .rg-ref__link { color: var(--go); font-weight: 600; display: inline-flex; align-items: center; min-height: 44px; }
 .tools-box .rg-sheet { margin-top: var(--space-1); }
-.rg-tasks { margin: var(--space-1) 0; }
-.rg-tasks__h { font-size: var(--t-xs); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); margin: 0 0 var(--space-1); }
-.rg-tasks__list { margin: 0; padding-left: 1.4rem; display: flex; flex-direction: column; gap: var(--space-1); line-height: 1.5; }
-.rg-after { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
-.rg-credit { display: none; flex-direction: column; gap: var(--space-2); border: 1px solid var(--rule); border-left: 4px solid var(--go); border-radius: var(--radius-sm); padding: var(--space-3) var(--space-4); background: var(--go-soft); }
-.rg-credit.is-on { display: flex; }
-.rg-credit h3, .rg-credit p { margin: 0; }
-.rg-credit__h { font-size: var(--t-xs); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
-.rg-credit__msg { font-size: var(--t-md); font-weight: 600; display: flex; gap: var(--space-2); align-items: baseline; }
-.rg-credit__teacher { display: flex; gap: var(--space-2); align-items: baseline; border-top: 1px dashed var(--rule-strong); padding-top: var(--space-2); }
-.rg-credit__icon { flex: none; display: inline-grid; align-self: center; color: var(--go); font-weight: 700; }
-.rg-credit__icon svg { width: 1.15rem; height: 1.15rem; }
-.rg-credit[data-level="full"] { border-left-color: var(--ok); background: var(--ok-soft); }
-.rg-credit[data-level="full"] .rg-credit__msg .rg-credit__icon { color: var(--ok); }
 .rg-end__part { display: flex; flex-direction: column; gap: var(--space-2); }
 .rg-end__part h3 { font-size: var(--t-lg); font-weight: 700; }
 .rg-end__list { list-style: none; padding: 0; display: flex; flex-direction: column; gap: var(--space-1); }
@@ -1637,8 +1422,6 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .rg-end__after { color: var(--ink-2); }
 .rg-end__skills { list-style: none; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); max-width: 32rem; }
 .rg-end__skill { min-height: 44px; font-size: var(--t-md); }
-.rg-end__lines { display: flex; flex-direction: column; gap: var(--space-1); border-left: 4px solid var(--go); background: var(--go-soft); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); }
-.rg-end__lines p:first-child { font-weight: 600; }
 .rg-end__summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; gap: var(--space-2); list-style: none; }
 .rg-end__summary::before { content: '▸'; content: '▸' / ''; color: var(--go); }
 .rg-end__byparts[open] .rg-end__summary::before { content: '▾'; content: '▾' / ''; }
@@ -1648,20 +1431,17 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .rg-tutor__table { font-size: var(--t-xs); }
 @media (max-width: 30rem) {
   .rg .btn--primary { width: auto; }
-  .rg-choice { font-size: var(--t-sm); padding: .55rem .7rem; }
   .rg-ref { padding: .6rem .7rem; }
 }
 @media (forced-colors: active) {
-  .rg, .rg-ref, .rg-ref__entry, .rg-choice, .rg-fb, .rg-credit { border-color: CanvasText; }
-  .rg-choice.is-right, .rg-credit[data-level="full"] { border-color: Highlight; }
-  .rg-choice.is-tried { border-style: dashed; }
-  .rg-btn, .rg-entry__btn, .rg-end__skill { border: 1px solid ButtonText; }
+  .rg-ref, .rg-ref__entry { border-color: CanvasText; }
+  .rg-entry__btn, .rg-end__skill { border: 1px solid ButtonText; }
+  .rg-entry__line { border-left-color: Highlight; }
   .rg-switch__track { border-color: ButtonText; }
   .rg-switch__track::after { background: ButtonText; }
   .rg-switch__input:checked + .rg-switch__track { background: Highlight; border-color: Highlight; }
   .rg-switch__input:checked + .rg-switch__track::after { background: HighlightText; }
-  .rg-entry__icon, .rg-end__icon, .rg-credit__icon, .rg-fb__icon, .rg-fb--right .rg-fb__icon, .rg-choice.is-right .rg-choice__tag { color: CanvasText; }
-  .rg-note, .rg-entry__line, .rg-end__lines { border-left-color: Highlight; }
+  .rg-entry__icon, .rg-end__icon { color: CanvasText; }
 }
 .verdict .cele { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-2); color: var(--ink); font-weight: 600; }
 .cele__badge { flex: none; display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--celebrate-soft); border: 1px solid transparent; line-height: 0; }
@@ -2044,13 +1824,7 @@ body:has(> .page--app) { background: var(--desk); }
 .page--app .ss-opt .btn--quiet { padding-inline: 0; }
 @media (max-width: 39.99rem) { .page--app .masthead h1 { font-size: var(--t-md); } }
 .page--app .sheet-more[open] > .sheet-more__sum { position: static; }
-.page--app .ask__step { border: 0; border-radius: 0; background: none; padding: 0; }
-.page--app .ask__step.ask__work { border: 0; }
-.page--app .ask__label, .page--app .ask__title { font-family: var(--font-heading); font-weight: 700; font-size: var(--t-lg); }
-.page--app .ask__choices { max-width: 34rem; }
-.page--app .ask__choice { border-radius: var(--radius); background: transparent; }
-.page--app .ask__choice.is-right { border-width: 1px; background: none; box-shadow: inset 3px 0 0 var(--ok); }
-#work.is-asking > #feedback .verdict--empty { display: none; }
+#work.is-asking > #feedback { display: none; }
 @media (max-width: 39.99rem) { .page--app .problem-line { font-size: var(--t-problem); } }
 @media (max-width: 39.99rem) {
   #work { background-image: none; }
@@ -2151,49 +1925,10 @@ body:has(> .page--app) { background: var(--desk); }
 .page--app .rv { background: var(--sheet); border: 1px solid var(--rule); border-top: 1px solid var(--rule); border-radius: 0; box-shadow: none; }
 .page--app .rv h3 { font-weight: 700; }
 .page--app .rv-worked, .page--app .rv-yours { background: none; border: 0; border-left: 1px solid var(--rule-strong); border-radius: 0; }
-.page--app .find { background: var(--sheet); border: 1px solid var(--rule); padding: var(--space-5) var(--space-5) var(--space-6); }
-@media (max-width: 39.99rem) { .page--app .find { border: 0; margin-inline: -16px; padding-inline: 16px; } }
-.page--app .find-title { font-size: var(--t-xl); font-weight: 700; }
-.page--app .find-lede, .page--app .find-intro { font-family: var(--font-body); }
-.page--app .find-problem { font-family: var(--font-body); font-size: var(--t-lg); }
-.page--app .find-lines { gap: 0; border-block: 1px solid var(--rule);
-  background-color: var(--sheet); }
-.page--app .find-line { grid-template-columns: calc(var(--gutter) - var(--space-4)) minmax(0, 1fr); min-height: var(--row); border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; background: transparent; padding-inline: var(--space-2) var(--space-4); }
-.page--app button.find-line:hover:not([aria-disabled="true"]) { background: color-mix(in srgb, var(--go-soft) 60%, transparent); }
-.page--app .find-line__no { font-weight: 400; font-size: var(--t-xs); color: var(--ink-3); }
-.page--app .find-line[data-mark="slip"] { border: 0; border-bottom: 1px solid var(--rule); background: var(--mark-soft); box-shadow: inset 3px 0 0 var(--mark); }
-.page--app .find-line__mark { background: none !important; border-radius: 0; padding: 0; font-family: var(--font-body); font-weight: 400; }
-.page--app .find-msg { background: none; border-left-width: 2px; border-radius: 0; font-family: var(--font-body); }
-.page--app .find-msg.is-yes { background: none; }
-.page--app .find-choice { border-radius: var(--radius); background: transparent; }
-.page--app .find-hint { border-style: solid; border-color: var(--rule); border-radius: 0; border-width: 0 0 0 1px; }
-.page--app .find-side__col { background: none; border: 0; border-left: 1px solid var(--rule-strong); border-radius: 0; }
-.page--app .find-side__col--slip { border-left: 3px solid var(--mark); background: none; }
-.page--app .find-side__col--fixed { border-left: 3px solid var(--ok); background: none; }
-@media (forced-colors: active) { .page--app .find-line[data-mark="slip"] { outline: 2px solid Highlight; outline-offset: -2px; } }
-.page--app .which, .page--app .path { background: var(--sheet); border: 1px solid var(--rule); padding: var(--space-5); }
-@media (max-width: 39.99rem) { .page--app .which, .page--app .path { border: 0; margin-inline: -16px; padding-inline: 16px; } }
-.page--app .which-pick, .page--app .which-item, .page--app .which-locked, .page--app .which-need { background: none; border-radius: 0; box-shadow: none; }
-.page--app .which-choice { border-radius: var(--radius); }
 .page--app .path-stage { border-radius: var(--radius); }
-.page--app .path-watch { background: none; border-radius: 0; }
 .page--app .explore { background: none; border: 0; border-left: 2px solid var(--go); border-radius: 0; box-shadow: none; padding: var(--space-2) 0 var(--space-2) var(--space-4); }
-.page--app #regents.rg { background: var(--sheet); border: 1px solid var(--rule); border-top: 1px solid var(--rule); padding: var(--space-5) var(--space-6) var(--space-6) calc(var(--space-6) + 2.5rem); }
-@media (max-width: 39.99rem) { .page--app #regents.rg { border: 0; margin-inline: -16px; padding: var(--space-4) 16px var(--space-5); } }
-.page--app .rg-eyebrow, .page--app #rg-eyebrow { text-transform: none; letter-spacing: 0; font-family: var(--font-body); font-weight: 400; color: var(--ink-2); border-bottom: 1px solid var(--rule); padding-bottom: var(--space-1); }
-.page--app .rg-title { position: relative; font-weight: 700; }
-.page--app .rg-part { font-family: var(--font-body); font-weight: 400; }
-.page--app .rg-part[data-part]::before { content: attr(data-part) ' \00b7 '; content: attr(data-part) ' \00b7 ' / ''; font-style: normal; font-weight: 600; color: var(--ink); }
-.page--app .rg-note { border-left-width: 2px; }
-.page--app .rg-question { font-family: var(--font-body); font-size: var(--t-lg); }
-.page--app .rg-choice { border-width: 1px; border-radius: var(--radius); background: transparent; }
-.page--app .rg-choice__n { font-family: var(--font-body); color: var(--ink-2); min-width: 2rem; }
-.page--app .rg-choice:hover:not([aria-disabled="true"]) { background: var(--go-soft); }
-.page--app .rg-choice.is-right { border-width: 2px; }
-.page--app .rg-fb { border-radius: 0; background: none; border: 0; border-left: 2px solid var(--rule-strong); }
-.page--app .rg-fb--right { background: none; border-left-color: var(--ok); }
-.page--app .rg-ref, .page--app .rg-credit { background: none; border-radius: 0; box-shadow: none; }
 .page--app .rg-switch__track { border-radius: 999px; }
+.page--app .rg-ref { background: none; border-radius: 0; box-shadow: none; }
 .page--app .gl-pop { background: var(--sheet); border: 1px solid var(--rule-strong); border-radius: var(--radius); box-shadow: var(--shadow-2); }
 .page--app .gl-pop .gl-pop__title { font-weight: 700; }
 .page--app .gl-pop__tag { font-family: var(--font-body); }
@@ -2213,7 +1948,6 @@ body:has(> .page--app) { background: var(--desk); }
 .page--app .teacher-toggle { font-weight: 600; }
 .page--app .school-note { background: none; border: 0; border-left: 2px solid var(--rule-strong); border-radius: 0; font-family: var(--font-body); }
 @media (forced-colors: active) {
-  .page--app .find-line[data-mark="slip"] { border: 2px solid Highlight; outline: 0; }
 }
 .page--app .pm-demo.is-on { background: var(--go-soft); border-color: var(--go); }
 @media (max-width: 39.99rem) {
@@ -2222,7 +1956,7 @@ body:has(> .page--app) { background: var(--desk); }
 @media (forced-colors: active) { .page--app .pm-demo.is-on, .page--app .btn.pm-demo.is-on:hover:not([disabled]), .page--app .btn.pm-demo.is-on:active:not([disabled]) { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; filter: none; } .page--app .pm-demo.is-on:focus-visible { outline-color: CanvasText; } }
 @media (max-width: 30rem) { .page--app .hud-main { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 39.99rem) { #work > .gl-pop { width: auto; max-width: min(22rem, calc(100% - 32px)); } }
-.page--app :is(.eyebrow, .explore-label, .find-side__title, .own-or, .rv-worked__n, .rg-ref__group, .rg-tasks__h, .rg-credit__h) { text-transform: none; letter-spacing: 0; }
+.page--app :is(.eyebrow, .explore-label, .rv-worked__n, .rg-ref__group) { text-transform: none; letter-spacing: 0; }
 .page--app .eyebrow:not(.masthead .eyebrow) { font-family: var(--font-body); font-weight: 400; font-size: var(--t-xs); color: var(--ink-2); }
 .page--app .tree-strip__title.eyebrow { font-style: normal; font-weight: 700; color: var(--ink); font-size: var(--t-md); }
 #work > .sheet-head:has(.sheet-more[open]) { position: static; padding-inline: calc(var(--gutter) + var(--space-4)) var(--space-4); }
@@ -2241,14 +1975,6 @@ body:has(> .page--app) { background: var(--desk); }
 .page--app .pr-save__sum:hover { color: var(--ink); text-decoration: underline; text-underline-offset: .2em; }
 .page--app .pr-save__box[open] { padding-bottom: var(--space-3); border-bottom: 1px solid var(--rule); }
 .page--app .pr-save__sum::before { content: ''; flex: none; align-self: center; }
-.page--app #main #view-practice :is(#regents.rg, .find) {
-  --sheet-pad: calc(var(--gutter) + var(--space-4)); --sheet-end: var(--space-5);
-  position: relative; background-color: var(--sheet); border: 1px solid var(--rule); border-radius: 0; box-shadow: none;
-  padding: var(--space-5) var(--sheet-end) var(--space-6) var(--sheet-pad); max-width: none;  }
-@media (max-width: 39.99rem) {
-  .page--app #main #view-practice :is(#regents.rg, .find) { --sheet-pad: 16px; --sheet-end: 16px; border-inline: 0; margin-inline: -16px; padding: var(--space-4) var(--sheet-end) var(--space-5) var(--sheet-pad); }
-}
-.page--app .find .find-lines { margin-inline: calc(-1 * var(--sheet-pad)) calc(-1 * var(--sheet-end)); }
 .page--app .exm-card, .page--app .next .example { border-left: 0; padding-left: 0; }
 .page--app .exm-steps { padding-left: 1.75rem; list-style: none; counter-reset: exm; }
 .page--app .exm-steps > li { position: relative; counter-increment: exm; }
@@ -2259,7 +1985,6 @@ body:has(> .page--app) { background: var(--desk); }
 .page--app .ss-idea__line::before { content: '\2013'; content: '\2013' / ''; position: absolute; left: -1.25rem; color: var(--ink-3); }
 .page--app :is(.ex-move, .ex-why, .lost-plain, .lost-row) > .ex-tag { font-family: var(--font-body); font-style: normal; font-weight: 600; color: var(--ink-2); }
 .page--app :is(.ex-move, .ex-why, .lost-plain, .lost-row) > .ex-tag::after { content: ':'; content: ':' / ''; }
-.page--app .rg-question { font-family: var(--font-body); font-size: var(--t-lg); }
 .page--app .rg-ref { border: 0; border-top: 1px solid var(--rule); padding: var(--space-3) 0 0; }
 .page--app .rg-ref__group { font-family: var(--font-heading); font-size: var(--t-md); font-weight: 700; color: var(--ink); margin-top: var(--space-3); border-bottom: 1px solid var(--rule); padding-bottom: var(--space-1); }
 .page--app .rg-ref__list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--space-6); margin: 0; }
@@ -2299,11 +2024,10 @@ body:has(> .page--app) { background: var(--desk); }
 .page--app .ss-opt, .page--app .pr-save { margin: 0; }
 #work:has(#feedback-body > .verdict--ok):not(:has(#lines.is-stale)) > .check-row .check-hint { display: none; }
 .page--app :is(.hint-tag, .ex-tag, .story-tag, .example-note, .row-badge, .look-box__note, .pm-of, .found__title, .exm-level,
-  .lost-note, .lost-legend__key, .qc-open__why, .qc-sample__label, .find-lede, .find-intro, .find-line__mark, .rg-eyebrow, #rg-eyebrow, .rg-part,
+  .lost-note, .lost-legend__key, .qc-open__why, .qc-sample__label,
   .gl-pop__tag, .school-note, .eyebrow, .cl-why__mark) { font-style: normal; }
 .page--app .hint[data-sign] ~ .hint[data-sign]::after { content: none; }
-.page--app :is(.find-xp, .tree-find__n, .nm-xp, .nm-lit, .tree-strip__named, .tree-named, .tree-node__named, .tree-node__start) :is(svg, .icon, .ico) { display: none; }
-.page--app .find-xp { font-weight: 400; color: var(--ink-2); font-size: var(--t-xs); }
+.page--app :is(.tree-find__n, .nm-xp, .nm-lit, .tree-strip__named, .tree-named, .tree-node__named, .tree-node__start) :is(svg, .icon, .ico) { display: none; }
 .page--app :is(.us-skill, .nm-chip, .nm-count, .nm-row__icon, .nm-chip__x) { border-radius: var(--radius); }
 .page--app .us-skill :is(svg, .icon) { display: none; }
 .page--app .tree-node__start { background: none; color: var(--ink-2); padding: 0; font-weight: 600; }
@@ -2311,11 +2035,6 @@ body:has(> .page--app) { background: var(--desk); }
 .page--app .session .chip { display: inline; border: 0; border-radius: 0; padding: 0; background: none; font-weight: 400; min-height: 0; }
 .page--app .session .chip + .chip::before { content: ' \00b7 '; content: ' \00b7 ' / ''; color: var(--ink-3); }
 @media (forced-colors: active) { .page--app .session .chip { border: 0; } }
-.page--app .own-ex { border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; padding-inline: 0; justify-content: flex-start; color: var(--go); font-family: var(--font-math); }
-.page--app .own-ex:hover { background: none; text-decoration: underline; }
-.page--app .ask__step { border: 0; border-top: 1px solid var(--rule); border-radius: 0; background: none; box-shadow: none; padding: var(--space-3) 0 0; }
-.page--app .ask__hint, .page--app .which-fb, .page--app .find-msg, .page--app .rg-note, .page--app .rg-end__lines, .page--app .own-reading { border-left: 0; background: none; padding-left: 0; border-radius: 0; }
-@media (forced-colors: active) { .page--app .ask__step { border-top-color: CanvasText; } }
 .page--app #lines .row .row-del { opacity: 0; transition: opacity var(--dur-quick) var(--ease-out); }
 .page--app #lines .row:is(:hover, :focus-within) .row-del { opacity: 1; }
 @media (hover: none) { .page--app #lines .row .row-del { opacity: .55; } }
@@ -2323,7 +2042,6 @@ body:has(> .page--app) { background: var(--desk); }
 :root:not(.is-core) .page--app .sheet-tools > .keys-show { display: inline-flex; align-self: flex-start; }
 :root:not(.is-core) .page--app .sheet-tools:not(.keys-shown) > #keys { display: none; }
 .page--app #view-tree .field-note, .page--app .hint-src { font-size: var(--t-xs); }
-@media (forced-colors: active) { .page--app :is(.ask__hint, .which-fb, .find-msg, .rg-note, .rg-end__lines, .own-reading) { border-left: 4px solid CanvasText; padding-left: var(--space-3); } }
 .page--app .masthead { background: var(--night); color: var(--on-night); border-image: linear-gradient(var(--night), var(--night)) fill 0 / 0 / 0 100vmax; margin-top: calc(-1 * var(--space-3)); padding-block: var(--space-2); }
 .page--app .masthead h1 { color: var(--on-night); font-weight: 700; letter-spacing: -.01em; }
 .page--app .masthead .lang-btn, .page--app .masthead .btn.lang-btn { color: var(--on-night); border-radius: var(--radius-pill); }
@@ -2337,14 +2055,10 @@ body:has(> .page--app) { background: var(--desk); }
 .page--app h1, .page--app h2, .page--app h3, .page--app h4 { font-weight: 700; letter-spacing: -.01em; line-height: 1.2; }
 #work { background-color: var(--sheet); border-block: 1px solid var(--edge); }
 @media (min-width: 40rem) { #work { border: 1px solid var(--edge); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); } }
-.page--app #main #view-practice :is(#regents.rg, .find) { border-color: var(--edge); }
-@media (min-width: 40rem) {
-  .page--app #main #view-practice :is(#regents.rg, .find) { border-radius: var(--radius-lg); box-shadow: var(--shadow-1); }
-}
 .btn, .page--app .btn { border-radius: var(--radius-pill); }
 a { color: var(--go-ink); }
 .page--app .teacher, .page--app .ho-card, .page--app .tree-tutor-summary { background: var(--teacher-soft); border-color: var(--edge); border-radius: var(--radius); }
-.page--app :is(.btn, summary, .tab, .problem-btn, .find-choice, .rg-choice, .ask__choice, .dp-opt__face, .view-tab, .go-line, .gl-term, .row-del, .key) { -webkit-tap-highlight-color: var(--go-soft); }
+.page--app :is(.btn, summary, .tab, .problem-btn, .choice, .dp-opt__face, .view-tab, .go-line, .gl-term, .row-del, .key) { -webkit-tap-highlight-color: var(--go-soft); }
 .page--app .btn { border: 2px solid transparent; border-radius: var(--radius-pill); font-family: var(--font-body); font-size: var(--t-sm); font-weight: 700; line-height: 1.25; }
 .page--app .btn--primary { background: var(--go); border-color: var(--go); color: var(--on-go); padding: var(--space-2) var(--space-5); box-shadow: 0 3px 0 var(--go-edge); text-decoration: none; }
 .page--app .btn--primary:hover:not([disabled]):not([aria-disabled="true"]) { background: var(--go-ink); border-color: var(--go-ink); filter: none; box-shadow: 0 3px 0 var(--go-edge); }
@@ -2366,20 +2080,17 @@ a { color: var(--go-ink); }
 .page--app summary:active { filter: brightness(.88); }
 .page--app summary.btn { text-decoration: none; }
 .page--app .keys-show { text-decoration: none; }
-.page--app :is(.find-choice, .rg-choice, .ask__choice) { border: 1px solid var(--rule-strong); border-radius: var(--radius); background: var(--sheet); color: var(--ink); }
-.page--app :is(button.find-choice, .rg-choice, .ask__choice):hover:not([aria-disabled="true"]) { border-color: var(--go); background: var(--go-soft); }
-.page--app :is(button.find-choice, .rg-choice, .ask__choice):active:not([aria-disabled="true"]) { filter: brightness(.94); }
-.page--app :is(.rg-choice.is-picked, .ss-sure__btn.is-picked, .tab[aria-selected="true"], .problem-btn[aria-pressed="true"]) { border: 2px solid var(--go); background: var(--go-soft); color: var(--ink); font-weight: 700; box-shadow: none; }
+.page--app :is(.choice.is-picked, .ss-sure__btn.is-picked, .tab[aria-selected="true"], .problem-btn[aria-pressed="true"]) { border: 2px solid var(--go); background: var(--go-soft); color: var(--ink); font-weight: 700; box-shadow: none; }
 .page--app .dp-opt__input:checked + .dp-opt__face { border: 2px solid var(--go); background: var(--go-soft); font-weight: 700; }
-.page--app :is(.rg-choice.is-tried, .ask__choice.is-off, button.find-choice[aria-disabled="true"]) { border: 1px dashed var(--rule-strong); background: var(--neutral-soft); color: var(--ink-2); }
-.page--app :is(.rg-choice.is-right, .ask__choice.is-right, .find-choice--still.is-right) { border: 2px solid var(--ok); background: var(--ok-soft); color: var(--ink); box-shadow: none; }
+.page--app .choice.is-tried { border: 1px dashed var(--rule-strong); background: var(--neutral-soft); color: var(--ink-2); }
+.page--app .choice.is-right { border: 2px solid var(--ok); background: var(--ok-soft); color: var(--ink); box-shadow: none; }
 .page--app .cl-why__choice.is-tried label { color: var(--ink-2); text-decoration: line-through; text-decoration-color: var(--rule-strong); }
 @media (forced-colors: active) {
   .page--app .btn--primary { box-shadow: none; }
   .page--app .btn { transition: none; }
   .page--app .ss-sure__btn.is-picked { border: 3px solid Highlight; }
-  .page--app :is(.rg-choice.is-picked, .ss-sure__btn.is-picked, .tab[aria-selected="true"], .problem-btn[aria-pressed="true"]), .page--app .dp-opt__input:checked + .dp-opt__face { border-color: Highlight; }
-  .page--app :is(.rg-choice.is-right, .ask__choice.is-right, .find-choice--still.is-right) { border-color: Highlight; }
+  .page--app :is(.choice.is-picked, .ss-sure__btn.is-picked, .tab[aria-selected="true"], .problem-btn[aria-pressed="true"]), .page--app .dp-opt__input:checked + .dp-opt__face { border-color: Highlight; }
+  .page--app .choice.is-right { border-color: Highlight; }
 }
 #work.is-solved #btn-check { display: none; }
 .check-row > .check-row__next { margin: 0; display: contents; }
@@ -2415,8 +2126,8 @@ a { color: var(--go-ink); }
 .page--app .foot summary, .page--app .pr-save__sum, .page--app .tree-fold__summary, .page--app .help-earlier__sum, .page--app .pick-fold > summary { color: var(--go-ink); }
 .page--app .ss .ss-title, .page--app #ss-box .ss-title, .page--app .ss[data-folded="true"] .ss-title { font-size: var(--t-lg); font-weight: 700; }
 .page--app .verdict h3, .page--app #tree-diag.diag h3, .page--app .step-title { font-weight: 700; }
-.page--app #pick-panel:not([data-wide]) .tab { color: var(--go-ink); }
-.page--app #pick-panel:not([data-wide]) .tab[aria-selected="true"] { color: var(--ink); background: var(--go-soft); }
+.page--app #pick-panel .tab { color: var(--go-ink); }
+.page--app #pick-panel .tab[aria-selected="true"] { color: var(--ink); background: var(--go-soft); }
 .page--app #view-practice:not([hidden]) { min-height: calc(100vh - 5rem); }
 .page--app .masthead { column-gap: var(--space-3); row-gap: var(--space-1); }
 .page--app .masthead h1 { order: -2; }
@@ -2442,11 +2153,10 @@ a { color: var(--go-ink); }
   #view-practice { display: flow-root; --side-w: clamp(22rem, calc(100cqw - 40rem), 27.5rem); }
   #view-practice > * { margin-bottom: var(--gap-2); margin-inline-end: calc(var(--side-w) + var(--space-5)); }
   #view-practice > :is(#ss-box:not([data-form="card"]), #rv-slot-top) { margin-inline-end: 0; clear: both; }
-  #view-practice > #pick-panel[data-wide] { clear: both; }
-  #view-practice > #regents, #view-practice:has(> #work[hidden]) > :is(#pick-panel[data-wide], #rv-slot-top) { margin-inline: auto; max-width: 60rem; clear: both; }
-  #view-practice > :is(#ss-box[data-form="card"], #here, #pick-panel:not([data-wide])) { float: right; clear: right; width: var(--side-w); margin-inline-end: 0; box-sizing: border-box; }
-  #view-practice > :is(#here, #pick-panel:not([data-wide])) { margin-top: 0; }
-  #view-practice > #here:not([hidden]), #view-practice > #here[hidden] + #pick-panel:not([data-wide]) { margin-top: var(--side-push, 0px); }
+  #view-practice:has(> #work[hidden]) > #rv-slot-top { margin-inline: auto; max-width: 60rem; clear: both; }
+  #view-practice > :is(#ss-box[data-form="card"], #here, #pick-panel) { float: right; clear: right; width: var(--side-w); margin-inline-end: 0; box-sizing: border-box; }
+  #view-practice > :is(#here, #pick-panel) { margin-top: 0; }
+  #view-practice > #here:not([hidden]), #view-practice > #here[hidden] + #pick-panel { margin-top: var(--side-push, 0px); }
   #work { --margin-w: var(--side-w); }
 }
 .page--app #ss-box:not([data-mode="run"]) { display: block; padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4); margin-top: 0; background: var(--desk-2); border: 1px solid var(--edge); border-radius: var(--radius); }
@@ -2487,27 +2197,27 @@ a { color: var(--go-ink); }
 .page--app .pips__pip.is-on { background: var(--ok); border-color: var(--ok); }
 @media (forced-colors: active) { .page--app .pips__pip { border-color: CanvasText; } .page--app .pips__pip.is-on { forced-color-adjust: none; background: CanvasText; } .page--app .ss-stops__dot { border-color: CanvasText; } }
 .page--app :is(#here, #pick-panel) { padding: var(--space-3) var(--space-4); background: var(--sheet); border: 1px solid var(--edge); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); }
-.page--app #pick-panel[data-wide] { padding: var(--space-4) var(--space-5) var(--space-5); }
-@media (max-width: 39.99rem) { .page--app #pick-panel[data-wide] { padding-inline: var(--space-4); } }
-.page--app #pick-panel:not([data-wide]) { gap: var(--space-2); }
-.page--app #pick-panel:not([data-wide]) .pick-fold > summary { border: 2px solid var(--go); border-radius: var(--radius-pill); padding: var(--space-2) var(--space-4); min-height: 44px; background: var(--sheet); width: fit-content; max-width: 100%; }
-.page--app #pick-panel:not([data-wide]) .pick-fold > summary:hover { background: var(--go-soft); }
-.page--app #pick-panel:not([data-wide]) .pick-fold[open] > summary { margin-bottom: var(--space-3); }
-.page--app #pick-panel:not([data-wide]) .pick-fold__note { display: none; }
-.page--app #pick-panel:not([data-wide]) .problems { grid-template-columns: minmax(0, 1fr); }
+.page--app #pick-panel { gap: var(--space-2); }
+.page--app #pick-panel .pick-fold > summary { border: 2px solid var(--go); border-radius: var(--radius-pill); padding: var(--space-2) var(--space-4); min-height: 44px; background: var(--sheet); width: fit-content; max-width: 100%; }
+.page--app #pick-panel .pick-fold > summary:hover { background: var(--go-soft); }
+.page--app #pick-panel .pick-fold[open] > summary { margin-bottom: var(--space-3); }
+.page--app #pick-panel .pick-fold__note { display: none; }
+.page--app #pick-panel .problems { grid-template-columns: minmax(0, 1fr); }
 #view-practice > #here:not([hidden]):has(+ #pick-panel:not([data-wide]):not([hidden])) { margin-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-bottom-color: var(--rule); box-shadow: none; }
 #view-practice > #here:not([hidden]) + #pick-panel:not([data-wide]) { margin-top: 0; border-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
 #view-practice > #here:not([hidden]):has(+ #pick-panel:not([data-wide]):not([hidden])) { margin-bottom: calc(-1 * var(--gap-2)); }
 @container app (min-width: 62rem) { #view-practice > #here:not([hidden]):has(+ #pick-panel:not([data-wide]):not([hidden])) { margin-bottom: 0; } }
 @container app (min-width: 62rem) {
-  #view-practice > #ss-box[data-form="card"]:not([hidden]):has(+ #rv-slot-top[hidden] + #here[hidden] + #pick-panel:not([data-wide]):not([hidden])) { margin-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-bottom-color: var(--rule); box-shadow: none; }
-  #view-practice > #ss-box[data-form="card"]:not([hidden]) + #rv-slot-top[hidden] + #here[hidden] + #pick-panel:not([data-wide]) { margin-top: 0; border-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
+  #view-practice > #ss-box[data-form="card"]:not([hidden]):has(+ #rv-slot-top[hidden] + #here[hidden] + #pick-panel:not([hidden])) { margin-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-bottom-color: var(--rule); box-shadow: none; }
+  #view-practice > #ss-box[data-form="card"]:not([hidden]) + #rv-slot-top[hidden] + #here[hidden] + #pick-panel { margin-top: 0; border-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
 }
 #work { gap: 0; padding: 0 0 var(--space-4); background-color: var(--sheet); border-block: 1px solid var(--edge); }
 @media (min-width: 40rem) { #work { padding: 0 0 var(--space-5); border: 1px solid var(--edge); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); } }
 #work > .sheet-head { min-height: 0; height: 0; padding: 0; justify-content: flex-start; }
 #work { --text-edge: calc(var(--gutter) + .5rem); }
-#work > :not(#lines):not(#feedback):not(.sheet-head) { margin-inline-start: var(--text-edge); margin-inline-end: var(--space-5); }
+#work > :not(#lines):not(#feedback):not(.sheet-head) { margin-inline-start: calc(var(--text-edge) - var(--box-in, 0px)); margin-inline-end: var(--space-5); }
+#work > .sheet-tools { --box-in: calc(var(--space-3) + 2px); }
+#work > .speak-area { --box-in: calc(var(--space-2) + 2px); }
 #work > :is(.sample-undo, .boss-banner, .rg-tasks, .example-note, .which-pick, .ask, .sheet-tools, .gd, .explore-offer, .explore, .ss-sure, .check-row, .next-offer, .help-panel):not([hidden]) { margin-top: var(--space-3); }
 #work > .help-panel:empty { display: none; }
 #work > .help-panel { margin-inline: 0; padding: var(--space-4) var(--space-5) 0 var(--text-edge); border-top: 2px solid var(--rule); display: flex; flex-direction: column; gap: var(--space-4); }
@@ -2517,11 +2227,11 @@ a { color: var(--go-ink); }
 .page--app .problem-line > span > .verb:first-child, .page--app .problem-line > .verb:first-child { display: block; margin-bottom: var(--space-1); font-family: var(--font-body); font-size: var(--t-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
 .page--app .problem-line .math-run { white-space: normal; }
 .page--app .problem-line .math-seg { white-space: nowrap; }
-#work > .speak-area { margin-block: calc(-1 * var(--space-2)) var(--space-2); margin-inline-start: calc(var(--text-edge) - var(--space-3)); }
+#work > .speak-area { margin-block: calc(-1 * var(--space-2)) var(--space-2); }
 #work > .example-note:not([hidden]) { margin-top: 0; padding: 0 0 var(--space-2); }
 @container app (min-width: 48rem) {
   #work > .speak-area:has(button) { position: absolute; top: var(--space-3); right: var(--space-4); margin: 0; }
-  #work.speak-under > .speak-area:has(button) { position: static; margin-block: calc(-1 * var(--space-2)) var(--space-2); margin-inline: calc(var(--text-edge) - var(--space-3)) var(--space-5); }
+  #work.speak-under > .speak-area:has(button) { position: static; margin-block: calc(-1 * var(--space-2)) var(--space-2); }
 }
 #work > #lines { border-top: 2px solid var(--rule); border-bottom: 1px solid var(--rule); }
 .page--app .row { min-height: var(--row); border-bottom: 1px solid var(--rule); position: relative; }
@@ -2559,7 +2269,6 @@ a { color: var(--go-ink); }
 .page--app .row.is-after { box-shadow: none; }
 @container sheet (max-width: 29.99rem) { .page--app .row.is-wrong .row-note { width: fit-content; margin: 0 var(--space-2) var(--space-2); } }
 .page--app .sheet-tools { gap: var(--space-1) var(--space-2); position: relative; }
-#work > .sheet-tools { margin-inline-start: calc(var(--text-edge) - var(--space-3)); }
 @container sheet (min-width: 48rem) {
   .page--app .row-status, .page--app .sheet:not(.is-stale) .row.is-unchecked .row-status--unchecked { display: inline-flex; grid-column: 3; grid-row: 1; margin: 0 var(--space-2); padding: 0; border: 0; background: none; font-size: var(--t-xs); font-weight: 700; }
   .page--app .row-status .ico { display: none; }
@@ -2593,7 +2302,7 @@ a { color: var(--go-ink); }
   #work.is-solved #feedback-body > :is(.nm-offer, .explain, .ck-why, .cl-why) { border-top: 0; padding-top: 0; }
 }
 @media (prefers-reduced-motion: no-preference) { #work.note-side #feedback-body > :is(.verdict, .coach, .look-box) { animation: note-in var(--dur-quick) var(--ease-out) both; } }
-#work.is-opening #btn-check { display: none; }
+#work:is(.is-opening, .is-waiting) #btn-check { display: none; }
 @media (max-width: 39.99rem) {
   :root { --gutter: 3.75rem; }
   #work { --text-edge: var(--space-4); }
@@ -2919,10 +2628,242 @@ a { color: var(--go-ink); }
 .page--app .rv { width: 100%; max-width: 46rem; margin-inline: auto; padding: var(--space-5) var(--space-6); border: 1px solid var(--edge); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); }
 @media (max-width: 39.99rem) { .page--app .rv { width: auto; margin-inline: -16px; padding: var(--space-4) 16px; border-inline: 0; border-radius: 0; } }
 .page--app :is(.qc--run, .ss-stage, .rv) .speak { margin: calc(-1 * var(--space-1)) 0 calc(-1 * var(--space-1)) calc(-1 * var(--space-2) - 2px); }
-.page--app .rg-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4) var(--space-5); }
-.page--app .rg-bar > .rg-title { flex: 0 1 auto; min-width: 0; }
-.page--app .rg-bar > .trail { flex: none; }
-@media (min-height: 30rem) { .page--app #regents[data-phase="mc"] .rg-bar { position: sticky; top: 0; z-index: 5; margin-inline: calc(-1 * var(--sheet-pad)) calc(-1 * var(--sheet-end)); padding: var(--space-2) var(--sheet-end) var(--space-2) var(--sheet-pad); background: var(--sheet); } }
+.page--app .mode { --text-edge: calc(var(--gutter) + .5rem); --end-edge: var(--space-5);
+  display: flex; flex-direction: column; gap: var(--space-3); box-sizing: border-box; min-width: 0; margin: 0; padding: var(--space-4) var(--end-edge) var(--space-5) var(--text-edge);
+  background: var(--sheet); border: 1px solid var(--edge); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); }
+.page--app .mode[hidden], #view-practice > #pick-panel[hidden] ~ #topic-body { display: none; }
+#view-practice > #topic-body { min-width: 0; }
+@media (max-width: 39.99rem) {
+  .page--app .mode { --text-edge: var(--space-4); --end-edge: var(--space-4); margin-inline: -16px; border-inline: 0; border-radius: 0; box-shadow: none; padding-bottom: var(--space-4); }
+  .page--app .find-line__gut { gap: var(--space-2); padding-inline: var(--space-1); }
+}
+#view-practice[data-way]:has(> #work:not([hidden])) > #topic-body > .mode, #view-practice[data-way]:has(> #work:not([hidden])) > #regents { border-bottom: 0; border-end-start-radius: 0; border-end-end-radius: 0; box-shadow: none; padding-bottom: var(--space-4); }
+#view-practice[data-way]:has(> #work:not([hidden])) > :is(#topic-body, #regents:not([hidden])) { margin-bottom: calc(-1 * var(--gap-2)); }
+#view-practice[data-way] > #work { border-top: 2px solid var(--rule); border-start-start-radius: 0; border-start-end-radius: 0; }
+@container app (min-width: 62rem) { #view-practice[data-way]:has(> #work:not([hidden])) > :is(#topic-body, #regents:not([hidden])) { margin-bottom: 0; } }
+.page--app .mode__head { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.page--app .mode__name, #work > .problem-line[data-kicker]::before { font-family: var(--font-body); font-size: var(--t-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; line-height: 1.3; color: var(--ink-2); }
+.page--app .mode__name { margin: 0; }
+#work > .problem-line[data-kicker]::before { content: attr(data-kicker); content: attr(data-kicker) / ''; display: block; margin-bottom: var(--space-1); }
+.page--app .mode__title { margin: 0; min-width: 0; font-size: var(--t-xl); overflow-wrap: break-word; text-wrap: balance; }
+.page--app .mode__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); min-width: 0; }
+.page--app .mode__bar > .trail { flex: none; }
+.page--app .mode__step { margin: 0; font-family: var(--font-heading); font-size: var(--t-lg); font-weight: 700; line-height: 1.25; letter-spacing: -.01em; color: var(--ink); text-wrap: pretty; overflow-wrap: break-word; }
+.page--app .mode__q { margin: 0; font-size: var(--t-md); font-weight: 700; line-height: 1.35; color: var(--ink); max-width: 40rem; text-wrap: pretty; }
+.page--app .mode__lede { margin: 0; font-size: var(--t-md); color: var(--ink-2); max-width: 40rem; text-wrap: pretty; }
+.page--app :is(.mode, .ask) .field-note { margin: 0; color: var(--ink-2); max-width: 40rem; }
+.page--app .mode__problem { margin: 0; padding: 0; min-height: 0; font-family: var(--font-math); font-size: var(--t-problem); font-weight: 700; line-height: 1.2; color: var(--ink); overflow-wrap: break-word; }
+.page--app .mode__problem > span > .verb:first-child { display: block; margin-bottom: var(--space-1); font-family: var(--font-body); font-size: var(--t-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+.page--app .mode__problem .math-run { white-space: normal; }
+.page--app .mode__problem .math-seg { white-space: nowrap; }
+.page--app .mode__problem.story, .page--app .mode__problem .story { font-family: var(--font-body); font-size: var(--t-lg); font-weight: 400; line-height: 1.5; max-width: 38rem; text-wrap: pretty; }
+.page--app .mode .speak { margin: calc(-1 * var(--space-1)) 0 calc(-1 * var(--space-1)) calc(-1 * var(--space-2) - 2px); }
+.page--app .choices { list-style: none; display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; max-width: 40rem; margin: 0; padding: 0; }
+.page--app .choice { --edge-w: 1px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-3); box-sizing: border-box; width: 100%; min-height: 3rem;
+  padding: calc(var(--space-2) - var(--edge-w)) calc(var(--space-4) - var(--edge-w)); border: var(--edge-w) solid var(--rule-strong); border-radius: var(--radius); background: var(--sheet); color: var(--ink);
+  font: inherit; font-size: var(--t-md); font-weight: 600; line-height: 1.35; text-align: start; overflow-wrap: break-word; }
+.page--app :is(button, label).choice { cursor: pointer; }
+.page--app :is(button, label).choice:hover:not([aria-disabled="true"], .is-right, .is-tried) { border-color: var(--go); background: var(--go-soft); }
+.page--app .choice:active:not([aria-disabled="true"], li) { filter: brightness(.94); }
+.page--app .choice:is(.is-right, .is-picked) { --edge-w: 2px; }
+.page--app .choice[aria-disabled="true"] { cursor: default; }
+.page--app .choice__main { display: flex; align-items: center; gap: var(--space-3); min-width: 0; max-width: 100%; }
+.page--app .choice__n { flex: none; min-width: 1.75rem; font-weight: 700; color: var(--ink-2); }
+.page--app .choice__words { min-width: 0; }
+.page--app .choice__tag { display: inline-flex; align-items: center; gap: .375rem; font-size: var(--t-xs); font-weight: 700; line-height: 1.3; color: var(--ink-2); }
+.page--app .choice__icon { flex: none; display: inline-grid; place-items: center; width: 1.25rem; height: 1.25rem; }
+.page--app .choice__icon svg { width: 1.125rem; height: 1.125rem; }
+.page--app .choice.is-right .choice__tag { color: var(--ok); }
+.page--app .choice.is-right .choice__icon { border-radius: 50%; background: var(--ok); color: var(--on-celebrate); }
+.page--app .choice.is-right .choice__icon svg { width: .875rem; height: .875rem; stroke-width: 3; }
+.page--app .choice.is-picked .choice__tag { color: var(--go-ink); }
+.page--app .choice input { flex: none; width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--go); }
+.page--app .choice.is-right input { accent-color: var(--ok); }
+.page--app .choice.is-tried input { accent-color: var(--ink-3); }
+.page--app .choice:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+.page--app .choice input:focus-visible { outline: 0; }
+.page--app .choices.is-still .choice:not(.is-right, .is-tried), .page--app .choice[aria-disabled="true"]:not(.is-right, .is-tried, .is-picked) { border-color: var(--rule); color: var(--ink-2); font-weight: 400; }
+.page--app .choices.is-still .choice { min-height: 2.75rem; }
+.page--app .mode-note { display: flex; align-items: flex-start; gap: var(--space-3); box-sizing: border-box; min-width: 0; max-width: 40rem; margin: 0; padding: var(--space-3) var(--space-4) var(--space-3) var(--space-3); border-radius: var(--radius); background: var(--sheet-2); font-size: var(--t-md); font-weight: 400; line-height: 1.45; color: var(--ink); }
+.page--app .mode-note__icon { flex: none; display: grid; place-items: center; width: 1.625rem; height: 1.625rem; border-radius: 50%; background: var(--neutral-soft); color: var(--ink-2); }
+.page--app .mode-note__icon svg { width: 1.125rem; height: 1.125rem; }
+.page--app .mode-note__words { min-width: 0; display: flex; flex-direction: column; gap: var(--space-1); overflow-wrap: break-word; }
+.page--app .mode-note__words > p { margin: 0; }
+.page--app .mode-note__name { font-size: var(--t-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+.page--app .mode-note[data-kind="yes"] { background: var(--ok-soft); }
+.page--app .mode-note[data-kind="yes"] > .mode-note__icon { background: var(--ok); color: var(--on-celebrate); }
+.page--app .mode-note[data-kind="yes"] > .mode-note__icon svg { width: 1rem; height: 1rem; stroke-width: 3; }
+.page--app .mode-note[data-kind="again"], .page--app .mode-note[data-kind="hint"] { background: var(--warn-soft); }
+.page--app .mode-note[data-kind="again"] > .mode-note__icon { background: var(--mark); color: var(--on-mark); }
+.page--app .mode-note[data-kind="hint"] > .mode-note__icon { background: var(--go-soft); color: var(--go-ink); }
+.page--app .mode__yours { margin: 0; max-width: 40rem; font-size: var(--t-md); color: var(--ink-2); overflow-wrap: anywhere; }
+.page--app .mode__yours-label { font-weight: 700; }
+.page--app .mode__box { display: block; box-sizing: border-box; width: 100%; max-width: 40rem; min-width: 0; min-height: 3rem; margin: 0; padding: var(--space-2) var(--space-3); border: 1px solid var(--rule-strong); border-radius: var(--radius); background: var(--sheet); color: var(--ink); font: inherit; font-size: var(--t-md); }
+.page--app .mode__box--math { font-family: var(--font-math); font-size: var(--t-lg); font-variant-numeric: tabular-nums; }
+.page--app textarea.mode__box { min-height: 5.5rem; line-height: 1.45; resize: vertical; }
+.page--app .mode__acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); margin-top: var(--space-1); }
+.page--app .mode__acts > .btn { min-height: 3rem; margin: 0; }
+.page--app .mode__acts > .btn--primary { width: auto; }
+.page--app .mode__acts > .btn--quiet:first-child { margin-inline-start: calc(-1 * var(--space-3) - 2px); }
+@media (max-width: 39.99rem) {
+  .page--app .mode__title { font-size: var(--t-lg); }
+  .page--app .mode__step { font-size: var(--t-md); }
+  .page--app .mode__problem { font-size: var(--t-lg); }
+  .page--app .mode__acts > .btn--primary { flex: 1 1 100%; justify-content: center; }
+  .page--app .mode__acts > .btn--primary ~ .btn--quiet:last-child { margin-inline-start: calc(-1 * var(--space-3) - 2px); }
+}
+@media (forced-colors: active) {
+  .page--app :is(.mode, .choice, .mode-note, .mode__box) { border-color: CanvasText; }
+  .page--app .mode-note { border: 1px solid CanvasText; border-inline-start-width: 4px; }
+  .page--app .choice.is-right { border-color: Highlight; }
+  .page--app .choice.is-tried { border-style: dashed; }
+  .page--app .choice .choice__icon, .page--app .mode-note > .mode-note__icon { background: Canvas !important; color: CanvasText; border: 2px solid CanvasText; border-radius: 50%; }
+}
+.page--app .ask { display: flex; flex-direction: column; gap: var(--space-3); margin: var(--space-3) 0; }
+.page--app .ask[hidden] { display: none; }
+.page--app .ask__step { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.page--app .ask__step > :is(.mode__step, .mode__box) + .field-note { margin-top: calc(-1 * var(--space-2)); }
+.page--app .ask__work { gap: var(--space-2); }
+.page--app .ask__find { margin: 0; font-size: var(--t-md); font-weight: 700; overflow-wrap: break-word; }
+#work.is-asking > .ask { margin-bottom: 0; }
+.page--app .find-lines { list-style: none; margin: 0 calc(-1 * var(--end-edge)) 0 calc(-1 * var(--text-edge)); padding: 0; border-top: 2px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.page--app .find-lines > li + li { border-top: 1px solid var(--rule); }
+.page--app .find-line { display: grid; grid-template-columns: var(--gutter) minmax(0, 1fr) auto; align-items: center; box-sizing: border-box; width: 100%; min-height: var(--row); margin: 0; padding: 0; border: 0; background: transparent; color: var(--ink); font: inherit; text-align: start; }
+.page--app button.find-line { cursor: pointer; }
+.page--app button.find-line[aria-disabled="true"] { cursor: default; }
+.page--app button.find-line:hover:not([aria-disabled="true"]) { background: var(--go-soft); }
+.page--app button.find-line:focus-visible { outline-offset: -3px; }
+.page--app .find-line__gut { display: grid; grid-template-columns: minmax(0, 1fr) 1.625rem; align-items: center; justify-items: end; gap: var(--space-3); padding-inline: var(--space-2); }
+.page--app .find-line__no { font-size: var(--t-xs); font-weight: 700; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.page--app .find-line__node { display: grid; place-items: center; box-sizing: border-box; width: 1.625rem; height: 1.625rem; border-radius: 50%; }
+.page--app .find-line__node svg { width: 1rem; height: 1rem; stroke-width: 3; }
+.page--app button.find-line .find-line__node { border: 2px solid var(--rule-strong); background: var(--sheet); }
+.page--app .find-line[data-mark="checks-out"] .find-line__node { border: 0; background: var(--ok); color: var(--on-celebrate); }
+.page--app .find-line[data-mark="slip"] .find-line__node { border: 0; background: var(--mark); color: var(--on-mark); box-shadow: 0 0 0 4px var(--mark-soft); }
+.page--app .find-line[data-mark="after"] .find-line__node { border: 2px dashed var(--rule-strong); background: var(--sheet); }
+.page--app .find-line__text { min-width: 0; padding: var(--space-2) .5rem; font-family: var(--font-math); font-size: var(--t-lg); line-height: 1.5; letter-spacing: .01em; font-variant-numeric: tabular-nums; overflow-wrap: break-word; }
+.page--app .find-line__mark { margin-inline: var(--space-2) var(--end-edge); font-size: var(--t-xs); font-weight: 700; color: var(--ink-2); }
+.page--app .find-line[data-mark="checks-out"] .find-line__mark { color: var(--ok); }
+.page--app .find-line[data-mark="slip"] { background: var(--mark-soft); }
+.page--app .find-line[data-mark="slip"] .find-line__mark { padding: .3rem .65rem; border: 2px solid var(--mark); border-radius: var(--radius-pill); background: var(--sheet); color: var(--warn); line-height: 1.2; }
+.page--app .find-xp { margin: calc(-1 * var(--space-1)) 0 0; display: flex; align-items: center; gap: var(--space-1); font-size: var(--t-sm); font-weight: 700; color: var(--ok); }
+.page--app .find-xp svg { width: 1.125rem; height: 1.125rem; }
+.page--app .find-skills { max-width: 40rem; }
+.page--app .find-side { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); gap: var(--space-3); max-width: 40rem; }
+.page--app .find-side__col { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; padding: var(--space-3) var(--space-4); border: 2px solid var(--ok); border-radius: var(--radius); background: var(--ok-soft); }
+.page--app .find-side__col--slip { border-color: var(--mark); background: var(--warn-soft); }
+.page--app .find-side__col > p { margin: 0; overflow-wrap: break-word; }
+.page--app .find-side__title { font-size: var(--t-xs); font-weight: 700; color: var(--ink-2); }
+.page--app .find-side__line { font-family: var(--font-math); font-size: var(--t-lg); font-weight: 600; font-variant-numeric: tabular-nums; }
+.page--app .find-side__move, .page--app .find-side__what { font-size: var(--t-xs); color: var(--ink-2); }
+.page--app .find-picture { margin: 0; max-width: 40rem; }
+.page--app .find-keys { max-width: 40rem; }
+.page--app .find-keys :is(.key, .keys-toggle) { height: 44px; }
+.page--app .find-keys .key { min-width: 44px; }
+.is-projector #view-practice > * { margin-inline-end: 0; }
+.is-projector #pick-panel { padding: 0; border: 0; background: none; box-shadow: none; min-height: 0; margin: 0; }
+@container app (max-width: 39.99rem) { .page--app .find-line__mark { grid-column: 2; justify-self: start; margin: 0 .5rem var(--space-2); } }
+@media (forced-colors: active) {
+  .page--app .find-line__node { border: 2px solid CanvasText !important; background: Canvas !important; color: CanvasText !important; }
+  .page--app .find-line[data-mark="slip"] { border: 2px solid Highlight; }
+  .page--app .find-side__col { border-color: CanvasText; }
+}
+.page--app .which-needs { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); max-width: 40rem; }
+.page--app .which-need { display: grid; grid-template-columns: 1.625rem minmax(0, 1fr) auto; align-items: center; gap: var(--space-2) var(--space-3); padding: var(--space-3) 0; border-bottom: 1px solid var(--rule); }
+.page--app .which-need__mark { display: grid; place-items: center; box-sizing: border-box; width: 1.625rem; height: 1.625rem; border-radius: 50%; border: 2px solid var(--rule-strong); }
+.page--app .which-need__mark.is-met { border: 0; background: var(--ok); color: var(--on-celebrate); }
+.page--app .which-need__mark svg { width: 1rem; height: 1rem; stroke-width: 3; }
+.page--app .which-need__words { display: flex; flex-direction: column; min-width: 0; }
+.page--app .which-need__name { font-weight: 600; overflow-wrap: break-word; }
+.page--app .which-need__st { font-size: var(--t-xs); color: var(--ink-2); }
+.page--app .which-need[data-met="true"] .which-need__st { color: var(--ok); font-weight: 700; }
+.page--app .which-need__go { width: auto; min-height: 44px; margin: 0; }
+@container app (max-width: 29.99rem) { .page--app .which-need__go { grid-column: 2; justify-self: start; } }
+.page--app .which-locked__tree { margin: var(--space-3) 0 0; }
+.page--app .which-nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.page--app .which-nav > .btn { min-height: 44px; margin: 0; }
+.page--app .which-nav__icon { display: inline-grid; }
+.page--app .which-items { position: relative; display: flex; align-items: flex-start; gap: var(--space-3); margin: 0 -6px; padding: var(--space-1) 0 6px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
+.page--app .which-items::-webkit-scrollbar { display: none; }
+.page--app .which-item { flex: 0 0 100%; scroll-snap-align: start; box-sizing: border-box; min-width: 0; margin: 0; padding: 0 6px; border: 0; }
+.page--app .which-item > legend { float: left; width: 100%; box-sizing: border-box; padding: 0; margin-bottom: var(--space-3); }
+.page--app .which-item > legend + * { clear: both; }
+.page--app .which-item > :not(legend) ~ * { margin-top: var(--space-3); }
+.page--app .which-reason { display: flex; flex-direction: column; gap: var(--space-2); padding-top: var(--space-2); }
+.page--app .which-pick { display: flex; flex-direction: column; gap: var(--space-3); padding-bottom: var(--space-4); }
+.page--app .which-pick[hidden] { display: none; }
+.page--app .which-pick > * { margin: 0; }
+.page--app .which-pick > .field-note { margin-top: calc(-1 * var(--space-2)); color: var(--ink-2); }
+.page--app .which-picked { font-size: var(--t-md); font-weight: 700; }
+.tree-which ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem 1rem; }
+@media (forced-colors: active) { .page--app .which-need__mark { border: 2px solid CanvasText; background: Canvas; color: CanvasText; } .tree-which { border-color: CanvasText; } }
+.page--app .rg-body { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.page--app .rg-body :is(p, h3, h4, h5, ul) { margin: 0; }
+.page--app #regents .mode__head { display: contents; }
+.page--app #regents .mode__name { margin-bottom: calc(var(--space-1) - var(--space-3)); }
+.page--app .rg-bar { row-gap: var(--space-4); }
+.page--app .rg-bar > .rg-title { flex: 0 1 auto; }
+@media (min-height: 30rem) { .page--app #regents[data-phase="mc"] .rg-bar { position: sticky; top: 0; z-index: 5; margin-inline: calc(-1 * var(--text-edge)) calc(-1 * var(--end-edge)); padding: var(--space-2) var(--end-edge) var(--space-2) var(--text-edge); background: var(--sheet); } .page--app #regents[data-phase="mc"] .mode__name { margin-bottom: calc(-1 * var(--space-4)); } }
+.page--app .rg-part { margin-top: calc(-1 * var(--space-2)); color: var(--ink-2); }
+.page--app .rg-part[data-part]::before { content: attr(data-part) ' · '; content: attr(data-part) ' · ' / ''; font-weight: 700; color: var(--ink); }
+.page--app .rg-notes { display: flex; flex-direction: column; gap: var(--space-1); max-width: 40rem; }
+.page--app .rg-note__icon { display: inline-grid; vertical-align: -.2em; margin-inline-end: var(--space-2); color: var(--go); }
+.page--app .rg-note__icon svg { width: 1.2rem; height: 1.2rem; }
+.rg-entry__note, .rg-ref__source { color: var(--ink-2); }
+.page--app .here__note { margin: var(--space-1) 0 0; font-size: var(--t-sm); color: var(--ink-2); text-wrap: pretty; }
+.page--app .rg-tasks h3, .page--app .rg-credit h3 { margin: 0 0 var(--space-1); font-family: var(--font-body); font-size: var(--t-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+.page--app .rg-tasks__list { margin: 0; padding-inline-start: 1.4rem; display: flex; flex-direction: column; gap: var(--space-1); line-height: 1.5; }
+.page--app .rg-after { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.page--app .rg-after[hidden] { display: none; }
+.page--app .rg-way { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+#work.is-solved #feedback-body > .rg-way { column-span: all; margin-block: var(--space-3); }
+.page--app .check-row > .rg-way { flex: 1 1 auto; }
+@media (max-width: 39.99rem) and (min-height: 30rem) {
+  .page--app #work .check-row > .rg-way, .page--app #work .check-row > .rg-way > .mode__acts { display: contents; }
+  .page--app #work .check-row > .rg-way .btn { margin-inline: 16px; margin-top: var(--space-3); align-self: flex-start; }
+  .page--app #work .check-row > .rg-way #rg-hand-in { position: sticky; bottom: var(--space-3); z-index: 6; flex: none; align-self: stretch; box-shadow: 0 3px 0 var(--go-edge), 0 0 0 6px var(--sheet); }
+}
+.page--app .rg-credit { display: none; flex-direction: column; gap: var(--space-2); max-width: 40rem; padding: var(--space-3) var(--space-4); border: 1px solid var(--edge); border-radius: var(--radius); background: var(--sheet-2); }
+.page--app .rg-credit.is-on { display: flex; }
+.page--app .rg-credit p { margin: 0; }
+.page--app .rg-credit :is(.rg-credit__msg, .rg-credit__teacher) { display: flex; align-items: flex-start; gap: var(--space-2); font-size: var(--t-md); }
+.page--app .rg-credit__msg { font-weight: 600; }
+.page--app .rg-credit__teacher { border-top: 1px solid var(--rule); padding-top: var(--space-2); }
+.page--app .rg-credit__icon { flex: none; display: inline-grid; margin-top: .15em; color: var(--go); }
+.page--app .rg-credit__icon svg { width: 1.2rem; height: 1.2rem; }
+.page--app .rg-credit[data-level="full"] { border-color: var(--ok); background: var(--ok-soft); }
+.page--app .rg-credit[data-level="full"] .rg-credit__msg .rg-credit__icon { color: var(--ok); }
+.page--app .rg-end__lines { display: flex; flex-direction: column; gap: var(--space-1); max-width: 40rem; padding: var(--space-3) var(--space-4); border-radius: var(--radius); background: var(--sheet-2); }
+.page--app .rg-end__lines p:first-child { font-weight: 600; }
+.page--app .rg-end__part { margin-top: var(--space-2); }
+.page--app .rg-end__skill { flex-wrap: nowrap; }
+.page--app .rg-end__skill > :last-child { min-width: 0; }
+@media (min-height: 30rem) { .page--app #regents[data-phase="end"] #rg-nav { position: sticky; bottom: 0; z-index: 4; margin: 0 calc(-1 * var(--end-edge)) calc(-1 * var(--space-5)) calc(-1 * var(--text-edge)); padding: var(--space-3) var(--end-edge) var(--space-4) var(--text-edge); background: var(--sheet); border-top: 1px solid var(--rule); border-radius: 0 0 var(--radius-lg) var(--radius-lg); } }
+@media (max-width: 39.99rem) and (min-height: 30rem) { .page--app #regents[data-phase="end"] #rg-nav { margin-bottom: calc(-1 * var(--space-4)); border-radius: 0; } .page--app #regents[data-phase="end"] #rg-nav > .btn--primary { flex: 1 1 auto; } }
+@media (forced-colors: active) { .page--app .rg-credit, .page--app .rg-end__lines { border: 1px solid CanvasText; } .page--app .rg-credit[data-level="full"] { border-color: Highlight; } .page--app .rg-credit .rg-credit__icon { color: CanvasText; } }
+.page--app .own-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); max-width: 46rem; }
+.page--app .own-row > .mode__box { flex: 1 1 18rem; width: auto; }
+.page--app .own-row > .btn { flex: none; width: auto; min-height: 3rem; margin: 0; }
+.page--app .own-msg { display: flex; flex-direction: column; gap: var(--space-2); }
+.page--app .own-msg > .field-error { font-weight: 400; color: var(--ink); }
+.page--app .own-reading { margin: 0; font-size: var(--t-md); overflow-wrap: break-word; }
+.page--app .own-reading__math { font-family: var(--font-math); font-size: var(--t-lg); font-weight: 600; font-variant-numeric: tabular-nums; }
+.page--app .own-examples { list-style: none; display: flex; flex-wrap: wrap; gap: 0 var(--space-4); margin: 0; padding: 0; }
+.page--app .own-ex { min-height: 44px; margin-inline-start: calc(-1 * var(--space-3) - 2px); font-family: var(--font-math); font-size: var(--t-md); text-align: start; overflow-wrap: break-word; }
+.page--app .own-work-box { display: flex; flex-direction: column; gap: var(--space-2); margin-top: var(--space-2); }
+.page--app .own-photo { display: flex; flex-direction: column; gap: var(--space-2); max-width: 40rem; }
+.page--app .own-or { display: flex; align-items: center; gap: var(--space-3); margin: 0; font-size: var(--t-sm); color: var(--ink-2); }
+.page--app .own-or::before, .page--app .own-or::after { content: ''; flex: 1 1 auto; border-top: 1px solid var(--rule); }
+@media (max-width: 39.99rem) { .page--app .own-row > .btn { flex: 1 1 100%; justify-content: center; } }
+.page--app .path-watch { display: flex; flex-direction: column; gap: var(--space-3); }
+.page--app .path :is(.path-stage-intro, .path-msg, .path-watch__title) { margin: 0; }
+#work:not(.note-side, .note-under) > #feedback { margin-inline-start: var(--text-edge); }
+@media (min-width: 40rem) and (min-height: 30rem) {
+  .page--app #main #view-practice[data-way] > #work:not(.is-warm, .is-asking, .is-solved, .is-waiting) > .check-row { position: sticky; bottom: 0; z-index: 6; margin-inline: 0; padding: var(--space-3) var(--space-5) var(--space-3) var(--text-edge); background: var(--sheet); border-top: 1px solid transparent; }
+  .page--app #main #view-practice[data-way] > #work.is-pinned > .check-row { border-top-color: var(--rule); }
+  #view-practice[data-way] > #work > .check-row > .check-hint { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+  :root:has(.page--app #view-practice[data-way]:not([hidden]) > #work:not([hidden])) { scroll-padding-bottom: 5.5rem; }
+}
 
 :root {
   --tile-x2: #edf0fe; --tile-x2-edge: #335cbb;
@@ -3646,7 +3587,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
     <p class="sr-only" id="path-status" role="status" aria-live="polite" aria-atomic="true"></p>
   </section>
 
-  <section class="panel rg" id="regents" aria-labelledby="rg-title" hidden></section>
+  <section class="mode rg" id="regents" aria-labelledby="rg-title" hidden></section>
 
   <section class="panel" id="work" aria-labelledby="work-title">
     <div class="ss-notes" id="ss-notes" hidden></div>
@@ -17316,6 +17257,7 @@ StepCheckBoot.add("strings.js", (function () {
     'qc-region-offer': 'A quick check for this region: just a few cards.',
     'qc-region-go': 'Check this region', 'qc-region-not-now': 'Not now',
     'qc-region-title': 'Quick check: {region}',
+    'choice-tried': 'Not this one', 'choice-yes': 'Yes',
     'ask-aria': 'What is it asking?',
     'ask-words-label': 'In your own words, what does the question want you to find?',
     'ask-words-note': 'A few words are enough. Nobody checks this, and it is not saved.',
@@ -17327,7 +17269,6 @@ StepCheckBoot.add("strings.js", (function () {
     'ask-pick-yes': 'Yes. That is what it asks.',
     'ask-pick-shown': 'This is what it asks. You can go on now.',
     'ask-pick-go': 'Next',
-    'ask-off': 'Not this one',
     'ask-find': 'Find: {goal}',
     'ask-hint-story': 'Read the question at the end of the story again. What does it ask you to find?',
     'ask-hint-sign': 'Look at the first word and at the sign in the middle. Together they tell what your answer will show.',
@@ -18277,7 +18218,6 @@ StepCheckBoot.add("strings.js", (function () {
     'wm-bin-combine': 'Combine like terms first, on one side',
     'wm-bin-both-sides': 'Same thing to both sides first',
     'wm-eq': 'Equation {n}', 'wm-nav-prev': 'Previous', 'wm-nav-next': 'Next', 'wm-nav-count': 'Equation {n} of {k}',
-    'wm-st-none': 'no pick yet',
     'wm-st-works': 'works',
     'wm-st-not': 'not a first move here',
     'wm-fb-rec': 'Your pick works, and it leaves the fewest terms to carry.',
@@ -18328,7 +18268,6 @@ StepCheckBoot.add("strings.js", (function () {
     'find-mark-after': 'after the first slip',
     'find-mark-slip': 'first slip',
     'find-step-2': 'What happened on line {n}?',
-    'find-choice-no': 'not this one',
     'find-choice-yes': 'this one matches',
     'find-pick-yes': 'Yes, that is what happened on line {n}.',
     'find-pick-again': 'Look at line {n} again. Which choice matches what changed?',
@@ -18975,6 +18914,7 @@ StepCheckBoot.add("strings.js", (function () {
     'qc-region-offer': 'Un chequeo rápido de esta región: solo unas tarjetas.',
     'qc-region-go': 'Chequear esta región', 'qc-region-not-now': 'Ahora no',
     'qc-region-title': 'Chequeo de esta región: {region}',
+    'choice-tried': 'Esta no', 'choice-yes': 'Sí',
     'ask-aria': '¿Qué te pide?',
     'ask-words-label': 'Con tus propias palabras, ¿qué te pide encontrar la pregunta?',
     'ask-words-note': 'Unas pocas palabras bastan. Nadie lo revisa y no se guarda.',
@@ -18986,7 +18926,6 @@ StepCheckBoot.add("strings.js", (function () {
     'ask-pick-yes': 'Sí. Eso es lo que pide.',
     'ask-pick-shown': 'Esto es lo que pide. Ya puedes seguir.',
     'ask-pick-go': 'Siguiente',
-    'ask-off': 'Esta no',
     'ask-find': 'Busca: {goal}',
     'ask-hint-story': 'Vuelve a leer la pregunta al final de la historia. ¿Qué te pide encontrar?',
     'ask-hint-sign': 'Mira la primera palabra y el signo del medio. Juntos dicen qué mostrará tu respuesta.',
@@ -20069,7 +20008,6 @@ StepCheckBoot.add("strings.js", (function () {
     'wm-bin-combine': 'Juntar términos semejantes primero, en un lado',
     'wm-bin-both-sides': 'Lo mismo en los dos lados primero',
     'wm-eq': 'Ecuación {n}', 'wm-nav-prev': 'Anterior', 'wm-nav-next': 'Siguiente', 'wm-nav-count': 'Ecuación {n} de {k}',
-    'wm-st-none': 'sin elegir',
     'wm-st-works': 'funciona',
     'wm-st-not': 'aquí no es un primer movimiento',
     'wm-fb-rec': 'Tu elección funciona, y es la que deja menos términos.',
@@ -20120,7 +20058,6 @@ StepCheckBoot.add("strings.js", (function () {
     'find-mark-after': 'después del primer desliz',
     'find-mark-slip': 'primer desliz',
     'find-step-2': '¿Qué pasó en la línea {n}?',
-    'find-choice-no': 'esta no',
     'find-choice-yes': 'esta coincide',
     'find-pick-yes': 'Sí, eso fue lo que pasó en la línea {n}.',
     'find-pick-again': 'Mira la línea {n} otra vez. ¿Qué opción coincide con lo que cambió?',
@@ -20809,7 +20746,6 @@ StepCheckBoot.add("strings.js", (function () {
       'rg-mc-n': 'that choice',
       'rg-mc-p': 'the problem',
       'rg-mc-again': 'Look again and choose another answer.',
-      'rg-mc-tried': 'You tried this one',
       'rg-mc-yours': 'Your answer',
       'rg-credit-h': 'How this would earn credit',
       'rg-msg-full': 'On the Regents, this would earn all {of} credits.',
@@ -20909,7 +20845,6 @@ StepCheckBoot.add("strings.js", (function () {
       'rg-mc-n': 'esa opción',
       'rg-mc-p': 'el problema',
       'rg-mc-again': 'Mira otra vez y elige otra respuesta.',
-      'rg-mc-tried': 'Ya probaste esta',
       'rg-mc-yours': 'Tu respuesta',
       'rg-credit-h': 'Cómo ganaría crédito esto',
       'rg-msg-full': 'En el Regents, esto ganaría los {of} créditos.',
@@ -37098,6 +37033,7 @@ StepCheckBoot.add("look-icons.js", (function () {
     map: ['M3.5 6.5l5.5-2 6 2 5.5-2v13l-5.5 2-6-2-5.5 2z', 'M9 4.5v13', 'M15 6.5v13'],
     plus: ['M12 5v14', 'M5 12h14'],
     minus: ['M5 12h14'],
+    aside: [circle(12, 12, 8), 'M8.5 12h7'],
     pause: ['M9 6.5v11', 'M15 6.5v11'],
     question: ['M9 9a3 3 0 1 1 4.2 2.7c-.8.4-1.2 1-1.2 1.8v.5', dot(12, 18, 1.2)],
     refresh: ['M19 12a7 7 0 1 1-2.05-4.95', 'M19.5 4.5v3.5H16'],
@@ -37172,7 +37108,7 @@ StepCheckBoot.add("look-icons.js", (function () {
 
   var ROLES = {
     'go-on': 'next', 'go-back': 'back', 'close': 'close', 'add': 'plus', 'stop-for-now': 'pause',
-    'follows': 'check', 'look-again': 'look', 'not-checked': 'pending',
+    'follows': 'check', 'look-again': 'look', 'not-checked': 'pending', 'tried': 'aside',
     'read-aloud': 'read-aloud', 'stop-reading': 'stop',
     'hint': 'hint', 'example': 'example', 'whats-next': 'compass', 'math-keys': 'keys', 'pick': 'list',
     'display': 'settings', 'can-do': 'check', 'not-sure': 'wave', 'new-to-me': 'sprout', 'save-code': 'key', 'trail-end': 'flag',
@@ -38207,6 +38143,7 @@ StepCheckBoot.add("app.js", (function () {
           selectTopic(tp.id);
           var a = document.activeElement;
           if (!a || a === document.body) focusEl($('tab-' + tp.id));
+          if (pfIsMode(tp.id)) modeOpened();
         }
       }, topicLabel(tp)));
     });
@@ -38279,6 +38216,7 @@ StepCheckBoot.add("app.js", (function () {
     var body = clear($('topic-body'));
     var coreOwn = coreOn() && state.topic === 'custom' && !state.custom;
     if ($('pick-panel')) $('pick-panel').toggleAttribute('data-wide', pfIsMode(state.topic));
+    modePlace();
     document.documentElement.classList.remove('is-projector');
     $('work').hidden = pathWatching() || whichNoSheet() || state.topic === 'find' || ssNoSheet() || coreOwn;
     $('feedback').hidden = pathWatching() || whichNoSheet() || state.topic === 'find' || ssNoSheet() || coreOwn;
@@ -38355,7 +38293,11 @@ StepCheckBoot.add("app.js", (function () {
   function calmOn() { var c = window.StepCheckLookConfig; return !!(c && c.practice && c.practice.calmSample) && !coreOn(); }
   function calmNow() { return !!(state.sampleShown && state.calm && calmOn()); }
   function openingNow() { return !!(state.calm && state.opening && calmOn()); }
-  function calmSync() { var w = $('work'); if (w) w.classList.toggle('is-calm', calmNow()); ssFormSync(); }
+  function calmSync() { var w = $('work'); if (w) w.classList.toggle('is-calm', calmNow()); ownWaitSync(); ssFormSync(); }
+  function ownWaitSync() {
+    var w = $('work'), wait = state.topic === 'custom' && !coreOn() && !problemText() && state.lines.every(function (l) { return !String(l || '').trim(); });
+    if (w && w.classList.contains('is-waiting') !== wait) { w.classList.toggle('is-waiting', wait); checkLook(); }
+  }
 
   function resetWork(lines, sample, opened) {
     rgKeepLines();
@@ -38436,13 +38378,13 @@ StepCheckBoot.add("app.js", (function () {
   function useCustom(text) {
     var P = S.analyzeProblem(text), O = ownState();
     O.text = String(text == null ? '' : text);
-    if (!P.ok) { O.error = true; O.stage = 'enter'; O.source = O.source === 'typed' ? null : O.source; O.note = ownNote(P); renderTopicBody(); var inp = $('custom-problem'); if (inp) inp.focus(); return; }
+    if (!P.ok) { O.error = true; O.stage = 'enter'; O.source = O.source === 'typed' ? null : O.source; O.note = ownNote(P); renderTopicBody(); var inp = $('custom-problem'); if (inp) { inp.focus({ preventScroll: true }); modeLand(null, $('own-msg')); } return; }
     var typedNew = O.stage !== 'confirm' || (O.source === 'typed' && S.normalize(O.text, { keepVerb: true }) !== S.normalize(O.confirmed || '', { keepVerb: true }));
     if (typedNew) {
       O.stage = 'confirm'; O.source = O.source && O.source !== 'typed' ? O.source : 'typed'; O.confirmed = O.text; O.error = false; O.note = '';
       renderTopicBody();
       var box = $('custom-problem');
-      if (box) box.focus();
+      if (box) { box.focus({ preventScroll: true }); modeLand(null, $('own-msg')); }
       return;
     }
     var keep = O.source === 'photo-work' ? state.lines.slice() : null;
@@ -38708,6 +38650,7 @@ StepCheckBoot.add("app.js", (function () {
       try { input.setSelectionRange(before.length, before.length); } catch (e) {  }
     }
     state.lines[i] = input.value;
+    ownWaitSync();
     coreToolsSync();
     topWrote();
     state.edited = true;
@@ -41250,10 +41193,10 @@ StepCheckBoot.add("app.js", (function () {
     if (!r || !r.ok || r.state !== 'complete') return;
     var waits = clWaits(r) || inWaits(r);
     var body = $('feedback-body'), band = bandOn() && body ? body.querySelector(':scope > .solved-band') : null;
-    var b = waits ? null : $('next-win') || (band ? body.querySelector(':scope > .band-next #ss-next-fb') : null);
+    var b = waits ? null : $('next-win') || (band ? body.querySelector(':scope > .band-next #ss-next-fb') : null) || (band && rgItem('cr') ? $('rg-next') : null);
     if (!band || !window.scrollBy) { if (b && b.id === 'next-win') b.focus(); return; }
     var a = document.activeElement, lost = !a || a === document.body || !a.getClientRects().length;
-    if (b && (b.id === 'next-win' || lost)) { try { b.focus({ preventScroll: true }); } catch (e) { b.focus(); } }
+    if (b && (b.id === 'next-win' || b.id === 'rg-next' || lost)) { try { b.focus({ preventScroll: true }); } catch (e) { b.focus(); } }
     solvedLanding(band, b);
   }
   function solvedLanding(band, b) {
@@ -41311,6 +41254,7 @@ StepCheckBoot.add("app.js", (function () {
 
   function renderFeedback() {
     var body = $('feedback-body'), help = helpHost(), active = document.activeElement, fk = active && (body.contains(active) || help.contains(active)) ? active.getAttribute('data-fk') : null;
+    rgWayPlace(true);
     renderFeedbackBox(body);
     if (help !== body) clear(help);
     checkRowNext(body);
@@ -41350,6 +41294,8 @@ StepCheckBoot.add("app.js", (function () {
     }
   }
   function checkOrNext() {
+    var day = $('rg-hand-in');
+    if (day && day.getClientRects().length) return day;
     var b = $('btn-check'), nx = b && (b.parentNode.querySelector('.check-row__next button') || ($('feedback-body') && $('feedback-body').querySelector('.band-next .btn--primary, .band-next button')));
     return b && b.getClientRects().length ? b : nx || b;
   }
@@ -42636,9 +42582,10 @@ StepCheckBoot.add("app.js", (function () {
   function renderPath(body) {
     var st = state.path;
     if (!pathReady() || !st) return;
-    var v = Fd.view(st), box = h('div', { class: 'path', role: 'tabpanel', 'aria-labelledby': 'tab-path' });
+    var v = Fd.view(st), box = h('div', { class: 'mode path', role: 'tabpanel', 'aria-labelledby': 'tab-path' });
     body.appendChild(box);
-    box.appendChild(h('p', { class: 'path-intro', text: t('fd-intro') }));
+    box.appendChild(modeHead({ name: t('tab-path'), title: v.mixed ? sayOne(v.name) : t('fd-level', { n: v.level + 1, k: v.levels, name: sayOne(v.name) }), id: 'path-level' }));
+    box.appendChild(h('p', { class: 'mode__lede', text: t('fd-intro') }));
     var strip = h('ol', { class: 'path-strip', 'aria-label': t('fd-progress') });
     v.stages.forEach(function (sg) {
       strip.appendChild(h('li', { class: 'path-stage is-' + sg.status, 'aria-current': sg.status === 'now' ? 'step' : null },
@@ -42646,18 +42593,16 @@ StepCheckBoot.add("app.js", (function () {
         h('span', { text: t('fd-stage-' + sg.status, { stage: t(sg.key) }) })));
     });
     box.appendChild(strip);
-    box.appendChild(h('h3', { class: 'path-level', id: 'path-level', text: v.mixed ? sayOne(v.name) : t('fd-level', { n: v.level + 1, k: v.levels, name: sayOne(v.name) }) }));
     if (v.message) box.appendChild(h('p', { class: 'path-msg' }, icon('info'), h('span', { text: sayOne(v.message) })));
     if (state.pathPrereq) box.appendChild(pathPrereqNode());
-    box.appendChild(h('p', { class: 'path-stage-intro', text: sayOne(v.intro) }));
+    box.appendChild(h('p', { class: 'mode__q path-stage-intro', text: sayOne(v.intro) }));
     if (v.worked) { pathWatch(box, v); return; }
-    box.appendChild(h('div', { class: 'coach-actions path-actions' },
-      h('button', { type: 'button', class: 'btn btn--ghost', id: 'path-next', onclick: pathNext }, t('fd-next'))));
+    box.appendChild(modeActs(h('button', { type: 'button', class: 'btn btn--ghost', id: 'path-next', onclick: pathNext }, t('fd-next'))));
   }
   function pathWatch(box, v) {
     var W = v.worked, region = h('section', { class: 'path-watch', 'aria-labelledby': 'path-watch-title' },
-      h('h4', { class: 'path-watch__title', id: 'path-watch-title', text: t('fd-worked-title') }),
-      h('p', { class: 'path-problem' }, problemNodes(v.problem)));
+      h('h4', { class: 'mode__step', id: 'path-watch-title', text: t('fd-worked-title') }),
+      h('p', { class: 'mode__problem path-problem' }, problemNodes(v.problem)));
     box.appendChild(region);
     if (W.lines.length) {
       var ol = h('ol', { class: 'path-lines', 'aria-label': t('fd-worked-title') });
@@ -42680,7 +42625,7 @@ StepCheckBoot.add("app.js", (function () {
         if (after.querySelector('svg')) fig.appendChild(after);
       }
     }
-    var row = h('div', { class: 'coach-actions path-actions' });
+    var row = modeActs();
     if (!W.done) row.appendChild(h('button', { type: 'button', class: 'btn btn--primary', id: 'path-next-step', onclick: pathReveal }, t('fd-next-step')));
     row.appendChild(h('button', { type: 'button', class: W.done ? 'btn btn--primary' : 'btn btn--ghost', id: 'path-my-turn', onclick: pathMyTurn }, t('fd-your-turn')));
     region.appendChild(row);
@@ -42931,7 +42876,7 @@ StepCheckBoot.add("app.js", (function () {
   var RA_TEXT = {
     regents: function () {
       var g = $('rg-choices'), out = [raRead([$('rg-question'), $('rg-ask')])];
-      if (g) Array.prototype.forEach.call(g.querySelectorAll('.rg-choice'), function (b) { out.push(raRead([b.querySelector('.rg-choice__n'), b.querySelector('.rg-choice__text')])); });
+      if (g) Array.prototype.forEach.call(g.querySelectorAll('.rg-choice'), function (b) { out.push(raRead([b.querySelector('.choice__n'), b.querySelector('.choice__words')])); });
       return out.join('\n');
     },
     problem: function () { return raRead([$('problem-line')]); },
@@ -42953,7 +42898,7 @@ StepCheckBoot.add("app.js", (function () {
         out.push(t('find-line', { n: li.getAttribute('data-line'), line: raRead([li.querySelector('.find-line__text')]) }) + (mk ? ', ' + raRead([mk]) : ''));
       });
       if (phase !== 'spot') out.push(raRead([$('find-step')]));
-      if (phase === 'label') Array.prototype.forEach.call(document.querySelectorAll('#find-choices .find-choice__text'), function (c) { out.push(raRead([c])); });
+      if (phase === 'label') Array.prototype.forEach.call(document.querySelectorAll('#find-choices .choice__words'), function (c) { out.push(raRead([c])); });
       out.push(raRead([document.querySelector('#find-hint .hint-text')]));
       return out.filter(Boolean).join('\n');
     }
@@ -44050,8 +43995,8 @@ StepCheckBoot.add("app.js", (function () {
   function askDraw(box, A, pre, go, about) {
     var C = ASKC, B = A.built, ab = about ? about + ' ' : '';
     if (A.stage === 'words') {
-      var msg = A.note === 'short' ? h('p', { class: 'field-note ask__msg', id: pre + 'words-msg', role: 'status', text: t('ask-words-short') }) : null;
-      var inp = h('input', { type: 'text', id: pre + 'words', class: 'ask__words', autocomplete: 'off', maxlength: String(C.ownWords.maxChars),
+      var msg = A.note === 'short' ? modeNote('p', 'note', { class: 'ask__msg', id: pre + 'words-msg', role: 'status' }, t('ask-words-short')) : null;
+      var inp = h('input', { type: 'text', id: pre + 'words', class: 'mode__box ask__words', autocomplete: 'off', maxlength: String(C.ownWords.maxChars),
         'aria-describedby': ab + pre + 'words-note' + (msg ? ' ' + pre + 'words-msg' : '') });
       inp.value = A.words || '';
       inp.addEventListener('input', function () { A.words = inp.value; if (A.note) { A.note = ''; var m = $(pre + 'words-msg'); if (m) m.remove(); inp.setAttribute('aria-describedby', ab + pre + 'words-note'); } });
@@ -44063,9 +44008,9 @@ StepCheckBoot.add("app.js", (function () {
       };
       inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); next(); } });
       box.appendChild(h('div', { class: 'ask__step ask__own', 'data-stage': 'words' },
-        h('label', { class: 'ask__label', for: pre + 'words', id: pre + 'words-label', text: t('ask-words-label') }), inp,
+        h('label', { class: 'mode__step ask__label', for: pre + 'words', id: pre + 'words-label', text: t('ask-words-label') }), inp,
         h('p', { class: 'field-note', id: pre + 'words-note', text: t('ask-words-note') }), msg,
-        h('div', { class: 'ask__acts' },
+        modeActs(
           h('button', { type: 'button', class: 'btn btn--primary ask__go', id: pre + 'words-go', onclick: next }, t('ask-words-go')),
           h('button', { type: 'button', class: 'btn btn--quiet ask__skip', id: pre + 'words-skip', onclick: function () {
             A.words = ''; A.wordsOutcome = 'skipped'; A.note = ''; A.stage = A.pick ? 'pick' : 'work'; go(A);
@@ -44073,35 +44018,32 @@ StepCheckBoot.add("app.js", (function () {
       return;
     }
     if (A.stage === 'pick') {
-      var pv = ASKM.pickView(A.pick), list = h('div', { class: 'ask__choices', role: 'group', 'aria-labelledby': pre + 'pick-title', 'aria-describedby': pre + 'pick-lead' });
+      var pv = ASKM.pickView(A.pick), list = h('div', { class: 'choices ask__choices', role: 'group', 'aria-labelledby': pre + 'pick-title', 'aria-describedby': pre + 'pick-lead' });
       B.choices.forEach(function (c, i) {
-        var v = pv.choices[i], words = askChoiceWords(c);
-        var b = h('button', { type: 'button', class: 'ask__choice' + (v.off ? ' is-off' : '') + (v.right ? ' is-right' : ''), id: pre + 'ch-' + i, 'data-choice': String(i),
-          'aria-disabled': v.off || pv.done ? 'true' : null, onclick: function () {
+        var v = pv.choices[i];
+        list.appendChild(modeChoice({ cls: 'ask__choice', id: pre + 'ch-' + i, attrs: { 'data-choice': String(i) }, words: askChoiceWords(c), off: v.off || pv.done,
+          state: v.right ? 'right' : v.off ? 'tried' : '', say: v.answerTag ? t('warm-answer-tag') : '', onclick: function () {
             if (v.off || pv.done) return;
             A.pick = ASKM.pickStep(A.pick, i);
             var nv = ASKM.pickView(A.pick);
             if (nv.done && !nv.choices[A.pick.right].answerTag) { A.stage = 'work'; A.yes = true; go(A); return; }
             go(A, nv.done ? pre + 'pick-go' : pre + 'pick-hint');
-          } }, v.right ? iconAs('check', 'ask__mark') : v.off ? iconAs('close', 'ask__mark') : null, h('span', { class: 'ask__choice-words', text: words }),
-          v.answerTag ? h('span', { class: 'ask__tag', text: t('warm-answer-tag') }) : null,
-          v.off ? h('span', { class: 'sr-only', text: ' (' + t('ask-off') + ')' }) : null);
-        list.appendChild(b);
+          } }));
       });
       var step = h('div', { class: 'ask__step ask__pick', 'data-stage': 'pick' },
-        h('p', { class: 'ask__title', id: pre + 'pick-title', tabindex: '-1', text: t('ask-pick-title') }),
+        h('p', { class: 'mode__step ask__title', id: pre + 'pick-title', tabindex: '-1', text: t('ask-pick-title') }),
         h('p', { class: 'field-note', id: pre + 'pick-lead', text: t('ask-pick-lead') }), list);
-      if (pv.hint && B.hint) step.appendChild(h('p', { class: 'ask__hint', id: pre + 'pick-hint', role: 'status', tabindex: '-1', text: askTextOf(B.hint) }));
+      if (pv.hint && B.hint) step.appendChild(modeNote('p', 'again', { class: 'ask__hint', id: pre + 'pick-hint', role: 'status', tabindex: '-1' }, askTextOf(B.hint)));
       if (pv.done) {
-        step.appendChild(h('p', { class: 'ask__hint', id: pre + 'pick-shown', role: 'status', text: t('ask-pick-shown') }));
-        step.appendChild(h('div', { class: 'ask__acts' }, h('button', { type: 'button', class: 'btn btn--primary ask__go', id: pre + 'pick-go', onclick: function () { A.stage = 'work'; go(A); } }, t('ask-pick-go'))));
+        step.appendChild(modeNote('p', 'note', { class: 'ask__hint', id: pre + 'pick-shown', role: 'status' }, t('ask-pick-shown')));
+        step.appendChild(modeActs(h('button', { type: 'button', class: 'btn btn--primary ask__go', id: pre + 'pick-go', onclick: function () { A.stage = 'work'; go(A); } }, t('ask-pick-go'))));
       }
       box.appendChild(step);
       return;
     }
     var out = h('div', { class: 'ask__step ask__work', 'data-stage': 'work' });
-    if (A.yes) { A.yes = false; out.appendChild(h('p', { class: 'ask__yes', id: pre + 'yes', role: 'status' }, iconAs('check', 'ask__mark'), h('span', { text: t('ask-pick-yes') }))); }
-    if (A.words && A.wordsOutcome === 'typed') out.appendChild(h('p', { class: 'ask__yours', id: pre + 'yours' }, h('span', { class: 'ask__yours-label', text: t('ask-words-yours') }), ' ', h('span', { class: 'ask__yours-words', text: A.words })));
+    if (A.yes) { A.yes = false; out.appendChild(modeNote('p', 'yes', { class: 'ask__yes', id: pre + 'yes', role: 'status' }, t('ask-pick-yes'))); }
+    if (A.words && A.wordsOutcome === 'typed') out.appendChild(modeYours(pre + 'yours', t('ask-words-yours'), A.words));
     if (C.findLine && C.findLine.on && B && B.find && !A.plain) out.appendChild(h('p', { class: 'ask__find', id: pre + 'find', text: askTextOf(B.find) }));
     if (out.childNodes.length) box.appendChild(out);
   }
@@ -44110,6 +44052,7 @@ StepCheckBoot.add("app.js", (function () {
     if (!box) return;
     var A = askWord();
     clear(box);
+    if ($('problem-line')) { if (A) $('problem-line').setAttribute('data-kicker', t('story-verb')); else $('problem-line').removeAttribute('data-kicker'); }
     if (work) work.classList.toggle('is-asking', !!(A && A.stage !== 'work'));
     box.hidden = !A;
     if (!A) return;
@@ -44126,7 +44069,9 @@ StepCheckBoot.add("app.js", (function () {
   function askFocus(id) {
     var el = id ? $(id) : null;
     if (!el) el = $('ask-words') || $('ask-pick-title');
-    if (el) el.focus();
+    if (!el) return;
+    el.focus({ preventScroll: true });
+    modeLand($('work'), $('ask'));
   }
   function askTeacherClause() { return ASKM && ASK.log.length ? ASKM.teacherSummary(ASK.log).line : ''; }
   function askTutorRows(el) {
@@ -45491,6 +45436,55 @@ StepCheckBoot.add("app.js", (function () {
     if (target) target.focus({ preventScroll: true });
   }
 
+  function modePlace() {
+    var view = $('view-practice'), panel = $('pick-panel'), body = $('topic-body'), fold = $('pick-fold');
+    if (!view || !panel || !body) return;
+    var out = pfIsMode(state.topic) && !coreOn();
+    if (out && body.parentNode !== view) view.insertBefore(body, panel.nextSibling);
+    else if (!out && body.parentNode === view) { if (PF.made && fold) fold.appendChild(body); else panel.insertBefore(body, $('path-status')); }
+    if (out || state.topic === 'regents') view.setAttribute('data-way', state.topic); else view.removeAttribute('data-way');
+  }
+  function modeHead(o) {
+    var title = h(o.tag || 'h3', { class: 'mode__title' + (o.cls ? ' ' + o.cls : ''), id: o.id, tabindex: '-1' }, o.title), name = h('p', { class: 'mode__name', id: o.nameId || null }, o.name);
+    return h('div', { class: 'mode__head' }, name, o.side ? h('div', { class: 'mode__bar' + (o.barCls ? ' ' + o.barCls : '') }, title, o.side) : title);
+  }
+  function modeChoice(o) {
+    var tag = o.tag || 'button', at = { class: 'choice' + (o.cls ? ' ' + o.cls : '') + (o.state ? ' is-' + o.state : ''), id: o.id || null, 'aria-disabled': tag === 'button' && o.off ? 'true' : null, onclick: o.onclick || null };
+    if (tag === 'button') at.type = 'button';
+    Object.keys(o.attrs || {}).forEach(function (k) { at[k] = o.attrs[k]; });
+    var say = o.state === 'tried' ? o.say || t('choice-tried') : o.say || '';
+    return h(tag, at, h('span', { class: 'choice__main' }, o.input || null, o.n ? h('span', { class: 'choice__n', text: o.n }) : null, h('span', { class: 'choice__words' }, o.words)),
+      say ? h('span', { class: 'choice__tag' }, h('span', { class: 'sr-only', text: ', ' }), o.state ? iconAs(o.state === 'right' ? 'check' : o.state === 'tried' ? 'aside' : 'current', 'choice__icon') : null, h('span', { class: 'choice__say', text: say })) : null);
+  }
+  function modeNote(tag, kind, attrs, words) {
+    var at = { 'data-kind': kind };
+    Object.keys(attrs || {}).forEach(function (k) { at[k] = attrs[k]; });
+    at.class = 'mode-note' + (at.class ? ' ' + at.class : '');
+    return h(tag, at, iconAs(kind === 'yes' ? 'check' : kind === 'again' ? 'look' : kind === 'hint' ? 'hint' : 'info', 'mode-note__icon'), h(tag === 'p' ? 'span' : 'div', { class: 'mode-note__words' }, words));
+  }
+  function modeYours(id, label, words) { return h('p', { class: 'mode__yours', id: id }, h('span', { class: 'mode__yours-label', text: label }), ' ', h('span', { class: 'mode__yours-words', text: words })); }
+  function modeActs() { var row = h('div', { class: 'mode__acts' }); Array.prototype.forEach.call(arguments, function (b) { add(row, b); }); return row; }
+  function modeCard() { var c = document.querySelector('#view-practice > #topic-body > .mode'); return c && c.getClientRects().length ? c : $('regents') && !$('regents').hidden ? $('regents') : null; }
+  function modeLand(from, to, opts) {
+    var card = from || modeCard(), end = to && to.getClientRects().length ? to : null, o = opts || {};
+    if (!card || !card.getClientRects().length || !window.scrollBy) return;
+    stickSync();
+    var ih = window.innerHeight || document.documentElement.clientHeight, lo = Math.max(topCover(), stuck('#regents:not([hidden]) .rg-bar')) + 8, hi = ih - footCover() - 12;
+    var a = card.getBoundingClientRect().top, z = end ? end.getBoundingClientRect().bottom : a, fits = z - a <= hi - lo, dy = 0;
+    if (o.top || a < lo) dy = a - lo;
+    if (z - dy > hi) dy = fits || !o.lead ? z - hi : a - lo;
+    if (Math.abs(dy) > 1) window.scrollBy(0, Math.round(dy));
+    pinSoon();
+  }
+  function modeMain() { var c = modeCard(); return c ? c.querySelector('.mode__acts .btn--primary, .mode__acts [data-look-out], .own-row .btn, .which-need__go') || c.querySelector('.mode__acts') : null; }
+  function modeOpened() {
+    var at = document.activeElement, card = modeCard(), panel = $('pick-panel'), seen = false;
+    if (!card) return;
+    try { seen = !!(at && panel && panel.contains(at) && at.matches(':focus-visible')); } catch (e) { seen = false; }
+    if (seen) return;
+    modeLand(card, modeMain(), { lead: true, top: !!panel && !panel.hidden && panel.getBoundingClientRect().bottom <= card.getBoundingClientRect().top + 1 });
+  }
+
   var WM = window.StepCheckWhich, WMC = NXC.which || null;
   var WMS = { st: null, cur: null, attempt: null };
   function whichReady() { return !!(featureOn('which') && WM && WMC && progReady()); }
@@ -45524,7 +45518,10 @@ StepCheckBoot.add("app.js", (function () {
   }
   function whichRender(focusId) {
     renderTopicBody();
-    if (focusId && $(focusId)) $(focusId).focus();
+    var el = focusId ? $(focusId) : null;
+    if (!el) return;
+    el.focus({ preventScroll: true });
+    modeLand(el.closest('.which-item'), $('which-mixed') || el.closest('.which-item'));
   }
   function whichPick(item, bin, focusId) { var out = whichSend({ type: 'pick', item: item, bin: bin }); whichRender(focusId); pathStatus(whichSay(out.says)); }
   function whichReason(item, choice, focusId) { var out = whichSend({ type: 'reason', item: item, choice: choice }); whichRender(focusId); pathStatus(whichSay(out.says)); }
@@ -45540,7 +45537,7 @@ StepCheckBoot.add("app.js", (function () {
     if (out.finished || !v || !v.mixed) { if (v && v.none) pathStatus(t('wm-mixed-none')); var c = $('which-closing'); if (c) c.focus(); return; }
     pathStatus(t('wm-mixed-title', { n: v.mixed.index + 1, k: v.mixed.count }) + ' ' + t('wm-mixed-intro'));
     var b = document.querySelector('#which-pick button');
-    if (b) b.focus();
+    if (b) { b.focus({ preventScroll: true }); modeLand(null, $('which-pick')); }
   }
   function whichMove(bin) {
     var out = whichSend({ type: 'move', bin: bin });
@@ -45556,7 +45553,7 @@ StepCheckBoot.add("app.js", (function () {
     if (out.finished || !v || !v.mixed) { pathStatus(t('wm-closing')); var c = $('which-closing'); if (c) c.focus(); return; }
     pathStatus(t('wm-mixed-title', { n: v.mixed.index + 1, k: v.mixed.count }) + ' ' + t('wm-mixed-intro'));
     var b = document.querySelector('#which-pick button');
-    if (b) b.focus();
+    if (b) { b.focus({ preventScroll: true }); modeLand(null, $('which-pick')); }
   }
   function whichBack() {
     whichSend({ type: 'sort' });
@@ -45564,14 +45561,14 @@ StepCheckBoot.add("app.js", (function () {
     resetWork(['']);
     renderAll();
     var first = document.querySelector('#topic-body .which-item input');
-    if (first) first.focus();
+    if (first) { first.focus({ preventScroll: true }); modeLand(null, first.closest('.which-item'), { lead: true }); }
   }
   function whichOpen() {
     showView('practice');
     ssLeft();
     if (state.topic === 'which') renderAll(); else selectTopic('which');
-    $('pick-title').scrollIntoView({ block: 'start' });
-    if ($('tab-which')) { pfReveal($('tab-which')); $('tab-which').focus(); }
+    if ($('tab-which')) { pfReveal($('tab-which')); $('tab-which').focus({ preventScroll: true }); }
+    modeOpened();
   }
   function whichSolvedEvent(ev) {
     if (state.topic !== 'which' || !WMS.cur || !whichReady()) return ev;
@@ -45582,31 +45579,27 @@ StepCheckBoot.add("app.js", (function () {
     whichSend({ type: 'solved', clean: clean });
     return ev;
   }
-  function whichStatusNode(verdict) {
-    var st = verdict == null ? 'none' : verdict === 'none' ? 'not' : 'works';
-    return h('span', { class: 'which-item__st' + (st === 'works' ? ' is-works' : ''), 'data-st': st },
-      h('span', { class: 'which-ico', 'aria-hidden': 'true' }, st === 'works' ? icon('check') : null), h('span', { text: t('wm-st-' + st) }));
-  }
-  function whichRadios(name, prefix, choices, picked, onPick) {
-    var row = h('div', { class: 'which-choices' });
+  function whichRadios(name, prefix, choices, picked, right, say, onPick) {
+    var row = h('div', { class: 'choices' });
     choices.forEach(function (c) {
-      var id = prefix + '-' + c.value, input = h('input', { type: 'radio', name: name, id: id, value: c.value });
-      input.checked = picked === c.value;
+      var id = prefix + '-' + c.value, input = h('input', { type: 'radio', name: name, id: id, value: c.value }), on = picked === c.value;
+      input.checked = on;
       input.addEventListener('change', function () { onPick(c.value, id); });
-      row.appendChild(h('label', { class: 'which-choice', for: id }, input, h('span', { text: c.label })));
+      row.appendChild(modeChoice({ tag: 'label', cls: 'which-choice', attrs: { for: id }, input: input, words: c.label, state: !on ? '' : right ? 'right' : 'tried', say: on ? say : '' }));
     });
     return row;
   }
   function renderWhich(body) {
-    var box = h('div', { class: 'which', role: 'tabpanel', 'aria-labelledby': 'tab-which' });
+    var box = h('div', { class: 'mode which', role: 'tabpanel', 'aria-labelledby': 'tab-which' });
     body.appendChild(box);
     if (!whichReady()) return;
     if (!whichUnlocked()) {
       var ul = h('ul', { class: 'which-needs' }), first = true;
+      box.appendChild(modeHead({ name: t('tab-which'), title: t('wm-locked-lead'), id: 'which-title' }));
       (WMC.unlockAfter || []).forEach(function (id) {
         var met = WM.unlocked(tree.prog, tree.cat, { config: { which: { unlockAfter: [id] } } });
         var li = h('li', { class: 'which-need', 'data-met': met ? 'true' : 'false' },
-          h('span', { class: 'which-item__st' + (met ? ' is-works' : ''), 'data-st': met ? 'works' : 'none' }, h('span', { class: 'which-ico', 'aria-hidden': 'true' }, met ? icon('check') : null)),
+          h('span', { class: 'which-need__mark' + (met ? ' is-met' : ''), 'aria-hidden': 'true' }, met ? icon('check') : null),
           h('span', { class: 'which-need__words' }, h('span', { class: 'which-need__name', text: skillName(id) }), h('span', { class: 'which-need__st', text: t(met ? 'wm-need-yes' : 'wm-need-no') })));
         if (!met) {
           li.appendChild(h('button', { type: 'button', class: 'btn ' + (first ? 'btn--primary' : 'btn--ghost') + ' which-need__go', 'data-skill': id, 'aria-label': t('wm-need-try-aria', { name: skillName(id) }),
@@ -45616,33 +45609,33 @@ StepCheckBoot.add("app.js", (function () {
         ul.appendChild(li);
       });
       var closed = WM.unlocked(tree.prog, tree.cat) ? whichClosedSkill() : null;
-      box.appendChild(h('div', { class: 'which-locked', id: 'which-locked' }, h('p', { class: 'which-locked__lead', text: t('wm-locked-lead') }), ul,
+      box.appendChild(h('div', { class: 'which-locked', id: 'which-locked' }, ul,
         closed ? h('p', { class: 'which-locked__tree', id: 'which-locked-tree', text: t('wm-locked-tree', { skill: skillName(closed) }) }) : null, closed ? goList([closed]) : null));
       return;
     }
     var v = whichView();
     if (!v) return;
     if (v.phase === 'mixed') { renderWhichMixed(box, v); return; }
-    box.appendChild(h('p', { class: 'which-intro', text: t('wm-intro') }));
-    var list = h('div', { class: 'which-items', id: 'which-items' }), count = h('span', { class: 'which-nav__count', id: 'which-nav-count' });
+    var list = h('div', { class: 'which-items', id: 'which-items' }), count = h('span', { id: 'which-nav-count' });
     var navBtn = function (dir) {
-      return h('button', { type: 'button', class: 'btn btn--ghost which-nav__btn', id: 'which-nav-' + dir, 'aria-controls': 'which-items',
+      return h('button', { type: 'button', class: 'btn btn--ghost', id: 'which-nav-' + dir, 'aria-controls': 'which-items',
         onclick: function () { whichGo(list, dir === 'next' ? 1 : -1); } }, dir === 'prev' ? iconAs('back', 'which-nav__icon') : null, t('wm-nav-' + dir), dir === 'next' ? iconAs('next', 'which-nav__icon') : null);
     };
-    box.appendChild(h('div', { class: 'which-nav' }, navBtn('prev'), count, navBtn('next')));
+    box.appendChild(modeHead({ name: t('tab-which'), title: count, id: 'which-title', side: h('div', { class: 'which-nav' }, navBtn('prev'), navBtn('next')) }));
+    box.appendChild(h('p', { class: 'mode__lede which-intro', text: t('wm-intro') }));
     v.items.forEach(function (it, i) {
       var n = i + 1, fs = h('fieldset', { class: 'which-item', id: 'wm-item-' + it.id, 'data-item': it.id, 'data-verdict': it.verdict || 'none' });
-      fs.appendChild(h('legend', null, h('span', { class: 'sr-only', text: t('wm-eq', { n: n }) + ': ' }), problemNodes(it.text), whichStatusNode(it.verdict)));
-      fs.appendChild(whichRadios('wm-' + it.id, 'wm-' + it.id, v.bins.map(function (b) { return { value: b, label: t('wm-bin-' + b) }; }), it.pick,
+      fs.appendChild(h('legend', { class: 'mode__problem' }, h('span', { class: 'sr-only', text: t('wm-eq', { n: n }) + ': ' }), problemNodes(it.text)));
+      fs.appendChild(whichRadios('wm-' + it.id, 'wm-' + it.id, v.bins.map(function (b) { return { value: b, label: t('wm-bin-' + b) }; }), it.pick, it.verdict !== 'none', t(it.verdict === 'none' ? 'wm-st-not' : 'wm-st-works'),
         function (bin, id) { whichPick(it.id, bin, id); }));
       if (it.pick) {
-        fs.appendChild(h('p', { class: 'which-fb' + (it.verdict === 'none' ? ' is-not' : ''), id: 'wm-fb-' + it.id, text: whichSay(it.say) }));
+        fs.appendChild(modeNote('p', it.verdict === 'none' ? 'note' : 'yes', { class: 'which-fb' + (it.verdict === 'none' ? ' is-not' : ''), id: 'wm-fb-' + it.id }, whichSay(it.say)));
         fs.setAttribute('aria-describedby', 'wm-fb-' + it.id);
         var reason = h('div', { class: 'which-reason', role: 'group', 'aria-labelledby': 'wm-rq-' + it.id },
-          h('p', { class: 'which-reason__q', id: 'wm-rq-' + it.id, text: t('wm-reason-q') }),
-          whichRadios('wmr-' + it.id, 'wmr-' + it.id, [{ value: 'rewrite', label: t('wm-reason-rewrite') }, { value: 'takes', label: t('wm-reason-takes') }], it.reason,
+          h('p', { class: 'mode__q', id: 'wm-rq-' + it.id, text: t('wm-reason-q') }),
+          whichRadios('wmr-' + it.id, 'wmr-' + it.id, [{ value: 'rewrite', label: t('wm-reason-rewrite') }, { value: 'takes', label: t('wm-reason-takes') }], it.reason, it.reasonRight, it.reasonRight ? t('choice-yes') : '',
             function (choice, id) { whichReason(it.id, choice, id); }));
-        if (it.reason) reason.appendChild(h('p', { class: 'which-fb' + (it.reasonRight ? '' : ' is-not'), id: 'wm-rfb-' + it.id, text: whichSay(it.reasonSay) }));
+        if (it.reason) reason.appendChild(modeNote('p', it.reasonRight ? 'yes' : 'note', { class: 'which-fb' + (it.reasonRight ? '' : ' is-not'), id: 'wm-rfb-' + it.id }, whichSay(it.reasonSay)));
         fs.appendChild(reason);
       }
       list.appendChild(fs);
@@ -45652,9 +45645,9 @@ StepCheckBoot.add("app.js", (function () {
     whichNavSync(list);
     list.addEventListener('scroll', function () { WMS.scrollX = list.scrollLeft; whichNavSync(list); });
     if (v.ready) {
-      box.appendChild(h('p', { class: 'which-ready', id: 'which-ready', text: t('wm-ready', { n: v.works, k: v.total }) }));
-      if (v.belowPass) box.appendChild(h('p', { class: 'which-note', id: 'which-ready-look', text: t('wm-ready-look') }));
-      box.appendChild(h('div', { class: 'coach-actions path-actions' }, h('button', { type: 'button', class: 'btn btn--primary', id: 'which-mixed', onclick: whichStart }, t('wm-mixed-btn'))));
+      box.appendChild(h('p', { class: 'mode__q', id: 'which-ready', text: t('wm-ready', { n: v.works, k: v.total }) }));
+      if (v.belowPass) box.appendChild(h('p', { class: 'mode__lede', id: 'which-ready-look', text: t('wm-ready-look') }));
+      box.appendChild(modeActs(h('button', { type: 'button', class: 'btn btn--primary', id: 'which-mixed', onclick: whichStart }, t('wm-mixed-btn'))));
     }
   }
   function whichAt(list) {
@@ -45676,18 +45669,15 @@ StepCheckBoot.add("app.js", (function () {
     if (!smooth) whichNavSync(list);
   }
   function renderWhichMixed(box, v) {
-    var m = v.mixed, wrap = h('div', { class: 'which-mixed' });
+    var m = v.mixed, back = h('button', { type: 'button', class: m ? 'btn btn--quiet' : 'btn btn--primary', id: 'which-back', onclick: whichBack }, t('wm-back'));
     if (m) {
-      wrap.appendChild(h('h3', { id: 'which-mixed-title', text: t('wm-mixed-title', { n: m.index + 1, k: m.count }) }));
-      wrap.appendChild(h('p', { class: 'which-intro', text: t('wm-mixed-intro') }));
-    } else {
-      wrap.appendChild(h('h3', { id: 'which-mixed-title', text: t('wm-mixed-btn') }));
-      wrap.appendChild(h('p', { class: 'which-ready', id: 'which-closing', tabindex: '-1', 'data-none': v.none ? 'true' : null, text: t(v.none ? 'wm-mixed-none' : 'wm-closing') }));
+      box.appendChild(modeHead({ name: t('tab-which'), title: t('wm-mixed-title', { n: m.index + 1, k: m.count }), id: 'which-mixed-title',
+        side: h('div', { class: 'which-nav' }, h('button', { type: 'button', class: 'btn btn--ghost', id: 'which-next', onclick: whichNext }, t('fd-next')), back) }));
+      return;
     }
-    wrap.appendChild(h('div', { class: 'coach-actions path-actions' },
-      m ? h('button', { type: 'button', class: 'btn btn--ghost', id: 'which-next', onclick: whichNext }, t('fd-next')) : null,
-      h('button', { type: 'button', class: m ? 'btn btn--quiet' : 'btn btn--primary', id: 'which-back', onclick: whichBack }, t('wm-back'))));
-    box.appendChild(wrap);
+    box.appendChild(modeHead({ name: t('tab-which'), title: t('wm-mixed-btn'), id: 'which-mixed-title' }));
+    box.appendChild(modeNote('p', v.none ? 'note' : 'yes', { id: 'which-closing', tabindex: '-1', 'data-none': v.none ? 'true' : null }, t(v.none ? 'wm-mixed-none' : 'wm-closing')));
+    box.appendChild(modeActs(back));
   }
   function whichRenderPicker() {
     var box = $('which-pick');
@@ -45699,18 +45689,16 @@ StepCheckBoot.add("app.js", (function () {
     ['btn-check', 'btn-add', 'btn-next', 'btn-example'].forEach(function (id) { var b = $(id); if (b) b.disabled = waiting; });
     Array.prototype.forEach.call(document.querySelectorAll('#keys button, #lines .row-del'), function (b) { b.disabled = waiting; });
     if (!m) return;
-    box.appendChild(h('h4', { id: 'which-pick-title', text: t('wm-pick-title') }));
+    box.appendChild(h('h4', { class: 'mode__step', id: 'which-pick-title', text: t('wm-pick-title') }));
     if (waiting) {
       box.appendChild(h('p', { class: 'field-note', text: t('wm-mixed-intro') }));
-      var row = h('div', { class: 'which-choices' });
-      v.bins.forEach(function (bin) {
-        row.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', 'data-bin': bin, onclick: function () { whichMove(bin); } }, t('wm-bin-' + bin)));
-      });
+      var row = h('div', { class: 'choices' });
+      v.bins.forEach(function (bin) { row.appendChild(modeChoice({ cls: 'which-choice', attrs: { 'data-bin': bin }, words: t('wm-bin-' + bin), onclick: function () { whichMove(bin); } })); });
       box.appendChild(row);
       return;
     }
-    box.appendChild(h('p', { id: 'which-picked', text: t('wm-picked', { move: t('wm-bin-' + m.pick) }) }));
-    box.appendChild(h('p', { class: 'which-fb' + (m.verdict === 'none' ? ' is-not' : ''), id: 'which-pick-fb', 'data-verdict': m.verdict, text: whichSay(m.say) + ' ' + t('wm-sheet-open') }));
+    box.appendChild(h('p', { class: 'which-picked', id: 'which-picked', text: t('wm-picked', { move: t('wm-bin-' + m.pick) }) }));
+    box.appendChild(modeNote('p', m.verdict === 'none' ? 'note' : 'yes', { class: 'which-fb' + (m.verdict === 'none' ? ' is-not' : ''), id: 'which-pick-fb', 'data-verdict': m.verdict }, whichSay(m.say) + ' ' + t('wm-sheet-open')));
   }
   function whichTreeBox(el, id) {
     if (!whichOffered()) return;
@@ -45835,17 +45823,13 @@ StepCheckBoot.add("app.js", (function () {
   function fmRender(focusSel) {
     renderTopicBody();
     var el = focusSel ? document.querySelector(focusSel) : null;
-    if (el) { el.focus(); if (el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); }
-    if (el && (focusSel === '#find-step' || focusSel === '#find-hint')) fmBoxInView();
-  }
-  function fmBoxInView() {
-    var box = $('find-fix') || $('find-words'), go = $('find-fix') ? $('find-fix-go') : $('find-say-go');
-    if (!box || !box.getBoundingClientRect || !window.scrollBy) return;
-    var vh = window.innerHeight || document.documentElement.clientHeight, b = box.getBoundingClientRect();
-    var down = (go ? go.getBoundingClientRect().bottom : b.bottom) + 16 - vh;
-    if (down <= 0) return;
-    if (down > b.top - 8) down = Math.max(b.top - 8, b.bottom + 16 - vh);
-    if (down > 0) window.scrollBy(0, down);
+    if (!el) return;
+    el.focus({ preventScroll: true });
+    var v = fmView(), msg = $('find-msg'), step = $('find-step'), acts = document.querySelector('#find > .mode__acts');
+    if (!v) { modeLand(null, modeMain(), { lead: true }); return; }
+    if (v.phase === 'spot') { modeLand(el, msg || acts, { lead: true }); return; }
+    if (focusSel === '#find-hint' || focusSel === '#find-keys-more') { modeLand(el, modeMain()); return; }
+    modeLand(msg && step && (msg.compareDocumentPosition(step) & 4) ? msg : step, v.phase === 'label' ? acts : modeMain());
   }
   function fmPickProblem() {
     var tp = D.topics[0];
@@ -45873,9 +45857,9 @@ StepCheckBoot.add("app.js", (function () {
     var started = findStart(skill);
     if (started && pace) FMS.pace = true;
     renderAll();
-    $('pick-title').scrollIntoView({ block: 'start' });
     var go = $(started ? 'find-title' : 'find-list-title');
     if (go) { pfReveal(go); go.focus({ preventScroll: true }); }
+    modeLand(null, document.querySelector('#find > .mode__acts'), { lead: true, top: true });
     if (started) pathStatus(t('find-intro') + ' ' + t('find-step-1'));
   }
   function fmTap(k) {
@@ -45969,7 +45953,7 @@ StepCheckBoot.add("app.js", (function () {
     });
   }
   function renderFind(body) {
-    var box = h('div', { class: 'find', id: 'find', role: 'tabpanel', 'aria-labelledby': 'tab-find' });
+    var box = h('div', { class: 'mode find', id: 'find', role: 'tabpanel', 'aria-labelledby': 'tab-find' });
     body.appendChild(box);
     if (!findReady()) return;
     var v = fmView();
@@ -45992,9 +45976,8 @@ StepCheckBoot.add("app.js", (function () {
   }
   function renderFindList(box) {
     box.setAttribute('data-phase', 'list');
-    box.appendChild(h('h3', { class: 'find-title', id: 'find-list-title', tabindex: '-1', text: t('find-title') }));
-    box.appendChild(h('p', { class: 'find-lede', text: t('find-lede') }));
-    var note = h('p', { class: 'field-note find-note', id: 'find-list-note', text: t('find-looking') }), list = h('div', { class: 'problems find-skills', id: 'find-skills', role: 'group', 'aria-labelledby': 'find-list-note' });
+    box.appendChild(modeHead({ name: t('find-title'), title: t('find-lede'), id: 'find-list-title' }));
+    var note = h('p', { class: 'mode__lede', id: 'find-list-note', text: t('find-looking') }), list = h('div', { class: 'problems find-skills', id: 'find-skills', role: 'group', 'aria-labelledby': 'find-list-note' });
     box.appendChild(note);
     box.appendChild(list);
     var ids = MAP.map(function (sk) { return sk.id; }).filter(fmOffered), token = ++FMS.fill, i = 0, shown = 0, batch = Math.max(1, FMC.listBatch || 1);
@@ -46009,7 +45992,7 @@ StepCheckBoot.add("app.js", (function () {
       if (i < ids.length) { setTimeout(turn, 0); return; }
       note.textContent = t(shown ? 'find-pick-skill' : 'find-none-yet');
       list.hidden = !shown;
-      if (!shown) box.appendChild(h('div', { class: 'coach-actions find-actions' }, h('button', { type: 'button', class: 'btn btn--primary', id: 'find-pick-problem', onclick: fmPickProblem }, t('find-pick-btn'))));
+      if (!shown) box.appendChild(modeActs(h('button', { type: 'button', class: 'btn btn--primary', id: 'find-pick-problem', onclick: fmPickProblem }, t('find-pick-btn'))));
       box.setAttribute('data-ready', 'true');
     }
     turn();
@@ -46019,26 +46002,27 @@ StepCheckBoot.add("app.js", (function () {
     return h('button', { type: 'button', class: 'problem-btn find-skill', 'data-skill': id, onclick: function () { findGo(id); } },
       h('span', { class: 'find-skill__name', text: skillName(id) }), n ? h('span', { class: 'find-skill__n', text: ' · ' + t('find-spotted-count', { n: n }) }) : null);
   }
-  function findStepHead(k, text) { return h('h4', { class: 'find-step', id: 'find-step', tabindex: '-1', 'data-step': String(k), text: text }); }
+  function findStepHead(k, text) { return h('h4', { class: 'mode__step', id: 'find-step', tabindex: '-1', 'data-step': String(k), text: text }); }
   var FM_GOOD = { 'find-spot-yes': 1, 'find-spot-found': 1, 'find-pick-yes': 1, 'find-say-kept': 1, 'find-fix-yes': 1 };
+  var FM_AGAIN = { 'find-pick-again': 1, 'find-fix-again': 1 };
   function renderFindRound(box, v) {
     var X = fmProblem(v), p = X.p, n = v.slip, over = v.phase === 'after' || v.phase === 'done';
     box.setAttribute('data-phase', v.phase); box.setAttribute('data-item', v.item); box.setAttribute('data-skill', v.skill);
-    box.appendChild(h('h3', { class: 'find-title', id: 'find-title', tabindex: '-1', text: t('find-title') }));
-    add(box, fmProjectorButton());
-    box.appendChild(h('p', { class: 'find-intro', id: 'find-intro', text: t('find-intro') }));
-    var prob = h('p', { class: 'problem-line find-problem', id: 'find-problem' });
+    box.appendChild(modeHead({ name: t('find-title'), title: h('span', { id: 'find-intro', text: t('find-intro') }), id: 'find-title', side: fmProjectorButton() }));
+    var prob = h('p', { class: 'problem-line mode__problem', id: 'find-problem' });
     if (v.word) prob.appendChild(h('span', { class: 'story', text: p ? problemWords(p).story : '' }));
     else prob.appendChild(problemNodes(v.problem, p && p.text === v.problem ? p.textEs : null));
     glMark(prob, glData(X.text, p ? p.skills : null));
+    if (!v.word) mathBreaks(prob);
     box.appendChild(prob);
     add(box, raSlot('find', 'speak-find'));
     if (v.phase === 'spot') box.appendChild(findStepHead(1, t('find-step-1')));
     var ol = h('ol', { class: 'find-lines', id: 'find-lines', 'aria-labelledby': 'find-intro' });
     v.lines.forEach(function (L) {
       var mark = L.mark === 'slip' ? t('find-mark-slip') : L.mark === 'checks-out' ? t('find-mark-ok') : L.mark === 'after' ? t('find-mark-after') : '';
-      var inner = [h('span', { class: 'find-line__no', 'aria-hidden': 'true', text: String(L.n) }), h('span', { class: 'find-line__text' }, mathLine(L.text)),
-        mark ? h('span', { class: 'find-line__mark' }, icon(L.mark === 'slip' ? 'look' : L.mark === 'checks-out' ? 'check' : 'pending'), h('span', { text: mark })) : null];
+      var inner = [h('span', { class: 'find-line__gut', 'aria-hidden': 'true' }, h('span', { class: 'find-line__no', text: String(L.n) }),
+          h('span', { class: 'find-line__node' }, L.mark === 'slip' || L.mark === 'checks-out' ? icon(L.mark === 'slip' ? 'look' : 'check') : null)),
+        h('span', { class: 'find-line__text' }, mathLine(L.text)), mark ? h('span', { class: 'find-line__mark', text: mark }) : null];
       var label = t('find-line', { n: L.n, line: L.text }) + (mark ? ', ' + mark : '');
       if (v.phase === 'spot') {
         ol.appendChild(h('li', null, h('button', { type: 'button', class: 'find-line', id: 'find-line-' + L.n, 'data-line': String(L.n), 'data-mark': L.mark || '', 'aria-label': label,
@@ -46051,13 +46035,13 @@ StepCheckBoot.add("app.js", (function () {
     if (v.phase === 'spot') fmArrows(ol, 'button.find-line');
     box.appendChild(ol);
     var m = FMS.note || v.message, words = m ? fmWords(m) : '';
-    var msg = words && (over || fmSafe(v, words)) ? h('p', { class: 'find-msg' + (FM_GOOD[m.key] ? ' is-yes' : ''), id: 'find-msg', 'data-key': m.key, text: words }) : null;
+    var msg = words && (over || fmSafe(v, words)) ? modeNote('p', FM_GOOD[m.key] ? 'yes' : FM_AGAIN[m.key] ? 'again' : 'note', { id: 'find-msg', 'data-key': m.key }, words) : null;
     var pace = fmPaceOn();
     var stop = pace ? h('button', { type: 'button', class: 'btn btn--quiet', id: 'find-stop', 'data-pace': 'true', onclick: function () { fmPaceBack(true); } }, t('ss-pace-back'))
       : h('button', { type: 'button', class: 'btn btn--quiet', id: 'find-stop', onclick: function () { fmBack(true); } }, t('find-stop-btn'));
     if (v.phase === 'spot') {
       if (msg) box.appendChild(msg);
-      box.appendChild(h('div', { class: 'coach-actions find-actions' }, stop));
+      box.appendChild(modeActs(stop));
       return;
     }
     var praise = !!(msg && FM_GOOD[m.key]);
@@ -46065,34 +46049,31 @@ StepCheckBoot.add("app.js", (function () {
     var xpLine = asking && FMS.xp && v.spotted && fmSafe(v, t('find-xp', { n: FMS.xp })) ? h('p', { class: 'find-xp', id: 'find-xp' }, icon('star'), h('span', { text: t('find-xp', { n: FMS.xp }) })) : null;
     if (asking && praise) { box.appendChild(msg); add(box, xpLine); box.appendChild(findStepHead(2, t('find-step-2', { n: n }))); }
     else if (asking) { box.appendChild(findStepHead(2, t('find-step-2', { n: n }))); if (msg) box.appendChild(msg); add(box, xpLine); }
-    else box.appendChild(h('p', { class: 'find-q', id: 'find-what', text: t('find-step-2', { n: n }) }));
-    var ul = h('ul', { class: 'find-choices' + (asking ? '' : ' find-choices--still'), id: 'find-choices', 'aria-labelledby': asking ? 'find-step' : 'find-what' });
+    else box.appendChild(h('p', { class: 'mode__q', id: 'find-what', text: t('find-step-2', { n: n }) }));
+    var ul = h('ul', { class: 'choices' + (asking ? '' : ' is-still'), id: 'find-choices', 'aria-labelledby': asking ? 'find-step' : 'find-what' });
     v.choices.forEach(function (c) {
       var label = fmLabel(v, c.id, over);
       if (!over && !fmSafe(v, label)) return;
-      var note = c.right ? t('find-choice-yes') : c.tried ? t('find-choice-no') : '';
-      var inner = [h('span', { class: 'find-choice__text', text: label }), note ? h('span', { class: 'find-choice__mark' }, ' ', c.right ? icon('check') : h('span', { 'aria-hidden': 'true', text: '· ' }), h('span', { class: 'sr-only', text: ', ' }), note) : null];
-      if (asking) {
-        ul.appendChild(h('li', null, h('button', { type: 'button', class: 'find-choice', 'data-id': c.id, 'data-tried': c.tried ? 'true' : 'false', 'aria-disabled': c.open ? null : 'true',
-          onclick: c.open ? function () { fmPick(c.id); } : null }, inner)));
-      } else ul.appendChild(h('li', { class: 'find-choice find-choice--still' + (c.right ? ' is-right' : ''), 'data-id': c.id, 'data-right': c.right ? 'true' : 'false', 'data-tried': c.tried ? 'true' : 'false' }, inner));
+      var o = { cls: 'find-choice', words: label, state: c.right ? 'right' : c.tried ? 'tried' : '', say: c.right ? t('find-choice-yes') : '', attrs: { 'data-id': c.id, 'data-tried': c.tried ? 'true' : 'false' } };
+      if (asking) { o.off = !c.open; o.onclick = c.open ? function () { fmPick(c.id); } : null; ul.appendChild(h('li', null, modeChoice(o))); }
+      else { o.tag = 'li'; o.attrs['data-right'] = c.right ? 'true' : 'false'; ul.appendChild(modeChoice(o)); }
     });
     if (asking) fmArrows(ul, 'button.find-choice');
     box.appendChild(ul);
-    if (asking) { box.appendChild(h('div', { class: 'coach-actions find-actions' }, stop)); return; }
+    if (asking) { box.appendChild(modeActs(stop)); return; }
     if (v.phase === 'say') {
       if (praise) box.appendChild(msg);
       box.appendChild(findStepHead(3, t('find-step-3', { n: n })));
       if (msg && !praise) box.appendChild(msg);
-      var ta = h('textarea', { id: 'find-words', class: 'in-words__text find-words', maxlength: '300', rows: '3', 'aria-labelledby': 'find-step', 'aria-describedby': 'find-say-note' });
+      var ta = h('textarea', { id: 'find-words', class: 'mode__box', maxlength: '300', rows: '3', 'aria-labelledby': 'find-step', 'aria-describedby': 'find-say-note' });
       ta.value = FMS.words;
       ta.addEventListener('input', function () { FMS.words = ta.value; });
       box.appendChild(ta);
       box.appendChild(h('p', { class: 'field-note', id: 'find-say-note', text: t('find-say-note') }));
-      box.appendChild(h('div', { class: 'coach-actions find-actions' }, h('button', { type: 'button', class: 'btn btn--primary', id: 'find-say-go', onclick: fmSay }, t('find-say-btn')), stop));
+      box.appendChild(modeActs(h('button', { type: 'button', class: 'btn btn--primary', id: 'find-say-go', onclick: fmSay }, t('find-say-btn')), stop));
       return;
     }
-    if (FMS.words.trim()) box.appendChild(h('p', { class: 'find-said', id: 'find-said' }, h('strong', { text: t('find-said-label') + ' ' }), h('span', { text: FMS.words.trim() })));
+    if (FMS.words.trim()) box.appendChild(modeYours('find-said', t('find-said-label'), FMS.words.trim()));
     if (v.phase === 'fix') {
       if (praise) box.appendChild(msg);
       box.appendChild(findStepHead(4, t('find-step-4', { n: n })));
@@ -46100,14 +46081,14 @@ StepCheckBoot.add("app.js", (function () {
       if (FMS.engine && fmSafe(v, FMS.engine)) box.appendChild(h('p', { class: 'field-note find-engine', id: 'find-engine', text: FMS.engine }));
       var hintText = FMS.hint ? cap(fillLineLabels(mistakeText(FMS.hint.mistake, 'question'), lineLabel(FMS.hint.n - 1), lineLabel(FMS.hint.p - 1))) : '';
       if (hintText && !fmSafe(v, hintText)) hintText = '';
-      if (hintText) box.appendChild(h('div', { class: 'hint find-hint', id: 'find-hint', tabindex: '-1' }, h('span', { class: 'hint-tag', text: t('find-hint-tag') }), glMark(h('p', { class: 'hint-text' }, mathNodes(hintText, true)), glData(X.text, p ? p.skills : null))));
-      var inp = h('input', { type: 'text', id: 'find-fix', class: 'warm-input find-fix', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-labelledby': 'find-step' });
+      if (hintText) box.appendChild(modeNote('div', 'hint', { id: 'find-hint', tabindex: '-1' }, [h('span', { class: 'mode-note__name', text: t('find-hint-tag') }), glMark(h('p', { class: 'hint-text' }, mathNodes(hintText, true)), glData(X.text, p ? p.skills : null))]));
+      var inp = h('input', { type: 'text', id: 'find-fix', class: 'mode__box mode__box--math', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-labelledby': 'find-step' });
       inp.value = FMS.fix == null ? v.lines[n - 1].text : FMS.fix;
       inp.addEventListener('input', function () { FMS.fix = inp.value; });
       inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); fmFix(); } });
       box.appendChild(inp);
       box.appendChild(fmKeys(inp));
-      box.appendChild(h('div', { class: 'coach-actions find-actions' },
+      box.appendChild(modeActs(
         h('button', { type: 'button', class: 'btn btn--primary', id: 'find-fix-go', onclick: fmFix }, t('find-fix-btn')),
         v.fix.hint.used ? null : h('button', { type: 'button', class: 'btn btn--ghost', id: 'find-hint-go', onclick: fmHint }, t('pm-hint')),
         h('button', { type: 'button', class: 'btn btn--ghost', id: 'find-show', onclick: fmShow }, t('warm-show-btn')), stop));
@@ -46126,14 +46107,14 @@ StepCheckBoot.add("app.js", (function () {
         mv ? h('p', { class: 'find-side__move', text: mv }) : null)));
     fmPicture(box, v, X);
     if (pace) {
-      box.appendChild(h('div', { class: 'coach-actions find-actions' }, h('button', { type: 'button', class: 'btn btn--primary', id: 'find-pace-back', onclick: function () { fmPaceBack(false); } }, t('ss-pace-back'))));
+      box.appendChild(modeActs(h('button', { type: 'button', class: 'btn btn--primary', id: 'find-pace-back', onclick: function () { fmPaceBack(false); } }, t('ss-pace-back'))));
     } else if (v.fresh && practice(v.fresh.id)) {
-      box.appendChild(h('p', { class: 'find-next', id: 'find-next-note', text: t('find-next') }));
-      box.appendChild(h('div', { class: 'coach-actions find-actions' }, h('button', { type: 'button', class: 'btn btn--primary', id: 'find-next', onclick: fmNext }, t('find-next-btn')),
+      box.appendChild(h('p', { class: 'mode__q', id: 'find-next-note', text: t('find-next') }));
+      box.appendChild(modeActs(h('button', { type: 'button', class: 'btn btn--primary', id: 'find-next', onclick: fmNext }, t('find-next-btn')),
         h('button', { type: 'button', class: 'btn btn--quiet', id: 'find-back', onclick: function () { fmBack(false); } }, t('find-back-btn'))));
     } else {
-      box.appendChild(h('p', { class: 'find-next', id: 'find-next-note', 'data-none': 'true', text: t('find-none-left') }));
-      box.appendChild(h('div', { class: 'coach-actions find-actions' }, h('button', { type: 'button', class: 'btn btn--primary', id: 'find-back', onclick: function () { fmSend({ type: 'next' }); fmBack(false); } }, t('find-back-btn'))));
+      box.appendChild(h('p', { class: 'mode__lede', id: 'find-next-note', 'data-none': 'true', text: t('find-none-left') }));
+      box.appendChild(modeActs(h('button', { type: 'button', class: 'btn btn--primary', id: 'find-back', onclick: function () { fmSend({ type: 'next' }); fmBack(false); } }, t('find-back-btn'))));
     }
   }
   function fmPicture(parent, v, X) {
@@ -46910,6 +46891,15 @@ StepCheckBoot.add("app.js", (function () {
     var el = $('here');
     if (!el) return;
     var box = $('ss-box'), card = !!box && !box.hidden && box.getAttribute('data-form') === 'card';
+    if (rgOn()) {
+      if (el.getAttribute('data-sig') === 'rg|' + lang) return;
+      el.setAttribute('data-sig', 'rg|' + lang);
+      clear(el);
+      el.hidden = false;
+      add(el, [h('p', { class: 'here__kicker' }, iconAs('pin', 'here__icon'), h('span', { text: t('tx-here') })), h('p', { class: 'here__skill', text: t('rg-open') }),
+        h('p', { class: 'here__note', text: t('rg-open-note') }), h('p', { class: 'here__note', id: 'rg-calc', text: t('rg-calc') })]);
+      return;
+    }
     var sheet = $('work') && !$('work').hidden;
     var skills = sheet && recReady() && featureOn('tree') && !pfIsMode(state.topic) && state.topic !== 'regents' ? attemptSkills() : [], id = skills && skills.length ? skills[0] : null;
     var sig = card || !id ? '' : id + '|' + lang + '|' + (function () { var v = progReady() ? PG.view(tree.cat, tree.prog, id, today()) : null; return v ? Math.min(v.clean, v.need) + '/' + v.need : ''; }());
@@ -47946,25 +47936,20 @@ StepCheckBoot.add("app.js", (function () {
   function ownReset() { var O = ownState(); O.text = null; O.error = false; O.note = ''; O.stage = 'enter'; O.source = null; O.confirmed = null; O.work = ''; O.workOpen = false; }
   function renderOwnBox(body) {
     var O = ownState(), confirming = O.stage === 'confirm';
-    var box = h('div', { class: 'custom own', id: 'own-box', role: 'tabpanel', 'aria-labelledby': 'tab-custom', 'data-stage': confirming ? 'confirm' : 'enter' });
-    box.appendChild(h('label', { class: 'own-label', id: 'own-label', for: 'custom-problem', text: confirming ? t('own-confirm') : t('own-label') }));
+    var box = h('div', { class: 'mode own', id: 'own-box', role: 'tabpanel', 'aria-labelledby': 'tab-custom', 'data-stage': confirming ? 'confirm' : 'enter' });
+    box.appendChild(modeHead({ name: t('tab-custom'), title: h('label', { id: 'own-label', for: 'custom-problem', text: confirming ? t('own-confirm') : t('own-label') }), id: 'own-title' }));
     var read = null;
     if (confirming && O.text) { try { read = S.analyzeProblem(O.text); } catch (e) { read = null; } }
-    var input = h('input', { type: 'text', id: 'custom-problem', autocomplete: 'off', spellcheck: 'false', placeholder: t('custom-placeholder'), 'aria-describedby': (read && read.ok ? 'own-reading ' : '') + 'own-msg' });
+    var input = h('input', { type: 'text', id: 'custom-problem', class: 'mode__box mode__box--math', autocomplete: 'off', spellcheck: 'false', placeholder: t('custom-placeholder'), 'aria-describedby': (read && read.ok ? 'own-reading ' : '') + 'own-msg' });
     input.value = O.text != null ? O.text : state.custom;
     input.addEventListener('input', function () { O.text = input.value; });
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); useCustom(input.value); } });
-    box.appendChild(h('div', { class: 'custom-row' }, input,
-      h('button', { type: 'button', class: confirming ? 'btn btn--primary' : 'btn btn--ghost', id: 'own-use', onclick: function () { useCustom(input.value); } }, confirming ? t('own-yes') : t('custom-use'))));
-    if (read && read.ok) box.appendChild(h('p', { class: 'own-reading', id: 'own-reading' }, h('span', { class: 'own-reading__label', text: t('own-reading') + ' ' }), h('span', { class: 'own-reading__math' }, problemNodes(O.text.trim()))));
-    var work = h('textarea', { id: 'own-work', class: 'own-work', rows: '4', autocomplete: 'off', spellcheck: 'false', 'aria-describedby': 'own-work-note' });
-    work.value = O.work || '';
-    work.addEventListener('input', function () { O.work = work.value; });
-    if (featureOn('check-work') && (!state.custom || confirming || O.workOpen)) box.appendChild(h('div', { class: 'own-work-box' }, h('label', { class: 'own-label own-work-label', for: 'own-work', text: t('cw-label') }), work,
-      h('p', { class: 'field-note', id: 'own-work-note', text: t('cw-note') })));
+    box.appendChild(h('div', { class: 'own-row' }, input,
+      h('button', { type: 'button', class: 'btn btn--primary', id: 'own-use', onclick: function () { useCustom(input.value); } }, confirming ? t('own-yes') : t('custom-use'))));
+    if (read && read.ok) box.appendChild(h('p', { class: 'own-reading', id: 'own-reading' }, h('span', { class: 'mode__yours-label', text: t('own-reading') + ' ' }), h('span', { class: 'own-reading__math' }, problemNodes(O.text.trim()))));
     var msg = h('div', { id: 'own-msg', class: 'own-msg' });
     if (O.error) {
-      msg.appendChild(h('p', { class: 'field-error', role: 'alert', text: t('own-cant-read') }));
+      msg.appendChild(modeNote('p', 'note', { class: 'field-error', role: 'alert' }, t('own-cant-read')));
       var ul = h('ul', { class: 'own-examples' });
       ['own-ex-1', 'own-ex-2', 'own-ex-3'].forEach(function (k) {
         var ex = t(k);
@@ -47975,13 +47960,18 @@ StepCheckBoot.add("app.js", (function () {
       if (O.note) msg.appendChild(h('p', { class: 'field-note', text: O.note }));
     } else if (confirming) msg.appendChild(h('p', { class: 'field-note own-confirm-note', text: t('own-confirm-note') }));
     else msg.appendChild(h('p', { class: 'field-note', text: t('custom-note') }));
-    box.appendChild(msg);
+    var work = h('textarea', { id: 'own-work', class: 'mode__box mode__box--math', rows: '4', autocomplete: 'off', spellcheck: 'false', 'aria-describedby': 'own-work-note' });
+    work.value = O.work || '';
+    work.addEventListener('input', function () { O.work = work.value; });
+    var steps = featureOn('check-work') && (!state.custom || confirming || O.workOpen) ? h('div', { class: 'own-work-box' }, h('label', { class: 'mode__q', for: 'own-work', text: t('cw-label') }), work,
+      h('p', { class: 'field-note', id: 'own-work-note', text: t('cw-note') })) : null;
+    add(box, [msg, steps]);
     if (state.customLike) box.appendChild(h('p', { class: 'field-note tree-like', id: 'tree-like' }, t('tree-type-like', { skill: state.customLike.skill }) + ' ', mathNodes(state.customLike.example)));
     if (ownPhotoOn()) {
       var Ph = O.photo, types = AI.limits && AI.limits.images && AI.limits.images.mediaTypes;
       var file = h('input', { type: 'file', id: 'own-photo-input', accept: types && types.length ? types.join(',') : 'image/jpeg,image/png,image/webp,image/gif', capture: 'environment' });
       file.addEventListener('change', ownPhotoChosen);
-      var pbox = h('div', { class: 'photo own-photo', id: 'own-photo' },
+      var pbox = h('div', { class: 'own-photo', id: 'own-photo' },
         h('p', { class: 'own-or', 'aria-hidden': 'true', text: t('own-or') }),
         h('div', { class: 'photo-row' },
           h('label', { class: 'btn btn--ghost', for: 'own-photo-input', text: t('own-photo') }), file,
@@ -48683,9 +48673,12 @@ StepCheckBoot.add("app.js", (function () {
       }
     }
     rgChanged();
+    var sec = $('regents'), top0 = sec.getBoundingClientRect().top;
     rgRender();
-    var go = res.right || rgDay() ? $('rg-next') : document.querySelector('#rg-choices [data-choice="' + pos + '"]');
-    if (go) go.focus();
+    var go = res.right || rgDay() ? $('rg-next') : document.querySelector('#rg-choices [data-choice="' + pos + '"]'), off = sec.getBoundingClientRect().top - top0;
+    if (Math.abs(off) > 1) window.scrollBy(0, Math.round(off));
+    if (go) go.focus({ preventScroll: true });
+    modeLand($('rg-ask'), $('rg-nav'));
     rgSay(rgPickWords(item, P).join(' '));
   }
 
@@ -48716,19 +48709,19 @@ StepCheckBoot.add("app.js", (function () {
     var box = $('rg-after');
     if (!box) return;
     var item = rgItem('cr'), v = item ? rgView() : null;
-    if (!item) { if (!box.hidden || box.firstChild) { box.hidden = true; clear(box); box.removeAttribute('data-sig'); box.removeAttribute('data-at'); } return; }
+    if (!item) { if (!box.hidden || box.firstChild) { box.hidden = true; if ($('rg-way')) $('rg-way').remove(); clear(box); box.removeAttribute('data-sig'); box.removeAttribute('data-at'); } return; }
     var M = RGS.msg && RGS.msg.id === item.id && !state.stale && state.result && !rgDay() ? RGS.msg : null;
     var m = M ? RG.message(M.credit) : null, words = m ? t(m.key, m.params) : '', teach = M && words ? rgTeacherWords(M.credit) : '';
     var day = rgDay(), at = lang + '|' + RGS.n + '|' + v.index + '|' + (day ? 'day' : ''), sig = [at, words, teach, v.last ? 1 : 0].join('|');
     box.hidden = false;
-    if (box.getAttribute('data-sig') === sig && box.firstChild) { rgAfterSheet(box); return; }
+    if (box.getAttribute('data-sig') === sig && box.firstChild) { rgAfterSheet(box); rgWayPlace(); return; }
     var fresh = box.getAttribute('data-at') !== at || !$('rg-credit') || !$('rg-nav-work');
     box.setAttribute('data-sig', sig);
     if (fresh) {
       box.setAttribute('data-at', at);
+      if ($('rg-way')) $('rg-way').remove();
       clear(box);
-      box.appendChild(h('div', { class: 'rg-credit', id: 'rg-credit', role: 'status' }));
-      box.appendChild(h('div', { class: 'rg-nav', id: 'rg-nav-work' }));
+      box.appendChild(h('div', { class: 'rg-way', id: 'rg-way' }, h('div', { class: 'rg-credit', id: 'rg-credit', role: 'status' }), h('div', { class: 'mode__acts', id: 'rg-nav-work' })));
     }
     var cred = clear($('rg-credit')), nav = $('rg-nav-work');
     cred.className = 'rg-credit' + (words ? ' is-on' : '');
@@ -48742,11 +48735,21 @@ StepCheckBoot.add("app.js", (function () {
     if (fresh || nav.getAttribute('data-last') !== (v.last ? '1' : '0')) {
       clear(nav);
       nav.setAttribute('data-last', v.last ? '1' : '0');
-      if (day) nav.appendChild(h('button', { type: 'button', class: 'btn btn--primary rg-btn', id: 'rg-hand-in', onclick: rgDayHandIn }, t(v.last ? 'rg-day-hand-in-last' : 'rg-day-hand-in')));
-      else nav.appendChild(h('button', { type: 'button', class: 'btn btn--primary rg-btn', id: 'rg-next', onclick: rgNext }, t(v.last ? 'rg-finish' : 'rg-next')));
-      nav.appendChild(h('button', { type: 'button', class: 'btn btn--quiet rg-btn', id: 'rg-stop', onclick: rgStop }, t('rg-stop')));
+      if (day) nav.appendChild(h('button', { type: 'button', class: 'btn btn--primary', id: 'rg-hand-in', onclick: rgDayHandIn }, t(v.last ? 'rg-day-hand-in-last' : 'rg-day-hand-in')));
+      else nav.appendChild(h('button', { type: 'button', class: 'btn btn--primary', id: 'rg-next', onclick: rgNext }, t(v.last ? 'rg-finish' : 'rg-next')));
+      nav.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', id: 'rg-stop', onclick: rgStop }, t('rg-stop')));
     }
     rgAfterSheet(box);
+    rgWayPlace();
+  }
+  function rgWayPlace(home) {
+    var way = $('rg-way'), box = $('rg-after'), body = $('feedback-body'), a = document.activeElement, had = way && a && way.contains(a) ? a : null;
+    if (!way || !box || !body) return;
+    var band = !home && $('work').classList.contains('is-solved') ? body.querySelector(':scope > .solved-band') : null, row = !home && rgDay() ? $('btn-check').parentNode : null;
+    var at = band ? (body.querySelector(':scope > .skill-block') || band).nextSibling : row ? row.firstChild : box.firstChild, into = band ? body : row || box;
+    if (way === at || (way.parentNode === into && way.nextSibling === at)) return;
+    into.insertBefore(way, at);
+    if (had) { try { had.focus({ preventScroll: true }); } catch (e) {  } }
   }
   function rgAfterSheet(box) {
     var slot = $('rg-after-sheet'), open = rgSheetOpenNow(), sig = lang + '|' + (open ? 1 : 0);
@@ -48832,9 +48835,13 @@ StepCheckBoot.add("app.js", (function () {
     }
     clear(body);
     sec.setAttribute('data-phase', v.phase === 'item' ? item.type : 'end');
-    body.appendChild(h('p', { class: 'eyebrow rg-eyebrow', id: 'rg-eyebrow' }, h('span', { text: t('rg-open') }), ' · ', h('span', { id: 'rg-count', text: rgCountWords(v.count) })));
     if (v.phase === 'item') rgRenderItem(body, v, item, P, open); else rgRenderEnd(body);
     rgAfterRender();
+  }
+  function rgHead(v, o) {
+    o.name = [h('span', { text: t('rg-open') }), ' · ', h('span', { id: 'rg-count', text: rgCountWords(v.count) })];
+    o.nameId = 'rg-eyebrow'; o.tag = 'h2'; o.id = 'rg-title'; o.cls = 'rg-title';
+    return modeHead(o);
   }
   function rgMath(text) {
     var words = '';
@@ -48849,7 +48856,7 @@ StepCheckBoot.add("app.js", (function () {
     var part = item.type === 'mc' ? 'I' : item.credits >= 6 ? 'IV' : item.credits >= 4 ? 'III' : 'II';
     var way = h('div', { class: 'trail trail--count', id: 'rg-trail', 'aria-hidden': 'true', 'data-n': String(v.count), 'data-at': String(v.number) });
     for (var q0 = 1; q0 <= v.count; q0++) way.appendChild(h('span', { class: 'trail__stop' + (q0 < v.number ? ' is-walked' : '') }, trailMark(q0 < v.number ? 'walked' : q0 === v.number ? 'now' : 'todo', true)));
-    body.appendChild(h('div', { class: 'rg-bar' }, h('h2', { class: 'rg-title', id: 'rg-title', tabindex: '-1', 'data-n': String(v.number), text: t('rg-progress', { n: v.number, count: v.count }) }), way));
+    body.appendChild(rgHead(v, { title: t('rg-progress', { n: v.number, count: v.count }), barCls: 'rg-bar', side: way }));
     body.appendChild(h('p', { class: 'rg-part', id: 'rg-part', 'data-part': t('rg-part-head', { p: part }), text: t(item.type === 'mc' ? 'rg-part-mc' : 'rg-part-cr', { n: item.credits }) }));
     var notes = h('div', { class: 'rg-notes' });
     if (rgDay() && v.number === 1) notes.appendChild(h('p', { class: 'rg-note', id: 'rg-day-tools' }, iconAs('calculator', 'rg-note__icon'), t('rg-day-tools')));
@@ -48861,40 +48868,32 @@ StepCheckBoot.add("app.js", (function () {
     if (teach) notes.appendChild(h('p', { class: 'rg-note rg-note--teacher', id: 'rg-teacher-note' }, iconAs('practice', 'rg-note__icon'), teach));
     if (notes.firstChild) body.appendChild(notes);
     if (item.type === 'mc') {
-      body.appendChild(h('p', { class: 'rg-question story', id: 'rg-question' }, rgMath(lang === 'es' && item.storyEs ? item.storyEs : item.story || '')));
+      body.appendChild(h('p', { class: 'mode__problem story', id: 'rg-question' }, rgMath(lang === 'es' && item.storyEs ? item.storyEs : item.story || '')));
       var rs = rgDay() ? raSlot('regents', 'speak-regents') : null;
       if (rs) body.appendChild(rs);
-      body.appendChild(h('p', { class: 'rg-ask', id: 'rg-ask', text: t('rg-mc-ask') }));
-      var group = h('div', { class: 'rg-choices', id: 'rg-choices', role: 'group', 'aria-label': t('rg-choices-h'), 'aria-describedby': 'rg-question rg-ask' });
+      body.appendChild(h('p', { class: 'mode__step', id: 'rg-ask', text: t('rg-mc-ask') }));
+      var group = h('div', { class: 'choices', id: 'rg-choices', role: 'group', 'aria-label': t('rg-choices-h'), 'aria-describedby': 'rg-question rg-ask' });
       rgOrder(item).forEach(function (orig, pos) {
         var c = item.choices[orig], tried = !!P.tried[pos], mine = !!(P.last && P.last.right && P.last.pos === pos), off = tried || v.right;
         var dayPick = rgDay() && !!P.last;
         if (dayPick) { off = true; mine = false; }
-        var b = h('button', { type: 'button', class: 'rg-choice' + (mine ? ' is-right' : dayPick && tried ? ' is-picked' : tried ? ' is-tried' : ''), 'data-choice': String(pos), 'aria-disabled': off ? 'true' : null,
-          onclick: function () { rgPick(pos); } },
-          h('span', { class: 'rg-choice__n', text: '(' + (pos + 1) + ')' }), h('span', { class: 'rg-choice__text' }, rgMath(lang === 'es' && c.textEs ? c.textEs : c.text)));
-        if (dayPick && tried) b.appendChild(h('span', { class: 'rg-choice__tag' }, iconAs('pin', 'rg-choice__icon'), t('rg-day-picked')));
-        else if (mine) b.appendChild(h('span', { class: 'rg-choice__tag' }, iconAs('check', 'rg-choice__icon'), t('rg-mc-yours')));
-        else if (tried) b.appendChild(h('span', { class: 'rg-choice__tag' }, iconAs('look', 'rg-choice__icon'), t('rg-mc-tried')));
-        group.appendChild(b);
+        group.appendChild(modeChoice({ cls: 'rg-choice', attrs: { 'data-choice': String(pos) }, n: '(' + (pos + 1) + ')', words: rgMath(lang === 'es' && c.textEs ? c.textEs : c.text), off: off,
+          state: mine ? 'right' : dayPick && tried ? 'picked' : tried ? 'tried' : '', say: mine ? t('rg-mc-yours') : dayPick && tried ? t('rg-day-picked') : '', onclick: function () { rgPick(pos); } }));
       });
       body.appendChild(group);
       var words = rgPickWords(item, P);
       if (words.length) {
         var dayFb = rgDay();
-        var fb = h('div', { class: 'rg-fb' + (dayFb ? ' rg-fb--saved' : P.last.right ? ' rg-fb--right' : ' rg-fb--look'), id: 'rg-fb', 'data-right': dayFb ? null : P.last.right ? 'true' : 'false' }, h('span', { class: 'rg-fb__icon' }, icon(dayFb ? 'pin' : P.last.right ? 'check' : 'look')));
-        var col = h('div', { class: 'rg-fb__words' });
-        words.forEach(function (w) { col.appendChild(h('p', null, rgMath(w))); });
-        fb.appendChild(col);
-        body.appendChild(fb);
+        body.appendChild(modeNote('div', dayFb ? 'note' : P.last.right ? 'yes' : 'again', { id: 'rg-fb', 'data-right': dayFb ? null : P.last.right ? 'true' : 'false' }, words.map(function (w) { return h('p', null, rgMath(w)); })));
       }
-      body.appendChild(h('div', { class: 'rg-nav', id: 'rg-nav' },
-        h('button', { type: 'button', class: 'btn ' + (v.right || (rgDay() && P.last) ? 'btn--primary' : 'btn--ghost') + ' rg-btn', id: 'rg-next', onclick: rgNext }, t(v.last ? 'rg-finish' : 'rg-next')),
-        h('button', { type: 'button', class: 'btn btn--quiet rg-btn', id: 'rg-stop', onclick: rgStop }, t('rg-stop'))));
+      var nav = modeActs(
+        h('button', { type: 'button', class: 'btn ' + (v.right || (rgDay() && P.last) ? 'btn--primary' : 'btn--ghost'), id: 'rg-next', onclick: rgNext }, t(v.last ? 'rg-finish' : 'rg-next')),
+        h('button', { type: 'button', class: 'btn btn--quiet', id: 'rg-stop', onclick: rgStop }, t('rg-stop')));
+      nav.id = 'rg-nav';
+      body.appendChild(nav);
       var sheet = rgSheetBox('rg-item', 3, open, rgItemSheetToggle);
       if (sheet) body.appendChild(sheet);
     }
-    body.appendChild(h('p', { class: 'field-note rg-calc', id: 'rg-calc', text: t('rg-calc') }));
   }
   function rgDayReview(body) {
     var sec = h('section', { class: 'rg-end__part', id: 'rg-day-review', 'aria-labelledby': 'rg-day-review-h' }, h('h3', { id: 'rg-day-review-h', text: t('rg-day-review-h') }));
@@ -48919,8 +48918,7 @@ StepCheckBoot.add("app.js", (function () {
   function rgRenderEnd(body) {
     var E = RG.ending(RGS.flow), at = {};
     RGS.flow.items.forEach(function (x, i) { at[x.id] = i; });
-    var rgTitle = h('h2', { class: 'rg-title', id: 'rg-title', tabindex: '-1', text: t(E.stopped ? 'rg-end-title-stopped' : 'rg-end-title') }), rgArt = artNode('stars');
-    body.appendChild(rgArt ? h('div', { class: 'look-done' }, rgTitle, rgArt) : rgTitle);
+    body.appendChild(rgHead(rgView(), { title: t(E.stopped ? 'rg-end-title-stopped' : 'rg-end-title') }));
     if (rgDaySet()) rgDayReview(body);
     var earned = h('section', { class: 'rg-end__part', id: 'rg-end-earned', 'aria-labelledby': 'rg-end-earned-h' }, h('h3', { id: 'rg-end-earned-h', text: t('rg-end-earned-h') }));
     if (E.earned.length) {
@@ -48958,9 +48956,11 @@ StepCheckBoot.add("app.js", (function () {
       det.appendChild(bl);
       body.appendChild(det);
     }
-    body.appendChild(h('div', { class: 'rg-nav', id: 'rg-nav' },
-      h('button', { type: 'button', class: 'btn btn--primary rg-btn', id: 'rg-keep', onclick: rgKeepGoing }, t(E.left > 0 ? 'rg-keep-going' : 'rg-new-set')),
-      h('button', { type: 'button', class: 'btn btn--quiet rg-btn', id: 'rg-back', onclick: rgClose }, t('rg-back'))));
+    var nav = modeActs(
+      h('button', { type: 'button', class: 'btn btn--primary', id: 'rg-keep', onclick: rgKeepGoing }, t(E.left > 0 ? 'rg-keep-going' : 'rg-new-set')),
+      h('button', { type: 'button', class: 'btn btn--quiet', id: 'rg-back', onclick: rgClose }, t('rg-back')));
+    nav.id = 'rg-nav';
+    body.appendChild(nav);
   }
 
   var RG_GUIDE = { 'rough-guide-one-short-set': 'rough guide from one short set' };
@@ -49526,7 +49526,7 @@ StepCheckBoot.add("app.js", (function () {
       var rest = Array.prototype.filter.call(view.querySelectorAll('.btn--primary, [data-look-out]'), function (x) { return x !== b && starts.indexOf(x) < 0; });
       rest.forEach(function (x) { if (!checkOn) outline(x, false); else if (lookShown(x)) outline(x, true); });
       var busy = rest.some(function (x) { return x.classList.contains('btn--primary') && lookShown(x); });
-      starts.forEach(function (x) { outline(x, checkOn || busy || rgOn()); });
+      starts.forEach(function (x) { outline(x, checkOn || busy || rgOn() || pfIsMode(state.topic) || askHold()); });
     } finally { lookBusy = false; }
   }
   function treeLook() {
