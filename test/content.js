@@ -11,6 +11,9 @@
  *    counting the hand-written bank, at least 8 check-up items whose answers the engine finishes, 3 worked examples, a
  *    visual mapping or a reason, hints and at least 3 warm-ups per mistake type, and its moves; or it is listed as dropped
  *    with a reason;
+ *  - step A2: no problem that is arithmetic only counts for a skill arithmetic is not the skill of (a list of the skills
+ *    it is on, written here, so a later template cannot bring the hole back); the twelve skills that had it ask their own
+ *    question in the check-up, without the procedure in it, and each has at least 3 problems that count;
  *  - the generator is deterministic: running it again changes nothing (the committed files are up to date);
  *  - the check-up planner uses the items and skips the ones already used; the pipeline doc exists.
  */
@@ -159,6 +162,40 @@ unitSkills.forEach((s) => {
 });
 console.log(`  units: ${unitSkills.length} skills, ${complete} complete, ${[...dropped].length} dropped (${[...dropped].join(', ')})`);
 
+// ---------------------------------------------------------------- the skill's own question (step A2)
+// A problem a student reads as "Simplify" and numbers asks no skill but arithmetic. For a skill outside the ground work it
+// is a warm-up (`warmOnly`: it counts toward nothing), unless working out such a number IS the skill: the list below, one
+// by one. A new template for another skill fails here until it asks that skill's own question or is marked.
+{
+  const NUMBER_IS_THE_SKILL = ['num-simplify-sqrt', 'num-add-sub-radicals', 'num-mult-div-radicals', 'num-rationalize', 'expr-exp-rewrite', 'num-accuracy', 'num-unit-conversion'];
+  const OWN12 = ['seq-identify-type', 'stat-two-way-table', 'stat-conditional-association', 'stat-mean-median', 'func-avg-rate', 'linf-slope-points',
+    'linf-horizontal-vertical', 'linf-point-on-line', 'exp-interpret-params', 'exp-evaluate', 'quad-discriminant', 'quad-axis-vertex'];
+  const bare = (t) => /^\s*Simplify\b[^A-Za-z]*$/.test(String(t || ''));
+  const reads = (p) => p.story || p.text;   // what the student reads: a story's words, never its hidden target
+  ok(bare('Simplify 14 − 5') && bare('Simplify (3)² − 4(2)(5)') && !bare('Simplify 3x + 5 + 5x') && !bare('Evaluate 4x + 9 for x = 7'), 'the check knows arithmetic only from a problem with a letter or words');
+  const off = POOL.problems.filter((p) => bare(reads(p)) && !/^found-/.test(p.skills[0]) && !NUMBER_IS_THE_SKILL.includes(p.skills[0]) && p.warmOnly !== true);
+  ok(!off.length, `every problem that is arithmetic only, for a skill outside the ground work, is a warm-up or on the list of skills it is the work of (not: ${off.slice(0, 8).map((p) => p.id + ' "' + p.text + '"').join(', ')}${off.length > 8 ? ' and ' + (off.length - 8) + ' more' : ''})`);
+  NUMBER_IS_THE_SKILL.forEach((id) => ok(skillIds.has(id) && !POOL.problems.some((p) => p.skills[0] === id && p.warmOnly), `${id}: on the list, so none of its problems is a warm-up`));
+  const warm = POOL.problems.filter((p) => p.warmOnly !== undefined);
+  ok(warm.length > 0 && warm.every((p) => p.warmOnly === true && OWN12.includes(p.skills[0])) && !D.base.some((p) => p.warmOnly), `the warm-ups are the twelve skills' own older problems (${warm.length}), and no hand-written problem is one`);
+  // no question of the twelve hands the student the procedure: in a story that counts, or in any check-up question
+  const HANDED = /second term (minus|divided by) the first|change in \S+ over the change in|divide by how many|out of \d+, in lowest|Use the (row|column) total|find (the )?y when|and compare it|b²\s*−\s*4ac|−b\/\(2a\)|is 1 (plus|minus) the rate|\(\d[\d.]* − \d[\d.]*\) · 100/i;
+  const table = [];
+  OWN12.forEach((id) => {
+    const mine = POOL.problems.filter((p) => p.skills[0] === id), counts = mine.filter((p) => !p.warmOnly), its = ITEMS.items.filter((it) => it.skill === id);
+    ok(counts.length >= 3 && [1, 2, 3].every((lv) => counts.some((p) => p.level === lv)), `${id}: at least 3 problems that count, one at each level (${counts.length})`);
+    ok(its.every((it) => !bare(reads(it))), `${id}: no check-up question is arithmetic only (${its.filter((it) => bare(reads(it))).map((it) => it.text).slice(0, 3).join(', ')})`);
+    ok(its.every((it) => !it.story || it.ask === true), `${id}: a check-up question in words is marked so the quick check-up may ask it`);
+    ok(its.every((it) => !G.guessable(it.text)), `${id}: no check-up question can be answered by a guess`);
+    const told = counts.map((p) => p.story).concat(its.map(reads)).filter((t) => t && HANDED.test(t));
+    ok(!told.length, `${id}: no question that counts tells the student which procedure to use ("${told[0]}")`);
+    // each level serves a problem that counts before its first warm-up (the page serves a level in the pool's order)
+    [1, 2, 3].forEach((lv) => { const L = mine.filter((p) => p.level === lv), w = L.findIndex((p) => p.warmOnly), c = L.map((p) => !p.warmOnly).lastIndexOf(true); ok(w < 0 || c < w, `${id}: level ${lv} serves every problem that counts before a warm-up`); });
+    table.push(`${id} ${counts.length} + ${mine.length - counts.length}`);
+  });
+  console.log(`  the skill's own question (problems that count + warm-ups): ${table.join(', ')}`);
+}
+
 // ---------------------------------------------------------------- the check-up planner with items
 {
   const cat = P.catalog(SKILLS, D.problems, D.typedSkillIds);
@@ -232,14 +269,15 @@ console.log(`  units: ${unitSkills.length} skills, ${complete} complete, ${[...d
   const under = (id, seen) => { seen = seen || new Set(); (byId[id].prerequisites || []).forEach((q) => { if (!seen.has(q)) { seen.add(q); under(q, seen); } }); return seen; };
   const allowed = (id) => { const set = new Set(byId[id].commonMistakes || []); under(id).forEach((q) => (byId[q].commonMistakes || []).forEach((m) => set.add(m))); return set; };
   const keyAt = {}, lengthMarks = { longest: 0, shortest: 0, total: 0 };
-  let n = 0;
+  let n = 0, nOther = 0;   // nOther: meaning questions of the other skills (step A2), under the same rules
   const look = (where, text, skill) => {
     const P = S.analyzeProblem(text);
     if (!P.ok || P.kind !== 'interpret') return false;
-    n++;
+    n++; if (!IN_SKILLS.includes(skill)) nOther++;
     const I = P.interpret;
     ok(I.options.length >= 3 && I.options.length <= 4 && I.letters.includes(I.key), `${where}: 3 or 4 choices and a key among them`);
-    ok(I.options.every((o) => o.en && o.es && o.en !== o.es || /^[^a-z]*$/i.test(o.en.replace(/[a-z]\(/gi, ''))), `${where}: every choice in English and Spanish`);
+    // (a choice with no word in it, a number or an equation like "x = 9", is the same in both)
+    ok(I.options.every((o) => o.en && o.es && (o.en !== o.es || !/[a-záéíóúñ]{2}/i.test(o.en))), `${where}: every choice in English and Spanish`);
     ok(I.skill === skill, `${where}: the markup names its skill (${I.skill})`);
     const okTags = allowed(skill);
     I.options.forEach((o) => ok(!o.tag || (D.mistakes.some((m) => m.id === o.tag) && okTags.has(o.tag)), `${where}: choice ${o.letter}'s tag ${o.tag} is a mistake of ${skill} or a skill under it`));
@@ -263,7 +301,8 @@ console.log(`  units: ${unitSkills.length} skills, ${complete} complete, ${[...d
   };
   POOL.problems.forEach((p) => look(`pool ${p.id}`, p.target || p.text, p.skills[0]));
   ITEMS.items.forEach((it, i) => look(`item ${it.skill} #${i}`, it.text, it.skill));
-  ok(n === 9 * 9 + 9 * 8, `81 practice problems and 72 check-up items are meaning questions (${n})`);
+  ok(n - nOther === 9 * 9 + 9 * 8, `81 practice problems and 72 check-up items of the 9 skills are meaning questions (${n - nOther})`);
+  ok(nOther >= 10 && !ITEMS.items.some((it) => !IN_SKILLS.includes(it.skill) && S.analyzeProblem(it.text).kind === 'interpret'), `the other meaning questions (${nOther}, step A2) are practice only, never a check-up item`);
   // the key is the one longest (or the one shortest) choice no more often than a fair share would make it
   ok(lengthMarks.longest <= lengthMarks.total * 0.4 && lengthMarks.shortest <= lengthMarks.total * 0.4, `the key is the longest choice in ${lengthMarks.longest} and the shortest in ${lengthMarks.shortest} of ${lengthMarks.total} lists`);
   ok(['A', 'B', 'C'].every((L) => (keyAt[L] || 0) >= n * 0.15), `the keys land on every letter (${JSON.stringify(keyAt)})`);

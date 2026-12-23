@@ -3289,59 +3289,83 @@
   },
   {
    "skill": "func-avg-rate",
-   "text": "Simplify (22 − 2)/(5 − 1)",
+   "text": "Simplify (39 − 9)/(6 − 0) [uses 9 − 39; 0 − 6]",
    "answer": "5",
    "level": 1,
-   "lines": 2
+   "lines": 3,
+   "story": "A function has f(0) = 9, f(2) = 33 and f(6) = 39. What is its average rate of change from x = 0 to x = 6?",
+   "storyEs": "Una función tiene f(0) = 9, f(2) = 33 y f(6) = 39. ¿Cuál es su tasa de cambio promedio de x = 0 a x = 6?",
+   "ask": true
   },
   {
    "skill": "func-avg-rate",
-   "text": "Simplify (28 − 40)/(6 − 3)",
-   "answer": "−4",
+   "text": "Simplify ((3² + 5) − (0² + 5))/(3 − 0)",
+   "answer": "3",
    "level": 2,
-   "lines": 2
+   "lines": 4,
+   "story": "Let f(x) = x² + 5. What is the average rate of change of f from x = 0 to x = 3?",
+   "storyEs": "Sea f(x) = x² + 5. ¿Cuál es la tasa de cambio promedio de f de x = 0 a x = 3?",
+   "ask": true
   },
   {
    "skill": "func-avg-rate",
-   "text": "Simplify (14 − 4)/(5 − 3)",
+   "text": "Simplify (10 − 34)/(5 − 1) [uses 34 − 10; 1 − 5]",
+   "answer": "−6",
+   "level": 2,
+   "lines": 3,
+   "story": "A function has g(1) = 34, g(2) = 30 and g(5) = 10. What is its average rate of change from x = 1 to x = 5?",
+   "storyEs": "Una función tiene g(1) = 34, g(2) = 30 y g(5) = 10. ¿Cuál es su tasa de cambio promedio de x = 1 a x = 5?",
+   "ask": true
+  },
+  {
+   "skill": "func-avg-rate",
+   "text": "Simplify (18 − 54)/(4 − 1) [uses 54 − 18; 1 − 4]",
+   "answer": "−12",
+   "level": 2,
+   "lines": 3,
+   "story": "A phone is at 54% after 1 hour and at 18% after 4 hours. What is the average rate of change of its charge, in percent per hour?",
+   "storyEs": "Un teléfono está al 54% después de 1 hora y al 18% después de 4 horas. ¿Cuál es la tasa de cambio promedio de su carga, en porcentaje por hora?",
+   "ask": true
+  },
+  {
+   "skill": "func-avg-rate",
+   "text": "Simplify (3(2)⁴ − 3(2)²)/(4 − 2)",
+   "answer": "18",
+   "level": 3,
+   "lines": 4,
+   "story": "Let f(x) = 3(2)^x. What is the average rate of change of f from x = 2 to x = 4?",
+   "storyEs": "Sea f(x) = 3(2)^x. ¿Cuál es la tasa de cambio promedio de f de x = 2 a x = 4?",
+   "ask": true
+  },
+  {
+   "skill": "func-avg-rate",
+   "text": "Simplify (35 − 5)/(6 − 1) [uses 5 − 35; 1 − 6]",
+   "answer": "6",
+   "level": 1,
+   "lines": 3,
+   "story": "A function has f(1) = 5, f(4) = 31 and f(6) = 35. What is its average rate of change from x = 1 to x = 6?",
+   "storyEs": "Una función tiene f(1) = 5, f(4) = 31 y f(6) = 35. ¿Cuál es su tasa de cambio promedio de x = 1 a x = 6?",
+   "ask": true
+  },
+  {
+   "skill": "func-avg-rate",
+   "text": "Simplify (10 − 2)/(6 − 2) [uses 2 − 10; 2 − 6]",
+   "answer": "2",
+   "level": 1,
+   "lines": 3,
+   "story": "A hiker is 2 miles from camp after 2 hours and 10 miles from camp after 6 hours. On average, how many miles per hour does the hiker go in between?",
+   "storyEs": "Una excursionista está a 2 millas del campamento después de 2 horas y a 10 millas después de 6 horas. En promedio, ¿cuántas millas por hora avanza entre esos dos momentos?",
+   "ask": true
+  },
+  {
+   "skill": "func-avg-rate",
+   "text": "Simplify (61 − 41)/(10 − 6) [uses 41 − 61; 6 − 10]",
    "answer": "5",
    "level": 1,
-   "lines": 2
-  },
-  {
-   "skill": "func-avg-rate",
-   "text": "Simplify (8 − 28)/(6 − 2)",
-   "answer": "−5",
-   "level": 2,
-   "lines": 2
-  },
-  {
-   "skill": "func-avg-rate",
-   "text": "Simplify (26 − 2)/(6 − 2)",
-   "answer": "6",
-   "level": 1,
-   "lines": 2
-  },
-  {
-   "skill": "func-avg-rate",
-   "text": "Simplify (19 − 34)/(5 − 2)",
-   "answer": "−5",
-   "level": 2,
-   "lines": 2
-  },
-  {
-   "skill": "func-avg-rate",
-   "text": "Simplify (20 − 2)/(5 − 2)",
-   "answer": "6",
-   "level": 1,
-   "lines": 2
-  },
-  {
-   "skill": "func-avg-rate",
-   "text": "Simplify (24 − 39)/(5 − 2)",
-   "answer": "−5",
-   "level": 2,
-   "lines": 2
+   "lines": 3,
+   "story": "One morning it is 41°F at 6:00 and 61°F at 10:00. On average, by how many degrees does it warm up each hour?",
+   "storyEs": "Una mañana hace 41 °F a las 6:00 y 61 °F a las 10:00. En promedio, ¿cuántos grados sube la temperatura cada hora?",
+   "ask": true
   },
   {
    "skill": "func-piecewise",
@@ -3401,171 +3425,231 @@
   },
   {
    "skill": "linf-slope-points",
-   "text": "Simplify (−7 − 5)/(4 − 0)",
-   "answer": "−3",
-   "level": 2,
-   "lines": 2
+   "text": "Simplify (10 − 2)/(5 − 3) [uses 2 − 10; 3 − 5]",
+   "answer": "4",
+   "level": 1,
+   "lines": 3,
+   "story": "A line passes through (3, 2) and (5, 10). What is its slope?",
+   "storyEs": "Una recta pasa por (3, 2) y (5, 10). ¿Cuál es su pendiente?",
+   "ask": true
   },
   {
    "skill": "linf-slope-points",
-   "text": "Simplify (20 − 5)/(7 − 4)",
+   "text": "Simplify (24 − 12)/(5 − 3) [uses 12 − 24; 3 − 5]",
+   "answer": "6",
+   "level": 1,
+   "lines": 3,
+   "story": "A plant grows by the same amount every week. It is 12 cm tall in week 3 and 24 cm tall in week 5. How many centimeters does it grow each week?",
+   "storyEs": "Una planta crece la misma cantidad cada semana. Mide 12 cm en la semana 3 y 24 cm en la semana 5. ¿Cuántos centímetros crece cada semana?",
+   "ask": true
+  },
+  {
+   "skill": "linf-slope-points",
+   "text": "Simplify (17 − 8)/(6 − 5) [uses 17 − 8; 6 − 5; 26 − 8; 7 − 5; 8 − 17; 5 − 6; 26 − 17; 7 − 6; 8 − 26; 5 − 7; 17 − 26; 6 − 7]",
+   "answer": "9",
+   "level": 1,
+   "lines": 3,
+   "story": "A line has these values. x: 5, 6, 7. y: 8, 17, 26. What is its slope?",
+   "storyEs": "Una recta tiene estos valores. x: 5, 6, 7. y: 8, 17, 26. ¿Cuál es su pendiente?",
+   "ask": true
+  },
+  {
+   "skill": "linf-slope-points",
+   "text": "Simplify (−12 − 8)/(4 − (−1)) [uses 8 − (−12); −1 − 4]",
+   "answer": "−4",
+   "level": 2,
+   "lines": 3,
+   "story": "A line passes through (−1, 8) and (4, −12). What is its slope?",
+   "storyEs": "Una recta pasa por (−1, 8) y (4, −12). ¿Cuál es su pendiente?",
+   "ask": true
+  },
+  {
+   "skill": "linf-slope-points",
+   "text": "Simplify (35 − 10)/(7 − 2) [uses 35 − 10; 7 − 2; 60 − 10; 12 − 2; 10 − 35; 2 − 7; 60 − 35; 12 − 7; 10 − 60; 2 − 12; 35 − 60; 7 − 12]",
    "answer": "5",
    "level": 2,
-   "lines": 2
+   "lines": 3,
+   "story": "A line has these values. x: 2, 7, 12. y: 10, 35, 60. What is its slope?",
+   "storyEs": "Una recta tiene estos valores. x: 2, 7, 12. y: 10, 35, 60. ¿Cuál es su pendiente?",
+   "ask": true
   },
   {
    "skill": "linf-slope-points",
-   "text": "Simplify (−6 − 3)/(4 − 1)",
-   "answer": "−3",
+   "text": "Simplify (75 − 45)/(9 − 4) [uses 45 − 75; 4 − 9]",
+   "answer": "6",
    "level": 2,
-   "lines": 2
+   "lines": 3,
+   "story": "A phone plan has a fee and a price for each gigabyte. 4 gigabytes cost $45 in all and 9 gigabytes cost $75. What is the price of one more gigabyte?",
+   "storyEs": "Un plan de teléfono tiene una cuota y un precio por cada gigabyte. 4 gigabytes cuestan $45 en total y 9 gigabytes cuestan $75. ¿Cuál es el precio de un gigabyte más?",
+   "ask": true
   },
   {
    "skill": "linf-slope-points",
-   "text": "Simplify (1 − 2)/(1 − 0)",
-   "answer": "−1",
+   "text": "Simplify (4 − (−3))/(0 − (−5)) [uses −3 − 4; −5 − 0]",
+   "answer": "7/5",
+   "level": 3,
+   "lines": 2,
+   "story": "A line passes through (−5, −3) and (0, 4). What is its slope?",
+   "storyEs": "Una recta pasa por (−5, −3) y (0, 4). ¿Cuál es su pendiente?",
+   "ask": true
+  },
+  {
+   "skill": "linf-slope-points",
+   "text": "Simplify (22 − 13)/(6 − 3) [uses 22 − 13; 6 − 3; 40 − 13; 12 − 3; 13 − 22; 3 − 6; 40 − 22; 12 − 6; 13 − 40; 3 − 12; 22 − 40; 6 − 12]",
+   "answer": "3",
+   "level": 3,
+   "lines": 3,
+   "story": "A line has these values. x: 3, 6, 12. y: 13, 22, 40. What is its slope?",
+   "storyEs": "Una recta tiene estos valores. x: 3, 6, 12. y: 13, 22, 40. ¿Cuál es su pendiente?",
+   "ask": true
+  },
+  {
+   "skill": "linf-horizontal-vertical",
+   "text": "Graph x = 3.",
+   "answer": "through (3, 0) and (3, 3)",
+   "level": 1,
+   "lines": 1
+  },
+  {
+   "skill": "linf-horizontal-vertical",
+   "text": "Graph y = 7.",
+   "answer": "through (0, 7) and (3, 7)",
+   "level": 1,
+   "lines": 1
+  },
+  {
+   "skill": "linf-horizontal-vertical",
+   "text": "Simplify 4 + 0(9 − 1)",
+   "answer": "4",
    "level": 2,
-   "lines": 2
+   "lines": 2,
+   "story": "A line with slope 0 passes through (1, 4) and (9, k). What is k?",
+   "storyEs": "Una recta de pendiente 0 pasa por (1, 4) y (9, k). ¿Cuánto vale k?",
+   "ask": true
   },
   {
-   "skill": "linf-slope-points",
-   "text": "Simplify (−11 − 9)/(7 − 3)",
-   "answer": "−5",
+   "skill": "linf-horizontal-vertical",
+   "text": "Simplify −4 + 0(2 − (−5))",
+   "answer": "−4",
    "level": 2,
+   "lines": 2,
+   "story": "The slope of the line through (−4, −5) and (k, 2) is undefined. What is k?",
+   "storyEs": "La pendiente de la recta que pasa por (−4, −5) y (k, 2) no está definida. ¿Cuánto vale k?",
+   "ask": true
+  },
+  {
+   "skill": "linf-horizontal-vertical",
+   "text": "Graph y + 7 = 0.",
+   "answer": "through (0, −7) and (2, −7)",
+   "level": 3,
    "lines": 2
   },
   {
-   "skill": "linf-slope-points",
-   "text": "Simplify (−7 − 1)/(5 − 1)",
+   "skill": "linf-horizontal-vertical",
+   "text": "Simplify −2 + 0(1 − 6)",
    "answer": "−2",
-   "level": 2,
-   "lines": 2
-  },
-  {
-   "skill": "linf-slope-points",
-   "text": "Simplify (−3 − 2)/(3 − 2)",
-   "answer": "−5",
-   "level": 2,
-   "lines": 2
-  },
-  {
-   "skill": "linf-slope-points",
-   "text": "Simplify (21 − 1)/(8 − 4)",
-   "answer": "5",
-   "level": 2,
-   "lines": 2
-  },
-  {
-   "skill": "linf-horizontal-vertical",
-   "text": "Simplify (6 − 6)/(6 − 1)",
-   "answer": "0",
-   "level": 1,
-   "lines": 2
-  },
-  {
-   "skill": "linf-horizontal-vertical",
-   "text": "Simplify (−4 − (−4))/(5 − (−4))",
-   "answer": "0",
-   "level": 2,
-   "lines": 2
-  },
-  {
-   "skill": "linf-horizontal-vertical",
-   "text": "Simplify (50 − 50)/(5 − 2)",
-   "answer": "0",
    "level": 3,
-   "lines": 2
+   "lines": 2,
+   "story": "A vertical line and a horizontal line cross at (6, −2). The horizontal line also passes through (1, k). What is k?",
+   "storyEs": "Una recta vertical y una horizontal se cruzan en (6, −2). La recta horizontal también pasa por (1, k). ¿Cuánto vale k?",
+   "ask": true
   },
   {
    "skill": "linf-horizontal-vertical",
-   "text": "Simplify (−5 − (−5))/(6 − 3)",
-   "answer": "0",
+   "text": "Graph x = −6.",
+   "answer": "through (−6, 0) and (−6, 3)",
    "level": 1,
-   "lines": 2
+   "lines": 1
   },
   {
    "skill": "linf-horizontal-vertical",
-   "text": "Simplify (−2 − (−2))/(5 − (−4))",
-   "answer": "0",
+   "text": "Simplify 2 + 0(−1 − (−3))",
+   "answer": "2",
    "level": 2,
-   "lines": 2
+   "lines": 2,
+   "story": "A line with slope 0 passes through (−3, 2) and (−1, k). What is k?",
+   "storyEs": "Una recta de pendiente 0 pasa por (−3, 2) y (−1, k). ¿Cuánto vale k?",
+   "ask": true
   },
   {
-   "skill": "linf-horizontal-vertical",
-   "text": "Simplify (35 − 35)/(4 − 1)",
-   "answer": "0",
+   "skill": "linf-point-on-line",
+   "text": "Evaluate 6x + 3 for x = 6",
+   "answer": "39",
+   "level": 1,
+   "lines": 3,
+   "story": "The point (6, k) is on the line y = 6x + 3. What is k?",
+   "storyEs": "El punto (6, k) está en la recta y = 6x + 3. ¿Cuánto vale k?",
+   "ask": true
+  },
+  {
+   "skill": "linf-point-on-line",
+   "text": "Solve 3x + 9 = 33",
+   "answer": "x = 8",
+   "level": 2,
+   "lines": 3,
+   "story": "The point (x, 33) is on the line y = 3x + 9. What is x?",
+   "storyEs": "El punto (x, 33) está en la recta y = 3x + 9. ¿Cuánto vale x?",
+   "ask": true
+  },
+  {
+   "skill": "linf-point-on-line",
+   "text": "Solve 2(6) + 3y = 36",
+   "answer": "y = 8",
+   "level": 2,
+   "lines": 4,
+   "story": "The point (6, y) is on the line 2x + 3y = 36. What is y?",
+   "storyEs": "El punto (6, y) está en la recta 2x + 3y = 36. ¿Cuánto vale y?",
+   "ask": true
+  },
+  {
+   "skill": "linf-point-on-line",
+   "text": "Solve 5k + 9 = 19",
+   "answer": "k = 2",
    "level": 3,
-   "lines": 2
-  },
-  {
-   "skill": "linf-horizontal-vertical",
-   "text": "Simplify (−3 − (−3))/(1 − 0)",
-   "answer": "0",
-   "level": 1,
-   "lines": 2
-  },
-  {
-   "skill": "linf-horizontal-vertical",
-   "text": "Simplify (−7 − (−7))/(3 − (−5))",
-   "answer": "0",
-   "level": 2,
-   "lines": 2
+   "lines": 3,
+   "story": "The point (5, 19) is on the line y = kx + 9. What is k?",
+   "storyEs": "El punto (5, 19) está en la recta y = kx + 9. ¿Cuánto vale k?",
+   "ask": true
   },
   {
    "skill": "linf-point-on-line",
-   "text": "Evaluate 3x + 1 for x = 6",
-   "answer": "19",
-   "level": 1,
-   "lines": 2
-  },
-  {
-   "skill": "linf-point-on-line",
-   "text": "Evaluate 4x + 7 for x = −5",
-   "answer": "−13",
-   "level": 2,
-   "lines": 3
-  },
-  {
-   "skill": "linf-point-on-line",
-   "text": "Evaluate x + 5 for x = 1",
-   "answer": "6",
-   "level": 1,
-   "lines": 2
-  },
-  {
-   "skill": "linf-point-on-line",
-   "text": "Evaluate 4x − 2 for x = 2",
-   "answer": "6",
-   "level": 1,
-   "lines": 2
-  },
-  {
-   "skill": "linf-point-on-line",
-   "text": "Evaluate 2x + 1 for x = −4",
-   "answer": "−7",
-   "level": 2,
-   "lines": 3
-  },
-  {
-   "skill": "linf-point-on-line",
-   "text": "Simplify 3(4) + 4(1)",
-   "answer": "16",
+   "text": "Solve 3(−3) + 2y = 1",
+   "answer": "y = 5",
    "level": 3,
-   "lines": 2
+   "lines": 4,
+   "story": "The point (−3, y) is on the line 3x + 2y = 1. What is y?",
+   "storyEs": "El punto (−3, y) está en la recta 3x + 2y = 1. ¿Cuánto vale y?",
+   "ask": true
   },
   {
    "skill": "linf-point-on-line",
-   "text": "Evaluate 2x + 2 for x = 2",
-   "answer": "6",
-   "level": 1,
-   "lines": 2
-  },
-  {
-   "skill": "linf-point-on-line",
-   "text": "Simplify 3(2) + 2(3)",
+   "text": "Evaluate 2x + 8 for x = 2",
    "answer": "12",
-   "level": 3,
-   "lines": 2
+   "level": 1,
+   "lines": 3,
+   "story": "The point (2, k) is on the line y = 2x + 8. What is k?",
+   "storyEs": "El punto (2, k) está en la recta y = 2x + 8. ¿Cuánto vale k?",
+   "ask": true
+  },
+  {
+   "skill": "linf-point-on-line",
+   "text": "Solve 6x − 4 = 14",
+   "answer": "x = 3",
+   "level": 2,
+   "lines": 3,
+   "story": "The point (x, 14) is on the line y = 6x − 4. What is x?",
+   "storyEs": "El punto (x, 14) está en la recta y = 6x − 4. ¿Cuánto vale x?",
+   "ask": true
+  },
+  {
+   "skill": "linf-point-on-line",
+   "text": "Evaluate 5x − 1 for x = 6",
+   "answer": "29",
+   "level": 1,
+   "lines": 3,
+   "story": "The point (6, k) is on the line y = 5x − 1. What is k?",
+   "storyEs": "El punto (6, k) está en la recta y = 5x − 1. ¿Cuánto vale k?",
+   "ask": true
   },
   {
    "skill": "linf-graph-intercepts",
@@ -3769,59 +3853,83 @@
   },
   {
    "skill": "exp-interpret-params",
-   "text": "Simplify (1.09 − 1) · 100",
-   "answer": "9",
+   "text": "Evaluate 2200(1.08)^t for t = 0",
+   "answer": "2200",
    "level": 1,
-   "lines": 2
+   "lines": 2,
+   "story": "A town has y = 2200(1.08)^t people, where t is the number of years after 2020. How many people were there in 2020?",
+   "storyEs": "Un pueblo tiene y = 2200(1.08)^t personas, donde t es el número de años después de 2020. ¿Cuántas personas había en 2020?",
+   "ask": true
   },
   {
    "skill": "exp-interpret-params",
-   "text": "Simplify (1 − 0.7) · 100",
-   "answer": "30",
-   "level": 2,
-   "lines": 2
-  },
-  {
-   "skill": "exp-interpret-params",
-   "text": "Simplify 1 − 22/100",
-   "answer": "0.78",
-   "level": 3,
-   "lines": 2
-  },
-  {
-   "skill": "exp-interpret-params",
-   "text": "Simplify (1 − 0.65) · 100",
-   "answer": "35",
-   "level": 2,
-   "lines": 2
-  },
-  {
-   "skill": "exp-interpret-params",
-   "text": "Simplify 1 + 14/100",
-   "answer": "1.14",
-   "level": 3,
-   "lines": 2
-  },
-  {
-   "skill": "exp-interpret-params",
-   "text": "Simplify 1 − 3/100",
-   "answer": "0.97",
-   "level": 3,
-   "lines": 2
-  },
-  {
-   "skill": "exp-interpret-params",
-   "text": "Simplify (1.13 − 1) · 100",
-   "answer": "13",
+   "text": "Simplify 1.19 − 1",
+   "answer": "0.19",
    "level": 1,
-   "lines": 2
+   "lines": 2,
+   "story": "A website has y = 350(1.19)^t visitors after t weeks. What is the growth rate each week, as a decimal?",
+   "storyEs": "Un sitio web tiene y = 350(1.19)^t visitantes después de t semanas. ¿Cuál es la tasa de crecimiento cada semana, como decimal?",
+   "ask": true
   },
   {
    "skill": "exp-interpret-params",
-   "text": "Simplify 1 − 6/100",
-   "answer": "0.94",
+   "text": "Simplify 1 + 0.15",
+   "answer": "1.15",
+   "level": 2,
+   "lines": 2,
+   "story": "A website has 270 visitors and grows by 15% each week, so y = 270(b)^t after t weeks. What is b?",
+   "storyEs": "Un sitio web tiene 270 visitantes y crece un 15% cada semana, así que y = 270(b)^t después de t semanas. ¿Cuánto vale b?",
+   "ask": true
+  },
+  {
+   "skill": "exp-interpret-params",
+   "text": "Simplify 1 − 0.19",
+   "answer": "0.81",
    "level": 3,
-   "lines": 2
+   "lines": 2,
+   "story": "A laptop is worth $1250 new and loses 19% of its value each year, so y = 1250(b)^t after t years. What is b?",
+   "storyEs": "Una computadora vale $1250 cuando es nueva y pierde un 19% de su valor cada año, así que y = 1250(b)^t después de t años. ¿Cuánto vale b?",
+   "ask": true
+  },
+  {
+   "skill": "exp-interpret-params",
+   "text": "Evaluate 8200(1.04)^t for t = 0",
+   "answer": "8200",
+   "level": 1,
+   "lines": 2,
+   "story": "A town has y = 8200(1.04)^t people, where t is the number of years after 2018. How many people were there in 2018?",
+   "storyEs": "Un pueblo tiene y = 8200(1.04)^t personas, donde t es el número de años después de 2018. ¿Cuántas personas había en 2018?",
+   "ask": true
+  },
+  {
+   "skill": "exp-interpret-params",
+   "text": "Simplify 1.05 − 1",
+   "answer": "0.05",
+   "level": 1,
+   "lines": 2,
+   "story": "A website has y = 900(1.05)^t visitors after t weeks. What is the growth rate each week, as a decimal?",
+   "storyEs": "Un sitio web tiene y = 900(1.05)^t visitantes después de t semanas. ¿Cuál es la tasa de crecimiento cada semana, como decimal?",
+   "ask": true
+  },
+  {
+   "skill": "exp-interpret-params",
+   "text": "Simplify 1 − 0.92",
+   "answer": "0.08",
+   "level": 2,
+   "lines": 2,
+   "story": "A car is worth y = 35200(0.92)^t dollars after t years. What part of its value does it lose each year, as a decimal?",
+   "storyEs": "Un auto vale y = 35200(0.92)^t dólares después de t años. ¿Qué parte de su valor pierde cada año, como decimal?",
+   "ask": true
+  },
+  {
+   "skill": "exp-interpret-params",
+   "text": "Simplify 1 + 0.41",
+   "answer": "1.41",
+   "level": 2,
+   "lines": 2,
+   "story": "A bee farm has 850 bees and grows by 41% each month, so y = 850(b)^t after t months. What is b?",
+   "storyEs": "Una granja tiene 850 abejas y crece un 41% cada mes, así que y = 850(b)^t después de t meses. ¿Cuánto vale b?",
+   "ask": true
   },
   {
    "skill": "exp-evaluate",
@@ -3829,13 +3937,6 @@
    "answer": "302.5",
    "level": 2,
    "lines": 3
-  },
-  {
-   "skill": "exp-evaluate",
-   "text": "Simplify 1000(0.8)²",
-   "answer": "640",
-   "level": 1,
-   "lines": 2
   },
   {
    "skill": "exp-evaluate",
@@ -3853,13 +3954,6 @@
   },
   {
    "skill": "exp-evaluate",
-   "text": "Simplify 200(0.75)²",
-   "answer": "112.5",
-   "level": 1,
-   "lines": 2
-  },
-  {
-   "skill": "exp-evaluate",
    "text": "Evaluate 300(1.2)^x for x = 3",
    "answer": "518.4",
    "level": 2,
@@ -3867,17 +3961,58 @@
   },
   {
    "skill": "exp-evaluate",
-   "text": "Simplify 40(1.5)²",
-   "answer": "90",
-   "level": 1,
-   "lines": 2
-  },
-  {
-   "skill": "exp-evaluate",
    "text": "Evaluate 60(1.5)^t for t = 3",
    "answer": "202.5",
    "level": 3,
    "lines": 3
+  },
+  {
+   "skill": "exp-evaluate",
+   "text": "Evaluate 190(1.2)^x for x = 2",
+   "answer": "273.6",
+   "level": 1,
+   "lines": 3
+  },
+  {
+   "skill": "exp-evaluate",
+   "text": "Evaluate 120(4)^d for d = 2",
+   "answer": "1920",
+   "level": 1,
+   "lines": 3,
+   "story": "A video has y = 120(4)^d views d days after it is posted. How many views does it have after 2 days?",
+   "storyEs": "Un video tiene y = 120(4)^d vistas d días después de publicarse. ¿Cuántas vistas tiene después de 2 días?",
+   "ask": true
+  },
+  {
+   "skill": "exp-evaluate",
+   "text": "f(x) = 110(0.8)^x. Find f(3).",
+   "answer": "56.32",
+   "level": 2,
+   "lines": 3
+  },
+  {
+   "skill": "exp-evaluate",
+   "text": "Evaluate 450(1.06)^t for t = 3. Round to the nearest hundredth.",
+   "answer": "535.96",
+   "level": 3,
+   "lines": 2
+  },
+  {
+   "skill": "exp-evaluate",
+   "text": "Evaluate 50(4)^x for x = 2",
+   "answer": "800",
+   "level": 1,
+   "lines": 3
+  },
+  {
+   "skill": "exp-evaluate",
+   "text": "Evaluate 440(4)^d for d = 2",
+   "answer": "7040",
+   "level": 1,
+   "lines": 3,
+   "story": "A video has y = 440(4)^d views d days after it is posted. How many views does it have after 2 days?",
+   "storyEs": "Un video tiene y = 440(4)^d vistas d días después de publicarse. ¿Cuántas vistas tiene después de 2 días?",
+   "ask": true
   },
   {
    "skill": "exp-write-context",
@@ -4025,59 +4160,83 @@
   },
   {
    "skill": "seq-identify-type",
-   "text": "Simplify 15 − 7",
-   "answer": "8",
+   "text": "Simplify 36 + 6 [uses 24 − 18; 30 − 24; 36 − 30]",
+   "answer": "42",
    "level": 1,
-   "lines": 1
+   "lines": 2,
+   "story": "A sequence starts 18, 24, 30, 36, … and keeps the same pattern. What is the next term?",
+   "storyEs": "Una sucesión empieza 18, 24, 30, 36, … y sigue el mismo patrón. ¿Cuál es el término que sigue?",
+   "ask": true
   },
   {
    "skill": "seq-identify-type",
-   "text": "Simplify 10 − 6",
-   "answer": "4",
-   "level": 1,
-   "lines": 1
+   "text": "Simplify 256 · 4 [uses 16/4; 64/16; 256/64]",
+   "answer": "1024",
+   "level": 2,
+   "lines": 2,
+   "story": "In the sequence 4, 16, 64, 256, … the first term is a₁ = 4. What is a₅?",
+   "storyEs": "En la sucesión 4, 16, 64, 256, … el primer término es a₁ = 4. ¿Cuánto vale a₅?",
+   "ask": true
   },
   {
    "skill": "seq-identify-type",
-   "text": "Simplify 8/16",
-   "answer": "1/2",
+   "text": "Simplify 26 + 4 + 4 [uses 18 − 14; 22 − 18; 26 − 22; 26 + 4]",
+   "answer": "34",
    "level": 3,
-   "lines": 1
+   "lines": 3,
+   "story": "A sequence is 14, 18, 22, 26, … with first term a₁ = 14. What is a₆?",
+   "storyEs": "Una sucesión es 14, 18, 22, 26, … con primer término a₁ = 14. ¿Cuánto vale a₆?",
+   "ask": true
   },
   {
    "skill": "seq-identify-type",
-   "text": "Simplify 14 − 7",
-   "answer": "7",
-   "level": 1,
-   "lines": 1
-  },
-  {
-   "skill": "seq-identify-type",
-   "text": "Simplify 32/64",
-   "answer": "1/2",
+   "text": "Simplify 14 − 4 − 4 [uses 22 − 26; 18 − 22; 14 − 18; 26 − 22; 22 − 18; 18 − 14; 14 − 4]",
+   "answer": "6",
    "level": 3,
-   "lines": 1
+   "lines": 3,
+   "story": "A candle is 26 cm tall after 1 hour, 22 cm after 2 hours, 18 cm after 3 hours and 14 cm after 4 hours. If the pattern goes on, how tall is it after 6 hours?",
+   "storyEs": "Una vela mide 26 cm después de 1 hora, 22 cm después de 2 horas, 18 cm después de 3 horas y 14 cm después de 4 horas. Si el patrón sigue, ¿cuánto mide después de 6 horas?",
+   "ask": true
   },
   {
    "skill": "seq-identify-type",
-   "text": "Simplify 5 − 3",
-   "answer": "2",
+   "text": "Simplify 44 + 10 [uses 24 − 14; 34 − 24; 44 − 34]",
+   "answer": "54",
    "level": 1,
-   "lines": 1
+   "lines": 2,
+   "story": "A sequence starts 14, 24, 34, 44, … and keeps the same pattern. What is the next term?",
+   "storyEs": "Una sucesión empieza 14, 24, 34, 44, … y sigue el mismo patrón. ¿Cuál es el término que sigue?",
+   "ask": true
   },
   {
    "skill": "seq-identify-type",
-   "text": "Simplify 16/64",
-   "answer": "1/4",
+   "text": "Simplify 25 − 20",
+   "answer": "5",
+   "level": 2,
+   "lines": 2,
+   "story": "The sequence 20, 25, 30, 35, … has a common difference or a common ratio. What is that number?",
+   "storyEs": "La sucesión 20, 25, 30, 35, … tiene una diferencia común o una razón común. ¿Cuál es ese número?",
+   "ask": true
+  },
+  {
+   "skill": "seq-identify-type",
+   "text": "Simplify 128 · 4 [uses 8/2; 32/8; 128/32]",
+   "answer": "512",
+   "level": 2,
+   "lines": 2,
+   "story": "In the sequence 2, 8, 32, 128, … the first term is a₁ = 2. What is a₅?",
+   "storyEs": "En la sucesión 2, 8, 32, 128, … el primer término es a₁ = 2. ¿Cuánto vale a₅?",
+   "ask": true
+  },
+  {
+   "skill": "seq-identify-type",
+   "text": "Simplify 32 · 2 · 2 [uses 8/4; 16/8; 32/16; 32 · 2]",
+   "answer": "128",
    "level": 3,
-   "lines": 1
-  },
-  {
-   "skill": "seq-identify-type",
-   "text": "Simplify 3 − 1",
-   "answer": "2",
-   "level": 1,
-   "lines": 1
+   "lines": 3,
+   "story": "A sequence is 4, 8, 16, 32, … with first term a₁ = 4. What is a₆?",
+   "storyEs": "Una sucesión es 4, 8, 16, 32, … con primer término a₁ = 4. ¿Cuánto vale a₆?",
+   "ask": true
   },
   {
    "skill": "seq-arith-term",
@@ -4969,115 +5128,151 @@
   },
   {
    "skill": "quad-discriminant",
-   "text": "Simplify (3)² − 4(2)(5)",
-   "answer": "−31",
+   "text": "Simplify (4)² − 4(1)(−1)",
+   "answer": "20",
    "level": 1,
-   "lines": 2
+   "lines": 3,
+   "story": "What is the discriminant of x² + 4x − 1 = 0?",
+   "storyEs": "¿Cuál es el discriminante de x² + 4x − 1 = 0?",
+   "ask": true
   },
   {
    "skill": "quad-discriminant",
-   "text": "Simplify (7)² − 4(4)(−5)",
+   "text": "Simplify (−4)² − 4(1)(1)",
+   "answer": "12",
+   "level": 1,
+   "lines": 3,
+   "story": "What is the discriminant of x² − 4x + 1 = 0?",
+   "storyEs": "¿Cuál es el discriminante de x² − 4x + 1 = 0?",
+   "ask": true
+  },
+  {
+   "skill": "quad-discriminant",
+   "text": "Simplify (5)² − 4(2)(4)",
+   "answer": "−7",
+   "level": 2,
+   "lines": 3,
+   "story": "What is the discriminant of 2x² + 5x + 4 = 0?",
+   "storyEs": "¿Cuál es el discriminante de 2x² + 5x + 4 = 0?",
+   "ask": true
+  },
+  {
+   "skill": "quad-discriminant",
+   "text": "Simplify (8)² − 4(1)(−3)",
+   "answer": "76",
+   "level": 3,
+   "lines": 3,
+   "story": "What is the discriminant of x² + 8x = 3?",
+   "storyEs": "¿Cuál es el discriminante de x² + 8x = 3?",
+   "ask": true
+  },
+  {
+   "skill": "quad-discriminant",
+   "text": "Solve (16)² − 4(2)k = 0",
+   "answer": "k = 32",
+   "level": 3,
+   "lines": 4,
+   "story": "The equation 2x² + 16x + k = 0 has exactly one real solution. What is k?",
+   "storyEs": "La ecuación 2x² + 16x + k = 0 tiene exactamente una solución real. ¿Cuánto vale k?",
+   "ask": true
+  },
+  {
+   "skill": "quad-discriminant",
+   "text": "Simplify (−6)² − 4(1)(−7)",
+   "answer": "64",
+   "level": 1,
+   "lines": 3,
+   "story": "What is the discriminant of x² − 6x − 7 = 0?",
+   "storyEs": "¿Cuál es el discriminante de x² − 6x − 7 = 0?",
+   "ask": true
+  },
+  {
+   "skill": "quad-discriminant",
+   "text": "Simplify (−6)² − 4(1)(6)",
+   "answer": "12",
+   "level": 1,
+   "lines": 3,
+   "story": "What is the discriminant of x² − 6x + 6 = 0?",
+   "storyEs": "¿Cuál es el discriminante de x² − 6x + 6 = 0?",
+   "ask": true
+  },
+  {
+   "skill": "quad-discriminant",
+   "text": "Simplify (−3)² − 4(5)(−6)",
    "answer": "129",
    "level": 2,
-   "lines": 2
-  },
-  {
-   "skill": "quad-discriminant",
-   "text": "Simplify (2)² − 4(3)(3)",
-   "answer": "−32",
-   "level": 3,
-   "lines": 2
-  },
-  {
-   "skill": "quad-discriminant",
-   "text": "Simplify (1)² − 4(2)(−2)",
-   "answer": "17",
-   "level": 1,
-   "lines": 2
-  },
-  {
-   "skill": "quad-discriminant",
-   "text": "Simplify (2)² − 4(2)(6)",
-   "answer": "−44",
-   "level": 3,
-   "lines": 2
-  },
-  {
-   "skill": "quad-discriminant",
-   "text": "Simplify (1)² − 4(2)(3)",
-   "answer": "−23",
-   "level": 1,
-   "lines": 2
-  },
-  {
-   "skill": "quad-discriminant",
-   "text": "Simplify (−8)² − 4(4)(−1)",
-   "answer": "80",
-   "level": 2,
-   "lines": 2
-  },
-  {
-   "skill": "quad-discriminant",
-   "text": "Simplify (1)² − 4(2)(4)",
-   "answer": "−31",
-   "level": 3,
-   "lines": 2
+   "lines": 3,
+   "story": "What is the discriminant of 5x² − 3x − 6 = 0?",
+   "storyEs": "¿Cuál es el discriminante de 5x² − 3x − 6 = 0?",
+   "ask": true
   },
   {
    "skill": "quad-axis-vertex",
-   "text": "Simplify −(8)/(2 · 2)",
+   "text": "Find the vertex of y = x² + 8x + 1",
+   "answer": "(−4, −15)",
+   "level": 1,
+   "lines": 3
+  },
+  {
+   "skill": "quad-axis-vertex",
+   "text": "Simplify (6 + 12)/2 [uses 12 − 6; 6 + 3]",
+   "answer": "9",
+   "level": 1,
+   "lines": 3,
+   "story": "A parabola passes through (6, 14) and (12, 14). What is the x of its vertex?",
+   "storyEs": "Una parábola pasa por (6, 14) y (12, 14). ¿Cuál es la x de su vértice?",
+   "ask": true
+  },
+  {
+   "skill": "quad-axis-vertex",
+   "text": "Find the vertex of y = −x² + 2x + 12",
+   "answer": "(1, 13)",
+   "level": 2,
+   "lines": 3
+  },
+  {
+   "skill": "quad-axis-vertex",
+   "text": "Simplify −(16)/(2 · 4)",
    "answer": "−2",
-   "level": 1,
-   "lines": 2
-  },
-  {
-   "skill": "quad-axis-vertex",
-   "text": "Simplify −(7)/(2 · 2)",
-   "answer": "−7/4",
    "level": 2,
-   "lines": 1
+   "lines": 3,
+   "story": "You fold the graph of y = 4x² + 16x + 1 along x = k, and the two halves match. What is k?",
+   "storyEs": "Doblas la gráfica de y = 4x² + 16x + 1 por x = k, y las dos mitades coinciden. ¿Cuánto vale k?",
+   "ask": true
   },
   {
    "skill": "quad-axis-vertex",
-   "text": "Simplify −(−7)/(2 · 2)",
-   "answer": "7/4",
-   "level": 2,
-   "lines": 1
+   "text": "Simplify −16(2)² + 64(2) + 41 [uses −(64)/(2(−16)); 64/32]",
+   "answer": "105",
+   "level": 3,
+   "lines": 3,
+   "story": "A toy rocket's height is y = −16x² + 64x + 41 feet after x seconds. What is its greatest height, in feet?",
+   "storyEs": "La altura de un cohete de juguete es y = −16x² + 64x + 41 pies después de x segundos. ¿Cuál es su mayor altura, en pies?",
+   "ask": true
   },
   {
    "skill": "quad-axis-vertex",
-   "text": "Evaluate x² − 6x + 9 for x = 3",
-   "answer": "0",
+   "text": "Find the vertex of y = x² + 3x + 1",
+   "answer": "(−3/2, −5/4)",
    "level": 3,
    "lines": 3
   },
   {
    "skill": "quad-axis-vertex",
-   "text": "Simplify −(6)/(2 · 3)",
-   "answer": "−1",
-   "level": 1,
-   "lines": 2
-  },
-  {
-   "skill": "quad-axis-vertex",
-   "text": "Simplify −(−3)/(2 · 3)",
-   "answer": "1/2",
-   "level": 2,
-   "lines": 2
-  },
-  {
-   "skill": "quad-axis-vertex",
-   "text": "Evaluate x² − 2x + 8 for x = 1",
-   "answer": "7",
+   "text": "Simplify 3(5)² − 30(5) + 84 [uses −(−30)/(2 · 3); 30/6]",
+   "answer": "9",
    "level": 3,
-   "lines": 3
+   "lines": 3,
+   "story": "It costs y = 3x² − 30x + 84 dollars a day to run a shop with x workers. What is the lowest cost, in dollars?",
+   "storyEs": "Cuesta y = 3x² − 30x + 84 dólares al día tener una tienda con x trabajadores. ¿Cuál es el costo más bajo, en dólares?",
+   "ask": true
   },
   {
    "skill": "quad-axis-vertex",
-   "text": "Simplify −(−18)/(2 · 3)",
-   "answer": "3",
+   "text": "Find the vertex of y = x² − 10x + 7",
+   "answer": "(5, −18)",
    "level": 1,
-   "lines": 2
+   "lines": 3
   },
   {
    "skill": "quad-create-equation",
@@ -5152,200 +5347,164 @@
    "storyEs": "La altura de una pelota después de x segundos es 4x − x² metros. ¿Cuándo está a 3 metros de altura? Escribe una ecuación y resuélvela para cada x."
   },
   {
-   "skill": "stat-mean-median",
-   "text": "Simplify (78 + 92 + 80 + 66)/4",
-   "answer": "79",
+   "skill": "stat-two-way-table",
+   "text": "Simplify 120 − (18 + 40 + 26)",
+   "answer": "36",
    "level": 1,
-   "lines": 2
-  },
-  {
-   "skill": "stat-mean-median",
-   "text": "Find the median of 11, 19, 9, 6, 16.",
-   "answer": "median = 11",
-   "level": 1,
-   "lines": 2
-  },
-  {
-   "skill": "stat-mean-median",
-   "text": "Simplify (20 + 7 + 12 + 16 + 20)/5",
-   "answer": "15",
-   "level": 2,
-   "lines": 2
-  },
-  {
-   "skill": "stat-mean-median",
-   "text": "Find the median of 39, 48, 14, 25, 45, 43, 16.",
-   "answer": "median = 39",
-   "level": 2,
-   "lines": 2
-  },
-  {
-   "skill": "stat-mean-median",
-   "text": "Simplify (18 + 36 + 20 + 24 + 24 + 10)/6",
-   "answer": "22",
-   "level": 3,
-   "lines": 2
-  },
-  {
-   "skill": "stat-mean-median",
-   "text": "Find the median of 11, 32, 34, 25, 22, 37.",
-   "answer": "median = 28.5",
-   "level": 3,
-   "lines": 2
-  },
-  {
-   "skill": "stat-mean-median",
-   "text": "Simplify (83 + 71 + 94 + 68)/4",
-   "answer": "79",
-   "level": 1,
-   "lines": 2
-  },
-  {
-   "skill": "stat-mean-median",
-   "text": "Find the median of 6, 19, 14, 8, 10.",
-   "answer": "median = 10",
-   "level": 1,
-   "lines": 2
-  },
-  {
-   "skill": "stat-mean-median",
-   "text": "Simplify (15 + 1 + 10 + 11 + 18)/5",
-   "answer": "11",
-   "level": 2,
-   "lines": 2
-  },
-  {
-   "skill": "stat-mean-median",
-   "text": "Simplify (40 + 12 + 26 + 24 + 17 + 19)/6",
-   "answer": "23",
-   "level": 3,
-   "lines": 2
-  },
-  {
-   "skill": "stat-mean-median",
-   "text": "Simplify (73 + 95 + 64 + 60)/4",
-   "answer": "73",
-   "level": 1,
-   "lines": 2
-  },
-  {
-   "skill": "stat-mean-median",
-   "text": "Simplify (20 + 13 + 10 + 14 + 3)/5",
-   "answer": "12",
-   "level": 2,
-   "lines": 2
+   "lines": 3,
+   "story": "A two-way table shows 120 members. New members: 18 come in the morning and 40 come at night. Long-time members: 26 come in the morning, and the box for coming at night is empty. What number goes in the empty box?",
+   "storyEs": "Una tabla de doble entrada muestra 120 miembros. Miembros nuevos: 18 vienen por la mañana y 40 vienen por la noche. Miembros antiguos: 26 vienen por la mañana, y la casilla de venir por la noche está vacía. ¿Qué número va en la casilla vacía?",
+   "ask": true
   },
   {
    "skill": "stat-two-way-table",
-   "text": "Simplify 5/80",
-   "answer": "1/16",
-   "level": 1,
-   "lines": 1
+   "text": "Simplify (9 + 67)/100",
+   "answer": "19/25",
+   "level": 2,
+   "lines": 3,
+   "story": "A two-way table shows 100 members. New members: 16 come in the morning and 9 come at night. Long-time members: 8 come in the morning and 67 come at night. What fraction of all the members, in lowest terms, come at night?",
+   "storyEs": "Una tabla de doble entrada muestra 100 miembros. Miembros nuevos: 16 vienen por la mañana y 9 vienen por la noche. Miembros antiguos: 8 vienen por la mañana y 67 vienen por la noche. ¿Qué fracción de todos los miembros, en su forma más simple, viene por la noche?",
+   "ask": true
   },
   {
    "skill": "stat-two-way-table",
-   "text": "Simplify (13 + 15)/80",
+   "text": "Simplify (100 − 42) − (45 − 25) [uses 42 − 25; 100 − 45; 55 − 17]",
+   "answer": "38",
+   "level": 2,
+   "lines": 3,
+   "story": "A two-way table shows 100 members. 42 are new members, and 45 of all the members come in the morning. If 25 new members come in the morning, how many long-time members come at night?",
+   "storyEs": "Una tabla de doble entrada muestra 100 miembros. 42 son miembros nuevos, y 45 de todos los miembros vienen por la mañana. Si 25 miembros nuevos vienen por la mañana, ¿cuántos miembros antiguos vienen por la noche?",
+   "ask": true
+  },
+  {
+   "skill": "stat-two-way-table",
+   "text": "Simplify (8 + 52)/(22 + 8 + 18 + 52)",
+   "answer": "0.6",
+   "level": 3,
+   "lines": 3,
+   "story": "A survey asks how students get to school. Ninth grade: 22 walk and 8 ride the bus. Tenth grade: 18 walk and 52 ride the bus. What part of all the students, as a decimal, ride the bus?",
+   "storyEs": "Una encuesta pregunta cómo llegan los estudiantes a la escuela. Noveno grado: 22 caminan y 8 van en autobús. Décimo grado: 18 caminan y 52 van en autobús. ¿Qué parte de todos los estudiantes, como decimal, va en autobús?",
+   "ask": true
+  },
+  {
+   "skill": "stat-two-way-table",
+   "text": "Simplify 0.15 · 200",
+   "answer": "30",
+   "level": 3,
+   "lines": 2,
+   "story": "In a table of 200 students, the tenth graders who walk are 0.15 of the whole group. How many students is that?",
+   "storyEs": "En una tabla de 200 estudiantes, los estudiantes de décimo que caminan son 0.15 del grupo completo. ¿Cuántos estudiantes son?",
+   "ask": true
+  },
+  {
+   "skill": "stat-two-way-table",
+   "text": "Simplify 9/(13 + 9 + 11 + 17)",
+   "answer": "0.18",
+   "level": 3,
+   "lines": 3,
+   "story": "A club asks its members what they play. Beginners: 13 play guitar and 9 play drums. Advanced: 11 play guitar and 17 play drums. What part of the whole group, as a decimal, are beginners who play drums?",
+   "storyEs": "Un club pregunta a sus miembros qué tocan. Principiantes: 13 tocan guitarra y 9 tocan batería. Avanzados: 11 tocan guitarra y 17 tocan batería. ¿Qué parte del grupo completo, como decimal, son principiantes que tocan batería?",
+   "ask": true
+  },
+  {
+   "skill": "stat-two-way-table",
+   "text": "Simplify 120 − (30 + 22 + 27)",
+   "answer": "41",
+   "level": 1,
+   "lines": 3,
+   "story": "A two-way table shows 120 readers. Teens: 30 choose comics and 22 choose novels. Adults: 27 choose comics, and the box for choosing novels is empty. What number goes in the empty box?",
+   "storyEs": "Una tabla de doble entrada muestra 120 lectores. Jóvenes: 30 eligen cómics y 22 eligen novelas. Adultos: 27 eligen cómics, y la casilla de elegir novelas está vacía. ¿Qué número va en la casilla vacía?",
+   "ask": true
+  },
+  {
+   "skill": "stat-two-way-table",
+   "text": "Simplify 10 + 72",
+   "answer": "82",
+   "level": 1,
+   "lines": 2,
+   "story": "A gym asks its members when they come. New members: 14 come in the morning and 10 come at night. Long-time members: 24 come in the morning and 72 come at night. How many members come at night in all?",
+   "storyEs": "Un gimnasio pregunta a sus miembros cuándo vienen. Miembros nuevos: 14 vienen por la mañana y 10 vienen por la noche. Miembros antiguos: 24 vienen por la mañana y 72 vienen por la noche. ¿Cuántos miembros vienen por la noche en total?",
+   "ask": true
+  },
+  {
+   "skill": "stat-conditional-association",
+   "text": "Simplify 22/(28 + 22)",
+   "answer": "0.44",
+   "level": 1,
+   "lines": 3,
+   "story": "A survey asks how students get to school. Ninth grade: 28 walk and 22 ride the bus. Tenth grade: 57 walk and 3 ride the bus. What part of the ninth graders, as a decimal, ride the bus?",
+   "storyEs": "Una encuesta pregunta cómo llegan los estudiantes a la escuela. Noveno grado: 28 caminan y 22 van en autobús. Décimo grado: 57 caminan y 3 van en autobús. ¿Qué parte de los estudiantes de noveno, como decimal, va en autobús?",
+   "ask": true
+  },
+  {
+   "skill": "stat-conditional-association",
+   "text": "Simplify 17/(17 + 3) − 36/(36 + 44)",
+   "answer": "0.4",
+   "level": 2,
+   "lines": 3,
+   "story": "A gym asks its members when they come. New members: 17 come in the morning and 3 come at night. Long-time members: 36 come in the morning and 44 come at night. By how much, as a decimal, is coming in the morning more common for new members than for long-time members?",
+   "storyEs": "Un gimnasio pregunta a sus miembros cuándo vienen. Miembros nuevos: 17 vienen por la mañana y 3 vienen por la noche. Miembros antiguos: 36 vienen por la mañana y 44 vienen por la noche. Como decimal, ¿cuánto más común es venir por la mañana entre los miembros nuevos que entre los miembros antiguos?",
+   "ask": true
+  },
+  {
+   "skill": "stat-conditional-association",
+   "text": "Simplify 18/(18 + 22)",
+   "answer": "0.45",
+   "level": 2,
+   "lines": 3,
+   "story": "A survey asks students about lunch. Seventh grade: 18 bring lunch and 31 buy lunch. Eighth grade: 22 bring lunch and 35 buy lunch. Of the students who bring lunch, what part, as a decimal, are seventh graders?",
+   "storyEs": "Una encuesta pregunta a los estudiantes por el almuerzo. Séptimo grado: 18 traen almuerzo y 31 compran almuerzo. Octavo grado: 22 traen almuerzo y 35 compran almuerzo. De los estudiantes que traen almuerzo, ¿qué parte, como decimal, son estudiantes de séptimo?",
+   "ask": true
+  },
+  {
+   "skill": "stat-conditional-association",
+   "text": "Simplify (13/20) · 80",
+   "answer": "52",
+   "level": 3,
+   "lines": 3,
+   "story": "13 of 20 new members come in the morning. There are 80 long-time members. If there is no association, how many long-time members would you expect to come in the morning?",
+   "storyEs": "13 de 20 miembros nuevos vienen por la mañana. Hay 80 miembros antiguos. Si no hay asociación, ¿cuántos miembros antiguos vendrían por la mañana?",
+   "ask": true
+  },
+  {
+   "skill": "stat-conditional-association",
+   "text": "Simplify 28/(28 + 52)",
    "answer": "7/20",
-   "level": 2,
-   "lines": 2
-  },
-  {
-   "skill": "stat-two-way-table",
-   "text": "Simplify 30/200",
-   "answer": "0.15",
-   "level": 3,
-   "lines": 1
-  },
-  {
-   "skill": "stat-two-way-table",
-   "text": "Simplify (6 + 19)/80",
-   "answer": "5/16",
-   "level": 2,
-   "lines": 2
-  },
-  {
-   "skill": "stat-two-way-table",
-   "text": "Simplify 5/40",
-   "answer": "1/8",
    "level": 1,
-   "lines": 1
+   "lines": 3,
+   "story": "A club asks its members what they play. Beginners: 14 play guitar and 11 play drums. Advanced: 28 play guitar and 52 play drums. What fraction of the advanced members, in lowest terms, play guitar?",
+   "storyEs": "Un club pregunta a sus miembros qué tocan. Principiantes: 14 tocan guitarra y 11 tocan batería. Avanzados: 28 tocan guitarra y 52 tocan batería. ¿Qué fracción de los miembros avanzados, en su forma más simple, toca guitarra?",
+   "ask": true
   },
   {
-   "skill": "stat-two-way-table",
-   "text": "Simplify (16 + 13)/50",
-   "answer": "29/50",
-   "level": 2,
-   "lines": 1
-  },
-  {
-   "skill": "stat-two-way-table",
-   "text": "Simplify 50/80",
-   "answer": "0.625",
-   "level": 3,
-   "lines": 1
-  },
-  {
-   "skill": "stat-two-way-table",
-   "text": "Simplify 12/100",
-   "answer": "3/25",
+   "skill": "stat-conditional-association",
+   "text": "Simplify 15/(15 + 10)",
+   "answer": "0.6",
    "level": 1,
-   "lines": 1
+   "lines": 3,
+   "story": "A gym asks its members when they come. New members: 15 come in the morning and 10 come at night. Long-time members: 18 come in the morning and 22 come at night. What part of the new members, as a decimal, come in the morning?",
+   "storyEs": "Un gimnasio pregunta a sus miembros cuándo vienen. Miembros nuevos: 15 vienen por la mañana y 10 vienen por la noche. Miembros antiguos: 18 vienen por la mañana y 22 vienen por la noche. ¿Qué parte de los miembros nuevos, como decimal, viene por la mañana?",
+   "ask": true
   },
   {
    "skill": "stat-conditional-association",
-   "text": "Simplify 6/30",
-   "answer": "1/5",
-   "level": 1,
-   "lines": 1
-  },
-  {
-   "skill": "stat-conditional-association",
-   "text": "Simplify 10/36",
-   "answer": "5/18",
-   "level": 2,
-   "lines": 1
-  },
-  {
-   "skill": "stat-conditional-association",
-   "text": "Simplify 6/40",
-   "answer": "0.15",
+   "text": "Simplify (6/20) · 120",
+   "answer": "36",
    "level": 3,
-   "lines": 1
+   "lines": 3,
+   "story": "6 of 20 seventh graders bring lunch. There are 120 eighth graders. If there is no association, how many eighth graders would you expect to bring lunch?",
+   "storyEs": "6 de 20 estudiantes de séptimo traen almuerzo. Hay 120 estudiantes de octavo. Si no hay asociación, ¿cuántos estudiantes de octavo traerían almuerzo?",
+   "ask": true
   },
   {
    "skill": "stat-conditional-association",
-   "text": "Simplify 15/20",
-   "answer": "3/4",
-   "level": 1,
-   "lines": 1
-  },
-  {
-   "skill": "stat-conditional-association",
-   "text": "Simplify 12/24",
-   "answer": "1/2",
-   "level": 2,
-   "lines": 1
-  },
-  {
-   "skill": "stat-conditional-association",
-   "text": "Simplify 10/50",
-   "answer": "0.2",
-   "level": 3,
-   "lines": 1
-  },
-  {
-   "skill": "stat-conditional-association",
-   "text": "Simplify 15/25",
+   "text": "Simplify 12/(12 + 8)",
    "answer": "3/5",
    "level": 1,
-   "lines": 1
-  },
-  {
-   "skill": "stat-conditional-association",
-   "text": "Simplify 4/40",
-   "answer": "1/10",
-   "level": 2,
-   "lines": 1
+   "lines": 3,
+   "story": "A survey asks students about lunch. Seventh grade: 12 bring lunch and 8 buy lunch. Eighth grade: 14 bring lunch and 6 buy lunch. What fraction of the seventh graders, in lowest terms, bring lunch?",
+   "storyEs": "Una encuesta pregunta a los estudiantes por el almuerzo. Séptimo grado: 12 traen almuerzo y 8 compran almuerzo. Octavo grado: 14 traen almuerzo y 6 compran almuerzo. ¿Qué fracción de los estudiantes de séptimo, en su forma más simple, trae almuerzo?",
+   "ask": true
   },
   {
    "skill": "stat-regression-line",
@@ -8186,6 +8345,82 @@
    "answer": "A",
    "level": 3,
    "lines": 1
+  },
+  {
+   "skill": "stat-mean-median",
+   "text": "Find the median of 6, 19, 14, 8, 10.",
+   "answer": "median = 10",
+   "level": 1,
+   "lines": 2
+  },
+  {
+   "skill": "stat-mean-median",
+   "text": "Find the median of 11, 32, 34, 25, 22, 37.",
+   "answer": "median = 28.5",
+   "level": 3,
+   "lines": 2
+  },
+  {
+   "skill": "stat-mean-median",
+   "text": "Find the median of 39, 48, 14, 25, 45, 43, 16.",
+   "answer": "median = 39",
+   "level": 2,
+   "lines": 2
+  },
+  {
+   "skill": "stat-mean-median",
+   "text": "Find the median of 11, 19, 9, 6, 16.",
+   "answer": "median = 11",
+   "level": 1,
+   "lines": 2
+  },
+  {
+   "skill": "stat-mean-median",
+   "text": "Find the mean of 71, 62, 69, 66.",
+   "answer": "mean = 268/4 = 67",
+   "level": 1,
+   "lines": 2
+  },
+  {
+   "skill": "stat-mean-median",
+   "text": "Find the mean of 13, 21, 6, 16.",
+   "answer": "mean = 56/4 = 14",
+   "level": 1,
+   "lines": 2,
+   "story": "Four classes bought 13, 21, 6, 16 books at a book fair. What is the mean number of books?",
+   "storyEs": "Cuatro clases compraron 13, 21, 6, 16 libros en una feria. ¿Cuál es la media del número de libros?",
+   "ask": true
+  },
+  {
+   "skill": "stat-mean-median",
+   "text": "Find the mean of 18, 22, 32, 31, 17.",
+   "answer": "mean = 120/5 = 24",
+   "level": 2,
+   "lines": 2
+  },
+  {
+   "skill": "stat-mean-median",
+   "text": "Find the mean of 37, 39, 43, 27.",
+   "answer": "mean = 146/4 = 36.5",
+   "level": 2,
+   "lines": 2
+  },
+  {
+   "skill": "stat-mean-median",
+   "text": "Find the mean and the median of 42, 16, 9, 48, 30.",
+   "answer": "mean = 29, median = 30",
+   "level": 3,
+   "lines": 3
+  },
+  {
+   "skill": "stat-mean-median",
+   "text": "Simplify 4 · 82 − (96 + 84 + 87)",
+   "answer": "61",
+   "level": 3,
+   "lines": 3,
+   "story": "Mia wants a mean of 82 on four quizzes. Her first three scores are 96, 84, 87. What score does she need on the fourth quiz?",
+   "storyEs": "Mia quiere una media de 82 en cuatro pruebas. Sus tres primeras notas son 96, 84, 87. ¿Qué nota necesita en la cuarta prueba?",
+   "ask": true
   }
  ]
 }

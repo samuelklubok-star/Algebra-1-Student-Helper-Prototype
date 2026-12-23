@@ -99,6 +99,7 @@
   // the engine reads the same way (test/examples.js checks every problem of the pool, the check-up and the warm-ups)
   var WHOLE_ES = [
     [/^Is (.+?) rational or irrational\?$/i, '¿Es $1 racional o irracional?'],
+    [/^Is the sequence (.+?) arithmetic or geometric\?$/i, '¿La sucesión $1 es aritmética o geométrica?'], [/^Is the sequence (.+?) arithmetic, geometric, or neither\?$/i, '¿La sucesión $1 es aritmética, geométrica o ninguna de las dos?'],   // step A2
     [/^Is this relation a function\?/i, '¿Esta relación es una función?'],
     [/^Does each input have just one output\?/i, '¿Cada entrada tiene una sola salida?'],
     [/^The data is (.+?)\. Which center is best, the mean or the median\?$/i, 'Los datos son $1. ¿Qué centro es mejor, la media o la mediana?'],

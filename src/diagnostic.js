@@ -260,12 +260,14 @@
     var P = plan(cat, problems, { items: opts.items, used: opts.used, config: opts.config });
     // a region check may walk its own chain (diagnostic.region.spine), else the quick start's
     var region = opts.region || null, spine = region ? merge(Qc.spine || {}, Rg.spine || {}) : Qc.spine || {}, i, k;
-    // every skill's fair items (no story, no guess), grouped by level; a skill with none takes its practice problems
+    // every skill's fair items (no story, no guess), grouped by level; a skill with none takes its practice problems. A
+    // question asked in a sentence or two (`ask`, step A2: "A line passes through (2, 3) and (5, 9). What is its slope?") is
+    // one of them: its words are the question, and its text is what the engine checks, never shown
     var byLevel = {};
     (opts.items || []).forEach(function (it, n) {
-      if (!it || !it.skill || !it.text || it.story || guess(it.text)) return;
+      if (!it || !it.skill || !it.text || (it.story && !it.ask) || guess(it.text)) return;
       var lv = it.level || 2, s = byLevel[it.skill] = byLevel[it.skill] || {};
-      (s[lv] = s[lv] || []).push({ key: 'item:' + it.skill + ':' + n, text: it.text, textEs: it.textEs || null, level: lv, lines: typeof it.lines === 'number' ? it.lines : null });
+      (s[lv] = s[lv] || []).push({ key: 'item:' + it.skill + ':' + n, text: it.text, textEs: it.textEs || null, story: it.story || null, storyEs: it.storyEs || null, level: lv, lines: typeof it.lines === 'number' ? it.lines : null });
     });
     (problems || []).forEach(function (p) {
       var id = p && p.skills && p.skills[0];
@@ -332,7 +334,7 @@
     // the sample: an item of the same level, never the one asked (kept as used, so it is never asked either)
     var list = (Q.items[id] || []).filter(function (it) { return !st.used[it.key]; }), sample = list.length > 1 ? list[0] : null;
     if (sample) st.used[sample.key] = true;
-    st.screen = { kind: 'card', skill: id, branch: st.b.id, warm: !!warm, n: st.cards, sample: sample ? { key: sample.key, text: sample.text, textEs: sample.textEs } : null };
+    st.screen = { kind: 'card', skill: id, branch: st.b.id, warm: !!warm, n: st.cards, sample: sample ? { key: sample.key, text: sample.text, textEs: sample.textEs, story: sample.story || null, storyEs: sample.storyEs || null } : null };
     return st;
   }
   function qQuestion(Q, st, id, how) {
@@ -350,7 +352,7 @@
     st.used[it.key] = true;
     st.questions++;
     if (!how.probe && !how.gate && !has(st.b.asked, id)) st.b.asked.push(id);
-    st.screen = { kind: 'question', skill: id, branch: how.branch || (how.probe ? null : st.b.id), key: it.key, text: it.text, textEs: it.textEs, lines: it.lines == null ? null : it.lines, retry: !!how.retry, probe: !!how.probe, gate: !!how.gate, root: how.root || null };
+    st.screen = { kind: 'question', skill: id, branch: how.branch || (how.probe ? null : st.b.id), key: it.key, text: it.text, textEs: it.textEs, story: it.story || null, storyEs: it.storyEs || null, lines: it.lines == null ? null : it.lines, retry: !!how.retry, probe: !!how.probe, gate: !!how.gate, root: how.root || null };
     return st;
   }
   // a region's Start here candidate: its lowest chain skill not done that is "not yet", or rated "Not sure" / "New to me"
@@ -504,7 +506,7 @@
         var fresh = (Q.items[ps.skill] || []).filter(function (it) { return !prev.used[it.key]; })[0];
         if (!fresh) return quickAct(Q, prev, { type: 'back' });
         prev.used[fresh.key] = true;
-        prev.screen = merge(ps, { key: fresh.key, text: fresh.text, textEs: fresh.textEs });
+        prev.screen = merge(ps, { key: fresh.key, text: fresh.text, textEs: fresh.textEs, story: fresh.story || null, storyEs: fresh.storyEs || null });
       }
       return prev;
     }

@@ -1263,3 +1263,5 @@ module.exports.helpers = { M, n, ri, pick, nz, gcd, fr, tm, lin, linR, eq, dec, 
 ((part) => { Object.keys(part.T).forEach((id) => { T[id] = part.T[id]; delete dropped[id]; }); })(require('./content-templates-part4-ext13.js'));   // part 4, extension 13 (data lists)
 ((part) => { Object.keys(part.T).forEach((id) => { T[id] = part.T[id]; delete dropped[id]; }); })(require('./content-templates-part4-ext9.js'));   // part 4, item 14 (extension 9: meaning questions)
 ((part) => { Object.keys(part.T).forEach((id) => { T[id] = part.T[id]; delete dropped[id]; }); })(require('./content-templates-part4-ext6.js'));   // Part 4, item 15a, extension 6 (graphs)
+// step A2: the twelve skills' own questions (`own: true`), after every other template of the skill; `examples`: three written worked examples
+((part) => { Object.keys(part.T).forEach((id) => { T[id] = T[id].concat(part.T[id]); T[id].ownExamples = part.T[id].examples; }); })(require('./content-templates-a2.js'));

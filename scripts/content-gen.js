@@ -15,7 +15,8 @@
  * the sample is flagged exactly at its planted line, and the text is new (not in the hand-written bank, the worked
  * examples, the pool so far or the items). Part 1's templates are scripts/content-templates.js (foundations and linear
  * equations); part 2's are scripts/content-templates-part2*.js (every other unit); the 49 skills filled in Parts 3 and 4
- * (FILL below) are scripts/content-templates-part3-ext*.js and scripts/content-templates-part4-ext*.js.
+ * (FILL below) are scripts/content-templates-part3-ext*.js and scripts/content-templates-part4-ext*.js; the twelve
+ * skills' own questions of step A2 are scripts/content-templates-a2.js (OWN below), drawn after everything else.
  */
 'use strict';
 const fs = require('fs');
@@ -42,7 +43,7 @@ const PART1 = ['foundations', 'linear-equations'];
 // ---------------------------------------------------------------- helpers
 function mulberry(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 const norm = (s) => S.normalize(String(s || '')).replace(/\s+/g, '');
-const body = (s) => String(s || '').replace(/^\s*[A-Za-zÁÉÍÓÚáéíóúñ]+\s*/, '');
+const body = (s) => String(s || '').replace(/^\s*[A-Za-zÁÉÍÓÚáéíóúñ]+\s*/, '').replace(/\s*\[\s*uses\s[^\]]*\]\s*$/, '');   // ("[uses …]": other work a story allows, step A2)
 const moveById = {};
 MOVES.forEach((m) => { moveById[m.id] = m; });
 // part 1's units first, in their old order, so their problems keep the same random draws (and the same text) as before
@@ -298,6 +299,16 @@ function dataExampleFrom(c, tpl, level, skillId, problem) {
   return ex;
 }
 
+// a worked example written by hand in a template file (step A2, `examples` in scripts/content-templates-a2.js), checked
+// the same way: the engine finishes every step in both languages, every step has its move and its why, and its text is new
+function writtenExample(ex, skillId) {
+  const lines = ex.steps.map((st) => st.line), es = X.esProblem(ex.problem), v = S.verifyExample(ex.problem, lines), w = S.verifyExample(es, lines);
+  if (!v.ok || !w.ok || es === ex.problem) throw new Error(`${skillId}: the written example "${ex.problem}" does not check out (${v.reason || w.reason || 'no Spanish'}${v.index != null ? ', step ' + (v.index + 1) : ''})`);
+  if (!ex.steps.every((st) => moveById[st.move] && st.why && st.whyEs) || (ex.story && !ex.storyEs)) throw new Error(`${skillId}: the written example "${ex.problem}" lacks a move, a why or its Spanish`);
+  seen.add(norm(body(ex.problem)));
+  return Object.assign({}, ex, { pool: true });
+}
+
 // ---------------------------------------------------------------- generation
 const seen = new Set();
 D.base.forEach((p) => { seen.add(norm(body(p.target || p.text))); });
@@ -318,7 +329,7 @@ let dupes = 0, impossibleCount = 0;   // impossibleCount: stories dropped for a 
 const byMove = {};
 const perSkill = {};   // kept / dropped / regenerated counts for content/REPORT.md
 
-function tryTemplates(list, want, accept, label, maxTries) {
+function tryTemplates(list, want, accept, label, maxTries, maxDry) {
   // round-robin over the templates until `want` are accepted (or the templates run dry)
   let got = 0, round = 0, dry = 0;
   const skillId = label.replace(/ \(.*\)$/, '');
@@ -345,7 +356,7 @@ function tryTemplates(list, want, accept, label, maxTries) {
       got++; any = true;
     }
     if (!any) dry++; else dry = 0;
-    if (dry >= 8) break;
+    if (dry >= (maxDry || 8)) break;
     round++;
   }
   return got;
@@ -360,9 +371,12 @@ unitSkills.forEach((skill) => {
   for (let i = 0; i < (OWN_STREAM[skill.id] || 0); i++) sharedRng();
   // a template marked itemOnly is a check-up item only, never a practice problem or a worked example (no template
   // before the fill round has the flag, so every earlier skill draws exactly as before)
-  // a template marked late is drawn after every skill from a stream of its own (see LATE below), never here
-  const TpAll = TEMPLATES[skill.id] && TEMPLATES[skill.id].filter((t) => !t.late), Tp = TpAll && TpAll.filter((t) => !t.itemOnly);
-  const row = { id: skill.id, name: skill.name, unit: skill.unit, support: skill.engineSupport, levels: [0, 0, 0], words: 0, items: 0, examples: 0, caught: 0, named: 0, total: 0, mistakes: {}, existing: D.base.filter((p) => (p.skills || []).includes(skill.id)).length };
+  // a template marked late or own is drawn after every skill from a stream of its own (see LATE and OWN below), never here
+  // (step A2) a template marked warmOnly draws as it always did: its problems carry the flag, and the check-up items and
+  // worked examples it draws are thrown away, so no later skill's draw moves
+  const written = (TEMPLATES[skill.id] || {}).ownExamples;
+  const TpAll = TEMPLATES[skill.id] && TEMPLATES[skill.id].filter((t) => !t.late && !t.own), Tp = TpAll && TpAll.filter((t) => !t.itemOnly);
+  const row = { id: skill.id, name: skill.name, unit: skill.unit, support: skill.engineSupport, levels: [0, 0, 0], words: 0, items: 0, examples: 0, caught: 0, named: 0, total: 0, warm: 0, mistakes: {}, existing: D.base.filter((p) => (p.skills || []).includes(skill.id)).length };
   report.push(row);
   if (!Tp) { row.reason = TEMPLATES.dropped[skill.id] || 'no templates'; return; }
   const mine = [];
@@ -371,6 +385,7 @@ unitSkills.forEach((skill) => {
     const ids = [skill.id].concat(tpl.also || []);
     if (v.named && v.named !== 'other' && D.mistakeById(v.named) && !allowedMistakes(ids).has(v.named)) { dropped.push({ skill: skill.id, level: tpl.level, template: tpl.name, text: c.story ? c.target : c.text, why: 'the engine names ' + v.named + ', which the skill does not list' }); return false; }
     const p = { id: 'pool-' + skill.id + '-' + (mine.length + 1), topic: tpl.topic, level: tpl.level, pool: true, skills: ids };
+    if (tpl.warmOnly) { p.warmOnly = true; row.warm++; }
     if (c.story) { p.title = c.title; p.titleEs = c.titleEs; p.story = c.story; p.storyEs = c.storyEs; p.target = c.target; } else { p.text = c.text; if (c.textEs) p.textEs = c.textEs; }   // textEs: a problem that is words (an expression from words) in Spanish, shown on the Spanish page
     p.sample = c.sample; p.solution = c.solution; p.mistake = c.mistake; p.plant = v.plant; p.named = v.named;
     if (modelGiven(p)) p.modelGiven = true;
@@ -396,6 +411,7 @@ unitSkills.forEach((skill) => {
   // that is all stories (the check-up then shows the story and takes the final answer)
   const itemTpls = TpAll.filter((t) => !t.word).length ? TpAll.filter((t) => !t.word) : TpAll;
   tryTemplates(itemTpls, ITEMS, (c, v, tpl) => {
+    if (tpl.warmOnly) return;   // drawn, never kept (step A2)
     // a system's final answer is both values (the engine's answer text), not its last line
     // `lines`: how many lines its worked solution has (as tidied below), so the quick check-up knows a question a one-line
     // answer finishes (step-asking: every other question asks for a step of the student's own before the answer)
@@ -414,7 +430,8 @@ unitSkills.forEach((skill) => {
       tryTemplates(list, 1, (c, v, tpl) => { const ex = exampleFrom(c, tpl, level, skill.id); if (!ex) return false; made.push(ex); }, skill.id + ' (examples)', 30);
       if (made.length < level) tryTemplates(Tp.filter((t) => !t.word).length ? Tp.filter((t) => !t.word) : Tp, 1, (c, v, tpl) => { const ex = exampleFrom(c, tpl, level, skill.id); if (!ex) return false; made.push(ex); }, skill.id + ' (examples)', 30);
     }
-    if (made.length === EXAMPLES) { examplesPool[skill.id] = made; row.examples = EXAMPLES; }
+    if (written) { examplesPool[skill.id] = written.map((ex) => writtenExample(ex, skill.id)); row.examples = EXAMPLES; }
+    else if (made.length === EXAMPLES) { examplesPool[skill.id] = made; row.examples = EXAMPLES; }
     // (a skill whose hand-written file states why it has none keeps that reason: the page reads one reason per skill)
     // noExamples: a template set's own reason (extension 7), else how many the templates gave
     else if (!(EX.dropped || []).some((d) => d.skill === skill.id)) examplesDropped.push({ skill: skill.id, reason: Tp.noExamples || 'The templates gave ' + made.length + ' of 3 examples the engine finishes in both languages.' });
@@ -466,6 +483,55 @@ unitSkills.forEach((skill) => {
     lateItems.slice().reverse().forEach((it, r) => { const j = lateItems.length - 1 - r; items.splice(j < at.length ? at[j] + 1 : (at.length ? at[at.length - 1] + 1 : items.length), 0, it); });
   }
 });
+// OWN (step A2): the skill's own questions for the twelve skills whose older templates asked only for arithmetic. Drawn
+// after everything else, each skill from its own stream (seeded by its id and ':own'), one problem for each template, so
+// every problem drawn before keeps its number and its text. In their level they come before the warm-ups and after the
+// other problems that count. Their check-up items (never from a `practiceOnly` template: a guess could answer it) fill the
+// skill up to ITEMS, at least OWN_ITEMS; an item asked in a sentence carries `ask: true`, so the quick check-up may show it.
+const OWN_ITEMS = 6, ownFailed = [];
+unitSkills.forEach((skill, at) => {
+  const own = (TEMPLATES[skill.id] || []).filter((t) => t.own);
+  if (!own.length) return;
+  rng = mulberry(seedOf(skill.id + ':own'));
+  const row = report.find((r) => r.id === skill.id), mine = pool.filter((p) => p.skills[0] === skill.id), added = [];
+  const accept = (c, v, tpl) => {
+    formatGuard(c, skill.id, tpl);
+    if (v.named && v.named !== 'other' && D.mistakeById(v.named) && !allowedMistakes([skill.id]).has(v.named)) { dropped.push({ skill: skill.id, level: tpl.level, template: tpl.name, text: c.story ? c.target : c.text, why: 'the engine names ' + v.named + ', which the skill does not list' }); return false; }
+    const p = { id: 'pool-' + skill.id + '-' + (mine.length + added.length + 1), topic: tpl.topic, level: tpl.level, pool: true, skills: [skill.id] };
+    if (c.story) { p.title = c.title; p.titleEs = c.titleEs; p.story = c.story; p.storyEs = c.storyEs; p.target = c.target; } else p.text = c.text;
+    p.sample = c.sample; p.solution = c.solution; p.mistake = c.mistake; p.plant = v.plant; p.named = v.named;
+    if (modelGiven(p)) p.modelGiven = true;
+    added.push(p);
+    row.levels[tpl.level - 1]++; row.total++; if (c.story) row.words++;
+    if (v.named === c.mistake) row.named++;
+    row.caught++;
+    row.mistakes[c.mistake] = (row.mistakes[c.mistake] || 0) + 1;
+    (tpl.moves || []).forEach((m) => { byMove[m] = (byMove[m] || 0) + 1; });
+  };
+  own.forEach((tpl) => {
+    const from = dropped.length;
+    if (tryTemplates([tpl], 1, accept, skill.id, 400, 400)) return;
+    const why = {}; dropped.slice(from).forEach((d) => { why[d.why.replace(/"[^"]*"/g, '"…"').replace(/\([^)]*\)/g, '(…)')] = d.text; });
+    ownFailed.push(`${skill.id} "${tpl.name}": no problem the engine accepts: ${JSON.stringify(why)}`);
+  });
+  added.forEach((p) => {
+    const first = pool.findIndex((q) => q.skills[0] === skill.id && q.level === p.level && q.warmOnly);
+    const last = pool.reduce((k, q, i) => (q.skills[0] === skill.id && q.level <= p.level ? i : k), -1);
+    pool.splice(first >= 0 ? first : last + 1, 0, p);
+  });
+  const have = items.filter((it) => it.skill === skill.id).length, ownItems = [];
+  tryTemplates(own.filter((t) => !t.practiceOnly), Math.max(ITEMS - have, OWN_ITEMS), (c, v, tpl) => {
+    const it = { skill: skill.id, text: c.story ? c.target : c.text, answer: c.solution[c.solution.length - 1], level: tpl.level, lines: tidyLines(c.solution).out.length };
+    if (c.story) { it.story = c.story; it.storyEs = c.storyEs; it.ask = true; }
+    ownItems.push(it);
+    row.items++;
+  }, skill.id + ' (items)', 400, 60);
+  // after the skill's other items, else where the skill's turn is
+  const mineAt = items.reduce((k, it, i) => (it.skill === skill.id ? i : k), -1), later = unitSkills.slice(at + 1).map((x) => x.id);
+  const next = mineAt >= 0 ? mineAt + 1 : items.findIndex((it) => later.includes(it.skill));
+  items.splice(next < 0 ? items.length : next, 0, ...ownItems);
+});
+if (ownFailed.length) throw new Error(ownFailed.join('\n'));
 Object.keys(TEMPLATES.dropped).forEach((id) => { if (!EX.skills[id] && !(EX.dropped || []).some((d) => d.skill === id)) examplesDropped.push({ skill: id, reason: TEMPLATES.dropped[id] }); });
 
 // ---------------------------------------------------------------- written forms (review 4b-10)
