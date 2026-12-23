@@ -4428,10 +4428,14 @@ async function usedChecks(browser) {
     await page.waitForSelector('#tree-strip[data-sig]');
   };
   // (1) a problem that used only its main skill still waits (hiding the note would say no other skill was used); the
-  // reveal draws the line with the main skill alone and focus lands on it, never on the page
+  // reveal draws the line with the main skill alone and focus lands on it, never on the page. (step Q2, on purpose: two lines
+  // here and in (9) and (10), because a one-line solve offers no naming at all, so its card has neither the note nor the button)
   {
     const { page, ctx, errors } = await newPage(browser, {});
     await usSolve(page, '2x = 8', ['x = 4']);
+    const one = await usedCard(page);
+    ok('used (a one-line solve): the card names the main skill alone, with no note and no button, whatever else was used', one.maps.length === 1 && !one.show && one.wait === '' && one.line === '' && !one.offer, JSON.stringify(one));
+    await usSolve(page, '2x = 8', ['2x/2 = 8/2', 'x = 4']);
     let c = await usedCard(page);
     const main = c.maps.length ? c.maps[0].lit[0] : '';
     ok('used (one skill): the card still waits with the note and the button, as for any problem with naming offered', !!main && !!c.show && c.wait.includes('Name the skills to see which ones this problem used.') && c.line === '' && c.offer, JSON.stringify(c));
@@ -4584,17 +4588,17 @@ async function usedChecks(browser) {
   {
     const { page, ctx, errors } = await newPage(browser, {});
     // a one-skill problem: revealed, then a flagged line takes the line away; fixed, the line comes back (the reveal holds)
-    await usSolve(page, '2x = 8', ['x = 4']);
+    await usSolve(page, '2x = 8', ['2x/2 = 8/2', 'x = 4']);
     await stripFold(page); await page.click('#us-show');
     let c = await usedCard(page);
     const main = c.btns.length ? c.btns[0].id : '';
     ok('used (line redraw): the one-skill problem\'s reveal draws the line', !!main && c.line === 'This problem used: ' + SK(main) + ' (main).', JSON.stringify(c));
-    await page.fill('#line-0', 'x = 5');
+    await page.fill('#line-1', 'x = 5');
     await page.click('#btn-check');
     await page.waitForTimeout(150);
     c = await usedCard(page);
     ok('used (line redraw): a flagged line after the reveal takes the line away: the card as before used skills', c.line === '' && c.btns.length === 0 && !c.show && c.wait === '' && c.maps.length === 1 && c.maps[0].lit.join() === main, JSON.stringify(c));
-    await page.fill('#line-0', 'x = 4');
+    await page.fill('#line-1', 'x = 4');
     await page.click('#btn-check');
     await page.waitForTimeout(150);
     c = await usedCard(page);
@@ -4643,10 +4647,10 @@ async function usedChecks(browser) {
       ok('used (canon, ' + label + '): no page errors', errors.length === 0, errors.join(' | '));
       await ctx.close();
     };
-    const LIT_X = ['2x = 4 - y', 'x = (4 - y)/2'], LIT_Y = ['y = 4 - 2x'];
+    const LIT_X = ['2x = 4 - y', 'x = (4 - y)/2'], LIT_Y = ['2x + y - 2x = 4 - 2x', 'y = 4 - 2x'];
     await usOffer({ p: 'Solve for x: 2x + y = 4', lines: LIT_X }, { p: 'Solve for y: 2x + y = 4', lines: LIT_Y }, '"Solve for x:" then "Solve for y:"', true);
     await usOffer({ p: 'Solve 2x + y = 4 for y', lines: LIT_Y }, { p: 'Solve 2x + y = 4 for x', lines: LIT_X }, '"… for y" then "… for x"', true);
-    await usOffer({ p: 'Factor 6x + 9', lines: ['3(2x + 3)'] }, { p: 'Simplify 6x + 9', lines: ['6x + 9'] }, '"Factor 6x + 9" then "Simplify 6x + 9"', true);
+    await usOffer({ p: 'Factor 6x + 9', lines: ['3*2x + 3*3', '3(2x + 3)'] }, { p: 'Simplify 6x + 9', lines: ['9 + 6x', '6x + 9'] }, '"Factor 6x + 9" then "Simplify 6x + 9"', true);
     // pool-exp-evaluate-2 is "Simplify 900(0.9)²" and the story pool-exp-evaluate-4 evaluates 900(0.9)^t for t = 2
     // (review finding 2-15 regenerated exp-evaluate; the pair before was -5 and the story -1). Since step A2 the first is a
     // warm-up, on which naming the skills is not offered (the win checks), so the same problem is typed in here
@@ -10271,7 +10275,10 @@ async function fixes2026A11y(browser) {
     const { page, ctx, errors } = await newPage(browser, { mock: true, query: lang === 'es' ? '?lang=es' : '' });
     await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state === 'on');
     await customProblem(page, 'Is √81 rational or irrational?');
-    await page.fill('#line-0', lang === 'es' ? 'racional' : 'rational');
+    // (step Q2, on purpose: two lines, because a one-line solve no longer offers "Explain one step"; the box is in "More for
+    // this problem" now, which the wait below opens)
+    await page.fill('#line-0', '9'); await page.click('#btn-add');
+    await page.fill('#line-1', lang === 'es' ? 'racional' : 'rational');
     await page.click('#btn-check');
     await page.waitForSelector('input[name="cl-why"]');
     await page.waitForSelector('#explain-text');
@@ -24031,7 +24038,9 @@ let browser;
     await page.fill('#line-2', 'x = 4');
     await page.click('#btn-check');
     fb = await text(page, '#feedback-body');
-    ok('es: finished work in Spanish', fb.includes('Todos los pasos están bien') && fb.includes('Explica un paso con tus propias palabras'), fb.slice(0, 300));
+    // (step Q2, on purpose: "Explain one step" is in the closed box "Más sobre este problema" under Next)
+    const moreEs = await text(page, '#more-fold');
+    ok('es: finished work in Spanish', fb.includes('Todos los pasos están bien') && moreEs.includes('Más sobre este problema') && moreEs.includes('Explica un paso con tus propias palabras'), fb.slice(0, 300) + ' | ' + moreEs.slice(0, 200));
     await visitCounts(page);
     ok('es: session chips in Spanish', (await text(page, '#session')).includes('1 error encontrado y arreglado'));
     await moreClick(page, '#btn-clear');
@@ -27393,9 +27402,11 @@ let browser;
       await page.waitForSelector('#feedback-body .coach');
       await page.click('[data-fk="still-stuck"]');
       await page.waitForSelector('[data-fk="hint-2"]');
-      for (let i = 0; i < Math.max(q1.sample.length, q1.solution.length); i++) {
+      // (step Q2, on purpose: a one-line solve offers no explaining, so a problem whose solution is one line is copied down first)
+      const sol1 = q1.solution.length > 1 ? q1.solution : [q1.text.replace(/^Solve\s*/, '')].concat(q1.solution);
+      for (let i = 0; i < Math.max(q1.sample.length, sol1.length); i++) {
         if (i >= q1.sample.length) await page.click('#btn-add');
-        await page.fill('#line-' + i, q1.solution[i] || '');
+        await page.fill('#line-' + i, sol1[i] || '');
       }
       await page.click('#btn-check');
       const fb = await text(page, '#feedback-body');
@@ -29026,7 +29037,8 @@ let browser;
       ok('mastery: a fourth solve after two problems of another skill: "1 later in this visit", still not done, one note left',
         p4.progress === 'own 3 of 3 · varied to do · spaced done · explain done' && p4.status !== 'done' && p4.notes.length === 1 && /^varied:/.test(p4.notes[0]), JSON.stringify(p4));
       // a skill the mixed set does not draw from: the varied note names only the first move (fix f)
-      await solveTyped(page, 'Simplify 4n + 2n + 1', ['6n + 1']);
+      // (step Q2, on purpose: two lines, because a one-line solve offers no explaining; the first move is the same)
+      await solveTyped(page, 'Simplify 4n + 2n + 1 + 3', ['6n + 1 + 3', '6n + 4']);
       await page.fill('#explain-text', 'I added the n terms');
       await page.click('[data-fk="explain-done"]');
       const pF = await openNode(page, 'found-combine-like-terms');
