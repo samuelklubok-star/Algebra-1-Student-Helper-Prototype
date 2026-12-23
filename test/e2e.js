@@ -12193,10 +12193,13 @@ async function ariaChecks(browser) {
     await page.click('#ss-learn-go');
     await page.waitForFunction(() => (document.getElementById('ss-step-title') || { dataset: {} }).dataset.step === 'practice');
     await snap(page, '6-session-practice', '#ss-box', 'flow 6, a practice step');
+    await snap(page, '6-session-practice-note', '#ss-notes', 'flow 6, what the practice step says at the top of its sheet');   // (step R6: it was in the session's box)
+    ok('aria: flow 6, the step\'s note is read with its heading when the step opens (its description)', await page.evaluate(() => { const d = document.getElementById('ss-step-title').getAttribute('aria-describedby'), n = d && document.getElementById(d); return !!n && n.textContent === document.getElementById('ss-notes').textContent; }));
     await snap(page, '6-session-practice-lines', '#lines', 'flow 6, the practice step\'s sheet with line 1 done for her');
     for (let i = 0; i < 12 && (await page.getAttribute('#ss-step-title', 'data-step')) !== 'exit'; i++) await moreClick(page, '#ss-next');
     await page.waitForFunction(() => !document.getElementById('ss-sure').hidden);
     await snap(page, '6-session-one-more', '#ss-box', 'flow 6, "One more on your own"');
+    await snap(page, '6-session-one-more-notes', '#ss-notes', 'flow 6, its two lines at the top of the sheet');
     await snap(page, '6-session-how-sure', '#ss-sure', 'flow 6, the "how sure" group under the sheet');
     // step R5: the last question solved, then the closing screen, as heard
     await typeLines(page, byId[await page.getAttribute('#ss-step-title', 'data-key')].solution);
@@ -19622,7 +19625,8 @@ async function feel48Checks(browser) {
     const during = await tabShows(page);
     ok(N + ': while the check-up runs the tab shows its title and the card alone', JSON.stringify(during) === FOCUS, JSON.stringify(during));
     const heads = await page.evaluate(() => Array.from(document.querySelectorAll('#view-tree h2, #view-tree h3, #view-tree h4')).filter((x) => x.getClientRects().length > 0).map((x) => x.tagName));
-    ok(N + ': the headings shown go h2 then h3 (no level skipped)', heads[0] === 'H2' && heads.length > 1 && heads.slice(1).every((x) => x === 'H3'), JSON.stringify(heads));
+    // (step R6: "Can you do this?" is a heading of the card, one level under its name)
+    ok(N + ': the headings shown go h2, h3, then h4 for "Can you do this?" (no level skipped)', heads.join() === 'H2,H3,H4' && (await page.$eval('#qc-ask-title', (x) => x.tagName)) === 'H4', JSON.stringify(heads));
     ok(N + ': the card has the focus and the page does not scroll sideways', (await focusId(page)) === 'qc-head' && !(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)));
     // "I can do this" by keyboard, card after card, until the final-answer question
     let reached = true;

@@ -177,14 +177,15 @@ Snapshots: `4-check-up-card.yml`, `4-check-up-question.yml`.
 ### Flow 6: "Today’s session" (5 minutes)
 
 Snapshots: `6-session-start.yml`, `6-session-review-question.yml`, `6-session-practice.yml`,
-`6-session-practice-lines.yml`, `6-session-one-more.yml`, `6-session-how-sure.yml`, `6-session-closing.yml`.
+`6-session-practice-note.yml`, `6-session-practice-lines.yml`, `6-session-one-more.yml`, `6-session-one-more-notes.yml`,
+`6-session-how-sure.yml`, `6-session-closing.yml`.
 
 | # | Do | You should hear | OK? | Notes |
 |---|---|---|---|---|
 | 6.1 | Press **Start today’s session**. | The Practice tab opens and you land on a heading: **Learn the idea**. | ☐ | |
-| 6.2 | Read back to the start of the box. | A list named **Today’s session, step 1 of 4: Learn.** with four items: Learn **(you are here)**, then **Practice (coming up)**, **One more on your own (coming up)**, **Done (coming up)**. Where you are is said in words. | ☐ | |
+| 6.2 | Read on. | A list named **Today’s session, step 1 of 4: Learn.** with four items: Learn **(you are here)**, then **Practice (coming up)**, **One more on your own (coming up)**, **Done (coming up)**. Where you are is said in words. | ☐ | |
 | 6.3 | Read the lesson. | The heading **The idea**, a list of 2 or 3 short lines, sometimes a picture described in words; the heading **An example**, then a problem, then each line of work with its **Move** and its **Why**, then the button **I read it. Start practicing**. | ☐ | |
-| 6.4 | Press **I read it. Start practicing**. | The heading **Practice: Problem 1 of 4** (the number can differ), the list of steps, the button **Stop for now**, and at the top of the sheet **Line 1 is done for you. Finish the problem, then press Check my work.** **Skip this one** is not here: it is in **More**, the closed line under the lines, after **+ Add a line** and **Math keys**. | ☐ | |
+| 6.4 | Press **I read it. Start practicing**. | The heading **Practice: Problem 1 of 4** (the number can differ), with it (its description, and again at the top of the sheet) **Line 1 is done for you. Finish the problem, then press Check my work.**, then the list of steps and the button **Stop for now**. **Skip this one** is not here: it is in **More**, the closed line under the lines, after **+ Add a line** and **Math keys**. | ☐ | |
 | 6.5 | Move to the box **Step 1**. | **Step 1**, a line that is already filled in, **This step checks out** and **Done for you**. | ☐ | |
 | 6.6 | Jump to the heading **Show your work**, go on past the lines to **More** and press it (it opens), then **Skip this one**. Do it again (open **More** each time) until the heading says **One more on your own**. | The list at the top now says **Practice (done)** and **One more on your own (you are here)**. Then, at the top of the sheet: **Work the whole problem, then press Check my work. Your first check is the one that counts today.** and **Hints and examples come back after your first check.** | ☐ | |
 | 6.7 | Read on, past the lines of the sheet. | **How sure are you about this answer?**, then a group with that same name and three buttons: **Very sure**, **Kind of sure**, **Not very sure**. | ☐ | |
@@ -258,7 +259,7 @@ named **Cambiar a español**). The screen reader should change to a Spanish voic
 
 | # | Do | You should hear | OK? | Notes |
 |---|---|---|---|---|
-| S.1 | Load the page with `?lang=es` in a new tab. Press **Ya tengo un código**, type the save code of flow 7 and press **Cargar mi árbol**. | First the check-up's heading, **Chequeo rápido** and **Unas tarjetas para ver dónde empiezas.**; after the code, **Hola de nuevo. Tu árbol está cargado con 10 habilidades hechas.** and the two tabs **Práctica** and **Árbol de habilidades**. The voice is a Spanish one (or English reading Spanish words: write down which). | ☐ | |
+| S.1 | Load the page with `?lang=es` in a new tab. Press **Ya tengo un código**, type the save code of flow 7 and press **Cargar mi árbol**. | First the check-up's heading, **Chequeo rápido** and **¡Hola! Vamos a ver dónde empiezas.**; after the code, **Hola de nuevo. Tu árbol está cargado con 10 habilidades hechas.** and the two tabs **Práctica** and **Árbol de habilidades**. The voice is a Spanish one (or English reading Spanish words: write down which). | ☐ | |
 | S.2 | Flow 1 in Spanish: topic **Mi propio problema**, type `Resuelve 3x + 5x + 4 = 20`, press **Usar este problema**. | **¿Es este tu problema?**, **Sí, usar este problema**, **El revisor lee:** Resuelve 3x + 5x + 4 = 20, then the box **Tus pasos, uno por línea (si ya los tienes)**. | ☐ | |
 | S.3 | Press **Sí, usar este problema**. Type `2x + 4 = 20`, `2x = 16`, `x = 8` and press **Revisar mi trabajo**. | **Línea 1: vuelve a mirar.**, then **El desliz: juntar los términos de un mismo lado.** | ☐ | |
 | S.4 | Go back to the box **Paso 1**, then to **Paso 2**. | **Paso 1** … **Vuelve a mirar la línea 1, en 2.** and **Paso 2** … **Todavía sin revisar**. | ☐ | |

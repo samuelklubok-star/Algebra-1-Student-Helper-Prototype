@@ -47081,6 +47081,8 @@ StepCheckBoot.add("app.js", (function () {
         h('p', { class: 'ss-note ss-pace__note', id: 'ss-pace-note', text: t(note) }), h('div', { class: 'ss-acts' }, go)));
     }
     if (notes) notes.hidden = !notes.firstChild;
+    var said = onSheet ? Array.prototype.slice.call(notes.children).filter(function (x) { return x.id && x.classList.contains('ss-note'); }).map(function (x) { return x.id; }) : [];
+    if (said.length) title.setAttribute('aria-describedby', said.join(' '));
   }
   function ssPlanKeys() {
     var m = {}, plan = SSN.st ? SSN.st.plan : null;

@@ -11754,6 +11754,9 @@
         h('p', { class: 'ss-note ss-pace__note', id: 'ss-pace-note', text: t(note) }), h('div', { class: 'ss-acts' }, go)));
     }
     if (notes) notes.hidden = !notes.firstChild;
+    // the notes are the step's description, read with its heading when the step opens (they sit further down the page)
+    var said = onSheet ? Array.prototype.slice.call(notes.children).filter(function (x) { return x.id && x.classList.contains('ss-note'); }).map(function (x) { return x.id; }) : [];
+    if (said.length) title.setAttribute('aria-describedby', said.join(' '));
   }
   // ---- a change of pace (the December 2026 review, proposal 3.4): between two practice problems, or after two checks
   // in a row that flag a line on one, a quiet offer of "Find the mistake" on the session's skill (else "Which move comes

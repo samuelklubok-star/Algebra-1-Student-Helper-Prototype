@@ -1,14 +1,14 @@
 - region "Quick check-up":
   - paragraph: Just getting started.
   - heading "Add and subtract positive and negative numbers, like −7 + 3 or 5 − (−2)." [level=3]
-  - paragraph: Can you do this?
-  - paragraph: "For example:"
+  - paragraph: For example
   - paragraph:
     - button "Simplify"
     - text: 2 − (−6)
   - button "Read the card aloud"
-  - group "Add and subtract positive and negative numbers, like −7 + 3 or 5 − (−2).":
-    - button "I can do this"
-    - button "Not sure"
-    - button "New to me"
+  - heading "Can you do this?" [level=4]
+  - group "Can you do this?":
+    - button "I can do this You’ll try one."
+    - button "Not sure That’s okay."
+    - button "New to me Good to know."
   - button "Stop for now"
