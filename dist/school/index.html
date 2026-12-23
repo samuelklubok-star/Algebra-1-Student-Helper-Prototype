@@ -44470,7 +44470,7 @@ StepCheckBoot.add("app.js", (function () {
   }
   function qcFigs(text, textEs, el) {
     var w = el.clientWidth || (PC && PC.width) || 320, wide = w >= 700 * textScale(), ih = window.innerHeight || 768;
-    return gdGivenFigs(text, textEs, el, { width: Math.floor(wide ? w * 0.55 - 100 * textScale() : w - 68 * textScale()), maxHeight: Math.max(190, Math.round(ih * (wide ? 0.4 : 0.24))) });
+    return gdGivenFigs(text, textEs, el, { width: Math.floor(wide ? w * 0.55 - 100 * textScale() : w - 68 * textScale()), maxHeight: Math.max(190, Math.round(ih * (!wide ? 0.24 : textScale() > 1.2 ? 0.32 : 0.4))) });
   }
   function trailMark(state, small) {
     var m = h('span', { class: 'trail__mark is-' + state + (small ? ' trail__mark--s' : ''), 'aria-hidden': 'true' });

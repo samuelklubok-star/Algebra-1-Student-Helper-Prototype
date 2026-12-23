@@ -29320,6 +29320,16 @@ async function shippedChecks(browser) {
     const good = (g) => g.named === 2 && g.dots === 2 && g.inside && g.struck.length === 0 && g.meet.length === 0 && g.halo && g.ticks.split(' ').filter((w) => w !== '0').length >= g.lines - 4;
     ok('trail (graph, ' + lang + ', ' + vp.width + ' px): the card\'s graph and the question\'s mark the two points their words name, with a square to spare; every line has its number, none struck by the frame or on another', good(c) && good(q), JSON.stringify([c, q]));
     ok('trail (graph, ' + lang + ', ' + vp.width + ' px): the question mark stays on its word\'s line', c.mark !== null && c.mark < 14, JSON.stringify([c.mark, q.mark]));
+    // with extra large text: the axis letters stand clear of the numbers ("y" beside the 1 read "y1"), and on a laptop the
+    // question's whole graph is in the window
+    await page.evaluate(() => { document.documentElement.setAttribute('data-text', 'xl'); window.dispatchEvent(new Event('resize')); });
+    await page.waitForFunction(() => !!document.querySelector('.qc-card .gd-given-figs svg')); await settle(page); await settle(page);
+    const big = await page.evaluate(() => {
+      const svg = document.querySelector('.qc-card .gd-given-figs svg'), box = (e) => e.getBoundingClientRect(), near = [];
+      svg.querySelectorAll('.gd-axis-name').forEach((n) => { const a = box(n); svg.querySelectorAll('.gd-tick').forEach((q) => { const b = box(q); if (a.left < b.right + 3 && b.left < a.right + 3 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > a.height * 0.45) near.push(n.textContent + '/' + q.textContent); }); });
+      return { near, names: svg.querySelectorAll('.gd-axis-name').length, bottom: Math.round(box(svg).bottom), ih: innerHeight };
+    });
+    ok('trail (graph, ' + lang + ', ' + vp.width + ' px, Extra large): the axis letters stand clear of the numbers' + (vp.width > 700 ? ', and the question\'s whole graph is in the window' : ''), big.names === 2 && !big.near.length && (vp.width < 700 || big.bottom <= big.ih), JSON.stringify(big));
     await ctx.close();
   }
 
