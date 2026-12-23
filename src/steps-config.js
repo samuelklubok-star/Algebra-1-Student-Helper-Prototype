@@ -135,7 +135,7 @@
       // either): 'either'; 'exact' asks for open intervals
       monotoneEnds: 'either',
       // the window of a picture of what a problem shows (P.graph.draw): this much room past its points, at least this wide
-      window: { pad: 2, min: 10 },
+      window: { pad: 2, named: 1, min: 10 },   // named: the room past the points when the problem names them ("the line through (1, −4) and (4, −13)")
       // a typed problem with more points than this to plot is not read
       maxPoints: 12
     },

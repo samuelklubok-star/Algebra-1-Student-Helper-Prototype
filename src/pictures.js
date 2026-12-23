@@ -776,11 +776,13 @@
   }
   // a text label's box: centered on x, sitting on the baseline y
   function textBox(x, y, w, font) { return { x: r2(x - w / 2 - 2), y: r2(y - font), w: r2(w + 4), h: font + 4 }; }
+  // opts.lesson (step R6's review: the picture beside a lesson's idea): the number at both ends of every arrow is on the
+  // line, all the arrows are over it (so no number cuts one), the longest one outside, and there is no title
   function numberLine(T, opts) {
     return guard('numberLine', function () {
       var P = prepare(T, 'numberLine', opts);
       if (P.fail) return P.fail;
-      var side = P.side, st = P.state, NL = P.C.numberLine, m = P.C.tiles.margin, W = P.W, o = P.opts, i, v;
+      var lesson = !!(P.opts && P.opts.lesson), side = P.side, st = P.state, NL = P.C.numberLine, m = P.C.tiles.margin, W = P.W, o = P.opts, i, v;
       var groups = index(side.groups), terms = index(side.terms), L = null;
       for (i = 0; i < side.likes.length; i++) {
         if (o.like == null ? i === 0 : side.likes[i].like === o.like) { L = side.likes[i]; break; }
@@ -821,10 +823,11 @@
       for (v = lo; v <= hi; v += step) widest = Math.max(widest, textWidth(numText({ n: v, d: 1 }), NL_END_FONT));
       var every = labelStride(count, NL.maxLabels, step * perUnit, widest + 4 + NL_TICK_GAP);
       var endText = hide ? null : numText(L.total, written);
+      function isStop(q) { return jumps.some(function (j) { return j.from === q || (!hide && j.to === q); }); }
       for (v = lo; v <= hi; v += step) {
         var isEnd = endV !== null && v === endV, regular = Math.round(v / step) % every === 0;
-        var show = isEnd || v === 0 || (regular && (endV === null || Math.abs(v - endV) >= every * step));
-        ticks.push({ v: v, x: sx(v), label: show ? (isEnd ? endText : numText({ n: v, d: 1 })) : null, end: isEnd });
+        var show = isEnd || v === 0 || (regular && (endV === null || Math.abs(v - endV) >= every * step)), at = lesson && isStop(v);
+        ticks.push({ v: v, x: sx(v), label: show || at ? (isEnd ? endText : numText({ n: v, d: 1 })) : null, end: isEnd, stop: at || v === 0 });
       }
       if (endV !== null && !ticks.some(function (tk) { return tk.end; })) {   // the end between two ticks gets a tick of its own
         ticks.push({ v: endV, x: sx(endV), label: endText, end: true });
@@ -833,6 +836,11 @@
       // label boxes, in coordinates where the line is at y = 0 (up is negative); the end label drops to a second
       // row when it would touch another label (an end right next to 0)
       var labels = [];
+      if (lesson) ticks.forEach(function (tk) {   // a number between two arrows' ends gives way to them
+        if (tk.label === null || tk.end || tk.stop) return;
+        var w1 = textWidth(tk.label, NL_TICK_FONT);
+        if (ticks.some(function (b) { return b !== tk && b.label !== null && (b.end || b.stop) && Math.abs(b.x - tk.x) < (w1 + textWidth(b.label, b.end ? NL_END_FONT : NL_TICK_FONT)) / 2 + NL_TICK_GAP; })) tk.label = null;
+      });
       ticks.forEach(function (tk) {
         if (tk.label === null) return;
         var font = tk.end ? NL_END_FONT : NL_TICK_FONT, w = textWidth(tk.label, font);
@@ -850,8 +858,9 @@
       var nA = 0, nB = 0;
       jumps.forEach(function (j, k) {
         j.detached = hide && k === jumps.length - 1;
-        if (!j.detached) j.level = j.by < 0 ? nB++ : nA++;
+        if (!j.detached) j.level = j.by < 0 && !lesson ? nB++ : nA++;
       });
+      if (lesson && !hide) jumps.slice().sort(function (a, b) { return Math.abs(a.by) - Math.abs(b.by); }).forEach(function (j, k) { j.level = k; });
       if (hide) last.level = nA++;
       var obstacles = [];   // { pts } a line or curve, { box } an arrowhead or a ring
       jumps.forEach(function (j) {
@@ -870,7 +879,7 @@
           j.out = h + 1; j.at = x1 + dir * len / 2; j.up = true; j.slide = len / 4;
           obstacles.push({ pts: [[x1, 0], [x1, -h], [x1 + dir * len, -h]] }, { box: boundsOf(j.arrow) });
         } else {
-          var x2 = sx(j.to), up = j.by > 0, mx = (x1 + x2) / 2;
+          var x2 = sx(j.to), up = j.by > 0 || lesson, mx = (x1 + x2) / 2;
           h = (up ? NL_ABOVE : NL_BELOW) + NL_LEVEL * j.level;
           var cy = up ? -2 * h : 2 * h;
           j.path = { x1: x1, y1: 0, cx: r2(mx), cy: r2(cy), x2: x2, y2: 0 };
@@ -917,17 +926,17 @@
         if (j.line) top = Math.min(top, j.line.y2 - 1);
         if (j.arrow) j.arrow.forEach(function (p) { top = Math.min(top, p[1]); bottom = Math.max(bottom, p[1]); });
       });
-      var axisY = r2(m + NL_TITLE + 2 - top), height = r2(axisY + bottom + m);
+      var axisY = r2(m + (lesson ? 0 : NL_TITLE + 2) - top), height = r2(axisY + bottom + m);
       function Y(y) { return r2(y + axisY); }
 
-      var shapes = [{ type: 'title', like: L.like, kind: kind, label: kindName(L), x: m, y: m, w: W - 2 * m, h: NL_TITLE, at: { x: m, y: m + 9 } }];
+      var shapes = lesson ? [] : [{ type: 'title', like: L.like, kind: kind, label: kindName(L), x: m, y: m, w: W - 2 * m, h: NL_TITLE, at: { x: m, y: m + 9 } }];
       shapes.push({ type: 'axis', like: L.like, kind: kind, min: lo, max: hi, step: step, every: every,
         x1: sx(lo), x2: sx(hi), y: axisY, ticks: ticks });
       shapes.push({ type: 'end', v: endV, x: endV === null ? null : sx(endV), y: axisY, r: NL_END_R });
       shapes.push({ type: 'start', v: 0, x: sx(0), y: axisY, r: NL_START_R });
       jumps.forEach(function (j) {
         var t = j.t, s = { type: 'jump', termId: t.id, groupId: t.group, like: L.like, kind: kind, from: j.from, to: j.detached ? null : j.to,
-          by: j.by, side: j.by > 0 ? 'above' : (j.by < 0 ? 'below' : 'stay'), dashed: j.by < 0, zero: j.by === 0, detached: !!j.detached,
+          by: j.by, side: j.by > 0 || (lesson && j.by < 0) ? 'above' : (j.by < 0 ? 'below' : 'stay'), dashed: j.by < 0, zero: j.by === 0, detached: !!j.detached,
           label: j.label, path: null, line: null, ring: null, arrow: null, labelAt: { x: j.labelAt.x, y: Y(j.labelAt.y) },
           labelBox: { x: j.labelBox.x, y: Y(j.labelBox.y), w: j.labelBox.w, h: j.labelBox.h } };
         if (j.ring) s.ring = { x: j.ring.x, y: Y(j.ring.y), r: j.ring.r };

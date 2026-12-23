@@ -190,7 +190,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .skip-link:focus, .skip-link:focus-visible { top: var(--space-2); }
 .go-line { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; text-decoration: underline; text-underline-offset: .18em; cursor: pointer; }
 .math-run { white-space: nowrap; }
-@media (max-width: 30rem) { :root[data-text="large"] .math-run, :root[data-text="xl"] .math-run { white-space: normal; } }
+@media (max-width: 30rem) { :root[data-text="large"] .math-run, :root[data-text="xl"] .math-run { display: inline-block; max-width: 100%; white-space: normal; } }
 @media (max-width: 30rem) { :root[data-text="xl"] .hint-tag, :root[data-text="xl"] .ex-tag { white-space: normal; } :root[data-text="xl"] .view-tab { padding-inline: var(--space-3); } :root[data-text="xl"] .view-tab__icon { display: none; } :root[data-text="xl"] .view-tab > span { min-width: 0; hyphens: auto; overflow-wrap: anywhere; } }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 sup { font-size: var(--t-sup); line-height: 0; position: relative; top: -.45em; vertical-align: baseline; }
@@ -1064,6 +1064,8 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .speak-note, .speak-none { margin: 0; }
 .speak-area { display: flex; flex-direction: column; justify-content: center; gap: var(--space-1); min-height: 44px; margin-top: -.35rem; }
 @media (forced-colors: active) { .speak-btn { border-color: CanvasText; } .speak-btn[data-speaking="true"] { border-color: Highlight; box-shadow: none; } }
+.gl-keep { white-space: nowrap; }
+.gl-keep > .gl-term { white-space: normal; }
 .gl-term { display: inline-block; min-height: 44px; padding: 12px 2px; margin: -12px -2px; border: 0; border-radius: 6px; background: none; font: inherit; letter-spacing: inherit; color: inherit;
   text-align: inherit; white-space: normal; overflow-wrap: anywhere; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .gl-term__w { position: relative; border-radius: 3px; text-decoration: underline dotted var(--go); text-decoration-thickness: 2px; text-underline-offset: .2em; }
@@ -2105,7 +2107,7 @@ a { color: var(--go-ink); }
   .page--app #work:not(.is-warm):not(.is-asking) > .check-row { display: contents; }
   .page--app #work:not(.is-warm):not(.is-asking) > .check-row > :is(.btn, .check-hint), .page--app #work:not(.is-warm):not(.is-asking) > .check-row > .check-row__next > .btn { margin-inline: 16px; align-self: flex-start; }
   .page--app #work:not(.is-warm):not(.is-asking) > .check-row > #btn-check, .page--app #work:not(.is-warm):not(.is-asking) > .check-row > .check-row__next > .btn--primary { position: sticky; bottom: var(--space-3); z-index: 6; width: auto; align-self: stretch; box-shadow: 0 3px 0 var(--go-edge), 0 0 0 6px var(--sheet); }
-  .page--app #work:not(.is-warm):not(.is-asking)::after { content: ''; order: 9; position: sticky; bottom: 0; z-index: 5; height: 4.75rem; margin-top: -4.75rem; pointer-events: none; background: linear-gradient(to bottom, transparent, var(--sheet) 45%); opacity: 0; }
+  .page--app #work:not(.is-warm):not(.is-asking)::after { content: ''; order: 9; position: sticky; bottom: 0; z-index: 5; height: 4.75rem; margin-top: -4.75rem; box-sizing: border-box; pointer-events: none; background: var(--sheet); border-top: 1px solid var(--rule-strong); opacity: 0; }
   .page--app #work.is-pinned:not(.is-warm):not(.is-asking)::after { opacity: 1; }
   .page--app #work:not(.is-warm):not(.is-asking) > .check-row > :is(.btn, .check-row__next) { margin-top: var(--space-3); }
   .page--app #work:not(.is-warm):not(.is-asking) > .check-row > .check-row__next > .btn { margin-top: var(--space-3); }
@@ -2459,15 +2461,16 @@ a { color: var(--go-ink); }
 .page--app #tree-diag.diag:not(.qc--run):has(.diag-answer) { border-color: var(--edge); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); }
 .page--app #main #tree-diag.qc--run { display: block; margin-block: 0; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; }
 .page--app .qc--run > * { margin-block: 0; }
-.page--app .qc--run > :is(.qc-region, .qc-end-note) { margin-bottom: var(--space-2); }
+.page--app .qc--run > .qc-region { margin-bottom: var(--space-2); }
 .page--app .qc--run :is(p, h3, h4, h5) { margin: 0; }
 .page--app .qc--run > .qc-open { display: flex; flex-direction: column; gap: var(--space-1); margin-bottom: var(--space-3); font-family: var(--font-body); letter-spacing: 0; }
 .page--app #main :is(.qc-open__name, .qc-region, .qc-sample__label, .ss-learn__label) { font-family: var(--font-body); font-size: var(--t-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; line-height: 1.3; color: var(--ink-2); }
 .page--app .qc-open__why { font-size: var(--t-md); font-weight: 700; line-height: 1.35; color: var(--ink); text-wrap: pretty; }
+.page--app .qc-open__calm { color: var(--ink-2); font-weight: 400; }
 .page--app .qc--run > .qc-open:focus-visible::before { content: none; }
 .page--app .qc-scene { display: block; overflow: hidden; line-height: 0; background: var(--sky); border: 1px solid var(--edge); border-bottom: 0; border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
 .page--app .qc-scene__svg { display: block; width: 100%; height: auto; }
-.page--app .qc-scene__svg--ph { display: none; }
+.page--app :is(.qc-scene__svg--ph, .qc-scene__svg--low) { display: none; }
 .page--app .qc-scene__sky { fill: var(--sky); }
 .page--app .qc-scene__sun { fill: var(--sun); }
 .page--app .qc-scene__hill-1 { fill: var(--hill-1); } .page--app .qc-scene__hill-2 { fill: var(--hill-2); } .page--app .qc-scene__hill-3 { fill: var(--hill-3); }
@@ -2488,20 +2491,22 @@ a { color: var(--go-ink); }
 .page--app .qc-card--q:not(.qc-card--two) > .qc-card__r { padding-top: 0; }
 .page--app .qc--run .qc-head { font-size: var(--t-lg); line-height: 1.25; }
 .page--app #main .qc--run .qc-head--support { font-family: var(--font-body); font-size: var(--t-md); font-weight: 400; line-height: 1.45; letter-spacing: 0; text-wrap: pretty; }
-.page--app .qc-support { font-size: var(--t-md); color: var(--ink); }
-.page--app .qc-sample { flex: 1 1 auto; display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; padding: var(--space-3) var(--space-4) var(--space-4); background: var(--sheet-2); border: 1px solid var(--edge); border-radius: var(--radius); }
-.page--app .qc-sample__problem:last-child { margin-block: auto; }
+.page--app .qc-support { font-size: var(--t-md); line-height: 1.45; color: var(--ink); text-wrap: pretty; }
+.page--app .qc-sample { flex: none; display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; padding: var(--space-3) var(--space-4) var(--space-4); background: var(--sheet-2); border: 1px solid var(--edge); border-radius: var(--radius); }
 .page--app .qc--run .diag-problem { font-size: var(--t-xl); font-weight: 700; line-height: 1.2; overflow-wrap: break-word; }
 .page--app .qc--run .diag-problem.is-long { font-size: var(--t-lg); font-weight: 400; line-height: 1.35; }
-.page--app .qc--run .gd-given-figs { margin: 0; gap: var(--space-2); }
+.page--app .qc--run .gd-given-figs { margin: -8px 0 -8px -13px; gap: var(--space-2); }
 .page--app .qc--run .gd-given-figs .gd-fig { min-width: 0; }
 .page--app .qc--run .qc-ask { font-family: var(--font-heading); font-size: var(--t-lg); font-weight: 700; line-height: 1.25; color: var(--ink); }
 .page--app .qc-card__r > .qc-choices:has(> .qc-choice) { flex-direction: column; flex-wrap: nowrap; gap: var(--space-3); }
 .page--app .qc-choice { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr) 1.25rem; align-items: center; gap: var(--space-3); width: 100%; min-height: 4rem; padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4); text-align: start; font: inherit; color: var(--ink); cursor: pointer; background: var(--sheet); border: 2px solid var(--rule-strong); border-radius: var(--radius); box-shadow: 0 3px 0 var(--edge); -webkit-tap-highlight-color: var(--go-soft); }
-.page--app .qc-choice:hover { border-color: var(--go); background: var(--go-soft); }
+@media (hover: hover) { .page--app .qc--run:not(.is-still) .qc-choice:hover { border-color: var(--go); background: var(--go-soft); } }
+.page--app .qc--run.is-fresh button { pointer-events: none; }
+.page--app .qc--run.is-still .btn--primary:hover:not([disabled]) { background: var(--go); border-color: var(--go); }
+.page--app .qc--run.is-still .btn--ghost:hover:not([disabled]) { background: var(--sheet); border-color: var(--go); color: var(--go-ink); }
 .page--app .qc-choice:active { filter: brightness(.94); box-shadow: 0 1px 0 var(--edge); }
 .page--app .qc-choice__i { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: var(--go-soft); color: var(--go-ink); }
-.page--app .qc-choice:hover .qc-choice__i { background: var(--sheet); }
+@media (hover: hover) { .page--app .qc--run:not(.is-still) .qc-choice:hover .qc-choice__i { background: var(--sheet); } }
 .page--app .qc-choice__i svg { width: 1.625rem; height: 1.625rem; }
 .page--app .qc-choice__t { min-width: 0; }
 .page--app .qc-choice__w { display: block; font-family: var(--font-heading); font-size: var(--t-md); font-weight: 700; line-height: 1.25; overflow-wrap: break-word; }
@@ -2525,17 +2530,27 @@ a { color: var(--go-ink); }
   .page--app .qc-choice__i { border: 1px solid CanvasText; color: CanvasText; }
 }
 @container app (max-width: 43.99rem) {
-  .page--app .qc-card--two { display: block; }
+  .page--app .qc-card--two { display: flex; flex-direction: column; }
+  .page--app .qc-card--two > .qc-card__l { flex: 1 0 auto; }
+  .page--app .qc-card--two > .qc-card__r { flex: none; }
+  .page--app .qc-card__r > .qc-nogrades { order: 1; } .page--app .qc-card__r:has(> .qc-nogrades) > .qc-choices { order: 2; }
   .page--app .qc-card--two > .qc-card__l { border-inline-end: 0; border-bottom: 2px dashed var(--rule); }
   .page--app :is(.qc-card__l, .qc-card__r, .qc-card--one) { padding: var(--space-4); }
 }
 @media (max-width: 39.99rem) {
   .page--app .qc-scene__svg--lg { display: none; }
-  .page--app .qc-scene__svg--ph { display: block; }
+  .page--app :is(.qc-scene__svg--ph, .qc-scene__svg--low) { display: block; }
   .page--app .qc--run .diag-problem { font-size: var(--t-lg); }
   .page--app .qc--run .diag-problem.is-long { font-size: var(--t-md); }
   .page--app .qc-card__r > .qc-choices:has(> .qc-choice) { gap: var(--space-2); }
   .page--app .qc-choice { min-height: 3.75rem; padding-block: var(--space-1); }
+  :root:is([data-text="large"], [data-text="xl"]) .page--app .qc--run > .qc-open { gap: 0; margin-bottom: var(--space-2); }
+  :root:is([data-text="large"], [data-text="xl"]) .page--app .qc-open__why { font-size: 1rem; line-height: 1.35; letter-spacing: -.01em; }
+  :root:is([data-text="large"], [data-text="xl"]) .page--app :is(.qc-card__l, .qc-card__r, .qc-card--one) { gap: var(--space-2); padding: var(--space-3); }
+  :root:is([data-text="large"], [data-text="xl"]) .page--app .qc-sample { gap: var(--space-1); padding: var(--space-2) var(--space-3); }
+  :root:is([data-text="large"], [data-text="xl"]) .page--app .qc-choice { min-height: 3.125rem; padding-block: 0; }
+  :root:is([data-text="large"], [data-text="xl"]) .page--app .qc-choice__i { width: 2.25rem; height: 2.25rem; }
+  :root:is([data-text="large"], [data-text="xl"]) .page--app .qc-choice { grid-template-columns: 2.25rem minmax(0, 1fr) 1.25rem; }
   .page--app.is-opening { gap: var(--gap-2); }
 }
 .page--app.is-session #view-practice { overflow-anchor: none; }
@@ -2551,13 +2566,12 @@ a { color: var(--go-ink); }
 @media (min-height: 30rem) {
   .page--app.is-session #view-practice:has(> #work:not([hidden])) > #ss-box[data-mode="run"], .page--app.is-session #ss-box[data-mode="run"] > .ss-head { position: sticky; top: 0; z-index: 8; }
 }
-.page--app .ss-line__name, .page--app .ss-bar[data-step="done"] > .ss-bar__name.is-off { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+.page--app .ss-line__name { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
 @container app (min-width: 45rem) {
-  .page--app .ss-bar:is([data-step="learn"]:not(:has(.trail__stop:nth-child(5))), [data-step="done"]) .ss-line__name { position: static; width: auto; height: auto; margin: 0 0 0 var(--space-1); overflow: visible; clip: auto; font-weight: 700; }
-  .page--app .ss-bar[data-step="learn"]:not(:has(.trail__stop:nth-child(5))) .trail__group > :first-child { width: 1.375rem; height: 1.375rem; }
-  .page--app .ss-bar[data-step="learn"]:not(:has(.trail__stop:nth-child(5))) .trail__group > :not(:first-child), .page--app .ss-bar[data-step="done"] > .ss-bar__name { display: none; }
-  .page--app .ss-bar:is([data-step="learn"]:not(:has(.trail__stop:nth-child(5))), [data-step="done"]) .trail__stop + .trail__stop { margin-inline-start: var(--space-2); }
+  .page--app .ss-bar[data-step="done"] .ss-line__name { position: static; width: auto; height: auto; margin: 0 0 0 var(--space-1); overflow: visible; clip: auto; font-weight: 700; }
+  .page--app .ss-bar[data-step="done"] > .ss-bar__name { display: none; }
   .page--app .ss-bar[data-step="done"] > .trail { margin-inline: 0; flex: 1 1 auto; }
+  .page--app .ss-bar[data-step="done"] .trail__stop + .trail__stop { margin-inline-start: var(--space-2); }
   .page--app .ss-bar[data-step="done"] .trail__stop + .trail__stop, .page--app .ss-bar[data-step="done"] .trail__stop + .trail__stop::before { flex: 1 1 auto; }
   .page--app .ss-bar[data-step="done"] { padding-inline-end: var(--space-6); }
 }
@@ -2597,11 +2611,22 @@ a { color: var(--go-ink); }
   .page--app.is-session .row-status__words::first-letter { text-transform: none; }
 }
 @media (min-width: 40rem) and (min-height: 30rem) {
-  .page--app.is-session #main #view-practice #work:not(.is-warm):not(.is-asking):not(.is-solved) > .check-row { position: sticky; bottom: 0; z-index: 6; margin: 0; padding: var(--space-3) var(--space-5) var(--space-3) var(--text-edge); background: var(--sheet); border-top: 1px solid transparent; }
-  .page--app.is-session #main #view-practice #work.is-pinned > .check-row { border-top-color: var(--rule); }
+  .page--app.is-session #main #view-practice #work:not(.is-warm):not(.is-asking):not(.is-solved):not(.is-exit-open) > .check-row { position: sticky; bottom: 0; z-index: 6; margin: 0; padding: var(--space-3) var(--space-5) var(--space-3) var(--text-edge); background: var(--sheet); border-top: 1px solid var(--pin-edge, transparent); }
+  .page--app.is-session #work.is-pinned { --pin-edge: var(--rule-strong); }
   .page--app.is-session #work > .check-row > .check-hint { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
   :root:has(.page--app.is-session #view-practice:not([hidden]) #work:not([hidden])) { scroll-padding-bottom: 5.5rem; }
 }
+.page--app.is-session #work.is-quiet > #feedback { display: none; }
+@media (max-width: 39.99rem) {
+  .page--app.is-session #main #view-practice #work.is-exit-open > .check-row > #btn-check { position: static; box-shadow: 0 3px 0 var(--go-edge); }
+  .page--app.is-session #work.is-exit-open::after { display: none; }
+  .page--app.is-session #main #work.is-exit-open:not(.is-warm):not(.is-asking) { padding-bottom: var(--space-4); }
+}
+.page--app.is-session #work > #feedback:has(> #feedback-body > .verdict--info) { padding-inline-start: var(--text-edge); margin-inline-start: 0; }
+.page--app.is-session #work.note-under > #feedback:has(> #feedback-body > .verdict--info) { padding-inline-start: calc(var(--text-edge) - 6px); }
+.page--app.is-session #view-practice > #here { padding-inline: var(--space-6); }
+@media (max-width: 39.99rem) { .page--app.is-session #view-practice > #here { padding-inline: 16px; } }
+.page--app .solved-band .ss-exit-line { font-weight: 700; color: var(--ink); }
 @media (max-width: 39.99rem) {
   .page--app.is-session #view-practice > #ss-box[data-mode="run"] { margin: calc(-1 * var(--gap-3)) -16px calc(-1 * var(--gap-2)); }
   .page--app .ss-bar { border-width: 0 0 1px; border-radius: 0; padding-inline-start: 16px; }
@@ -2624,7 +2649,6 @@ a { color: var(--go-ink); }
 @media (max-width: 39.99rem) {
   .page--app .ss-stage > .ss-acts:has(#ss-learn-go) { margin: 0 -16px calc(-1 * var(--space-4)); padding: var(--space-3) 16px; border-radius: 0; }
   .page--app .ss-stage > .ss-acts:has(#ss-learn-go) #ss-learn-go { flex: 1 1 auto; justify-content: center; }
-  .page--app .ss-stage > .ss-acts:has(#ss-learn-go) #ss-stop { margin-inline-start: max(-1 * var(--space-3) - 2px, -16px); }
 }
 .page--app .ss-stage > .ss-code { max-width: none; }
 .page--app .ss-stage .ss-practiced { column-gap: var(--space-6); }
@@ -2668,7 +2692,8 @@ a { color: var(--go-ink); }
   padding: calc(var(--space-2) - var(--edge-w)) calc(var(--space-4) - var(--edge-w)); border: var(--edge-w) solid var(--rule-strong); border-radius: var(--radius); background: var(--sheet); color: var(--ink);
   font: inherit; font-size: var(--t-md); font-weight: 600; line-height: 1.35; text-align: start; overflow-wrap: break-word; }
 .page--app :is(button, label).choice { cursor: pointer; }
-.page--app :is(button, label).choice:hover:not([aria-disabled="true"], .is-right, .is-tried) { border-color: var(--go); background: var(--go-soft); }
+@media (hover: hover) { .page--app :is(button, label).choice:hover:not([aria-disabled="true"], .is-right, .is-tried, .is-still *) { border-color: var(--go); background: var(--go-soft); } }
+#view-practice.is-turning :is(button, label, summary, input[type="radio"]) { pointer-events: none; }
 .page--app .choice:active:not([aria-disabled="true"], li) { filter: brightness(.94); }
 .page--app .choice:is(.is-right, .is-picked) { --edge-w: 2px; }
 .page--app .choice[aria-disabled="true"] { cursor: default; }
@@ -2736,7 +2761,7 @@ a { color: var(--go-ink); }
 .page--app .find-line { display: grid; grid-template-columns: var(--gutter) minmax(0, 1fr) auto; align-items: center; box-sizing: border-box; width: 100%; min-height: var(--row); margin: 0; padding: 0; border: 0; background: transparent; color: var(--ink); font: inherit; text-align: start; }
 .page--app button.find-line { cursor: pointer; }
 .page--app button.find-line[aria-disabled="true"] { cursor: default; }
-.page--app button.find-line:hover:not([aria-disabled="true"]) { background: var(--go-soft); }
+@media (hover: hover) { .page--app button.find-line:hover:not([aria-disabled="true"], .is-still *) { background: var(--go-soft); } }
 .page--app button.find-line:focus-visible { outline-offset: -3px; }
 .page--app .find-line__gut { display: grid; grid-template-columns: minmax(0, 1fr) 1.625rem; align-items: center; justify-items: end; gap: var(--space-3); padding-inline: var(--space-2); }
 .page--app .find-line__no { font-size: var(--t-xs); font-weight: 700; color: var(--ink-2); font-variant-numeric: tabular-nums; }
@@ -3069,6 +3094,7 @@ a { color: var(--go-ink); }
 .gd-axis, .gd-tickmark { stroke: var(--ink); stroke-width: 1.6; }
 .gd-axis-head { fill: var(--ink); }
 .gd-tick { fill: var(--ink-2); font-size: 11px; font-weight: 600; text-anchor: middle; dominant-baseline: central; }
+.gd-tick--halo { paint-order: stroke; stroke: var(--sheet); stroke-width: 3px; stroke-linejoin: round; }
 .gd-tick[text-anchor="end"] { text-anchor: end; }
 .gd-tick[text-anchor="start"] { text-anchor: start; }
 .gd-axis-name { fill: var(--ink); font-size: 13px; font-weight: 700; font-style: italic; dominant-baseline: central; }
@@ -15498,8 +15524,10 @@ html { scrollbar-gutter: stable; }
   }
   // the window a picture of the given points and functions needs (the `graph.window` config: room past the points,
   // the smallest width), as whole numbers
-  function grWindow(pts, cfg) {
-    var pad = cfg && cfg.window ? cfg.window.pad : 0, min = cfg && cfg.window ? cfg.window.min : 0;
+  // named (step R6's review): every graph of the picture is told by points the problem names ("the line through (1, −4) and
+  // (4, −13)"): the window holds those points with `named` squares to spare, and nothing worked out from them
+  function grWindow(pts, cfg, named) {
+    var pad = cfg && cfg.window ? (named && cfg.window.named != null ? cfg.window.named : cfg.window.pad) : 0, min = cfg && cfg.window ? cfg.window.min : 0;
     var xs = pts.map(function (p) { return p.x; }).filter(isFinite).concat([0]), ys = pts.map(function (p) { return p.y; }).filter(isFinite).concat([0]);
     var w = { xmin: Math.floor(Math.min.apply(null, xs)) - pad, xmax: Math.ceil(Math.max.apply(null, xs)) + pad, ymin: Math.floor(Math.min.apply(null, ys)) - pad, ymax: Math.ceil(Math.max.apply(null, ys)) + pad };
     if (w.xmax - w.xmin < min) { var gx = Math.ceil((min - (w.xmax - w.xmin)) / 2); w.xmin -= gx; w.xmax += gx; }
@@ -15514,11 +15542,17 @@ html { scrollbar-gutter: stable; }
     else d.expr = F.rule;
     d.domain = F.dom.map(function (iv) { return { lo: iv.lo, hi: iv.hi, loIn: iv.loIn, hiIn: iv.hiIn }; });
     d.ends = grEnds(F).map(function (e) { return { x: e.x, y: e.y, closed: e.closed }; });
+    if (grNamed(F)) d.named = grNamed(F).map(function (p) { return { x: p.x, y: p.y }; });
     return d;
   }
-  // points a picture of F should take in: its given ends and points, its vertex, a few values near 0
+  // the points the problem's own words name for a graph ("the line through (0, 4) and (3, 8)", "the parabola with vertex
+  // (2, 5) through (3, 4)"), or null: the picture marks these and no other (never one the student has to find)
+  function grNamed(F) { return F.through || F.given || null; }
+  // points a picture of F should take in: the points the problem names for it; else its given ends and points, its
+  // vertex, a few values near 0
   function grSpan(F) {
     var pts = [];
+    if (grNamed(F)) return grNamed(F).slice();
     if (F.kind === 'points') return F.pts.slice();
     grEnds(F).forEach(function (e) { pts.push(e); });
     grTurns(F).forEach(function (x) { if (isFinite(F.f(x))) pts.push({ x: x, y: F.f(x) }); });
@@ -15769,7 +15803,8 @@ html { scrollbar-gutter: stable; }
       (P.graph.draw.points || []).forEach(function (p) { pts.push(p); });
       if (P.graph.draw.table) P.graph.draw.table.xs.forEach(function (x, i) { P.graph.draw.table.names.forEach(function (n) { pts.push({ x: x, y: P.graph.draw.table.cols[n][i] }); }); });
       (P.graph.draw.optionsF || []).forEach(function (o) { o.fns.forEach(function (F) { pts = pts.concat(grSpan(F)); }); });
-      P.graph.draw.window = grWindow(pts, cfg);
+      var drawn = (P.graph.draw.fnsF || []).concat.apply(P.graph.draw.fnsF || [], (P.graph.draw.optionsF || []).map(function (o) { return o.fns; }));
+      P.graph.draw.window = grWindow(pts, cfg, drawn.length > 0 && !P.graph.draw.table && drawn.every(grNamed));
       P.graph.draw.fns = (P.graph.draw.fnsF || []).map(grDrawFn);
       if (P.graph.draw.optionsF) P.graph.draw.options = P.graph.draw.optionsF.map(function (o) { return { letter: o.letter, fns: o.fns.map(grDrawFn) }; });
       delete P.graph.draw.fnsF; delete P.graph.draw.optionsF;
@@ -17582,7 +17617,8 @@ html { scrollbar-gutter: stable; }
     // screen reader), "Try this one" (qc-turn), "Your answer" (qc-answer-aria, qc-prompt)
     'qc-title': 'Quick check-up',
     'qc-open-why': 'Welcome! Let’s find where you start.',
-    'qc-can-sub': 'You’ll try one.', 'qc-not-sure-sub': 'That’s okay.', 'qc-new-sub': 'Good to know.',
+    'qc-can-sub': 'You’ll try one.', 'qc-can-next': 'Good. Next card.', 'qc-not-sure-sub': 'That’s okay.', 'qc-new-sub': 'Good to know.',
+    'qc-calm': 'Take your time.',
     'qc-no-grades': 'No grades here. You just find your first skill.',
     'qc-open-back': 'Been here before?',
     'ss-learn-idea': 'The idea', 'ss-learn-example': 'An example', 'ss-learn-examples': 'Examples', 'ss-idea-pic': 'A picture of {math}',
@@ -18851,18 +18887,19 @@ html { scrollbar-gutter: stable; }
     'ss-mixed-note': 'Here is one from a skill you already finished. Mixing skills helps you remember.',
     'ss-next': 'Next',
     'ss-leave': 'Skip this one',
-    'ss-exit-intro': 'Work the whole problem, then press Check my work. Your first check is the one that counts today.',
-    'ss-exit-nohelp': 'Hints and examples come back after your first check.',
+    'ss-exit-intro': 'Try this one without hints first. They come back after you check.',
     'ss-sure-ask': 'How sure are you about this answer?',
     'ss-sure-very': 'Very sure',
     'ss-sure-kind': 'Kind of sure',
     'ss-sure-not-very': 'Not very sure',
     'ss-sure-first': 'First pick how sure you are. Then press Check my work again.',
-    'ss-exit-skip': 'Not sure yet',
+    'ss-exit-skip': 'I’d like hints',
     'ss-exit-unfinished': 'This is not finished yet. Keep going, then press Check my work.',
     'ss-exit-unread': 'I can’t read line {n} yet. Write it another way, then press Check my work.',
     'ss-exit-empty': 'Write your work first, then press Check my work.',
     'ss-exit-right': 'You solved it on your first check.',
+    'ss-exit-fixed': 'You fixed it.',
+    'ss-exit-solved': 'You solved it.',
     'ss-exit-notyet': 'Not yet on the first check. Now you can use hints and fix it.',
     'ss-exit-skipped': 'That is okay. Now you can use hints and work on it.',
     'ss-finish': 'Finish today’s session',
@@ -19359,9 +19396,10 @@ html { scrollbar-gutter: stable; }
     'qc-aria': 'Chequeo rápido',
     'qc-title': 'Chequeo rápido',
     'qc-open-why': '¡Hola! Vamos a ver dónde empiezas.',
-    'qc-can-sub': 'Vas a probar uno.', 'qc-not-sure-sub': 'Está bien.', 'qc-new-sub': 'Bueno saberlo.',
-    'qc-no-grades': 'Aquí no hay calificaciones. Solo encuentras tu primera habilidad.',
-    'qc-open-back': '¿Ya has estado aquí?',
+    'qc-can-sub': 'Vas a probar uno.', 'qc-can-next': 'Bien. Otra tarjeta.', 'qc-not-sure-sub': 'Está bien.', 'qc-new-sub': 'Bueno saberlo.',
+    'qc-calm': 'Tómate tu tiempo.',
+    'qc-no-grades': 'Sin calificaciones. Solo ves dónde empiezas.',
+    'qc-open-back': '¿Ya has venido?',
     'ss-learn-idea': 'La idea', 'ss-learn-example': 'Un ejemplo', 'ss-learn-examples': 'Ejemplos', 'ss-idea-pic': 'Un dibujo de {math}',
     'qc-open-code': 'Ya tengo un código',
     'qc-dots-start': 'Apenas empiezas.', 'qc-dots-mid': 'Vas a mitad de camino.', 'qc-dots-end': 'Ya casi terminas.',
@@ -19376,11 +19414,11 @@ html { scrollbar-gutter: stable; }
     'qc-count': 'Tarjeta {n} de {max} como máximo',
     'qc-ask': '¿Sabes hacer esto?',
     'qc-example': 'Por ejemplo',
-    'qc-can': 'Sé hacerlo', 'qc-not-sure': 'No sé bien', 'qc-new': 'Es nuevo para mí',
+    'qc-can': 'Sé hacerlo', 'qc-not-sure': 'No sé bien', 'qc-new': 'Nuevo para mí',
     'qc-back': 'Volver atrás', 'qc-stop': 'Parar por ahora',
     'qc-turn': 'Intenta esta',
     'qc-turn-again': 'Una más como esta',
-    'qc-anyway': '¿Quieres intentar una de todos modos?',
+    'qc-anyway': '¿Quieres probar una?',
     'qc-yes': 'Sí', 'qc-skip': 'Saltar',
     'qc-end': 'Gracias. Vamos a la siguiente.',
     'qc-next': 'Siguiente',
@@ -20710,18 +20748,19 @@ html { scrollbar-gutter: stable; }
     'ss-mixed-note': 'Aquí va uno de una habilidad que ya terminaste. Mezclar habilidades te ayuda a recordar.',
     'ss-next': 'Siguiente',
     'ss-leave': 'Saltar este',
-    'ss-exit-intro': 'Resuelve todo el problema y luego presiona Revisar mi trabajo. Tu primera revisión es la que cuenta hoy.',
-    'ss-exit-nohelp': 'Las pistas y los ejemplos vuelven después de tu primera revisión.',
+    'ss-exit-intro': 'Intenta este primero sin pistas. Vuelven cuando revises tu trabajo.',
     'ss-sure-ask': '¿Cuánto confías en esta respuesta?',
     'ss-sure-very': 'Mucho',
     'ss-sure-kind': 'Más o menos',
     'ss-sure-not-very': 'No mucho',
     'ss-sure-first': 'Primero elige cuánto confías. Luego presiona Revisar mi trabajo otra vez.',
-    'ss-exit-skip': 'Todavía no sé',
+    'ss-exit-skip': 'Quiero pistas',
     'ss-exit-unfinished': 'Esto todavía no está terminado. Sigue y luego presiona Revisar mi trabajo.',
     'ss-exit-unread': 'Todavía no puedo leer la línea {n}. Escríbela de otra forma y luego presiona Revisar mi trabajo.',
     'ss-exit-empty': 'Primero escribe tu trabajo y luego presiona Revisar mi trabajo.',
     'ss-exit-right': 'Lo resolviste en tu primera revisión.',
+    'ss-exit-fixed': 'Lo corregiste.',
+    'ss-exit-solved': 'Lo resolviste.',
     'ss-exit-notyet': 'Todavía no en la primera revisión. Ahora puedes usar pistas y arreglarlo.',
     'ss-exit-skipped': 'Está bien. Ahora puedes usar pistas y trabajar en él.',
     'ss-finish': 'Terminar la sesión de hoy',
@@ -21798,7 +21837,9 @@ html { scrollbar-gutter: stable; }
     // when a square is the same number across and up. maxPoints: the most points the student places at once (line and
     // ineq keep the last two, numline one). typedMax: the most points typed on a line that the grid draws as the
     // student's own (review December 2026, 2.2). samples: points per curve of a given graph. given: the picture of a read,
-    // compare or choose problem (maxCells squares at most each way; optionWidth for each graph to choose from).
+    // compare or choose problem (maxCells squares at most each way; optionWidth for each graph to choose from; labelX /
+    // labelY: the least px between two numbers of its axes, every line numbered; stretch: how much wider than tall a
+    // square may get for the x axis's numbers).
     grid: {
       tools: { plot: 'points', move: 'points', cross: 'points', line: 'line', numline: 'numline', ineq: 'ineq', curve: 'curve' },
       steps: [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000],
@@ -21806,7 +21847,7 @@ html { scrollbar-gutter: stable; }
       minCell: 9, minSquare: 24, maxHeight: 460, labelGapX: 26, labelGapY: 18,
       maxPoints: 8, samples: 200, typedMax: 12,
       numline: { height: 78 },
-      given: { maxCells: 20, optionWidth: 230 }
+      given: { maxCells: 20, optionWidth: 230, labelX: 16, labelY: 13, stretch: 1.7 }
     },
 
     clicked: {
@@ -22618,11 +22659,13 @@ html { scrollbar-gutter: stable; }
   }
   // a text label's box: centered on x, sitting on the baseline y
   function textBox(x, y, w, font) { return { x: r2(x - w / 2 - 2), y: r2(y - font), w: r2(w + 4), h: font + 4 }; }
+  // opts.lesson (step R6's review: the picture beside a lesson's idea): the number at both ends of every arrow is on the
+  // line, all the arrows are over it (so no number cuts one), the longest one outside, and there is no title
   function numberLine(T, opts) {
     return guard('numberLine', function () {
       var P = prepare(T, 'numberLine', opts);
       if (P.fail) return P.fail;
-      var side = P.side, st = P.state, NL = P.C.numberLine, m = P.C.tiles.margin, W = P.W, o = P.opts, i, v;
+      var lesson = !!(P.opts && P.opts.lesson), side = P.side, st = P.state, NL = P.C.numberLine, m = P.C.tiles.margin, W = P.W, o = P.opts, i, v;
       var groups = index(side.groups), terms = index(side.terms), L = null;
       for (i = 0; i < side.likes.length; i++) {
         if (o.like == null ? i === 0 : side.likes[i].like === o.like) { L = side.likes[i]; break; }
@@ -22663,10 +22706,11 @@ html { scrollbar-gutter: stable; }
       for (v = lo; v <= hi; v += step) widest = Math.max(widest, textWidth(numText({ n: v, d: 1 }), NL_END_FONT));
       var every = labelStride(count, NL.maxLabels, step * perUnit, widest + 4 + NL_TICK_GAP);
       var endText = hide ? null : numText(L.total, written);
+      function isStop(q) { return jumps.some(function (j) { return j.from === q || (!hide && j.to === q); }); }
       for (v = lo; v <= hi; v += step) {
         var isEnd = endV !== null && v === endV, regular = Math.round(v / step) % every === 0;
-        var show = isEnd || v === 0 || (regular && (endV === null || Math.abs(v - endV) >= every * step));
-        ticks.push({ v: v, x: sx(v), label: show ? (isEnd ? endText : numText({ n: v, d: 1 })) : null, end: isEnd });
+        var show = isEnd || v === 0 || (regular && (endV === null || Math.abs(v - endV) >= every * step)), at = lesson && isStop(v);
+        ticks.push({ v: v, x: sx(v), label: show || at ? (isEnd ? endText : numText({ n: v, d: 1 })) : null, end: isEnd, stop: at || v === 0 });
       }
       if (endV !== null && !ticks.some(function (tk) { return tk.end; })) {   // the end between two ticks gets a tick of its own
         ticks.push({ v: endV, x: sx(endV), label: endText, end: true });
@@ -22675,6 +22719,11 @@ html { scrollbar-gutter: stable; }
       // label boxes, in coordinates where the line is at y = 0 (up is negative); the end label drops to a second
       // row when it would touch another label (an end right next to 0)
       var labels = [];
+      if (lesson) ticks.forEach(function (tk) {   // a number between two arrows' ends gives way to them
+        if (tk.label === null || tk.end || tk.stop) return;
+        var w1 = textWidth(tk.label, NL_TICK_FONT);
+        if (ticks.some(function (b) { return b !== tk && b.label !== null && (b.end || b.stop) && Math.abs(b.x - tk.x) < (w1 + textWidth(b.label, b.end ? NL_END_FONT : NL_TICK_FONT)) / 2 + NL_TICK_GAP; })) tk.label = null;
+      });
       ticks.forEach(function (tk) {
         if (tk.label === null) return;
         var font = tk.end ? NL_END_FONT : NL_TICK_FONT, w = textWidth(tk.label, font);
@@ -22692,8 +22741,9 @@ html { scrollbar-gutter: stable; }
       var nA = 0, nB = 0;
       jumps.forEach(function (j, k) {
         j.detached = hide && k === jumps.length - 1;
-        if (!j.detached) j.level = j.by < 0 ? nB++ : nA++;
+        if (!j.detached) j.level = j.by < 0 && !lesson ? nB++ : nA++;
       });
+      if (lesson && !hide) jumps.slice().sort(function (a, b) { return Math.abs(a.by) - Math.abs(b.by); }).forEach(function (j, k) { j.level = k; });
       if (hide) last.level = nA++;
       var obstacles = [];   // { pts } a line or curve, { box } an arrowhead or a ring
       jumps.forEach(function (j) {
@@ -22712,7 +22762,7 @@ html { scrollbar-gutter: stable; }
           j.out = h + 1; j.at = x1 + dir * len / 2; j.up = true; j.slide = len / 4;
           obstacles.push({ pts: [[x1, 0], [x1, -h], [x1 + dir * len, -h]] }, { box: boundsOf(j.arrow) });
         } else {
-          var x2 = sx(j.to), up = j.by > 0, mx = (x1 + x2) / 2;
+          var x2 = sx(j.to), up = j.by > 0 || lesson, mx = (x1 + x2) / 2;
           h = (up ? NL_ABOVE : NL_BELOW) + NL_LEVEL * j.level;
           var cy = up ? -2 * h : 2 * h;
           j.path = { x1: x1, y1: 0, cx: r2(mx), cy: r2(cy), x2: x2, y2: 0 };
@@ -22759,17 +22809,17 @@ html { scrollbar-gutter: stable; }
         if (j.line) top = Math.min(top, j.line.y2 - 1);
         if (j.arrow) j.arrow.forEach(function (p) { top = Math.min(top, p[1]); bottom = Math.max(bottom, p[1]); });
       });
-      var axisY = r2(m + NL_TITLE + 2 - top), height = r2(axisY + bottom + m);
+      var axisY = r2(m + (lesson ? 0 : NL_TITLE + 2) - top), height = r2(axisY + bottom + m);
       function Y(y) { return r2(y + axisY); }
 
-      var shapes = [{ type: 'title', like: L.like, kind: kind, label: kindName(L), x: m, y: m, w: W - 2 * m, h: NL_TITLE, at: { x: m, y: m + 9 } }];
+      var shapes = lesson ? [] : [{ type: 'title', like: L.like, kind: kind, label: kindName(L), x: m, y: m, w: W - 2 * m, h: NL_TITLE, at: { x: m, y: m + 9 } }];
       shapes.push({ type: 'axis', like: L.like, kind: kind, min: lo, max: hi, step: step, every: every,
         x1: sx(lo), x2: sx(hi), y: axisY, ticks: ticks });
       shapes.push({ type: 'end', v: endV, x: endV === null ? null : sx(endV), y: axisY, r: NL_END_R });
       shapes.push({ type: 'start', v: 0, x: sx(0), y: axisY, r: NL_START_R });
       jumps.forEach(function (j) {
         var t = j.t, s = { type: 'jump', termId: t.id, groupId: t.group, like: L.like, kind: kind, from: j.from, to: j.detached ? null : j.to,
-          by: j.by, side: j.by > 0 ? 'above' : (j.by < 0 ? 'below' : 'stay'), dashed: j.by < 0, zero: j.by === 0, detached: !!j.detached,
+          by: j.by, side: j.by > 0 || (lesson && j.by < 0) ? 'above' : (j.by < 0 ? 'below' : 'stay'), dashed: j.by < 0, zero: j.by === 0, detached: !!j.detached,
           label: j.label, path: null, line: null, ring: null, arrow: null, labelAt: { x: j.labelAt.x, y: Y(j.labelAt.y) },
           labelBox: { x: j.labelBox.x, y: Y(j.labelBox.y), w: j.labelBox.w, h: j.labelBox.h } };
         if (j.ring) s.ring = { x: j.ring.x, y: Y(j.ring.y), r: j.ring.r };
