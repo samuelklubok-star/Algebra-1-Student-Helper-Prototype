@@ -30109,6 +30109,22 @@ async function helpInViewChecks(browser) {
   }
 
   {
+    // ---- 8c. "Read hint 3 aloud" reads the whole hint, the quote of the two lines and the example, also once the work is edited
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 390, height: 844 }, speech: true, init: speakMock('mixed') });
+    await work(page, 'Solve 4(x − 1) − 2(x + 3) = 0', LATE);
+    await check(page);
+    for (let n = 1; n <= 3; n++) await rung(page, n);
+    const said = async () => { await page.evaluate(() => { window.__speech.spoken = []; }); await page.click('[data-speak="coach"] .speak-btn'); const x = await page.evaluate(() => window.__speech.spoken.map((u) => u.text).join(' ')); await page.evaluate(() => window.speechSynthesis._end()); return { x, b: await page.$eval('[data-speak="coach"] .speak-btn', (e) => e.textContent) }; };
+    const s1 = await said();
+    await page.focus('#line-8'); await page.keyboard.press('End'); await page.keyboard.press('Backspace'); await settle(page);
+    const s2 = await said();
+    const whole = (x) => /Line 8/.test(x) && /2 x minus 10 equals 0/.test(x) && /problem like yours/.test(x) && x.length > 150;
+    ok('in view, read aloud: hint 3 with its quote is read whole, and again from the help that stays on screen', !!(await page.$('[data-fk="hint-3"] > .hint-quote')) && whole(s1.x) && whole(s2.x) && /3/.test(s1.b) && /3/.test(s2.b), JSON.stringify([s1, s2]));
+    ok('in view, read aloud: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  {
     // ---- 9. a later line that does not follow: its own words
     const { page, ctx, errors } = await newPage(browser, { viewport: { width: 1366, height: 768 } });
     await work(page, 'Solve 2(x + 3) = 14', ['2x + 3 = 14', '2x = 11', 'x = 6']);

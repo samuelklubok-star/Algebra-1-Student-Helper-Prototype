@@ -4012,7 +4012,7 @@
   function hintQuoteNode() {
     var r = state.result, k = r && r.ok ? r.firstWrong : -1, line = k >= 0 ? r.lines[k] : null;
     if (!line) return null;
-    var from = line.prevIndex, box = h('div', { class: 'hint-quote', 'data-fk': 'hint-quote' });
+    var from = line.prevIndex, box = h('div', { class: 'hint-quote', 'data-fk': 'quote-lines' });
     var add = function (label, text) { box.appendChild(h('p', null, h('span', { class: 'ex-tag', text: label }), ' ', mathLine(text))); };
     // the line before: a line of the sheet (while it is still there as it was), or the problem, never a story's
     if (from >= 0 ? !state.stale || lineStays(r.lines[from].raw) : !wordProblem()) add(from >= 0 ? cap(t('line', { n: from + 1 })) : t('quote-problem'), from >= 0 ? r.lines[from].raw : problemText());
