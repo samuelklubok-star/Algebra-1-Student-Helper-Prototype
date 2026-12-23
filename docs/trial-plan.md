@@ -40,7 +40,8 @@ the math and how to measure success) and the eight steps built after it.
    - [`trial-teacher-guide.md`](trial-teacher-guide.md) is the teacher's one-page guide.
 6. **The measure:**
    - Each finished problem says how it was finished (clean, fixed alone, with help, solution shown, answer alone).
-   - The dashboard shows "Slips fixed alone: n%" and downloads the totals as a CSV.
+   - The dashboard's "How students finished" says how many problems with a mistake or help were fixed alone ("2 of the
+     5 …"), and it downloads the totals as a CSV.
    - This applies once class totals are on.
 7. **Hosting:**
    - [`hosting.md`](hosting.md) has both setups, step by step.
@@ -87,7 +88,7 @@ the math and how to measure success) and the eight steps built after it.
 
 | Goal | With no server | With class totals |
 | --- | --- | --- |
-| Students fix their own slips | the cards students show ("finished alone" and "with help"), tallied by the teacher on a few days | "Slips fixed alone: n%" each week, from the CSV |
+| Students fix their own slips | the cards students show ("finished alone" and "with help"), tallied by the teacher on a few days | the share fixed alone each week (fixed alone, out of fixed alone + with help + solution shown), from the CSV |
 | The teacher keeps assigning it | her log: assignments a week, minutes | the problems finished each week |
 | Better results | a paper pre-check in February and post-check in April; unit tests and the June pass rate against last year's class (a hint, not proof) | the same |
 | Evidence to grow | the teacher's notes and her yes or no at the end; lines the checker got wrong | plus the weekly CSVs |
