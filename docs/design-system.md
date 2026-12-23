@@ -551,9 +551,10 @@ every control on the main screens and fails on one that does not, and holds the 
   practice", a session step with no sheet, a Regents multiple-choice question): then that step's button is the filled
   one. The start button of "Today's session" is filled only when neither Check nor another filled button is on the tab.
 - **On a phone** Check my work (or Next in its place) stays at the bottom of the window while its own place in the
-  sheet is further down. A strip of the sheet fades in behind it only while it is really stuck there (`#work.is-pinned`,
-  `pinSync` in `src/app.js`, read on scroll and resize): at its own place the button has no strip, and the control
-  under it is in full view. Lines the page scrolls to stop above it.
+  sheet is further down. Behind it is a strip of the sheet with an edge at its top, only while it is really stuck there
+  (`#work.is-pinned`, `pinSync` in `src/app.js`, read on scroll and resize): at its own place the button has no strip, and
+  the control under it is in full view. Lines the page scrolls to stop above it. (A strip that faded in made the controls
+  under it look cut in two; the edge says "this is pinned", as at the foot of the lesson.)
 - **Skill tree**: the tab's start button ("Start today's session", or "Practice this skill" under the path when there
   is no session to offer) is the filled one; while the drawer shows a filled button ("Practice this skill", "Unlock
   with a quick check") the tab's other filled buttons are outlined until the drawer closes (`treeLook`). "Try the
@@ -748,8 +749,8 @@ dashed, a pink pin is where she is, a flag is the end), always for the eye only,
 
 | Where | Drawn as | Words |
 |---|---|---|
-| The check-up (`qcDots`, `QC_TRAIL`) | a scene with hills and a sun; the pin walks along the path and reaches the flag on the done screen. No number, count, minutes or verdict | "Just getting started." / "You're partway through." / "Almost done.", for a screen reader |
-| A session (`ssLine`, `.trail`) | a stop for each step; Practice has a stop for each problem, so the pin walks from problem to problem; a walked stop is a green disc with a tick | the heading: "Practice: Problem 2 of 4" |
+| The check-up (`qcDots`, `QC_TRAIL`) | a scene with hills and a sun (a lower one on a phone's card with a graph, or with large text); the pin walks along the path and reaches the flag on the done screen. No number, count, minutes or verdict | "Just getting started." / "You're partway through." / "Almost done.", for a screen reader |
+| A session (`ssLine`, `.trail`) | a stop for each step; Practice has a stop for each problem, so the pin walks from problem to problem and turns into that problem's tick when it is solved; a walked stop is a green disc with a tick | the heading: "Practice: Problem 2 of 4" |
 | A Regents set (`#rg-trail`) | a stop for each question; the walked ones in the go violet, never green: nothing says how a question went | "Question 2 of 9" |
 
 It stays in view: the session's bar and the check-up's trail stick to the window's top (in a window at least 30rem and
@@ -757,34 +758,66 @@ It stays in view: the session's bar and the check-up's trail stick to the window
 covers the top, so the browser's own scrolling stops under it; `topCover()` and `footCover()` say the same to the
 page's own arithmetic.
 
-**The check-up's card** (`renderQuick`): the trail, then one card. Left, the skill's sentence at reading size as support
-and the example, large, in a quiet box that takes the room the answers leave. Right, "Can you do this?" as the heading
+**The check-up's card** (`renderQuick`): two lines, the trail, then one card. The two lines are there on every screen (the
+check-up's name as a small label, and under it the first card's welcome, "Thanks. On to the next one.", or "Take your
+time."), so the card never moves up or down. Left, the skill's sentence at reading size as support
+and the example, large, in a quiet box that hugs it. Right, "Can you do this?" as the heading
 and three equal answers; on a phone, or with large text, the right side goes under the left. No answer is filled or
 tinted apart from the others, so none looks like the right one. A figure is laid out for its column, at most 40% of the
 window's height (about a quarter on a phone), never shrunk, so its numbers stay readable (`qcFigs`, `givenScenes`
-`maxHeight`). A question is the same card with its answer under it, or beside its figure. The first card adds the
-check-up's name as a small label over one welcome line, "No grades here. You just find your first skill." under the
-answers, and "Been here before?" with "I have a save code" under the card. **Landing** (`qcLand`): the trail and every
-answer inside the window when they fit, else the trail's top, else just far enough down for the first answer.
+`maxHeight`). A question is the same card with its answer under it, or beside its figure. "Want to try one anyway?" is
+the card just answered with two equal answers in the place of the three. The quiet line of "I can do this" is "You'll try
+one." only where a question follows; a warm-up card says "Good. Next card." The first card adds "No grades here. You just
+find your first skill." by the answers, and "Been here before?" with "I have a save code" under the card.
+
+**One press answers one card.** The answers are at one place from card to card (on a phone the card is as tall as the
+window leaves, `qcHold`, with the answers at its bottom), so a double click would answer the next card too: for
+`diagnostic.quick.pressGuardMs` (400 ms) after a screen changes its buttons take no pointer (`.is-fresh`) and a key held
+down is not a press, and no button looks pointed at until the pointer moves (`.is-still`; `qcGuard`).
+
+**A graph the problem tells of** (`givenGraph` in `src/visuals.js`; the check-up, and "The graph in the problem" on
+Practice). A student counts squares on it, so every line but the frame's own has its number, none is skipped, and a
+square is worth more when the numbers would not fit. The window holds every point the problem names with a square to
+spare, and those points have a dot: only a point the problem's own words give, never one the student has to find
+(`P.graph.draw.fns[].named` in `src/engine.js`). The numbers have a halo of the sheet and lie over the curve.
+
+**Landing** (`qcLand`): the trail and every answer inside the window when they fit, else the trail's top, else just far
+enough down for the first answer.
 
 **The session's bar** (`ssHeadRun`, `#ss-bar`): one row: the step's heading, the trail, "Stop for now". Narrow, the
 heading says the count alone and the button shows "Stop" (its name stays whole); narrower than one row (320 px, or
-large text on a phone) the trail takes a row of its own. The lesson and the closing screen name their stops where there
-is room. What a step has to say about its problem (line 1 is done for you, a problem from another skill, the last
-question's two lines, a change of pace) is at the top of the sheet (`#ss-notes`). Check my work stays in the window: a
+large text on a phone) the trail takes a row of its own. It is the same on every step, the lesson too, so "Stop for now"
+is always at the bar's end; the closing screen names its stops where there is room. What a step has to say about its problem (line 1 is done for you, a problem from another skill, the last
+question's one line, a change of pace) is at the top of the sheet (`#ss-notes`). Check my work stays in the window: a
 phone pins the button, a wider screen the whole check row. After a slip the flagged line, its note with the hint button
 and Check are between the bar and the pinned Check (`noteBetween`), the line before still beside it when it fits, and
-the page holds the line's place itself while the note grows (`overflow-anchor: none`). A new step lands with its card
+the page holds the line's place itself while the note grows (`overflow-anchor: none`). No landing leaves a control, a
+line of work or a line of words cut by the bar or by the pinned Check (`landClean`: up to 90 px, the least that clears
+both edges). A new step lands with its card
 right under the bar (`ssLand`). "Card for your teacher" waits for the closing screen.
+
+**What the coach does not say yet.** A problem whose line 1 is done for the student has no card ("So far, so good") until
+a Check of their own (`quietStart`): the note at the top and the line's "Done for you" are enough. A card has a place only
+beside a line that is on the page (`marginRow`): while "What is it asking?" or a warm-up holds the sheet back there is
+none. On the sheet a plain note's words start where the problem's and the lines' do; the amber card keeps its width.
+
+**The last question** has one line before it ("Try this one without hints first. They come back after you check.") and no
+rule of the sheet under it. Until its first Check, Check my work is at its own place under "How sure are you about this
+answer?", never pinned over the three picks (`#work.is-exit-open`); the way to help beside it is "I'd like hints". Once the
+work checks out the green band says what happened ("You solved it on your first check.", "You fixed it.", "You solved it.")
+and "Finish today's session" is right under the band, where Next always is.
 
 **The lesson** (`ssDrawLearn`): "The idea" and "An example" are headings over their parts. When the idea talks about a
 picture the skill has (`IDEA_WORDS`, `data/skill-visuals.json`: the number line, the balance) that picture is drawn:
 in the example when it draws the example, else beside the idea, of another worked example's line that gives nothing
-away about any problem of the session (`ssIdeaPicture`, the same leak guard as every picture). A one-line example has no
+away about any problem of the session (`ssIdeaPicture`, the same leak guard as every picture). A lesson's number line
+(`numberLine`'s `lesson`) has the number at both ends of every arrow, its arrows over the line, and no title. A one-line example has no
 "Get lost?" note (its line is still a button). The way on sticks to the bottom of the window.
 
 `test/e2e.js` `E2E_ONLY=trail` walks all of it at 1366x768 and 390x844 and holds it at 320 px with letters 8% wider at
-every text size.
+every text size. Its second half (`E2E_ONLY=shipped` by itself) has no opt-out at all: the page as a student gets it, the
+asking steps on, from the opening card to the closing screen in both languages, with every stop looked at for things that
+lie over or cut one another. Take pictures of these screens the same way.
 
 ### Surfaces: the sheet, asides and notes (no cards)
 

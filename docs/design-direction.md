@@ -184,7 +184,7 @@ and axis names. `docs/design-system.md`, "The check-up, the first run and the se
 Where it leaves the mockup, on purpose: the three answers share one tint (the mockup's green, amber and violet discs would
 make "I can do this" look like the right answer, and amber is only for "look again"); the column is 46rem, not the
 mockup's 64rem, so the check-up and the session have one width; the session's bar shows its stops' names only on the
-lesson and the closing screen, where they fit; a session's sheet has the coach's card under the line, not in a right
+closing screen, where they fit; a session's sheet has the coach's card under the line, not in a right
 column.
 
 ## What the mockup did not test, and each step must

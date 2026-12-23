@@ -2919,7 +2919,7 @@ a { color: var(--go-ink); }
 .page--app.is-session #work > #feedback:has(> #feedback-body > .verdict--info) { padding-inline-start: var(--text-edge); margin-inline-start: 0; }
 .page--app.is-session #work.note-under > #feedback:has(> #feedback-body > .verdict--info) { padding-inline-start: calc(var(--text-edge) - 6px); }
 .page--app.is-session #view-practice > #here { padding-inline: var(--space-6); }
-@media (max-width: 39.99rem) { .page--app.is-session #view-practice > #here { padding-inline: 16px; } }
+@media (max-width: 39.99rem) { .page--app.is-session #view-practice > #here { margin-inline: -16px; padding-inline: 16px; border-inline: 0; border-radius: 0; } }
 .page--app .solved-band .ss-exit-line { font-weight: 700; color: var(--ink); }
 @media (max-width: 39.99rem) {
   .page--app.is-session #view-practice > #ss-box[data-mode="run"] { margin: calc(-1 * var(--gap-3)) -16px calc(-1 * var(--gap-2)); }
@@ -29957,6 +29957,8 @@ StepCheckBoot.add("pictures.js", (function () {
         }
       });
 
+      if (lesson && labels.some(function (a, i) { return labels.some(function (b, k) { return k > i && boxesMeet(a.box, b.box, 0); }); })) return refuse('numberLine', 'too-narrow');
+
       var nA = 0, nB = 0;
       jumps.forEach(function (j, k) {
         j.detached = hide && k === jumps.length - 1;
@@ -39147,7 +39149,7 @@ StepCheckBoot.add("app.js", (function () {
     Array.prototype.forEach.call(host.querySelectorAll('button:not(.gl-term):not(.row-del), input, textarea, summary, .row'), function (e) {
       if (skip(e)) return;
       var r = e.getBoundingClientRect();
-      if (near(r) && r.height < 170) boxes.push([r.top, r.bottom, 3]);
+      if (near(r) && r.height < 170) boxes.push([r.top, r.bottom, e.classList.contains('row') ? 2 : 3]);
     });
     var range = document.createRange();
     Array.prototype.forEach.call(host.querySelectorAll('#problem-line, #story-line, p, h3, h4, li'), function (e) {
@@ -39929,7 +39931,7 @@ StepCheckBoot.add("app.js", (function () {
             var sc = V.scene({ model: models[mi], line: from, problem: Pq.ok ? Pq : null }, { width: exPicWidth(opts), example: true });
             if (sc.ok && safe(sc)) { svg = V.draw(sc, document, t); cardModel = models[mi]; }
           } else if (P && typeof P[models[mi]] === 'function') {
-            var T2 = S.terms(from), sc1 = T2 && T2.ok ? P[models[mi]](T2, { width: exPicWidth(opts) }) : null;
+            var T2 = S.terms(from), sc1 = T2 && T2.ok ? P[models[mi]](T2, { width: exPicWidth(opts), lesson: opts.where === 'learn' }) : null;
             if (sc1 && sc1.ok && safeWords(say(sc1.text))) { svg = P.draw(sc1, document, say); cardModel = models[mi]; }
           }
         }
@@ -44240,7 +44242,16 @@ StepCheckBoot.add("app.js", (function () {
     askDraw(box, A, 'ask-', function (B, focusId) {
       askRender();
       checkLook();
-      if (B.stage === 'work') { askLog(B, null); focusLine(Math.max(0, state.lines.length - 1)); return; }
+      if (B.stage === 'work') {
+        askLog(B, null);
+        var li = Math.max(0, state.lines.length - 1), box1 = $('line-' + li);
+        if (!ssHasTab() || !box1) { focusLine(li); return; }
+        box1.focus({ preventScroll: true });
+        ssLand();
+        var over1 = box1.getBoundingClientRect().bottom + 8 - ((window.innerHeight || document.documentElement.clientHeight) - footCover());
+        if (over1 > 0) { window.scrollBy(0, Math.ceil(over1)); landClean([box1]); }
+        return;
+      }
       askFocus(focusId);
     }, 'problem-line');
     if (!box.childNodes.length) box.hidden = true;
@@ -44485,10 +44496,13 @@ StepCheckBoot.add("app.js", (function () {
   var QCG = { sig: null, at: 0, timer: 0, x: 0, y: 0, on: false };
   function qcGuardMs() { var ms = Number(qcCfg().pressGuardMs); return ms > 0 ? ms : 0; }
   function qcFresh() { return QCG.at > 0 && Date.now() - QCG.at < qcGuardMs(); }
-  function qcPress(fn) { return function (e) { if (qcFresh()) { if (e && e.preventDefault) e.preventDefault(); return; } fn(e); }; }
+  function qcPress(fn) { return function (e) { if (qcFresh() && e && e.detail > 0) { e.preventDefault(); return; } fn(e); }; }
   function qcGuard(el, sig) {
     if (!QCG.on) {
       QCG.on = true;
+      document.addEventListener('keydown', function (e) {
+        if (e.repeat && (e.key === 'Enter' || e.key === ' ') && qcFresh() && $('tree-diag').contains(e.target)) e.preventDefault();
+      }, true);
       document.addEventListener('pointerdown', function (e) { QCG.x = e.clientX; QCG.y = e.clientY; }, true);
       document.addEventListener('pointermove', function (e) {
         var box = $('tree-diag');

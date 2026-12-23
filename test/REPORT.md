@@ -12,7 +12,7 @@ Rounding switches (Step A1): 151 rounding cases as they were before the step wit
 Answer-leak guard: 615/615; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
-Windows and named points of a given graph's picture: 3/5
+Windows and named points of a given graph's picture: 5/5
 Classify reasons (extension 7): 73 classify cases, reasons right, deterministic, worded in both languages and never holding the answer word: all pass
 Problem bank: 1351/1351 problems valid; samples with a detected mistake type: 1238/1351; planted mistake listed by its skills: 1351/1351
 Written terms (StepCheck.terms): hand cases 150/150; generated expressions 2000/2000; shapes that must be refused 300/300

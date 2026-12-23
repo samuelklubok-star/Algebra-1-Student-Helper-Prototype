@@ -455,6 +455,16 @@ this one describes the layout at more length, file by file. If they disagree, th
   closing screen, and back under the work once the session is stopped. The lesson draws the picture its idea names
   (`ssIdeaModel`, `IDEA_WORDS`; in the example, else `ssIdeaPicture` beside the idea), always through the leak guard
   against every problem of the session. `E2E_ONLY=trail` runs its checks.
+  After R6's review: `qcGuard` / `qcPress` (one press answers one card: `diagnostic.quick.pressGuardMs`; give every new
+  check-up button its handler through `qcPress`), the two lines over every card and `qcHold` (the answers stay in one
+  place: never put anything of its own height over the card), `s.warm` decides the quiet line of "I can do this";
+  `quietStart` / `quietReady` (no coach's card before the student's own first Check on a Finish problem, no "One step per
+  line" on the last question); `marginRow` gives a line only while it is on the page; `landClean(must)` after any
+  landing in a session (nothing cut by the bar or the pinned Check); `#work.is-exit-open` (Check not pinned on the last
+  question); `ssExitSolved` (the last question's line and "Finish today's session" in the green band). A given graph
+  (`givenGraph`, the engine's `named` points and `graph.window.named`) numbers every line and marks only points the
+  problem's words name; `numberLine`'s `lesson`. The session's and the check-up's walk is checked and photographed with NO
+  opt-out: `E2E_ONLY=shipped` (part of `trail`), `checkup-…` / `session-…` of `scripts/design-shots.js`.
 - `src/unlock.js` – the unlock check for a locked skill (small steps, part 2, section 6): `plan(cat, state, id, {items, used,
   problems})` (the target, then its prerequisites not done, nearest first; questions from the check-up item pool, the keys
   asked skipped on a retake), `next()`, `question()`, `answer()`, `stop()`, `result()` (passed when every target question
@@ -2097,7 +2107,7 @@ npm run check        # build + engine tests + browser tests
                      # (first: npx playwright install --with-deps chromium)
 npm run test:e2e                               # build + browser tests only (about 15 minutes)
 E2E_ONLY=find node test/e2e.js                 # one browser section alone, after a build. The names: aria, both,
-                     # asking, cardcode, classes, explorer, find, lost, gloss, handoff, natural, own, pacing, quick, regents, review, school, links, links-plus, print, print-more, reteach, brief, regents-day, save-line, learn, small, selfhost, guess, keep, regents-link, measure, session, size, speak, trail, used, win,
+                     # asking, cardcode, classes, explorer, find, lost, gloss, handoff, natural, own, pacing, quick, regents, review, school, links, links-plus, print, print-more, reteach, brief, regents-day, save-line, learn, small, selfhost, guess, keep, regents-link, measure, session, shipped, size, speak, trail, used, win,
                      # usedcredit, fixes and fixes-…, look-…, feel-1-1 to feel-1-5, feel-2-1 to feel-2-5, feel-3-1
                      # to feel-3-4, feel-4-1 to feel-4-15, dec-1, dec-3, dec-6, dec-7, dec-9 (the E2E_ONLY === lines near the end of
                      # test/e2e.js are the list)
