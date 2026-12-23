@@ -3894,8 +3894,10 @@ async function glossChecks(browser) {
           const settled = (then) => { const tick = () => (room() === Math.ceil(f.offsetHeight) ? requestAnimationFrame(() => requestAnimationFrame(then)) : requestAnimationFrame(tick)); requestAnimationFrame(tick); };
           const top = () => Math.round(b.querySelector('.gl-term__w').getClientRects()[0].top * 10) / 10;
           const inWindow = (el) => { const q = el.getBoundingClientRect(); return q.height > 0 && q.bottom > 0 && q.top < window.innerHeight; };
-          b.scrollIntoView({ block: 'center' });
-          settled(() => {
+          // (scrolled away and back first: the browser keeps the anchor it picked until the page scrolls, and it picks again
+          // here, where a line under the note is the first whole thing on screen, as it was when the student got here)
+          window.scrollTo(0, 0);
+          settled(() => { b.scrollIntoView({ block: 'center' }); settled(() => {
             const y0 = top(), s0 = window.scrollY, r0 = room();
             // something that moves with the room is on screen: a line after the note's line, or the tools under the lines
             const below = Array.from(document.querySelectorAll('#lines .row.has-note ~ *, #lines ~ :not(#feedback)')).some(inWindow);
@@ -3905,7 +3907,7 @@ async function glossChecks(browser) {
               hint.style.paddingBottom = '';
               settled(() => res(Object.assign(out, { back: room() - r0, movedBack: Math.round((top() - y0) * 10) / 10 })));
             });
-          });
+          }); });
         }));
         ok('gloss, Spanish, 320 px: the note under the line grows by 40 px while lines under it are on screen; when the room for it has caught up, the dotted word is where it was and the page has not scrolled (and the same when it shrinks again)',
           still.under && still.below && still.grew === 40 && still.moved === 0 && still.scrolled === 0 && still.back === 0 && still.movedBack === 0, JSON.stringify(still));

@@ -135,3 +135,4 @@ Decided in the brief, for the steps still to come (each takes effect when its st
 - **R5b, "See what you found" is drawn at the picture's own size:** chips 28 px tall (26 px wide for a one-letter chip) with 15 px labels. Making the chip wider than its own size would change every balance picture in the app, so it was left.
 - **R5b, the page's size was not recorded again:** it is about 15 KB over the size R5 recorded (with main's second rounding step merged in), inside the 50 KB allowed.
 - **Fix, two defects found while writing the privacy document are fixed in a small step of their own, not in the brief:** class totals lost their "how it was finished" counts when the server restarted, and one browser check of the math words failed about one run in five.
+- **Fix, a third small repair went into the same step:** the check of how the page starts (`test/build.js`) waited a fixed 30 milliseconds, so it failed on a busy machine. It now waits until the start has ended.
