@@ -13664,13 +13664,15 @@ async function lookCelebrateChecks(browser) {
     const { page, ctx, errors } = await newPage(browser, { init: AUDIO_MOCK, query: v.query, viewport: v.viewport });
     const S = STR[v.lang], N = 'look-celebrate, a link with sound=off (' + v.lang + ')';
     await soundPick(page, 'on');   // (a disabled group: the press is forced, and does nothing)
+    if (await page.isVisible('#dp-close')) await page.click('#dp-close');
     const b = await btnState(page);
     ok(N + ': the Sound group stays Off and says why: "' + S['dp-sound-link'] + '"', b.words === S['dp-sound-off'] && b.st === 'teacher' && b.why === S['dp-sound-link'], JSON.stringify(b));
     await solve(page, 'lin-8');
     ok(N + ': a solve is silent', (await cues(page)).length === 0 && !!(await cele(page)));
     ok(N + ': no page scroll sideways, no page errors', errors.length === 0 && await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), errors.join(' | '));
     if (v.lang === 'en') {
-      await teacherSwitch(page, '#teacher-toggle', true);
+      await page.click('#view-tab-tree');
+      await teacherSwitch(page, '#tree-tutor', true);
       ok(N + ': the tutor view\'s switch shows it is off', await page.$eval('#tutor-sound-off', (e) => e.checked));
       await page.uncheck('#tutor-sound-off');
       const b2 = await btnState(page);
@@ -15296,6 +15298,15 @@ async function linksChecks(browser) {
     ok('links: Copy gives the page\'s address with ?set= for the problem and ?skill= for its main skill', c1 === 'https://artifact.test/?set=lin-3' && c2 === 'https://artifact.test/?skill=' + byId['lin-3'].skills[0], JSON.stringify([c1, c2]));
     ok('links: teacher view, no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
+    // (step Q10) from a link that keeps the sound off, the copied link keeps it off too
+    const Q = await newPage(browser, { query: '?class=K7M2QX&set=lin-3&sound=off' });
+    await Q.page.waitForSelector('#tab-link');
+    await Q.ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: 'https://artifact.test' });
+    await teacherSwitch(Q.page, '#teacher-toggle', true);
+    await Q.page.click('#link-copy-problem');
+    await Q.page.waitForFunction(() => /Copied/.test(document.getElementById('link-copied').textContent));
+    ok('links: a link with sound=off opens its problems, and a link copied from it keeps sound=off', (await Q.page.evaluate(() => navigator.clipboard.readText())) === 'https://artifact.test/?class=K7M2QX&set=lin-3&sound=off' && Q.errors.length === 0, Q.errors.join(' | '));
+    await Q.ctx.close();
   }
   // a link the page can't use: one line, the page as usual
   for (const c of [{ lang: 'en', q: '?skill=nope' }, { lang: 'es', q: '?lang=es&standard=Z.ZZ.9' }]) {
@@ -17505,6 +17516,14 @@ async function linksPlusChecks(browser) {
     await tp.click('#lk-copy');
     await tp.waitForFunction(() => /Copied/.test(document.getElementById('lk-copy-msg').textContent));
     ok('maker: Copy link copies the link', (await tp.evaluate(() => navigator.clipboard.readText())) === base + '/?skill=lin-distribute');
+    // "Keep sound off" (step Q10): a box with its note; the link made before it goes, the new one ends in sound=off
+    await tp.focus('#lk-quiet');
+    await tp.keyboard.press('Space');
+    ok('maker: "Keep sound off" is a labeled box with its note, by keyboard, and the old link goes', await tp.$eval('#lk-quiet', (e) => e.checked && e.closest('p').querySelector('label').textContent === 'Keep sound off' && !!document.getElementById(e.getAttribute('aria-describedby')).textContent) && !(await tp.$('#lk-link')));
+    await tp.click('#lk-make');
+    await tp.waitForSelector('#lk-link');
+    ok('maker: with it the link ends in sound=off and the line over it says so', (await tp.inputValue('#lk-link')) === base + '/?skill=lin-distribute&sound=off' && / Sound stays off\.$/.test(await text(tp, '#lk-summary')), [await tp.inputValue('#lk-link'), await text(tp, '#lk-summary')]);
+    await tp.uncheck('#lk-quiet');
     // a standard, by keyboard: the arrow keys move between the kinds (from the last one round to the first)
     await tp.focus('#lk-kind-skill');
     await tp.keyboard.press('ArrowDown');
