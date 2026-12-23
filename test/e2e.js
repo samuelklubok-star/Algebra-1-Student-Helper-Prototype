@@ -23173,6 +23173,7 @@ const PHONE_KB = '(() => { let kb = 0; const t = new EventTarget(); const vv = {
 const PHONE_XL = '(() => { const set = () => { const d = document.documentElement; if (d) d.setAttribute("data-text", "xl"); return !!d; }; if (!set()) new MutationObserver((m, o) => { if (set()) o.disconnect(); }).observe(document, { childList: true }); })();';
 async function phoneSheetChecks(browser) {
   const STR = require('../src/strings.js'), CFG = require('../src/steps-config.js'), PDATA = require('../src/problems.js'), SCODE = require('../src/savecode.js'), SKILLS = require('../data/skills.json');
+  const NODES = SKILLS.skills || SKILLS;
   const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 60)))));
   const KEYS = CFG.keyboard.strip || [];
   const PROB = 'Solve 3(x - 4) + 2x = 13';
@@ -23324,7 +23325,7 @@ async function phoneSheetChecks(browser) {
     const { page, ctx, errors } = await newPage(browser, { viewport: { width: w, height: 800 }, touch: true, init: xl ? PHONE_XL : '', query: '?lang=' + lang, html: page_html.replace('<head>', '<head><meta name="stepcheck-classes" content="on">'),
     });
     const N = 'phone, header, ' + w + ' px ' + lang + (xl ? ', Extra large' : '');
-    const head = () => page.evaluate(() => { const y = scrollY, m = document.querySelector('.masthead'), t = (q) => { const e = document.querySelector(q); return e && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' ? [Math.round(e.getBoundingClientRect().left), Math.round(e.getBoundingClientRect().top + y)].join() : ''; }; return { h: Math.round(m.getBoundingClientRect().height), places: [t('.masthead h1'), t('#view-tab-practice'), t('#view-tab-tree'), t('#lang-toggle'), t('.display-btn')].join(' '), code: t('#code-toggle'), cls: t('#class-toggle'), side: document.documentElement.scrollWidth - innerWidth }; });
+    const head = () => page.evaluate(() => { const y = scrollY, m = document.querySelector('.masthead'), t = (q) => { const e = document.querySelector(q); return e && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' ? [Math.round(e.getBoundingClientRect().left), Math.round(e.getBoundingClientRect().top + y)].join() : ''; }; return { h: Math.round(m.getBoundingClientRect().height), tabs: Array.from(document.querySelectorAll('.masthead .view-tab')).map((e) => ({ h: Math.round(e.getBoundingClientRect().height), over: e.scrollWidth - e.clientWidth })), places: [t('.masthead h1'), t('#view-tab-practice'), t('#view-tab-tree'), t('#lang-toggle'), t('.display-btn')].join(' '), code: t('#code-toggle'), cls: t('#class-toggle'), side: document.documentElement.scrollWidth - innerWidth }; });
     const h0 = await head();
     await customProblem(page, 'Solve 3x + 5 = 17');
     for (let i = 0; i < 3; i++) { if (i) { await page.focus('#line-' + (i - 1)); await page.keyboard.press('Enter'); } await page.fill('#line-' + i, ['3x + 5 = 17', '3x = 12', 'x = 4'][i]); }
@@ -23332,6 +23333,7 @@ async function phoneSheetChecks(browser) {
     const h1 = await head();
     ok(N + ': the same height before and after the first Check (' + h0.h + ' px), "' + STR[lang]['class-join'] + '" there from the start', h0.h === h1.h && !!h0.cls && h0.cls === h1.cls, JSON.stringify([h0, h1]));
     ok(N + ': "' + STR[lang]['code-btn'] + '" comes and nothing beside it moves', !!h1.code && h0.places === h1.places, JSON.stringify([h0, h1]));
+    ok(N + ': it is a few rows, not a tall block: under 190 px, each tab\'s words on two lines at most and none cut off', h0.h < 190 && h0.tabs.length === 2 && h0.tabs.every((x) => x.h >= 44 && x.h <= 60 && x.over <= 1), JSON.stringify([h0.h, h0.tabs]));
     ok(N + ': no sideways scroll', h0.side <= 0 && h1.side <= 0, h0.side + ' ' + h1.side);
     ok(N + ': no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
@@ -23340,11 +23342,11 @@ async function phoneSheetChecks(browser) {
   // ---- E. "One more on your own" on a story (a session's last question): Check is in reach, and a press shows the picks with it
   {
     const STORY = 'lin-create-equation', pre = {}, under = (id, set) => { if (!set.has(id)) { set.add(id); pre[id].forEach((q) => under(q, set)); } return set; };
-    SKILLS.skills.forEach((s) => { pre[s.id] = s.prerequisites || s.prereqs || []; });
+    NODES.forEach((s) => { pre[s.id] = s.prerequisites || s.prereqs || []; });
     for (const [N, vp, KB, xl] of [['320 px', { width: 320, height: 568 }, 220, false], ['320 px, Extra large', { width: 320, height: 640 }, 250, true]]) {
       const { page, ctx, errors } = await newPage(browser, { viewport: vp, touch: true, init: PHONE_KB + (xl ? PHONE_XL : '') + ARIA_FIX });
       const day = await page.evaluate(() => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); });
-      const done = SKILLS.skills.map((s) => s.id).filter((id) => !under(id, new Set()).has(STORY));
+      const done = NODES.map((s) => s.id).filter((id) => !under(id, new Set()).has(STORY));
       await page.click('#view-tab-tree'); await page.fill('#save-input', SCODE.encode({ day: day, done: done, fresh: Object.fromEntries(done.map((id) => [id, day])), xp: 100, streak: 0, freezes: 0, abilities: [], solved: 3, quests: 0 }));
       await page.press('#save-input', 'Enter'); await page.waitForSelector('#save-note'); await page.click('#view-tab-practice');
       await page.click('#ss-start'); await page.waitForSelector('#ss-step-title');

@@ -463,7 +463,9 @@ level above it, and headings never skip a level.
 
 `--t-sup`, `--t-rel-sm`, `--t-rel-md`, `--t-rel-lg` and `--t-rel-xl` are sizes relative to the words around them (a
 raised power, a small glyph inside a line, the projector view). `--t-display` is a number shown large on the teacher
-page. Body line height 1.45; headings 1.2.
+page. `--t-bar` and `--t-bar-name` are the words of one row across a phone (the top bar, step Q8): the button and reading
+sizes, but never wider than the window has room for. `--t-line` is a student's line: `--t-lg` times the step
+`sheet.lineScale` gives a long one, never under 16 px. Body line height 1.45; headings 1.2.
 
 ### Text sizes
 

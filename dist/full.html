@@ -84,6 +84,9 @@
   --t-rel-lg: 1.3em;
   --t-rel-xl: 1.6em;
   --t-display: clamp(2.2rem, 10vw, 3.2rem);
+  --t-line: var(--t-lg);
+  --t-bar: min(var(--t-sm), 5vw);
+  --t-bar-name: min(var(--t-md), 5vw);
   --space-1: .25rem;
   --space-2: .5rem;
   --space-3: .75rem;
@@ -2650,15 +2653,16 @@ a { color: var(--go-ink); }
 .key-strip__face { display: grid; place-items: center; height: 2.5rem; border-radius: var(--radius-sm); background: color-mix(in srgb, var(--ink) 9%, var(--sheet)); font-family: var(--font-math); font-size: var(--t-md); line-height: 1; font-variant-numeric: tabular-nums; }
 .key-strip__key:active .key-strip__face { background: var(--go-soft); color: var(--go-ink); }
 @media (forced-colors: active) { .key-strip { border-top-color: CanvasText; } .key-strip__face { border: 1px solid ButtonText; } }
-:root.is-strip:not(.is-strip-apart) .page--app #main #view-practice #work > .check-row > #btn-check { position: fixed; inset-inline: auto var(--space-2); bottom: calc(max(var(--kb, 0px), env(safe-area-inset-bottom, 0px)) + .375rem); z-index: 8; width: auto; min-height: 2.5rem; height: 2.5rem; margin: 0; padding: 0 var(--space-3); gap: 0; box-shadow: none; font-size: 0; }
-:root.is-strip:not(.is-strip-apart) .page--app #main #view-practice #work > .check-row > #btn-check::after { content: attr(data-short); content: attr(data-short) / ''; font-size: var(--t-sm); }
+:root.is-strip:not(.is-strip-apart) .page--app #main #view-practice #work > .check-row > #btn-check { position: fixed; inset-inline: auto var(--space-2); bottom: calc(max(var(--kb, 0px), env(safe-area-inset-bottom, 0px)) + .375rem); z-index: 8; width: auto; min-height: 2.5rem; height: 2.5rem; margin: 0; padding: 0 var(--space-3); gap: 0; box-shadow: none; font-size: var(--t-sm); }
+:root.is-strip:not(.is-strip-apart) #btn-check > .check-words { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+:root.is-strip:not(.is-strip-apart) .page--app #main #view-practice #work > .check-row > #btn-check::after { content: attr(data-short); content: attr(data-short) / ''; }
 :root.is-strip:not(.is-strip-apart) #work .check-row::before { content: ''; flex: none; align-self: stretch; width: var(--check-w, 0px); height: var(--check-h, 0px); margin-top: var(--strip-gap, 0px); }
 :root.is-strip-bare #work .check-row::before { display: none !important; }
 @media (max-width: 39.99rem) and (min-height: 30rem) { :root { --strip-gap: var(--space-3); } }
 :root.is-strip .page--app #work > .check-row, :root.is-strip .page--app #work .btn--primary:not(#btn-check) { position: static !important; }
 :root.is-strip .page { padding-bottom: calc(var(--kb, 0px) + var(--strip-h, 0px) + var(--space-3)); }
 :root.is-strip-apart .page--app #main #view-practice #work > .check-row > #btn-check { position: sticky; bottom: calc(var(--kb, 0px) + var(--strip-h, 0px) + var(--space-2)); }
-.page--app .line-input, .page--app .look-line--mirror { font-size: calc(var(--t-lg) * var(--line-k, 1)); }
+.page--app .line-input, .page--app .look-line--mirror { --t-line: calc(var(--t-lg) * var(--line-k, 1)); font-size: var(--t-line); }
 .line-probe.line-input { position: fixed; top: 0; left: 0; visibility: hidden; pointer-events: none; width: auto; padding: 0; white-space: pre; }
 .page--app .line-input:is(.cut-start, .cut-end) { --cut-0: .5rem; --cut-1: calc(100% - var(--line-end, .5rem)); --cut-w: 1.75rem;
   -webkit-mask-image: linear-gradient(to right, currentColor var(--cut-0), var(--cut-a, currentColor) var(--cut-0), currentColor calc(var(--cut-0) + var(--cut-w)), currentColor calc(var(--cut-1) - var(--cut-w)), var(--cut-z, currentColor) var(--cut-1), currentColor var(--cut-1));
@@ -2680,19 +2684,20 @@ a { color: var(--go-ink); }
   .page--app .line-input, .page--app .look-line--mirror { grid-column: 2 / 5; }
   .page--app .row:focus-within :is(.line-input, .look-line--mirror) { --line-end: 3rem; padding-inline-end: var(--line-end); }
 }
-#work > .line-back:not(:empty) { position: sticky; bottom: max(var(--pin-foot, 0px), calc(var(--kb, 0px) + var(--strip-h, 0px))); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-3); min-height: var(--row); box-sizing: border-box; margin-inline: 0 !important; padding: var(--space-1) var(--space-4) var(--space-1) calc(var(--gutter) + .5rem); background: var(--sheet); border-bottom: 1px solid var(--rule); color: var(--ink-2); font-size: min(var(--t-sm), 4.6vw); }
+#work > .line-back:not(:empty) { position: sticky; bottom: max(var(--pin-foot, 0px), calc(var(--kb, 0px) + var(--strip-h, 0px))); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-3); min-height: var(--row); box-sizing: border-box; margin-inline: 0 !important; padding: var(--space-1) var(--space-4) var(--space-1) calc(var(--gutter) + .5rem); background: var(--sheet); border-bottom: 1px solid var(--rule); color: var(--ink-2); font-size: var(--t-bar); }
 .line-back .btn { padding-inline: var(--space-2); margin-inline: calc(-1 * var(--space-2)); font-size: inherit; }
 @media (max-width: 39.99rem) and (min-height: 30rem) { :root:not(.is-strip) #work > .line-back:not(:empty) { bottom: 4.75rem; } }
 @media (max-width: 30rem) {
-  :root:not(.is-core) .page--app .masthead { flex-wrap: wrap; row-gap: 0; --bar: min(var(--t-sm), 5vw); }
+  :root:not(.is-core) .page--app .masthead { flex-wrap: wrap; row-gap: 0; }
   :root:not(.is-core) .page--app .masthead__tools { display: contents; }
-  :root:not(.is-core) .page--app .masthead h1 { order: 1; flex: 1 1 0; min-width: 0; font-size: min(var(--t-md), 5vw); line-height: 1.2; text-wrap: balance; }
-  :root:not(.is-core) .page--app .masthead .lang-btn { flex: none; font-size: var(--bar); white-space: nowrap; }
+  :root:not(.is-core) .page--app .masthead h1 { order: 1; flex: 1 1 0; min-width: 0; font-size: var(--t-bar-name); line-height: 1.2; text-wrap: balance; }
+  :root:not(.is-core) .page--app .masthead .lang-btn { flex: none; font-size: var(--t-bar); white-space: nowrap; }
   :root:not(.is-core) .page--app .masthead #lang-toggle { order: 2; }
   :root:not(.is-core) .page--app .masthead #display-toggle { order: 3; margin-inline-end: calc(-1 * var(--space-2)); }
   :root:not(.is-core) .page--app .masthead::before { content: ''; order: 4; flex: 0 0 100%; height: 0; }
   :root:not(.is-core) .page--app .masthead .views { order: 5; flex: 1000 1 0; min-width: min-content; max-width: max-content; margin: var(--space-1) 0 0; }
-  :root:not(.is-core) .page--app .masthead .view-tab { font-size: var(--bar); padding-inline: min(var(--space-4), 3.4vw); line-height: 1.1; white-space: normal; hyphens: none; overflow-wrap: normal; word-break: normal; flex: 0 1 auto; }
+  :root:not(.is-core) .page--app .masthead .view-tab { font-size: var(--t-bar); padding-inline: min(var(--space-4), 3.4vw); line-height: 1.1; white-space: normal; hyphens: none; overflow-wrap: normal; word-break: normal; flex: 0 1 auto; }
+  :root:not(.is-core) .page--app .masthead .view-tab > span { hyphens: none; overflow-wrap: normal; }
   :root:not(.is-core) .page--app .masthead #code-toggle { order: 6; flex: 1 1 0; min-width: min-content; max-width: max-content; margin: var(--space-1) calc(-1 * var(--space-2)) 0 auto; line-height: 1.1; white-space: normal; text-align: end; }
   :root:not(.is-core) .page--app .masthead #code-toggle[hidden] { display: inline-flex; visibility: hidden; }
   :root:not(.is-core) .page--app.is-opening .masthead #code-toggle { display: none; }
@@ -4159,7 +4164,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
     </div>
     <div class="ss-sure" id="ss-sure" hidden></div>
     <div class="check-row">
-      <button type="button" class="btn btn--primary" id="btn-check" disabled data-boot-wait data-i18n="btn-check">Check my work</button>
+      <button type="button" class="btn btn--primary" id="btn-check" disabled data-boot-wait><span class="check-words" data-i18n="btn-check">Check my work</span></button>
       <button type="button" class="btn btn--ghost" id="btn-next" disabled data-boot-wait data-i18n-aria="nx-aria"><span class="btn__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="1.25em" height="1.25em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon icon--compass"><path d="M3.5 12a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0z"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></span><span data-i18n="nx-btn">What’s next?</span></button>
       <button type="button" class="btn btn--ghost" id="btn-example" disabled data-boot-wait aria-describedby="exm-desc"><span class="btn__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="1.25em" height="1.25em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon icon--example"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5c2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/></svg></span><span data-i18n="exm-btn">See an example</span></button><span id="exm-desc" hidden data-i18n="exm-desc">A worked problem with other numbers, never your own problem.</span>
       <span class="check-hint"><span data-i18n="check-hint">Press Enter for a new line.</span> <span class="check-hint__key" data-i18n="check-hint-key">Ctrl+Enter checks your work.</span></span>
