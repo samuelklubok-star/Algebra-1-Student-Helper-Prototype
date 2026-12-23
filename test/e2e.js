@@ -12201,7 +12201,7 @@ async function ariaChecks(browser) {
     for (let i = 0; i < 12 && (await page.getAttribute('#ss-step-title', 'data-step')) !== 'exit'; i++) await moreClick(page, '#ss-next');
     await page.waitForFunction(() => !document.getElementById('ss-sure').hidden);
     await snap(page, '6-session-one-more', '#ss-box', 'flow 6, "One more on your own"');
-    await snap(page, '6-session-one-more-notes', '#ss-notes', 'flow 6, its two lines at the top of the sheet');
+    await snap(page, '6-session-one-more-notes', '#ss-notes', 'flow 6, its one line at the top of the sheet');
     await snap(page, '6-session-how-sure', '#ss-sure', 'flow 6, the "how sure" group under the sheet');
     // step R5: the last question solved, then the closing screen, as heard
     await typeLines(page, byId[await page.getAttribute('#ss-step-title', 'data-key')].solution);
