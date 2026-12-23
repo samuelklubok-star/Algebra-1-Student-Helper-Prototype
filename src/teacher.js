@@ -976,8 +976,9 @@
     // sound=off (step Q10): the soft sounds start off for everyone; with this no student who opens the link can turn them on
     var qt = h('input', { type: 'checkbox', id: 'lk-quiet', checked: lk.quiet, 'aria-describedby': 'lk-quiet-note' });
     qt.addEventListener('change', function () { lk.quiet = qt.checked; lkStale(); });
-    rest.appendChild(h('div', { class: 't-field' }, h('p', { class: 'mk-check' }, qt, ' ', h('label', { for: 'lk-quiet', text: 'Keep sound off' })),
-      h('p', { class: 'field-note', id: 'lk-quiet-note', text: 'Students can’t turn sound on with this link.' })));
+    // (the note is on the box's own line: under it, this column made the card end 97 px under its neighbour)
+    rest.appendChild(h('p', { class: 'mk-check' }, qt, ' ', h('label', { for: 'lk-quiet', text: 'Keep sound off' }),
+      h('span', { class: 'field-note', id: 'lk-quiet-note', text: 'Students can’t turn it on.' })));
     rest.appendChild(h('div', { class: 'check-row' }, h('button', { type: 'button', class: 'btn btn--ghost', id: 'lk-make', onclick: lkMake }, 'Make the link')));
     sec.appendChild(h('div', { class: 'lk-cols' }, what, rest));
     var out = h('div', { class: 'lk-out', id: 'lk-out' });
