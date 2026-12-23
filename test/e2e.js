@@ -23409,7 +23409,7 @@ let browser;
   function pathViewIn() {
     const q = (s) => document.querySelector(s), qa = (s) => Array.from(document.querySelectorAll(s)), a = document.activeElement;
     return {
-      strip: qa('.path-stage').map((e) => e.textContent + (e.getAttribute('aria-current') === 'step' ? '*' : '')), level: (q('.path-level') || {}).textContent || '',
+      strip: qa('.path-stage').map((e) => e.textContent + (e.getAttribute('aria-current') === 'step' ? '*' : '')), level: (q('#path-level') || {}).textContent || '',
       msg: (q('.path-msg') || {}).textContent || '', intro: (q('.path-stage-intro') || {}).textContent || '', watchLines: qa('.path-line .path-line__text').map((e) => e.textContent),
       badges: qa('.path-line .row-badge').map((e) => e.textContent), picture: qa('.path-pic svg').map((s) => s.getAttribute('role') + '|' + (s.getAttribute('aria-label') || '').length),
       caption: (q('.path-pic figcaption') || {}).textContent || '', buttons: qa('#topic-body .path button').map((b) => b.textContent),

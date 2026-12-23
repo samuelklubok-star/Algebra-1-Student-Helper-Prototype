@@ -533,7 +533,8 @@ every control on the main screens and fails on one that does not, and holds the 
   has one. **One "tried" style** (`.is-tried`): a dashed edge on the quiet `--neutral-soft` fill with softer words, the
   `aside` icon (a ring with a bar) and "Not this one". It is calm on purpose: never red, and never amber, which asks the
   student to look again. **One "right" style** (`.is-right`): a 2 px green edge on the green fill, the tick and its
-  words ("this one matches", "Your answer", "Answer").
+  words ("this one matches", "Your answer", "Answer"). A pick that can change ("Which move comes first?") is a radio with
+  its own round mark, drawn from the tokens in both themes.
 - **States.** Hover: the filled button steps to `--go-ink`; the outlined and quiet ones take the `--go-soft` fill.
   Pressed: every button darkens by one clear step, and the filled one sinks 2 px onto its edge when motion is allowed.
   Touch: a `--go-soft` tap highlight. Focus: the page's 3 px `--focus` ring. Disabled: faded to 55% with a not-allowed
@@ -853,8 +854,10 @@ outlined while another way has the tab. On My own problem, Check my work waits u
 check, so "Use this problem" is the filled one first.
 
 **Where the page lands** (`modeLand`): opening a way from its pill brings its card to the top of the window; after a pick
-the page moves only as far as it takes to show the feedback and the way on, by its own arithmetic. No landing cuts a line
-of words or a control at the window's edge or under a pinned row (`landClean`).
+the page moves only as far as it takes to show the feedback and the way on, by its own arithmetic. When the work opens on
+the sheet (`sheetLand`), the problem, the empty line and Check my work are in the window. At a slip the line before stays
+over the flagged one. No landing cuts the top bar, a line of words or a control at the window's edge or under a pinned
+row (`landClean`).
 
 **One press answers one step** (`modeTurn`). What a press opens often has something else to press at the same place, so
 for `diagnostic.quick.pressGuardMs` nothing in the view takes the pointer (`.is-turning`) and no choice looks pointed at
