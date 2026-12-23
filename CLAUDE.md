@@ -443,11 +443,11 @@ this one describes the layout at more length, file by file. If they disagree, th
   session has the page there is one centred column of 46rem (`#tree-diag.qc--run`; `.page.is-session`, toggled by
   `ssRender`), and on a phone a session's words start 16 px from the edge, as the sheet's do. The trail is the ONE
   progress component: `qcDots` / `QC_TRAIL` (the check-up's scene, never a number), `ssLine` with `trailMark` (a session:
-  a stop per practice problem, the pin on the one she is at) and `#rg-trail` (a Regents set: no colour or word on how a
+  a stop per practice problem, the pin on the one being done) and `#rg-trail` (a Regents set: no colour or word on how a
   question went). The card's three answers (`qcChoice`) are drawn the same, none filled: never tint or fill one of them,
   and never add a number, a count, minutes or a verdict to a check-up screen. `qcFigs` lays a figure out for its column
-  (`givenScenes`' `maxHeight`: 40% of the window, about a quarter on a phone); `qcLand`, `ssLand`, `noteBetween` and
-  `solvedLanding` decide where the page lands with `topCover()` (the bar or the trail at the window's top) and
+  (`givenScenes`' `maxHeight`: 40% of the window, about a third with extra large text, a quarter on a phone); `qcLand`,
+  `ssLand`, `noteBetween` and `solvedLanding` decide where the page lands with `topCover()` (the bar or the trail at the window's top) and
   `footCover()` (the pinned Check): use those in any new landing, and `stickSync()` (`--stick-top`, the root's
   `scroll-padding-top`) after drawing something that sticks. The session's bar is one row (`ssHeadRun`, `#ss-bar`: the
   heading, the trail, "Stop for now"); what a step says about its problem goes in `#ss-notes` at the top of the sheet,
@@ -1509,7 +1509,7 @@ this one describes the layout at more length, file by file. If they disagree, th
   The numbers are the `glossary` section of `src/steps-config.js`. UMD (`window.StepCheckGlossary`, the data as
   `window.StepCheckGlossaryData`, inlined by `build.js` without the file's `about` note), plain ES5, no DOM, storage,
   clock or network. `src/app.js`'s "math words you can tap" section: `glMark(el, data)` turns the math words of a block
-  already on the page into buttons (`.gl-term`: the name is the word as written, so the sentence reads the same and
+  already on the page into buttons (`.gl-term`, with the mark right after it in `.gl-keep` so the two stay on one line: the name is the word as written, so the sentence reads the same and
   "Read aloud" reads it whole) in the problem line, a story, a hint (the AI coach's too, as text pieces), the coach's
   message over the box, the check-up's and the unlock check's question, the warm-up, the "Find the mistake" problem and
   the skill's description in the tree's drawer; never in another button, a choice, a title or the student's lines.

@@ -3434,7 +3434,7 @@ a { color: var(--go-ink); }
 .page--app:is(.is-opening, .is-session:has(> #main > #view-practice:not([hidden]))) > .foot { width: 100%; max-width: 46rem; margin-inline: auto; }
 @media (min-width: 40rem) { .page--app:is(.is-opening, .is-session:has(> #main > #view-practice:not([hidden]))) > .foot { max-width: min(46rem, calc(100% - 32px)); } }
 
-/* ---- one progress component: the trail. A pin where she is, what was walked behind it, the end as a flag */
+/* ---- one progress component: the trail. A pin at the current step, what was walked behind it, the end as a flag */
 .page--app .trail { display: flex; align-items: center; list-style: none; margin: 0; padding: 0; font-size: var(--t-xs); }
 .page--app .trail__stop { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--ink-2); }
 .page--app .trail__stop + .trail__stop::before { content: ''; flex: none; width: 1.125rem; border-top: 3px dashed var(--rule-strong); }
@@ -3599,7 +3599,7 @@ a { color: var(--go-ink); }
 @media (min-height: 30rem) {
   .page--app.is-session #view-practice:has(> #work:not([hidden])) > #ss-box[data-mode="run"], .page--app.is-session #ss-box[data-mode="run"] > .ss-head { position: sticky; top: 0; z-index: 8; }
 }
-/* the stops' names are for a screen reader (the heading names the step she is at); the closing screen names them for the
+/* the stops' names are for a screen reader (the heading names the current step); the closing screen names them for the
    eye too, where there is room */
 .page--app .ss-line__name { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
 @container app (min-width: 45rem) {

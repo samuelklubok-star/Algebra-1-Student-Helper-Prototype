@@ -3665,7 +3665,7 @@ async function glossChecks(browser) {
     await page.waitForSelector('[data-fk="hint-1"] .gl-term[data-term="term"]');
     ws = await words(page, '[data-fk="hint-1"]');
     ok('gloss: the AI coach’s hint has its math words too ("parentheses", "terms"), cut out of its text as plain text pieces', ws.map((w) => w.text).join() === 'parentheses,terms' && fine(ws, CFG.perBlock) &&
-      (await text(page, '[data-fk="hint-1"] .hint-text')) === 'In line 1, the 2 is outside the parentheses. Which terms inside should it multiply?' && (await page.$$eval('[data-fk="hint-1"] .hint-text *', (els) => els.every((e) => e.matches('.gl-term, .gl-term__w')))), JSON.stringify(ws));
+      (await text(page, '[data-fk="hint-1"] .hint-text')) === 'In line 1, the 2 is outside the parentheses. Which terms inside should it multiply?' && (await page.$$eval('[data-fk="hint-1"] .hint-text *', (els) => els.every((e) => e.matches('.gl-term, .gl-term__w') || (e.matches('span.gl-keep') && e.attributes.length === 1 && e.children.length === 1 && /^[^\w\s]+$/.test(e.lastChild.nodeValue))))), JSON.stringify(ws));   // (.gl-keep, step R6: the word and the mark right after it, on one line)
     await page.click('[data-fk="hint-1"] .gl-term[data-term="term"]');
     c = await card(page);
     const pageText = await page.evaluate(() => document.body.innerText);
@@ -6107,7 +6107,7 @@ async function sessionChecks(browser) {
     await page.click('#btn-check');
     await page.waitForSelector('.verdict--ok');
     v = await ss(page);
-    ok('session, last question: after she fixes it the band says "You fixed it." (never "Not yet on the first check" over work that checks out), and "Finish today’s session" is the filled button right under it', v.fb.includes(require('../src/strings.js').en['done-t']) && !!v.band && v.band.sureHidden && v.band.under && v.band.verdict === STR.en['ss-exit-fixed'] && !v.fb.includes(STR.en['ss-exit-notyet']) && idOf(v.band.buttons) === 'ss-finish' && v.band.buttons[0].primary, JSON.stringify(v.band));
+    ok('session, last question: after the fix the band says "You fixed it." (never "Not yet on the first check" over work that checks out), and "Finish today’s session" is the filled button right under it', v.fb.includes(require('../src/strings.js').en['done-t']) && !!v.band && v.band.sureHidden && v.band.under && v.band.verdict === STR.en['ss-exit-fixed'] && !v.fb.includes(STR.en['ss-exit-notyet']) && idOf(v.band.buttons) === 'ss-finish' && v.band.buttons[0].primary, JSON.stringify(v.band));
     await page.click('#ss-finish');
     await page.waitForSelector('#ss-close-title');
     const c = await closing(page);
@@ -28905,7 +28905,7 @@ async function ladderChecks(browser) {
 // question after it, the lesson, each session sheet, the last question and the closing screen. The check-up's trail: the
 // pin only walks forward, reaches the flag on the done screen, and no screen says a number, a count or a verdict. The
 // session's bar is one row in view on every step; its trail has a stop for each practice problem with the pin on the
-// one she is at. "Card for your teacher" waits for the closing screen. A flagged line, its note with the hint button, and
+// current one. "Card for your teacher" waits for the closing screen. A flagged line, its note with the hint button, and
 // Check my work are between the bar and the pinned Check. The lesson draws the picture its idea names, whatever the
 // session's problems are. A Regents question has the same trail. 320 px and letters 8% wider hold at every text size.
 // E2E_ONLY=trail runs these checks alone.
@@ -29025,7 +29025,7 @@ async function trailChecks(browser) {
     ok(N + ': one left edge: the heading in the bar and the words of the lesson and the closing screen' + (vp.width < 640 ? ', and the sheet\'s problem, all 16 px from the edge' : ''),
       seen.every((v) => v.titleLeft === null || v.titleLeft === seen[0].titleLeft) && noSheet.every((v) => v.edge === seen[0].titleLeft) && (vp.width >= 640 || seen.every((v) => v.edge === 16)), JSON.stringify(seen.map((v) => [v.step, v.titleLeft, v.edge])));
     const prac = seen.filter((v) => v.step === 'practice' || v.step === 'mixed');
-    ok(N + ': the trail has a stop for each practice problem and one pin, on the problem she is at (its tick once it is solved); the heading says the count in words; a flag at the end',
+    ok(N + ': the trail has a stop for each practice problem and one pin, on the current problem (its tick once it is solved); the heading says the count in words; a flag at the end',
       prac.length >= 4 && prac.every((v) => { const m = /(\d+)\D+(\d+)/.exec(v.title); return v.marks && v.marks.length === Number(m[2]) && v.marks[Number(m[1]) - 1] === (v.go && v.go.id === 'ss-next-fb' ? 'done' : 'now') && v.pins === (v.go && v.go.id === 'ss-next-fb' ? 0 : 1) && v.marks.slice(0, Number(m[1]) - 1).every((x) => x === 'done') && v.flag; }), JSON.stringify(prac.map((v) => [v.title, v.marks, v.pins])));
     ok(N + ': "' + S['ss-stop'] + '" is in the bar with its whole name on every sheet, 44 px tall', seen.filter((v) => v.step === 'practice' || v.step === 'exit').some((v) => v.stop) && seen.filter((v) => v.stop && v.step !== 'learn').every((v) => v.stop.inBar && v.stop.name === S['ss-stop'] && v.stop.h >= 44), JSON.stringify(seen.map((v) => v.stop)));
     ok(N + ': "' + S['ho-show'] + '" waits for the closing screen', seen.slice(0, -1).every((v) => !v.teacher && !v.teacherEnd) && seen[seen.length - 1].teacherEnd, JSON.stringify(seen.map((v) => [v.step, v.teacher, v.teacherEnd])));
@@ -29076,7 +29076,7 @@ async function trailChecks(browser) {
     const b = await at();
     await page.evaluate(() => window.scrollBy(0, 260)); await settle(page);
     const c = await at();
-    ok(N + ': a stop for each question, the pin on the one she is at, the ones behind it walked; for the eye only, beside the words "' + b.title + '"', a.hidden === 'true' && a.text === '' && a.marks === ['now'].concat(Array(8).fill('todo')).join(' ') && b.marks === ['walked', 'now'].concat(Array(7).fill('todo')).join(' ') && b.title === fill('en', 'rg-progress', { n: 2, count: 9 }), JSON.stringify([a, b]));
+    ok(N + ': a stop for each question, the pin on the current one, the ones behind it walked; for the eye only, beside the words "' + b.title + '"', a.hidden === 'true' && a.text === '' && a.marks === ['now'].concat(Array(8).fill('todo')).join(' ') && b.marks === ['walked', 'now'].concat(Array(7).fill('todo')).join(' ') && b.title === fill('en', 'rg-progress', { n: 2, count: 9 }), JSON.stringify([a, b]));
     ok(N + ': it stays in view while the question scrolls, inside the page' + (vp.width < 640 ? '; the question starts 16 px from the edge' : ''), c.top >= 0 && c.top <= 80 && c.right <= c.iw && !c.side && (vp.width >= 640 || a.left === 16), JSON.stringify([a, c]));
     ok(N + ': no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();

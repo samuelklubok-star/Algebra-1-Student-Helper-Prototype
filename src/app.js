@@ -8460,8 +8460,8 @@
   }
   // ---- "Trail", step R6: one progress component for a task with stops (a running session's bar, a Regents set): the
   // stops in a row, joined by a path that is solid where it was walked and dashed ahead. A walked stop is a green disc
-  // with a tick, the stop she is at is the pin of the check-up's trail, a stop ahead is a ring, and the end of the way is a
-  // flag. The marks are for the eye (aria-hidden); the words beside them say where she is ("Problem 2 of 4").
+  // with a tick, the stop being done is the pin of the check-up's trail, a stop ahead is a ring, and the end of the way is a
+  // flag. The marks are for the eye (aria-hidden); the words beside them say where that is ("Problem 2 of 4").
   function trailMark(state, small) {
     var m = h('span', { class: 'trail__mark is-' + state + (small ? ' trail__mark--s' : ''), 'aria-hidden': 'true' });
     if (state === 'done') m.appendChild(icon('check'));
