@@ -12180,6 +12180,23 @@ html { scrollbar-gutter: stable; }
     return true;
   }
 
+  // Step A1b: the lines after the rounded answer (end < k <= lastIdx), read by the exact check the way it reads a line
+  // after the last exact line: the same work with the rounded lines left blank. Such a line may be a note in words, side
+  // work (a check like "3(3.3) = 9.9"), a line the checker cannot read, or a line that is not true: each keeps that
+  // verdict on its own line. The one thing that is no tail is a line the exact check takes as a correct step: the work
+  // went on exactly after a rounded value, so the result is null and that value keeps its exact verdict
+  // (rounded-early), as it always did. R: the exact check of the whole work; ro: its options.
+  function rdTail(RD, texts, ro, R, stop, end, lastIdx) {
+    var blank = texts.slice(), k, R2 = null;
+    for (k = stop; k <= end; k++) blank[k] = '';
+    try { R2 = check(RD.base, blank, ro); } catch (e) { R2 = null; }
+    if (!R2 || !R2.ok || !R2.lines) return null;
+    // the lines before the rounded ones must read as they did (nothing there leans on the lines left blank)
+    for (k = 0; k < stop; k++) if (!R2.lines[k] || !R.lines[k] || R2.lines[k].status !== R.lines[k].status) return null;
+    for (k = end + 1; k <= lastIdx; k++) if (!R2.lines[k] || R2.lines[k].status === 'ok') return null;
+    return R2;
+  }
+
   function checkRounded(P, lineTexts, opts) {
     var RD = P.round, word = !!(opts && opts.word), T = rdTarget(P) || P, CF = rdConfig();
     var texts = lineTexts.map(rdReadable);
@@ -12201,18 +12218,29 @@ html { scrollbar-gutter: stable; }
       // the place; the last one is the answer when it is written to the place (Step A1; rounded to the place exactly on
       // "Round 62.1504 …"), or off by about one in the last place (reason 'rounding'). Anything else there keeps the
       // exact verdict.
+      // Step A1b: "the last one" is the last line of rounded numbers (`end`), not the last line of anything. Lines
+      // written after it that are no lines of numbers (words such as "so x is about 3.3", a check such as
+      // "3(3.3) = 9.9") used to end the reading here, and the rounded answer above them was then judged as a decimal
+      // rounded in the middle of the work: flagged, rounded-early. They are the tail now (rdTail): each gets the verdict
+      // the exact check gives such a line after an answer (a note, side work, "I can't read this line", or a line
+      // that is not true, flagged on its own line), and the rounded answer is judged as the answer. A correct exact
+      // step after a rounded value is still no tail: that value was rounded early (RD21).
+      var end = lastIdx;
+      while (end > stop && rdLineValues(texts[end], P, E, true) === null) end--;
       var verdicts = [], written = [], chain = true, j;
-      for (j = stop; j <= lastIdx && chain; j++) {
+      for (j = stop; j <= end && chain; j++) {
         if (!normalize(texts[j])) { verdicts[j] = null; continue; }
-        var W = rdLineValues(texts[j], P, E, j === lastIdx), vd = rdVerdict(W, E, RD.place);
-        if (vd === 'within' && RD.required && j === lastIdx && !rdExact(W, E, RD.place)) vd = 'rounding';
-        if (vd === 'within' || (vd === 'rounding' && j === lastIdx)) verdicts[j] = vd; else chain = false;
+        var W = rdLineValues(texts[j], P, E, j === end), vd = rdVerdict(W, E, RD.place);
+        if (vd === 'within' && RD.required && j === end && !rdExact(W, E, RD.place)) vd = 'rounding';
+        if (vd === 'within' || (vd === 'rounding' && j === end)) verdicts[j] = vd; else chain = false;
         written[j] = vd === 'within' && rdWritten(W, RD.place);
       }
+      var tail = null;
+      if (chain && end < lastIdx) { tail = rdTail(RD, texts, ro, R, stop, end, lastIdx); if (!tail) chain = false; }
       if (chain) {
         var prev = R.lastOkIndex;
         if (word && R.modelIndex < 0) { R.modelIndex = stop; R.lines[stop].model = true; }
-        for (j = stop; j <= lastIdx; j++) {
+        for (j = stop; j <= end; j++) {
           var r = R.lines[j];
           clear(r);
           if (!normalize(texts[j])) { r.status = 'empty'; continue; }
@@ -12231,13 +12259,34 @@ html { scrollbar-gutter: stable; }
         }
         R.firstUnreadable = -1;
         R.message = null; R.messageKey = null; R.messageParams = null;
-        if (verdicts[lastIdx] === 'within') {
-          R.firstWrong = -1; R.lastOkIndex = lastIdx;
+        if (verdicts[end] === 'within') {
+          R.firstWrong = -1; R.lastOkIndex = end;
           if (word && R.modelIndex === stop && T.kind === 'statement' && !(opts && opts.modelGiven)) { R.state = 'need-equation'; withMsg(R, 'need-equation', { v: T.variable }); }
           // Step A1: the right value, not written to the place yet (3.33 or 3.30 to the tenth): nothing flagged, keep going
-          else if (CF.strictLast && !written[lastIdx]) { R.state = 'incomplete'; R.unrounded = true; withMsg(R, 'fin-round'); }
+          else if (CF.strictLast && !written[end]) { R.state = 'incomplete'; R.unrounded = true; withMsg(R, 'fin-round'); }
           else R.state = 'complete';
-        } else { R.firstWrong = lastIdx; R.lastOkIndex = prev; R.state = 'wrong'; }
+        } else { R.firstWrong = end; R.lastOkIndex = prev; R.state = 'wrong'; }
+        if (tail) {
+          // Step A1b: the lines after the answer. Under a flagged answer they are not checked (as after any flagged
+          // line); under an answer that is fine each takes the exact check's verdict, and a line it cannot read or a
+          // line that is not true there decides the state, as it does after any answer
+          var flagged = verdicts[end] !== 'within', k;
+          for (k = end + 1; k <= lastIdx; k++) {
+            if (!normalize(texts[k])) { clear(R.lines[k]); R.lines[k].status = 'empty'; continue; }
+            if (flagged) { clear(R.lines[k]); R.lines[k].status = 'unchecked'; continue; }
+            var tl = tail.lines[k];
+            tl.raw = lineTexts[k];
+            if (tl.prevIndex !== undefined) tl.prevIndex = end;
+            R.lines[k] = tl;
+          }
+          if (!flagged && (tail.firstWrong > end || tail.firstUnreadable > end)) {
+            R.firstWrong = tail.firstWrong > end ? tail.firstWrong : -1;
+            R.firstUnreadable = tail.firstUnreadable > end ? tail.firstUnreadable : -1;
+            delete R.unrounded;
+            if (R.firstWrong >= 0) { R.state = 'wrong'; R.message = null; R.messageKey = null; R.messageParams = null; }
+            else { R.state = 'unreadable'; R.message = tail.message || null; R.messageKey = tail.messageKey || null; R.messageParams = tail.messageParams || null; }
+          }
+        }
         return R;
       }
     }

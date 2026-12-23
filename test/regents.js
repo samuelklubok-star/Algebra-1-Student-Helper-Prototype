@@ -341,6 +341,78 @@ ok(cr(Object.assign(clone(ROUND), { calculator: false }), ['x = (−3 ± √17)/
     ok(r.state === 'incomplete' && r.messageKey === 'fin-round' && r.unrounded === undefined && !c.finished && !c.round, `a data question's "now round" with the description still missing is not finished work (${r.state}, ${r.unrounded}, ${c.key} ${c.earned})`);
   }
 }
+// (Step A1b) A correctly rounded answer never costs the rounding credit, whatever else its line holds. Before, any ±,
+// / or ^ on the last line read as "left unrounded": "x ≈ ±2.2", the one-line "2.5 ÷ 3 ≈ 0.83" and "5500(1.02)^6 ≈ 6194"
+// each lost a credit. Now the engine's own word comes first (`unrounded` on the result, `rounded` on the answer line),
+// and where it gives none the value the line ENDS WITH decides. A value that really is left unrounded (a fraction, a
+// root, a place too many) is still one rounding error. The answer line is the last line that checks out: a check or a
+// note written under it is not the answer.
+{
+  const SC = require('../src/steps-config.js');
+  const mk = (n, text, solution, more) => Object.assign({ id: 'rg-2-rounded-' + n + '-9', part: 2, type: 'cr', credits: 2, skills: ['num-accuracy'], category: 'N', kind: 'plain', text, solution, calculator: true, teacherChecks: [], rubric: {}, template: 'rounded-' + n, seed: 9 }, more || {});
+  const SQ5 = mk('square', 'Solve x² = 5. Round to the nearest tenth.', ['x ≈ ±2.2']);
+  const SQ625 = mk('square-exact', 'Solve x² = 6.25. Round to the nearest tenth.', ['x = ±2.5']);
+  const DIV = mk('quotient', 'Simplify 2.5 ÷ 3. Round to the nearest hundredth.', ['0.83']);
+  const EXPO = mk('power', 'Evaluate 5500(1.02)^t for t = 6. Round to the nearest whole number.', ['5500(1.02)^6', '6194']);
+  const LIN = mk('linear', 'Solve 3x = 11. Round to the nearest tenth.', ['x ≈ 3.7']);
+  const AT = mk('at-place', 'Solve 4x = 10. Round to the nearest tenth.', ['x = 2.5']);
+  const SD = mk('sd', 'Find the sample standard deviation of 5, 14, 18, 16, 9, 10. Round to the nearest tenth.', ['s ≈ 4.9'], { skills: ['stat-std-dev'], category: 'S' });
+  [SQ5, SQ625, DIV, EXPO, LIN, AT, SD].forEach((it) => { const bad = RG.validate(it, DEPS); ok(bad.length === 0, `${it.id} keeps every rule of the format (${bad.join('; ')})`); });
+  const full = (c) => c.round === undefined && c.errors.length === 0 && c.line === null && c.finished === true;
+  const oneRounding = (n) => (c) => c.round === true && c.finished === true && c.line === n && types(c) === 'rounding' && c.errors.length === 1 && c.errors[0].mistake === R.credit.roundMistake;
+  // a right answer, rounded to the place: full credit
+  level(SQ5, ['x ≈ ±2.2'], 2, 'full', 'A1b: both roots written with ± and rounded to the tenth (it lost a credit)', full);
+  level(SQ5, ['x = ±2.2'], 2, 'full', 'A1b: the same with = (it lost a credit)', full);
+  level(SQ5, ['x ≈ 2.2 or x ≈ −2.2'], 2, 'full', 'A1b: the two roots written out (full before too)', full);
+  level(SQ5, ['x^2 = 5', 'x ≈ ±2.2'], 2, 'full', 'A1b: a line with a power, then the ± answer', full);
+  level(DIV, ['2.5 ÷ 3 ≈ 0.83'], 2, 'full', 'A1b: the quotient and its rounded value on one line (it lost a credit)', full);
+  level(EXPO, ['5500(1.02)^6 ≈ 6194'], 2, 'full', 'A1b: a power in a correctly rounded line (it lost a credit)', full);
+  level(EXPO, ['5500(1.02)^6 = 6194'], 2, 'full', 'A1b: the same with =', full);
+  level(SQ625, ['x = ±2.5'], 2, 'full', 'A1b: the exact answer already at the place, written with ± (it lost a credit)', full);
+  level(AT, ['x = 2.5'], 2, 'full', 'A1b: the exact answer already at the place', full);
+  level(SD, ['s = √(118/5) ≈ 4.9'], 2, 'full', 'A1b: a standard deviation with its root and the rounded value on one line (it lost a credit)', full);
+  level(SD, ['s ≈ 4.9'], 2, 'full', 'A1b: the standard deviation alone', full);
+  ok(msg0(SQ5, ['x ≈ ±2.2']) === 'rg-msg-full {"earned":2,"of":2,"n":null,"all":2}', 'A1b: "x ≈ ±2.2" reads the full-credit sentence, never "Round your answer ..."');
+  // a right answer that IS left unrounded: still exactly one rounding error
+  level(LIN, ['x = 11/3'], 1, 'slip', 'A1b: a fraction that is the unrounded answer: still one rounding error', oneRounding(1));
+  level(SQ5, ['x = ±√5'], 1, 'slip', 'A1b: the exact radical form: still one rounding error', oneRounding(1));
+  level(ROUND, ['x = (−3 ± √17)/2'], 1, 'slip', 'A1b: the quadratic formula\'s exact roots: still one rounding error', oneRounding(1));
+  level(SQ5, ['x ≈ ±2.24'], 1, 'slip', 'A1b: ± with a place too many: still one rounding error', oneRounding(1));
+  level(DIV, ['2.5 ÷ 3 ≈ 0.833'], 1, 'slip', 'A1b: the one-line quotient with a place too many: still one rounding error', oneRounding(1));
+  level(DIV, ['2.5 ÷ 3'], 0, 'none', 'A1b: the quotient left as it is, is not finished work (as before)');
+  level(EXPO, ['5500(1.02)^6', '6193.9'], 1, 'slip', 'A1b: the power, then its value with a place too many: still one rounding error', oneRounding(2));
+  level(AT, ['x = 5/2'], 1, 'slip', 'A1b: the exact answer at the place left as a fraction: one rounding error, as before', oneRounding(1));
+  level(SD, ['s = √(118/5)'], 0, 'none', 'A1b: a standard deviation left as a root is not finished work for the data checker (as before)');
+  // the answer line is the line that checks out last: a check or a note under it is not the answer
+  level(LIN, ['x ≈ 3.7', '3(3.7) = 11.1'], 2, 'full', 'A1b: a check line under the rounded answer (the engine flagged the answer; a teacher would decide)', full);
+  level(LIN, ['x ≈ 3.67', '3(3.67) = 11.01'], 1, 'slip', 'A1b: a check line under an answer with a place too many: one rounding error, on the answer line', oneRounding(1));
+  level(LIN, ['x ≈ 3.67', 'the answer is rounded'], 1, 'slip', 'A1b: a note under an answer with a place too many: the rounding error is on the answer line, not on the note', oneRounding(1));
+  {
+    const words = cr(LIN, ['x ≈ 3.7', 'so x is about 3.7']), plain = cr(TWO, TWO.solution.concat(['so x is about 4']));
+    ok(words.key === 'unreadable' && words.line === 2 && words.errors.length === 0 && plain.key === 'unreadable' && plain.line === TWO.solution.length + 1 && RG.message(words) === null && RG.message(plain) === null,
+      `A1b: words the checker cannot read under the rounded answer: the same as on a question with no rounding (a line to fix; no slip on the answer) (${words.key} line ${words.line}, ${plain.key} line ${plain.line})`);
+    const falseCheck = cr(LIN, ['x ≈ 3.7', '3(3.7) = 11']);
+    ok(falseCheck.line === 2 && falseCheck.errors.length === 1 && falseCheck.errors[0].line === 2 && falseCheck.errors[0].type !== 'rounding', `A1b: a check that is not true under the rounded answer: that line is the slip, not the answer (${falseCheck.key}, line ${falseCheck.line}, ${types(falseCheck)})`);
+  }
+  // with the engine's rule set back (it finishes unrounded work again and marks no result) notRounded() reads the
+  // line by itself: the same credit either way, for the rounded shapes and the unrounded ones
+  {
+    const eng = (item, lines) => S.check(item.text, lines, item.word ? { word: true } : undefined);
+    const rows = [[SQ5, ['x ≈ ±2.2']], [SQ5, ['x = ±2.2']], [SQ5, ['x ≈ 2.2 or x ≈ −2.2']], [SQ5, ['x^2 = 5', 'x ≈ ±2.2']], [DIV, ['2.5 ÷ 3 ≈ 0.83']], [EXPO, ['5500(1.02)^6 ≈ 6194']], [SQ625, ['x = ±2.5']], [AT, ['x = 2.5']], [SD, ['s = √(118/5) ≈ 4.9']],
+      [LIN, ['x = 11/3']], [SQ5, ['x = ±√5']], [ROUND, ['x = (−3 ± √17)/2']], [SQ5, ['x ≈ ±2.24']], [DIV, ['2.5 ÷ 3 ≈ 0.833']], [EXPO, ['5500(1.02)^6', '6193.9']], [AT, ['x = 5/2']], [LIN, ['x ≈ 3.7', '3(3.7) = 11.1']], [LIN, ['x ≈ 3.67', '3(3.67) = 11.01']]];
+    const read = (x) => { const c = cr(x[0], x[1]); return [c.key, c.earned, c.of, !!c.round, c.line, types(c)].join(' '); };
+    const now = rows.map(read), keep = SC.rounding;
+    let old = null, marks = null;
+    try {
+      SC.rounding = { strictLast: false, exactFinishes: true };
+      marks = rows.map((x) => { const r = eng(x[0], x[1]); return r.state + (r.unrounded ? '!' : ''); });
+      old = rows.map(read);
+    } finally { SC.rounding = keep; }
+    ok(marks.every((m) => m === 'complete'), `A1b: with the rule set back the engine finishes every one of these and marks none unrounded (${marks.join(', ')})`);
+    ok(JSON.stringify(now) === JSON.stringify(old), `A1b: the credit is the same with the engine's rounding rule as shipped and set back (${now.join(' | ')} / ${(old || []).join(' | ')})`);
+    ok(now.slice(0, 9).every((x) => /^full 2 2 false/.test(x)) && now.slice(9, 16).every((x) => /^slip 1 2 true/.test(x)), `A1b: nine rounded answers in full, seven unrounded ones with one rounding error (${now.join(' | ')})`);
+  }
+}
 // (skeptic review) "find r and describe the strength and direction": the app checks every credit, and the strength is needed
 level(RDESC, ['r ≈ 0.88, strong positive association'], 4, 'full', 'r, the strength and the direction: all 4 (nothing left for the teacher)', (c) => c.of === 4 && c.teacher.credits === 0);
 level(RDESC, ['r ≈ 0.88, positive'], 2, 'step', 'r and the direction, no strength: the r-found step (it was full credit)', (c) => c.step === 'r-found' && !c.finished);
