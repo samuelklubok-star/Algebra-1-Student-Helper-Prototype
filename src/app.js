@@ -10565,7 +10565,7 @@
     el.focus({ preventScroll: true });
     var it = el.closest('.which-item'), title = $('which-title'), v = whichView();
     // the tenth equation is sorted and its reason said: the sort's end, with the way on, once
-    if (v && v.ready && !WMS.ended && el.name.indexOf('wmr-') === 0) { WMS.ended = true; modeLandFit([title, $('which-ready')], [$('which-mixed').parentNode]); return; }
+    if (v && v.ready && !WMS.ended && el.name.indexOf('wmr-') === 0) { WMS.ended = true; modeLandFit([title, $('which-ready')], [$('which-mixed').parentNode], { clean: true }); return; }
     modeLandFit([title, it], [it, it.querySelector('.choices')]);   // the equation and all that is said about it
   }
   // a pick that is no first move, or the other reason, keeps its mark when another one is picked (as in every list of choices)
@@ -10601,7 +10601,7 @@
     }
     pathStatus(t('wm-mixed-title', { n: v.mixed.index + 1, k: v.mixed.count }) + ' ' + t('wm-mixed-intro'));
     var b = document.querySelector('#which-pick button');
-    if (b) { b.focus({ preventScroll: true }); modeLandFit([$('which-mixed-title'), $('problem-line')], [$('which-pick')]); }
+    if (b) { b.focus({ preventScroll: true }); modeLandFit([document.querySelector('#view-practice > #topic-body > .mode .mode__head'), $('which-mixed-title'), $('problem-line')], [$('which-pick')], { clean: true }); }
   }
   // what the end of a mixed set may say: "picked and solved" only when every equation was; else how many were solved
   function whichEndWords(v) {
@@ -10629,7 +10629,7 @@
     renderAll();
     // the ten are sorted: the sort's end with the way on; else the equation the sort is at
     var end = $('which-mixed'), title = $('which-title'), list = $('which-items'), it = list ? list.children[whichAt(list)] : null, first = it ? it.querySelector('input') : null;
-    if (end) { WMS.ended = true; title.focus({ preventScroll: true }); modeLandFit([title], [end.parentNode]); }
+    if (end) { WMS.ended = true; title.focus({ preventScroll: true }); modeLandFit([title], [end.parentNode], { clean: true }); }
     else if (first) { first.focus({ preventScroll: true }); modeLandFit([title, it], [it, it.querySelector('.choices')]); }
   }
   // from a tree node's box: the Practice tab, this topic

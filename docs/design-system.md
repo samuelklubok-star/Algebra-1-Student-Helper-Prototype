@@ -859,7 +859,7 @@ the style rules hang on that.
 
 | Part | Function | Drawn as |
 |---|---|---|
-| The label and the title | `modeHead` | the way's name, small, in capitals (`.mode__name`); one title (`.mode__title`, 22 px), with a small control or the set's trail at its end |
+| The label and the title | `modeHead` | the way's name, small, in capitals (`.mode__name`); one title (`.mode__title`, 22 px), with a small control or the set's trail at its end. `links`: small quiet links at the end of the name's own row ("Skip this problem", "Back to the sort", "Change the problem"), so the head is as tall with them as without |
 | The problem | `.mode__problem` | one size and face, as on the sheet; a story in the body face |
 | The step | `.mode__step` | what to do now, bold |
 | The choices | `modeChoice` | the one choice list ("Buttons", above) |
@@ -867,6 +867,18 @@ the style rules hang on that.
 | The student's own words | `modeYours` | "Your words:" and what was typed |
 | The actions | `modeActs` | one row: the filled button first, then outlined ones, then quiet links |
 
+What was said about a pick stands over the choices, right under the question, in every way. A pick says "Yes" (`choice-yes`) or
+"Not this one" (`choice-tried`), and nothing else. No radio circle is drawn: in the sort the radio covers its choice unseen,
+so the keys work as in any radio group. A student's lines look the same in Find the mistake and in Like terms' Watch
+(`.find-line`).
+
+**What is done steps back.** In Find the mistake the right choice alone stays after the pick, then goes into its line; the
+math keys wait behind "Math keys"; on a phone the thanks and "Your words" are away while the line is fixed, and in a window
+under 40rem tall the lines after the slip too. On My own problem the form is one link, "Change the problem", once a problem
+is on the sheet (`#own-box[data-form="away"]`). A sort's equation is as tall as what it holds (`--item-h`).
+
+**An end says what was done.** The sort ends with "You sorted all 10 equations", a mixed set with how many were solved, a
+Regents set with the credits, first. Words of praise are only for what the student did.
 Every one of them starts at one left edge, the sheet's own text edge (`--text-edge`; 16 px on a phone). A word problem's
 label ("Word problem") is over its story.
 
@@ -874,8 +886,10 @@ label ("Word problem") is over its story.
 outlined while another way has the tab. On My own problem, Check my work waits until there is a problem or a line to
 check, so "Use this problem" is the filled one first.
 
-**Where the page lands** (`modeLand`): opening a way from its pill brings its card to the top of the window; after a pick
-the page moves only as far as it takes to show the feedback and the way on, by its own arithmetic. When the work opens on
+**Where the page lands** (`modeLand`, `modeLandFit`): opening a way from its pill brings its card to the top of the window; after a pick
+the page moves only as far as it takes to show the feedback and the way on, by its own arithmetic. `modeLandFit(firsts, lasts, { next })`
+takes the first pair that fits: the title with the last button, else the problem, else the line before the slip, else the
+slip line, and at last the step with its main button. When the work opens on
 the sheet (`sheetLand`), the problem, the empty line and Check my work are in the window. At a slip the line before stays
 over the flagged one. No landing cuts the top bar, a line of words or a control at the window's edge or under a pinned
 row (`landClean`): it may move the page up to 200 px further for that, never so far that the step or its button leaves
@@ -887,18 +901,21 @@ run of math before it runs over the edge, also in projector view. The grey words
 before they lose a digit, and end with "…" on the smallest.
 
 **One press answers one step** (`modeTurn`). What a press opens often has something else to press at the same place, so
-for `diagnostic.quick.pressGuardMs` nothing in the view takes the pointer (`.is-turning`) and no choice looks pointed at
-until the pointer moves (`.is-still`). On a Regents set this matters: the first pick is the one that counts. Keys are
+for `diagnostic.quick.pressGuardMs` nothing on the page takes the pointer, the footer's folds and the text boxes neither
+(`.is-turning` on `<html>`), and no choice looks pointed at until the pointer moves (`.is-still`). On a Regents set this matters: the first pick is the one that counts. Keys are
 never held back.
 
 **Regents practice** has two things of its own. The line about the calculator is in "You are here", beside the set. On
 shown work, "How this would earn credit" and "Next question" are one block (`rgWayPlace`): right under the green band
-after a solve, else in the coach's card. "Like the real day" puts "Hand in" in Check's place, in the pinned row. That view
+after a solve (on a phone "Next question" then stays at the window's bottom, as "Next problem" does), else under the
+coach's card; on a phone it is on the sheet's white there, never on the amber. "Like the real day" puts "Hand in" in Check's place, in the pinned row. That view
 and the projector view make the whole card larger by scaling the type tokens, so nothing in it keeps the old size.
 
 `test/e2e.js` `E2E_ONLY=frame` walks every way with no opt-out at 1366x768, 390x844, 768 px and 320 px (Spanish, letters 8%
 wider), eight "Find the mistake" problems with long lines and choices to their end, and the pictures of Like terms practice
-with Extra large text, and holds all of this.
+with Extra large text, and holds all of this. `E2E_ONLY=frame-press` reads the page right after each press, also at 320x568
+and with Extra large text: what the step is about is in the window with its button, the page says only what was done, and
+the second of two presses 120 or 300 ms apart reaches nothing.
 
 ### The skill tree tab (step R7)
 

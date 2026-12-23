@@ -30578,7 +30578,7 @@ async function frameChecks(browser) {
     await page.evaluate((o) => { const c = window.StepCheckTreeConfig.regents; c.seed = o.seed; Object.keys(o.set).forEach((k) => { c.set[k] = o.set[k]; }); }, { seed, set: over });
     const stops = [], tried = {}, right = {};
     // want: the filled buttons; way: whose card; name: its label
-    const stop = async (what, want, name) => { await settle(page); await settle(page); const a = await look(page); stops.push(Object.assign({ what, want, label: name }, a)); return a; };
+    const stop = async (what, want, name) => { await ready(page); await settle(page); await settle(page); const a = await look(page); stops.push(Object.assign({ what, want, label: name }, a)); return a; };
     const pill = async (id) => { if (!(await seen(page, '#tab-' + id))) { if (!(await seen(page, '#mode-fold-sum'))) await tap(page, '#pick-fold-sum'); if (!(await seen(page, '#tab-' + id))) await tap(page, '#mode-fold-sum'); } await tap(page, '#tab-' + id); };
 
     await page.waitForSelector('#qc-can');
@@ -30735,8 +30735,8 @@ async function frameChecks(browser) {
     ok(N + ': the session\'s start button is outlined at every stop', stops.every((x) => x.start !== true), J(stops.filter((x) => x.start === true).map((x) => x.what)));
     // ---- one look for a choice set aside, one for the right one
     const T = Object.keys(tried), G = Object.keys(right), one = (o) => new Set(Object.keys(o).map((k) => o[k] && o[k].look)).size === 1;
-    ok(N + ': a choice that was tried looks the same in ' + T.join(', ') + ', and says "' + S['choice-tried'] + '"', T.length === 4 && one(tried) && T.every((k) => tried[k].say === S['choice-tried'] || k === 'which'), J(tried));
-    ok(N + ': so does the right one in ' + G.join(', ') + ', with its tick and its words', G.length === 4 && one(right) && G.every((k) => right[k].say.length > 1), J(right));
+    ok(N + ': a choice that was tried looks the same in ' + T.join(', ') + ', and says "' + S['choice-tried'] + '"', T.length === 4 && one(tried) && T.every((k) => tried[k].say === S['choice-tried']), J(tried));
+    ok(N + ': so does the right one in ' + G.join(', ') + ', with its tick and "' + S['choice-yes'] + '"', G.length === 4 && one(right) && G.every((k) => right[k].say === S['choice-yes']), J(right));
     ok(N + ': no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
@@ -31231,7 +31231,7 @@ async function frameFixChecks(browser) {
     await page.fill('#custom-problem', 'Solve 3x + 5x + 4 = 20'); await tap(page, '#own-use'); await page.waitForSelector('#own-box[data-stage="confirm"]'); await tap(page, '#own-use'); await page.waitForSelector('#own-box[data-form="away"]');
     await typed(page, ['8x + 4 = 20', '8x = 16', 'x = 2']); await page.waitForSelector('#feedback-body .solved-band'); await tap(page, '#next-win');
     const nx = await hidden(page, ['#own-title', '#custom-problem', '#own-use']), top = await page.evaluate(() => Math.round(document.querySelector('#own-box').getBoundingClientRect().top));
-    ok(N + 'My own problem, "' + S['btn-next-problem'] + '": the empty box and its button' + (phone ? ', at the top of the window (not the picker over it)' : ''), nx.length === 0 && (!phone || top < 40), nx.join(', ') + ' the card at ' + top);
+    ok(N + 'My own problem, "' + S['next-win'] + '": the empty box and its button' + (phone ? ', at the top of the window (not the picker over it)' : ''), nx.length === 0 && (!phone || top < 40), nx.join(', ') + ' the card at ' + top);
     ok(N + 'no page errors', errors.length === 0, errors.join(' | '));
   });
 

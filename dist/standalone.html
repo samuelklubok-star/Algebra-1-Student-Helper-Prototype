@@ -47210,7 +47210,7 @@ StepCheckBoot.add("app.js", (function () {
     if (!el) return;
     el.focus({ preventScroll: true });
     var it = el.closest('.which-item'), title = $('which-title'), v = whichView();
-    if (v && v.ready && !WMS.ended && el.name.indexOf('wmr-') === 0) { WMS.ended = true; modeLandFit([title, $('which-ready')], [$('which-mixed').parentNode]); return; }
+    if (v && v.ready && !WMS.ended && el.name.indexOf('wmr-') === 0) { WMS.ended = true; modeLandFit([title, $('which-ready')], [$('which-mixed').parentNode], { clean: true }); return; }
     modeLandFit([title, it], [it, it.querySelector('.choices')]);
   }
   function whichTried(item, value, clear) { var T = WMS.tried[item] || (WMS.tried[item] = {}); if (clear) { delete T.rewrite; delete T.takes; } if (value) T[value] = true; }
@@ -47243,7 +47243,7 @@ StepCheckBoot.add("app.js", (function () {
     }
     pathStatus(t('wm-mixed-title', { n: v.mixed.index + 1, k: v.mixed.count }) + ' ' + t('wm-mixed-intro'));
     var b = document.querySelector('#which-pick button');
-    if (b) { b.focus({ preventScroll: true }); modeLandFit([$('which-mixed-title'), $('problem-line')], [$('which-pick')]); }
+    if (b) { b.focus({ preventScroll: true }); modeLandFit([document.querySelector('#view-practice > #topic-body > .mode .mode__head'), $('which-mixed-title'), $('problem-line')], [$('which-pick')], { clean: true }); }
   }
   function whichEndWords(v) {
     var T = v.tally;
@@ -47268,7 +47268,7 @@ StepCheckBoot.add("app.js", (function () {
     resetWork(['']);
     renderAll();
     var end = $('which-mixed'), title = $('which-title'), list = $('which-items'), it = list ? list.children[whichAt(list)] : null, first = it ? it.querySelector('input') : null;
-    if (end) { WMS.ended = true; title.focus({ preventScroll: true }); modeLandFit([title], [end.parentNode]); }
+    if (end) { WMS.ended = true; title.focus({ preventScroll: true }); modeLandFit([title], [end.parentNode], { clean: true }); }
     else if (first) { first.focus({ preventScroll: true }); modeLandFit([title, it], [it, it.querySelector('.choices')]); }
   }
   function whichOpen() {
