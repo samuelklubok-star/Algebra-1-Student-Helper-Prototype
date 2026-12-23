@@ -691,12 +691,6 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .path-msg { margin: 0; display: flex; gap: var(--space-2); align-items: flex-start; padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); background: var(--ok-soft); color: var(--ink); }
 .path-msg .ico { display: inline-grid; color: var(--ok); }
 .path-msg svg { width: 1.1rem; height: 1.1rem; }
-.path-lines { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .35rem; }
-.path-line { display: grid; grid-template-columns: 2rem minmax(0, 1fr); align-items: baseline; gap: .1rem var(--space-2); padding: var(--space-2) var(--space-3); border: 1px solid var(--rule);
-  border-radius: var(--radius-sm); background: var(--sheet); }
-.path-line__no { color: var(--ink-3); font-weight: 700; text-align: right; }
-.path-line__text { font-size: var(--t-md); min-width: 0; overflow-wrap: anywhere; }
-.path-line .row-badge { grid-column: 2; margin: var(--space-1) 0 0; }
 .path-pic { margin: 0; display: flex; flex-direction: column; gap: .4rem; }
 .path-pic__box { min-width: 0; }
 .path-pic svg { max-width: 100%; height: auto; }
@@ -2186,6 +2180,7 @@ a { color: var(--go-ink); }
 .page--app #ss-box:not([data-mode="run"]) > .ss-head > * { grid-column: 1 / -1; }
 .page--app #ss-box:not([data-mode="run"]) .ss-title { grid-column: 1; grid-row: 1; font-size: var(--t-sm); line-height: 1.25; }
 .page--app #ss-box:not([data-mode="run"]) .ss-note { grid-column: 1; grid-row: 2; min-width: 0; font-size: var(--t-xs); line-height: 1.35; color: var(--ink-2); }
+.page--app #ss-box:not([data-mode="run"]) > .ss-head:not(:has(.ss-note)) > .ss-title { grid-row: 1 / 3; align-self: center; }
 .page--app #ss-box:not([data-mode="run"]) .ss-stops { grid-column: 2; grid-row: 1 / 3; }
 .page--app #ss-box:not([data-mode="run"]) .ss-acts { grid-column: 3; grid-row: 1 / 3; display: flex; flex-wrap: nowrap; align-items: center; gap: var(--space-2); margin: 0; }
 .page--app #ss-box[data-form="strip"] :is(.ss-kicker, .ss-pips) { display: none; }
@@ -2699,6 +2694,12 @@ a { color: var(--go-ink); }
 .page--app .mode__title { margin: 0; min-width: 0; font-size: var(--t-xl); overflow-wrap: break-word; text-wrap: balance; }
 .page--app .mode__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); min-width: 0; }
 .page--app .mode__bar > .trail { flex: none; }
+.page--app .mode__head--links { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-4); }
+.page--app .mode__head--links > .mode__title { grid-row: 2; grid-column: 1 / -1; }
+.page--app .mode__links { grid-row: 1; grid-column: 2; display: flex; flex-wrap: wrap; justify-content: flex-end; column-gap: var(--space-5); margin-block: -.75rem; }
+.page--app .mode__links > .btn { min-height: 44px; margin: 0; padding-inline: 0; font-size: var(--t-sm); }
+@media (max-width: 47.99rem) { .page--app .mode__head--links[data-links="2"] > .mode__links { grid-row: 3; grid-column: 1 / -1; justify-content: flex-start; margin-block: -.375rem -.75rem; } }
+#view-practice:has(> #work.is-solved:not([hidden])) > #topic-body .mode__skip { display: none; }
 .page--app .mode__step { margin: 0; font-family: var(--font-heading); font-size: var(--t-lg); font-weight: 700; line-height: 1.25; letter-spacing: -.01em; color: var(--ink); text-wrap: pretty; overflow-wrap: break-word; }
 .page--app .mode__q { margin: 0; font-size: var(--t-md); font-weight: 700; line-height: 1.35; color: var(--ink); max-width: 40rem; text-wrap: pretty; }
 .page--app .mode__lede { margin: 0; font-size: var(--t-md); color: var(--ink-2); max-width: 40rem; text-wrap: pretty; }
@@ -2716,7 +2717,7 @@ a { color: var(--go-ink); }
   font: inherit; font-size: var(--t-md); font-weight: 600; line-height: 1.35; text-align: start; overflow-wrap: break-word; }
 .page--app :is(button, label).choice { cursor: pointer; }
 @media (hover: hover) { .page--app :is(button, label).choice:hover:not([aria-disabled="true"], .is-right, .is-tried, .is-still *) { border-color: var(--go); background: var(--go-soft); } }
-#view-practice.is-turning :is(button, label, summary, input[type="radio"]) { pointer-events: none; }
+:root.is-turning :is(button, a[href], label, summary, select, input[type="radio"], input[type="checkbox"], #gd-board) { pointer-events: none; }
 .page--app .choice:active:not([aria-disabled="true"], li) { filter: brightness(.94); }
 .page--app .choice:is(.is-right, .is-picked) { --edge-w: 2px; }
 .page--app .choice[aria-disabled="true"] { cursor: default; }
@@ -2730,11 +2731,8 @@ a { color: var(--go-ink); }
 .page--app .choice.is-right .choice__icon { border-radius: 50%; background: var(--ok); color: var(--on-celebrate); }
 .page--app .choice.is-right .choice__icon svg { width: .875rem; height: .875rem; stroke-width: 3; }
 .page--app .choice.is-picked .choice__tag { color: var(--go-ink); }
-.page--app .choice input { -webkit-appearance: none; appearance: none; flex: none; display: grid; place-items: center; box-sizing: border-box; width: 1.375rem; height: 1.375rem; margin: 0; border: 2px solid var(--rule-strong); border-radius: 50%; background: var(--sheet); color: var(--go); }
-.page--app .choice input:checked { border-color: currentColor; }
-.page--app .choice input:checked::before { content: ''; width: .625rem; height: .625rem; border-radius: 50%; background: currentColor; }
-.page--app .choice.is-right input { color: var(--ok); }
-.page--app .choice.is-tried input { color: var(--ink-2); }
+.page--app .choice:has(> .choice__main > input, > input) { position: relative; }
+.page--app .choice input { -webkit-appearance: none; appearance: none; position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
 .page--app .choice:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
 .page--app .choice input:focus-visible { outline: 0; }
 .page--app .choices.is-still .choice:not(.is-right, .is-tried), .page--app .choice[aria-disabled="true"]:not(.is-right, .is-tried, .is-picked) { border-color: var(--rule); color: var(--ink-2); font-weight: 400; }
@@ -2753,6 +2751,7 @@ a { color: var(--go-ink); }
 .page--app .mode-note[data-kind="hint"] > .mode-note__icon { background: var(--go-soft); color: var(--go-ink); }
 .page--app .mode__yours { margin: 0; max-width: 40rem; font-size: var(--t-md); color: var(--ink-2); overflow-wrap: anywhere; }
 .page--app .mode__yours-label { font-weight: 700; }
+.page--app .mode__box:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 .page--app .mode__box { display: block; box-sizing: border-box; width: 100%; max-width: 40rem; min-width: 0; min-height: 3rem; margin: 0; padding: var(--space-2) var(--space-3); border: 1px solid var(--rule-strong); border-radius: var(--radius); background: var(--sheet); color: var(--ink); font: inherit; font-size: var(--t-md); }
 .page--app .mode__box--math { font-family: var(--font-math); font-size: var(--t-lg); font-variant-numeric: tabular-nums; }
 .page--app textarea.mode__box { min-height: 5.5rem; line-height: 1.45; resize: vertical; }
@@ -2790,7 +2789,8 @@ a { color: var(--go-ink); }
 .page--app button.find-line { cursor: pointer; }
 .page--app button.find-line[aria-disabled="true"] { cursor: default; }
 @media (hover: hover) { .page--app button.find-line:hover:not([aria-disabled="true"], .is-still *) { background: var(--go-soft); } }
-.page--app button.find-line:focus-visible { outline-offset: -3px; }
+.page--app button.find-line:focus-visible { outline: 0; background: var(--go-soft); }
+.page--app button.find-line:focus-visible .find-line__node { outline: 3px solid var(--focus); outline-offset: 2px; }
 .page--app .find-line__gut { display: grid; grid-template-columns: minmax(0, 1fr) 1.625rem; align-items: center; justify-items: end; gap: var(--space-3); padding-inline: var(--space-2); }
 .page--app .find-line__no { font-size: var(--t-xs); font-weight: 700; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .page--app .find-line__node { display: grid; place-items: center; box-sizing: border-box; width: 1.625rem; height: 1.625rem; border-radius: 50%; }
@@ -2800,10 +2800,15 @@ a { color: var(--go-ink); }
 .page--app .find-line[data-mark="slip"] .find-line__node { border: 0; background: var(--mark); color: var(--on-mark); box-shadow: 0 0 0 4px var(--mark-soft); }
 .page--app .find-line[data-mark="after"] .find-line__node { border: 2px dashed var(--rule-strong); background: var(--sheet); }
 .page--app .find-line__text { min-width: 0; padding: var(--space-2) .5rem; font-family: var(--font-math); font-size: var(--t-lg); line-height: 1.5; letter-spacing: .01em; font-variant-numeric: tabular-nums; overflow-wrap: break-word; }
+.page--app .find-line__what { grid-column: 2 / -1; padding: 0 .5rem var(--space-2); font-size: var(--t-sm); line-height: 1.35; color: var(--ink-2); }
+.page--app .find-line__what:empty { display: none; }
 .page--app .find-line__mark { margin-inline: var(--space-2) var(--end-edge); font-size: var(--t-xs); font-weight: 700; color: var(--ink-2); }
 .page--app .find-line[data-mark="checks-out"] .find-line__mark { color: var(--ok); }
 .page--app .find-line[data-mark="slip"] { background: var(--mark-soft); }
 .page--app .find-line[data-mark="slip"] .find-line__mark { padding: .3rem .65rem; border: 2px solid var(--mark); border-radius: var(--radius-pill); background: var(--sheet); color: var(--warn); line-height: 1.2; }
+.page--app .find-write { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.page--app .find-write > .mode__box { flex: 1 1 14rem; }
+.page--app .find-keys[hidden] { display: none; }
 .page--app .find-xp { margin: calc(-1 * var(--space-1)) 0 0; display: flex; align-items: center; gap: var(--space-1); font-size: var(--t-sm); font-weight: 700; color: var(--ok); }
 .page--app .find-xp svg { width: 1.125rem; height: 1.125rem; }
 .page--app .find-skills { max-width: 40rem; }
@@ -2845,7 +2850,7 @@ a { color: var(--go-ink); }
 .page--app .which-nav:has(> .btn--quiet) { column-gap: var(--space-4); }
 .page--app .which-nav > .btn { min-height: 44px; margin: 0; }
 .page--app .which-nav__icon { display: inline-grid; }
-.page--app .which-items { position: relative; display: flex; align-items: flex-start; gap: var(--space-3); margin: 0 -6px; padding: var(--space-1) 0 6px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
+.page--app .which-items { position: relative; box-sizing: border-box; height: var(--item-h, auto); overflow-y: hidden; display: flex; align-items: flex-start; gap: var(--space-3); margin: 0 -6px; padding: var(--space-1) 0 6px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
 .page--app .which-items::-webkit-scrollbar { display: none; }
 .page--app .which-item { flex: 0 0 100%; scroll-snap-align: start; box-sizing: border-box; min-width: 0; margin: 0; padding: 0 6px; border: 0; }
 .page--app .which-item > legend { float: left; width: 100%; box-sizing: border-box; padding: 0; margin-bottom: var(--space-3); }
@@ -2865,7 +2870,7 @@ a { color: var(--go-ink); }
 .page--app #regents .mode__name { margin-bottom: calc(var(--space-1) - var(--space-3)); }
 .page--app .rg-bar { row-gap: var(--space-4); }
 .page--app .rg-bar > .rg-title { flex: 0 1 auto; }
-@media (min-height: 30rem) { .page--app #regents[data-phase="mc"] .rg-bar { position: sticky; top: 0; z-index: 5; margin-inline: calc(-1 * var(--text-edge)) calc(-1 * var(--end-edge)); padding: var(--space-2) var(--end-edge) var(--space-2) var(--text-edge); background: var(--sheet); } .page--app #regents[data-phase="mc"] .mode__name { margin-bottom: calc(-1 * var(--space-4)); } }
+@media (min-height: 40rem) { .page--app #regents[data-phase="mc"] .rg-bar { position: sticky; top: 0; z-index: 5; margin-inline: calc(-1 * var(--text-edge)) calc(-1 * var(--end-edge)); padding: var(--space-2) var(--end-edge) var(--space-2) var(--text-edge); background: var(--sheet); } .page--app #regents[data-phase="mc"] .mode__name { margin-bottom: calc(-1 * var(--space-4)); } }
 .page--app .rg-part { margin-top: calc(-1 * var(--space-2)); color: var(--ink-2); }
 .page--app .rg-part[data-part]::before { content: attr(data-part) ' · '; content: attr(data-part) ' · ' / ''; font-weight: 700; color: var(--ink); }
 .page--app .rg-notes { display: flex; flex-direction: column; gap: var(--space-1); max-width: 40rem; }
@@ -2878,6 +2883,7 @@ a { color: var(--go-ink); }
 .page--app .rg-tasks__list { margin: 0; padding-inline-start: 1.4rem; display: flex; flex-direction: column; gap: var(--space-1); line-height: 1.5; }
 .page--app .rg-after { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
 .page--app .rg-after[hidden] { display: none; }
+.page--app #work.note-under > #feedback:has(.verdict--wrong) > .rg-after { margin: var(--space-1) calc(-1 * var(--space-4)) calc(-1 * var(--space-4)) calc(-1 * var(--space-4) - 6px); padding: var(--space-4) var(--space-4) var(--space-4) calc(var(--space-4) + 6px); border-top: 1px solid var(--rule); background: var(--sheet); }
 .page--app .rg-way { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
 #work.is-solved #feedback-body > .rg-way { column-span: all; margin-block: var(--space-3); }
 #work.is-solved #feedback-body > .rg-way > .rg-credit { max-width: none; }
@@ -2905,6 +2911,10 @@ a { color: var(--go-ink); }
 @media (min-height: 30rem) { .page--app #regents[data-phase="end"] #rg-nav { position: sticky; bottom: 0; z-index: 4; margin: 0 calc(-1 * var(--end-edge)) calc(-1 * var(--space-5)) calc(-1 * var(--text-edge)); padding: var(--space-3) var(--end-edge) var(--space-4) var(--text-edge); background: var(--sheet); border-top: 1px solid var(--rule); border-radius: 0 0 var(--radius-lg) var(--radius-lg); } }
 @media (max-width: 39.99rem) and (min-height: 30rem) { .page--app #regents[data-phase="end"] #rg-nav { margin-bottom: calc(-1 * var(--space-4)); border-radius: 0; } .page--app #regents[data-phase="end"] #rg-nav > .btn--primary { flex: 1 1 auto; } }
 @media (forced-colors: active) { .page--app .rg-credit, .page--app .rg-end__lines { border: 1px solid CanvasText; } .page--app .rg-credit[data-level="full"] { border-color: Highlight; } .page--app .rg-credit .rg-credit__icon { color: CanvasText; } }
+.page--app .own-form { display: flex; flex-direction: column; gap: inherit; }
+.page--app .own-form[hidden] { display: none; }
+.page--app .own-row > .btn--quiet { justify-content: flex-start; padding-inline: 0; }
+.page--app .own-steps { align-self: flex-start; min-height: 44px; margin: 0; margin-inline-start: calc(-1 * var(--space-3) - 2px); }
 .page--app .own-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); max-width: 46rem; }
 .page--app .own-row > .mode__box { flex: 1 1 18rem; width: auto; }
 .page--app .own-row > .btn { flex: none; width: auto; min-height: 3rem; margin: 0; }
@@ -18095,7 +18105,7 @@ StepCheckBoot.add("strings.js", (function () {
     'sr-unreadable': 'This line could not be read', 'sr-unchecked': 'Not checked yet',
     'placeholder-first': 'First step, like 7x = 28', 'placeholder-word': 'An equation with {v}', 'placeholder-next': 'Next step',
     'placeholder-ineq': 'First step, like 4x < 24', 'placeholder-expr': 'First step, like 4x + 3', 'placeholder-num': 'First step, like 8 − 3', 'placeholder-factor': 'First step, like 3(x + 2)',
-    'placeholder-word-num': 'Math for the story', 'placeholder-word-expr': 'An expression with {v}',
+    'placeholder-word-num': 'Math for the story', 'placeholder-word-ineq': 'An inequality with {v}', 'placeholder-word-any': 'Write it with {v}', 'placeholder-word-expr': 'An expression with {v}',
     'placeholder-point': 'A point, like (x, y)', 'placeholder-number-line': 'A number to plot',
     'placeholder-boundary': 'Like y = mx + b', 'placeholder-choose': 'The graph’s letter',
     'placeholder-read': 'What it shows', 'placeholder-data': 'Start with the values',
@@ -18508,7 +18518,6 @@ StepCheckBoot.add("strings.js", (function () {
     'lab-flip-line': 'Every tile in the minus frame flipped. Line {n} shows the parentheses opened.',
     'lab-flip-line-plain': 'Line {n} shows the parentheses opened, with the same tiles.',
     'tab-path': 'Like terms practice',
-    'fd-intro': 'Watch one, finish one, then do one on your own.',
     'fd-progress': 'Where you are',
     'fd-level': 'Level {n} of {k}: {name}',
     'fd-level-like-x': 'Terms with x and numbers',
@@ -18544,7 +18553,7 @@ StepCheckBoot.add("strings.js", (function () {
     'fd-back-partial': 'Let’s do the next one with a little help, one step at a time.',
     'fd-back-worked': 'Let’s watch one more first.',
     'fd-last': 'You finished every level. Here are more to practice.',
-    'fd-next': 'Next problem',
+    'mode-skip': 'Skip this problem',
     'ck-why': 'One quick question: why do {a} and {b} go together?',
     'ck-why-not': 'One quick question: why don’t {a} and {b} go together?',
     'ck-why-skip': 'Skip',
@@ -18767,8 +18776,6 @@ StepCheckBoot.add("strings.js", (function () {
     'wm-bin-combine': 'Combine like terms first, on one side',
     'wm-bin-both-sides': 'Same thing to both sides first',
     'wm-eq': 'Equation {n}', 'wm-nav-prev': 'Previous', 'wm-nav-next': 'Next', 'wm-nav-count': 'Equation {n} of {k}',
-    'wm-st-works': 'works',
-    'wm-st-not': 'not a first move here',
     'wm-fb-rec': 'Your pick works, and it leaves the fewest terms to carry.',
     'wm-fb-legal': 'That move is allowed, and it is not the one with the fewest terms.',
     'wm-nudge-combine': 'Look for two terms of the same kind on one side.',
@@ -18783,8 +18790,9 @@ StepCheckBoot.add("strings.js", (function () {
     'wm-reason-yes': 'Yes, that is just what this move does.',
     'wm-reason-is-rewrite': 'This move only rewrites one side. The other side stays as it is.',
     'wm-reason-is-takes': 'This move takes the same thing off both sides. Both sides change.',
+    'wm-sorted': 'You sorted all {k} equations',
     'wm-ready': 'Ready: {n} of {k} picks were a first move that works.',
-    'wm-ready-look': 'If you like, take another look at the equations marked “not a first move here” before you go on.',
+    'wm-ready-look': 'If you like, take another look at the equations marked “Not this one” before you go on.',
     'wm-mixed-btn': 'Mixed practice',
     'wm-mixed-title': 'Mixed practice: equation {n} of {k}',
     'wm-mixed-intro': 'Pick the first move, then solve it on the sheet.',
@@ -18792,6 +18800,10 @@ StepCheckBoot.add("strings.js", (function () {
     'wm-picked': 'Your pick: {move}.',
     'wm-sheet-open': 'Now write your first line.',
     'wm-closing': 'You picked a first move for every equation and solved them.',
+    'wm-end-title': 'That is the end of this set',
+    'wm-end-some': 'You solved {n} of {k} equations in this set.',
+    'wm-end-none': 'You have not solved an equation in this set yet. You can try another set when you like.',
+    'wm-again': 'Try another set',
     'wm-mixed-none': 'Every mixed equation is already solved this visit.',
     'wm-back': 'Back to the sort',
     'wm-tree-title': 'Which move comes first?',
@@ -18817,7 +18829,6 @@ StepCheckBoot.add("strings.js", (function () {
     'find-mark-after': 'after the first slip',
     'find-mark-slip': 'first slip',
     'find-step-2': 'What happened on line {n}?',
-    'find-choice-yes': 'this one matches',
     'find-pick-yes': 'Yes, that is what happened on line {n}.',
     'find-pick-again': 'Look at line {n} again. Which choice matches what changed?',
     'find-pick-shown': 'Here is what happened on line {n}. The choice that matches is marked.',
@@ -19113,6 +19124,7 @@ StepCheckBoot.add("strings.js", (function () {
     'nm-added-whole': 'Added “{skill}” to the list.',
     'nm-removed': 'Took “{skill}” off the list.',
     'own-title': 'My own problem',
+    'own-change': 'Change the problem', 'own-keep': 'Keep the problem I had', 'own-steps': 'I already have my steps on paper',
     'own-label': 'Type your problem',
     'own-confirm': 'Is this your problem?',
     'own-reading': 'The checker reads:',
@@ -19777,7 +19789,7 @@ StepCheckBoot.add("strings.js", (function () {
     'sr-unreadable': 'No se pudo leer esta línea', 'sr-unchecked': 'Todavía sin revisar',
     'placeholder-first': 'Primero, como 7x = 28', 'placeholder-word': 'Una ecuación con {v}', 'placeholder-next': 'Siguiente paso',
     'placeholder-ineq': 'Primero, como 4x < 24', 'placeholder-expr': 'Primero, como 4x + 3', 'placeholder-num': 'Primero, como 8 − 3', 'placeholder-factor': 'Primero, como 3(x + 2)',
-    'placeholder-word-num': 'Cálculo de la historia', 'placeholder-word-expr': 'Una expresión con {v}',
+    'placeholder-word-num': 'Cálculo de la historia', 'placeholder-word-ineq': 'Una desigualdad con {v}', 'placeholder-word-any': 'Escríbelo con {v}', 'placeholder-word-expr': 'Una expresión con {v}',
     'placeholder-point': 'Un punto, como (x, y)', 'placeholder-number-line': 'Un número a marcar',
     'placeholder-boundary': 'Como y = mx + b', 'placeholder-choose': 'La letra de la gráfica',
     'placeholder-read': 'Lo que muestra', 'placeholder-data': 'Usa los valores',
@@ -20190,7 +20202,6 @@ StepCheckBoot.add("strings.js", (function () {
     'lab-flip-line': 'Cada ficha del marco con menos cambió de signo. La línea {n} muestra el paréntesis abierto.',
     'lab-flip-line-plain': 'La línea {n} muestra el paréntesis abierto, con las mismas fichas.',
     'tab-path': 'Práctica de términos semejantes',
-    'fd-intro': 'Mira uno, termina uno y luego haz uno por tu cuenta.',
     'fd-progress': 'Dónde estás',
     'fd-level': 'Nivel {n} de {k}: {name}',
     'fd-level-like-x': 'Términos con x y números',
@@ -20226,7 +20237,7 @@ StepCheckBoot.add("strings.js", (function () {
     'fd-back-partial': 'Hagamos el siguiente con un poco de ayuda, paso a paso.',
     'fd-back-worked': 'Primero veamos uno más.',
     'fd-last': 'Terminaste todos los niveles. Aquí tienes más para practicar.',
-    'fd-next': 'Siguiente problema',
+    'mode-skip': 'Saltar este problema',
     'ck-why': 'Una pregunta rápida: ¿por qué {a} y {b} van juntos?',
     'ck-why-not': 'Una pregunta rápida: ¿por qué {a} y {b} no van juntos?',
     'ck-why-skip': 'Saltar',
@@ -20589,8 +20600,6 @@ StepCheckBoot.add("strings.js", (function () {
     'wm-bin-combine': 'Juntar términos semejantes primero, en un lado',
     'wm-bin-both-sides': 'Lo mismo en los dos lados primero',
     'wm-eq': 'Ecuación {n}', 'wm-nav-prev': 'Anterior', 'wm-nav-next': 'Siguiente', 'wm-nav-count': 'Ecuación {n} de {k}',
-    'wm-st-works': 'funciona',
-    'wm-st-not': 'aquí no es un primer movimiento',
     'wm-fb-rec': 'Tu elección funciona, y es la que deja menos términos.',
     'wm-fb-legal': 'Ese movimiento se permite, y no es el que deja menos términos.',
     'wm-nudge-combine': 'Busca dos términos del mismo tipo en un lado.',
@@ -20605,8 +20614,9 @@ StepCheckBoot.add("strings.js", (function () {
     'wm-reason-yes': 'Sí, eso es justo lo que hace este movimiento.',
     'wm-reason-is-rewrite': 'Este movimiento solo reescribe un lado. El otro lado se queda igual.',
     'wm-reason-is-takes': 'Este movimiento quita lo mismo en los dos lados. Los dos lados cambian.',
+    'wm-sorted': 'Clasificaste las {k} ecuaciones',
     'wm-ready': 'Listo: {n} de {k} elecciones fueron un primer movimiento que funciona.',
-    'wm-ready-look': 'Si quieres, mira otra vez las ecuaciones marcadas «aquí no es un primer movimiento» antes de seguir.',
+    'wm-ready-look': 'Si quieres, mira otra vez las ecuaciones marcadas «Esta no» antes de seguir.',
     'wm-mixed-btn': 'Práctica mixta',
     'wm-mixed-title': 'Práctica mixta: ecuación {n} de {k}',
     'wm-mixed-intro': 'Elige el primer movimiento y luego resuélvela en la hoja.',
@@ -20614,6 +20624,10 @@ StepCheckBoot.add("strings.js", (function () {
     'wm-picked': 'Tu elección: {move}.',
     'wm-sheet-open': 'Ahora escribe tu primera línea.',
     'wm-closing': 'Elegiste un primer movimiento para cada ecuación y las resolviste.',
+    'wm-end-title': 'Este es el final del grupo',
+    'wm-end-some': 'Resolviste {n} de {k} ecuaciones de este grupo.',
+    'wm-end-none': 'Todavía no resolviste ninguna ecuación de este grupo. Puedes probar otro grupo cuando quieras.',
+    'wm-again': 'Probar otro grupo',
     'wm-mixed-none': 'Ya resolviste todas las ecuaciones mixtas de esta visita.',
     'wm-back': 'Volver a la clasificación',
     'wm-tree-title': '¿Qué movimiento va primero?',
@@ -20639,7 +20653,6 @@ StepCheckBoot.add("strings.js", (function () {
     'find-mark-after': 'después del primer desliz',
     'find-mark-slip': 'primer desliz',
     'find-step-2': '¿Qué pasó en la línea {n}?',
-    'find-choice-yes': 'esta coincide',
     'find-pick-yes': 'Sí, eso fue lo que pasó en la línea {n}.',
     'find-pick-again': 'Mira la línea {n} otra vez. ¿Qué opción coincide con lo que cambió?',
     'find-pick-shown': 'Esto fue lo que pasó en la línea {n}. La opción que coincide está marcada.',
@@ -20917,6 +20930,7 @@ StepCheckBoot.add("strings.js", (function () {
     'nm-added-whole': 'Agregaste «{skill}» a la lista.',
     'nm-removed': 'Quitaste «{skill}» de la lista.',
     'own-title': 'Mi propio problema',
+    'own-change': 'Cambiar el problema', 'own-keep': 'Seguir con el que tenía', 'own-steps': 'Ya tengo mis pasos en papel',
     'own-label': 'Escribe tu problema',
     'own-confirm': '¿Es este tu problema?',
     'own-reading': 'El revisor lee:',
@@ -21331,7 +21345,6 @@ StepCheckBoot.add("strings.js", (function () {
       'rg-mc-n': 'that choice',
       'rg-mc-p': 'the problem',
       'rg-mc-again': 'Look again and choose another answer.',
-      'rg-mc-yours': 'Your answer',
       'rg-credit-h': 'How this would earn credit',
       'rg-msg-full': 'On the Regents, this would earn all {of} credits.',
       'rg-msg-full-above': 'On the Regents, your work above line {n} would earn all {of} credits.',
@@ -21430,7 +21443,6 @@ StepCheckBoot.add("strings.js", (function () {
       'rg-mc-n': 'esa opción',
       'rg-mc-p': 'el problema',
       'rg-mc-again': 'Mira otra vez y elige otra respuesta.',
-      'rg-mc-yours': 'Tu respuesta',
       'rg-credit-h': 'Cómo ganaría crédito esto',
       'rg-msg-full': 'En el Regents, esto ganaría los {of} créditos.',
       'rg-msg-full-above': 'En el Regents, tu trabajo antes de la línea {n} ganaría los {of} créditos.',
@@ -36208,6 +36220,11 @@ StepCheckBoot.add("which.js", (function () {
     });
   }
 
+  function mixedLeft(state, avoid) {
+    var gone = (avoid || []).concat(((state && state.log) || []).filter(function (e) { return e.type === 'solved'; }).map(function (e) { return e.id; }));
+    return ((state && state.pool) || []).filter(function (p) { return !has(gone, p.id); }).length;
+  }
+
   function init(opts) {
     opts = opts || {};
     var cfg = configOf(opts.config);
@@ -36289,7 +36306,10 @@ StepCheckBoot.add("which.js", (function () {
       mixed = { index: M.index, count: M.set.length, text: cur.text, skills: cur.skills.slice(), pick: pick, verdict: mv,
         say: pick ? feedbackSay(mv, pick, cur.recommended) : [], awaiting: !pick && cfg.askMoveBeforeLine1 !== false, solved: !!M.results[M.index] };
     }
-    return { phase: state.phase, bins: BINS.slice(), items: rows, picked: picked, works: works, total: rows.length, ready: rows.length > 0 && picked === rows.length,
+    var tally = { picked: 0, solved: 0, count: M ? M.set.length : 0 };
+    if (M) for (var k = 0; k < M.set.length; k++) { if (M.picks[k] != null) tally.picked++; if (M.results[k]) tally.solved++; }
+    tally.all = tally.count > 0 && tally.solved === tally.count && tally.picked === tally.count;
+    return { phase: state.phase, bins: BINS.slice(), tally: tally, items: rows, picked: picked, works: works, total: rows.length, ready: rows.length > 0 && picked === rows.length,
       passSort: cfg.passSort, belowPass: works < cfg.passSort,
       mixed: mixed, finished: !!(state.phase === 'mixed' && M && M.index >= M.set.length), none: !!(state.phase === 'mixed' && M && M.none), count: M ? M.set.length : 0 };
   }
@@ -36321,7 +36341,7 @@ StepCheckBoot.add("which.js", (function () {
   }
 
   return { legalMoves: legalMoves, recommendedMove: recommendedMove, moveTaken: moveTaken, firstMoveOf: firstMoveOf, items: items, init: init, step: step, view: view, teacherSummary: teacherSummary,
-    unlocked: unlocked, drawMixed: drawMixed, bins: BINS.slice(), binWords: BIN_WORDS, configOf: configOf, version: VERSION };
+    unlocked: unlocked, drawMixed: drawMixed, mixedLeft: mixedLeft, bins: BINS.slice(), binWords: BIN_WORDS, configOf: configOf, version: VERSION };
 }));
 
 }));
@@ -39007,7 +39027,15 @@ StepCheckBoot.add("app.js", (function () {
         span.appendChild(mathNodes(system[2]));
       } else span.appendChild(mathNodes(method ? rest.slice(0, method.index) : rest));
       if (method) span.appendChild(h('span', { class: 'verb', text: ' ' + t('method-complete-square') }));
-    } else span.appendChild(mathNodes(text));
+    } else {
+      var es = /^\s*(resuelve|simplifica|factoriza|desarrolla|multiplica)(?:\s*:\s*|\s+(?=\S))(el sistema:)?\s*/i.exec(text || '');
+      if (es) {
+        span.appendChild(h('span', { class: 'verb', text: es[1] }));
+        span.appendChild(document.createTextNode(' '));
+        if (es[2]) { span.appendChild(h('span', { class: 'verb', text: es[2] })); span.appendChild(document.createTextNode(' ')); }
+      }
+      span.appendChild(mathNodes(es ? text.slice(es[0].length) : text));
+    }
     return span;
   }
   function lineLabel(i) { return i >= 0 ? t('line', { n: i + 1 }) : t('the-problem'); }
@@ -39533,9 +39561,10 @@ StepCheckBoot.add("app.js", (function () {
   function calmNow() { return !!(state.sampleShown && state.calm && calmOn()); }
   function openingNow() { return !!(state.calm && state.opening && calmOn()); }
   function calmSync() { var w = $('work'); if (w) w.classList.toggle('is-calm', calmNow()); ownWaitSync(); ssFormSync(); }
+  function ownWaiting() { return state.topic === 'custom' && !coreOn() && !problemText() && state.lines.every(function (l) { return !String(l || '').trim(); }); }
   function ownWaitSync() {
-    var w = $('work'), wait = state.topic === 'custom' && !coreOn() && !problemText() && state.lines.every(function (l) { return !String(l || '').trim(); });
-    if (w && w.classList.contains('is-waiting') !== wait) { w.classList.toggle('is-waiting', wait); checkLook(); }
+    var w = $('work'), wait = ownWaiting();
+    if (w && w.classList.contains('is-waiting') !== wait) { w.classList.toggle('is-waiting', wait); checkLook(); if (bandOn() && !state.result) renderFeedback(); }
   }
 
   function resetWork(lines, sample, opened) {
@@ -39617,7 +39646,7 @@ StepCheckBoot.add("app.js", (function () {
   function useCustom(text) {
     var P = S.analyzeProblem(text), O = ownState();
     O.text = String(text == null ? '' : text);
-    if (!P.ok) { O.error = true; O.stage = 'enter'; O.source = O.source === 'typed' ? null : O.source; O.note = ownNote(P); renderTopicBody(); var inp = $('custom-problem'); if (inp) { inp.focus({ preventScroll: true }); modeLand(null, $('own-msg')); } return; }
+    if (!P.ok) { O.error = true; O.stage = 'enter'; O.source = O.source === 'typed' ? null : O.source; O.note = ownNote(P); renderTopicBody(); var inp = $('custom-problem'); if (inp) { inp.focus({ preventScroll: true }); modeLandFit([$('own-title'), inp], [$('own-msg'), document.querySelector('#own-msg .field-error')]); } return; }
     var typedNew = O.stage !== 'confirm' || (O.source === 'typed' && S.normalize(O.text, { keepVerb: true }) !== S.normalize(O.confirmed || '', { keepVerb: true }));
     if (typedNew) {
       O.stage = 'confirm'; O.source = O.source && O.source !== 'typed' ? O.source : 'typed'; O.confirmed = O.text; O.error = false; O.note = '';
@@ -39655,7 +39684,7 @@ StepCheckBoot.add("app.js", (function () {
   }
   function cwOpen() {
     var O = ownState();
-    O.workOpen = true;
+    O.workOpen = true; O.open = true;
     if (state.topic !== 'custom') selectTopic('custom'); else renderAll();
     var b = $('custom-problem');
     if (b) { pfReveal(b); b.focus(); }
@@ -39690,6 +39719,7 @@ StepCheckBoot.add("app.js", (function () {
     }
     return null;
   }
+  function storyWords() { return ['story-line', 'problem-line', 'rg-tasks'].map(function (id) { var e = $(id); return e && !e.hidden ? e.textContent : ''; }).join(' '); }
   function firstPlaceholder() {
     var text = problemText();
     if (inIsText(text)) return t('in-placeholder');
@@ -39698,6 +39728,7 @@ StepCheckBoot.add("app.js", (function () {
     if (wordProblem() && checkOpts()) {
       var WP = S.analyzeProblem(text);
       if (WP.ok && WP.kind === 'expr') return WP.numeric ? t('placeholder-word-num') : t('placeholder-word-expr', { v: WP.variable || 'x' });
+      if (WP.ok && /[<>≤≥]/.test(String(WP.body || text))) return t(/inequalit|desigualdad/i.test(storyWords()) ? 'placeholder-word-ineq' : 'placeholder-word-any', { v: WP.variable || 'x' });
       return t('placeholder-word', { v: WP.variable || 'x' });
     }
     if (coreOn()) {
@@ -39867,12 +39898,13 @@ StepCheckBoot.add("app.js", (function () {
     return el;
   }
 
-  function sheetLand(i) {
+  function sheetLand(i, firsts) {
     var pl = $('problem-line'), ln = $('line-' + i), b = $('btn-check');
     if (askHold() || !pl || !ln || !pl.getClientRects().length) { focusLine(i); return; }
     focusLine(i, { preventScroll: true });
     pinSync();
-    modeLand(pl, b && b.getClientRects().length && !$('work').classList.contains('is-pinned') ? b : ln.closest('.row') || ln, { lead: true });
+    var rw = ln.closest('.row') || ln, card = '#view-practice > #topic-body > .mode ';
+    modeLandFit((firsts || [document.querySelector(card + '.mode__head--links'), document.querySelector(card + '.mode__title'), document.querySelector(card + '.path-msg'), document.querySelector(card + '.path-stage-intro')]).concat([pl]), [b && b.getClientRects().length && !footCover() ? b : rw, rw]);
     var r = ln.getBoundingClientRect();
     if (r.bottom > window.innerHeight - footCover() || r.top < 0) ln.scrollIntoView({ block: 'nearest' });
   }
@@ -40277,7 +40309,7 @@ StepCheckBoot.add("app.js", (function () {
     var range = document.createRange(), words = function (e) {
       range.selectNodeContents(e);
       var l = Array.prototype.filter.call(range.getClientRects(), function (r) { return r.width > 1 && r.height > 1; });
-      return l.length ? { top: Math.min.apply(null, l.map(function (r) { return r.top; })), bottom: Math.max.apply(null, l.map(function (r) { return r.bottom; })) + (e.matches('.find-line') ? 3 : 0), height: 9, width: 9 } : e.getBoundingClientRect();
+      return l.length ? { top: Math.min.apply(null, l.map(function (r) { return r.top; })), bottom: Math.max.apply(null, l.map(function (r) { return r.bottom; })) + (e.matches('.find-line') ? 3 : e.matches('.btn--quiet') ? 4 : 0), height: 9, width: 9 } : e.getBoundingClientRect();
     };
     all('button:not(.gl-term):not(.row-del), input, textarea, summary, .row' + (card ? ', .find-line, .choice, .mode-note, .path-stage' : '')).forEach(function (e) {
       if (skip(e)) return;
@@ -40450,6 +40482,7 @@ StepCheckBoot.add("app.js", (function () {
     }
     window.addEventListener('resize', marginSoon);
     window.addEventListener('resize', stickSync);
+    modeGuardInit();
     window.addEventListener('resize', qcResize);
     window.addEventListener('scroll', pinSoon, { passive: true });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(marginSoon, function () {  });
@@ -42604,7 +42637,7 @@ StepCheckBoot.add("app.js", (function () {
     if (state.topic === 'which') { whichNext(); return; }
     if (state.topic === 'find') return;
     if (state.topic === 'regents') { rgNext(); return; }
-    if (state.topic === 'custom') { state.custom = ''; ownReset(); resetWork(['']); renderAll(); var own = $('custom-problem'); if (own) { pfReveal(own); own.focus(); } return; }
+    if (state.topic === 'custom') { state.custom = ''; ownReset(); resetWork(['']); renderAll(); if (coreOn()) { var own = $('custom-problem'); if (own) { pfReveal(own); own.focus(); } } else ownLand(); return; }
     var W = state.topic === 'link' ? null : walkList(), nx = W ? walkNext() : null;
     if (W && nx) { CP.touched = true; openList(W.ids, W.ids.indexOf(nx), { kind: W.kind, skill: W.skill, label: W.label }); return; }
     if (W) { renderFeedback(); return; }
@@ -42681,7 +42714,7 @@ StepCheckBoot.add("app.js", (function () {
     return b && b.getClientRects().length ? b : nx || b;
   }
   function quietStart() { return bandOn() && ssOnSheet() && !!state.pageCheck && !!(SSN.given && SSN.given[state.problemId]); }
-  function quietReady() { return bandOn() && !state.result && ssExitPending(); }
+  function quietReady() { return bandOn() && !state.result && (ssExitPending() || ownWaiting()); }
   function feedbackLiveValue() { return state.liveQuiet || (exploreIsOpen() && !state.feedbackLive) ? 'off' : 'polite'; }
   function renderFeedbackBox(body) {
     var r = state.result;
@@ -43958,7 +43991,8 @@ StepCheckBoot.add("app.js", (function () {
     var go = target === 'next-step' ? $('path-next-step') || $('path-my-turn') : target === 'my-turn' ? $('path-my-turn') : null;
     if (go) {
       go.focus({ preventScroll: true });
-      modeLand($('path-watch-title'), go.closest('.mode__acts'), { clean: true });
+      var lines = document.querySelectorAll('.path-line');
+      modeLandFit([$('path-level'), document.querySelector('.path-stage-intro'), document.querySelector('.path-problem'), lines[lines.length - 2], lines[lines.length - 1]], [go.closest('.mode__acts')], { clean: true });
     }
     else if (target === 'sheet') {
       var i = state.lines.length - 1;
@@ -43989,8 +44023,8 @@ StepCheckBoot.add("app.js", (function () {
     if (!pathReady() || !st) return;
     var v = Fd.view(st), box = h('div', { class: 'mode path', role: 'tabpanel', 'aria-labelledby': 'tab-path' });
     body.appendChild(box);
-    box.appendChild(modeHead({ name: t('tab-path'), title: v.mixed ? sayOne(v.name) : t('fd-level', { n: v.level + 1, k: v.levels, name: sayOne(v.name) }), id: 'path-level' }));
-    box.appendChild(h('p', { class: 'mode__lede', text: t('fd-intro') }));
+    box.appendChild(modeHead({ name: t('tab-path'), title: v.mixed ? sayOne(v.name) : t('fd-level', { n: v.level + 1, k: v.levels, name: sayOne(v.name) }), id: 'path-level',
+      links: v.worked ? null : [h('button', { type: 'button', class: 'btn btn--quiet mode__skip', id: 'path-next', onclick: pathNext }, t('mode-skip'))] }));
     var strip = h('ol', { class: 'path-strip', 'aria-label': t('fd-progress') });
     v.stages.forEach(function (sg) {
       strip.appendChild(h('li', { class: 'path-stage is-' + sg.status, 'aria-current': sg.status === 'now' ? 'step' : null },
@@ -44001,20 +44035,19 @@ StepCheckBoot.add("app.js", (function () {
     if (v.message) box.appendChild(h('p', { class: 'path-msg' }, icon('info'), h('span', { text: sayOne(v.message) })));
     if (state.pathPrereq) box.appendChild(pathPrereqNode());
     box.appendChild(h('p', { class: 'mode__q path-stage-intro', text: sayOne(v.intro) }));
-    if (v.worked) { pathWatch(box, v); return; }
-    box.appendChild(modeActs(h('button', { type: 'button', class: 'btn btn--ghost', id: 'path-next', onclick: pathNext }, t('fd-next'))));
+    if (v.worked) pathWatch(box, v);
   }
   function pathWatch(box, v) {
     var W = v.worked, region = h('section', { class: 'path-watch', 'aria-labelledby': 'path-watch-title' },
-      h('h4', { class: 'mode__step', id: 'path-watch-title', text: t('fd-worked-title') }),
+      h('h4', { class: 'sr-only', id: 'path-watch-title', text: t('fd-worked-title') }),
       h('p', { class: 'mode__problem path-problem' }, problemNodes(v.problem)));
     box.appendChild(region);
     if (W.lines.length) {
-      var ol = h('ol', { class: 'path-lines', 'aria-label': t('fd-worked-title') });
+      var ol = h('ol', { class: 'find-lines path-lines', 'aria-label': t('fd-worked-title') });
       W.lines.forEach(function (l, i) {
-        ol.appendChild(h('li', { class: 'path-line' }, h('span', { class: 'path-line__no', 'aria-hidden': 'true', text: String(i + 1) }),
-          h('span', { class: 'path-line__text' }, h('span', { class: 'sr-only', text: cap(t('line', { n: i + 1 })) + ': ' }), mathNodes(l.text)),
-          h('span', { class: 'row-badge' }, icon('tiles'), t('lab-line-badge'))));
+        ol.appendChild(h('li', { class: 'find-line find-line--still path-line', 'data-mark': 'checks-out' },
+          h('span', { class: 'find-line__gut', 'aria-hidden': 'true' }, h('span', { class: 'find-line__no', text: String(i + 1) }), h('span', { class: 'find-line__node' }, icon('check'))),
+          h('span', { class: 'find-line__text path-line__text' }, h('span', { class: 'sr-only', text: cap(t('line', { n: i + 1 })) + ': ' }), mathNodes(l.text))));
       });
       region.appendChild(ol);
       var last = W.lines[W.lines.length - 1], fig = h('figure', { class: 'path-pic' }), pics = h('div', { class: 'path-pic__box' });
@@ -45448,10 +45481,13 @@ StepCheckBoot.add("app.js", (function () {
       });
       var step = h('div', { class: 'ask__step ask__pick', 'data-stage': 'pick' },
         h('p', { class: 'mode__step ask__title', id: pre + 'pick-title', tabindex: '-1', text: t('ask-pick-title') }),
-        h('p', { class: 'field-note', id: pre + 'pick-lead', text: t('ask-pick-lead') }), list);
+        h('p', { class: 'field-note', id: pre + 'pick-lead', text: t('ask-pick-lead') }));
       if (pv.hint && B.hint) step.appendChild(modeNote('p', 'again', { class: 'ask__hint', id: pre + 'pick-hint', role: 'status', tabindex: '-1' }, askTextOf(B.hint)));
       if (pv.done) {
         step.appendChild(modeNote('p', 'note', { class: 'ask__hint', id: pre + 'pick-shown', role: 'status' }, t('ask-pick-shown')));
+      }
+      step.appendChild(list);
+      if (pv.done) {
         step.appendChild(modeActs(h('button', { type: 'button', class: 'btn btn--primary ask__go', id: pre + 'pick-go', onclick: function () { A.stage = 'work'; go(A); } }, t('ask-pick-go'))));
       }
       box.appendChild(step);
@@ -46485,8 +46521,7 @@ StepCheckBoot.add("app.js", (function () {
     state.boss = { branch: b.branch, problem: problem, more: list.length > 1 };
     resetWork(['']);
     renderAll();
-    $('pick-title').scrollIntoView({ block: 'start' });
-    focusLine(0);
+    if (coreOn()) { $('pick-title').scrollIntoView({ block: 'start' }); focusLine(0); } else sheetLand(0);
   }
   var ROCKET_PARTS = {
     pad: ['path', { d: 'M20 85 H80 A2 2 0 0 1 82 87 V89 A2 2 0 0 1 80 91 H75 L78 97 H71 L68 91 H32 L29 97 H22 L25 91 H20 A2 2 0 0 1 18 89 V87 A2 2 0 0 1 20 85 Z' }],
@@ -47038,7 +47073,8 @@ StepCheckBoot.add("app.js", (function () {
   }
   function modeHead(o) {
     var title = h(o.tag || 'h3', { class: 'mode__title' + (o.cls ? ' ' + o.cls : ''), id: o.id, tabindex: '-1' }, o.title), name = h('p', { class: 'mode__name', id: o.nameId || null }, o.name);
-    return h('div', { class: 'mode__head' }, name, o.side ? h('div', { class: 'mode__bar' + (o.barCls ? ' ' + o.barCls : '') }, title, o.side) : title);
+    var links = o.links && o.links.length ? h('div', { class: 'mode__links' }, o.links) : null;
+    return h('div', { class: 'mode__head' + (links ? ' mode__head--links' : ''), 'data-links': links ? String(o.links.length) : null }, name, o.side ? h('div', { class: 'mode__bar' + (o.barCls ? ' ' + o.barCls : '') }, title, o.side) : title, links);
   }
   function modeChoice(o) {
     var tag = o.tag || 'button', at = { class: 'choice' + (o.cls ? ' ' + o.cls : '') + (o.state ? ' is-' + o.state : ''), id: o.id || null, 'aria-disabled': tag === 'button' && o.off ? 'true' : null, onclick: o.onclick || null };
@@ -47057,13 +47093,28 @@ StepCheckBoot.add("app.js", (function () {
   function modeYours(id, label, words) { return h('p', { class: 'mode__yours', id: id }, h('span', { class: 'mode__yours-label', text: label }), ' ', h('span', { class: 'mode__yours-words', text: words })); }
   function modeActs() { var row = h('div', { class: 'mode__acts' }); Array.prototype.forEach.call(arguments, function (b) { add(row, b); }); return row; }
   function modeCard() { var c = document.querySelector('#view-practice > #topic-body > .mode'); return c && c.getClientRects().length ? c : $('regents') && !$('regents').hidden ? $('regents') : null; }
+  function modeRoom(from) {
+    stickSync();
+    var ih = window.innerHeight || document.documentElement.clientHeight, sel = '#regents:not([hidden]) .rg-bar', bar = document.querySelector(sel), over = bar && from && (bar.compareDocumentPosition(from) & 4) ? stuck(sel) : 0, foot = footCover();
+    return { lo: Math.max(topCover(), over) + 8, hi: ih - (foot ? foot + 12 : 8) };
+  }
+  function modeLandFit(firsts, lasts, opts) {
+    var there = function (e) { return !!e && e.getClientRects().length > 0; }, a = firsts.filter(there), z = lasts.filter(there), o = {}, i, j;
+    Object.keys(opts || {}).forEach(function (k) { o[k] = opts[k]; });
+    o.lead = true;
+    checkLook();
+    for (j = 0; j < z.length; j++) for (i = 0; i < a.length; i++) {
+      var r = modeRoom(a[i]);
+      if (z[j].getBoundingClientRect().bottom - a[i].getBoundingClientRect().top <= r.hi - r.lo) { modeLand(a[i], z[j], o); return; }
+    }
+    modeLand(a[a.length - 1] || null, z[z.length - 1] || null, o);
+  }
   function modeLand(from, to, opts) {
     var card = from || modeCard(), end = to && to.getClientRects().length ? to : null, o = opts || {};
     modeTurn();
     if (!card || !card.getClientRects().length || !window.scrollBy) return;
     checkLook();
-    stickSync();
-    var ih = window.innerHeight || document.documentElement.clientHeight, lo = Math.max(topCover(), stuck('#regents:not([hidden]) .rg-bar')) + 8, hi = ih - (footCover() ? footCover() + 12 : 8);
+    var room = modeRoom(card), lo = room.lo, hi = room.hi;
     var a = card.getBoundingClientRect().top, z = end ? end.getBoundingClientRect().bottom : a, fits = z - a <= hi - lo, dy = 0;
     if (o.top || a < lo) dy = a - lo;
     if (z - dy > hi) dy = fits || !o.lead ? z - hi : a - lo;
@@ -47073,18 +47124,29 @@ StepCheckBoot.add("app.js", (function () {
     else if (o.clean || Math.abs(dy) > 1) landClean([from || null, end], modeCard());
     pinSoon();
   }
-  var MTURN = { timer: 0, x: 0, y: 0, on: false };
+  var MTURN = { timer: 0, x: 0, y: 0, on: false, c: null };
+  var MCTRL = 'button, a[href], label, summary, select, input[type="radio"], input[type="checkbox"], #gd-board';
   function modeTurn() {
-    var view = $('view-practice'), ms = qcGuardMs();
+    var view = $('view-practice'), root = document.documentElement, ms = qcGuardMs();
     if (!view || !ms) return;
-    if (!MTURN.on) {
-      MTURN.on = true;
-      document.addEventListener('pointerdown', function (e) { MTURN.x = e.clientX; MTURN.y = e.clientY; }, true);
-      document.addEventListener('pointermove', function (e) { if (view.classList.contains('is-still') && (Math.abs(e.clientX - MTURN.x) > 2 || Math.abs(e.clientY - MTURN.y) > 2)) view.classList.remove('is-still'); }, { passive: true, capture: true });
-    }
-    view.classList.add('is-turning'); view.classList.add('is-still');
+    root.classList.add('is-turning'); view.classList.add('is-still');
     clearTimeout(MTURN.timer);
-    MTURN.timer = setTimeout(function () { view.classList.remove('is-turning'); }, ms);
+    MTURN.timer = setTimeout(function () { root.classList.remove('is-turning'); }, ms);
+  }
+  function modeGuardInit() {
+    var view = $('view-practice'), ways = function () { return view.hasAttribute('data-way') || $('work').classList.contains('is-asking'); };
+    if (!view || MTURN.on) return;
+    MTURN.on = true;
+    document.addEventListener('pointerdown', function (e) { MTURN.x = e.clientX; MTURN.y = e.clientY; }, true);
+    document.addEventListener('pointermove', function (e) { if (view.classList.contains('is-still') && (Math.abs(e.clientX - MTURN.x) > 2 || Math.abs(e.clientY - MTURN.y) > 2)) view.classList.remove('is-still'); }, { passive: true, capture: true });
+    document.addEventListener('click', function (e) { MTURN.c = e.detail > 0 && e.target.closest ? { el: e.target.closest(MCTRL), way: ways() } : null; }, true);
+    document.addEventListener('click', function (e) {
+      var c = MTURN.c;
+      MTURN.c = null;
+      if (!c || !c.el || !(c.way || ways()) || !document.elementFromPoint) return;
+      var u = document.elementFromPoint(e.clientX, e.clientY), n = u && u.closest ? u.closest(MCTRL) : null;
+      if (n && n !== c.el && !(n.id && n.id === c.el.id)) modeTurn();
+    });
   }
   function modeMain() { var c = modeCard(); return c ? c.querySelector('.mode__acts .btn--primary, .mode__acts [data-look-out], .own-row .btn, .which-need__go') || c.querySelector('.mode__acts') : null; }
   function modeOpened() {
@@ -47096,7 +47158,7 @@ StepCheckBoot.add("app.js", (function () {
   }
 
   var WM = window.StepCheckWhich, WMC = NXC.which || null;
-  var WMS = { st: null, cur: null, attempt: null };
+  var WMS = { st: null, cur: null, attempt: null, tried: {}, aim: null, ended: false };
   function whichReady() { return !!(featureOn('which') && WM && WMC && progReady()); }
   function whichOffered() { return whichReady() && (WMC.unlockAfter || []).every(skillOpenNow); }
   function whichClosedSkill() { return (WMC.mixedSkills || []).filter(function (id) { return !skillOpenNow(id); })[0] || null; }
@@ -47131,10 +47193,20 @@ StepCheckBoot.add("app.js", (function () {
     var el = focusId ? $(focusId) : null;
     if (!el) return;
     el.focus({ preventScroll: true });
-    modeLand(el.closest('.which-item'), $('which-mixed') || el.closest('.which-item'));
+    var it = el.closest('.which-item'), title = $('which-title'), v = whichView();
+    if (v && v.ready && !WMS.ended && el.name.indexOf('wmr-') === 0) { WMS.ended = true; modeLandFit([title, $('which-ready')], [$('which-mixed').parentNode]); return; }
+    modeLandFit([title, it], [it, it.querySelector('.choices')]);
   }
-  function whichPick(item, bin, focusId) { var out = whichSend({ type: 'pick', item: item, bin: bin }); whichRender(focusId); pathStatus(whichSay(out.says)); }
-  function whichReason(item, choice, focusId) { var out = whichSend({ type: 'reason', item: item, choice: choice }); whichRender(focusId); pathStatus(whichSay(out.says)); }
+  function whichTried(item, value, clear) { var T = WMS.tried[item] || (WMS.tried[item] = {}); if (clear) { delete T.rewrite; delete T.takes; } if (value) T[value] = true; }
+  function whichRow(item) { return ((whichView() || {}).items || []).filter(function (x) { return x.id === item; })[0] || {}; }
+  function whichPick(item, bin, focusId) { var out = whichSend({ type: 'pick', item: item, bin: bin }); whichTried(item, whichRow(item).verdict === 'none' ? bin : null, true); whichRender(focusId); pathStatus(whichSay(out.says)); }
+  function whichReason(item, choice, focusId) {
+    var out = whichSend({ type: 'reason', item: item, choice: choice }), end = !WMS.ended && whichView().ready;
+    whichTried(item, whichRow(item).reasonRight ? null : choice);
+    whichRender(focusId);
+    var v = whichView();
+    pathStatus(whichSay(out.says) + (end ? ' ' + t('wm-sorted', { k: v.total }) + '. ' + t('wm-ready', { n: v.works, k: v.total }) : ''));
+  }
   function whichAvoid() {
     var ids = Object.keys(state.session.finished).filter(function (k) { return !!practice(k); });
     (WMC.mixedSkills || []).forEach(function (id) { var r = tree.prog.skills[id]; if (r) ids = ids.concat(r.clean, r.helped); });
@@ -47144,10 +47216,22 @@ StepCheckBoot.add("app.js", (function () {
     var out = whichSend({ type: 'start', avoid: whichAvoid() });
     renderAll();
     var v = whichView();
-    if (out.finished || !v || !v.mixed) { if (v && v.none) pathStatus(t('wm-mixed-none')); var c = $('which-closing'); if (c) c.focus(); return; }
+    whichMixedLand(out, v);
+  }
+  function whichMixedLand(out, v) {
+    if (out.finished || !v || !v.mixed) {
+      if (v) pathStatus(whichEndWords(v));
+      var c = $('which-closing');
+      if (c) { c.focus({ preventScroll: true }); modeLandFit([$('which-mixed-title')], [c.parentNode.querySelector('.mode__acts')]); }
+      return;
+    }
     pathStatus(t('wm-mixed-title', { n: v.mixed.index + 1, k: v.mixed.count }) + ' ' + t('wm-mixed-intro'));
     var b = document.querySelector('#which-pick button');
-    if (b) { b.focus({ preventScroll: true }); modeLand(null, $('which-pick')); }
+    if (b) { b.focus({ preventScroll: true }); modeLandFit([$('which-mixed-title'), $('problem-line')], [$('which-pick')]); }
+  }
+  function whichEndWords(v) {
+    var T = v.tally;
+    return v.none ? t('wm-mixed-none') : T.all ? t('wm-closing') : T.solved ? t('wm-end-some', { n: T.solved, k: T.count }) : t('wm-end-none');
   }
   function whichMove(bin) {
     var out = whichSend({ type: 'move', bin: bin });
@@ -47160,19 +47244,16 @@ StepCheckBoot.add("app.js", (function () {
   function whichNext() {
     var out = whichSend({ type: 'next' });
     renderAll();
-    var v = whichView();
-    if (out.finished || !v || !v.mixed) { pathStatus(t('wm-closing')); var c = $('which-closing'); if (c) c.focus(); return; }
-    pathStatus(t('wm-mixed-title', { n: v.mixed.index + 1, k: v.mixed.count }) + ' ' + t('wm-mixed-intro'));
-    var b = document.querySelector('#which-pick button');
-    if (b) { b.focus({ preventScroll: true }); modeLand(null, $('which-pick')); }
+    whichMixedLand(out, whichView());
   }
   function whichBack() {
     whichSend({ type: 'sort' });
     WMS.cur = null;
     resetWork(['']);
     renderAll();
-    var first = document.querySelector('#topic-body .which-item input');
-    if (first) { first.focus({ preventScroll: true }); modeLand(null, first.closest('.which-item'), { lead: true }); }
+    var end = $('which-mixed'), title = $('which-title'), list = $('which-items'), it = list ? list.children[whichAt(list)] : null, first = it ? it.querySelector('input') : null;
+    if (end) { WMS.ended = true; title.focus({ preventScroll: true }); modeLandFit([title], [end.parentNode]); }
+    else if (first) { first.focus({ preventScroll: true }); modeLandFit([title, it], [it, it.querySelector('.choices')]); }
   }
   function whichOpen() {
     showView('practice');
@@ -47190,13 +47271,13 @@ StepCheckBoot.add("app.js", (function () {
     whichSend({ type: 'solved', clean: clean });
     return ev;
   }
-  function whichRadios(name, prefix, choices, picked, right, say, onPick) {
+  function whichRadios(name, prefix, choices, picked, right, tried, onPick) {
     var row = h('div', { class: 'choices' });
     choices.forEach(function (c) {
       var id = prefix + '-' + c.value, input = h('input', { type: 'radio', name: name, id: id, value: c.value }), on = picked === c.value;
       input.checked = on;
       input.addEventListener('change', function () { onPick(c.value, id); });
-      row.appendChild(modeChoice({ tag: 'label', cls: 'which-choice', attrs: { for: id }, input: input, words: c.label, state: !on ? '' : right ? 'right' : 'tried', say: on ? say : '' }));
+      row.appendChild(modeChoice({ tag: 'label', cls: 'which-choice', attrs: { for: id }, input: input, words: c.label, state: on && right ? 'right' : on || (tried && tried[c.value]) ? 'tried' : '', say: on && right ? t('choice-yes') : '' }));
     });
     return row;
   }
@@ -47232,63 +47313,85 @@ StepCheckBoot.add("app.js", (function () {
       return h('button', { type: 'button', class: 'btn btn--ghost', id: 'which-nav-' + dir, 'aria-controls': 'which-items',
         onclick: function () { whichGo(list, dir === 'next' ? 1 : -1); } }, dir === 'prev' ? iconAs('back', 'which-nav__icon') : null, t('wm-nav-' + dir), dir === 'next' ? iconAs('next', 'which-nav__icon') : null);
     };
-    box.appendChild(modeHead({ name: t('tab-which'), title: count, id: 'which-title', side: h('div', { class: 'which-nav' }, navBtn('prev'), navBtn('next')) }));
-    box.appendChild(h('p', { class: 'mode__lede which-intro', text: t('wm-intro') }));
+    var nav = h('div', { class: 'which-nav' }, navBtn('prev'), navBtn('next'));
+    if (v.ready) {
+      box.appendChild(modeHead({ name: t('tab-which'), title: t('wm-sorted', { k: v.total }), id: 'which-title' }));
+      box.appendChild(h('p', { class: 'mode__q', id: 'which-ready', text: t('wm-ready', { n: v.works, k: v.total }) }));
+      if (v.belowPass) box.appendChild(h('p', { class: 'mode__lede', id: 'which-ready-look', text: t('wm-ready-look') }));
+      box.appendChild(modeActs(h('button', { type: 'button', class: 'btn btn--primary', id: 'which-mixed', onclick: whichStart }, t('wm-mixed-btn'))));
+      box.appendChild(h('div', { class: 'mode__bar which-look' }, h('h4', { class: 'mode__step' }, count), nav));
+    } else {
+      box.appendChild(modeHead({ name: t('tab-which'), title: count, id: 'which-title', side: nav }));
+      box.appendChild(h('p', { class: 'mode__lede which-intro', text: t('wm-intro') }));
+    }
     v.items.forEach(function (it, i) {
       var n = i + 1, fs = h('fieldset', { class: 'which-item', id: 'wm-item-' + it.id, 'data-item': it.id, 'data-verdict': it.verdict || 'none' });
       fs.appendChild(h('legend', { class: 'mode__problem' }, h('span', { class: 'sr-only', text: t('wm-eq', { n: n }) + ': ' }), problemNodes(it.text)));
-      fs.appendChild(whichRadios('wm-' + it.id, 'wm-' + it.id, v.bins.map(function (b) { return { value: b, label: t('wm-bin-' + b) }; }), it.pick, it.verdict !== 'none', t(it.verdict === 'none' ? 'wm-st-not' : 'wm-st-works'),
+      if (it.pick) fs.appendChild(modeNote('p', it.verdict === 'none' ? 'again' : 'yes', { class: 'which-fb' + (it.verdict === 'none' ? ' is-not' : ''), id: 'wm-fb-' + it.id }, whichSay(it.say)));
+      fs.appendChild(whichRadios('wm-' + it.id, 'wm-' + it.id, v.bins.map(function (b) { return { value: b, label: t('wm-bin-' + b) }; }), it.pick, it.verdict !== 'none', WMS.tried[it.id],
         function (bin, id) { whichPick(it.id, bin, id); }));
       if (it.pick) {
-        fs.appendChild(modeNote('p', it.verdict === 'none' ? 'note' : 'yes', { class: 'which-fb' + (it.verdict === 'none' ? ' is-not' : ''), id: 'wm-fb-' + it.id }, whichSay(it.say)));
         fs.setAttribute('aria-describedby', 'wm-fb-' + it.id);
         var reason = h('div', { class: 'which-reason', role: 'group', 'aria-labelledby': 'wm-rq-' + it.id },
           h('p', { class: 'mode__q', id: 'wm-rq-' + it.id, text: t('wm-reason-q') }),
-          whichRadios('wmr-' + it.id, 'wmr-' + it.id, [{ value: 'rewrite', label: t('wm-reason-rewrite') }, { value: 'takes', label: t('wm-reason-takes') }], it.reason, it.reasonRight, it.reasonRight ? t('choice-yes') : '',
+          it.reason ? modeNote('p', it.reasonRight ? 'yes' : 'again', { class: 'which-fb' + (it.reasonRight ? '' : ' is-not'), id: 'wm-rfb-' + it.id }, whichSay(it.reasonSay)) : null,
+          whichRadios('wmr-' + it.id, 'wmr-' + it.id, [{ value: 'rewrite', label: t('wm-reason-rewrite') }, { value: 'takes', label: t('wm-reason-takes') }], it.reason, it.reasonRight, WMS.tried[it.id],
             function (choice, id) { whichReason(it.id, choice, id); }));
-        if (it.reason) reason.appendChild(modeNote('p', it.reasonRight ? 'yes' : 'note', { class: 'which-fb' + (it.reasonRight ? '' : ' is-not'), id: 'wm-rfb-' + it.id }, whichSay(it.reasonSay)));
         fs.appendChild(reason);
       }
       list.appendChild(fs);
     });
     box.appendChild(list);
-    list.scrollLeft = WMS.scrollX || 0;
+    if (WMS.aim == null && WMS.scrollX) list.scrollLeft = WMS.scrollX;
+    else if (WMS.aim != null) { list.scrollLeft = list.children[WMS.aim].offsetLeft - list.children[0].offsetLeft; WMS.aim = null; }
     whichNavSync(list);
-    list.addEventListener('scroll', function () { WMS.scrollX = list.scrollLeft; whichNavSync(list); });
-    if (v.ready) {
-      box.appendChild(h('p', { class: 'mode__q', id: 'which-ready', text: t('wm-ready', { n: v.works, k: v.total }) }));
-      if (v.belowPass) box.appendChild(h('p', { class: 'mode__lede', id: 'which-ready-look', text: t('wm-ready-look') }));
-      box.appendChild(modeActs(h('button', { type: 'button', class: 'btn btn--primary', id: 'which-mixed', onclick: whichStart }, t('wm-mixed-btn'))));
-    }
+    list.addEventListener('scroll', function () {
+      WMS.scrollX = list.scrollLeft;
+      var to = WMS.aim != null ? list.children[WMS.aim] : null;
+      if (to && Math.abs(list.scrollLeft - (to.offsetLeft - list.children[0].offsetLeft)) < 2) WMS.aim = null;
+      whichNavSync(list);
+    });
+    ['pointerdown', 'wheel', 'keydown'].forEach(function (k) { list.addEventListener(k, function () { WMS.aim = null; }, { passive: true }); });
+    if (WMS.ro) WMS.ro.disconnect();
+    WMS.ro = window.ResizeObserver ? new ResizeObserver(function () { if (list.isConnected) whichTall(list); }) : null;
+    if (WMS.ro) Array.prototype.forEach.call(list.children, function (x) { WMS.ro.observe(x); });
   }
   function whichAt(list) {
     var items = list.children, step = items.length > 1 ? items[1].offsetLeft - items[0].offsetLeft : list.clientWidth;
     return step > 0 ? Math.max(0, Math.min(items.length - 1, Math.round(list.scrollLeft / step))) : 0;
   }
+  function whichTall(list) {
+    var it = list.children[WMS.aim != null ? WMS.aim : whichAt(list)], cs = window.getComputedStyle && it ? getComputedStyle(list) : null, px = it ? it.offsetHeight + (cs ? Math.ceil((parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0)) : 0) : 0;
+    if (px) marginSet(list, '--item-h', px + 'px');
+    if (list.scrollTop) list.scrollTop = 0;
+  }
   function whichNavSync(list) {
-    var n = list.children.length, i = whichAt(list), c = $('which-nav-count'), p = $('which-nav-prev'), x = $('which-nav-next');
+    whichTall(list);
+    var n = list.children.length, i = WMS.aim != null ? WMS.aim : whichAt(list), c = $('which-nav-count'), p = $('which-nav-prev'), x = $('which-nav-next');
     if (c) c.textContent = t('wm-nav-count', { n: i + 1, k: n });
     if (p) p.setAttribute('aria-disabled', i <= 0 ? 'true' : 'false');
     if (x) x.setAttribute('aria-disabled', i >= n - 1 ? 'true' : 'false');
   }
   function whichGo(list, d) {
-    var items = list.children, i = Math.max(0, Math.min(items.length - 1, whichAt(list) + d));
+    var items = list.children, i = Math.max(0, Math.min(items.length - 1, (WMS.aim != null ? WMS.aim : whichAt(list)) + d));
     if (!items[i]) return;
+    modeTurn();
     var smooth = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-    list.scrollTo({ left: items[i].offsetLeft - items[0].offsetLeft, behavior: smooth ? 'smooth' : 'auto' });
     WMS.scrollX = items[i].offsetLeft - items[0].offsetLeft;
-    if (!smooth) whichNavSync(list);
+    WMS.aim = smooth && Math.abs(list.scrollLeft - WMS.scrollX) >= 2 ? i : null;
+    list.scrollTo({ left: WMS.scrollX, behavior: smooth ? 'smooth' : 'auto' });
+    whichNavSync(list);
   }
   function renderWhichMixed(box, v) {
-    var m = v.mixed, back = h('button', { type: 'button', class: m ? 'btn btn--quiet' : 'btn btn--primary', id: 'which-back', onclick: whichBack }, t('wm-back'));
+    var m = v.mixed, more = !m && !v.none && WM.mixedLeft(WMS.st, whichAvoid()) > 0, back = h('button', { type: 'button', class: m || more ? 'btn btn--quiet' : 'btn btn--primary', id: 'which-back', onclick: whichBack }, t('wm-back'));
     if (m) {
       box.appendChild(modeHead({ name: t('tab-which'), title: t('wm-mixed-title', { n: m.index + 1, k: m.count }), id: 'which-mixed-title',
-        side: h('div', { class: 'which-nav' }, h('button', { type: 'button', class: 'btn btn--ghost', id: 'which-next', onclick: whichNext }, t('fd-next')), back) }));
+        links: [h('button', { type: 'button', class: 'btn btn--quiet mode__skip', id: 'which-next', onclick: whichNext }, t('mode-skip')), back] }));
       return;
     }
-    box.appendChild(modeHead({ name: t('tab-which'), title: t('wm-mixed-btn'), id: 'which-mixed-title' }));
-    box.appendChild(modeNote('p', v.none ? 'note' : 'yes', { id: 'which-closing', tabindex: '-1', 'data-none': v.none ? 'true' : null }, t(v.none ? 'wm-mixed-none' : 'wm-closing')));
-    box.appendChild(modeActs(back));
+    box.appendChild(modeHead({ name: t('tab-which'), title: t(v.none ? 'wm-mixed-btn' : 'wm-end-title'), id: 'which-mixed-title' }));
+    box.appendChild(modeNote('p', !v.none && v.tally.all ? 'yes' : 'note', { id: 'which-closing', tabindex: '-1', 'data-none': v.none ? 'true' : null }, whichEndWords(v)));
+    box.appendChild(modeActs(more ? h('button', { type: 'button', class: 'btn btn--primary', id: 'which-again', onclick: whichStart }, t('wm-again')) : null, back));
   }
   function whichRenderPicker() {
     var box = $('which-pick');
@@ -47309,7 +47412,7 @@ StepCheckBoot.add("app.js", (function () {
       return;
     }
     box.appendChild(h('p', { class: 'which-picked', id: 'which-picked', text: t('wm-picked', { move: t('wm-bin-' + m.pick) }) }));
-    box.appendChild(modeNote('p', m.verdict === 'none' ? 'note' : 'yes', { class: 'which-fb' + (m.verdict === 'none' ? ' is-not' : ''), id: 'which-pick-fb', 'data-verdict': m.verdict }, whichSay(m.say) + ' ' + t('wm-sheet-open')));
+    box.appendChild(modeNote('p', m.verdict === 'none' ? 'again' : 'yes', { class: 'which-fb' + (m.verdict === 'none' ? ' is-not' : ''), id: 'which-pick-fb', 'data-verdict': m.verdict }, whichSay(m.say) + ' ' + t('wm-sheet-open')));
   }
   function whichTreeBox(el, id) {
     if (!whichOffered()) return;
@@ -47436,19 +47539,22 @@ StepCheckBoot.add("app.js", (function () {
     var el = focusSel ? document.querySelector(focusSel) : null;
     if (!el) return;
     el.focus({ preventScroll: true });
-    var v = fmView(), msg = $('find-msg'), step = $('find-step'), acts = document.querySelector('#find > .mode__acts');
+    var v = fmView();
     if (!v) { modeLand(null, modeMain(), { lead: true }); return; }
-    if (v.phase === 'spot') { modeLand(el, msg || acts, { lead: true }); return; }
-    if (focusSel === '#find-hint' || focusSel === '#find-keys-more') { modeLand(el, modeMain(), { clean: focusSel === '#find-hint' }); return; }
-    modeLand(msg && step && (msg.compareDocumentPosition(step) & 4) ? msg : step, v.phase === 'label' ? acts : modeMain(), { clean: true });
+    fmLand(v, el);
+  }
+  function fmLand(v, el) {
+    var msg = $('find-msg'), step = $('find-step'), acts = document.querySelector('#find > .mode__acts'), top = [$('find-title'), $('find-problem')], n = v.slip;
+    if (v.phase === 'spot') { modeLandFit(top.concat([step, el]), [acts, msg || el]); return; }
+    if (v.phase === 'after' || v.phase === 'done') { modeLandFit([msg && step && (msg.compareDocumentPosition(step) & 4) ? msg : null, step], [acts, modeMain(), $('find-side')], { clean: true }); return; }
+    modeLandFit(top.concat([$('find-line-' + (n - 1)), $('find-line-' + n)]), [acts, v.phase === 'label' ? $('find-choices') : modeMain(), step], { clean: true });
   }
   function fmPickProblem() {
     var tp = D.topics[0];
     if (!tp) return;
     selectTopic(tp.id);
-    $('pick-title').scrollIntoView({ block: 'start' });
     var b = document.querySelector('#topic-body .problem-btn');
-    if (b) b.focus({ preventScroll: true });
+    if (b) { b.focus({ preventScroll: true }); modeLandFit([$('pick-title')], [b]); }
   }
   function fmLabel(v, id, over) {
     var k = 'find-ch-' + id, plain = (T[lang] && T[lang][k]) || T.en[k];
@@ -47530,8 +47636,8 @@ StepCheckBoot.add("app.js", (function () {
     if (!p) { fmRender('#find-list-title'); return; }
     selectTopic(p.topic);
     selectProblem(id);
-    $('work-title').scrollIntoView({ block: 'start' });
-    focusLine(0);
+    sheetLand(0, [$('work-title')]);
+    modeTurn();
   }
   function fmBack(stopped) {
     fmEnd(!!stopped);
@@ -47559,11 +47665,23 @@ StepCheckBoot.add("app.js", (function () {
   }
   function fmKeys(input) {
     var box = h('div', { class: 'keys find-keys', id: 'find-keys', role: 'group', 'aria-label': t('aria-keys') });
+    box.hidden = !FMS.keysShown;
     return mathKeys(box, {
       more: 'find-keys-more', open: !!FMS.keysOpen,
       insert: function (text) { writeAtCaret(input, text); FMS.fix = input.value; },
       toggle: function () { FMS.keysOpen = !FMS.keysOpen; FMS.fix = input.value; fmRender('#find-keys-more'); }
     });
+  }
+  function fmKeysBtn(input) {
+    var b = h('button', { type: 'button', class: 'btn btn--quiet keys-show', id: 'find-keys-show', 'aria-expanded': FMS.keysShown ? 'true' : 'false', 'aria-controls': 'find-keys' }, icon('keys'), h('span', { text: t('keys-show') }));
+    b.addEventListener('mousedown', function (e) { e.preventDefault(); });
+    b.addEventListener('click', function () {
+      FMS.keysShown = !FMS.keysShown;
+      b.setAttribute('aria-expanded', FMS.keysShown ? 'true' : 'false');
+      $('find-keys').hidden = !FMS.keysShown;
+      if (FMS.keysShown) fmLand(fmView(), input);
+    });
+    return b;
   }
   function renderFind(body) {
     var box = h('div', { class: 'mode find', id: 'find', role: 'tabpanel', 'aria-labelledby': 'tab-find' });
@@ -47615,6 +47733,7 @@ StepCheckBoot.add("app.js", (function () {
     return h('button', { type: 'button', class: 'problem-btn find-skill', 'data-skill': id, onclick: function () { findGo(id); } },
       h('span', { class: 'find-skill__name', text: skillName(id) }), n ? h('span', { class: 'find-skill__n', text: ' · ' + t('find-spotted-count', { n: n }) }) : null);
   }
+  function fmWhat(v) { var c = v.choices.filter(function (x) { return x.right; })[0], label = c ? fmLabel(v, c.id, false) : ''; return label && fmSafe(v, label) ? label : ''; }
   function findStepHead(k, text) { return h('h4', { class: 'mode__step', id: 'find-step', tabindex: '-1', 'data-step': String(k), text: text }); }
   var FM_GOOD = { 'find-spot-yes': 1, 'find-spot-found': 1, 'find-pick-yes': 1, 'find-say-kept': 1, 'find-fix-yes': 1 };
   var FM_AGAIN = { 'find-pick-again': 1, 'find-fix-again': 1 };
@@ -47631,7 +47750,9 @@ StepCheckBoot.add("app.js", (function () {
     add(box, raSlot('find', 'speak-find'));
     if (v.phase === 'spot') box.appendChild(findStepHead(1, t('find-step-1')));
     var ol = h('ol', { class: 'find-lines', id: 'find-lines', 'aria-labelledby': 'find-intro' });
+    var upTo = v.phase === 'say' || v.phase === 'fix' || over;
     v.lines.forEach(function (L) {
+      if (upTo && L.n > n) return;
       var mark = L.mark === 'slip' ? t('find-mark-slip') : L.mark === 'checks-out' ? t('find-mark-ok') : L.mark === 'after' ? t('find-mark-after') : '';
       var inner = [h('span', { class: 'find-line__gut', 'aria-hidden': 'true' }, h('span', { class: 'find-line__no', text: String(L.n) }),
           h('span', { class: 'find-line__node' }, L.mark === 'slip' || L.mark === 'checks-out' ? icon(L.mark === 'slip' ? 'look' : 'check') : null)),
@@ -47642,7 +47763,8 @@ StepCheckBoot.add("app.js", (function () {
           'aria-disabled': L.tappable ? null : 'true', onclick: L.tappable ? function () { fmTap(L.n - 1); } : null }, inner)));
       } else {
         ol.appendChild(h('li', { class: 'find-line find-line--still', id: 'find-line-' + L.n, 'data-line': String(L.n), 'data-mark': L.mark || '' },
-          h('span', { class: 'sr-only', text: cap(t('line', { n: L.n })) + ': ' }), inner));
+          h('span', { class: 'sr-only', text: cap(t('line', { n: L.n })) + ': ' }), inner,
+          v.phase === 'fix' && L.n === n && v.choices.some(function (c) { return c.right; }) ? h('span', { class: 'find-line__what', id: 'find-what' }, fmWhat(v)) : null));
       }
     });
     if (v.phase === 'spot') fmArrows(ol, 'button.find-line');
@@ -47662,17 +47784,18 @@ StepCheckBoot.add("app.js", (function () {
     var xpLine = asking && FMS.xp && v.spotted && fmSafe(v, t('find-xp', { n: FMS.xp })) ? h('p', { class: 'find-xp', id: 'find-xp' }, icon('star'), h('span', { text: t('find-xp', { n: FMS.xp }) })) : null;
     if (asking && praise) { box.appendChild(msg); add(box, xpLine); box.appendChild(findStepHead(2, t('find-step-2', { n: n }))); }
     else if (asking) { box.appendChild(findStepHead(2, t('find-step-2', { n: n }))); if (msg) box.appendChild(msg); add(box, xpLine); }
-    else box.appendChild(h('p', { class: 'mode__q', id: 'find-what', text: t('find-step-2', { n: n }) }));
+    else if (v.phase === 'say') box.appendChild(h('p', { class: 'sr-only', id: 'find-what', text: t('find-step-2', { n: n }) }));
     var ul = h('ul', { class: 'choices' + (asking ? '' : ' is-still'), id: 'find-choices', 'aria-labelledby': asking ? 'find-step' : 'find-what' });
     v.choices.forEach(function (c) {
       var label = fmLabel(v, c.id, over);
+      if (!asking && !(v.phase === 'say' && c.right)) return;
       if (!over && !fmSafe(v, label)) return;
-      var o = { cls: 'find-choice', words: label, state: c.right ? 'right' : c.tried ? 'tried' : '', say: c.right ? t('find-choice-yes') : '', attrs: { 'data-id': c.id, 'data-tried': c.tried ? 'true' : 'false' } };
+      var o = { cls: 'find-choice', words: label, state: c.right ? 'right' : c.tried ? 'tried' : '', say: c.right ? t('choice-yes') : '', attrs: { 'data-id': c.id, 'data-tried': c.tried ? 'true' : 'false' } };
       if (asking) { o.off = !c.open; o.onclick = c.open ? function () { fmPick(c.id); } : null; ul.appendChild(h('li', null, modeChoice(o))); }
       else { o.tag = 'li'; o.attrs['data-right'] = c.right ? 'true' : 'false'; ul.appendChild(modeChoice(o)); }
     });
     if (asking) fmArrows(ul, 'button.find-choice');
-    box.appendChild(ul);
+    if (ul.firstChild) box.appendChild(ul);
     if (asking) { box.appendChild(modeActs(stop)); return; }
     if (v.phase === 'say') {
       if (praise) box.appendChild(msg);
@@ -47699,7 +47822,7 @@ StepCheckBoot.add("app.js", (function () {
       inp.value = FMS.fix == null ? pageLine(v.lines[n - 1].text, X.text) : FMS.fix;
       inp.addEventListener('input', function () { FMS.fix = inp.value; });
       inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); fmFix(); } });
-      box.appendChild(inp);
+      box.appendChild(h('div', { class: 'find-write' }, inp, fmKeysBtn(inp)));
       box.appendChild(fmKeys(inp));
       box.appendChild(modeActs(
         h('button', { type: 'button', class: 'btn btn--primary', id: 'find-fix-go', onclick: fmFix }, t('find-fix-btn')),
@@ -49584,10 +49707,15 @@ StepCheckBoot.add("app.js", (function () {
 
   function ownState() { return state.own || (state.own = { stage: 'enter', text: null, error: false, note: '', source: null, photo: { file: null, url: null, busy: false, ctl: null, status: '', isError: false } }); }
   function ownPhotoOn() { return AI.images(); }
-  function ownReset() { var O = ownState(); O.text = null; O.error = false; O.note = ''; O.stage = 'enter'; O.source = null; O.confirmed = null; O.work = ''; O.workOpen = false; }
+  function ownReset() { var O = ownState(); O.text = null; O.error = false; O.note = ''; O.stage = 'enter'; O.source = null; O.confirmed = null; O.work = ''; O.workOpen = false; O.open = false; }
   function renderOwnBox(body) {
     var O = ownState(), confirming = O.stage === 'confirm';
-    var box = h('div', { class: 'mode own', id: 'own-box', role: 'tabpanel', 'aria-labelledby': 'tab-custom', 'data-stage': confirming ? 'confirm' : 'enter' });
+    var folded = !!state.custom && !confirming && !O.error && !O.open && !O.photo.busy && !coreOn();
+    var card = h('div', { class: 'mode own', id: 'own-box', role: 'tabpanel', 'aria-labelledby': 'tab-custom', 'data-stage': confirming ? 'confirm' : 'enter', 'data-form': folded ? 'away' : null });
+    if (folded) card.appendChild(h('div', { class: 'mode__head mode__head--links' }, h('p', { class: 'mode__name', text: t('tab-custom') }),
+      h('div', { class: 'mode__links' }, h('button', { type: 'button', class: 'btn btn--quiet', id: 'own-change', onclick: ownChange }, t('own-change')))));
+    var box = h('div', { class: 'own-form', id: 'own-form', hidden: folded || null });
+    card.appendChild(box);
     box.appendChild(modeHead({ name: t('tab-custom'), title: h('label', { id: 'own-label', for: 'custom-problem', text: confirming ? t('own-confirm') : t('own-label') }), id: 'own-title' }));
     var read = null;
     if (confirming && O.text) { try { read = S.analyzeProblem(O.text); } catch (e) { read = null; } }
@@ -49596,7 +49724,8 @@ StepCheckBoot.add("app.js", (function () {
     input.addEventListener('input', function () { O.text = input.value; });
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); useCustom(input.value); } });
     box.appendChild(h('div', { class: 'own-row' }, input,
-      h('button', { type: 'button', class: confirming || !state.custom ? 'btn btn--primary' : 'btn btn--ghost', id: 'own-use', onclick: function () { useCustom(input.value); } }, confirming ? t('own-yes') : t('custom-use'))));
+      h('button', { type: 'button', class: confirming || !state.custom ? 'btn btn--primary' : 'btn btn--ghost', id: 'own-use', onclick: function () { useCustom(input.value); } }, confirming ? t('own-yes') : t('custom-use')),
+      state.custom && !coreOn() ? h('button', { type: 'button', class: 'btn btn--quiet', id: 'own-keep', onclick: ownKeep }, t('own-keep')) : null));
     if (read && read.ok) box.appendChild(h('p', { class: 'own-reading', id: 'own-reading' }, h('span', { class: 'mode__yours-label', text: t('own-reading') + ' ' }), h('span', { class: 'own-reading__math' }, problemNodes(O.text.trim()))));
     var msg = h('div', { id: 'own-msg', class: 'own-msg' });
     if (O.error) {
@@ -49614,8 +49743,9 @@ StepCheckBoot.add("app.js", (function () {
     var work = h('textarea', { id: 'own-work', class: 'mode__box mode__box--math', rows: '4', autocomplete: 'off', spellcheck: 'false', 'aria-describedby': 'own-work-note' });
     work.value = O.work || '';
     work.addEventListener('input', function () { O.work = work.value; });
-    var steps = featureOn('check-work') && (!state.custom || confirming || O.workOpen) ? h('div', { class: 'own-work-box' }, h('label', { class: 'mode__q', for: 'own-work', text: t('cw-label') }), work,
-      h('p', { class: 'field-note', id: 'own-work-note', text: t('cw-note') })) : null;
+    var steps = !featureOn('check-work') ? null : O.workOpen || O.work ? h('div', { class: 'own-work-box' }, h('label', { class: 'mode__q', for: 'own-work', text: t('cw-label') }), work,
+      h('p', { class: 'field-note', id: 'own-work-note', text: t('cw-note') }))
+      : !state.custom || confirming ? h('button', { type: 'button', class: 'btn btn--quiet own-steps', id: 'own-steps', onclick: ownStepsOpen }, t('own-steps')) : null;
     add(box, [msg, steps]);
     if (state.customLike) box.appendChild(h('p', { class: 'field-note tree-like', id: 'tree-like' }, t('tree-type-like', { skill: state.customLike.skill }) + ' ', mathNodes(state.customLike.example)));
     if (ownPhotoOn()) {
@@ -49632,7 +49762,34 @@ StepCheckBoot.add("app.js", (function () {
       pbox.appendChild(h('p', { class: 'photo-status' + (Ph.isError ? ' is-error' : ''), id: 'own-photo-status', role: 'status', text: Ph.status ? (Ph.status.text || t(Ph.status.key)) : t('photo-privacy') }));
       box.appendChild(pbox);
     }
-    body.appendChild(box);
+    body.appendChild(card);
+  }
+  function ownChange() {
+    var O = ownState();
+    O.open = true; O.text = null;
+    renderTopicBody();
+    ownLand();
+    var b = $('custom-problem');
+    if (b) try { b.setSelectionRange(b.value.length, b.value.length); } catch (e) {  }
+  }
+  function ownKeep() {
+    var i = state.lines.length - 1;
+    ownReset();
+    renderTopicBody();
+    sheetLand(Math.max(0, i));
+  }
+  function ownStepsOpen() {
+    ownState().workOpen = true;
+    renderTopicBody();
+    var w = $('own-work');
+    if (w) { w.focus({ preventScroll: true }); modeLandFit([$('own-title')], [$('own-work-note'), w]); }
+  }
+  function ownLand() {
+    var b = $('custom-problem');
+    if (!b) return;
+    pfReveal(b);
+    b.focus({ preventScroll: true });
+    modeLandFit([document.querySelector('#own-form .mode__head'), $('own-title')], [$('own-use')], { top: !pickBeside() });
   }
   function ownRedraw(focusId) {
     if (state.topic !== 'custom') return;
@@ -50258,12 +50415,16 @@ StepCheckBoot.add("app.js", (function () {
     if (fresh) { RGS.preview = null; rgStart(); return; }
     RGS.flow = out.state; rgChanged();
     rgShow(); rgFocusTitle();
+    if (rgItem('cr') && !rgDay() && $('work').classList.contains('is-solved')) nextWinFocus(state.result);
   }
+  function pickBeside() { var p = $('pick-panel'), w = $('work'); return !!p && !!w && p.getBoundingClientRect().left > w.getBoundingClientRect().left + 100; }
   function rgClose() {
     var first = D.topics[0].id;
     selectTopic(first);
     var tb = $('tab-' + first);
-    if (tb) { pfReveal(tb); tb.focus(); }
+    if (tb && pickBeside()) { pfReveal(tb); tb.focus({ preventScroll: true }); modeLandFit([$('pick-title'), $('problem-line')], [$('btn-check'), $('row-0')]); }
+    else sheetLand(0, [$('work-title')]);
+    modeTurn();
   }
 
   function rgOrder(item) { return RG.choiceOrder(item, rgSeed()); }
@@ -50335,7 +50496,8 @@ StepCheckBoot.add("app.js", (function () {
     var go = res.right || rgDay() ? $('rg-next') : document.querySelector('#rg-choices [data-choice="' + pos + '"]'), off = sec.getBoundingClientRect().top - top0;
     if (Math.abs(off) > 1) window.scrollBy(0, Math.round(off));
     if (go) go.focus({ preventScroll: true });
-    modeLand($('rg-ask'), $('rg-nav'), { clean: true });
+    var q = $('rg-question'), fb = $('rg-fb'), again = !res.right && !rgDay(), head = stuck('#regents .rg-bar') ? null : $('rg-title');
+    modeLandFit(again ? [head, q] : [head, q, fb, $('rg-choices')], again ? [$('rg-nav'), $('rg-choices'), fb] : [$('rg-nav')], { clean: true });
     rgSay(rgPickWords(item, P).join(' '));
   }
 
@@ -50529,20 +50691,20 @@ StepCheckBoot.add("app.js", (function () {
       var rs = rgDay() ? raSlot('regents', 'speak-regents') : null;
       if (rs) body.appendChild(rs);
       body.appendChild(h('p', { class: 'mode__step', id: 'rg-ask', text: t('rg-mc-ask') }));
+      var words = rgPickWords(item, P);
+      if (words.length) {
+        var dayFb = rgDay();
+        body.appendChild(modeNote('div', dayFb ? 'note' : P.last.right ? 'yes' : 'again', { id: 'rg-fb', 'data-right': dayFb ? null : P.last.right ? 'true' : 'false' }, words.map(function (w) { return h('p', null, rgMath(w)); })));
+      }
       var group = h('div', { class: 'choices', id: 'rg-choices', role: 'group', 'aria-label': t('rg-choices-h'), 'aria-describedby': 'rg-question rg-ask' });
       rgOrder(item).forEach(function (orig, pos) {
         var c = item.choices[orig], tried = !!P.tried[pos], mine = !!(P.last && P.last.right && P.last.pos === pos), off = tried || v.right;
         var dayPick = rgDay() && !!P.last;
         if (dayPick) { off = true; mine = false; }
         group.appendChild(modeChoice({ cls: 'rg-choice', attrs: { 'data-choice': String(pos) }, n: '(' + (pos + 1) + ')', words: rgMath(lang === 'es' && c.textEs ? c.textEs : c.text), off: off,
-          state: mine ? 'right' : dayPick && tried ? 'picked' : tried ? 'tried' : '', say: mine ? t('rg-mc-yours') : dayPick && tried ? t('rg-day-picked') : '', onclick: function () { rgPick(pos); } }));
+          state: mine ? 'right' : dayPick && tried ? 'picked' : tried ? 'tried' : '', say: mine ? t('choice-yes') : dayPick && tried ? t('rg-day-picked') : '', onclick: function () { rgPick(pos); } }));
       });
       body.appendChild(group);
-      var words = rgPickWords(item, P);
-      if (words.length) {
-        var dayFb = rgDay();
-        body.appendChild(modeNote('div', dayFb ? 'note' : P.last.right ? 'yes' : 'again', { id: 'rg-fb', 'data-right': dayFb ? null : P.last.right ? 'true' : 'false' }, words.map(function (w) { return h('p', null, rgMath(w)); })));
-      }
       var nav = modeActs(
         h('button', { type: 'button', class: 'btn ' + (v.right || (rgDay() && P.last) ? 'btn--primary' : 'btn--ghost'), id: 'rg-next', onclick: rgNext }, t(v.last ? 'rg-finish' : 'rg-next')),
         h('button', { type: 'button', class: 'btn btn--quiet', id: 'rg-stop', onclick: rgStop }, t('rg-stop')));
@@ -50576,6 +50738,12 @@ StepCheckBoot.add("app.js", (function () {
     var E = RG.ending(RGS.flow), at = {};
     RGS.flow.items.forEach(function (x, i) { at[x.id] = i; });
     body.appendChild(rgHead(rgView(), { title: t(E.stopped ? 'rg-end-title-stopped' : 'rg-end-title') }));
+    var lines = h('div', { class: 'rg-end__lines', id: 'rg-end-lines' });
+    E.lines.forEach(function (ln) {
+      if (ln.key === 'rg-end-credits' && !E.total.of) return;
+      lines.appendChild(h('p', { 'data-line': ln.key, text: t(ln.key, ln.params) }));
+    });
+    body.appendChild(lines);
     if (rgDaySet()) rgDayReview(body);
     var earned = h('section', { class: 'rg-end__part', id: 'rg-end-earned', 'aria-labelledby': 'rg-end-earned-h' }, h('h3', { id: 'rg-end-earned-h', text: t('rg-end-earned-h') }));
     if (E.earned.length) {
@@ -50600,12 +50768,6 @@ StepCheckBoot.add("app.js", (function () {
       prac.appendChild(pl);
     } else prac.appendChild(h('p', { id: 'rg-end-practice-none', text: t(E.total.of ? 'rg-end-practice-none' : 'rg-end-practice-none-yet') }));
     body.appendChild(prac);
-    var lines = h('div', { class: 'rg-end__lines', id: 'rg-end-lines' });
-    E.lines.forEach(function (ln) {
-      if (ln.key === 'rg-end-credits' && !E.total.of) return;
-      lines.appendChild(h('p', { 'data-line': ln.key, text: t(ln.key, ln.params) }));
-    });
-    body.appendChild(lines);
     if (E.total.of) {
       var det = h('details', { class: 'rg-end__byparts', id: 'rg-end-parts' }, h('summary', { class: 'rg-end__summary', text: t('rg-end-by-part') }));
       var bl = h('ul', { class: 'rg-end__list' });
