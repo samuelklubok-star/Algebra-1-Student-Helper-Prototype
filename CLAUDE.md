@@ -538,7 +538,9 @@ this one describes the layout at more length, file by file. If they disagree, th
   (4) After the student's own Check with every line right and more to do, `nextLineFor(r)` puts the empty next line there
   (not on the core page, and not while the picture helper is open), `nextLineFocus(i)` gives it the focus with the card in
   the same window, and `nextLineWords(r)` says `incomplete-next`, or `incomplete-line` and what the engine says is missing. An empty line is no change to the work:
-  `lastWritten()` is the line everything else goes by (`marginRow`). On a session's last question `ssExitCheck` adds the
+  `lastWritten()` is the line everything else goes by (`marginRow`). The page's own check of a line done for the student
+  (`state.pageCheck`: Like terms practice, a Finish problem) keeps its card under the line to write and the engine's
+  words. On a session's last question `ssExitCheck` adds the
   line too when the work is right and not finished; the focus stays on the note that says so and nothing is marked.
   (5) `ownNote(P, text)`: `ownShape` tells a story (`own.storyWords` words, no math) and "find x: …" from a slip in the
   math; only the first two get the fixed notes `own-note-story` / `own-note-verb`. (6) `placeholder-word` says "The story
