@@ -428,6 +428,9 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .lost-note__icon { width: 1rem; height: 1rem; flex: none; }
 .lost-line { font: inherit; color: inherit; background: var(--sheet); border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); padding: .1rem .5rem; margin: 0;
   display: inline-flex; align-items: center; gap: .45rem; max-width: 100%; text-align: start; cursor: pointer; overflow-wrap: anywhere; }
+.go-line, .lost-line { position: relative; }
+.go-line::before, .lost-line::before { content: ''; position: absolute; inset-inline: 0; top: 50%; height: max(100%, 44px); transform: translateY(-50%); }
+.exm-steps > li:has(> .lost-line) { min-height: 44px; }
 .lost-line:hover { background: var(--go-soft); }
 .lost-line[aria-expanded="true"] { background: var(--go-soft); border-color: var(--go); box-shadow: inset 0 0 0 1px var(--go); }
 .lost-line__icon { width: 1rem; height: 1rem; flex: none; color: var(--ink-3); }
@@ -1900,7 +1903,7 @@ body:has(> .page--app) { background: var(--desk); }
 .page--app .view-tab[aria-selected="true"] { background: none; border-color: var(--go); color: var(--ink); box-shadow: none; }
 .page--app .view-tab:hover:not([aria-selected="true"]) { background: none; color: var(--ink); border-color: var(--rule-strong); }
 .page--app .view-tab__icon { display: none; }
-@media (forced-colors: active) { .page--app .view-tab[aria-selected="true"] { border-bottom-color: Highlight; } }
+@media (forced-colors: active) { .page--app .view-tab { border-bottom-color: Canvas; font-weight: 500; } .page--app .view-tab[aria-selected="true"] { border-bottom-color: Highlight; font-weight: 700; } }
 .page--app .panel:not(.te-panel) { --panel-pad: 0px; background: transparent; border: 0; border-radius: 0; box-shadow: none; padding: 0; gap: var(--gap-2); }
 .page--app .step-no { display: none; }
 .page--app .step-title { font-size: var(--t-lg); font-weight: 700; gap: var(--space-2); }
@@ -2445,7 +2448,7 @@ a { color: var(--go-ink); }
 .page--app .masthead .view-tab[aria-selected="true"] { background: var(--on-night); color: var(--night); border: 0; }
 .page--app .masthead .view-tab:hover:not([aria-selected="true"]) { background: color-mix(in srgb, var(--on-night) 14%, transparent); color: var(--on-night); border: 0; }
 .page--app .masthead .view-tab:focus-visible { outline-offset: 2px; }
-@media (forced-colors: active) { .page--app .masthead .views { border: 1px solid CanvasText; } .page--app .masthead .view-tab[aria-selected="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; } }
+@media (forced-colors: active) { .page--app .masthead .views { border: 1px solid CanvasText; } .page--app .masthead .view-tab { font-weight: 500; } .page--app .masthead .view-tab[aria-selected="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; font-weight: 700; } }
 @media (max-width: 39.99rem) {
   .page--app .masthead .views { order: 3; margin-left: 0; }
   .page--app .masthead__tools { order: -1; }
@@ -42230,7 +42233,7 @@ StepCheckBoot.add("app.js", (function () {
         lineAt != null && lineAt >= 0 ? h('span', { id: 'go-line-desc', hidden: true, text: t('sr-go-line') }) : null));
   }
   function verdictTitle(title, k) {
-    var h3 = h('h3'), piece = t('line', { n: k + 1 }), at = String(title).toLowerCase().indexOf(piece.toLowerCase());
+    var h3 = h('h3'), piece = t('line', { n: k + 1 }).split(' ').slice(-2).join(' '), at = String(title).toLowerCase().indexOf(piece.toLowerCase());
     if (at < 0 || calmNow()) { h3.textContent = title; return h3; }
     var shown = String(title).slice(at, at + piece.length);
     h3.appendChild(document.createTextNode(String(title).slice(0, at)));
