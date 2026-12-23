@@ -65,6 +65,11 @@ the link makers:
 2. In that tab, click at the end of the address, type `&teacher=1` and press Enter.
 3. At the bottom of that page, open "For teachers" and turn on the teacher view. The sheets are under **More to print**.
 
+Each sheet has three buttons. The first prints the sheet for the class. The one with the answer key prints **the same
+sheet again with its key**, so press it after the first, with the class set already in your hand. **New problems** makes a
+new sheet (and the key after it is for the new one). Each copy of the exit ticket has a line for a name and a date, to
+fill in by hand: the app never asks for a name.
+
 Keep that tab to yourself and close it when you have printed; students get the plain link. The Teacher app has no button for this on purpose: it would put an address
 with `teacher=1` in it one press from a share, and the print sheets need the whole problem bank with its answers,
 which the Teacher app does not carry (anyone can open it).
@@ -99,8 +104,10 @@ which the Teacher app does not carry (anyone can open it).
 ## The card for you: "Show your teacher"
 
 The student presses **Show your teacher** (in the summary under the problem once they have checked their own work,
-and on the check-up's last screen). The card is short, at most five lines:
+and on the check-up's last screen). The card is short and shows only what there is to say:
 
+- **Started, not finished** (only when there are some): problems the student checked and has not finished, with the
+  mistake that came up in most of them. It comes first, because it is who to walk over to.
 - **Finished alone / With help**: problems finished this visit.
 - **Exit question**: how the last problem of today's session went on its first check.
 - **Needs you most**: the one skill to look at, why, and one move to try with the student.
@@ -109,19 +116,20 @@ and on the check-up's last screen). The card is short, at most five lines:
   paper question next week is yours to give. A skill marked "(credited, not asked)" was given by the check-up from a
   right answer on a harder skill; the student was not asked it.
 
-**Details** (closed at first) has one row per skill touched, the check-up's results ("Answered right" and
-"Credited from a right answer"), and one line to copy onto a group sheet.
+**Details** (closed at first) has one block per skill touched, in short lines ("Solved:", "Came up:", "Help used:",
+"Try:"), the check-up's results ("Answered right" and "Credited from a right answer"), and one line to copy onto a group
+sheet.
 
 **Reading a card without walking over.** Under those lines the card shows one more: **Card code: 5D5S-02GG-80ZB-D**
 (about 13 to 19 letters and numbers for a typical card). The student can read it out, hold it up, write it down or copy
 it into the class chat. Type or paste it into **Read a card code** in the Teacher app (`/teacher`: on your class
 dashboard right under the totals, on the first screen under the link makers) or at the end of the teacher view, and
-the same five lines appear on your screen. Capitals, spaces and dashes don't matter, a copied "Card code:" in front is
+the same lines appear on your screen. Capitals, spaces and dashes don't matter, a copied "Card code:" in front is
 fine, and O reads as 0, I and L as 1. If one character is mistyped or two are swapped, the box says so instead of showing
 a wrong card: ask the student to read it again, one letter at a time (letters like B, D, E and P sound alike). If it is
 the student's save code instead, the box says that too. **Clear card**, beside the card's heading, puts the card away and
 empties the box, so no student's card stays on your screen. For the next student, click back in the box: the last code is
-selected, so you just type the new one. The code holds only what the five lines show (skill
+selected, so you just type the new one. The code holds only what those lines show (skill
 and mistake ids and counts: no name, problem, work, answer or date), so it carries no rows from Details. It is read in
 your browser and kept nowhere.
 

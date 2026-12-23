@@ -14,8 +14,10 @@
  *  5. a privacy fuzz: a decoded card holds only the listed fields, skill ids, mistake ids, the listed codes, whole
  *     counts and true / false; names, problem text, work, dates and class codes given to it never come back;
  *  6. the words: the renderer's items on hand cases (the student page's words) and draw() on a small stand-in DOM;
- *  7. how long codes are (printed): nothing 4 characters, a typical card under 20, the longest under 45;
- *  8. ES5, and nothing on the module that stores, sends or reads a clock.
+ *  7. how long codes are (printed): nothing 4 characters, a typical card under 20, the longest at most 45;
+ *  8. ES5, and nothing on the module that stores, sends or reads a clock;
+ *  9. "Started, not finished" (Step Q15): codes made before it (version 2, by the module of that day) read the same and a
+ *     card with nothing unfinished still makes the very same code; the new field comes back; its line comes first.
  */
 'use strict';
 const fs = require('fs');
@@ -79,6 +81,7 @@ function randomCard() {
   c.recheck = some(ids, 0.02, 3);
   c.credited = c.recheck.filter(() => rnd() < 0.3);
   c.recheckMore = c.recheck.length === 3 && rnd() < 0.5 ? 1 + int(20) : 0;
+  c.unfinished = rnd() < 0.4 ? { n: 1 + int(4), mistake: rnd() < 0.85 ? pick(L.mistakes) : null } : null;
   return c;
 }
 let rtBad = 0, rtFirst = null, normBad = 0, groupsBad = 0;
@@ -101,7 +104,7 @@ const DAY = '2026-12-13';
 const send = (state, ev) => P.step(cat, state, Object.assign({ today: DAY }, ev));
 const open = cat.ids.filter((id) => cat.byId[id].canFinish);
 const gapOf = (id) => some(ids.filter((x) => units[x] === 'foundations' && x !== id), 0.05, 2);
-let visitBad = 0, visitFirst = null, kinds = { flagged: 0, cleared: 0, checkup: 0, repeats: 0, more: 0, exit: 0 };
+let visitBad = 0, visitFirst = null, kinds = { flagged: 0, cleared: 0, checkup: 0, repeats: 0, more: 0, exit: 0, unfinished: 0 };
 const visitLengths = [];
 for (let v = 0; v < 3000; v++) {
   let s = P.init();
@@ -125,6 +128,7 @@ for (let v = 0; v < 3000; v++) {
   if (qcOnly || rnd() < 0.4) extra.checkup = { right: some(ids, 0.03), credited: some(ids, 0.05), startHere: some(open, 0.03, 3).map((id) => ({ id, reason: pick(L.reasons), from: rnd() < 0.5 ? pick(ids) : undefined })) };
   if (rnd() < 0.2) extra.exit = { id: pick(touched), ok: rnd() < 0.5 };
   if (rnd() < 0.2) extra.recheck = some(ids, 0.02, 4);
+  if (!qcOnly && rnd() < 0.4) extra.unfinished = touched.slice(0, 1 + int(2)).map((id) => ({ skill: id, mistakes: some(MIST, 0.03, 3) }));
   const d = P.handoff(cat, s, extra, { today: DAY });
   const gaps = {};
   const c = CC.card(d, { times: HC.short.repeatMistake.times, gaps: (id) => (gaps[id] = gaps[id] || gapOf(id)) });
@@ -132,7 +136,7 @@ for (let v = 0; v < 3000; v++) {
   const focusRow = S.focus && d.rows.find((r) => r.id === S.focus.id);
   const most = focusRow ? Math.max(0, ...focusRow.mistakes.map((m) => m.n)) : 0;
   const good = back.ok && same(back.card, c) &&
-    same(c.totals, S.totals) && same(c.exit, S.exit) && same(c.repeats, S.repeats) && c.repeatsMore === S.repeatsMore && same(c.recheck, S.recheck) && c.recheckMore === S.recheckMore &&
+    same(c.totals, S.totals) && same(c.unfinished, S.unfinished) && same(c.exit, S.exit) && same(c.repeats, S.repeats) && c.repeatsMore === S.repeatsMore && same(c.recheck, S.recheck) && c.recheckMore === S.recheckMore &&
     same(c.credited, S.recheck.filter((id) => d.checkup && d.checkup.credited.indexOf(id) >= 0)) &&
     (S.focus ? c.focus.id === S.focus.id && c.focus.source === S.focus.source && c.focus.move === S.focus.move &&
       (S.focus.source !== 'checkup' ? same(c.focus.flags, S.focus.flags) && c.focus.n === (S.focus.flags.indexOf('same-mistake') >= 0 ? most : null) &&
@@ -144,11 +148,12 @@ for (let v = 0; v < 3000; v++) {
   if (S.repeats.length) kinds.repeats++;
   if (S.recheckMore || S.repeatsMore) kinds.more++;
   if (S.exit) kinds.exit++;
+  if (S.unfinished) kinds.unfinished++;
   visitLengths.push(raw(code).length);
 }
 ok(visitBad === 0, '3,000 random visits: the card holds handoff().short (and the focus row\'s count, the gaps, the credited skills), its items are short.items, and its code comes back the same (' + visitBad + ' did not; first: ' + JSON.stringify(visitFirst) + ')');
-console.log('random visits: ' + JSON.stringify(kinds) + ' (focus by source, with repeats, with "n more", with an exit question)');
-ok(kinds.flagged > 100 && kinds.cleared > 20 && kinds.checkup > 50 && kinds.repeats > 100 && kinds.more > 20 && kinds.exit > 100, 'the visits reach every kind of item: ' + JSON.stringify(kinds));
+console.log('random visits: ' + JSON.stringify(kinds) + ' (focus by source, with repeats, with "n more", with an exit question, with a problem not finished)');
+ok(kinds.flagged > 100 && kinds.cleared > 20 && kinds.checkup > 50 && kinds.repeats > 100 && kinds.more > 20 && kinds.exit > 100 && kinds.unfinished > 500, 'the visits reach every kind of item: ' + JSON.stringify(kinds));
 
 // ------------------------------------------------------------------ 3. typos and swaps
 let subMissed = 0, subTried = 0, swapMissed = 0, swapTried = 0, dropPassed = 0, dropTried = 0, addPassed = 0, addTried = 0, firstMiss = null;
@@ -197,8 +202,8 @@ let crossRead = 0;
 for (let i = 0; i < 2000; i++) { const c = CC.encode(randomCard()); if (SC.decode(c).ok) crossRead++; }
 for (let i = 0; i < 500; i++) { const s = SC.encode({ day: '2026-12-13', done: some(ids, rnd()), fresh: {}, xp: int(9000), streak: int(30), freezes: int(3), abilities: [], solved: int(90), quests: int(9) }); if (CC.decode(s).ok) crossRead++; }
 ok(crossRead === 0, 'a card code never reads as a save code, nor a save code as a card code (the checks start apart)');
-// a code of a later format: version 3 in the first bits, with a check that adds up, is "newer" (version 2 is today's,
-// the merge with the Simplify review's version 1; a version-1 code still reads)
+// a code of a later format: version 4 in the first bits, with a check that adds up, is "newer" (3 is today's for a card
+// with a problem started and not finished, 2 for every other card; a version-1 code still reads)
 function rawCode(bits) {
   while (bits.length % 5) bits.push(0);
   const vals = [];
@@ -207,7 +212,9 @@ function rawCode(bits) {
   vals.forEach((v, i) => { sum = (sum + (i + 1) * (v + 1)) % 1021; });
   return vals.concat([Math.floor(sum / 32), sum % 32]).map((v) => ALPHA[v]).join('');
 }
-ok(CC.decode(rawCode([0, 1, 1, 1, 1, 1, 0, 0, 1, 1])).reason === 'newer', 'a later format (version 3): "newer"');
+ok([[1, 0, 0], [1, 0, 1], [1, 1, 0], [1, 1, 1]].every((v) => CC.decode(rawCode(v.concat([1, 1, 1, 0, 0, 1, 1]))).reason === 'newer'), 'a later format (version 4 to 7): "newer"');
+ok(CC.version === 3 && CC.decode(rawCode([0, 1, 1, 1, 1, 1, 0, 0, 1, 1])).reason === 'typo' && CC.decode(rawCode([0, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 0])).ok,
+  'the smallest version-3 code by hand: one problem not finished, no mistake; without its last field it does not read');
 ok(CC.decode(rawCode([0, 1, 0, 1, 1, 1, 0, 0, 1, 1])).ok, 'the smallest version-2 code by hand (nothing on the card) reads');
 ok(CC.decode(rawCode([0, 0, 0, 1, 1, 1, 0, 0, 1, 1])).reason === 'typo', 'version 0 is no format: "typo"');
 ok(CC.decode(rawCode([0, 0, 1, 1, 1, 1, 0, 0, 1, 1])).ok && CC.decode(rawCode([0, 0, 1, 1, 1, 1, 0, 0, 1, 1])).card.totals.alone === 0, 'the smallest version-1 code by hand (nothing on the card) still reads');
@@ -226,7 +233,7 @@ ok(['empty', 'short', 'letters', 'typo', 'savecode', 'newer'].every((r) => typeo
 ok(['short', 'letters', 'typo'].every((r) => !/screen/i.test(CC.notes[r]) && /student/.test(CC.notes[r])) && /one letter at a time/.test(CC.notes.typo), 'a code that does not read: "check it with the student", never "against the student’s screen"');
 
 // ------------------------------------------------------------------ 5. privacy
-const KEYS = 'totals,exit,focus,repeats,times,repeatsMore,recheck,credited,recheckMore';
+const KEYS = 'totals,exit,focus,repeats,times,repeatsMore,recheck,credited,recheckMore,unfinished';
 const CODES = new Set([].concat(ids, L.mistakes, L.flags, L.moves, L.reasons, ['flagged', 'checkup']));
 function onlyIdsAndCounts(c) {
   const bad = [];
@@ -250,6 +257,7 @@ for (let i = 0; i < 3000; i++) {
   if (c.exit) { c.exit.text = pick(LEAKS); c.exit.sure = 'yes'; }
   if (c.focus) { c.focus.why = pick(LEAKS); c.focus.label = pick(LEAKS); }
   c.repeats.forEach((m) => { m.line = pick(LEAKS); m.home = pick(ids); });
+  if (c.unfinished) { c.unfinished.text = pick(LEAKS); c.unfinished.key = pick(LEAKS); if (rnd() < 0.2) c.unfinished.mistake = pick(LEAKS); }
   if (rnd() < 0.2) c.recheck = c.recheck.concat([pick(LEAKS)]);
   if (rnd() < 0.2 && c.exit) c.exit.id = pick(LEAKS);
   const back = CC.decode(CC.encode(c)), text = JSON.stringify(back.card);
@@ -258,7 +266,7 @@ for (let i = 0; i < 3000; i++) {
   const keysOk = back.ok && Object.keys(back.card).join() === KEYS && Object.keys(back.card.totals).join() === 'alone,helped,answerOnly' &&
     (!back.card.exit || Object.keys(back.card.exit).join() === 'id,ok') &&
     (!back.card.focus || Object.keys(back.card.focus).join() === (back.card.focus.source === 'flagged' ? 'id,source,flags,move,n,gaps' : 'id,source,reason,from,move')) &&
-    back.card.repeats.every((m) => Object.keys(m).join() === 'id,n,alone');
+    back.card.repeats.every((m) => Object.keys(m).join() === 'id,n,alone') && (!back.card.unfinished || Object.keys(back.card.unfinished).join() === 'n,mistake');
   if (bad.length || leaked.length || !keysOk) { privBad++; if (!privFirst) privFirst = { bad, leaked, card: back.card }; }
 }
 ok(privBad === 0, 'privacy fuzz (3,000 cards with names, problem text, work, dates and class codes added): a decoded card holds only the listed fields, ids of the lists, codes, whole counts and true / false (' + privBad + ' did not; ' + JSON.stringify(privFirst) + ')');
@@ -311,18 +319,53 @@ ok(fl.attrs['data-focus'] === 'found-unit-rate' && fl.attrs['data-source'] === '
 'draw(): the focus item in three .ho-line spans with bold labels, its words the item\'s');
 ok(CC.spell('7KHD-AB') === '7 K H D - A B', 'spell(): the letters one by one, for a screen reader');
 
+// ------------------------------------------------------------------ 9. "Started, not finished" (Step Q15)
+// twelve cards and their codes as src/cardcode.js made them before the step (version 2): each reads the same, with
+// nothing unfinished, and the same card makes the same code today. Never re-record these: a code on paper stays readable
+const BEFORE = [
+  ["8RMH-9MNH-H0G1-063K-3Q81-JJ18-3YKT-XA",{"totals":{"alone":5,"helped":4,"answerOnly":3},"exit":null,"focus":{"id":"func-avg-rate","source":"cleared","flags":["same-mistake","unnamed-repeat","prerequisite-gap"],"move":"redo-aloud","n":8,"gaps":["found-plot-points","found-inequality-graph","found-combine-like-terms"]},"repeats":[{"id":"formula-denominator","n":2,"alone":0},{"id":"rate-start-swap","n":7,"alone":1}],"times":2,"repeatsMore":0,"recheck":["found-percent-change","expr-mult-monomials","func-graph-abs-sqrt"],"credited":["expr-mult-monomials"],"recheckMore":0}],
+  ["9Q8N-HN82-008C-T2JQ-CR8R-JY",{"totals":{"alone":2,"helped":2,"answerOnly":0},"exit":null,"focus":{"id":"num-unit-conversion","source":"checkup","reason":"new","from":"func-piecewise","move":"prerequisite-first"},"repeats":[{"id":"distribute-partial","n":5,"alone":5},{"id":"shift-direction","n":6,"alone":4},{"id":"r-sign-strength","n":7,"alone":7}],"times":2,"repeatsMore":0,"recheck":[],"credited":[],"recheckMore":0}],
+  ["8NMH-PHR1-10AE-A48D-34C8-1GDJ-3HW1-5",{"totals":{"alone":4,"helped":2,"answerOnly":1},"exit":null,"focus":{"id":"num-classify-sum-product","source":"flagged","flags":["stuck","same-mistake","unnamed-repeat"],"move":"warm-up-prereq","n":4,"gaps":[]},"repeats":[{"id":"square-binomial","n":4,"alone":0},{"id":"changed-symbol","n":3,"alone":3},{"id":"negative-square","n":7,"alone":1}],"times":2,"repeatsMore":5,"recheck":["found-fraction-mult-div","num-classify-sum-product","sys-intersect-solve"],"credited":["sys-intersect-solve"],"recheckMore":14}],
+  ["88H1-0VGR-2RDD-24MT-8EH3-KFGM-YD",{"totals":{"alone":7,"helped":0,"answerOnly":7},"exit":null,"focus":{"id":"found-fraction-mult-div","source":"checkup","reason":"missed","from":"stat-five-number-iqr","move":"ask-on-paper"},"repeats":[{"id":"zero-product","n":4,"alone":1},{"id":"like-terms-exponent","n":6,"alone":5}],"times":2,"repeatsMore":0,"recheck":["lin-ineq-compound","func-interpret-notation","quad-factor-rearrange"],"credited":["quad-factor-rearrange"],"recheckMore":19}],
+  ["8PR8-61HV-19P5-A890-ZC8R-AG",{"totals":{"alone":4,"helped":0,"answerOnly":2},"exit":null,"focus":null,"repeats":[{"id":"special-case-mixup","n":7,"alone":6},{"id":"exact-needed","n":2,"alone":1},{"id":"mean-median-mixup","n":6,"alone":1}],"times":2,"repeatsMore":0,"recheck":["expr-square-binomial","sys-number-of-solutions","stat-scatter-association"],"credited":["sys-number-of-solutions","stat-scatter-association"],"recheckMore":0}],
+  ["80MG-R4A8-D59R-G168-W229-6XN0-GDVZ",{"totals":{"alone":163,"helped":5,"answerOnly":16},"exit":null,"focus":{"id":"expr-divide-monomials","source":"checkup","reason":"new","from":"func-compare","move":"area-model"},"repeats":[{"id":"move-term-sign","n":4,"alone":3},{"id":"iqr-vs-range","n":5,"alone":3},{"id":"correlation-as-cause","n":2,"alone":2}],"times":2,"repeatsMore":0,"recheck":["func-piecewise","stat-std-dev"],"credited":[],"recheckMore":0}],
+  ["8842-082T-9E4D-GWG9-H12R-2GKX",{"totals":{"alone":7,"helped":3,"answerOnly":7},"exit":null,"focus":null,"repeats":[{"id":"factoring","n":3,"alone":1},{"id":"less-than-order","n":5,"alone":2},{"id":"exact-needed","n":2,"alone":0}],"times":2,"repeatsMore":0,"recheck":["found-percent-of","expr-divide-monomials","lin-two-step"],"credited":[],"recheckMore":9}],
+  ["8WMT-BP2S-H2S1-F6PH-4GY4",{"totals":{"alone":6,"helped":4,"answerOnly":5},"exit":{"id":"lin-distribute","ok":true},"focus":{"id":"found-evaluate-expression","source":"flagged","flags":["unnamed-repeat","prerequisite-gap"],"move":"sit-one-line","n":null,"gaps":[]},"repeats":[],"times":null,"repeatsMore":0,"recheck":["lin-vars-both-sides","seq-geom-term","stat-regression-line"],"credited":[],"recheckMore":1}],
+  ["8HT5-GVG4-8S2N-CF1Y-RZK",{"totals":{"alone":3,"helped":2,"answerOnly":0},"exit":null,"focus":{"id":"num-accuracy","source":"flagged","flags":["same-mistake","unnamed-repeat","warm-up-not-cleared"],"move":"number-line","n":4,"gaps":[]},"repeats":[{"id":"complete-square-half","n":6,"alone":1}],"times":2,"repeatsMore":0,"recheck":["expr-add-sub-poly","sys-number-of-solutions"],"credited":["sys-number-of-solutions"],"recheckMore":0}],
+  ["8GN1-H6AF-4K5C-9H98-20",{"totals":{"alone":3,"helped":4,"answerOnly":1},"exit":null,"focus":null,"repeats":[{"id":"fraction-clearing","n":6,"alone":6},{"id":"correlation-as-cause","n":7,"alone":1}],"times":2,"repeatsMore":0,"recheck":["found-percent-of","expr-factor-completely"],"credited":[],"recheckMore":0}],
+  ["89H1-91CC-4M96-8DSA-KAH0-0P",{"totals":{"alone":8,"helped":0,"answerOnly":7},"exit":null,"focus":{"id":"func-domain-range","source":"flagged","flags":["warm-up-not-cleared","rapid-hints"],"move":"first-teach","n":null,"gaps":[]},"repeats":[{"id":"divided-other-order","n":5,"alone":0}],"times":2,"repeatsMore":0,"recheck":["lin-interpret-solution","linf-slope-graph","seq-arith-find-n"],"credited":["seq-arith-find-n"],"recheckMore":7}],
+  ["8TTY-35HC-NDM6-7P0H-C4PA",{"totals":{"alone":5,"helped":0,"answerOnly":2},"exit":null,"focus":{"id":"quad-discriminant","source":"cleared","flags":["stuck","unnamed-repeat","warm-up-not-cleared"],"move":"ask-on-paper","n":null,"gaps":[]},"repeats":[{"id":"inverse-inside-side","n":2,"alone":0},{"id":"shift-direction","n":7,"alone":6}],"times":2,"repeatsMore":0,"recheck":["found-plot-points","linf-horizontal-vertical"],"credited":[],"recheckMore":0}]
+];
+ok(BEFORE.every(([code, c]) => { const back = CC.decode(code); return back.ok && same(back.card, Object.assign({}, c, { unfinished: null })); }), 'twelve codes made before the step read as they did: ' + BEFORE.filter(([code]) => !CC.decode(code).ok).map((x) => x[0]).join(', '));
+ok(BEFORE.every(([code, c]) => CC.encode(c) === code), 'a card with nothing unfinished still makes the very same code');
+ok(CC.encode({ totals: { alone: 2, helped: 0 } }) === '9WRM-C', 'the audit\'s card (two alone, nothing unfinished): 9WRM-C, as before');
+const left = (n, mistake) => ({ totals: { alone: 2, helped: 0, answerOnly: 0 }, unfinished: { n, mistake } });
+const neg = D.mistakeById('distribute-negative').label, Neg = neg.charAt(0).toUpperCase() + neg.slice(1);
+ok(CC.encode(left(1, 'distribute-negative')) !== '9WRM-C' && same(CC.decode(CC.encode(left(1, 'distribute-negative'))).card.unfinished, { n: 1, mistake: 'distribute-negative' }), 'a third problem started and left stuck has its own code, and comes back');
+ok(words(left(1, 'distribute-negative'))[0] === 'finished: Started, not finished: 1. Came up: ' + Neg + '. Finished alone: 2. With help: 0.' &&
+  words(left(3, 'distribute-negative'))[0] === 'finished: Started, not finished: 3. Came up most: ' + Neg + '. Finished alone: 2. With help: 0.' &&
+  words(left(2, null))[0] === 'finished: Started, not finished: 2. Finished alone: 2. With help: 0.' &&
+  words(left(1, 'other'))[0] === 'finished: Started, not finished: 1. Came up: a slip the checker could not name. Finished alone: 2. With help: 0.',
+'"Started, not finished: n" with its mistake is the first line, over the totals: ' + JSON.stringify(words(left(1, 'distribute-negative'))));
+const fullLeft = Object.assign({}, full, { unfinished: { n: 2, mistake: 'sign-slip' } });
+ok(words(fullLeft).length === 5 && words(fullLeft).slice(1).join() === fw.slice(1).join() && /^finished: Started, not finished: 2\. Came up most: .+\. Finished alone: 5 \(1 with the answer only\)\. With help: 2\.$/.test(words(fullLeft)[0]), 'the fullest card keeps to five items, the rest unchanged: ' + words(fullLeft)[0]);
+const lis2 = CC.draw(fakeDoc(), CC.normalize(fullLeft), W).children, ln = lis2[0].children.filter((c) => c.tagName === 'SPAN');
+ok(lis2[0].attrs['data-item'] === 'finished' && lis2[0].attrs['data-unfinished'] === '2' && ln.length === 2 && ln.every((x) => x.className === 'ho-line' && x.children[0].tagName === 'STRONG') && ln[0].children[0].textContent === 'Started, not finished:' && ln[1].children[0].textContent === 'Finished alone:',
+  'draw(): the first item in two .ho-line spans with bold labels');
+ok(same(CC.normalize({ unfinished: { n: 0, mistake: 'sign-slip' } }).unfinished, null) && same(CC.normalize({ unfinished: { n: 2, mistake: 'nobody' } }).unfinished, { n: 2, mistake: null }), 'none unfinished is no field; a mistake not on the list is left out');
+
 // ------------------------------------------------------------------ 7. lengths
 const len = (c) => raw(CC.encode(c)).length;
 const nothing = len({ totals: { alone: 0, helped: 0, answerOnly: 0 } });
 const onlyRun = len({ totals: { alone: 2, helped: 1 }, recheck: ['lin-two-step'] });
 const checkupCard = len({ totals: { alone: 0, helped: 0 }, focus: { id: 'found-unit-rate', source: 'checkup', reason: 'missed', from: 'linf-slope-graph', move: 'ask-on-paper' }, recheck: ['found-gcf', 'found-powers', 'lin-two-step'], credited: ['found-powers'], recheckMore: 9 });
-const typicalLen = len(typical);
+const typicalLen = len(typical), leftLen = len(Object.assign({}, typical, { unfinished: { n: 1, mistake: 'distribute-negative' } }));
 const longest = Math.max(...lengths, ...visitLengths);
 const avg = (xs) => (xs.reduce((a, b) => a + b, 0) / xs.length).toFixed(1);
 console.log('card code lengths (characters, without the dashes): nothing on the card ' + nothing + ', two problems and one skill to recheck ' + onlyRun +
-  ', a typical card (3 alone, 1 with help, one flagged skill, one mistake twice, one skill to recheck) ' + typicalLen + ' (' + CC.encode(typical) + '), the check-up\'s card ' + checkupCard +
+  ', a typical card (3 alone, 1 with help, one flagged skill, one mistake twice, one skill to recheck) ' + typicalLen + ' (' + CC.encode(typical) + '), the same with a problem not finished ' + leftLen + ', the check-up\'s card ' + checkupCard +
   ', random visits ' + avg(visitLengths) + ' on average (' + Math.min(...visitLengths) + ' to ' + Math.max(...visitLengths) + '), the longest seen ' + longest);
-ok(nothing === 4 && onlyRun <= 8 && typicalLen < 20 && checkupCard < 20 && longest <= 45, 'lengths: nothing 4, a typical card under 20, the longest at most 45 (' + [nothing, onlyRun, typicalLen, checkupCard, longest].join(', ') + ')');
+ok(nothing === 4 && onlyRun <= 8 && typicalLen < 20 && leftLen - typicalLen <= 3 && checkupCard < 20 && longest <= 45, 'lengths: nothing 4, a typical card under 20, the longest at most 45 (' + [nothing, onlyRun, typicalLen, checkupCard, longest].join(', ') + ')');
 
 // ------------------------------------------------------------------ 8. ES5, and nothing that stores, sends or reads a clock
 const srcCode = fs.readFileSync(path.join(__dirname, '..', 'src', 'cardcode.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');

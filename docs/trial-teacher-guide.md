@@ -50,8 +50,9 @@ has "Copy a link to this problem" and "Copy a link to this skill" under the prob
 
 ## Paper and the projector
 
-- **Paper:** on your copy, turn on the teacher view, open a problem, then use "Print" (6 fresh problems, with or
-  without the key) or "More to print" (an exit ticket, a "Find the mistake" sheet).
+- **Paper:** on your copy, turn on the teacher view, open a problem, then use "Print" (6 fresh problems) or "More to
+  print" (an exit ticket, a "Find the mistake" sheet). The button with the answer key prints the same sheet again with
+  its key; "New problems" makes a new sheet.
 - **Projector:** on your copy, turn on the teacher view and work one problem of the skill first ("Find the mistake"
   offers the skills practiced on that copy), then open "Find the mistake", start a round and press **Show on a
   projector**. Escape leaves it.

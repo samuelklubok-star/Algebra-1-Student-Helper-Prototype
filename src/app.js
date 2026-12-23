@@ -5218,24 +5218,29 @@
     else if (ownTopic() && linkTypedOk(problemText())) row('Teacher link', linkCopyRow(null, null, problemText()));   // a typed problem: ?p= (ideas step 2)
     // the print pack (build step 6): fresh problems of this skill, with or without the answer key
     if (featureOn('print-skill') && tagged && tagged.id && tagged.skills && tagged.skills.length && !rgOn() && window.StepCheckPrint && prnPick([tagged.skills[0]], 1).length) {   // (a skill whose problems all need the screen: none)
-      var pSkill = tagged.skills[0];
-      row('Print', prnButtons(function (box) {
-        // (the pair reads as "More to print" does: "Print an exit ticket" / "Exit ticket with the answer key")
-        box.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'prn-skill', onclick: function () { prnSkill(pSkill, false); } }, 'Print fresh problems of this skill'));
-        box.appendChild(document.createTextNode(' '));
-        box.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'prn-skill-key', onclick: function () { prnSkill(pSkill, true); } }, 'Fresh problems with the answer key'));   // (each press draws new problems: never "the same", ideas step 9 review)
+      var pSkill = tagged.skills[0], prNoteAt = h('div', { class: 'print-rows' });
+      prNoteAt.appendChild(prnButtons(function (box) {
+        // (the three read as "More to print" does: "Print an exit ticket" / "Exit ticket with the answer key" / "New
+        // problems"; the key is for the sheet just printed: Step Q15)
+        add(box, [prnButton('prn-skill', 'Print fresh problems of this skill', function () { prnSkill(pSkill, false); }), ' ',
+          prnButton('prn-skill-key', 'Problems with the answer key', function () { prnSkill(pSkill, true); }), ' ',
+          prnButton('prn-skill-new', 'New problems', function () { prnSkill(pSkill, false, true); }, 'of this skill')]);
       }));
+      row('Print', prNoteAt);
     }
     // ideas step 3: an exit ticket and a "Find the mistake" sheet on the skills worked on this visit (else this problem's
     // main skill), each with or without the key, then the skills each sheet would be on (they can differ from "Skills")
     if (!rgOn() && window.StepCheckPrint) {
       var exSkills = prnPracticed(tagged && tagged.id && tagged.skills && tagged.skills.length ? tagged.skills[0] : null);
-      var exBox = prnButtons(function () {});
+      var exBox = h('div', { class: 'print-rows' });
       if (exSkills.length && prnMoreButtons(exBox, 'prn-', exSkills, { exit: 'Print an exit ticket', find: 'Print a “Find the mistake” sheet', keys: true })) {
         var exOn = prnOnWords(exSkills);
-        row('More to print', exOn ? h('div', null, exBox, h('p', { class: 'print-on', id: 'prn-on', text: exOn })) : exBox);
+        if (exOn) exBox.appendChild(h('p', { class: 'print-on', id: 'prn-on', text: exOn }));
+        row('More to print', exBox);
+        prNoteAt = exBox;
       }
     }
+    if (prNoteAt) prNoteAt.appendChild(h('p', { class: 'print-on', id: 'prn-note', text: PRN_NOTE }));   // once, under the last print row
     // A typed problem gets its skills from its shape (StepCheckData.skillsFor); none means the shape isn't one it knows.
     if (ownTopic() && problemText() && window.StepCheckSkills) {
       var typed = typedSkills();
@@ -9993,6 +9998,9 @@
     var sx = ssTeacherExtra();
     if (sx.exit) X.exit = sx.exit;
     if (sx.recheck.length) X.recheck = sx.recheck;
+    // Step Q15: the problems checked this visit and not finished (ids and catalog ids only, memory only)
+    X.unfinished = HP.order.map(function (k) { return HP.by[k]; }).filter(function (e) { return e.checks > 0 && !e.done; })
+      .map(function (e) { return { skill: e.skills[0] || null, mistakes: hpSlips(e.key).map(function (x) { return x.id; }) }; });
     return X;
   }
   function hoData() { return hoReady() ? PG.handoff(tree.cat, tree.prog, hoExtra(), { today: today() }) : null; }
@@ -10024,31 +10032,44 @@
     });
     return out;
   }
-  function hoRowWords(row) {
-    var cfg = hoConfig(), bits = ['alone ' + row.alone + (row.answerOnly ? ' (answer only ' + row.answerOnly + ')' : '') + ', with help ' + row.helped];
-    if (row.flagged > 0) bits.push('lines flagged ' + row.flagged);
-    if (row.mistakes.length) bits.push('came up: ' + row.mistakes.map(function (m) { return cap(D.mistakeById(m.id).label) + ' (' + m.n + '; fixed with no help asked ' + m.alone + ')'; }).join(', '));
-    var hw = row.help ? hoHelpWords(row.help) : row.deepest ? 'deepest hint ' + row.deepest + ' of ' + cfg.rungs : 'no hints asked';
+  // a row's facts as short labelled lines, [label, words] each (Step Q15: they were one long line with semicolons)
+  function hoRowLines(row) {
+    var cfg = hoConfig(), out = [['Solved:', 'alone ' + row.alone + (row.answerOnly ? ' (answer only ' + row.answerOnly + ')' : '') + ', with help ' + row.helped]];
+    if (row.unfinished) out.push(['Started, not finished:', String(row.unfinished)]);
+    if (row.flagged > 0) out.push(['Lines flagged:', String(row.flagged)]);
+    if (row.mistakes.length) out.push(['Came up:', row.mistakes.map(function (m) { return cap(D.mistakeById(m.id).label) + ' (' + m.n + '; fixed with no help asked ' + m.alone + ')'; }).join(', ')]);
+    var hw = row.help ? hoHelpWords(row.help).replace(/^help used: /, '') : row.deepest ? 'deepest hint ' + row.deepest + ' of ' + cfg.rungs : 'none';
     // a with-help solve that reached this skill by step credit: the help events stay with the problem's listed skill
-    if (row.helped > 0 && (hw === 'help used: none' || hw === 'no hints asked')) hw = 'the help was on the problem\'s own skill';
-    bits.push(hw);
-    if (row.fulls) bits.push('full solutions ' + row.fulls);
-    if (row.why && row.why['rapid-hints']) bits.push(hoFlagWords(row, ['rapid-hints'])[0]);
+    if (row.helped > 0 && hw === 'none') hw = 'the help was on the problem\'s own skill';
+    out.push(['Help used:', hw]);
+    if (row.fulls) out.push(['Full solutions:', String(row.fulls)]);
+    var fast = row.why && row.why['rapid-hints'] ? hoFlagWords(row, ['rapid-hints'])[0].split(/: (?=\d)/) : null;
+    if (fast) out.push([cap(fast[0]) + ':', fast[1]]);
     var openFlags = (row.shortFlags || row.flags).filter(function (f) { return f !== 'rapid-hints'; });
-    if (openFlags.length) bits.push('flag: ' + hoFlagWords(row, openFlags).join(', '));
-    if (row.resolved && row.resolved.length) bits.push('cleared by the end: ' + hoFlagWords(row, row.resolved).join(', '));
+    if (openFlags.length) out.push(['Flag:', hoFlagWords(row, openFlags).join(', ')]);
+    if (row.resolved && row.resolved.length) out.push(['Cleared by the end:', hoFlagWords(row, row.resolved).join(', ')]);
     // naming the skills (Part B): "Named it: matched / close / different / not sure", and each different pick
     if (row.named) {
       var nm = row.named, mv = function (id) { var m = moveById(id); return m ? m.name : id; };
-      bits.push('named it: matched ' + nm.match + ' / close ' + nm.close + ' / different ' + nm.different + ' / not sure ' + nm.notsure);
-      (nm.pairs || []).forEach(function (pr) { bits.push('picked “' + (pr.picked ? skillNameEn(pr.picked) : 'a skill') + '” where the checker saw “' + (pr.move ? mv(pr.move) : skillNameEn(pr.seen)) + '”'); });
+      out.push(['Named it:', 'matched ' + nm.match + ' / close ' + nm.close + ' / different ' + nm.different + ' / not sure ' + nm.notsure]);
+      (nm.pairs || []).forEach(function (pr) { out.push(['Picked:', '“' + (pr.picked ? skillNameEn(pr.picked) : 'a skill') + '” where the checker saw “' + (pr.move ? mv(pr.move) : skillNameEn(pr.seen)) + '”']); });
     }
-    if (row.suggest) bits.push('try: ' + hoMoveWords(row.suggest));   // K09: no "try:" without a move
-    return bits.join('; ');
+    if (row.suggest) out.push(['Try:', hoMoveWords(row.suggest)]);   // K09: no "Try:" without a move
+    return out;
+  }
+  // the lines drawn as the closed card's are: a bold label, then its words, each on a line of its own
+  function hoRowFacts(row) {
+    var el = h('div', { class: 'ho-row__words' });
+    hoRowLines(row).forEach(function (p, i) {
+      if (i) el.appendChild(document.createTextNode(' '));
+      el.appendChild(h('span', { class: 'ho-line' }, h('strong', { text: p[0] }), ' ' + p[1]));
+    });
+    return el;
   }
   // the card (teacher text, English only). Two layouts from the same data:
   //  - the short card (behind "Show your teacher": the session summary and the check-up's done screen), Reviewer 5 point
-  //    B: closed, it shows at most five items (PG.handoff().short: finished alone / with help, the exit question's result
+  //    B: closed, it shows at most five items (PG.handoff().short: started and not finished, then finished alone / with help,
+  //    the exit question's result
   //    when there was one, the ONE skill that most needs the teacher with its move, mistakes that came up twice or more,
   //    "Recheck on paper another day"); everything else (one row per skill, the full check-up row, the line to copy onto a
   //    group sheet) sits in a native <details>, "Details", that starts closed each time the card is opened;
@@ -10110,7 +10131,8 @@
   function hoCardWords(details) { return { name: skillNameEn, label: function (id) { return D.mistakeById(id).label; }, details: details }; }
   // the at most five items of the closed card, in the spec's order, each an <li> with data-item (src/cardcode.js draw(),
   // the renderer the teacher page uses for a card read from its code): "Finished alone: 3 (1 with the answer only). With
-  // help: 1." (the part in parentheses only when there is one: build step 2), the exit question's result ("Today's
+  // help: 1." (the part in parentheses only when there is one: build step 2), with "Started, not finished: n" and its
+  // mistake as the line over it when a problem was checked and not finished (Step Q15), the exit question's result ("Today's
   // session"), the one skill that most needs the teacher in three short lines with bold labels (review finding 12-17),
   // mistakes that came up twice or more (handoff.short.repeatMistake.times), "Recheck on paper another day" (the first
   // few skills by name, the whole list under Details when there are more)
@@ -10148,7 +10170,7 @@
         rowsEl.appendChild(h('li', { 'data-skill': row.id, 'data-flags': (full ? row.flags : (row.shortFlags || row.flags)).join(' ') },
           treeReady() ? h('button', { type: 'button', class: 'tree-go ho-go', 'aria-label': 'Open ' + skillNameEn(row.id) + ' on the tree', onclick: function () { selectSkill(row.id, true); } },
             iconAs('next', 'tree-go__arrow'), h('span', { text: skillNameEn(row.id) })) : h('strong', { class: 'ho-skill', text: skillNameEn(row.id) }),   // K16: no tree, no tree button
-          h('span', { class: 'ho-row__words', text: ' — ' + hoRowWords(row) })));
+          hoRowFacts(row)));
       });
     } else rowsEl = h('p', { class: 'ho-norows', text: 'No skill touched yet this visit.' });
     // step N: the check-up row, neutral (the student is the one showing the card), and one line to copy onto a group sheet
@@ -10192,8 +10214,8 @@
       prEl = prnButtons(function (box) {
         if (d.recheck && d.recheck.length && featureOn('print-recheck')) {
           prAny = true;
-          box.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: pre + 'print', onclick: function () { prnRecheck(d.recheck, false); } }, 'Print a recheck sheet (no answers)'));
-          if (state.teacher) { box.appendChild(document.createTextNode(' ')); box.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: pre + 'print-key', onclick: function () { prnRecheck(d.recheck, true); } }, 'With the answer key')); }
+          box.appendChild(prnButton(pre + 'print', 'Print a recheck sheet (no answers)', function () { prnRecheck(d.recheck, false); }));
+          if (state.teacher) add(box, [' ', prnButton(pre + 'print-key', 'With the answer key', function () { prnRecheck(d.recheck, true); }), ' ', prnButton(pre + 'print-new', 'New problems', function () { prnRecheck(d.recheck, false, true); }, 'for the recheck sheet')]);
         }
         // (the two keys are in the teacher view's "More to print" row, not here: one place for them)
         if (prSkills.length && prnMoreButtons(box, pre + 'print-', prSkills, { exit: 'Print an exit ticket (no answers)', find: 'Print a “Find the mistake” sheet (no answers)' })) prAny = true;
@@ -10201,6 +10223,8 @@
       if (!prAny) prEl = null;
     }
     if (full) {
+      // (what is not finished first, as on the closed card: Step Q15)
+      if (d.short.unfinished) card.appendChild(h('p', { class: 'ho-unfinished' }, h('strong', { text: 'Started, not finished:' }), ' ' + CC.unfinishedWords(d.short.unfinished, function (id) { return D.mistakeById(id).label; })));
       card.appendChild(h('p', { class: 'ho-totals', text: hoTotalsWords(d.totals) }));
       card.appendChild(rowsEl);
       card.appendChild(h('p', { class: 'ho-recheck', text: hoRecheckWords(d.recheck, d) }));
@@ -15531,8 +15555,8 @@
       d.rows.forEach(function (row) {
         rows.appendChild(full ? h('li', { 'data-skill': row.id, 'data-flags': row.flags.join(' ') },
           h('button', { type: 'button', class: 'tree-go ho-go', 'aria-label': 'Open ' + skillNameEn(row.id) + ' on the tree', onclick: function () { selectSkill(row.id, true); } },
-            iconAs('next', 'tree-go__arrow'), h('span', { text: skillNameEn(row.id) })), h('span', { class: 'ho-row__words', text: ' — ' + hoRowWords(row) })) :
-          h('li', { 'data-skill': row.id, 'data-flags': (row.shortFlags || row.flags).join(' '), text: skillNameEn(row.id) + ' — ' + hoRowWords(row) }));
+            iconAs('next', 'tree-go__arrow'), h('span', { text: skillNameEn(row.id) })), hoRowFacts(row)) :
+          h('li', { 'data-skill': row.id, 'data-flags': (row.shortFlags || row.flags).join(' ') }, h('strong', { class: 'ho-skill', text: skillNameEn(row.id) }), hoRowFacts(row)));
       });
       det.appendChild(rows);
       if (d.recheck && d.recheck.length) det.appendChild(h('p', { class: 'ho-recheck', text: hoRecheckWords(d.recheck, d) }));
@@ -16219,7 +16243,9 @@
   // words are in the page's language; the answer key, printed only from the teacher view, is in English. Memory only.
   // printed: the problems put on any sheet this visit (ideas step 3 review: a later sheet leaves them off while others
   // are left, so an exit ticket and the worksheet printed after it share no problem)
-  var PRN = { seen: {}, last: null, kinds: {}, findN: 0, findPlan: null, printed: {} };
+  // kept: the last sheet of each kind (Step Q15: "with the answer key" prints the key for the sheet just printed, and the
+  // plain button the same sheet again; "New problems" draws a new one). Ids and skills only, for this visit
+  var PRN = { seen: {}, last: null, kinds: {}, findN: 0, findPlan: null, printed: {}, kept: {} };
   function prnConfig() { var c = window.StepCheckStepsConfig; return (c && c.print) || null; }
   function prnKind(p) {   // (kept by problem id: the bank never changes on a page)
     if (p.id && Object.prototype.hasOwnProperty.call(PRN.kinds, p.id)) return PRN.kinds[p.id];
@@ -16234,6 +16260,24 @@
     // already on a sheet this visit (PRN.printed): after the fresh problems; seen this visit (prnAvoid): last, only when
     // nothing else is left (this sheet is never empty)
     return PR.pick(skills, D.problems, { n: n, avoid: prnAvoid(), later: PRN.printed, seed: Math.floor(Math.random() * 4294967295) + 1, kindOf: prnKind }, prnConfig());
+  }
+  // the sheet of this kind to print again, or null for a new one (src/printpack.js again(); fresh: "New problems")
+  function prnKept(kind, skills, key, fresh) {
+    var PR = window.StepCheckPrint, k = PRN.kept[kind];
+    return !fresh && k && PR.again(k, { skills: skills, avoid: prnAvoid(), key: key }) ? k.what : null;
+  }
+  // what: the sheet as its pick gave it (groups, picks or the worksheet's items); called before the sheet is printed
+  function prnKeep(kind, skills, what, ids, on) {
+    var avoid = prnAvoid(), seen = {};
+    ids.forEach(function (id) { if (avoid[id]) seen[id] = true; });
+    PRN.kept[kind] = { what: what, ids: ids, asked: skills.slice(), on: on, seen: seen };
+    return what;
+  }
+  function prnGroups(kind, skills, n, key, fresh) {
+    var g = prnKept(kind, skills, key, fresh);
+    if (g) return g;
+    g = prnPick(skills, n);
+    return prnKeep(kind, skills, g, g.reduce(function (a, x) { return a.concat(x.ids); }, []), g.map(function (x) { return x.skill; }));
   }
   // groups: [{ skill, ids }]; key: print the answer key after the problems (teacher view only)
   function prnSheet(title, groups, key) {
@@ -16272,15 +16316,20 @@
     return n;
   }
   // the hand-off card's recheck skills, perSkill each, no answers
-  function prnRecheck(ids, key) {
+  function prnRecheck(ids, key, fresh) {
     var c = prnConfig() || {};
-    return prnSheet(t('pr-recheck-title'), prnPick(ids, c.perSkill), key);
+    return prnSheet(t('pr-recheck-title'), prnGroups('recheck', ids, c.perSkill, key, fresh), key);
   }
   // the teacher view: fresh problems of the open problem's main skill
-  function prnSkill(id, key) {
+  function prnSkill(id, key, fresh) {
     var c = prnConfig() || {};
-    return prnSheet(t('pr-title'), prnPick([id], c.skillProblems), key);
+    return prnSheet(t('pr-title'), prnGroups('skill ' + id, [id], c.skillProblems, key, fresh), key);
   }
+  // one print button; sheet: which sheet it is for, in the name a screen reader says ("New problems" is on three rows)
+  function prnButton(id, text, fn, sheet) {
+    return h('button', { type: 'button', class: 'btn btn--ghost', id: id, 'aria-label': sheet ? text + ' ' + sheet : null, onclick: fn }, text);
+  }
+  var PRN_NOTE = 'The answer key is for the sheet you printed last. “New problems” makes a new sheet.';
   // the buttons (English: the hand-off card and the teacher view are)
   function prnButtons(make) {
     var box = h('p', { class: 'print-btns' });
@@ -16289,7 +16338,7 @@
   }
 
   // ---- Ideas step 3: an exit ticket and a "Find the mistake" worksheet (src/printpack.js exitPick / findPick). Neither
-  // sheet carries the student's name, work or results: fresh problems (never one the student saw this visit: prnAvoid;
+  // sheet carries the student's name (the ticket has an empty line for it), work or results: fresh problems (never one the student saw this visit: prnAvoid;
   // one already on a sheet only when no other is left: PRN.printed), and the bank's planted samples. The key, in English
   // on a page of its own, is printed only from the teacher view. The skills are those worked on this visit: the
   // hand-off card's rows, the main skills of the problems opened first (the last one opened first), then the card's
@@ -16339,14 +16388,22 @@
     return items;
   }
   function prnFindReady(skills) { var c = prnConfig(); return prnFindPlan(skills).length >= ((c && c.find && c.find.minItems) || 3); }
-  // the exit ticket: the same problems twice on one page, a line to cut between them; the key on a page of its own
-  function prnExit(skills, key) {
-    var picks = prnExitPick(skills);
+  // the exit ticket: the same problems twice on one page, a line to cut between them; the key on a page of its own. Each
+  // copy has a line for the student's name and the date (Step Q15): written on paper, never typed into the app
+  function prnExit(skills, key, fresh) {
+    var picks = prnKept('exit', skills, key, fresh);
+    if (!picks) {
+      picks = prnExitPick(skills);
+      if (picks.length) prnKeep('exit', skills, picks, picks.map(function (x) { return x.id; }), picks.map(function (x) { return x.skill; }));
+    }
     if (!picks.length) return 0;
     var PR = window.StepCheckPrint;
     var sheet = h('section', { class: 'print-sheet print-exit', id: 'print-sheet', lang: lang, 'aria-hidden': 'true', 'data-kind': 'exit' });
     var copy = function (k) {
-      var c = h('div', { class: 'print-copy', 'data-copy': String(k) }, h('h1', { text: t('pr-exit-title') }), h('p', { text: t('pr-note') }));
+      var c = h('div', { class: 'print-copy', 'data-copy': String(k) },
+        h('div', { class: 'print-head' }, h('h1', { text: t('pr-exit-title') }),
+          h('div', { class: 'print-name' }, h('span', { text: t('pr-name') + ' ' }), h('span', { class: 'print-blank' }), h('span', { text: ' ' + t('pr-date') + ' ' }), h('span', { class: 'print-blank print-blank--date' }))),
+        h('p', { text: t('pr-note') }));
       var ol = h('ol', null);
       picks.forEach(function (x) {
         var p = practice(x.id);
@@ -16401,8 +16458,8 @@
     return out.join(' ');
   }
   // the worksheet: each problem, its student's lines numbered, then the three questions with room to write
-  function prnFind(skills, key) {
-    var F = window.StepCheckFind, plan = prnFindPlan(skills);
+  function prnFind(skills, key, fresh) {
+    var F = window.StepCheckFind, kept = prnKept('find', skills, key, fresh), plan = kept || prnFindPlan(skills);
     if (!F || !plan.length) return 0;
     var sheet = h('section', { class: 'print-sheet print-find', id: 'print-sheet', lang: lang, 'aria-hidden': 'true', 'data-kind': 'find' },
       h('h1', { text: t('find-title') }), h('p', { text: t('pr-find-note') }));
@@ -16439,21 +16496,28 @@
     if (!n) return 0;
     sheet.appendChild(ol);
     if (key) sheet.appendChild(h('section', { class: 'print-key', lang: 'en' }, h('h1', { text: 'Find the mistake: answer key' }), prnKeySkills(drawn), kl));
-    PRN.findN++;   // the next print is another set
+    if (!kept) {
+      PRN.findN++;   // the next new sheet is another set
+      prnKeep('find', skills, plan, drawn.map(function (x) { return x.id; }), drawn.map(function (x) { return x.skill; }));
+    }
     return prnOut(sheet, n, key, 'find');
   }
   // the two new sheets' buttons, each when it has something to print: the plain sheet, and (words.keys: the teacher
-  // view's row, the one place for them) the same with the key. ids: pre + 'exit' / 'exit-key' / 'find' / 'find-key'
+  // view's rows, the one place for them) the same sheet with its key and "New problems", each sheet's three on a line of
+  // their own. ids: pre + 'exit' / 'exit-key' / 'exit-new' / 'find' / 'find-key' / 'find-new'
   function prnMoreButtons(box, pre, skills, words) {
-    var any = false, keys = !!(words.keys && state.teacher), sp = function () { if (box.childNodes.length) box.appendChild(document.createTextNode(' ')); };
-    var b = function (id, text, fn) { sp(); box.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: pre + id, onclick: fn }, text)); any = true; };
+    var any = false, keys = !!(words.keys && state.teacher), to = box;
+    var b = function (id, text, fn, sheet) { if (to.childNodes.length) to.appendChild(document.createTextNode(' ')); to.appendChild(prnButton(pre + id, text, fn, sheet)); any = true; };
+    var line = function () { if (words.keys) { to = h('p', { class: 'print-btns' }); box.appendChild(to); } };
     if (featureOn('print-exit') && prnExitPick(skills).length) {
+      line();
       b('exit', words.exit, function () { prnExit(skills, false); });
-      if (keys) b('exit-key', 'Exit ticket with the answer key', function () { prnExit(skills, true); });
+      if (keys) { b('exit-key', 'Exit ticket with the answer key', function () { prnExit(skills, true); }); b('exit-new', 'New problems', function () { prnExit(skills, false, true); }, 'for the exit ticket'); }
     }
     if (featureOn('print-find') && prnFindReady(skills)) {
+      line();
       b('find', words.find, function () { prnFind(skills, false); });
-      if (keys) b('find-key', '“Find the mistake” sheet with the answer key', function () { prnFind(skills, true); });
+      if (keys) { b('find-key', '“Find the mistake” sheet with the answer key', function () { prnFind(skills, true); }); b('find-new', 'New problems', function () { prnFind(skills, false, true); }, 'for the “Find the mistake” sheet'); }
     }
     return any;
   }

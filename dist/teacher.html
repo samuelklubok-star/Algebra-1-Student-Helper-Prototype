@@ -336,6 +336,12 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .row.is-after .row-note { font-size: var(--t-md); color: var(--ink-3); line-height: 1.3; }
 .look-box { border: 1px dashed var(--rule-strong); border-radius: var(--radius); padding: var(--space-3) var(--space-4); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; }
 .look-box__note { color: var(--ink-2); }
+.print-btns { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.print-rows { display: flex; flex-direction: column; gap: var(--space-2); }
+.print-rows > p { margin: 0; }
+.print-rows > .print-btns + .print-btns { margin-top: var(--space-2); }
+.kv .print-rows { margin-bottom: var(--space-3); }
+.ho-details > .print-btns, .ho-card > .print-btns { margin-block: var(--space-4) var(--space-2); }
 .print-sheet { display: none; }
 @media print {
   html.is-printing body > *:not(.print-sheet) { display: none !important; }
@@ -348,7 +354,12 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
   html:root.is-printing { color-scheme: light; }
   html.is-printing, html.is-printing body { background: Canvas; }
   .print-exit .print-copy { min-height: 4.7in; display: flex; flex-direction: column; break-inside: avoid; }
-  .print-exit h1 { font-size: 14pt; }
+  .print-exit h1 { font-size: 14pt; margin: 0; }
+  .print-exit .print-head { display: flex; align-items: flex-end; justify-content: space-between; gap: .3in; min-height: .36in; margin-bottom: 4pt; }
+  .print-exit .print-head h1 { flex: none; }
+  .print-exit .print-name { flex: 0 1 5in; display: flex; align-items: flex-end; gap: .08in; min-width: 0; white-space: nowrap; }
+  .print-exit .print-name .print-blank { flex: 1 1 auto; min-width: 1in; border-bottom: 1px solid CanvasText; }
+  .print-exit .print-name .print-blank--date { flex: 0 0 1.2in; }
   .print-exit .print-copy > ol { flex: 1 1 auto; display: flex; flex-direction: column; margin: 0; padding-left: 0; list-style: none; counter-reset: exit-q; }
   .print-exit .print-copy > ol > li { flex: 1 1 0; display: flex; flex-direction: column; counter-increment: exit-q; }
   .print-exit .print-q { padding-left: 1.6em; text-indent: -1.6em; }
@@ -556,7 +567,8 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .foot details[open] { padding-bottom: var(--space-4); }
 .foot details[open] summary { margin-bottom: var(--space-1); }
 .foot details p + p { margin-top: var(--space-2); }
-.teacher-link { align-self: flex-start; color: var(--go); font-weight: 700; text-underline-offset: .2em; }
+.teacher-link { align-self: flex-start; color: var(--go-ink); font-weight: 700; text-underline-offset: .2em; }
+.teacher-link a { display: inline-flex; align-items: center; min-height: 44px; color: var(--go-ink); }
 .teacher-toggle { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; font-weight: 700; color: var(--ink); cursor: pointer; align-self: flex-start; }
 .teacher-toggle input { width: 1.25rem; height: 1.25rem; accent-color: var(--go); }
 .for-teachers .teacher-toggle, .for-teachers .teacher-link { display: flex; margin-top: var(--space-1); }
@@ -1022,12 +1034,13 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .ho-card { flex: 1 1 100%; margin-top: var(--space-2); border: 1px solid var(--rule-strong); border-radius: var(--radius); padding: var(--space-4) var(--space-5); color: var(--ink); background: var(--sheet); box-shadow: var(--shadow-1); font-size: var(--t-xs); display: flex; flex-direction: column; gap: var(--space-2); }
 .ho-card h3, .ho-card__title { font-size: var(--t-md); font-weight: 700; margin: 0; }
 .ho-card p { margin: 0; }
-.ho-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.ho-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-4); }
 .ho-rows li { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); align-items: baseline; }
 .ho-rows .tree-go { width: auto; max-width: 100%; flex-wrap: nowrap; }
 .ho-rows .tree-go > :not(.tree-go__arrow) { min-width: 0; }
 .ho-show, .ho-rows .tree-go { min-height: 44px; }
-.ho-row__words { flex: 1 1 14rem; min-width: 0; overflow-wrap: anywhere; }
+.ho-row__words { flex: 1 1 100%; min-width: 0; overflow-wrap: anywhere; }
+.ho-row__words .ho-line { display: block; text-wrap: pretty; }
 .ho-rows li[data-flags]:not([data-flags=""]) .tree-go { border-left: 4px solid var(--go); }
 .ho-short { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .35rem; }
 .ho-short li { overflow-wrap: anywhere; }
@@ -1041,7 +1054,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
   .ho-card.ho-card--short > #ho-close { grid-column: 2; align-self: center; }
 }
 .ho-details { border-top: 1px solid var(--rule); }
-.ho-details > summary { min-height: 44px; box-sizing: border-box; padding: .65rem 0; cursor: pointer; font-weight: 700; color: var(--ink); }
+.ho-details > summary, .tutor-more > summary { min-height: 44px; box-sizing: border-box; padding: .65rem 0; cursor: pointer; font-weight: 700; color: var(--ink); }
 .ho-details > * + * { margin-top: .45rem; }
 .ho-details h4 { font-size: var(--t-xs); margin-bottom: 0; color: var(--ink-2); }
 .ho-details .ho-copy, .ho-details p { overflow-wrap: anywhere; }
@@ -3111,7 +3124,7 @@ a { color: var(--go-ink); }
 .t-bar-cell { width: 42%; min-width: 7rem; }
 .t-bar-track { display: flex; align-items: center; gap: var(--space-2); }
 .t-bar { display: block; flex: none; height: var(--space-3); min-width: 2px; background: var(--chart-1); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
-.t-bar-value { font-weight: 700; color: var(--ink); }
+.t-bar-value { flex: none; min-width: 2.5rem; text-align: right; font-weight: 700; color: var(--ink); }
 .t-share { white-space: nowrap; }
 .t-share .t-num { display: inline-block; min-width: 2.6rem; margin-left: var(--space-2); text-align: right; }
 .t-meter { display: inline-block; vertical-align: middle; width: 4.5rem; height: var(--space-2); border-radius: var(--radius-pill); background: var(--rule); overflow: hidden; }
@@ -3266,7 +3279,10 @@ a { color: var(--go-ink); }
   .t-cols, .t-data { display: block; }
   .page--teacher.is-dash .foot { display: none; }
   .t-cols > * + *, .t-data > * + * { margin-top: var(--gap-2); }
-  .t-table tbody tr, .rt-item, .t-tile { break-inside: avoid; }
+  .t-table tbody tr, .rt-item, .t-tile, .page--teacher .t-sub { break-inside: avoid; }
+  .t-plan, .t-plan > .panel { display: block; }
+  .page--teacher :is(.t-plan, .t-plan > .panel) > * + * { margin-top: var(--gap-2); }
+  .page--teacher .panel :is(h2, h3, .t-sub), .page--teacher .t-plan :is(h2, h3, .t-sub), .t-table thead, .t-table tbody tr:first-child:not(:last-child), .t-table tbody tr:nth-last-child(2) { break-after: avoid; }
   .t-bar, .t-meter, .t-meter__fill { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 @media print {
@@ -16554,7 +16570,7 @@ a { color: var(--go-ink); }
   'use strict';
 
   var ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
-  var VERSION = 2;
+  var VERSION = 3;
   var SALT = 509;
   var MAX = 9999;
   var TIMES = 2;
@@ -16601,7 +16617,7 @@ a { color: var(--go-ink); }
     c = c || {};
     var T = c.totals || {}, i;
     var out = { totals: { alone: count(T.alone), helped: count(T.helped), answerOnly: count(T.answerOnly) }, exit: null, focus: null,
-      repeats: [], times: null, repeatsMore: 0, recheck: [], credited: [], recheckMore: 0 };
+      repeats: [], times: null, repeatsMore: 0, recheck: [], credited: [], recheckMore: 0, unfinished: null };
     if (c.exit && idOf(SKILLS, c.exit.id)) out.exit = { id: c.exit.id, ok: c.exit.ok === true };
     var F = c.focus;
     if (F && idOf(SKILLS, F.id)) {
@@ -16629,6 +16645,7 @@ a { color: var(--go-ink); }
       if (has(cr, id)) out.credited.push(id);
     });
     if (out.recheck.length) out.recheckMore = count(c.recheckMore);
+    if (c.unfinished && count(c.unfinished.n)) out.unfinished = { n: count(c.unfinished.n), mistake: idOf(MISTAKES, c.unfinished.mistake) };
     return out;
   }
   function card(d, opts) {
@@ -16642,7 +16659,7 @@ a { color: var(--go-ink); }
     }
     var cr = (d && d.checkup && d.checkup.credited) || [];
     return normalize({ totals: S.totals, exit: S.exit, focus: f, repeats: S.repeats, times: o.times, repeatsMore: S.repeatsMore,
-      recheck: S.recheck, credited: (S.recheck || []).filter(function (id) { return has(cr, id); }), recheckMore: S.recheckMore });
+      recheck: S.recheck, credited: (S.recheck || []).filter(function (id) { return has(cr, id); }), recheckMore: S.recheckMore, unfinished: S.unfinished });
   }
 
   function Writer() { this.bits = []; }
@@ -16672,7 +16689,7 @@ a { color: var(--go-ink); }
   function encode(c) {
     var C = normalize(c), w = new Writer(), i;
     var skill = function (id) { w.put(SKILLS.indexOf(id), 8); };
-    w.put(VERSION, 3);
+    w.put(C.unfinished ? 3 : 2, 3);
     w.gamma(C.totals.alone + 1); w.gamma(C.totals.helped + 1); w.gamma(C.totals.answerOnly + 1);
     w.put(C.exit ? 1 : 0, 1);
     if (C.exit) { skill(C.exit.id); w.put(C.exit.ok ? 1 : 0, 1); }
@@ -16703,6 +16720,11 @@ a { color: var(--go-ink); }
     w.gamma(C.recheck.length + 1);
     C.recheck.forEach(function (id) { skill(id); w.put(has(C.credited, id) ? 1 : 0, 1); });
     if (C.recheck.length) w.gamma(C.recheckMore + 1);
+    if (C.unfinished) {
+      w.gamma(C.unfinished.n);
+      w.put(C.unfinished.mistake ? 1 : 0, 1);
+      if (C.unfinished.mistake) w.put(MISTAKES.indexOf(C.unfinished.mistake), 7);
+    }
     while (w.bits.length % 5) w.bits.push(0);
     var vals = [];
     for (i = 0; i < w.bits.length; i += 5) vals.push(w.bits[i] * 16 + w.bits[i + 1] * 8 + w.bits[i + 2] * 4 + w.bits[i + 3] * 2 + w.bits[i + 4]);
@@ -16731,11 +16753,12 @@ a { color: var(--go-ink); }
     body.forEach(function (x) { for (var k = 4; k >= 0; k--) bits.push((x >> k) & 1); });
     try {
       var r = new Reader(bits), version = r.get(3);
-      if (version !== VERSION && version !== 1) return { ok: false, reason: version > VERSION ? 'newer' : 'typo' };
+      if (version < 1 || version > VERSION) return { ok: false, reason: version > VERSION ? 'newer' : 'typo' };
       var flagList = version === 1 ? FLAGS_V1 : FLAGS;
       var skill = function () { var x = r.get(8); if (x >= SKILLS.length) throw new Error('skill'); return SKILLS[x]; };
+      var mistake = function () { var x = r.get(7); if (x >= MISTAKES.length) throw new Error('mistake'); return MISTAKES[x]; };
       var C = { totals: { alone: r.gamma() - 1, helped: r.gamma() - 1, answerOnly: r.gamma() - 1 }, exit: null, focus: null,
-        repeats: [], times: null, repeatsMore: 0, recheck: [], credited: [], recheckMore: 0 };
+        repeats: [], times: null, repeatsMore: 0, recheck: [], credited: [], recheckMore: 0, unfinished: null };
       if (r.get(1)) C.exit = { id: skill(), ok: r.get(1) === 1 };
       if (r.get(1)) {
         var id = skill(), source = r.get(1), mv = r.get(4);
@@ -16758,16 +16781,15 @@ a { color: var(--go-ink); }
       if (nr) {
         C.times = r.get(1) ? r.gamma() : TIMES;
         for (i = 0; i < nr; i++) {
-          var mi = r.get(7);
-          if (mi >= MISTAKES.length) throw new Error('mistake');
-          var mn = r.gamma() - 1 + C.times;
-          C.repeats.push({ id: MISTAKES[mi], n: mn, alone: r.gamma() - 1 });
+          var mid = mistake(), mn = r.gamma() - 1 + C.times;
+          C.repeats.push({ id: mid, n: mn, alone: r.gamma() - 1 });
         }
         C.repeatsMore = r.gamma() - 1;
       }
       var nc = r.gamma() - 1;
       for (i = 0; i < nc; i++) { var rid = skill(); C.recheck.push(rid); if (r.get(1)) C.credited.push(rid); }
       if (nc) C.recheckMore = r.gamma() - 1;
+      if (version >= 3) { C.unfinished = { n: r.gamma(), mistake: null }; if (r.get(1)) C.unfinished.mistake = mistake(); }
       if (bits.length - r.i >= 5) return { ok: false, reason: 'typo' };
       while (r.i < bits.length) if (r.get(1)) return { ok: false, reason: 'typo' };
       var again = normalize(C);
@@ -16793,9 +16815,18 @@ a { color: var(--go-ink); }
     return 'Finished alone: ' + T.alone + (T.answerOnly ? ' (' + T.answerOnly + ' with the answer only)' : '') + '. With help: ' + T.helped + '.';
   }
   function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+  function unfinishedWords(u, label) {
+    if (!u.mistake) return u.n + '.';
+    return u.n + '. ' + (u.n > 1 ? 'Came up most: ' : 'Came up: ') + (u.mistake === 'other' ? 'a slip the checker could not name' : cap(label(u.mistake))) + '.';
+  }
+  function unfinishedLines(c, label) {
+    var w = totalsWords(c.totals), at = w.indexOf(':') + 1;
+    return [['Started, not finished:', unfinishedWords(c.unfinished, label)], [w.slice(0, at), w.slice(at + 1)]];
+  }
   function items(c, ctx) {
     var name = ctx.name, label = ctx.label, under = ctx.details === false ? ' more under Details on the student’s card' : ' more under Details', out = [];
-    out.push({ kind: 'finished', cls: 'ho-totals', text: totalsWords(c.totals) });
+    out.push(c.unfinished ? { kind: 'finished', cls: 'ho-totals', attrs: { 'data-unfinished': String(c.unfinished.n) }, lines: unfinishedLines(c, label) } :
+      { kind: 'finished', cls: 'ho-totals', text: totalsWords(c.totals) });
     if (c.exit) out.push({ kind: 'exit', text: 'Exit question on ' + name(c.exit.id) + ': ' + (c.exit.ok ? 'solved on the first check.' : 'not yet on the first check.') });
     if (c.focus) {
       var F = c.focus;
@@ -16929,7 +16960,7 @@ a { color: var(--go-ink); }
   }
 
   return { encode: encode, decode: decode, clean: clean, normalize: normalize, card: card, items: items, draw: draw, reader: reader, spell: spell,
-    words: WORDS, moveWords: moveWords, why: why, flagWords: flagWords, totalsWords: totalsWords, notes: READ_NOTES,
+    words: WORDS, moveWords: moveWords, why: why, flagWords: flagWords, totalsWords: totalsWords, unfinishedWords: unfinishedWords, notes: READ_NOTES,
     lists: { skills: SKILLS, mistakes: MISTAKES, flags: FLAGS, moves: MOVES, reasons: REASONS }, version: VERSION };
 }));
 
@@ -17418,7 +17449,7 @@ a { color: var(--go-ink); }
       bar.style.width = 'calc((100% - 3rem) * ' + (r.n / most).toFixed(4) + ')';
       body.appendChild(h('tr', { title: r.label + ': ' + r.n + ' of ' + attempts + ' problems started (' + pct(r.n, attempts) + ')' },
         h('th', { scope: 'row', text: r.label }),
-        h('td', { class: 't-bar-cell' }, h('div', { class: 't-bar-track' }, bar, h('span', { class: 't-bar-value', text: String(r.n) })))));
+        h('td', { class: 't-bar-cell' }, h('div', { class: 't-bar-track' }, h('span', { class: 't-bar-value', text: String(r.n) }), bar))));   // the count first: the numbers line up in a column of their own (Step Q15)
     });
     return h('div', { class: 'table-wrap' }, h('table', { class: 't-table', id: 't-mistakes' },
       h('caption', { class: 'sr-only', text: 'Mistake types and the number of problems where each came up, ' + periodName(state.period) }),
