@@ -29203,7 +29203,10 @@ async function shippedChecks(browser) {
     const notes = await page.$$eval('#ss-notes .ss-note', (l) => l.map((x) => x.textContent));
     ok(N + ': the last question says one line before the problem, and no rule of the sheet under it', notes.length === 1 && notes[0] === S['ss-exit-intro'] && e0.card === '', JSON.stringify([notes, e0.card]));
     for (let k = 0; k <= last; k++) { if (!(await page.$('#line-' + k))) await page.click('#btn-add'); await page.fill('#line-' + k, k === last ? '977' : ex.solution[k]); }
-    await page.click('#btn-check'); await page.waitForSelector('#ss-exit-note');
+    // (the student had scrolled: a line is half under the bar when Check is pressed)
+    await settle(page);
+    await page.evaluate((k) => { const r = document.getElementById('row-' + k).getBoundingClientRect(), b = document.getElementById('ss-bar').getBoundingClientRect(); window.scrollBy(0, r.top + r.height / 2 - b.bottom); }, Math.max(0, last - 1));
+    await settle(page); await page.evaluate(() => document.getElementById('btn-check').click()); await page.waitForSelector('#ss-exit-note');
     await stop('the last question, no pick yet', 1);
     const sure = await page.evaluate(() => { const c = document.getElementById('btn-check'), r = Array.from(document.querySelectorAll('.ss-sure__btn')).map((b) => { const q = b.getBoundingClientRect(), t = document.elementFromPoint((q.left + q.right) / 2, (q.top + q.bottom) / 2); return { top: q.top, bottom: q.bottom, free: !!t && b.contains(t) }; }); return { pos: getComputedStyle(c).position + ' ' + getComputedStyle(c.closest('.check-row')).position, r, check: c.getBoundingClientRect().top, ih: innerHeight }; });
     ok(N + ': the three "how sure" picks are all in the window with nothing over them, Check under them at its own place', sure.r.length === 3 && sure.r.every((r) => r.free && r.top >= 0 && r.bottom <= sure.ih && r.bottom <= sure.check + 1) && !/sticky/.test(sure.pos), JSON.stringify(sure));

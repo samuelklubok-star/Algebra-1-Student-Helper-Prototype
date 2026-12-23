@@ -11527,7 +11527,11 @@
     if (A.review) { ssRunReview(A.review); return r.effects; }
     if (A.none) { ssSend({ type: 'example-seen', none: true }); return r.effects; }
     if (A.check) { ssExitCheck(); return r.effects; }
-    if (A.focus) ssFocus(A.focus);
+    if (A.focus) {
+      ssFocus(A.focus);
+      // a Check that doesn't count yet: the note and the picks stay in view, and no line is left half under the bar
+      if (A.focus === 'ss-exit-note' || A.focus === 'ss-sure-ask') landClean([$(A.focus), $('ss-sure')]);
+    }
     return r.effects;
   }
   function ssEffect(e, A) {
