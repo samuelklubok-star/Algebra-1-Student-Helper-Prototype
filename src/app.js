@@ -1132,7 +1132,7 @@
     if (sample) noteHelp('sample', !opened);
     state.lines = lines && lines.length ? lines.slice() : [''];
     pmClose();
-    state.result = null; state.stale = false; state.hint = null; state.hintsWere = null; state.explain = null; state.confirm = null; state.ckWhy = null;
+    state.result = null; state.stale = false; state.pageCheck = false; state.hint = null; state.hintsWere = null; state.explain = null; state.confirm = null; state.ckWhy = null;
     state.unclear = {}; state.fromModel = {}; state.prefilled = {}; state.sampleShown = !!sample;
     state.calm = !!sample;   // the sample as the page shows it, before the student's first Check (calmSync)
     state.opening = !!(sample && opened);   // the sample the page opens with ("Trail", step R3: openingNow)
@@ -1769,6 +1769,7 @@
       if (!aKeep) { if (state.next && !state.example) helpUnfold(); nextClose(); }
     }
     state.result = r; state.stale = false;
+    state.pageCheck = !!opts.auto;   // the page's own check (line 1 of a Finish problem): quietStart
     // the student pressed Check and a line needs another look: the feedback box speaks even with the panel open
     state.feedbackLive = !opts.byModel && !opts.auto && (!r.ok || r.state === 'wrong' || r.state === 'unreadable');
     // opts.byModel: the check after a line the pictures wrote. It counts a finish (and the class totals), but
@@ -1941,12 +1942,50 @@
   // false (and nothing moves) when the two do not fit.
   function noteBetween(row, end) {
     stickSync();
-    var ih = window.innerHeight || document.documentElement.clientHeight, lo = topCover() + 4, hi = ih - footCover() - 14, a = row.getBoundingClientRect().top, z = end.getBoundingClientRect().bottom;
+    var ih = window.innerHeight || document.documentElement.clientHeight, lo = topCover() + 4, hi = ih - footCover() - 6, a = row.getBoundingClientRect().top, z = end.getBoundingClientRect().bottom;
     if (z - a > hi - lo) return false;
     var dy = z > hi ? z - hi : a < lo ? a - lo : 0;
     if (dy) window.scrollBy(0, Math.round(dy));
+    landClean([row, end]);
     pinSoon();
     return true;
+  }
+
+  // A landing never leaves a control, a line of work or a line of words cut in two by what covers the window's top (the
+  // session's bar) or bottom (Check my work): the page moves the least it can, up to 90 px, so that both edges fall
+  // between things (step R6's review). `must`: the elements in the window now that have to stay in it. A cut control
+  // weighs more than a cut line of words when no place is free of both.
+  function landClean(must) {
+    var work = $('work'), stage = $('ss-stage'), host = work && !work.hidden && work.getClientRects().length ? work : stage && !stage.hidden ? stage : null;
+    if (!host || !window.scrollBy || !document.createRange) return;
+    pinSync();
+    var ih = window.innerHeight || document.documentElement.clientHeight, foot = work && work.classList.contains('is-pinned') ? footCover() : 0, lo = topCover(), hi = ih - foot, boxes = [], keep = [], i;
+    var pinned = checkOrNext(), prow = pinned && foot ? pinned.closest('.check-row') || pinned : null, near = function (r) { return r.height > 1 && r.width > 1 && r.bottom > lo - 100 && r.top < hi + 100; };
+    var skip = function (e) { return !e.getClientRects().length || (prow && (prow === e || prow.contains(e))) || !!e.closest('.sr-only, svg'); };
+    Array.prototype.forEach.call(host.querySelectorAll('button:not(.gl-term):not(.row-del), input, textarea, summary, .row'), function (e) {
+      if (skip(e)) return;
+      var r = e.getBoundingClientRect();
+      if (near(r) && r.height < 170) boxes.push([r.top, r.bottom, 3]);
+    });
+    // the words, line by line
+    var range = document.createRange();
+    Array.prototype.forEach.call(host.querySelectorAll('#problem-line, #story-line, p, h3, h4, li'), function (e) {
+      if (skip(e) || e.closest('button') || e.querySelector('p, li')) return;
+      range.selectNodeContents(e);
+      Array.prototype.forEach.call(range.getClientRects(), function (r) { if (near(r) && r.height < 60) boxes.push([r.top + 2, r.bottom - 2, 1]); });
+    });
+    (must || []).forEach(function (e) { if (e && e.getClientRects().length) { var r = e.getBoundingClientRect(); if (r.top >= lo - 1 && r.bottom <= hi + 1) keep.push([r.top, r.bottom]); } });
+    var cuts = function (dy) {
+      var n = 0;
+      for (i = 0; i < boxes.length; i++) { var a = boxes[i][0] - dy, b = boxes[i][1] - dy; if ((lo && a < lo - 1 && b > lo + 1) || (foot && a < hi - 1 && b > hi + 1)) n += boxes[i][2]; }
+      return n;
+    };
+    var fits = function (dy) { return keep.every(function (k) { return k[0] - dy >= lo - 1 && k[1] - dy <= hi + 1; }); };
+    var best = 0, least = cuts(0), y = window.pageYOffset || 0, most = document.documentElement.scrollHeight - ih - y, d;
+    for (d = 1; least && d <= 90; d++) {
+      [d, -d].forEach(function (dy) { if (dy <= most && dy >= -y && fits(dy)) { var c = cuts(dy); if (c < least) { least = c; best = dy; } } });
+    }
+    if (best) { window.scrollBy(0, best); pinSoon(); }
   }
 
   // "Marked Work" (December 2026): when the sheet has room for its lines and a margin (src/style.css: the container
@@ -1968,7 +2007,10 @@
     var r = state.result;
     if (!r || !r.ok || state.stale) return null;
     var k = r.state === 'wrong' ? r.firstWrong : r.state === 'unreadable' ? r.firstUnreadable : r.state === 'incomplete' ? state.lines.length - 1 : -1;
-    return k >= 0 ? $('row-' + k) : null;
+    var row = k >= 0 ? $('row-' + k) : null;
+    // (step R6's review: a line that is not on the page has no place. While "What is it asking?" or a warm-up holds the
+    // sheet back, the card was drawn from a line at the window's corner, over the top bar)
+    return row && row.getClientRects().length ? row : null;
   }
   function marginSet(work, name, value) {
     if (value == null) { if (work.style.getPropertyValue(name) !== '') work.style.removeProperty(name); return; }
@@ -2874,7 +2916,7 @@
           var sc = V.scene({ model: models[i], line: lineText, problem: Pr }, { width: width, example: true });
           if (sc.ok && clear1(sc)) return { svg: V.draw(sc, document, t), model: models[i] };
         } else if (P && typeof P[models[i]] === 'function') {
-          var T1 = S.terms(lineText), sp = T1 && T1.ok ? P[models[i]](T1, { width: width }) : null;
+          var T1 = S.terms(lineText), sp = T1 && T1.ok ? P[models[i]](T1, { width: width, lesson: true }) : null;
           if (sp && sp.ok && words1(say(sp.text))) return { svg: P.draw(sp, document, say), model: models[i] };
         }
       } catch (e) { /* the next model */ }
@@ -4682,7 +4724,7 @@
     if (!r || !r.ok || r.state !== 'complete') return;
     var waits = clWaits(r) || inWaits(r);   // a reason or a meaning still to write comes first
     var body = $('feedback-body'), band = bandOn() && body ? body.querySelector(':scope > .solved-band') : null;
-    var b = waits ? null : $('next-win') || (band ? body.querySelector(':scope > .band-next #ss-next-fb') : null);
+    var b = waits ? null : $('next-win') || (band ? body.querySelector(':scope > .band-next #ss-next-fb, :scope > .band-next #ss-finish') : null);
     if (!band || !window.scrollBy) { if (b && b.id === 'next-win') b.focus(); return; }
     // the focus goes to Next without the browser's own scroll (in a session: when the pressed Check went away with the solve)
     var a = document.activeElement, lost = !a || a === document.body || !a.getClientRects().length;
@@ -4712,6 +4754,7 @@
     else if (fits(must, keep)) dy = aim(must, keep);
     else dy = (blk || band).getBoundingClientRect().top - over - pad;
     if (dy) window.scrollBy(0, Math.round(dy));
+    if (ssHasTab()) landClean([head || band.querySelector('.verdict__title') || band.firstElementChild, b]);
     pinSoon();
   }
   function nextProblem() {
@@ -4780,6 +4823,8 @@
       var land = body.querySelector('[data-fk="' + fk.replace(/"/g, '') + '"]') || help.querySelector('[data-fk="' + fk.replace(/"/g, '') + '"]');
       if (land) land.focus();
     }
+    $('work').classList.toggle('is-quiet', quietStart() || quietReady());   // nothing to say yet: no empty card (src/style.css)
+    if (ssOnSheet() && ssView().step === 'exit') ssRenderSure(ssView());   // (its line and its way on follow the work: in the band while it checks out)
     marginInit(); marginPlace();   // "Marked Work": the note level with its line (from 64rem)
   }
   // "Trail", step R2 (finding visual-system-3): Check my work has one fixed filled look, and after a solve the way on
@@ -4814,6 +4859,12 @@
     var b = $('btn-check'), nx = b && (b.parentNode.querySelector('.check-row__next button') || ($('feedback-body') && $('feedback-body').querySelector('.band-next .btn--primary, .band-next button')));
     return b && b.getClientRects().length ? b : nx || b;
   }
+  // Step R6's review: a session's problem whose line 1 is done for the student has no card ("So far, so good") until a
+  // Check of their own: they have done nothing yet, and the note at the top and the line's "Done for you" say what is
+  // done. Nothing is drawn while they type either. (state.pageCheck: the only check so far is the page's own)
+  function quietStart() { return bandOn() && ssOnSheet() && !!state.pageCheck && !!(SSN.given && SSN.given[state.problemId]); }
+  // nor a rule of the sheet ("One step per line …") on the session's last question: its one line says what to do
+  function quietReady() { return bandOn() && !state.result && ssExitPending(); }
   // the feedback box speaks politely, except while the picture helper is open or a redraw is kept quiet (liveQuiet)
   function feedbackLiveValue() { return state.liveQuiet || (exploreIsOpen() && !state.feedbackLive) ? 'off' : 'polite'; }
   function renderFeedbackBox(body) {
@@ -4829,6 +4880,7 @@
     clear(body);
     if (coreOn() && $('core-found')) clear($('core-found'));   // core: "See what you found" sits after "Show your teacher" (K20 §1), drawn with the box
     renderEntry();
+    if (quietStart() || quietReady()) return;
     if (!r) {
       // nothing checked yet: the words, and the notebook drawing beside them (the screen's one picture, for the eye only)
       var ready = verdict('info', t('ready-t'), t(coreOn() ? 'ready-core' : 'ready-b')), nb = artNode('notebook');   // core (K19): the door helps to start
@@ -8134,7 +8186,7 @@
     if (!box) return;
     var A = askWord();
     clear(box);
-    if (work) work.classList.toggle('is-asking', !!(A && A.stage !== 'work'));
+    if (work) { work.classList.toggle('is-asking', !!(A && A.stage !== 'work')); marginSoon(); }   // (the lines come or go: the card's place with them)
     box.hidden = !A;
     if (!A) return;
     box.setAttribute('data-stage', A.stage);
@@ -8428,10 +8480,13 @@
     if (root.style.getPropertyValue('--stick-top') === v) return;
     if (v) root.style.setProperty('--stick-top', v); else root.style.removeProperty('--stick-top');
   }
-  // what is pinned over the bottom of the window (Check my work, or its row), in px
+  // what is pinned over the bottom of the window, in px: Check my work's row on a wide screen; on a phone the button with
+  // the strip of sheet behind it (src/style.css: 4.75rem)
   function footCover() {
-    var b = $('work') && !$('work').hidden ? checkOrNext() : null, row = b ? b.closest('.check-row') : null, el = b && getComputedStyle(b).position === 'sticky' ? b : row && getComputedStyle(row).position === 'sticky' ? row : null;
-    return el && el.getClientRects().length ? Math.ceil(el.getBoundingClientRect().height + (parseFloat(getComputedStyle(el).bottom) || 0)) : 0;
+    var b = $('work') && !$('work').hidden ? checkOrNext() : null, row = b ? b.closest('.check-row') : null, alone = b && getComputedStyle(b).position === 'sticky', el = alone ? b : row && getComputedStyle(row).position === 'sticky' ? row : null;
+    if (!el || !el.getClientRects().length) return 0;
+    var px = Math.ceil(el.getBoundingClientRect().height + (parseFloat(getComputedStyle(el).bottom) || 0));
+    return alone ? Math.max(px, Math.ceil(4.75 * 16 * textScale())) : px;
   }
   // one button with an icon (hidden from screen readers) and its words
   function qcBtn(id, cls, icon, words, fn) {
@@ -11237,6 +11292,7 @@
     var stage = $('ss-stage'), work = $('work'), card = stage && !stage.hidden ? stage : work && !work.hidden ? work : null, y = window.pageYOffset || 0;
     if (!y || !card || !window.scrollBy || !card.getClientRects().length) return;
     window.scrollBy(0, Math.round(card.getBoundingClientRect().top - topCover() - 8));
+    landClean([]);
     pinSoon();
   }
   // ---- where to start
@@ -11401,7 +11457,9 @@
     var fx = ssSend({ type: 'exit-checked', ok: verdict === 'right', verdict: verdict });
     if (!fx.some(function (e) { return e.type === 'exit-decided'; })) return;
     runCheck();
+    if (ssExitSolved()) { var lv = $('ss-exit-verdict'); if (lv) lv.focus({ preventScroll: true }); return; }   // (solvedLanding has placed the page)
     ssFocus('ss-exit-verdict');
+    landClean([$('ss-exit-verdict'), $('ss-finish')]);
   }
   // ---- what the rest of the page tells the session
   // a problem or topic opened outside the session (the picker, "Practice this skill", a mission, ...): the session stops
@@ -11769,7 +11827,8 @@
     head.appendChild(acts);
   }
   // the progress line: the steps that will really happen, each with its state in words as well as its mark. Step R6: the
-  // stops of the trail (trailMark): Practice has one stop per problem, so the pin walks from problem to problem; the
+  // stops of the trail (trailMark): Practice has one stop per problem, so the pin walks from problem to problem and turns
+  // into its tick when that problem is solved; the
   // heading says the count in words ("Problem 2 of 4")
   function ssLine(v) {
     var ol = h('ol', { class: 'trail ss-line', id: 'ss-line', 'aria-label': t('ss-line-aria', { n: v.lineAt || v.lineOf, m: v.lineOf, step: v.lineStep && SS.keys.steps[v.lineStep] ? t(SS.keys.steps[v.lineStep]) : '' }) });
@@ -11778,9 +11837,9 @@
       var li = h('li', { class: 'trail__stop ss-line__step is-' + x.state, 'data-step': x.id, 'data-state': x.state, 'aria-current': x.state === 'now' ? 'step' : null });
       if (x.id === 'practice' && probs.length > 1) {
         var row = h('span', { class: 'trail__group', 'aria-hidden': 'true', 'data-n': String(probs.length) });
-        probs.forEach(function (pb) { row.appendChild(trailMark(x.state === 'now' && pb.key === cur ? 'now' : x.state === 'done' || pb.status !== 'todo' ? 'done' : 'todo', true)); });
+        probs.forEach(function (pb) { row.appendChild(trailMark(x.state === 'now' && pb.key === cur && !(v.problem && v.problem.finished) ? 'now' : x.state === 'done' || pb.status !== 'todo' || (pb.key === cur && v.problem && v.problem.finished) ? 'done' : 'todo', true)); });
         li.appendChild(row);
-      } else li.appendChild(trailMark(x.id === 'done' ? (x.state === 'todo' ? 'end' : 'done') : x.state, false));
+      } else li.appendChild(trailMark(x.id === 'done' ? (x.state === 'todo' ? 'end' : 'done') : x.state === 'now' && ((x.id === 'exit' && v.exit && v.exit.decided && ssExitSolved()) || (x.id !== 'exit' && v.problem && v.problem.finished)) ? 'done' : x.state, false));
       li.appendChild(h('span', { class: 'ss-line__name', text: t(x.key) }));
       li.appendChild(h('span', { class: 'sr-only', text: ' (' + t('ss-line-' + x.state) + ')' }));
       ol.appendChild(li);
@@ -11810,8 +11869,8 @@
     if (v.step === 'mixed') host.appendChild(h('p', { class: 'ss-note', id: 'ss-mixed-note', text: t('ss-mixed-note') }));
     if (isProblem && P.finish && SSN.given[P.key] && !P.finished && state.prefilled[0] && ssOnSheet()) host.appendChild(h('p', { class: 'ss-note', id: 'ss-finish-note', text: t('fd-partial-start') }));
     if (v.step === 'exit' && v.exit && !v.exit.decided) {
+      // (one line: the last question is a problem like the others, not a page of rules; step R6's review)
       host.appendChild(h('p', { class: 'ss-note', id: 'ss-exit-intro', text: t('ss-exit-intro') }));
-      host.appendChild(h('p', { class: 'field-note ss-note', id: 'ss-exit-nohelp', text: t('ss-exit-nohelp') }));
     }
     var acts = h('div', { class: 'ss-acts' });
     // (on "One more on your own" the way on, "Finish today's session", sits by the Check button: ssRenderSure)
@@ -11821,9 +11880,8 @@
     var fbNext = v.next === 'go-on' && v.step !== 'exit' && ssOnSheet();
     // (step R5: the band's Next is the one Next then; the bar's own came back as a second button in the same window)
     if (v.canNext && isProblem && !ssSkipInMore(v) && !(fbNext && bandOn())) acts.appendChild(ssBtn('ss-next', v.next === 'leave' ? 'btn--quiet' : fbNext ? 'btn--ghost' : 'btn--primary', t(v.next === 'leave' ? 'ss-leave' : 'ss-next'), ssNext, v.next === 'leave' ? null : 'next'));
-    // (on Learn, "Stop for now" goes after the lesson, beside its way on: the presentation review, it sat between the
-    // heading and the lesson)
-    if (v.canStop && v.step !== 'learn') acts.appendChild(ssStopBtn());
+    // ("Stop for now" is at one place on every step, the lesson too: the end of the bar; step R6's review)
+    if (v.canStop) acts.appendChild(ssStopBtn());
     if (acts.firstChild) bar.appendChild(acts);
     var O = ssPaceOffer();
     if (O) {
@@ -11899,8 +11957,14 @@
     clear(el);
     if (skip && skip.parentNode) skip.parentNode.removeChild(skip);
     var X = v && v.phase === 'running' && v.step === 'exit' && ssOnSheet() ? v.exit : null;
-    el.hidden = !X;
-    if (!X) return;
+    // until the last question is decided Check my work stays at its own place, under "How sure are you …": pinned, it lay
+    // over the choices (src/style.css)
+    if ($('work')) $('work').classList.toggle('is-exit-open', !!X && !X.decided);
+    // decided, and the work checks out now: its line and "Finish today's session" are in the green band and right under
+    // it, where Next always is (ssFeedbackNext)
+    var doneNow = !!X && X.decided && ssExitSolved();
+    el.hidden = !X || doneNow;
+    if (!X || doneNow) return;
     el.setAttribute('data-decided', X.decided ? 'true' : 'false');
     if (!X.decided) {
       el.appendChild(h('p', { class: 'ss-sure__ask', id: 'ss-sure-ask', tabindex: '-1', text: t('ss-sure-ask') }));
@@ -11924,9 +11988,20 @@
     }
     if (keep && $(keep) && document.activeElement !== $(keep)) $(keep).focus({ preventScroll: true });
   }
-  // under "You solved it" on a practice problem: the session's Next, where the feedback ends
+  // the last question's work, once decided, checks out as it stands (at the first check, or after a fix)
+  function ssExitSolved() { return bandOn() && !!state.result && state.result.ok && state.result.state === 'complete' && !state.stale; }
+  // under "You solved it" on a practice problem: the session's Next, where the feedback ends. On the last question the
+  // same place holds "Finish today's session", and the band says what happened: solved on the first check, fixed after
+  // one that was not, or solved after "Not sure yet" (step R6's review: "Not yet on the first check" stayed over a fixed line)
   function ssFeedbackNext(body) {
     var v = ssView();
+    if (v && v.phase === 'running' && v.step === 'exit' && v.exit && v.exit.decided && ssOnSheet() && ssExitSolved()) {
+      var okv = body.querySelector('.verdict--ok'), col = okv ? okv.querySelector(':scope > div') || okv : null, line = h('p', { class: 'ss-exit-line', id: 'ss-exit-verdict', tabindex: '-1', 'data-ok': v.exit.ok ? 'true' : 'false', text: t(v.exit.ok ? 'ss-exit-right' : v.exit.skipped ? 'ss-exit-solved' : 'ss-exit-fixed') });
+      if (col) col.insertBefore(line, col.children[1] || null);
+      body.appendChild(h('div', { class: 'coach-actions ss-fb' }, h('button', { type: 'button', class: 'btn btn--primary ss-btn', id: 'ss-finish', 'data-fk': 'ss-finish', onclick: ssNext },
+        iconAs('next', 'ss-btn__icon'), h('span', { text: t('ss-finish') }))));
+      return;
+    }
     if (!v || !ssOnSheet() || v.step === 'exit' || !v.canNext || v.next !== 'go-on') return;
     body.appendChild(h('div', { class: 'coach-actions ss-fb' }, h('button', { type: 'button', class: 'btn btn--primary ss-btn', id: 'ss-next-fb', 'data-fk': 'ss-next-fb', onclick: ssNext },
       iconAs('next', 'ss-btn__icon'), h('span', { text: t('ss-next') }))));
@@ -11977,9 +12052,7 @@
       stage.appendChild(h('h3', { class: 'eyebrow ss-learn__label', id: 'ss-example-label', text: t(L.balanced && L.items.length > 1 ? 'ss-learn-examples' : 'ss-learn-example') }));
       cards.forEach(function (c) { stage.appendChild(c); });
     }
-    var lv = ssView();
-    stage.appendChild(h('div', { class: 'ss-acts' }, ssBtn('ss-learn-go', 'btn--primary', t(plan.practice.length ? 'ss-learn-go' : 'ss-learn-on'), function () { raCancel(); ssSend({ type: 'example-seen' }); }, 'next'),
-      lv && lv.canStop ? ssBtn('ss-stop', 'btn--quiet', t('ss-stop'), ssStop, 'pause') : null));
+    stage.appendChild(h('div', { class: 'ss-acts' }, ssBtn('ss-learn-go', 'btn--primary', t(plan.practice.length ? 'ss-learn-go' : 'ss-learn-on'), function () { raCancel(); ssSend({ type: 'example-seen' }); }, 'next')));
   }
   // the picture a skill's idea names in words, when it is one of the skill's own (data/skill-visuals.json): the number
   // line of "Adding a positive number moves right on the number line.", the balance of "An equation is like a balance"

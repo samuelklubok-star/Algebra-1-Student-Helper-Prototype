@@ -2408,7 +2408,7 @@ a { color: var(--go-ink); }
   .page--app #work:not(.is-warm):not(.is-asking) > .check-row { display: contents; }
   .page--app #work:not(.is-warm):not(.is-asking) > .check-row > :is(.btn, .check-hint), .page--app #work:not(.is-warm):not(.is-asking) > .check-row > .check-row__next > .btn { margin-inline: 16px; align-self: flex-start; }
   .page--app #work:not(.is-warm):not(.is-asking) > .check-row > #btn-check, .page--app #work:not(.is-warm):not(.is-asking) > .check-row > .check-row__next > .btn--primary { position: sticky; bottom: var(--space-3); z-index: 6; width: auto; align-self: stretch; box-shadow: 0 3px 0 var(--go-edge), 0 0 0 6px var(--sheet); }
-  .page--app #work:not(.is-warm):not(.is-asking)::after { content: ''; order: 9; position: sticky; bottom: 0; z-index: 5; height: 4.75rem; margin-top: -4.75rem; pointer-events: none; background: linear-gradient(to bottom, transparent, var(--sheet) 45%); opacity: 0; }
+  .page--app #work:not(.is-warm):not(.is-asking)::after { content: ''; order: 9; position: sticky; bottom: 0; z-index: 5; height: 4.75rem; margin-top: -4.75rem; box-sizing: border-box; pointer-events: none; background: var(--sheet); border-top: 1px solid var(--rule-strong); opacity: 0; }
   .page--app #work.is-pinned:not(.is-warm):not(.is-asking)::after { opacity: 1; }
   .page--app #work:not(.is-warm):not(.is-asking) > .check-row > :is(.btn, .check-row__next) { margin-top: var(--space-3); }
   .page--app #work:not(.is-warm):not(.is-asking) > .check-row > .check-row__next > .btn { margin-top: var(--space-3); }
@@ -2869,13 +2869,12 @@ a { color: var(--go-ink); }
 @media (min-height: 30rem) {
   .page--app.is-session #view-practice:has(> #work:not([hidden])) > #ss-box[data-mode="run"], .page--app.is-session #ss-box[data-mode="run"] > .ss-head { position: sticky; top: 0; z-index: 8; }
 }
-.page--app .ss-line__name, .page--app .ss-bar[data-step="done"] > .ss-bar__name.is-off { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+.page--app .ss-line__name { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
 @container app (min-width: 45rem) {
-  .page--app .ss-bar:is([data-step="learn"]:not(:has(.trail__stop:nth-child(5))), [data-step="done"]) .ss-line__name { position: static; width: auto; height: auto; margin: 0 0 0 var(--space-1); overflow: visible; clip: auto; font-weight: 700; }
-  .page--app .ss-bar[data-step="learn"]:not(:has(.trail__stop:nth-child(5))) .trail__group > :first-child { width: 1.375rem; height: 1.375rem; }
-  .page--app .ss-bar[data-step="learn"]:not(:has(.trail__stop:nth-child(5))) .trail__group > :not(:first-child), .page--app .ss-bar[data-step="done"] > .ss-bar__name { display: none; }
-  .page--app .ss-bar:is([data-step="learn"]:not(:has(.trail__stop:nth-child(5))), [data-step="done"]) .trail__stop + .trail__stop { margin-inline-start: var(--space-2); }
+  .page--app .ss-bar[data-step="done"] .ss-line__name { position: static; width: auto; height: auto; margin: 0 0 0 var(--space-1); overflow: visible; clip: auto; font-weight: 700; }
+  .page--app .ss-bar[data-step="done"] > .ss-bar__name { display: none; }
   .page--app .ss-bar[data-step="done"] > .trail { margin-inline: 0; flex: 1 1 auto; }
+  .page--app .ss-bar[data-step="done"] .trail__stop + .trail__stop { margin-inline-start: var(--space-2); }
   .page--app .ss-bar[data-step="done"] .trail__stop + .trail__stop, .page--app .ss-bar[data-step="done"] .trail__stop + .trail__stop::before { flex: 1 1 auto; }
   .page--app .ss-bar[data-step="done"] { padding-inline-end: var(--space-6); }
 }
@@ -2915,11 +2914,22 @@ a { color: var(--go-ink); }
   .page--app.is-session .row-status__words::first-letter { text-transform: none; }
 }
 @media (min-width: 40rem) and (min-height: 30rem) {
-  .page--app.is-session #main #view-practice #work:not(.is-warm):not(.is-asking):not(.is-solved) > .check-row { position: sticky; bottom: 0; z-index: 6; margin: 0; padding: var(--space-3) var(--space-5) var(--space-3) var(--text-edge); background: var(--sheet); border-top: 1px solid transparent; }
-  .page--app.is-session #main #view-practice #work.is-pinned > .check-row { border-top-color: var(--rule); }
+  .page--app.is-session #main #view-practice #work:not(.is-warm):not(.is-asking):not(.is-solved):not(.is-exit-open) > .check-row { position: sticky; bottom: 0; z-index: 6; margin: 0; padding: var(--space-3) var(--space-5) var(--space-3) var(--text-edge); background: var(--sheet); border-top: 1px solid var(--pin-edge, transparent); }
+  .page--app.is-session #work.is-pinned { --pin-edge: var(--rule-strong); }
   .page--app.is-session #work > .check-row > .check-hint { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
   :root:has(.page--app.is-session #view-practice:not([hidden]) #work:not([hidden])) { scroll-padding-bottom: 5.5rem; }
 }
+.page--app.is-session #work.is-quiet > #feedback { display: none; }
+@media (max-width: 39.99rem) {
+  .page--app.is-session #main #view-practice #work.is-exit-open > .check-row > #btn-check { position: static; box-shadow: 0 3px 0 var(--go-edge); }
+  .page--app.is-session #work.is-exit-open::after { display: none; }
+  .page--app.is-session #main #work.is-exit-open:not(.is-warm):not(.is-asking) { padding-bottom: var(--space-4); }
+}
+.page--app.is-session #work > #feedback:has(> #feedback-body > .verdict--info) { padding-inline-start: var(--text-edge); margin-inline-start: 0; }
+.page--app.is-session #work.note-under > #feedback:has(> #feedback-body > .verdict--info) { padding-inline-start: calc(var(--text-edge) - 6px); }
+.page--app.is-session #view-practice > #here { padding-inline: var(--space-6); }
+@media (max-width: 39.99rem) { .page--app.is-session #view-practice > #here { padding-inline: 16px; } }
+.page--app .solved-band .ss-exit-line { font-weight: 700; color: var(--ink); }
 @media (max-width: 39.99rem) {
   .page--app.is-session #view-practice > #ss-box[data-mode="run"] { margin: calc(-1 * var(--gap-3)) -16px calc(-1 * var(--gap-2)); }
   .page--app .ss-bar { border-width: 0 0 1px; border-radius: 0; padding-inline-start: 16px; }
@@ -2942,7 +2952,6 @@ a { color: var(--go-ink); }
 @media (max-width: 39.99rem) {
   .page--app .ss-stage > .ss-acts:has(#ss-learn-go) { margin: 0 -16px calc(-1 * var(--space-4)); padding: var(--space-3) 16px; border-radius: 0; }
   .page--app .ss-stage > .ss-acts:has(#ss-learn-go) #ss-learn-go { flex: 1 1 auto; justify-content: center; }
-  .page--app .ss-stage > .ss-acts:has(#ss-learn-go) #ss-stop { margin-inline-start: max(-1 * var(--space-3) - 2px, -16px); }
 }
 .page--app .ss-stage > .ss-code { max-width: none; }
 .page--app .ss-stage .ss-practiced { column-gap: var(--space-6); }
@@ -18500,18 +18509,19 @@ StepCheckBoot.add("strings.js", (function () {
     'ss-mixed-note': 'Here is one from a skill you already finished. Mixing skills helps you remember.',
     'ss-next': 'Next',
     'ss-leave': 'Skip this one',
-    'ss-exit-intro': 'Work the whole problem, then press Check my work. Your first check is the one that counts today.',
-    'ss-exit-nohelp': 'Hints and examples come back after your first check.',
+    'ss-exit-intro': 'Try this one without hints first. They come back after you check.',
     'ss-sure-ask': 'How sure are you about this answer?',
     'ss-sure-very': 'Very sure',
     'ss-sure-kind': 'Kind of sure',
     'ss-sure-not-very': 'Not very sure',
     'ss-sure-first': 'First pick how sure you are. Then press Check my work again.',
-    'ss-exit-skip': 'Not sure yet',
+    'ss-exit-skip': 'I’d like hints',
     'ss-exit-unfinished': 'This is not finished yet. Keep going, then press Check my work.',
     'ss-exit-unread': 'I can’t read line {n} yet. Write it another way, then press Check my work.',
     'ss-exit-empty': 'Write your work first, then press Check my work.',
     'ss-exit-right': 'You solved it on your first check.',
+    'ss-exit-fixed': 'You fixed it.',
+    'ss-exit-solved': 'You solved it.',
     'ss-exit-notyet': 'Not yet on the first check. Now you can use hints and fix it.',
     'ss-exit-skipped': 'That is okay. Now you can use hints and work on it.',
     'ss-finish': 'Finish today’s session',
@@ -20293,18 +20303,19 @@ StepCheckBoot.add("strings.js", (function () {
     'ss-mixed-note': 'Aquí va uno de una habilidad que ya terminaste. Mezclar habilidades te ayuda a recordar.',
     'ss-next': 'Siguiente',
     'ss-leave': 'Saltar este',
-    'ss-exit-intro': 'Resuelve todo el problema y luego presiona Revisar mi trabajo. Tu primera revisión es la que cuenta hoy.',
-    'ss-exit-nohelp': 'Las pistas y los ejemplos vuelven después de tu primera revisión.',
+    'ss-exit-intro': 'Intenta este primero sin pistas. Vuelven cuando revises tu trabajo.',
     'ss-sure-ask': '¿Cuánto confías en esta respuesta?',
     'ss-sure-very': 'Mucho',
     'ss-sure-kind': 'Más o menos',
     'ss-sure-not-very': 'No mucho',
     'ss-sure-first': 'Primero elige cuánto confías. Luego presiona Revisar mi trabajo otra vez.',
-    'ss-exit-skip': 'Todavía no sé',
+    'ss-exit-skip': 'Quiero pistas',
     'ss-exit-unfinished': 'Esto todavía no está terminado. Sigue y luego presiona Revisar mi trabajo.',
     'ss-exit-unread': 'Todavía no puedo leer la línea {n}. Escríbela de otra forma y luego presiona Revisar mi trabajo.',
     'ss-exit-empty': 'Primero escribe tu trabajo y luego presiona Revisar mi trabajo.',
     'ss-exit-right': 'Lo resolviste en tu primera revisión.',
+    'ss-exit-fixed': 'Lo corregiste.',
+    'ss-exit-solved': 'Lo resolviste.',
     'ss-exit-notyet': 'Todavía no en la primera revisión. Ahora puedes usar pistas y arreglarlo.',
     'ss-exit-skipped': 'Está bien. Ahora puedes usar pistas y trabajar en él.',
     'ss-finish': 'Terminar la sesión de hoy',
@@ -29893,7 +29904,7 @@ StepCheckBoot.add("pictures.js", (function () {
     return guard('numberLine', function () {
       var P = prepare(T, 'numberLine', opts);
       if (P.fail) return P.fail;
-      var side = P.side, st = P.state, NL = P.C.numberLine, m = P.C.tiles.margin, W = P.W, o = P.opts, i, v;
+      var lesson = !!(P.opts && P.opts.lesson), side = P.side, st = P.state, NL = P.C.numberLine, m = P.C.tiles.margin, W = P.W, o = P.opts, i, v;
       var groups = index(side.groups), terms = index(side.terms), L = null;
       for (i = 0; i < side.likes.length; i++) {
         if (o.like == null ? i === 0 : side.likes[i].like === o.like) { L = side.likes[i]; break; }
@@ -29930,16 +29941,22 @@ StepCheckBoot.add("pictures.js", (function () {
       for (v = lo; v <= hi; v += step) widest = Math.max(widest, textWidth(numText({ n: v, d: 1 }), NL_END_FONT));
       var every = labelStride(count, NL.maxLabels, step * perUnit, widest + 4 + NL_TICK_GAP);
       var endText = hide ? null : numText(L.total, written);
+      function isStop(q) { return jumps.some(function (j) { return j.from === q || (!hide && j.to === q); }); }
       for (v = lo; v <= hi; v += step) {
         var isEnd = endV !== null && v === endV, regular = Math.round(v / step) % every === 0;
-        var show = isEnd || v === 0 || (regular && (endV === null || Math.abs(v - endV) >= every * step));
-        ticks.push({ v: v, x: sx(v), label: show ? (isEnd ? endText : numText({ n: v, d: 1 })) : null, end: isEnd });
+        var show = isEnd || v === 0 || (regular && (endV === null || Math.abs(v - endV) >= every * step)), at = lesson && isStop(v);
+        ticks.push({ v: v, x: sx(v), label: show || at ? (isEnd ? endText : numText({ n: v, d: 1 })) : null, end: isEnd, stop: at || v === 0 });
       }
       if (endV !== null && !ticks.some(function (tk) { return tk.end; })) {
         ticks.push({ v: endV, x: sx(endV), label: endText, end: true });
         ticks.sort(function (a, b) { return a.v - b.v; });
       }
       var labels = [];
+      if (lesson) ticks.forEach(function (tk) {
+        if (tk.label === null || tk.end || tk.stop) return;
+        var w1 = textWidth(tk.label, NL_TICK_FONT);
+        if (ticks.some(function (b) { return b !== tk && b.label !== null && (b.end || b.stop) && Math.abs(b.x - tk.x) < (w1 + textWidth(b.label, b.end ? NL_END_FONT : NL_TICK_FONT)) / 2 + NL_TICK_GAP; })) tk.label = null;
+      });
       ticks.forEach(function (tk) {
         if (tk.label === null) return;
         var font = tk.end ? NL_END_FONT : NL_TICK_FONT, w = textWidth(tk.label, font);
@@ -29956,8 +29973,9 @@ StepCheckBoot.add("pictures.js", (function () {
       var nA = 0, nB = 0;
       jumps.forEach(function (j, k) {
         j.detached = hide && k === jumps.length - 1;
-        if (!j.detached) j.level = j.by < 0 ? nB++ : nA++;
+        if (!j.detached) j.level = j.by < 0 && !lesson ? nB++ : nA++;
       });
+      if (lesson && !hide) jumps.slice().sort(function (a, b) { return Math.abs(a.by) - Math.abs(b.by); }).forEach(function (j, k) { j.level = k; });
       if (hide) last.level = nA++;
       var obstacles = [];
       jumps.forEach(function (j) {
@@ -29976,7 +29994,7 @@ StepCheckBoot.add("pictures.js", (function () {
           j.out = h + 1; j.at = x1 + dir * len / 2; j.up = true; j.slide = len / 4;
           obstacles.push({ pts: [[x1, 0], [x1, -h], [x1 + dir * len, -h]] }, { box: boundsOf(j.arrow) });
         } else {
-          var x2 = sx(j.to), up = j.by > 0, mx = (x1 + x2) / 2;
+          var x2 = sx(j.to), up = j.by > 0 || lesson, mx = (x1 + x2) / 2;
           h = (up ? NL_ABOVE : NL_BELOW) + NL_LEVEL * j.level;
           var cy = up ? -2 * h : 2 * h;
           j.path = { x1: x1, y1: 0, cx: r2(mx), cy: r2(cy), x2: x2, y2: 0 };
@@ -30021,17 +30039,17 @@ StepCheckBoot.add("pictures.js", (function () {
         if (j.line) top = Math.min(top, j.line.y2 - 1);
         if (j.arrow) j.arrow.forEach(function (p) { top = Math.min(top, p[1]); bottom = Math.max(bottom, p[1]); });
       });
-      var axisY = r2(m + NL_TITLE + 2 - top), height = r2(axisY + bottom + m);
+      var axisY = r2(m + (lesson ? 0 : NL_TITLE + 2) - top), height = r2(axisY + bottom + m);
       function Y(y) { return r2(y + axisY); }
 
-      var shapes = [{ type: 'title', like: L.like, kind: kind, label: kindName(L), x: m, y: m, w: W - 2 * m, h: NL_TITLE, at: { x: m, y: m + 9 } }];
+      var shapes = lesson ? [] : [{ type: 'title', like: L.like, kind: kind, label: kindName(L), x: m, y: m, w: W - 2 * m, h: NL_TITLE, at: { x: m, y: m + 9 } }];
       shapes.push({ type: 'axis', like: L.like, kind: kind, min: lo, max: hi, step: step, every: every,
         x1: sx(lo), x2: sx(hi), y: axisY, ticks: ticks });
       shapes.push({ type: 'end', v: endV, x: endV === null ? null : sx(endV), y: axisY, r: NL_END_R });
       shapes.push({ type: 'start', v: 0, x: sx(0), y: axisY, r: NL_START_R });
       jumps.forEach(function (j) {
         var t = j.t, s = { type: 'jump', termId: t.id, groupId: t.group, like: L.like, kind: kind, from: j.from, to: j.detached ? null : j.to,
-          by: j.by, side: j.by > 0 ? 'above' : (j.by < 0 ? 'below' : 'stay'), dashed: j.by < 0, zero: j.by === 0, detached: !!j.detached,
+          by: j.by, side: j.by > 0 || (lesson && j.by < 0) ? 'above' : (j.by < 0 ? 'below' : 'stay'), dashed: j.by < 0, zero: j.by === 0, detached: !!j.detached,
           label: j.label, path: null, line: null, ring: null, arrow: null, labelAt: { x: j.labelAt.x, y: Y(j.labelAt.y) },
           labelBox: { x: j.labelBox.x, y: Y(j.labelBox.y), w: j.labelBox.w, h: j.labelBox.h } };
         if (j.ring) s.ring = { x: j.ring.x, y: Y(j.ring.y), r: j.ring.r };
@@ -38435,7 +38453,7 @@ StepCheckBoot.add("app.js", (function () {
     if (sample) noteHelp('sample', !opened);
     state.lines = lines && lines.length ? lines.slice() : [''];
     pmClose();
-    state.result = null; state.stale = false; state.hint = null; state.hintsWere = null; state.explain = null; state.confirm = null; state.ckWhy = null;
+    state.result = null; state.stale = false; state.pageCheck = false; state.hint = null; state.hintsWere = null; state.explain = null; state.confirm = null; state.ckWhy = null;
     state.unclear = {}; state.fromModel = {}; state.prefilled = {}; state.sampleShown = !!sample;
     state.calm = !!sample;
     state.opening = !!(sample && opened);
@@ -38991,6 +39009,7 @@ StepCheckBoot.add("app.js", (function () {
       if (!aKeep) { if (state.next && !state.example) helpUnfold(); nextClose(); }
     }
     state.result = r; state.stale = false;
+    state.pageCheck = !!opts.auto;
     state.feedbackLive = !opts.byModel && !opts.auto && (!r.ok || r.state === 'wrong' || r.state === 'unreadable');
     if (!opts.auto) { if (!opts.byModel) state.session.checks++; countCheck(r); }
     if (!opts.auto && (!opts.byModel || (r && r.ok && r.state === 'complete'))) hpCheck(r);
@@ -39122,12 +39141,45 @@ StepCheckBoot.add("app.js", (function () {
 
   function noteBetween(row, end) {
     stickSync();
-    var ih = window.innerHeight || document.documentElement.clientHeight, lo = topCover() + 4, hi = ih - footCover() - 14, a = row.getBoundingClientRect().top, z = end.getBoundingClientRect().bottom;
+    var ih = window.innerHeight || document.documentElement.clientHeight, lo = topCover() + 4, hi = ih - footCover() - 6, a = row.getBoundingClientRect().top, z = end.getBoundingClientRect().bottom;
     if (z - a > hi - lo) return false;
     var dy = z > hi ? z - hi : a < lo ? a - lo : 0;
     if (dy) window.scrollBy(0, Math.round(dy));
+    landClean([row, end]);
     pinSoon();
     return true;
+  }
+
+  function landClean(must) {
+    var work = $('work'), stage = $('ss-stage'), host = work && !work.hidden && work.getClientRects().length ? work : stage && !stage.hidden ? stage : null;
+    if (!host || !window.scrollBy || !document.createRange) return;
+    pinSync();
+    var ih = window.innerHeight || document.documentElement.clientHeight, foot = work && work.classList.contains('is-pinned') ? footCover() : 0, lo = topCover(), hi = ih - foot, boxes = [], keep = [], i;
+    var pinned = checkOrNext(), prow = pinned && foot ? pinned.closest('.check-row') || pinned : null, near = function (r) { return r.height > 1 && r.width > 1 && r.bottom > lo - 100 && r.top < hi + 100; };
+    var skip = function (e) { return !e.getClientRects().length || (prow && (prow === e || prow.contains(e))) || !!e.closest('.sr-only, svg'); };
+    Array.prototype.forEach.call(host.querySelectorAll('button:not(.gl-term):not(.row-del), input, textarea, summary, .row'), function (e) {
+      if (skip(e)) return;
+      var r = e.getBoundingClientRect();
+      if (near(r) && r.height < 170) boxes.push([r.top, r.bottom, 3]);
+    });
+    var range = document.createRange();
+    Array.prototype.forEach.call(host.querySelectorAll('#problem-line, #story-line, p, h3, h4, li'), function (e) {
+      if (skip(e) || e.closest('button') || e.querySelector('p, li')) return;
+      range.selectNodeContents(e);
+      Array.prototype.forEach.call(range.getClientRects(), function (r) { if (near(r) && r.height < 60) boxes.push([r.top + 2, r.bottom - 2, 1]); });
+    });
+    (must || []).forEach(function (e) { if (e && e.getClientRects().length) { var r = e.getBoundingClientRect(); if (r.top >= lo - 1 && r.bottom <= hi + 1) keep.push([r.top, r.bottom]); } });
+    var cuts = function (dy) {
+      var n = 0;
+      for (i = 0; i < boxes.length; i++) { var a = boxes[i][0] - dy, b = boxes[i][1] - dy; if ((lo && a < lo - 1 && b > lo + 1) || (foot && a < hi - 1 && b > hi + 1)) n += boxes[i][2]; }
+      return n;
+    };
+    var fits = function (dy) { return keep.every(function (k) { return k[0] - dy >= lo - 1 && k[1] - dy <= hi + 1; }); };
+    var best = 0, least = cuts(0), y = window.pageYOffset || 0, most = document.documentElement.scrollHeight - ih - y, d;
+    for (d = 1; least && d <= 90; d++) {
+      [d, -d].forEach(function (dy) { if (dy <= most && dy >= -y && fits(dy)) { var c = cuts(dy); if (c < least) { least = c; best = dy; } } });
+    }
+    if (best) { window.scrollBy(0, best); pinSoon(); }
   }
 
   var MARGIN = { ro: null, frame: 0 };
@@ -39141,7 +39193,8 @@ StepCheckBoot.add("app.js", (function () {
     var r = state.result;
     if (!r || !r.ok || state.stale) return null;
     var k = r.state === 'wrong' ? r.firstWrong : r.state === 'unreadable' ? r.firstUnreadable : r.state === 'incomplete' ? state.lines.length - 1 : -1;
-    return k >= 0 ? $('row-' + k) : null;
+    var row = k >= 0 ? $('row-' + k) : null;
+    return row && row.getClientRects().length ? row : null;
   }
   function marginSet(work, name, value) {
     if (value == null) { if (work.style.getPropertyValue(name) !== '') work.style.removeProperty(name); return; }
@@ -39857,7 +39910,7 @@ StepCheckBoot.add("app.js", (function () {
           var sc = V.scene({ model: models[i], line: lineText, problem: Pr }, { width: width, example: true });
           if (sc.ok && clear1(sc)) return { svg: V.draw(sc, document, t), model: models[i] };
         } else if (P && typeof P[models[i]] === 'function') {
-          var T1 = S.terms(lineText), sp = T1 && T1.ok ? P[models[i]](T1, { width: width }) : null;
+          var T1 = S.terms(lineText), sp = T1 && T1.ok ? P[models[i]](T1, { width: width, lesson: true }) : null;
           if (sp && sp.ok && words1(say(sp.text))) return { svg: P.draw(sp, document, say), model: models[i] };
         }
       } catch (e) {  }
@@ -41319,7 +41372,7 @@ StepCheckBoot.add("app.js", (function () {
     if (!r || !r.ok || r.state !== 'complete') return;
     var waits = clWaits(r) || inWaits(r);
     var body = $('feedback-body'), band = bandOn() && body ? body.querySelector(':scope > .solved-band') : null;
-    var b = waits ? null : $('next-win') || (band ? body.querySelector(':scope > .band-next #ss-next-fb') : null);
+    var b = waits ? null : $('next-win') || (band ? body.querySelector(':scope > .band-next #ss-next-fb, :scope > .band-next #ss-finish') : null);
     if (!band || !window.scrollBy) { if (b && b.id === 'next-win') b.focus(); return; }
     var a = document.activeElement, lost = !a || a === document.body || !a.getClientRects().length;
     if (b && (b.id === 'next-win' || lost)) { try { b.focus({ preventScroll: true }); } catch (e) { b.focus(); } }
@@ -41342,6 +41395,7 @@ StepCheckBoot.add("app.js", (function () {
     else if (fits(must, keep)) dy = aim(must, keep);
     else dy = (blk || band).getBoundingClientRect().top - over - pad;
     if (dy) window.scrollBy(0, Math.round(dy));
+    if (ssHasTab()) landClean([head || band.querySelector('.verdict__title') || band.firstElementChild, b]);
     pinSoon();
   }
   function nextProblem() {
@@ -41398,6 +41452,8 @@ StepCheckBoot.add("app.js", (function () {
       var land = body.querySelector('[data-fk="' + fk.replace(/"/g, '') + '"]') || help.querySelector('[data-fk="' + fk.replace(/"/g, '') + '"]');
       if (land) land.focus();
     }
+    $('work').classList.toggle('is-quiet', quietStart() || quietReady());
+    if (ssOnSheet() && ssView().step === 'exit') ssRenderSure(ssView());
     marginInit(); marginPlace();
   }
   function checkRowNext(body) {
@@ -41422,6 +41478,8 @@ StepCheckBoot.add("app.js", (function () {
     var b = $('btn-check'), nx = b && (b.parentNode.querySelector('.check-row__next button') || ($('feedback-body') && $('feedback-body').querySelector('.band-next .btn--primary, .band-next button')));
     return b && b.getClientRects().length ? b : nx || b;
   }
+  function quietStart() { return bandOn() && ssOnSheet() && !!state.pageCheck && !!(SSN.given && SSN.given[state.problemId]); }
+  function quietReady() { return bandOn() && !state.result && ssExitPending(); }
   function feedbackLiveValue() { return state.liveQuiet || (exploreIsOpen() && !state.feedbackLive) ? 'off' : 'polite'; }
   function renderFeedbackBox(body) {
     var r = state.result;
@@ -41431,6 +41489,7 @@ StepCheckBoot.add("app.js", (function () {
     clear(body);
     if (coreOn() && $('core-found')) clear($('core-found'));
     renderEntry();
+    if (quietStart() || quietReady()) return;
     if (!r) {
       var ready = verdict('info', t('ready-t'), t(coreOn() ? 'ready-core' : 'ready-b')), nb = artNode('notebook');
       if (nb) { ready.classList.add('verdict--empty'); ready.appendChild(nb); }
@@ -44186,7 +44245,7 @@ StepCheckBoot.add("app.js", (function () {
     if (!box) return;
     var A = askWord();
     clear(box);
-    if (work) work.classList.toggle('is-asking', !!(A && A.stage !== 'work'));
+    if (work) { work.classList.toggle('is-asking', !!(A && A.stage !== 'work')); marginSoon(); }
     box.hidden = !A;
     if (!A) return;
     box.setAttribute('data-stage', A.stage);
@@ -44428,8 +44487,10 @@ StepCheckBoot.add("app.js", (function () {
     if (v) root.style.setProperty('--stick-top', v); else root.style.removeProperty('--stick-top');
   }
   function footCover() {
-    var b = $('work') && !$('work').hidden ? checkOrNext() : null, row = b ? b.closest('.check-row') : null, el = b && getComputedStyle(b).position === 'sticky' ? b : row && getComputedStyle(row).position === 'sticky' ? row : null;
-    return el && el.getClientRects().length ? Math.ceil(el.getBoundingClientRect().height + (parseFloat(getComputedStyle(el).bottom) || 0)) : 0;
+    var b = $('work') && !$('work').hidden ? checkOrNext() : null, row = b ? b.closest('.check-row') : null, alone = b && getComputedStyle(b).position === 'sticky', el = alone ? b : row && getComputedStyle(row).position === 'sticky' ? row : null;
+    if (!el || !el.getClientRects().length) return 0;
+    var px = Math.ceil(el.getBoundingClientRect().height + (parseFloat(getComputedStyle(el).bottom) || 0));
+    return alone ? Math.max(px, Math.ceil(4.75 * 16 * textScale())) : px;
   }
   function qcBtn(id, cls, icon, words, fn) {
     return h('button', { type: 'button', class: 'btn qc-btn ' + cls, id: id, onclick: qcPress(fn) }, icon ? iconAs(icon, 'qc-btn__icon') : null, h('span', { text: words }));
@@ -46715,6 +46776,7 @@ StepCheckBoot.add("app.js", (function () {
     var stage = $('ss-stage'), work = $('work'), card = stage && !stage.hidden ? stage : work && !work.hidden ? work : null, y = window.pageYOffset || 0;
     if (!y || !card || !window.scrollBy || !card.getClientRects().length) return;
     window.scrollBy(0, Math.round(card.getBoundingClientRect().top - topCover() - 8));
+    landClean([]);
     pinSoon();
   }
   function ssTarget() { return ssReady() ? SS.target({ startHere: paceStart(qcStartHere()), path: gamePath(), statusOf: nodeStatus }) : null; }
@@ -46849,7 +46911,9 @@ StepCheckBoot.add("app.js", (function () {
     var fx = ssSend({ type: 'exit-checked', ok: verdict === 'right', verdict: verdict });
     if (!fx.some(function (e) { return e.type === 'exit-decided'; })) return;
     runCheck();
+    if (ssExitSolved()) { var lv = $('ss-exit-verdict'); if (lv) lv.focus({ preventScroll: true }); return; }
     ssFocus('ss-exit-verdict');
+    landClean([$('ss-exit-verdict'), $('ss-finish')]);
   }
   function ssLeft() {
     if (!SSN.st || SSN.opening) return;
@@ -47155,9 +47219,9 @@ StepCheckBoot.add("app.js", (function () {
       var li = h('li', { class: 'trail__stop ss-line__step is-' + x.state, 'data-step': x.id, 'data-state': x.state, 'aria-current': x.state === 'now' ? 'step' : null });
       if (x.id === 'practice' && probs.length > 1) {
         var row = h('span', { class: 'trail__group', 'aria-hidden': 'true', 'data-n': String(probs.length) });
-        probs.forEach(function (pb) { row.appendChild(trailMark(x.state === 'now' && pb.key === cur ? 'now' : x.state === 'done' || pb.status !== 'todo' ? 'done' : 'todo', true)); });
+        probs.forEach(function (pb) { row.appendChild(trailMark(x.state === 'now' && pb.key === cur && !(v.problem && v.problem.finished) ? 'now' : x.state === 'done' || pb.status !== 'todo' || (pb.key === cur && v.problem && v.problem.finished) ? 'done' : 'todo', true)); });
         li.appendChild(row);
-      } else li.appendChild(trailMark(x.id === 'done' ? (x.state === 'todo' ? 'end' : 'done') : x.state, false));
+      } else li.appendChild(trailMark(x.id === 'done' ? (x.state === 'todo' ? 'end' : 'done') : x.state === 'now' && ((x.id === 'exit' && v.exit && v.exit.decided && ssExitSolved()) || (x.id !== 'exit' && v.problem && v.problem.finished)) ? 'done' : x.state, false));
       li.appendChild(h('span', { class: 'ss-line__name', text: t(x.key) }));
       li.appendChild(h('span', { class: 'sr-only', text: ' (' + t('ss-line-' + x.state) + ')' }));
       ol.appendChild(li);
@@ -47183,12 +47247,11 @@ StepCheckBoot.add("app.js", (function () {
     if (isProblem && P.finish && SSN.given[P.key] && !P.finished && state.prefilled[0] && ssOnSheet()) host.appendChild(h('p', { class: 'ss-note', id: 'ss-finish-note', text: t('fd-partial-start') }));
     if (v.step === 'exit' && v.exit && !v.exit.decided) {
       host.appendChild(h('p', { class: 'ss-note', id: 'ss-exit-intro', text: t('ss-exit-intro') }));
-      host.appendChild(h('p', { class: 'field-note ss-note', id: 'ss-exit-nohelp', text: t('ss-exit-nohelp') }));
     }
     var acts = h('div', { class: 'ss-acts' });
     var fbNext = v.next === 'go-on' && v.step !== 'exit' && ssOnSheet();
     if (v.canNext && isProblem && !ssSkipInMore(v) && !(fbNext && bandOn())) acts.appendChild(ssBtn('ss-next', v.next === 'leave' ? 'btn--quiet' : fbNext ? 'btn--ghost' : 'btn--primary', t(v.next === 'leave' ? 'ss-leave' : 'ss-next'), ssNext, v.next === 'leave' ? null : 'next'));
-    if (v.canStop && v.step !== 'learn') acts.appendChild(ssStopBtn());
+    if (v.canStop) acts.appendChild(ssStopBtn());
     if (acts.firstChild) bar.appendChild(acts);
     var O = ssPaceOffer();
     if (O) {
@@ -47251,8 +47314,10 @@ StepCheckBoot.add("app.js", (function () {
     clear(el);
     if (skip && skip.parentNode) skip.parentNode.removeChild(skip);
     var X = v && v.phase === 'running' && v.step === 'exit' && ssOnSheet() ? v.exit : null;
-    el.hidden = !X;
-    if (!X) return;
+    if ($('work')) $('work').classList.toggle('is-exit-open', !!X && !X.decided);
+    var doneNow = !!X && X.decided && ssExitSolved();
+    el.hidden = !X || doneNow;
+    if (!X || doneNow) return;
     el.setAttribute('data-decided', X.decided ? 'true' : 'false');
     if (!X.decided) {
       el.appendChild(h('p', { class: 'ss-sure__ask', id: 'ss-sure-ask', tabindex: '-1', text: t('ss-sure-ask') }));
@@ -47276,8 +47341,16 @@ StepCheckBoot.add("app.js", (function () {
     }
     if (keep && $(keep) && document.activeElement !== $(keep)) $(keep).focus({ preventScroll: true });
   }
+  function ssExitSolved() { return bandOn() && !!state.result && state.result.ok && state.result.state === 'complete' && !state.stale; }
   function ssFeedbackNext(body) {
     var v = ssView();
+    if (v && v.phase === 'running' && v.step === 'exit' && v.exit && v.exit.decided && ssOnSheet() && ssExitSolved()) {
+      var okv = body.querySelector('.verdict--ok'), col = okv ? okv.querySelector(':scope > div') || okv : null, line = h('p', { class: 'ss-exit-line', id: 'ss-exit-verdict', tabindex: '-1', 'data-ok': v.exit.ok ? 'true' : 'false', text: t(v.exit.ok ? 'ss-exit-right' : v.exit.skipped ? 'ss-exit-solved' : 'ss-exit-fixed') });
+      if (col) col.insertBefore(line, col.children[1] || null);
+      body.appendChild(h('div', { class: 'coach-actions ss-fb' }, h('button', { type: 'button', class: 'btn btn--primary ss-btn', id: 'ss-finish', 'data-fk': 'ss-finish', onclick: ssNext },
+        iconAs('next', 'ss-btn__icon'), h('span', { text: t('ss-finish') }))));
+      return;
+    }
     if (!v || !ssOnSheet() || v.step === 'exit' || !v.canNext || v.next !== 'go-on') return;
     body.appendChild(h('div', { class: 'coach-actions ss-fb' }, h('button', { type: 'button', class: 'btn btn--primary ss-btn', id: 'ss-next-fb', 'data-fk': 'ss-next-fb', onclick: ssNext },
       iconAs('next', 'ss-btn__icon'), h('span', { text: t('ss-next') }))));
@@ -47318,9 +47391,7 @@ StepCheckBoot.add("app.js", (function () {
       stage.appendChild(h('h3', { class: 'eyebrow ss-learn__label', id: 'ss-example-label', text: t(L.balanced && L.items.length > 1 ? 'ss-learn-examples' : 'ss-learn-example') }));
       cards.forEach(function (c) { stage.appendChild(c); });
     }
-    var lv = ssView();
-    stage.appendChild(h('div', { class: 'ss-acts' }, ssBtn('ss-learn-go', 'btn--primary', t(plan.practice.length ? 'ss-learn-go' : 'ss-learn-on'), function () { raCancel(); ssSend({ type: 'example-seen' }); }, 'next'),
-      lv && lv.canStop ? ssBtn('ss-stop', 'btn--quiet', t('ss-stop'), ssStop, 'pause') : null));
+    stage.appendChild(h('div', { class: 'ss-acts' }, ssBtn('ss-learn-go', 'btn--primary', t(plan.practice.length ? 'ss-learn-go' : 'ss-learn-on'), function () { raCancel(); ssSend({ type: 'example-seen' }); }, 'next')));
   }
   var IDEA_WORDS = { numberLine: /\bnumber line\b/i, balance: /\bbalance\b/i };
   function ssIdeaModel(skill) {
