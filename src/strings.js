@@ -548,7 +548,7 @@
     'method-complete-square': 'by completing the square', 'system-label': 'the system:', 'system-and': ' and ',
     'sr-ok': 'This step checks out', 'sr-side': 'Side work, set apart from your steps', 'sr-wrong': 'This step needs another look',
     'sr-unreadable': 'This line could not be read', 'sr-unchecked': 'Not checked yet',
-    'placeholder-first': 'First step, like 7x = 28', 'placeholder-word': 'The story as math, with {v}', 'placeholder-next': 'Next step',
+    'placeholder-first': 'First step, like 7x = 28', 'placeholder-word': 'The story as math, with {v}', 'placeholder-word-short': 'Story as math, with {v}', 'placeholder-next': 'Next step',
     'placeholder-ineq': 'First step, like 4x < 24', 'placeholder-expr': 'First step, like 4x + 3', 'placeholder-num': 'First step, like 8 − 3', 'placeholder-factor': 'First step, like 3(x + 2)',
     'placeholder-word-num': 'Math for the story', 'placeholder-word-expr': 'An expression with {v}',
     // line 1's grey text on a problem whose lines are not equations (the December 2026 review, 4.4): words only
@@ -2351,7 +2351,7 @@
     'method-complete-square': 'completando el cuadrado', 'system-label': 'el sistema:', 'system-and': ', ',
     'sr-ok': 'Este paso está bien', 'sr-side': 'Cálculo aparte, separado de tus pasos', 'sr-wrong': 'Este paso necesita otra mirada',
     'sr-unreadable': 'No se pudo leer esta línea', 'sr-unchecked': 'Todavía sin revisar',
-    'placeholder-first': 'Primero, como 7x = 28', 'placeholder-word': 'La historia en matemáticas, con {v}', 'placeholder-next': 'Siguiente paso',
+    'placeholder-first': 'Primero, como 7x = 28', 'placeholder-word': 'La historia en matemáticas, con {v}', 'placeholder-word-short': 'En matemáticas, con {v}', 'placeholder-next': 'Siguiente paso',
     'placeholder-ineq': 'Primero, como 4x < 24', 'placeholder-expr': 'Primero, como 4x + 3', 'placeholder-num': 'Primero, como 8 − 3', 'placeholder-factor': 'Primero, como 3(x + 2)',
     'placeholder-word-num': 'Cálculo de la historia', 'placeholder-word-expr': 'Una expresión con {v}',
     'placeholder-point': 'Un punto, como (x, y)', 'placeholder-number-line': 'Un número a marcar',

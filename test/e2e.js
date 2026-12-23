@@ -29789,11 +29789,11 @@ async function deadEndChecks(browser) {
       await page.keyboard.type(p1.solution[2]);
       await page.click('#btn-check');
       s = await sheet(page);
-      ok(N + ': the answer: solved, and no line more', s.lines.length === 3 && !!(await page.$('#next-win')), JSON.stringify(s));
+      ok(N + ': the answer: solved, and no line more', s.lines.length === 3 && await page.evaluate(() => document.getElementById('work').classList.contains('is-solved')), JSON.stringify(s));
     }
     await page.evaluate(() => document.getElementById('btn-clear').click());
     s = await sheet(page);
-    ok(N + ': "Clear" leaves one empty line and no card', s.lines.join('|') === '' && s.lines.length === 1 && !s.verdict, JSON.stringify(s));
+    ok(N + ': "Clear" leaves one empty line and no card about the work', s.lines.join('|') === '' && s.lines.length === 1 && !s.verdict.includes(say(lang, 'incomplete-t')) && !(await page.$('.row.is-ok')), JSON.stringify(s));
     await page.fill('#line-0', p1.sample[0]);
     await page.click('#btn-check');
     s = await sheet(page);
@@ -29864,10 +29864,11 @@ async function deadEndChecks(browser) {
     await ctx.close();
   }
   // ---- line 1 of a story
-  for (const [lang, w] of [['en', 1366], ['es', 390], ['es', 320]]) {
+  for (const [lang, w] of [['en', 1366], ['es', 1366], ['en', 390], ['es', 390], ['es', 360], ['en', 320], ['es', 320]]) {
     const { page, ctx } = await newPage(browser, { fold: true, viewport: { width: w, height: 800 }, query: '?lang=' + lang + '&set=word-1' });
-    const ph = await page.evaluate(() => { const e = document.getElementById('line-0'), c = document.createElement('canvas').getContext('2d'), k = getComputedStyle(e); c.font = k.fontStyle + ' ' + k.fontWeight + ' ' + k.fontSize + ' ' + k.fontFamily; return { ph: e.placeholder, w: Math.ceil(c.measureText(e.placeholder).width), room: e.clientWidth - parseFloat(k.paddingLeft) - parseFloat(k.paddingRight) }; });
-    const want = lang === 'en' ? /^The story as math, with \w$/ : /^La historia en matemáticas, con \w$/;
+    const ph = await page.evaluate(() => { const e = document.getElementById('line-0'), c = document.createElement('canvas').getContext('2d'), k = getComputedStyle(e); c.font = k.fontStyle + ' ' + k.fontWeight + ' ' + getComputedStyle(e, '::placeholder').fontSize + ' ' + k.fontFamily; return { ph: e.placeholder, w: Math.ceil(c.measureText(e.placeholder).width), room: e.clientWidth - parseFloat(k.paddingLeft) - parseFloat(k.paddingRight) }; });
+    // (a phone's line has room for the short words: the letter to use is the part that must not be cut)
+    const want = lang === 'en' ? (w > 480 ? /^The story as math, with \w$/ : /^Story as math, with \w$/) : w > 480 ? /^La historia en matemáticas, con \w$/ : /^En matemáticas, con \w$/;
     ok('dead ends (a story, ' + lang + ' ' + w + ' px): line 1 asks for the story as math, not for "an equation", and the words fit the line', want.test(ph.ph) && ph.w <= ph.room, JSON.stringify(ph));
     await ctx.close();
   }

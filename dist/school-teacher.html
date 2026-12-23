@@ -1000,12 +1000,16 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
   .te-st-refresh .te-skill { outline: 3px dashed Highlight; outline-offset: 3px; box-shadow: none; }
   .tree-legend__icon, .tree-strip { border-color: CanvasText; }
 }
+@media (max-width: 21rem) {
+  .row .line-input::placeholder { font-size: var(--t-sup); }
+}
 @media (max-width: 30rem) {
   :root { --gutter: 3rem; }
   .panel { --panel-pad: 1rem; }
   .problem-line { font-size: var(--t-lg); }
   .line-input { font-size: var(--t-md); padding-inline: .6rem; }
   .line-input::placeholder { font-size: var(--t-rel-sm); }
+  .line-input:placeholder-shown { text-overflow: ellipsis; }
   .btn--primary { width: 100%; }
   .explore { padding: .75rem; }
   .explore .btn--primary { width: auto; }
@@ -18138,7 +18142,7 @@ StepCheckBoot.add("strings.js", (function () {
     'method-complete-square': 'by completing the square', 'system-label': 'the system:', 'system-and': ' and ',
     'sr-ok': 'This step checks out', 'sr-side': 'Side work, set apart from your steps', 'sr-wrong': 'This step needs another look',
     'sr-unreadable': 'This line could not be read', 'sr-unchecked': 'Not checked yet',
-    'placeholder-first': 'First step, like 7x = 28', 'placeholder-word': 'The story as math, with {v}', 'placeholder-next': 'Next step',
+    'placeholder-first': 'First step, like 7x = 28', 'placeholder-word': 'The story as math, with {v}', 'placeholder-word-short': 'Story as math, with {v}', 'placeholder-next': 'Next step',
     'placeholder-ineq': 'First step, like 4x < 24', 'placeholder-expr': 'First step, like 4x + 3', 'placeholder-num': 'First step, like 8 − 3', 'placeholder-factor': 'First step, like 3(x + 2)',
     'placeholder-word-num': 'Math for the story', 'placeholder-word-expr': 'An expression with {v}',
     'placeholder-point': 'A point, like (x, y)', 'placeholder-number-line': 'A number to plot',
@@ -19828,7 +19832,7 @@ StepCheckBoot.add("strings.js", (function () {
     'method-complete-square': 'completando el cuadrado', 'system-label': 'el sistema:', 'system-and': ', ',
     'sr-ok': 'Este paso está bien', 'sr-side': 'Cálculo aparte, separado de tus pasos', 'sr-wrong': 'Este paso necesita otra mirada',
     'sr-unreadable': 'No se pudo leer esta línea', 'sr-unchecked': 'Todavía sin revisar',
-    'placeholder-first': 'Primero, como 7x = 28', 'placeholder-word': 'La historia en matemáticas, con {v}', 'placeholder-next': 'Siguiente paso',
+    'placeholder-first': 'Primero, como 7x = 28', 'placeholder-word': 'La historia en matemáticas, con {v}', 'placeholder-word-short': 'En matemáticas, con {v}', 'placeholder-next': 'Siguiente paso',
     'placeholder-ineq': 'Primero, como 4x < 24', 'placeholder-expr': 'Primero, como 4x + 3', 'placeholder-num': 'Primero, como 8 − 3', 'placeholder-factor': 'Primero, como 3(x + 2)',
     'placeholder-word-num': 'Cálculo de la historia', 'placeholder-word-expr': 'Una expresión con {v}',
     'placeholder-point': 'Un punto, como (x, y)', 'placeholder-number-line': 'Un número a marcar',
@@ -39745,6 +39749,7 @@ StepCheckBoot.add("app.js", (function () {
     }
     return null;
   }
+  function narrowSheet() { try { return !!(window.matchMedia && window.matchMedia('(max-width: 30rem)').matches); } catch (e) { return false; } }
   function firstPlaceholder() {
     var text = problemText();
     if (inIsText(text)) return t('in-placeholder');
@@ -39753,7 +39758,7 @@ StepCheckBoot.add("app.js", (function () {
     if (wordProblem() && checkOpts()) {
       var WP = S.analyzeProblem(text);
       if (WP.ok && WP.kind === 'expr') return WP.numeric ? t('placeholder-word-num') : t('placeholder-word-expr', { v: WP.variable || 'x' });
-      return t('placeholder-word', { v: WP.variable || 'x' });
+      return t(narrowSheet() ? 'placeholder-word-short' : 'placeholder-word', { v: WP.variable || 'x' });
     }
     if (coreOn()) {
       var sign = /≤|<=/.test(text) ? ['≤', '<='] : /≥|>=/.test(text) ? ['≥', '>='] : /√|sqrt\(/.test(text) ? ['√', 'sqrt('] : null;
@@ -48312,7 +48317,10 @@ StepCheckBoot.add("app.js", (function () {
     SSN.unread = r && r.firstUnreadable >= 0 ? r.firstUnreadable + 1 : 1;
     SSN.engine = r && (r.state === 'need-equation' || r.messageKey === 'fin-side-work' || r.messageKey === 'fin-round') ? { message: r.message, messageKey: r.messageKey, messageParams: r.messageParams } : r && r.state === 'no-steps' ? { words: 'nosteps-b' } : null;
     var fx = ssSend({ type: 'exit-checked', ok: verdict === 'right', verdict: verdict });
-    if (!fx.some(function (e) { return e.type === 'exit-decided'; })) return;
+    if (!fx.some(function (e) { return e.type === 'exit-decided'; })) {
+      if (verdict === 'unfinished' && nextLineFor(r) >= 0) { renderSheet(); landClean([$('ss-exit-note'), $('ss-sure')]); }
+      return;
+    }
     runCheck();
     if (ssExitSolved()) { var lv = $('ss-exit-verdict'); if (lv) lv.focus({ preventScroll: true }); return; }
     ssFocus('ss-exit-verdict');

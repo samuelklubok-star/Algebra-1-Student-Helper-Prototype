@@ -1208,12 +1208,16 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
   .tree-legend__icon, .tree-strip { border-color: CanvasText; }
 }
 
+@media (max-width: 21rem) {
+  .row .line-input::placeholder { font-size: var(--t-sup); }   /* step Q1: a story's words for line 1 are whole at 320 px too */
+}
 @media (max-width: 30rem) {
   :root { --gutter: 3rem; }
   .panel { --panel-pad: 1rem; }
   .problem-line { font-size: var(--t-lg); }
   .line-input { font-size: var(--t-md); padding-inline: .6rem; }
   .line-input::placeholder { font-size: var(--t-rel-sm); }   /* line 1's grey example fits a phone's line (the presentation review) */
+  .line-input:placeholder-shown { text-overflow: ellipsis; }   /* (large text on a small phone: cut with dots, never inside a letter) */
   .btn--primary { width: 100%; }
   .explore { padding: .75rem; }
   .explore .btn--primary { width: auto; }

@@ -1355,6 +1355,7 @@
     }
     return null;
   }
+  function narrowSheet() { try { return !!(window.matchMedia && window.matchMedia('(max-width: 30rem)').matches); } catch (e) { return false; } }   // the width at which the sheet is a phone's (src/style.css)
   function firstPlaceholder() {
     var text = problemText();
     if (inIsText(text)) return t('in-placeholder');
@@ -1365,7 +1366,7 @@
       // letter expression for the expression; an equation or inequality target keeps "your equation" (fixed words only)
       var WP = S.analyzeProblem(text);
       if (WP.ok && WP.kind === 'expr') return WP.numeric ? t('placeholder-word-num') : t('placeholder-word-expr', { v: WP.variable || 'x' });
-      return t('placeholder-word', { v: WP.variable || 'x' });
+      return t(narrowSheet() ? 'placeholder-word-short' : 'placeholder-word', { v: WP.variable || 'x' });   // (step Q1: whole on a phone's line, the letter too)
     }
     // core (resolved K19 §3): Math keys wait until line 1 has text, so a problem with ≤, ≥ or √ says how to type it
     if (coreOn()) {
@@ -11884,7 +11885,12 @@
     // place the problem asks for is "not finished yet" too, and the engine's "now round" sentence says what is missing
     SSN.engine = r && (r.state === 'need-equation' || r.messageKey === 'fin-side-work' || r.messageKey === 'fin-round') ? { message: r.message, messageKey: r.messageKey, messageParams: r.messageParams } : r && r.state === 'no-steps' ? { words: 'nosteps-b' } : null;
     var fx = ssSend({ type: 'exit-checked', ok: verdict === 'right', verdict: verdict });
-    if (!fx.some(function (e) { return e.type === 'exit-decided'; })) return;
+    if (!fx.some(function (e) { return e.type === 'exit-decided'; })) {
+      // step Q1: "This is not finished yet. Keep going …" has a line to go on with. The focus stays on that note, and
+      // nothing is marked
+      if (verdict === 'unfinished' && nextLineFor(r) >= 0) { renderSheet(); landClean([$('ss-exit-note'), $('ss-sure')]); }
+      return;
+    }
     runCheck();
     if (ssExitSolved()) { var lv = $('ss-exit-verdict'); if (lv) lv.focus({ preventScroll: true }); return; }   // (solvedLanding has placed the page)
     ssFocus('ss-exit-verdict');
