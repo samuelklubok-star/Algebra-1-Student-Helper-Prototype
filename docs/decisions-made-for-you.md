@@ -294,3 +294,4 @@ Decided in the brief, for the steps still to come (each takes effect when its st
 - **Q7, an example has a picture only when one of its steps makes the same move as the slip.** The picture is of the line that step starts from. Without such a step it showed a move the student did not ask about.
 - **Q7, a later line that does not follow says "look here next" ("mira aquí después").** A second "look again" made it look like two slips.
 - **Q7, the core page (switched off today) keeps its old way of clearing.** Its hints are built differently, and no student sees it now.
+- **Q7, the Check row stays at the bottom of the window whenever its own place is below it.** The step asked for this while the sheet is taller than the window. A short sheet low on the page has the same problem, so the rule is the same.
