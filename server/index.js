@@ -17,7 +17,7 @@
  *                                    make a class; see the totals. /teacher/ and /teachers answer 302 to /teacher.
  *   POST   /api/class                -> { code, key, retentionDays }: a new class code and its dashboard key
  *   GET    /api/class/:code          200 if the class exists, 404 if not (the student page checks a code)
- *   POST   /api/class/event          { code, problem, outcome, was?, mistakes? } from a student's page
+ *   POST   /api/class/event          { code, problem, outcome, was?, mistakes?, path? } from a student's page
  *   GET    /api/class/:code/totals   the dashboard's sums (header Authorization: Bearer <key>)
  *   DELETE /api/class/:code          delete the class and all its totals (same header)
  *

@@ -58,7 +58,7 @@ function addDays(day, n) { const d = new Date(day + 'T00:00:00Z'); d.setUTCDate(
 const SLIP_KEY = (problem, mistake) => problem + ' ' + mistake;
 function hashKey(key) { return crypto.createHash('sha256').update(String(key)).digest('hex'); }
 
-// One message from a student's page: { code, problem, outcome, was?, mistakes? }. Any other field is refused,
+// One message from a student's page: { code, problem, outcome, was?, mistakes?, path? } (path on a finished problem only). Any other field is refused,
 // so the server can't be sent student work by mistake. Returns an error code, or null when it is fine.
 function validateEvent(body) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return 'bad_request';
