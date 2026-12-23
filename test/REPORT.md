@@ -3,12 +3,12 @@
 Engine version 0.13.0, run 2026-12-22.
 
 ```
-Step cases: 1835
-  First wrong step found in the right place: 1835/1835 (100%)
-  Finished / unfinished state correct: 1835/1835 (100%)
-  Mistake type detected (where specified): 565/565 (100%)
-  Cases fully passing: 1835/1835 (100%)
-Rounding switches (Step A1): 123 rounding cases as they were before the step with strictLast: false and exactFinishes: true (26 of them changed by the step), each switch alone, and no config: all pass
+Step cases: 1863
+  First wrong step found in the right place: 1863/1863 (100%)
+  Finished / unfinished state correct: 1863/1863 (100%)
+  Mistake type detected (where specified): 574/574 (100%)
+  Cases fully passing: 1863/1863 (100%)
+Rounding switches (Step A1): 151 rounding cases as they were before the step with strictLast: false and exactFinishes: true (28 of them with another verdict as shipped), each switch alone, and no config: all pass
 Answer-leak guard: 615/615; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
@@ -1185,6 +1185,34 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | A1-34 | rounding | guard: exactly halfway (3.25 to the tenth), the lower neighbour is still within half of the place and written to it: accepted as before | none | none (complete) |  | pass |
 | A1-35 | rounding | guard: an inequality with a rounding phrase stays exact, padded or not (RD38: no list of numbers to round) | none | none (complete) |  | pass |
 | A1-36 | rounding | guard: no rounding phrase, so nothing changes: the exact answer finishes | none | none (complete) |  | pass |
+| A1b-1 | rounding | words after the rounded answer: the answer is not flagged; the words are a line the checker cannot read (was: line 2 flagged, rounded-early) | unreadable line 3 | unreadable line 3 (unreadable) |  | pass |
+| A1b-2 | rounding | a check line after the rounded answer is side work, and the work is finished (was: line 2 flagged) | none | none (complete) |  | pass |
+| A1b-3 | rounding | the rounded answer alone, then its check (was: line 1 flagged) | none | none (complete) |  | pass |
+| A1b-4 | rounding | guard: the same answer written again after it (both lines are rounded numbers) | none | none (complete) |  | pass |
+| A1b-5 | rounding | guard: words the checker takes as a note after the answer already worked | none | none (complete) |  | pass |
+| A1b-6 | rounding | guard: 3.4 is still flagged, reason rounding | line 2 | line 2 (wrong) | rounding-place | pass |
+| A1b-7 | rounding | 3.4 with words after it: the same line is flagged, now as the rounding slip it is (was: reason changes-solutions, tag rounded-early) | line 2 | line 2 (wrong) | rounding-place | pass |
+| A1b-8 | rounding | guard: an unrounded line in the middle, then the rounded answer | none | none (complete) |  | pass |
+| A1b-9 | rounding | guard: x = 3.33, then x = 3.3 | none | none (complete) |  | pass |
+| A1b-10 | rounding | guard: x = 3.3, then x = 3.33 (un-rounding after the answer). By the follows rule 3.33 keeps 3.3 (within half a tenth), so it is no slip; the last line of numbers is the answer, so: now round (as A1-9) | none | none (incomplete) |  | pass |
+| A1b-11 | rounding | an answer with a place too many, then words: not flagged; the words are the line to fix first (was: line 1 flagged) | unreadable line 2 | unreadable line 2 (unreadable) |  | pass |
+| A1b-12 | rounding | an answer with a place too many, then its check: the check is side work and the answer still needs rounding (was: line 1 flagged) | none | none (incomplete) |  | pass |
+| A1b-13 | rounding | a check that is not true, after the rounded answer: the check is the flagged line, not the answer (was: line 2 flagged, rounded-early) | line 3 | line 3 (wrong) |  | pass |
+| A1b-14 | rounding | an equation that is not true to the problem, after the rounded answer: flagged on its own line (was: line 2 flagged) | line 3 | line 3 (wrong) |  | pass |
+| A1b-15 | rounding | guard: a correct exact step after a rounded value still means it was rounded early (RD21) | line 2 | line 2 (wrong) | rounded-early | pass |
+| A1b-16 | rounding | guard: another number line after the answer is still read with it, as before (x = 4 is no rounding of 10/3) | line 2 | line 2 (wrong) | rounded-early | pass |
+| A1b-17 | rounding | guard: a side calculation with a rounded result BEFORE the answer is still flagged as false arithmetic (not part of this step) | line 2 | line 2 (wrong) |  | pass |
+| A1b-18 | rounding | a story: the equation, the rounded answer, then the answer in a sentence (was: line 2 flagged) | none | none (complete) |  | pass |
+| A1b-19 | rounding | a story: the rounded answer and a sentence, no equation yet: the equation is asked for (was: line 1 flagged) | none | none (need-equation) |  | pass |
+| A1b-20 | rounding | a number-only problem: words after the rounded answer (was: line 2 flagged) | unreadable line 3 | unreadable line 3 (unreadable) |  | pass |
+| A1b-21 | rounding | a number-only problem: other arithmetic after the answer is flagged on its own line, as on any Simplify problem, not the answer (was: line 2 flagged) | line 3 | line 3 (wrong) |  | pass |
+| A1b-22 | rounding | "Round sqrt(20) to the nearest tenth": the calculator value, the answer, then words (was: line 1 flagged) | unreadable line 3 | unreadable line 3 (unreadable) |  | pass |
+| A1b-23 | rounding | "Round sqrt(20) …": 4.47 then words is still the rounding slip, on its own line (was: line 1, the calculator value, flagged) | line 2 | line 2 (wrong) | rounding-place | pass |
+| A1b-24 | rounding | a function value, then words (was: line 1 flagged) | unreadable line 2 | unreadable line 2 (unreadable) |  | pass |
+| A1b-25 | rounding | two rounded roots, then a check of one of them (was: line 1 flagged) | none | none (complete) |  | pass |
+| A1b-26 | rounding | Spanish: words after the rounded answer (was: line 1 flagged) | unreadable line 2 | unreadable line 2 (unreadable) |  | pass |
+| A1b-27 | rounding | a check, then words, after the answer: the check is side work, the words are the line to fix (was: line 1 flagged) | unreadable line 3 | unreadable line 3 (unreadable) |  | pass |
+| A1b-28 | rounding | guard: no rounding phrase, so nothing changes: a rounded value after the exact answer is set apart and words after it are a line to fix | unreadable line 2 | unreadable line 2 (unreadable) |  | pass |
 | VF1 | vertex | completing the square, finished at the vertex form | none | none (complete) |  | pass |
 | VF2 | vertex | the expanded form is equal but not finished | none | none (incomplete) |  | pass |
 | VF3 | vertex | one squared group but two numbers: not finished yet | none | none (incomplete) |  | pass |
