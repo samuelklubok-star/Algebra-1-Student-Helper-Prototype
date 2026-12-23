@@ -854,6 +854,9 @@
         }
       });
 
+      // (a lesson's line with two arrows' ends too near for their numbers: another line is drawn instead)
+      if (lesson && labels.some(function (a, i) { return labels.some(function (b, k) { return k > i && boxesMeet(a.box, b.box, 0); }); })) return refuse('numberLine', 'too-narrow');
+
       // 2. Jumps. Each side stacks its jumps in written order, one level further out each time.
       var nA = 0, nB = 0;
       jumps.forEach(function (j, k) {

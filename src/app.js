@@ -1975,7 +1975,7 @@
     Array.prototype.forEach.call(host.querySelectorAll('button:not(.gl-term):not(.row-del), input, textarea, summary, .row'), function (e) {
       if (skip(e)) return;
       var r = e.getBoundingClientRect();
-      if (near(r) && r.height < 170) boxes.push([r.top, r.bottom, 3]);
+      if (near(r) && r.height < 170) boxes.push([r.top, r.bottom, e.classList.contains('row') ? 2 : 3]);
     });
     // the words, line by line
     var range = document.createRange();
@@ -2967,7 +2967,7 @@
             var sc = V.scene({ model: models[mi], line: from, problem: Pq.ok ? Pq : null }, { width: exPicWidth(opts), example: true });   // the example's own data: it shows its answer by design
             if (sc.ok && safe(sc)) { svg = V.draw(sc, document, t); cardModel = models[mi]; }
           } else if (P && typeof P[models[mi]] === 'function') {
-            var T2 = S.terms(from), sc1 = T2 && T2.ok ? P[models[mi]](T2, { width: exPicWidth(opts) }) : null;
+            var T2 = S.terms(from), sc1 = T2 && T2.ok ? P[models[mi]](T2, { width: exPicWidth(opts), lesson: opts.where === 'learn' }) : null;
             if (sc1 && sc1.ok && safeWords(say(sc1.text))) { svg = P.draw(sc1, document, say); cardModel = models[mi]; }
           }
         }
@@ -8205,7 +8205,19 @@
     askDraw(box, A, 'ask-', function (B, focusId) {
       askRender();
       checkLook();
-      if (B.stage === 'work') { askLog(B, null); modeTurn(); focusLine(Math.max(0, state.lines.length - 1)); return; }   // (a Finish problem's line 1 is done for the student: the next line)
+      if (B.stage === 'work') {   // (a Finish problem's line 1 is done for the student: the next line)
+        askLog(B, null);
+        modeTurn();
+        var li = Math.max(0, state.lines.length - 1), box1 = $('line-' + li);
+        if (!ssHasTab() || !box1) { focusLine(li); return; }
+        // in a session the sheet opens as a new step does: from its top under the bar, moved on only as far as the line
+        // needs (the browser's own scroll put the line at the top and the problem out of the window with large text)
+        box1.focus({ preventScroll: true });
+        ssLand();
+        var over1 = box1.getBoundingClientRect().bottom + 8 - ((window.innerHeight || document.documentElement.clientHeight) - footCover());
+        if (over1 > 0) { window.scrollBy(0, Math.ceil(over1)); landClean([box1]); }
+        return;
+      }
       askFocus(focusId);
     }, 'problem-line');
     if (!box.childNodes.length) box.hidden = true;
@@ -8507,15 +8519,19 @@
   }
   // ---- One press answers one card (step R6's review: a double click on "I can do this" also answered the next card, "Not
   // sure", before anyone had read it). For diagnostic.quick.pressGuardMs after the screen changes a press is not taken:
-  // the buttons take no pointer (.is-fresh, src/style.css) and their handlers wait (a key held down). The new screen's
+  // the buttons take no pointer (.is-fresh, src/style.css), and a key held down is not a press (a key pressed anew is: the
+  // focus is on the new card's heading, so it was moved there on purpose). The new screen's
   // buttons show no hover look until the pointer really moves (.is-still): it is only where the last press was.
   var QCG = { sig: null, at: 0, timer: 0, x: 0, y: 0, on: false };
   function qcGuardMs() { var ms = Number(qcCfg().pressGuardMs); return ms > 0 ? ms : 0; }
   function qcFresh() { return QCG.at > 0 && Date.now() - QCG.at < qcGuardMs(); }
-  function qcPress(fn) { return function (e) { if (qcFresh()) { if (e && e.preventDefault) e.preventDefault(); return; } fn(e); }; }
+  function qcPress(fn) { return function (e) { if (qcFresh() && e && e.detail > 0) { e.preventDefault(); return; } fn(e); }; }   // (detail: a mouse or a finger; 0 for a key)
   function qcGuard(el, sig) {
     if (!QCG.on) {
       QCG.on = true;
+      document.addEventListener('keydown', function (e) {
+        if (e.repeat && (e.key === 'Enter' || e.key === ' ') && qcFresh() && $('tree-diag').contains(e.target)) e.preventDefault();
+      }, true);
       document.addEventListener('pointerdown', function (e) { QCG.x = e.clientX; QCG.y = e.clientY; }, true);
       document.addEventListener('pointermove', function (e) {
         var box = $('tree-diag');
