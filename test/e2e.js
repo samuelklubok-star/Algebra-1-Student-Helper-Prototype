@@ -10399,7 +10399,9 @@ async function fixes2026Look(browser) {
   }
   {
     // the tab itself: open a skill, go to Practice by the tab, come back by the tab: no drawer; Back twice: the skill's link opens it again
-    const { page, ctx, errors } = await newPage(browser, { mock: true, viewport: { width: 320, height: 568 } });
+    // (changed on purpose in step Q11: 640 px tall, not 568: under 600 px the drawer covers the tabs too, and the next check
+    // is about that window)
+    const { page, ctx, errors } = await newPage(browser, { mock: true, viewport: { width: 320, height: 640 } });
     await treeOpen(page, 'found-integer-add-sub');
     await page.click('#view-tab-practice');
     await page.click('#view-tab-tree');
@@ -10411,6 +10413,18 @@ async function fixes2026Look(browser) {
     const v2 = await page.evaluate(() => ({ tree: !document.getElementById('view-tree').hidden, panelOpen: !document.getElementById('te-panel').hidden, hash: location.hash }));
     ok('fix 1a-2: Back to the skill\'s link opens its drawer again, as before', v2.tree && v2.panelOpen && v2.hash === '#skill-found-integer-add-sub', JSON.stringify(v2));
     ok('fix 1a-2: no page errors (tabs)', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  {
+    // the same way out of a low window (step Q11): the drawer covers the tabs, one press on Close gives them back
+    const { page, ctx, errors } = await newPage(browser, { mock: true, viewport: { width: 320, height: 568 } });
+    await treeOpen(page, 'found-integer-add-sub');
+    const covered = await page.evaluate(() => { const r = document.getElementById('view-tab-practice').getBoundingClientRect(), hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return r.bottom < 0 || !hit || document.getElementById('te-panel').contains(hit); });
+    await page.click('#te-panel [data-key="panel-close"]');
+    await page.click('#view-tab-practice');
+    const v = await page.evaluate(() => ({ practice: !document.getElementById('view-practice').hidden, panelHidden: document.getElementById('te-panel').hidden, hash: location.hash }));
+    ok('fix 1a-2 (320x568): the drawer covers the tabs; after Close the Practice tab takes the press and no drawer is left', covered && v.practice && v.panelHidden && !/#skill-/.test(v.hash), JSON.stringify(Object.assign({ covered }, v)));
+    ok('fix 1a-2 (320x568): no page errors (Close, then the tab)', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
   // fix 11-3: on a phone each hint stacks its tag above its words, so the words (and the worked solution) get the
