@@ -2716,7 +2716,7 @@ a { color: var(--go-ink); }
      review: with a fade the controls under it looked cut, and nothing said the button is pinned). It is drawn only while the button is really stuck to the window's bottom (#work.is-pinned, src/app.js pinSync): at
      its own place in the sheet the button needs no strip, and the strip would cover the control under it. */
   .page--app #work:not(.is-warm):not(.is-asking)::after { content: ''; order: 9; position: sticky; bottom: 0; z-index: 5; height: 4.75rem; margin-top: -4.75rem; box-sizing: border-box; pointer-events: none; background: var(--sheet); border-top: 1px solid var(--rule-strong); opacity: 0; }
-  .page--app #work.is-pinned:not(.is-warm):not(.is-asking)::after { opacity: 1; }
+  .page--app #work.is-pinned:not(.is-warm):not(.is-asking)::after { opacity: 1; pointer-events: auto; }   /* (a press beside the button never reaches what the strip hides) */
   /* the row's controls keep clear of the button's edge and ring (9 px) */
   .page--app #work:not(.is-warm):not(.is-asking) > .check-row > :is(.btn, .check-row__next) { margin-top: var(--space-3); }
   .page--app #work:not(.is-warm):not(.is-asking) > .check-row > .check-row__next > .btn { margin-top: var(--space-3); }

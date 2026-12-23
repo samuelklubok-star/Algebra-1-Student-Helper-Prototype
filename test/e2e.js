@@ -30428,6 +30428,9 @@ async function frameChecks(browser) {
     ok(N + ': solved: the credit is right under the green band and "' + S['rg-next'] + '", which has the focus, under it, in the window', way.order && way.next <= way.ih && way.focus === 'rg-next', JSON.stringify(way));
     await tap(page, '#rg-next'); await page.waitForSelector('#gd-board', { state: 'visible' });
     await stop('regents: the grid', 1, nameRg);
+    // Check is pinned over the grid here: a press just beside it lands on its strip, never on what the strip hides
+    const beside = await page.evaluate(() => { const c = document.getElementById('btn-check').getBoundingClientRect(), pin = document.getElementById('work').classList.contains('is-pinned'); return { pin, under: [[c.left + 40, c.top - 6], [(c.left + c.right) / 2, c.top - 6], [c.right - 8, c.top - 6]].map((p) => document.elementFromPoint(p[0], p[1])).map((e) => (e ? e.id || e.getAttribute('class') || e.tagName : 'nothing')) }; });
+    ok(N + ': a press beside the pinned Check never reaches what its strip hides', beside.pin && beside.under.every((x) => x === 'work' || x === 'check-row'), JSON.stringify(beside));
     await tap(page, '#rg-next'); await page.waitForSelector('#regents[data-phase="end"]');
     await stop('regents: the end', 1, nameRg);
 
