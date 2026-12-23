@@ -30068,6 +30068,22 @@ async function helpInViewChecks(browser) {
   }
 
   {
+    // ---- 8b. Spanish, extra large text: the focus on "Línea 2", and a line reached by Tab is over the pinned row
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 1366, height: 768 }, query: '?lang=es' });
+    await page.evaluate(() => { document.documentElement.setAttribute('data-text', 'xl'); window.dispatchEvent(new Event('resize')); });
+    await work(page, 'Solve 4(x − 1) − 2(x + 3) = 0', LATE);
+    await page.focus('#line-0'); await page.waitForTimeout(80); await settle(page);
+    const under = [];
+    for (let i = 1; i < 11; i++) { await page.keyboard.press('Tab'); await page.waitForTimeout(60); await settle(page); under.push(await page.evaluate(() => { const r = document.activeElement.getBoundingClientRect(), w = document.getElementById('work'), top = w.classList.contains('is-pinned') ? document.querySelector('.check-row').getBoundingClientRect().top : innerHeight; return [document.activeElement.id, Math.round(r.bottom), Math.round(top)]; })); }
+    ok('in view, extra large text: Tab through 11 lines, each line whole over the pinned check row (two rows of buttons here)', under.every((x, i) => x[0] === 'line-' + (i + 1) && x[1] <= x[2] + 1), JSON.stringify(under));
+    await page.keyboard.press('Control+Enter'); await page.waitForSelector('#row-8.is-wrong'); await settle(page);
+    const k = await page.evaluate(() => [document.activeElement.getAttribute('data-fk'), document.activeElement.textContent, document.querySelector('.verdict h3').getAttribute('aria-label')]);
+    ok('in view, Spanish: after a flagged Check the focus is on "Línea 9" in the heading (there was no such button in Spanish)', k.join('|') === 'go-line|Línea 9|' + STR.es['look-t'].replace('{n}', '9'), JSON.stringify(k));
+    ok('in view, extra large text and Spanish: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  {
     // ---- 9. a later line that does not follow: its own words
     const { page, ctx, errors } = await newPage(browser, { viewport: { width: 1366, height: 768 } });
     await work(page, 'Solve 2(x + 3) = 14', ['2x + 3 = 14', '2x = 11', 'x = 6']);

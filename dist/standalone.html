@@ -2928,7 +2928,7 @@ a { color: var(--go-ink); }
 @media (min-width: 40rem) and (min-height: 30rem) {
   .page--app:not(.is-session) #main #view-practice #work:not(.is-warm):not(.is-asking):not(.is-solved):not(.is-opening) > .check-row { position: sticky; bottom: 0; z-index: 6; margin: 0 0 calc(-1 * var(--space-3)); padding: var(--space-3) var(--space-5) var(--space-3) var(--text-edge); background: var(--sheet); border-top: 1px solid var(--pin-edge, transparent); border-end-start-radius: var(--pin-corner, calc(var(--radius-lg) - 1px)); border-end-end-radius: var(--pin-corner, calc(var(--radius-lg) - 1px)); }
   .page--app:not(.is-session) #work.is-pinned { --pin-edge: var(--rule-strong); --pin-corner: 0px; }
-  :root:has(.page--app:not(.is-session) #view-practice:not([hidden]) #work:not([hidden])) { scroll-padding-bottom: 6.75rem; }
+  :root:has(.page--app:not(.is-session) #view-practice:not([hidden]) #work:not([hidden])) { scroll-padding-bottom: max(6.75rem, var(--pin-foot, 0px)); }
 }
 @media (max-width: 39.99rem) { .check-hint__key { display: none; } }
 .page--app.is-session #work.is-quiet > #feedback { display: none; }
@@ -40458,13 +40458,15 @@ StepCheckBoot.add("app.js", (function () {
     var work = $('work');
     if (!work || !window.getComputedStyle) return;
     pinReach();
-    var b = work.hidden ? null : checkOrNext(), on = false;
+    var b = work.hidden ? null : checkOrNext(), on = false, foot = '';
     if (b && b.getClientRects().length) {
       var cs = getComputedStyle(b);
       var pb = cs.position === 'sticky' ? b : b.closest('.check-row'), pcs = pb === b ? cs : pb ? getComputedStyle(pb) : null;
-      if (pcs && pcs.position === 'sticky') { var r = pb.getBoundingClientRect(), off = parseFloat(pcs.bottom) || 0; on = Math.abs(r.bottom - ((window.innerHeight || document.documentElement.clientHeight) - off)) <= 1.5; }
+      if (pcs && pcs.position === 'sticky') { var r = pb.getBoundingClientRect(), off = parseFloat(pcs.bottom) || 0; on = Math.abs(r.bottom - ((window.innerHeight || document.documentElement.clientHeight) - off)) <= 1.5; foot = pb === b ? '' : Math.ceil(r.height + 8) + 'px'; }
     }
     if (on !== work.classList.contains('is-pinned')) work.classList.toggle('is-pinned', on);
+    var root = document.documentElement;
+    if (root.style.getPropertyValue('--pin-foot') !== foot) { if (foot) root.style.setProperty('--pin-foot', foot); else root.style.removeProperty('--pin-foot'); }
   }
   function pinReach() {
     var work = $('work'), body = $('feedback-body'), nx = body && bandOn() ? body.querySelector(':scope > .band-next') : null;
@@ -41917,6 +41919,7 @@ StepCheckBoot.add("app.js", (function () {
   }
   function verdictTitle(title, k) {
     var h3 = h('h3'), piece = t('line', { n: k + 1 }), at = String(title).toLowerCase().indexOf(piece.toLowerCase());
+    if (at < 0) { piece = piece.replace(/^\S+\s+(?=\S+\s+\S+$)/, ''); at = String(title).toLowerCase().indexOf(piece.toLowerCase()); }
     if (at < 0 || calmNow()) { h3.textContent = title; return h3; }
     var shown = String(title).slice(at, at + piece.length);
     h3.appendChild(document.createTextNode(String(title).slice(0, at)));

@@ -2241,14 +2241,18 @@
     var work = $('work');
     if (!work || !window.getComputedStyle) return;
     pinReach();
-    var b = work.hidden ? null : checkOrNext(), on = false;
+    var b = work.hidden ? null : checkOrNext(), on = false, foot = '';
     if (b && b.getClientRects().length) {
       var cs = getComputedStyle(b);
       // (step R6: in a session on a wide screen the whole check row is pinned, not the button alone)
       var pb = cs.position === 'sticky' ? b : b.closest('.check-row'), pcs = pb === b ? cs : pb ? getComputedStyle(pb) : null;
-      if (pcs && pcs.position === 'sticky') { var r = pb.getBoundingClientRect(), off = parseFloat(pcs.bottom) || 0; on = Math.abs(r.bottom - ((window.innerHeight || document.documentElement.clientHeight) - off)) <= 1.5; }
+      if (pcs && pcs.position === 'sticky') { var r = pb.getBoundingClientRect(), off = parseFloat(pcs.bottom) || 0; on = Math.abs(r.bottom - ((window.innerHeight || document.documentElement.clientHeight) - off)) <= 1.5; foot = pb === b ? '' : Math.ceil(r.height + 8) + 'px'; }
     }
     if (on !== work.classList.contains('is-pinned')) work.classList.toggle('is-pinned', on);
+    // step Q7: how much of the window the pinned row takes, for the browser's own scrolling to a line (with extra large
+    // text the row is two rows of buttons)
+    var root = document.documentElement;
+    if (root.style.getPropertyValue('--pin-foot') !== foot) { if (foot) root.style.setProperty('--pin-foot', foot); else root.style.removeProperty('--pin-foot'); }
   }
   // Finished work on a phone (step R5): Next is in the end note, under the band, and stays pinned to the window's
   // bottom like Check while its own place is below the window. A pinned button cannot leave its holder, so the holder
@@ -4045,6 +4049,8 @@
   // heading. The piece is found as this language's own "line n" (t('line')), never the English word.
   function verdictTitle(title, k) {
     var h3 = h('h3'), piece = t('line', { n: k + 1 }), at = String(title).toLowerCase().indexOf(piece.toLowerCase());
+    // Step Q7: "Línea 9: vuelve a mirar." says the line without its article ("la línea 9"), so Spanish had no button at all
+    if (at < 0) { piece = piece.replace(/^\S+\s+(?=\S+\s+\S+$)/, ''); at = String(title).toLowerCase().indexOf(piece.toLowerCase()); }
     if (at < 0 || calmNow()) { h3.textContent = title; return h3; }   // (the calm sample: the heading names the line in words)
     var shown = String(title).slice(at, at + piece.length);
     h3.appendChild(document.createTextNode(String(title).slice(0, at)));
