@@ -2070,7 +2070,7 @@ body:has(> .page--app) { background: var(--desk); }
 .page--app .nm-offer h3, .page--app .tree-strip__title { font-size: var(--t-md); font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--ink); }
 .page--app .tree-strip:empty { border: 0; padding: 0; }
 .page--app .explain { border-top: 1px solid var(--rule); }
-.page--app .more-fold { border-top: 1px solid var(--rule); }
+.page--app .more-fold { border-top: 1px solid var(--rule); margin-top: var(--space-2); }
 .page--app .more-fold__body > :is(.nm-offer, .explain) { border-top: 0; padding-top: 0; }
 .page--app .explain label { font-family: var(--font-body); font-weight: 600; }
 .page--app .explain select, .page--app .explain textarea { border-radius: var(--radius); }
@@ -2632,7 +2632,7 @@ a { color: var(--go-ink); }
 @container app (min-width: 48rem) {
   #work.is-solved #feedback-body { display: block; columns: 2; column-gap: var(--space-7); }
   #work.is-solved #feedback-body > * { break-inside: avoid; margin-bottom: var(--space-3); }
-  #work.is-solved #feedback-body > :is(.ck-why, .cl-why) { border-top: 0; padding-top: 0; }
+  #work.is-solved #feedback-body > .cl-why { border-top: 0; padding-top: 0; }
 }
 @media (prefers-reduced-motion: no-preference) { #work.note-side #feedback-body > :is(.verdict, .coach, .look-box) { animation: note-in var(--dur-quick) var(--ease-out) both; } }
 #work.is-opening #btn-check { display: none; }
@@ -2942,6 +2942,11 @@ a { color: var(--go-ink); }
   .page--app.is-session #work.is-pinned { --pin-edge: var(--rule-strong); }
   .page--app.is-session #work > .check-row > .check-hint { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
   :root:has(.page--app.is-session #view-practice:not([hidden]) #work:not([hidden])) { scroll-padding-bottom: 5.5rem; }
+}
+@media (min-width: 40rem) and (min-height: 40rem) {
+  .page--app.is-session #main #view-practice #work.is-exit-open:not(.is-warm):not(.is-asking):not(.is-solved) > .check-row { position: sticky; bottom: 0; z-index: 6; margin: 0; padding: var(--space-2) var(--space-5) var(--space-3) var(--text-edge); background: var(--sheet); }
+  .page--app.is-session #main #view-practice #work.is-exit-open:not(.is-warm):not(.is-asking):not(.is-solved) > .ss-sure:not([hidden]) { position: sticky; bottom: var(--pin-row, 4.75rem); z-index: 6; margin: var(--space-3) 0 0; padding: var(--space-3) var(--space-5) var(--space-2) var(--text-edge); background: var(--sheet); border: 0; border-top: 1px solid var(--pin-edge, transparent); }
+  :root:has(.page--app.is-session #view-practice:not([hidden]) #work.is-exit-open:not([hidden])) { scroll-padding-bottom: max(5.5rem, var(--pin-foot, 0px)); }
 }
 @media (min-width: 40rem) and (min-height: 30rem) {
   .page--app:not(.is-session) #main #view-practice #work:not(.is-warm):not(.is-asking):not(.is-solved):not(.is-opening) > .check-row { position: sticky; bottom: 0; z-index: 6; margin: 0 0 calc(-1 * var(--space-3)); padding: var(--space-3) var(--space-5) var(--space-3) var(--text-edge); background: var(--sheet); border-top: 1px solid var(--pin-edge, transparent); border-end-start-radius: var(--pin-corner, calc(var(--radius-lg) - 1px)); border-end-end-radius: var(--pin-corner, calc(var(--radius-lg) - 1px)); }
@@ -17736,7 +17741,7 @@ StepCheckBoot.add("strings.js", (function () {
     'cele-alone': 'You did every step on your own.',
     'cele-example': 'You did every step yourself, with a look at an example.',
     'cele-help': 'You got there with some help, and that counts as practice.',
-    'cele-given': 'You finished the steps after line 1 on your own.',
+    'cele-given': 'You finished the rest on your own.',
     'step1': 'Pick a problem', 'step2': 'Show your work', 'step3': 'Feedback',
     'aria-topics': 'Topics', 'aria-steps': 'Your steps', 'aria-keys': 'Insert a math symbol',
     'cm-distribute': 'Line {n} multiplied out the parentheses.',
@@ -17840,7 +17845,6 @@ StepCheckBoot.add("strings.js", (function () {
     'tree-type-like': 'To practice “{skill}”, type a new problem like this one:',
     'strip-progress': '{skill}: {n} of {need} solved on your own.',
     'strip-help': '{skill}: solved with help, and that’s how you learn. Solve one on your own to count it toward done.',
-    'strip-given': '{skill}: line 1 was done for you, so this one doesn’t count toward done. The next ones can.',
     'strip-warm': '{skill}: a good warm-up. This one does not count for the skill yet.',
     'strip-guess': '{skill}: right on a later try, and that’s good practice. Only a right first try counts toward done here.',
     'strip-done': '{skill}: done.', 'strip-soon': '{skill}: solved on your own.',
@@ -19129,7 +19133,7 @@ StepCheckBoot.add("strings.js", (function () {
     'game-xp-help': 'Solved with help: +{n} XP. Using help never costs you XP.',
     'game-xp-answer': 'The answer alone: +{n} XP. Show your steps to earn more.',
     'look-guess': 'Line {n} doesn’t work yet. Write one step first, then check.',
-    'game-xp-given': 'Solved with line 1 done for you: +{n} XP.',
+    'game-xp-given': 'Solved: +{n} XP.',
     'hud-xp-note': 'Checking a problem +{attempt}, then solving it on your own +{alone} or with help +{help}. Nothing is ever taken away.',
     'nm-title': 'Name the skills you used',
     'nm-step': 'From line {p} to line {n}',
@@ -19429,7 +19433,7 @@ StepCheckBoot.add("strings.js", (function () {
     'cele-alone': 'Hiciste cada paso por tu cuenta.',
     'cele-example': 'Hiciste cada paso tú, después de mirar un ejemplo.',
     'cele-help': 'Llegaste con un poco de ayuda, y eso también cuenta como práctica.',
-    'cele-given': 'Terminaste por tu cuenta los pasos después de la línea 1.',
+    'cele-given': 'Terminaste el resto por tu cuenta.',
     'step1': 'Elige un problema', 'step2': 'Muestra tu trabajo', 'step3': 'Comentarios',
     'aria-topics': 'Temas', 'aria-steps': 'Tus pasos', 'aria-keys': 'Insertar un símbolo matemático',
     'cm-distribute': 'La línea {n} multiplicó para quitar los paréntesis.',
@@ -19531,7 +19535,6 @@ StepCheckBoot.add("strings.js", (function () {
     'tree-type-like': 'Para practicar «{skill}», escribe un problema nuevo como este:',
     'strip-progress': '{skill}: {n} de {need} resueltos por tu cuenta.',
     'strip-help': '{skill}: resuelto con ayuda, y así se aprende. Resuelve uno por tu cuenta para que cuente para «hecha».',
-    'strip-given': '{skill}: la línea 1 ya estaba hecha, así que este no cuenta para «hecha». Los siguientes sí pueden contar.',
     'strip-warm': '{skill}: un buen calentamiento. Este todavía no cuenta para la habilidad.',
     'strip-guess': '{skill}: bien en otro intento, y eso es buena práctica. Aquí solo cuenta para «hecha» si sale bien al primer intento.',
     'strip-done': '{skill}: hecha.', 'strip-soon': '{skill}: resuelto por tu cuenta.',
@@ -20945,7 +20948,7 @@ StepCheckBoot.add("strings.js", (function () {
     'game-xp-help': 'Resuelto con ayuda: +{n} XP. Usar ayuda nunca te quita XP.',
     'game-xp-answer': 'Solo la respuesta: +{n} XP. Muestra tus pasos para ganar más.',
     'look-guess': 'La línea {n} todavía no funciona. Escribe un paso primero y luego revisa.',
-    'game-xp-given': 'Resuelto con la línea 1 ya hecha: +{n} XP.',
+    'game-xp-given': 'Resuelto: +{n} XP.',
     'hud-xp-note': 'Revisar un problema +{attempt}, y resolverlo por tu cuenta +{alone} o con ayuda +{help}. Nunca se quita nada.',
     'nm-title': 'Nombra las habilidades que usaste',
     'nm-step': 'De la línea {p} a la línea {n}',
@@ -40693,15 +40696,15 @@ StepCheckBoot.add("app.js", (function () {
     var work = $('work');
     if (!work || !window.getComputedStyle) return;
     pinReach();
-    var b = work.hidden ? null : checkOrNext(), on = false, foot = '';
+    var b = work.hidden ? null : checkOrNext(), on = false, foot = '', rowPx = '';
     if (b && b.getClientRects().length) {
       var cs = getComputedStyle(b);
       var pb = cs.position === 'sticky' ? b : b.closest('.check-row'), pcs = pb === b ? cs : pb ? getComputedStyle(pb) : null;
-      if (pcs && pcs.position === 'sticky') { var r = pb.getBoundingClientRect(), off = parseFloat(pcs.bottom) || 0; on = Math.abs(r.bottom - ((window.innerHeight || document.documentElement.clientHeight) - off)) <= 1.5; foot = pb === b ? '' : Math.ceil(r.height + 8) + 'px'; }
+      if (pcs && pcs.position === 'sticky') { var r = pb.getBoundingClientRect(), off = parseFloat(pcs.bottom) || 0; on = Math.abs(r.bottom - ((window.innerHeight || document.documentElement.clientHeight) - off)) <= 1.5; foot = pb === b ? '' : Math.ceil(r.height + 8 + sureCover()) + 'px'; rowPx = pb === b ? '' : Math.floor(r.height) + 'px'; }
     }
     if (on !== work.classList.contains('is-pinned')) work.classList.toggle('is-pinned', on);
     var root = document.documentElement;
-    if (root.style.getPropertyValue('--pin-foot') !== foot) { if (foot) root.style.setProperty('--pin-foot', foot); else root.style.removeProperty('--pin-foot'); }
+    [['--pin-foot', foot], ['--pin-row', rowPx]].forEach(function (x) { if (root.style.getPropertyValue(x[0]) !== x[1]) { if (x[1]) root.style.setProperty(x[0], x[1]); else root.style.removeProperty(x[0]); } });
   }
   function pinReach() {
     var work = $('work'), body = $('feedback-body'), nx = body && bandOn() ? body.querySelector(':scope > .band-next') : null;
@@ -45429,7 +45432,7 @@ StepCheckBoot.add("app.js", (function () {
     var v = PG.view(tree.cat, tree.prog, Sp.skill, today()), name = skillName(Sp.skill);
     if (!v) return '';
     if (Sp.warm) return t('strip-warm', { skill: name });
-    if (!Sp.clean) return t(Sp.given ? 'strip-given' : 'strip-help', { skill: name });
+    if (!Sp.clean) return Sp.given ? t('strip-progress', { skill: name, n: Math.min(v.clean, v.need), need: v.need }) : t('strip-help', { skill: name });
     if (Sp.guess) return t('strip-guess', { skill: name });
     if (v.status === 'done') return t('strip-done', { skill: name });
     if (v.status === 'soon') return t('strip-soon', { skill: name });
@@ -46228,10 +46231,11 @@ StepCheckBoot.add("app.js", (function () {
     var b = $('work') && !$('work').hidden ? checkOrNext() : null, row = b ? b.closest('.check-row') : null, el = b && getComputedStyle(b).position === 'sticky' ? b : row && getComputedStyle(row).position === 'sticky' ? row : null;
     return el && el.getClientRects().length ? el : null;
   }
+  function sureCover() { var s = $('ss-sure'); return s && s.getClientRects().length && getComputedStyle(s).position === 'sticky' ? Math.ceil(s.getBoundingClientRect().height) : 0; }
   function footCover() {
     var el = pinnedEl(), alone = !!el && !el.classList.contains('check-row');
     if (!el) return 0;
-    var px = Math.ceil(el.getBoundingClientRect().height + (parseFloat(getComputedStyle(el).bottom) || 0));
+    var px = Math.ceil(el.getBoundingClientRect().height + (parseFloat(getComputedStyle(el).bottom) || 0)) + (alone ? 0 : sureCover());
     return alone ? Math.max(px, Math.ceil(4.75 * 16 * textScale())) : px;
   }
   function qcBtn(id, cls, icon, words, fn) {

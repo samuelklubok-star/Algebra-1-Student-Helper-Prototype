@@ -2311,18 +2311,18 @@
     var work = $('work');
     if (!work || !window.getComputedStyle) return;
     pinReach();
-    var b = work.hidden ? null : checkOrNext(), on = false, foot = '';
+    var b = work.hidden ? null : checkOrNext(), on = false, foot = '', rowPx = '';
     if (b && b.getClientRects().length) {
       var cs = getComputedStyle(b);
       // (step R6: in a session on a wide screen the whole check row is pinned, not the button alone)
       var pb = cs.position === 'sticky' ? b : b.closest('.check-row'), pcs = pb === b ? cs : pb ? getComputedStyle(pb) : null;
-      if (pcs && pcs.position === 'sticky') { var r = pb.getBoundingClientRect(), off = parseFloat(pcs.bottom) || 0; on = Math.abs(r.bottom - ((window.innerHeight || document.documentElement.clientHeight) - off)) <= 1.5; foot = pb === b ? '' : Math.ceil(r.height + 8) + 'px'; }
+      if (pcs && pcs.position === 'sticky') { var r = pb.getBoundingClientRect(), off = parseFloat(pcs.bottom) || 0; on = Math.abs(r.bottom - ((window.innerHeight || document.documentElement.clientHeight) - off)) <= 1.5; foot = pb === b ? '' : Math.ceil(r.height + 8 + sureCover()) + 'px'; rowPx = pb === b ? '' : Math.floor(r.height) + 'px'; }
     }
     if (on !== work.classList.contains('is-pinned')) work.classList.toggle('is-pinned', on);
     // step Q7: how much of the window the pinned row takes, for the browser's own scrolling to a line (with extra large
     // text the row is two rows of buttons)
     var root = document.documentElement;
-    if (root.style.getPropertyValue('--pin-foot') !== foot) { if (foot) root.style.setProperty('--pin-foot', foot); else root.style.removeProperty('--pin-foot'); }
+    [['--pin-foot', foot], ['--pin-row', rowPx]].forEach(function (x) { if (root.style.getPropertyValue(x[0]) !== x[1]) { if (x[1]) root.style.setProperty(x[0], x[1]); else root.style.removeProperty(x[0]); } });
   }
   // Finished work on a phone (step R5): Next is in the end note, under the band, and stays pinned to the window's
   // bottom like Check while its own place is below the window. A pinned button cannot leave its holder, so the holder
@@ -8134,7 +8134,9 @@
     var v = PG.view(tree.cat, tree.prog, Sp.skill, today()), name = skillName(Sp.skill);
     if (!v) return '';
     if (Sp.warm) return t('strip-warm', { skill: name });   // a warm-up (step A2): whatever the help, it counts toward nothing
-    if (!Sp.clean) return t(Sp.given ? 'strip-given' : 'strip-help', { skill: name });   // help first: a helped solve never reads as done
+    // help first: a helped solve never reads as done. With line 1 done for the student only the count: the band above has
+    // said why this one is practice, once (step Q2)
+    if (!Sp.clean) return Sp.given ? t('strip-progress', { skill: name, n: Math.min(v.clean, v.need), need: v.need }) : t('strip-help', { skill: name });
     if (Sp.guess) return t('strip-guess', { skill: name });   // a guessable problem right on a later try (Part 4 review)
     if (v.status === 'done') return t('strip-done', { skill: name });
     if (v.status === 'soon') return t('strip-soon', { skill: name });
@@ -9122,10 +9124,12 @@
     var b = $('work') && !$('work').hidden ? checkOrNext() : null, row = b ? b.closest('.check-row') : null, el = b && getComputedStyle(b).position === 'sticky' ? b : row && getComputedStyle(row).position === 'sticky' ? row : null;
     return el && el.getClientRects().length ? el : null;
   }
+  // on the last question "How sure are you about this answer?" is pinned on top of the row (step Q2; src/style.css)
+  function sureCover() { var s = $('ss-sure'); return s && s.getClientRects().length && getComputedStyle(s).position === 'sticky' ? Math.ceil(s.getBoundingClientRect().height) : 0; }
   function footCover() {
     var el = pinnedEl(), alone = !!el && !el.classList.contains('check-row');
     if (!el) return 0;
-    var px = Math.ceil(el.getBoundingClientRect().height + (parseFloat(getComputedStyle(el).bottom) || 0));
+    var px = Math.ceil(el.getBoundingClientRect().height + (parseFloat(getComputedStyle(el).bottom) || 0)) + (alone ? 0 : sureCover());
     return alone ? Math.max(px, Math.ceil(4.75 * 16 * textScale())) : px;
   }
   // one button with an icon (hidden from screen readers) and its words

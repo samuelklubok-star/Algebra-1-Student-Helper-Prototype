@@ -2497,7 +2497,7 @@ body:has(> .page--app) { background: var(--desk); }
 .page--app .nm-offer h3, .page--app .tree-strip__title { font-size: var(--t-md); font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--ink); }
 .page--app .tree-strip:empty { border: 0; padding: 0; }
 .page--app .explain { border-top: 1px solid var(--rule); }
-.page--app .more-fold { border-top: 1px solid var(--rule); }
+.page--app .more-fold { border-top: 1px solid var(--rule); margin-top: var(--space-2); }
 .page--app .more-fold__body > :is(.nm-offer, .explain) { border-top: 0; padding-top: 0; }   /* (the box has the one rule) */
 .page--app .explain label { font-family: var(--font-body); font-weight: 600; }
 .page--app .explain select, .page--app .explain textarea { border-radius: var(--radius); }
@@ -3307,7 +3307,7 @@ a { color: var(--go-ink); }
 @container app (min-width: 48rem) {
   #work.is-solved #feedback-body { display: block; columns: 2; column-gap: var(--space-7); }
   #work.is-solved #feedback-body > * { break-inside: avoid; margin-bottom: var(--space-3); }
-  #work.is-solved #feedback-body > :is(.ck-why, .cl-why) { border-top: 0; padding-top: 0; }
+  #work.is-solved #feedback-body > .cl-why { border-top: 0; padding-top: 0; }   /* (.ck-why has a ground of its own and keeps its padding) */
 }
 @media (prefers-reduced-motion: no-preference) { #work.note-side #feedback-body > :is(.verdict, .coach, .look-box) { animation: note-in var(--dur-quick) var(--ease-out) both; } }
 
@@ -3697,6 +3697,14 @@ a { color: var(--go-ink); }
   .page--app.is-session #work.is-pinned { --pin-edge: var(--rule-strong); }   /* (its edge shows while it is pinned, as at the foot of the lesson) */
   .page--app.is-session #work > .check-row > .check-hint { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
   :root:has(.page--app.is-session #view-practice:not([hidden]) #work:not([hidden])) { scroll-padding-bottom: 5.5rem; }
+}
+/* step Q2: the last question until its first Check. The row was not pinned there (it lay over "How sure are you about this
+   answer?"), so with five lines or more Check my work was under the window. The two are pinned together: the question
+   and its choices on top of the row, on the same ground. */
+@media (min-width: 40rem) and (min-height: 40rem) {
+  .page--app.is-session #main #view-practice #work.is-exit-open:not(.is-warm):not(.is-asking):not(.is-solved) > .check-row { position: sticky; bottom: 0; z-index: 6; margin: 0; padding: var(--space-2) var(--space-5) var(--space-3) var(--text-edge); background: var(--sheet); }
+  .page--app.is-session #main #view-practice #work.is-exit-open:not(.is-warm):not(.is-asking):not(.is-solved) > .ss-sure:not([hidden]) { position: sticky; bottom: var(--pin-row, 4.75rem); z-index: 6; margin: var(--space-3) 0 0; padding: var(--space-3) var(--space-5) var(--space-2) var(--text-edge); background: var(--sheet); border: 0; border-top: 1px solid var(--pin-edge, transparent); }
+  :root:has(.page--app.is-session #view-practice:not([hidden]) #work.is-exit-open:not([hidden])) { scroll-padding-bottom: max(5.5rem, var(--pin-foot, 0px)); }
 }
 /* step Q7 (practice-laptop-2): outside a session too, on a wide screen, Check my work's row stays at the bottom of the window
    while the sheet is longer than the window. At its own place it looks as before (the padding is its margin's) */
