@@ -605,8 +605,8 @@ Teachers can see how their class is doing without collecting names or student wo
 
 1. Open the Teacher app, `http://127.0.0.1:3000/teacher` (or the link at the end of the closed "For teachers" box at the bottom of the student page), and press **Make a class code**.
 2. Give students the link (`/?class=K7M2QX`), or the code to type after pressing **Join a class**. The student page shows a bar: "Your teacher sees totals for the whole class, not your name or your work." Students can leave the class at any time.
-3. Save the class code and the teacher key: you sign in with them (**Sign in to your class**), and the key can't be shown again. The dashboard shows the totals for today, the last practice day, the last 7 or 30 days: problems finished, problems started but not finished, and the mistake types that came up most. Anyone with the code and the key, or with the optional private sign-in link, can see the totals, and a lost key can't be recovered. Since trial step 6 it also shows how finished problems were finished (first try, a slip fixed alone, with help, the solution shown, the answer alone, and the share of slips fixed alone), and **Download these totals (CSV)** saves the view's numbers as a file, made in the browser, so a term's numbers can be kept past the 30 days.
-   In the 7-day view, **What to reteach tomorrow** sits above the mistakes table: the three mistake types that came up most (not "Other or unclear", and not a type that came up in only one problem), each with the app's own guiding question for it and three warm-up problems, easiest first, under **Warm-ups (3)**. **Print for the board** prints a sheet for the class titled "Warm-ups" (each type in the words the app uses with students, its question and its warm-ups; no class code, names or counts), then the answers starting on a new page. With fewer than 5 slips in the 7 days, not counting "Other or unclear", one line says there is too little to choose from. It reads the same counts as the table; the server sends nothing new for it.
+3. Save the class code and the teacher key: you sign in with them (**Sign in to your class**), and the key can't be shown again. The dashboard shows the totals for today, the last practice day, the last 7 or 30 days: problems finished, problems started but not finished, and the mistake types that came up most. Anyone with the code and the key, or with the optional private sign-in link, can see the totals, and a lost key can't be recovered. Since trial step 6 it also shows **How students finished** (first try, a mistake fixed alone, with help, the solution shown, the answer alone, and how many problems with a mistake or help were fixed alone), and **Download these totals (CSV)** saves the view's numbers as a file, made in the browser, so a term's numbers can be kept past the 30 days.
+   **Plan the next class** is always on the dashboard, whatever days the tables show (step R9; "What to reteach tomorrow" used to show in the 7-day view only, and the warm-up link under "Last practice day" only). In it, **What to reteach tomorrow** reads the last 7 days: the three mistake types that came up most (not "Other or unclear", and not a type that came up in only one problem), each with the app's own guiding question for it and three warm-up problems, easiest first, under **Warm-ups (3)**. **Print for the board** prints a sheet for the class titled "Warm-ups" (each type in the words the app uses with students, its question and its warm-ups; no class code, names or counts), then the answers starting on a new page. With fewer than 5 mistakes in the 7 days, not counting "Other or unclear", one line says there is too little to choose from. It reads the same counts as the table; the server sends nothing new for it.
 4. **Delete all class data** deletes the class code and every total at once.
 
 **Teacher links: send a class to one skill or standard.** No account is needed. Add one of these to the student
@@ -620,8 +620,8 @@ page's address and share it:
   written with `encodeURIComponent`). The page reads each one as "My own problem" does; one it can't read is left out,
   and one line tells the student how many. They count as "custom" in class totals.
 
-The easiest way to make one is **Make a link for my class** on the teacher page (`/teacher`, English only): pick a
-skill or a standard, paste problem ids or the teacher view's links, or type a worksheet one problem per line (the
+The easiest way to make one is on the teacher page (`/teacher`, English only), under **Links for students**: **Make a
+link to one skill**, or **Make a link to a standard, a worksheet or a unit**, where you pick a standard, paste problem ids or the teacher view's links, or type a worksheet one problem per line (the
 checker reads it there, in your browser, and names each line it can't read before you share the link), add your class
 code if you like, and press **Copy link** (where the browser does not copy, the link is selected for Ctrl+C).
 The page opens on Practice with the set under "From your teacher" and its first problem ready. Join a teacher link to a
@@ -641,8 +641,8 @@ first."; when nothing is left in the unit, the usual path comes back with one li
 unit when the student has a skill there to practice now (else on the world map, as usual), and regions off the way say
 "Your class is on …", but nothing is locked. With a set, typed problems, a skill or a standard in the same link, those
 are the Practice list and the unit steers the path. A unit the page does not know shows one kind line, and the page
-works as usual. **Make a link for my class** has a **Unit** picker; a unit with no skill picked makes a link that only
-sets the unit. Only students who open a link with the unit follow it, so share that link in place of the plain join
+works as usual. **Make a link to a standard, a worksheet or a unit** has a **Unit** picker, and its choice **A unit
+only** makes a link that only sets the unit. Only students who open a link with the unit follow it, so share that link in place of the plain join
 link. Nothing about it is stored or sent.
 
 **Card codes: read a student's card from your desk.** This works on the full page (`dist/full.html`) only: the core

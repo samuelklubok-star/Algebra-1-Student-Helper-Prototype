@@ -926,6 +926,21 @@ async function fixerFlows(open) {
     ok(!tp.unit, 'teacher page (core build): no Unit picker (the core page reads no ?unit=)', tp);
     ok(tp.maker && tp.lk && tp.maker.trim() !== tp.lk.trim() && !/Make a link for (your|my) class/.test(tp.maker), 'teacher page: the two link makers have names apart', [tp.maker, tp.lk]);
     ok(tp.sub && !/Practice tab/.test(tp.sub) && !/unit/i.test(tp.sub), 'teacher page (core build): the maker\'s words say nothing the core page does not do', tp.sub);
+    // step R9, "Start at problem": the core page reads from=, so its link keeps the whole list and says where to start;
+    // and the two options only the core page reads ("Large text", "A worked example first") are offered here
+    await p.click('#t-unit li:nth-child(4) button');
+    await p.click('#t-skill li:first-child button');
+    await p.waitForSelector('#t-from');
+    const ids = await p.$$eval('.mk-problems input[type="checkbox"]', (els) => els.slice(0, 4).map((e) => e.id));
+    for (const id of ids) await p.check('#' + id);
+    await p.selectOption('#t-from', '3');
+    await p.waitForFunction(() => /^Students start at problem 3 of 4\./.test(document.getElementById('t-from-note').textContent));
+    await p.check('#t-large');
+    await p.check('#t-example');
+    const mk = await p.evaluate(() => ({ link: document.getElementById('t-set-link').value, note: document.getElementById('t-from-note').textContent, large: !!document.getElementById('t-large'), example: !!document.getElementById('t-example'), path: document.getElementById('t-path').textContent }));
+    ok(/[?&]set=([a-z0-9-]+,){3}[a-z0-9-]+&from=3&example=1&text=large$/.test(mk.link) && mk.note === 'Students start at problem 3 of 4. Problems 1 to 2 are still in the list.',
+      'teacher page (core build): "Start at problem" 3 keeps the four problems in the link and adds from=3, which the core page reads; "Large text" and "A worked example first" are offered and written', mk);
+    ok(/→ problems 3 to 4/.test(mk.path), 'teacher page (core build): the pick path names the problems the students do (3 to 4)', mk.path);
     ok(o.errors.length === 0, 'teacher page (core build): no page errors', o.errors);
     await o.ctx.close();
   }

@@ -202,7 +202,17 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
       document: { querySelector: (q) => (q === '.page' ? page : null), createElement: (tag) => { const e = el(''); e.tag = tag; made.push(e); return e; } } }, over || {});
     return { root: root, page: page, mast: mast, tools: tools, lede: lede, made: made, timers: timers };
   }
-  const settle = () => new Promise((r) => setTimeout(r, 30));
+  // Wait for the state, never for a length of time: until the start script says how it ended (B.ready or B.failed). The
+  // unpacking runs beside this file, so on a busy machine it takes as long as it takes (a fixed 30 ms was too short
+  // there). BOOT_LIMIT_MS is only for a start that never ends: the check then fails by name.
+  const BOOT_LIMIT_MS = 60000;
+  const ended = async (B, what) => {
+    const until = Date.now() + BOOT_LIMIT_MS;
+    while (!B.ready && !B.failed && Date.now() < until) await new Promise((r) => setTimeout(r, 2));
+    ok(B.ready || !!B.failed, 'boot, ' + what + ': the start came to an end, ready or failed, within ' + BOOT_LIMIT_MS / 1000 + ' seconds');
+  };
+  // Only for what must NOT happen after that (a module that runs all the same, a promise left rejected): a few more turns.
+  const extraTurn = () => new Promise((r) => setTimeout(r, 30));
   const unhandled = [];
   process.on('unhandledRejection', (e) => unhandled.push(String(e && e.message || e)));
   {
@@ -215,14 +225,14 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
     ok(order.length === 0 && B.ready === false && F.root.A === undefined, 'boot: nothing runs before start()');
     B.start(); B.start();
     ok(order.length === 0, 'boot: start() waits for the data');
-    await settle();
+    await ended(B, 'the usual start');
     ok(same(order, ['one:{"a":[1,2,3],"s":"x² − 5 ≥ ñ"}:pool', 'two', 'three:false']), 'boot: the data is on its globals before the first module; the modules run once, in order, and one that throws does not stop the rest', order);
     ok(B.ready === true && B.failed === '' && same(F.root.Pool, byName.StepCheckProblemPool), 'boot: ready after the last module; the pool unpacked whole (math signs and Spanish letters too)');
     let thrown = null;
     try { F.timers.forEach((fn) => fn()); } catch (e) { thrown = e.message; }
     ok(F.timers.length === 1 && thrown === 'module two broke', 'boot: the module\'s error is thrown again on its own, so it is reported like a script\'s error', [F.timers.length, thrown]);
     ok(F.made.length === 0 && !F.page.children.some((c) => c.hidden), 'boot: no message and nothing hidden when the page starts');
-    B.add('late', function () { order.push('late'); }); B.start(); await settle();
+    B.add('late', function () { order.push('late'); }); B.start(); await extraTurn();
     ok(order.indexOf('late') < 0, 'boot: nothing runs twice or after the start');
   }
   {
@@ -231,7 +241,7 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
       { over: { location: { search: '?x=1&lang=en' }, navigator: { language: 'es-MX' } }, lang: 'en' }]) {
       const F = fakeRoot(Object.assign({ DecompressionStream: undefined }, c.over)), B = makeBoot(F.root, WORDS);
       let ran = 0;
-      B.data({ A: PD.pack([1]) }); B.add('one', function () { ran++; }); B.start(); await settle();
+      B.data({ A: PD.pack([1]) }); B.add('one', function () { ran++; }); B.start(); await ended(B, 'no DecompressionStream'); await extraTurn();
       const box = F.page.children[F.page.children.length - 1];
       ok(B.failed === 'old' && B.ready === false && ran === 0, 'boot, no DecompressionStream (' + JSON.stringify(c.over) + '): the page does not start', [B.failed, ran]);
       ok(F.made.length === 2 && box.attrs.role === 'alert' && box.attrs.lang === c.lang && box.id === 'boot-msg' && box.children[0].textContent === WORDS.old[c.lang], 'boot, no DecompressionStream: the plain message in ' + c.lang, [box.attrs, box.children[0] && box.children[0].textContent]);
@@ -243,20 +253,20 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
     const F = fakeRoot({ location: { search: '?lang=es' } }), B = makeBoot(F.root, WORDS);
     let ran = 0;
     B.data({ A: PD.pack([1]), Bad: Buffer.from('this is not gzip at all').toString('base64') });
-    await settle();
-    B.add('one', function () { ran++; }); B.start(); await settle();
+    await ended(B, 'data that does not unpack');
+    B.add('one', function () { ran++; }); B.start(); await extraTurn();
     const box = F.page.children[F.page.children.length - 1];
     ok(B.failed === 'load' && ran === 0 && box.children[0].textContent === WORDS.load.es && F.made.length === 2, 'boot, data that does not unpack: the "load it again" message, and the page does not start', [B.failed, ran]);
     const G = fakeRoot(), B2 = makeBoot(G.root, WORDS);
-    B2.data({ A: PD.pack([1]).slice(0, 20) + '!!!' }); B2.start(); await settle();   // not even base64
+    B2.data({ A: PD.pack([1]).slice(0, 20) + '!!!' }); B2.start(); await ended(B2, 'text that is not base64');   // not even base64
     ok(B2.failed === 'load' && G.made.length === 2 && G.page.children[G.page.children.length - 1].children[0].textContent === WORDS.load.en,
       'boot, text that is not base64: the "load it again" message (a damaged page, not an old browser), not an error', B2.failed);
     // a piece cut short at a length base64 never has (1 more than a multiple of 4): the same message
     const cut = PD.pack([1, 2, 3]).replace(/=+$/, ''), G2 = fakeRoot(), B2b = makeBoot(G2.root, WORDS);
-    B2b.data({ A: cut.slice(0, cut.length - cut.length % 4 - 3) }); B2b.start(); await settle();
+    B2b.data({ A: cut.slice(0, cut.length - cut.length % 4 - 3) }); B2b.start(); await ended(B2b, 'a piece cut short');
     ok((cut.length - cut.length % 4 - 3) % 4 === 1 && B2b.failed === 'load' && G2.made.length === 2, 'boot, a piece cut short in the middle of a base64 group: the "load it again" message', B2b.failed);
     const H = fakeRoot(), B3 = makeBoot(H.root, WORDS);
-    B3.data({ A: zlib.gzipSync(Buffer.from('{"not": json')).toString('base64') }); B3.start(); await settle();
+    B3.data({ A: zlib.gzipSync(Buffer.from('{"not": json')).toString('base64') }); B3.start(); await ended(B3, 'unpacked text that is not JSON');
     ok(B3.failed === 'load', 'boot, unpacked text that is not JSON: the message', B3.failed);
   }
   // K11 (Simplify review, proof track): the "Loading…" line. In the built pages it comes before the fonts and the
@@ -286,12 +296,12 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
       const X = mk({ location: { search: '?lang=es' } }), B = makeBoot(X.F.root, W2);
       B.data({ A: PD.pack([1]) });
       ok(X.line.textContent === T.es['boot-wait'] && X.line.attrs.lang === 'es' && X.fb.textContent === '', 'K11: boot.js narrows the line to the page\'s language and leaves the Feedback box empty', [X.line.textContent, X.line.attrs, X.fb.textContent]);
-      B.add('one', function () {}); B.start(); await settle();
+      B.add('one', function () {}); B.start(); await ended(B, 'the loading line, a page that starts');
       ok(B.ready && X.holder.gone === true, 'K11: the line is gone on ready');
     }
     for (const kind of ['old', 'load']) {
       const X = mk(kind === 'old' ? { DecompressionStream: undefined } : {}), B = makeBoot(X.F.root, W2);
-      B.data(kind === 'old' ? { A: PD.pack([1]) } : { A: 'not base64 !!' }); B.start(); await settle();
+      B.data(kind === 'old' ? { A: PD.pack([1]) } : { A: 'not base64 !!' }); B.start(); await ended(B, 'the loading line, a page that cannot start (' + kind + ')');
       ok(B.failed === kind && X.holder.gone === true, 'K11: the line is gone when the page cannot start (' + kind + ')', [B.failed, X.holder.gone]);
     }
     // the frame's static words are the strings' (so the wording rules hold for them too)
@@ -300,7 +310,7 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
     shell.replace(/<([a-z0-9]+)[^>]*\bdata-i18n="([^"]+)"[^>]*>([^<]*)<\/\1>/g, (m, tg, key, text) => { n++; if (T.en[key] != null && dec(text).trim() !== String(T.en[key]).trim()) differ.push(key + ': ' + text); return m; });
     ok(n >= 40 && differ.length === 0, 'K11: every static data-i18n text of src/shell.html is its English string (' + n + ' read)', differ);
   }
-  await settle();
+  await extraTurn();
   ok(unhandled.length === 0, 'boot: no promise is left rejected with nobody listening', unhandled);
 
   // ------------------------------------------------------------------ 4. the comment stripper
