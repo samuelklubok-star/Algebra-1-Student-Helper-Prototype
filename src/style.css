@@ -225,7 +225,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .math-run { white-space: nowrap; }   /* a short run of math stays on one line (mathRuns in src/app.js) */
 /* with the large or extra-large text on a phone, a run can be wider than its line: then it wraps like any words, so the
    page never scrolls sideways (CI's fonts made x = (11 ± √169)/6 overflow a 320 px screen at xl) */
-@media (max-width: 30rem) { :root[data-text="large"] .math-run, :root[data-text="xl"] .math-run { white-space: normal; } }
+@media (max-width: 30rem) { :root[data-text="large"] .math-run, :root[data-text="xl"] .math-run { display: inline-block; max-width: 100%; white-space: normal; } }   /* (whole on the next line when it fits there; only one longer than the line wraps) */
 /* (and at extra large text a help box's tag may wrap, "Un ejemplo resuelto", and the two main tabs take a little less room:
    "Árbol de habilidades" was wider than its tab on a 320 px phone) */
 @media (max-width: 30rem) { :root[data-text="xl"] .hint-tag, :root[data-text="xl"] .ex-tag { white-space: normal; } :root[data-text="xl"] .view-tab { padding-inline: var(--space-3); } :root[data-text="xl"] .view-tab__icon { display: none; } :root[data-text="xl"] .view-tab > span { min-width: 0; hyphens: auto; overflow-wrap: anywhere; } }
@@ -1047,26 +1047,11 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .diag-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .diag-actions button { min-height: 44px; }
 /* the quick check-up (step N): one card per screen, three labeled buttons with icons, at least 44 px tall */
-.qc .qc-head { font-size: var(--t-lg); line-height: 1.35; }
-.qc .qc-ask { font-weight: 700; margin: 0; }
-/* the opening check-up (the owner's decision of December 20, 2026): one heading on the first card, the check-up's name
-   over the line that says what it is for; the save box under the card's quiet buttons, set apart by a dashed rule */
-.qc .qc-open { display: flex; flex-direction: column; gap: var(--space-1); margin: 0; font-size: var(--t-xl); line-height: 1.25; }
-.qc-open__why { font-size: var(--t-md); font-weight: 600; color: var(--ink-2); line-height: 1.4; }
+/* the opening check-up's save box (the owner's decision of December 20, 2026): under the first card, set apart by a dashed rule */
 .qc-open-load { border-top: 1px dashed var(--rule); padding-top: var(--space-3); }
 .qc-open-loaded { font-weight: 700; }
 /* while the opening check-up runs the tabs are away: it comes before any practice (no skip) */
 .page.is-opening #view-tabs { display: none; }
-/* how far along the check-up is, never a count: a few soft dots (aria-hidden; one quiet line for a screen reader) */
-.qc-dots { display: flex; align-items: center; min-height: .75rem; }
-.qc-dots__row { display: inline-flex; gap: .45rem; }
-.qc-dot { width: .6rem; height: .6rem; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--rule-strong); }
-.qc-dot.is-lit { background: var(--go); border-color: var(--go); }
-@media (forced-colors: active) { .qc-dot { forced-color-adjust: none; background: Canvas; border: 1px solid CanvasText; } .qc-dot.is-lit { background: CanvasText; } }
-/* "For example": the sample problem on a soft desk note with a sunny edge */
-.qc-sample { border: 1px solid var(--rule); border-left: 4px solid var(--edge); padding: var(--space-2) var(--space-4) var(--space-3); background: var(--desk); border-radius: var(--radius-sm); }
-.qc-sample__label { margin: 0; font-size: var(--t-xs); color: var(--ink-2); font-weight: 700; }
-.qc-sample__problem { margin: var(--space-1) 0 0; overflow-wrap: anywhere; }
 .qc-choices, .qc-foot, .qc-done-acts, .qc-offer__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .qc .qc-btn, .qc-btn { min-height: 44px; display: inline-flex; align-items: center; gap: var(--space-2); text-align: left; }
 .qc .qc-go { font-size: var(--t-md); }
@@ -1089,16 +1074,14 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .qc-region { margin: 0; }
 .qc-offer { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: var(--space-2) 0 var(--space-3); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4); border: 1px solid var(--rule); border-radius: var(--radius); background: var(--go-soft); }
 .qc-offer__text { margin: 0; font-size: var(--t-xs); display: flex; align-items: center; gap: var(--space-2); }
-.qc-offer__icon, .qc-start-point__icon { display: inline-grid; flex: none; color: var(--go); }
-.qc-offer__icon svg, .qc-start-point__icon svg { width: 1.15rem; height: 1.15rem; }
+.qc-offer__icon { display: inline-grid; flex: none; color: var(--go); }
+.qc-offer__icon svg { width: 1.15rem; height: 1.15rem; }
 /* class pacing (ideas step 5): "Your class is on {unit}." in another region's header, and the one line when the unit
    can't be the pick now; words only, never a lock (not .ss-pace: that is the session's "change of pace" box) */
 .te-pace { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-1) 0 var(--space-2); }
 .te-pace__icon { display: inline-grid; flex: none; color: var(--ink-3); }
 .te-pace__icon svg { width: 1.05rem; height: 1.05rem; }
 .unit-pace { margin: 0 0 var(--space-2); }
-/* "Your starting point": a sunny note with a map pin */
-.qc-start-point { display: flex; align-items: center; gap: var(--space-2); font-weight: 700; background: var(--mark-soft); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); }
 /* a done screen's heading with its one small drawing beside it (the check-up, the session, Regents practice) */
 .look-done { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-width: 0; }
 .look-done > :first-child { flex: 1 1 auto; min-width: 0; }
@@ -1109,12 +1092,10 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .tree-node__start { color: var(--on-go); background: var(--go); }
 .tree-node__mark svg { width: .9rem; height: .9rem; }
 @media (forced-colors: active) {
-  .qc-sample, .qc-offer, .diag, .qc-start-point { border-color: CanvasText; }
-  .qc-sample { border-left-color: Highlight; }
+  .qc-offer, .diag { border-color: CanvasText; }
   .tree-node--start { outline: 3px solid Highlight; }
   .tree-node__start { forced-color-adjust: none; color: HighlightText; background: Highlight; }
   .qc-btn { border: 1px solid ButtonText; }
-  .qc-start-point { border: 1px solid CanvasText; }
   .qc-others summary::before { border-color: CanvasText; }
 }
 /* the save code (T4): the code on a dashed ticket in the math face (a 0 and an O, a 1 and an I can't be mixed up) */
@@ -1415,6 +1396,9 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
    like the text around it, with a dotted underline. Its box is 44 px tall or more (padding above and below, taken
    back by the same margin, so the lines of the sentence stay where they are). Open, its underline is solid and its
    card sits right under the block, in the flow of the page: it covers nothing and is as wide as a phone allows. */
+/* (the mark after a word stays beside it; a long term still wraps inside itself) */
+.gl-keep { white-space: nowrap; }
+.gl-keep > .gl-term { white-space: normal; }
 .gl-term { display: inline-block; min-height: 44px; padding: 12px 2px; margin: -12px -2px; border: 0; border-radius: 6px; background: none; font: inherit; letter-spacing: inherit; color: inherit;
   text-align: inherit; white-space: normal; overflow-wrap: anywhere; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 /* positioned (no z-index), so a word's letters sit above the see-through padding of a dotted word on the line above or
@@ -1839,21 +1823,6 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .ss-opt__note { margin: 0; }
 .ss-opt__item { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; max-width: 100%; }
 .ss-opt .ss-acts { column-gap: var(--space-3); row-gap: var(--space-3); }
-/* the progress line: one soft pill per step, its mark an icon (done: a check, now: a filled ring, coming up: an empty
-   ring) and its words; the step she is on has a pen edge and bold words (never color alone) */
-.ss-line { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); font-size: var(--t-xs); }
-/* the steps read as a line of text, not as buttons (the December 2026 review, 4.7): the mark and the words, the step now
-   in bold and underlined, a thin arrow between the steps (for the eye only) */
-.ss-line__step { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--ink-2); }
-/* the separator ends each step but the last, so a line that wraps never starts with "›" (the presentation review) */
-.ss-line__step:not(:last-child)::after { content: '\203A'; content: '\203A' / ''; color: var(--ink-3); margin-left: var(--space-1); }
-.ss-line__step.is-now { color: var(--ink); font-weight: 700; }
-.ss-line__step.is-now .ss-line__name { text-decoration: underline; text-decoration-color: var(--go); text-decoration-thickness: 2px; text-underline-offset: 3px; }
-.ss-line__mark { display: inline-grid; flex: none; color: var(--ink-3); }
-.ss-line__mark svg { width: 1rem; height: 1rem; }
-.ss-line__step.is-now .ss-line__mark { color: var(--go); }
-.ss-line__step.is-done .ss-line__mark { color: var(--ok); }
-.ss-stage .exm-card { background: var(--desk); }
 /* ideas step 8: the Learn step's 2 or 3 lines on the idea of the skill, above its worked example, at the body's size. A
    piece of math stays whole on a line when it fits and wraps only when it is longer than the line (large text at 320 px) */
 .ss-idea { margin: 0; padding-left: 1.25rem; min-width: 0; }
@@ -1885,15 +1854,13 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .ss-sure__icon svg { width: 1.15rem; height: 1.15rem; }
 .ss-sure__verdict[data-ok="true"] .ss-sure__icon { color: var(--ok); }
 .ss-fb { margin-top: var(--space-3); }
-.qc-start-point { font-weight: 700; }
 .ss-tutor { margin: var(--space-1) 0 var(--space-2) var(--space-4); padding: 0; }
 @media (max-width: 30rem) { .ss .btn--primary, .ss-sure .btn--primary { width: auto; } }
 @media (forced-colors: active) {
   .ss, .ss-sure, .ss-practiced { border-color: CanvasText; }
   .ss-btn, .ss-go { border: 1px solid ButtonText; }
   .ss-sure__btn.is-picked { border: 3px solid Highlight; }
-  .ss-line__step.is-done .ss-line__mark, .ss-sure__verdict[data-ok="true"] > span:first-child, .ss-sure__verdict[data-ok="true"] .ss-sure__icon { color: CanvasText; }
-  .ss-line__step.is-now .ss-line__name { text-decoration-color: Highlight; }
+  .ss-sure__verdict[data-ok="true"] > span:first-child, .ss-sure__verdict[data-ok="true"] .ss-sure__icon { color: CanvasText; }
   .ss-sure { border-left-color: Highlight; }
   .look-done .art [class^="art-"] { fill: none; stroke: CanvasText; }
 }
@@ -2622,18 +2589,6 @@ body:has(> .page--app) { background: var(--desk); }
 .page--app #tree-diag.diag { background: var(--sheet); border: 1px solid var(--rule); border-radius: 0; box-shadow: none; padding: var(--space-5) var(--space-6) var(--space-6); max-width: 46rem; }
 .page--app .diag.unl { background: none; border: 0; border-left: 2px solid var(--go); border-radius: 0; box-shadow: none; padding: var(--space-1) 0 var(--space-1) var(--space-4); }
 .page--app .diag h3, .page--app .diag h4 { font-weight: 700; }
-.page--app .qc .qc-open { font-size: var(--t-xl); font-weight: 600; }
-.page--app .qc-open__why { font-family: var(--font-body); font-weight: 400; font-size: var(--t-md); }
-.page--app .qc .qc-head { font-size: var(--t-xl); line-height: 1.3; }
-.page--app .qc .qc-ask { font-family: var(--font-heading); font-weight: 700; font-size: var(--t-lg); }
-/* the five cards: five short ruled marks, the ones done drawn in the pen (no count: the owner's choice) */
-.page--app .qc-dots__row { gap: var(--space-1); }
-.page--app .qc-dot { width: 1.25rem; height: 3px; border-radius: 0; border: 0; background: var(--rule-strong); }
-.page--app .qc-dot.is-lit { background: var(--go); height: 4px; }
-.page--app .qc-sample { border: 0; border-left: 1px solid var(--rule-strong); border-radius: 0; background: none; padding: var(--space-1) 0 var(--space-1) var(--space-4); }
-.page--app .qc-sample__label { font-family: var(--font-body); font-weight: 400; }
-.page--app .qc-sample__problem { font-size: var(--t-lg); }
-.page--app .qc-start-point { background: none; border-left: 3px solid var(--here); border-radius: 0; padding: var(--space-1) 0 var(--space-1) var(--space-3); font-family: var(--font-heading); font-weight: 700; font-size: var(--t-lg); }
 .page--app .qc-offer { background: none; border: 0; border-block: 1px solid var(--rule); border-radius: 0; padding-inline: 0; }
 .page--app .qc-link { text-decoration-color: var(--rule-strong); }
 .page--app .diag-answer { border-radius: var(--radius); font-size: var(--t-lg); }
@@ -2688,12 +2643,6 @@ body:has(> .page--app) { background: var(--desk); }
 
 /* ================================================================ "Marked Work": the other screens, in the same hand */
 
-/* ---- "Today's session" running: its step line is the running head; a step with no sheet (Learn, the review, the
-   closing) is written on a sheet of its own */
-.page--app #ss-box[data-mode="run"] { border: 0; border-bottom: 1px solid var(--rule); padding: 0 0 var(--space-3); }
-.page--app .ss-line { font-size: var(--t-xs); }
-.page--app .ss-line__step[aria-current="step"] { font-weight: 700; }
-.page--app .ss-step-title, .page--app #ss-step-title { font-size: var(--t-xl); font-weight: 700; }
 .page--app .ss-practiced, .page--app .ss-idea { background: none; border: 0; border-left: 2px solid var(--rule-strong); border-radius: 0; }
 
 /* ---- the Quick review: a card on the sheet like the check-up's */
@@ -2788,7 +2737,6 @@ body:has(> .page--app) { background: var(--desk); }
 /* a phone: the check-up's card is the page's own paper, edge to edge */
 @media (max-width: 39.99rem) {
   .page--app #tree-diag.diag { border-inline: 0; margin-inline: -16px; padding: var(--space-4) 16px var(--space-5); max-width: none; }
-  .page--app #tree-diag .qc-start-point { overflow-wrap: anywhere; }
 }
 @media (forced-colors: active) { .page--app .pm-demo.is-on, .page--app .btn.pm-demo.is-on:hover:not([disabled]), .page--app .btn.pm-demo.is-on:active:not([disabled]) { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; filter: none; } .page--app .pm-demo.is-on:focus-visible { outline-color: CanvasText; } }
 @media (max-width: 30rem) { .page--app .hud-main { grid-template-columns: minmax(0, 1fr); } }
@@ -2809,8 +2757,6 @@ body:has(> .page--app) { background: var(--desk); }
 /* forced colors: the marks that are drawn as fills or rules on paper keep an edge the system colors can draw */
 @media (forced-colors: active) {
   .page--app .cele__badge { border: 1px solid CanvasText; border-radius: 50%; padding: 2px; }
-  .page--app .qc-dot { forced-color-adjust: none; height: 6px; background: Canvas; border: 1px solid CanvasText; }
-  .page--app .qc-dot.is-lit { background: CanvasText; height: 6px; }
   .page--app .save-code { border-style: dashed; }
 }
 /* "Have a save code?" (trial step 4) on the Practice tab: a quiet fold like the others, close under the session's options */
@@ -2821,45 +2767,32 @@ body:has(> .page--app) { background: var(--desk); }
 .page--app .pr-save__box[open] { padding-bottom: var(--space-3); border-bottom: 1px solid var(--rule); }
 .page--app .pr-save__sum::before { content: ''; flex: none; align-self: center; }
 
-/* ================================================================ second pass: one sheet for every task screen
-   The check-up, the session's screens with no sheet of their own (Learn, the review, the closing), Regents practice, Find the mistake and the Quick review are
-   pages of the same book as Practice's sheet: paper with one hairline edge, the margin rule at the gutter, the words
-   starting after it, numerals hanging in the gutter. On Practice the contents column keeps its place for every screen,
-   so every sheet has the same left edge and width; on the tree tab the check-up takes that same place. */
-.page--app :is(#regents.rg, .rv, .find, #tree-diag.diag:has(.qc-head, .diag-answer), #view-practice:has(> #work[hidden]) > #ss-box[data-mode="run"]) {
+/* ================================================================ second pass: one sheet for the task screens with a frame of their own
+   Regents practice and Find the mistake (step R8 rebuilds them): paper with one edge, the words after the line gutter on
+   a wide screen, and on a phone at the page's own 16 px, as on the practice sheet. (The check-up, the session's screens
+   and the Quick review left this rule in step R6: they have the centred column, further down.) */
+.page--app #main #view-practice :is(#regents.rg, .find) {
   --sheet-pad: calc(var(--gutter) + var(--space-4)); --sheet-end: var(--space-5);
   position: relative; background-color: var(--sheet); border: 1px solid var(--rule); border-radius: 0; box-shadow: none;
   padding: var(--space-5) var(--sheet-end) var(--space-6) var(--sheet-pad); max-width: none;  }
 @media (max-width: 39.99rem) {
-  .page--app :is(#regents.rg, .rv, .find, #tree-diag.diag:has(.qc-head, .diag-answer), #view-practice:has(> #work[hidden]) > #ss-box[data-mode="run"]) { --sheet-pad: calc(var(--gutter) + var(--space-3)); --sheet-end: 16px; border-inline: 0; margin-inline: -16px; padding: var(--space-4) var(--sheet-end) var(--space-5) var(--sheet-pad); }
+  .page--app #main #view-practice :is(#regents.rg, .find) { --sheet-pad: 16px; --sheet-end: 16px; border-inline: 0; margin-inline: -16px; padding: var(--space-4) var(--sheet-end) var(--space-5) var(--sheet-pad); }
 }
 /* Find the mistake: the student's lines run to the sheet's edges, their margin rule on the sheet's own */
 .page--app .find .find-lines { margin-inline: calc(-1 * var(--sheet-pad)) calc(-1 * var(--sheet-end)); }
-/* numerals hang: the worked lines of an example number themselves in the note's left edge, and in the gutter on a
-   sheet of its own (the session's Learn step, the review); the example is never a striped block */
+/* numerals hang: the worked lines of an example number themselves in the note's left edge; the example is never a striped block */
 .page--app .exm-card, .page--app .next .example { border-left: 0; padding-left: 0; }
 .page--app .exm-steps { padding-left: 1.75rem; list-style: none; counter-reset: exm; }
 .page--app .exm-steps > li { position: relative; counter-increment: exm; }
 .page--app .exm-steps > li::before { content: counter(exm); content: counter(exm) / ''; position: absolute; left: -1.75rem; top: .1em; width: 1.25rem; text-align: right; font-family: var(--font-body); color: var(--ok); }
-.page--app :is(#ss-box, .rv) .exm-steps { padding-left: 0; }
-.page--app :is(#ss-box, .rv) .exm-steps > li::before { left: calc(-1 * var(--space-4) - var(--gutter) + var(--space-2)); width: calc(var(--gutter) - var(--space-4)); }
 .page--app .ss-idea, .page--app .ss-practiced { border-left: 0; padding-left: 0; }
 .page--app .ss-idea { list-style: none; }
 .page--app .ss-idea__line { position: relative; }
-.page--app .ss-idea__line::before { content: '\2013'; content: '\2013' / ''; position: absolute; left: calc(-1 * var(--space-4) - var(--space-3)); color: var(--ink-3); }
+.page--app .ss-idea__line::before { content: '\2013'; content: '\2013' / ''; position: absolute; left: -1.25rem; color: var(--ink-3); }
 /* the example's labels: "Move:" and "Why:" read as labels, upright, never run into their text */
 .page--app :is(.ex-move, .ex-why, .lost-plain, .lost-row) > .ex-tag { font-family: var(--font-body); font-style: normal; font-weight: 600; color: var(--ink-2); }
 .page--app :is(.ex-move, .ex-why, .lost-plain, .lost-row) > .ex-tag::after { content: ':'; content: ':' / ''; }
 /* a worked line the student can press ("I get lost here"): the line itself, in the pen, no box; its mark shows on hover and focus */
-/* the session's steps: a running head, the step you are on in ink; no circles, no chevrons */
-.page--app .ss-line { gap: 0 var(--space-1); font-family: var(--font-body); color: var(--ink-2); border-bottom: 1px solid var(--rule); padding-bottom: var(--space-1); }
-.page--app .ss-line__step { font-weight: 400; color: var(--ink-3); }
-.page--app .ss-line__step:not(:last-child)::after { content: '\00b7'; content: '\00b7' / ''; margin-left: var(--space-1); color: var(--ink-3); }
-.page--app .ss-line__step .ss-line__mark { display: none; }
-.page--app .ss-line__step.is-done { color: var(--ink-2); }
-.page--app .ss-line__step.is-done .ss-line__mark { display: inline-grid; color: var(--ok); }
-.page--app .ss-line__step.is-now, .page--app .ss-line__step[aria-current="step"] { color: var(--ink); font-weight: 400; font-style: normal; }
-.page--app .ss-line__step.is-now .ss-line__name { text-decoration: underline; text-decoration-color: var(--go); text-decoration-thickness: 2px; text-underline-offset: 3px; }
 /* Regents: the question's math in the student's face; the formula sheet a two-column list, no boxes */
 .page--app .rg-question { font-family: var(--font-body); font-size: var(--t-lg); }
 .page--app .rg-ref { border: 0; border-top: 1px solid var(--rule); padding: var(--space-3) 0 0; }
@@ -2917,7 +2850,7 @@ body:has(> .page--app) { background: var(--desk); }
    margin note, the line's own "look again" (.row-note). The coach's sign shows once in a note (on its first hint, not under each). */
 .page--app :is(.hint-tag, .ex-tag, .story-tag, .example-note, .row-badge, .look-box__note, .pm-of, .found__title, .exm-level,
   .lost-note, .lost-legend__key, .qc-open__why, .qc-sample__label, .find-lede, .find-intro, .find-line__mark, .rg-eyebrow, #rg-eyebrow, .rg-part,
-  .gl-pop__tag, .school-note, .eyebrow, .ss-line, .cl-why__mark) { font-style: normal; }
+  .gl-pop__tag, .school-note, .eyebrow, .cl-why__mark) { font-style: normal; }
 .page--app .hint[data-sign] ~ .hint[data-sign]::after { content: none; }
 
 /* ================================================================ second pass, item 15: icons and leftovers
@@ -2986,9 +2919,9 @@ body:has(> .page--app) { background: var(--desk); }
 /* the sheet: white on the desk, with an edge, round corners and a soft shadow; on a phone it runs edge to edge */
 #work { background-color: var(--sheet); border-block: 1px solid var(--edge); }
 @media (min-width: 40rem) { #work { border: 1px solid var(--edge); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); } }
-.page--app :is(#regents.rg, .rv, .find, #tree-diag.diag:has(.qc-head, .diag-answer), #view-practice:has(> #work[hidden]) > #ss-box[data-mode="run"]) { border-color: var(--edge); }
+.page--app #main #view-practice :is(#regents.rg, .find) { border-color: var(--edge); }
 @media (min-width: 40rem) {
-  .page--app :is(#regents.rg, .rv, .find, #tree-diag.diag:has(.qc-head, .diag-answer), #view-practice:has(> #work[hidden]) > #ss-box[data-mode="run"]) { border-radius: var(--radius-lg); box-shadow: var(--shadow-1); }
+  .page--app #main #view-practice :is(#regents.rg, .find) { border-radius: var(--radius-lg); box-shadow: var(--shadow-1); }
 }
 /* buttons: pills. Filled = the go violet (one per screen); outlined = a go edge and go words; quiet = go words, underlined */
 .btn, .page--app .btn { border-radius: var(--radius-pill); }
@@ -3070,10 +3003,10 @@ a { color: var(--go-ink); }
   .page--app #work:not(.is-warm):not(.is-asking) > .check-row { display: contents; }
   .page--app #work:not(.is-warm):not(.is-asking) > .check-row > :is(.btn, .check-hint), .page--app #work:not(.is-warm):not(.is-asking) > .check-row > .check-row__next > .btn { margin-inline: 16px; align-self: flex-start; }
   .page--app #work:not(.is-warm):not(.is-asking) > .check-row > #btn-check, .page--app #work:not(.is-warm):not(.is-asking) > .check-row > .check-row__next > .btn--primary { position: sticky; bottom: var(--space-3); z-index: 6; width: auto; align-self: stretch; box-shadow: 0 3px 0 var(--go-edge), 0 0 0 6px var(--sheet); }
-  /* behind the pinned button, a strip of the sheet that fades in at its top, so the work never shows through around it.
-     It is drawn only while the button is really stuck to the window's bottom (#work.is-pinned, src/app.js pinSync): at
+  /* behind the pinned button, a strip of the sheet with an edge at its top, as at the foot of the lesson (step R6's
+     review: with a fade the controls under it looked cut, and nothing said the button is pinned). It is drawn only while the button is really stuck to the window's bottom (#work.is-pinned, src/app.js pinSync): at
      its own place in the sheet the button needs no strip, and the strip would cover the control under it. */
-  .page--app #work:not(.is-warm):not(.is-asking)::after { content: ''; order: 9; position: sticky; bottom: 0; z-index: 5; height: 4.75rem; margin-top: -4.75rem; pointer-events: none; background: linear-gradient(to bottom, transparent, var(--sheet) 45%); opacity: 0; }
+  .page--app #work:not(.is-warm):not(.is-asking)::after { content: ''; order: 9; position: sticky; bottom: 0; z-index: 5; height: 4.75rem; margin-top: -4.75rem; box-sizing: border-box; pointer-events: none; background: var(--sheet); border-top: 1px solid var(--rule-strong); opacity: 0; }
   .page--app #work.is-pinned:not(.is-warm):not(.is-asking)::after { opacity: 1; }
   /* the row's controls keep clear of the button's edge and ring (9 px) */
   .page--app #work:not(.is-warm):not(.is-asking) > .check-row > :is(.btn, .check-row__next) { margin-top: var(--space-3); }
@@ -3155,7 +3088,7 @@ a { color: var(--go-ink); }
   #view-practice > :is(#ss-box:not([data-form="card"]), #rv-slot-top) { margin-inline-end: 0; clear: both; }
   #view-practice > #pick-panel[data-wide] { clear: both; }   /* a way to practice with a screen of its own: over the sheet, at its width */
   /* a screen with no sheet beside it (a Regents question, a review, "Find the mistake", a session step with no sheet): in the middle */
-  #view-practice > #regents, #view-practice:has(> #work[hidden]) > :is(#ss-box[data-mode="run"], #pick-panel[data-wide], #rv-slot-top) { margin-inline: auto; max-width: 60rem; clear: both; }
+  #view-practice > #regents, #view-practice:has(> #work[hidden]) > :is(#pick-panel[data-wide], #rv-slot-top) { margin-inline: auto; max-width: 60rem; clear: both; }
   #view-practice > :is(#ss-box[data-form="card"], #here, #pick-panel:not([data-wide])) { float: right; clear: right; width: var(--side-w); margin-inline-end: 0; box-sizing: border-box; }
   #view-practice > :is(#here, #pick-panel:not([data-wide])) { margin-top: 0; }
   #view-practice > #here:not([hidden]), #view-practice > #here[hidden] + #pick-panel:not([data-wide]) { margin-top: var(--side-push, 0px); }
@@ -3181,13 +3114,13 @@ a { color: var(--go-ink); }
 @container app (min-width: 62rem) { .page--app #ss-box[data-form="strip"] .ss-stops { display: flex; flex-wrap: nowrap; } .page--app #ss-box[data-form="strip"] .ss-note__more { display: none; } }
 @media (max-width: 39.99rem) {
   /* a phone: two short rows: the name and Start; the skill and "Not today" */
-  .page--app #ss-box[data-form="strip"] { padding-inline: var(--space-3) var(--space-2); }
-  .page--app #ss-box[data-form="strip"] > .ss-head { grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--space-3); }
-  .page--app #ss-box[data-form="strip"] .ss-note__more, .page--app #ss-box[data-form="strip"] .ss-start__rest { display: none; }
-  .page--app #ss-box[data-form="strip"] .ss-acts { display: contents; }
-  .page--app #ss-box[data-form="strip"] :is(#ss-start, #ss-keep-going) { grid-column: 2; grid-row: 1; justify-self: end; margin: 0; min-height: 44px; padding-block: 0; }
-  .page--app #ss-box[data-form="strip"] #ss-not-today { grid-column: 2; grid-row: 2; justify-self: end; min-height: 44px; padding-inline: var(--space-2); }
-  .page--app #ss-box[data-form="strip"] .ss-note { align-self: center; }
+  .page--app #ss-box[data-form="strip"]:not([data-mode="run"]) { padding-inline: var(--space-3) var(--space-2); }
+  .page--app #ss-box[data-form="strip"]:not([data-mode="run"]) > .ss-head { grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--space-3); }
+  .page--app #ss-box[data-form="strip"]:not([data-mode="run"]) .ss-note__more, .page--app #ss-box[data-form="strip"]:not([data-mode="run"]) .ss-start__rest { display: none; }
+  .page--app #ss-box[data-form="strip"]:not([data-mode="run"]) .ss-acts { display: contents; }
+  .page--app #ss-box[data-form="strip"]:not([data-mode="run"]) :is(#ss-start, #ss-keep-going) { grid-column: 2; grid-row: 1; justify-self: end; margin: 0; min-height: 44px; padding-block: 0; }
+  .page--app #ss-box[data-form="strip"]:not([data-mode="run"]) #ss-not-today { grid-column: 2; grid-row: 2; justify-self: end; min-height: 44px; padding-inline: var(--space-2); }
+  .page--app #ss-box[data-form="strip"]:not([data-mode="run"]) .ss-note { align-self: center; }
 }
 /* ... and, at the opening, the "You are here" card that leads the view */
 .page--app #ss-box[data-form="card"] { padding: var(--space-4) var(--space-4) var(--space-4); background: var(--sheet); border: 1px solid var(--edge); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); }
@@ -3200,6 +3133,9 @@ a { color: var(--go-ink); }
 .page--app .here__kicker { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--t-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--here-ink); }
 .page--app .here__icon { display: inline-grid; flex: none; color: var(--here); }
 .page--app .here__icon svg { width: 1.1rem; height: 1.1rem; }
+/* nothing this visit shows where the student is yet: "Start here today" in the calm look, as on the skill tree's strip */
+.page--app .here__kicker[data-calm="true"] { color: var(--go-ink); }
+.page--app .here__kicker[data-calm="true"] .here__icon { color: var(--go); }
 /* a problem of another skill than the one the student is on: "This problem practices", in the calm look (pink says where she is) */
 .page--app #here[data-here="false"] .here__kicker { color: var(--ink-2); }
 .page--app #here[data-here="false"] .here__icon { color: var(--go-ink); }
@@ -3490,7 +3426,302 @@ a { color: var(--go-ink); }
 .page--app .ss-code { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
 .page--app .ss-code > .ss-code__title { margin: 0; }
 .page--app .ss-code > :not(.ss-code__title):not(.btn) { flex-basis: 100%; }
-.page--app .ss-line__step.is-now[data-step="done"] .ss-line__mark { display: inline-grid; color: var(--ok); }
 @media (forced-colors: active) { .page--app .ss-close__head > .ss-close__disc { forced-color-adjust: none; background: CanvasText; color: Canvas; } .page--app .ss-code { border-color: CanvasText; } .page--app .te-mini__dot.is-lit:is(.is-done, .is-here) { fill: CanvasText; stroke: CanvasText; } .page--app .te-mini__role path { stroke: Canvas; } }
 /* "Explain one step": the step's box ends its text with an ellipsis, never in the middle of a digit */
 .page--app .explain select { text-overflow: ellipsis; overflow: hidden; white-space: nowrap; padding-inline-end: var(--space-6); }
+
+/* ================================================================ "Trail", step R6 (docs/design-direction.md): the check-up, the first run, the session screens
+   While the check-up or a session has the page there is one centred column, 46rem wide; on a phone its gutter is the
+   page's own 16 px. One left edge for every step of a session: the bar's words, the lesson, the sheet's line numbers
+   and the closing screen start at the same place. */
+/* what stays at the window's top (the session's bar, the check-up's trail) is as tall as src/app.js stickSync says: a line
+   or a control the browser scrolls to stops under it */
+:root { scroll-padding-top: var(--stick-top, 0px); }
+.page--app:is(.is-opening, .is-session:has(> #main > #view-practice:not([hidden]))) > .foot { width: 100%; max-width: 46rem; margin-inline: auto; }
+@media (min-width: 40rem) { .page--app:is(.is-opening, .is-session:has(> #main > #view-practice:not([hidden]))) > .foot { max-width: min(46rem, calc(100% - 32px)); } }
+
+/* ---- one progress component: the trail. A pin at the current step, what was walked behind it, the end as a flag */
+.page--app .trail { display: flex; align-items: center; list-style: none; margin: 0; padding: 0; font-size: var(--t-xs); }
+.page--app .trail__stop { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--ink-2); }
+.page--app .trail__stop + .trail__stop::before { content: ''; flex: none; width: 1.125rem; border-top: 3px dashed var(--rule-strong); }
+.page--app .trail__stop + .trail__stop { margin-inline-start: var(--space-1); }
+.page--app .trail__stop.is-done + .trail__stop::before { border-top: 3px solid var(--ok); }
+.page--app .trail__stop.is-walked + .trail__stop::before { border-top: 3px solid var(--go); }
+.page--app .trail__group { display: inline-flex; align-items: center; gap: var(--space-1); }
+.page--app .trail__mark { flex: none; display: inline-grid; place-items: center; box-sizing: border-box; width: 1.375rem; height: 1.375rem; border-radius: 50%; border: 2px solid var(--rule-strong); background: var(--sheet); color: var(--ink-2); }
+.page--app .trail__mark svg { width: 1rem; height: 1rem; stroke-width: 3; }
+.page--app .trail__mark--s { width: 1.125rem; height: 1.125rem; }
+.page--app .trail__mark--s svg { width: .8rem; height: .8rem; }
+.page--app .trail__mark.is-done { background: var(--ok); border-color: var(--ok); color: var(--on-celebrate); }
+.page--app .trail__mark.is-walked { background: var(--go); border-color: var(--go); }
+.page--app .trail__mark.is-end { border: 0; background: none; }
+.page--app .trail__mark.is-end svg { width: 1.375rem; height: 1.375rem; stroke-width: 2.25; }
+/* the pin of the check-up's scene, its tip on the trail */
+.page--app .trail__mark.is-now { border: 0; background: none; align-content: end; justify-items: center; }
+.page--app .trail__mark .trail__pin { width: 1.2rem; height: auto; overflow: visible; margin-bottom: .25rem; }
+.page--app .trail__pin .qc-scene__pin-body { stroke-width: 4; }
+.page--app .trail__pin .qc-scene__pin-dot { r: 6.5; }
+/* a count of many (a Regents set): small stops */
+.page--app .trail--count .trail__mark { width: .75rem; height: .75rem; }
+.page--app .trail--count .trail__stop + .trail__stop::before { width: .625rem; }
+.page--app .trail--count .trail__stop + .trail__stop { margin-inline-start: 3px; }
+.page--app .trail--count .trail__stop { gap: 3px; }
+.page--app .trail--count .trail__mark .trail__pin { width: 1rem; margin-bottom: .1rem; }
+@media (forced-colors: active) {
+  .page--app .trail__mark { forced-color-adjust: none; border-color: CanvasText; background: Canvas; color: CanvasText; }
+  .page--app .trail__mark:is(.is-done, .is-walked) { background: CanvasText; border-color: CanvasText; color: Canvas; }
+  .page--app .trail__pin .qc-scene__pin-body { fill: Highlight; stroke: Canvas; } .page--app .trail__pin .qc-scene__pin-dot { fill: Canvas; }
+}
+
+/* ---- the check-up: a trail with a pin walking toward a flag (its progress, no numbers) over one card */
+.page--app #tree-diag:is(.qc--run, :has(.diag-answer)) { width: 100%; max-width: 46rem; margin-inline: auto; }
+.page--app #tree-diag.diag:not(.qc--run):has(.diag-answer) { border-color: var(--edge); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); }   /* (the full check-up, the tutor's: the plain card) */
+.page--app #main #tree-diag.qc--run { display: block; margin-block: 0; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; }
+.page--app .qc--run > * { margin-block: 0; }
+.page--app .qc--run > .qc-region { margin-bottom: var(--space-2); }
+.page--app .qc--run :is(p, h3, h4, h5) { margin: 0; }
+/* the two lines over the card, on every screen of the check-up (the card stays in one place): its name as a small label
+   over one line, the first card's welcome or "Take your time." */
+.page--app .qc--run > .qc-open { display: flex; flex-direction: column; gap: var(--space-1); margin-bottom: var(--space-3); font-family: var(--font-body); letter-spacing: 0; }
+/* the small labels of these screens ("Quick check-up", "For example", "The idea"): the kicker of "You are here" */
+.page--app #main :is(.qc-open__name, .qc-region, .qc-sample__label, .ss-learn__label) { font-family: var(--font-body); font-size: var(--t-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; line-height: 1.3; color: var(--ink-2); }
+.page--app .qc-open__why { font-size: var(--t-md); font-weight: 700; line-height: 1.35; color: var(--ink); text-wrap: pretty; }
+.page--app .qc-open__calm { color: var(--ink-2); font-weight: 400; }
+.page--app .qc--run > .qc-open:focus-visible::before { content: none; }   /* (the page puts the focus here as it opens, before any key: no mark in the first thing a student sees) */
+/* the trail */
+.page--app .qc-scene { display: block; overflow: hidden; line-height: 0; background: var(--sky); border: 1px solid var(--edge); border-bottom: 0; border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+.page--app .qc-scene__svg { display: block; width: 100%; height: auto; }
+.page--app :is(.qc-scene__svg--ph, .qc-scene__svg--low) { display: none; }
+.page--app .qc-scene__sky { fill: var(--sky); }
+.page--app .qc-scene__sun { fill: var(--sun); }
+.page--app .qc-scene__hill-1 { fill: var(--hill-1); } .page--app .qc-scene__hill-2 { fill: var(--hill-2); } .page--app .qc-scene__hill-3 { fill: var(--hill-3); }
+.page--app .qc-scene__tree, .page--app .qc-scene__flag { fill: var(--ok); }
+.page--app .qc-scene__ahead { fill: none; stroke: var(--on-night); stroke-linecap: round; }
+.page--app .qc-scene__walked { fill: none; stroke: var(--go); stroke-linecap: round; stroke-linejoin: round; }
+.page--app .qc-scene__start { fill: var(--go); }
+.page--app .qc-scene__pole { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+.page--app .qc-scene__pin-body { fill: var(--here); stroke: var(--sheet); stroke-width: 3; }
+.page--app .qc-scene__pin-dot { fill: var(--sheet); }
+@media (min-height: 40rem) { .page--app .qc--run > .qc-scene { position: sticky; top: 0; z-index: 3; } }
+/* the card */
+.page--app .qc-card { background: var(--sheet); border: 1px solid var(--edge); border-radius: 0 0 var(--radius-lg) var(--radius-lg); box-shadow: var(--shadow-1); }
+.page--app .qc-card--two { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); }
+.page--app :is(.qc-card__l, .qc-card__r, .qc-card--one) { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-3); min-width: 0; padding: var(--space-5) var(--space-6); }
+.page--app .qc-card--one { align-items: flex-start; }
+.page--app .qc-card--one > .qc-choices { align-self: stretch; }
+.page--app .qc-card--two > .qc-card__l { border-inline-end: 2px dashed var(--rule); }
+.page--app .qc-card--q:not(.qc-card--two) > .qc-card__r { padding-top: 0; }
+/* the skill's sentence is support for the example (it is still the card's name for a screen reader and the focus) */
+.page--app .qc--run .qc-head { font-size: var(--t-lg); line-height: 1.25; }
+.page--app #main .qc--run .qc-head--support { font-family: var(--font-body); font-size: var(--t-md); font-weight: 400; line-height: 1.45; letter-spacing: 0; text-wrap: pretty; }
+.page--app .qc-support { font-size: var(--t-md); line-height: 1.45; color: var(--ink); text-wrap: pretty; }
+/* the example, large, in a box that hugs it */
+.page--app .qc-sample { flex: none; display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; padding: var(--space-3) var(--space-4) var(--space-4); background: var(--sheet-2); border: 1px solid var(--edge); border-radius: var(--radius); }
+.page--app .qc--run .diag-problem { font-size: var(--t-xl); font-weight: 700; line-height: 1.2; overflow-wrap: break-word; }
+.page--app .qc--run .diag-problem.is-long { font-size: var(--t-lg); font-weight: 400; line-height: 1.35; }
+.page--app .qc--run .gd-given-figs { margin: -8px 0 -8px -13px; gap: var(--space-2); }   /* (the picture carries 14 px of its own around the grid: its frame starts at the words' edge, and no empty strip is left under it) */
+.page--app .qc--run .gd-given-figs .gd-fig { min-width: 0; }
+/* "Can you do this?" is the heading; three equal answers, none filled */
+.page--app .qc--run .qc-ask { font-family: var(--font-heading); font-size: var(--t-lg); font-weight: 700; line-height: 1.25; color: var(--ink); }
+.page--app .qc-card__r > .qc-choices:has(> .qc-choice) { flex-direction: column; flex-wrap: nowrap; gap: var(--space-3); }
+.page--app .qc-choice { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr) 1.25rem; align-items: center; gap: var(--space-3); width: 100%; min-height: 4rem; padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4); text-align: start; font: inherit; color: var(--ink); cursor: pointer; background: var(--sheet); border: 2px solid var(--rule-strong); border-radius: var(--radius); box-shadow: 0 3px 0 var(--edge); -webkit-tap-highlight-color: var(--go-soft); }
+@media (hover: hover) { .page--app .qc--run:not(.is-still) .qc-choice:hover { border-color: var(--go); background: var(--go-soft); } }
+/* a new card: for a moment its buttons take no press (the end of a double click), and none looks pressed or pointed at
+   until the pointer moves (src/app.js qcGuard) */
+.page--app .qc--run.is-fresh button { pointer-events: none; }
+.page--app .qc--run.is-still .btn--primary:hover:not([disabled]) { background: var(--go); border-color: var(--go); }
+.page--app .qc--run.is-still .btn--ghost:hover:not([disabled]) { background: var(--sheet); border-color: var(--go); color: var(--go-ink); }
+.page--app .qc-choice:active { filter: brightness(.94); box-shadow: 0 1px 0 var(--edge); }
+.page--app .qc-choice__i { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: var(--go-soft); color: var(--go-ink); }
+@media (hover: hover) { .page--app .qc--run:not(.is-still) .qc-choice:hover .qc-choice__i { background: var(--sheet); } }
+.page--app .qc-choice__i svg { width: 1.625rem; height: 1.625rem; }
+.page--app .qc-choice__t { min-width: 0; }
+.page--app .qc-choice__w { display: block; font-family: var(--font-heading); font-size: var(--t-md); font-weight: 700; line-height: 1.25; overflow-wrap: break-word; }
+.page--app .qc-choice__s { display: block; font-size: var(--t-xs); line-height: 1.35; color: var(--ink-2); }
+.page--app .qc-choice__go { display: grid; color: var(--ink-2); }
+.page--app .qc-choice__go svg { width: 1.25rem; height: 1.25rem; }
+.page--app .qc-nogrades { font-size: var(--t-xs); color: var(--ink-2); text-wrap: pretty; }
+/* the question: its answer */
+.page--app .qc--run .diag-answer { max-width: 28rem; min-height: 3rem; }
+.page--app .qc--run .qc-choices:not(:has(> .qc-choice)) { gap: var(--space-2) var(--space-3); align-items: center; }
+/* the done screen: the starting point as "You are here" says a place: its label with a pin, then the skill, large */
+.page--app .qc-start-point { display: flex; flex-direction: column; gap: var(--space-1); }
+.page--app .qc-start-point__skill { font-size: var(--t-xl); line-height: 1.2; overflow-wrap: break-word; text-wrap: balance; }
+.page--app .qc-card--done > .qc-foot { gap: var(--space-2) var(--space-3); }
+.page--app #main #tree-diag.qc--run:has(> .qc-card--done) { margin-block-end: var(--gap-2); }
+/* under the card: "Go back"; on the first card "Been here before?" and the save code */
+.page--app .qc--run > .qc-foot { margin-top: var(--space-3); gap: var(--space-2) var(--space-3); }
+.page--app .qc--run > .qc-foot > .qc-link { margin-inline-start: calc(-1 * var(--space-2)); }
+.page--app .qc-open-foot__ask { font-size: var(--t-sm); color: var(--ink-2); }
+.page--app .qc--run > .qc-open-load { margin-top: var(--space-3); }
+@media (forced-colors: active) {
+  .page--app :is(.qc-card, .qc-scene, .qc-choice, .qc-sample) { border-color: CanvasText; }
+  .page--app .qc-scene__svg { forced-color-adjust: none; }
+  .page--app .qc-choice__i { border: 1px solid CanvasText; color: CanvasText; }
+}
+/* a phone, or a narrow column (large text): the card's two sides stack, the answers under the example */
+@container app (max-width: 43.99rem) {
+  .page--app .qc-card--two { display: flex; flex-direction: column; }   /* (as tall as src/app.js qcHold says: the answers at its bottom, at one place from card to card) */
+  .page--app .qc-card--two > .qc-card__l { flex: 1 0 auto; }
+  .page--app .qc-card--two > .qc-card__r { flex: none; }
+  .page--app .qc-card__r > .qc-nogrades { order: 1; } .page--app .qc-card__r:has(> .qc-nogrades) > .qc-choices { order: 2; }   /* (over the answers, which stay where they are on the next card) */
+  .page--app .qc-card--two > .qc-card__l { border-inline-end: 0; border-bottom: 2px dashed var(--rule); }
+  .page--app :is(.qc-card__l, .qc-card__r, .qc-card--one) { padding: var(--space-4); }
+}
+@media (max-width: 39.99rem) {
+  .page--app .qc-scene__svg--lg { display: none; }
+  .page--app :is(.qc-scene__svg--ph, .qc-scene__svg--low) { display: block; }
+  .page--app .qc--run .diag-problem { font-size: var(--t-lg); }
+  .page--app .qc--run .diag-problem.is-long { font-size: var(--t-md); }
+  .page--app .qc-card__r > .qc-choices:has(> .qc-choice) { gap: var(--space-2); }
+  .page--app .qc-choice { min-height: 3.75rem; padding-block: var(--space-1); }
+  /* large text: the same card, closer set, so the three answers come as near to one window as they can */
+  :root:is([data-text="large"], [data-text="xl"]) .page--app .qc--run > .qc-open { gap: 0; margin-bottom: var(--space-2); }
+  :root:is([data-text="large"], [data-text="xl"]) .page--app .qc-open__why { font-size: var(--t-sm); line-height: 1.35; letter-spacing: -.01em; }
+  :root:is([data-text="large"], [data-text="xl"]) .page--app :is(.qc-card__l, .qc-card__r, .qc-card--one) { gap: var(--space-2); padding: var(--space-3); }
+  :root:is([data-text="large"], [data-text="xl"]) .page--app .qc-sample { gap: var(--space-1); padding: var(--space-2) var(--space-3); }
+  :root:is([data-text="large"], [data-text="xl"]) .page--app .qc-choice { min-height: 3.125rem; padding-block: 0; }
+  :root:is([data-text="large"], [data-text="xl"]) .page--app .qc-choice__i { width: 2.25rem; height: 2.25rem; }
+  :root:is([data-text="large"], [data-text="xl"]) .page--app .qc-choice { grid-template-columns: 2.25rem minmax(0, 1fr) 1.25rem; }
+  .page--app.is-opening { gap: var(--gap-2); }   /* (the first card and "I have a save code" under it in one window) */
+}
+
+/* ---- a running session has the Practice tab: the centred column for every step. The sheet is then laid out as on a
+   tablet: the coach's card under the line it is about, "You are here" under the sheet. */
+/* (overflow-anchor: the page keeps a line's place itself when the note under it grows, never the browser) */
+.page--app.is-session #view-practice { overflow-anchor: none; }
+/* (the width is said outright: #main is a size container, so with auto margins alone it would shrink to nothing) */
+.page--app.is-session #main:has(> #view-practice:not([hidden])) { width: 100%; max-width: 46rem; margin-inline: auto; }
+/* the session's box is the bar (and, on a step with no sheet, the step's card under it): no sheet of its own */
+.page--app #ss-box[data-mode="run"] { margin: 0; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; }
+.page--app #ss-box[data-mode="run"] > .ss-head { background: var(--desk); }   /* (behind the bar's round corners while the page scrolls under it) */
+/* the one-row session bar: the step's heading, the trail with its stops, "Stop for now" */
+.page--app .ss-bar { display: flex; align-items: center; gap: var(--space-2) var(--space-4); box-sizing: border-box; min-height: 3.5rem; padding: var(--space-1) var(--space-3) var(--space-1) var(--space-6); background: var(--desk-2); border: 1px solid var(--edge); border-radius: var(--radius-lg); }
+.page--app .ss-bar > :is(#ss-step-title, .ss-bar__name) { flex: 0 1 auto; min-width: 0; margin: 0; font-family: var(--font-heading); font-size: var(--t-md); font-weight: 700; line-height: 1.2; overflow-wrap: break-word; }
+.page--app .ss-bar > .trail { flex: none; margin-inline-start: auto; }
+.page--app .ss-bar > .ss-acts { flex: none; display: flex; flex-wrap: nowrap; align-items: center; gap: var(--space-2); margin: 0; }
+.page--app .ss-bar > .ss-acts .btn { margin: 0; white-space: nowrap; }
+.page--app .ss-bar > .trail:last-child { margin-inline-end: var(--space-3); }
+@media (min-height: 30rem) {
+  .page--app.is-session #view-practice:has(> #work:not([hidden])) > #ss-box[data-mode="run"], .page--app.is-session #ss-box[data-mode="run"] > .ss-head { position: sticky; top: 0; z-index: 8; }
+}
+/* the stops' names are for a screen reader (the heading names the current step); the closing screen names them for the
+   eye too, where there is room */
+.page--app .ss-line__name { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+@container app (min-width: 45rem) {
+  .page--app .ss-bar[data-step="done"] .ss-line__name { position: static; width: auto; height: auto; margin: 0 0 0 var(--space-1); overflow: visible; clip: auto; font-weight: 700; }
+  .page--app .ss-bar[data-step="done"] > .ss-bar__name { display: none; }
+  .page--app .ss-bar[data-step="done"] > .trail { margin-inline: 0; flex: 1 1 auto; }
+  .page--app .ss-bar[data-step="done"] .trail__stop + .trail__stop { margin-inline-start: var(--space-2); }
+  .page--app .ss-bar[data-step="done"] .trail__stop + .trail__stop, .page--app .ss-bar[data-step="done"] .trail__stop + .trail__stop::before { flex: 1 1 auto; }
+  .page--app .ss-bar[data-step="done"] { padding-inline-end: var(--space-6); }
+}
+/* a narrow column: the heading says the count alone, smaller stops, "Stop" with the rest of its name for a screen reader */
+@container app (max-width: 39.99rem) {
+  .page--app .ss-bar { gap: var(--space-1) var(--space-2); padding-inline: var(--space-4) var(--space-1); }
+  .page--app .ss-bar > :is(#ss-step-title, .ss-bar__name) { font-size: var(--t-sm); }
+  .page--app .ss-bar .ss-title__step, .page--app .ss-bar .ss-stop__more { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+  .page--app .ss-bar #ss-stop { padding-inline: var(--space-2); }
+  .page--app .ss-bar #ss-stop .ss-btn__icon { display: none; }
+  .page--app .ss-bar .trail__mark { width: 1.125rem; height: 1.125rem; }
+  .page--app .ss-bar .trail__mark--s { width: 1rem; height: 1rem; }
+  .page--app .ss-bar .trail__mark svg { width: .75rem; height: .75rem; }
+  .page--app .ss-bar .trail__mark.is-end svg { width: 1.125rem; height: 1.125rem; }
+  .page--app .ss-bar .trail__mark .trail__pin { width: 1.0625rem; height: auto; margin-bottom: .15rem; }
+  .page--app .ss-bar .trail__group { gap: 2px; }
+  .page--app .ss-bar .trail__stop + .trail__stop { margin-inline-start: 2px; }
+  .page--app .ss-bar .trail__stop { gap: 2px; }
+  .page--app .ss-bar .trail__stop + .trail__stop::before { width: .5rem; }
+}
+/* ... and narrower than its one row (320 px, or large text on a phone): the trail on a row of its own */
+@container app (max-width: 20.4rem) {
+  .page--app .ss-bar { flex-wrap: wrap; justify-content: space-between; row-gap: var(--space-3); padding-block: var(--space-2); }
+  .page--app .ss-bar > .ss-acts { margin-block: calc(-1 * var(--space-2)); }
+  .page--app .ss-bar > .trail { order: 3; flex: 1 0 100%; margin-inline: 0; }
+}
+/* what the step has to say about its problem, at the top of the sheet */
+.page--app #work > .ss-notes { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-3) 0 0; }   /* (its side margins are the sheet's own: the text edge) */
+.page--app #work > .ss-notes[hidden] { display: none; }
+.page--app #work > .ss-notes .ss-note { margin: 0; font-size: var(--t-sm); color: var(--ink-2); }
+.page--app #work > .ss-notes .ss-pace { margin-top: var(--space-1); }
+/* a step with no sheet (the lesson, the review, the closing screen): its card under the bar */
+.page--app #ss-box[data-mode="run"] > .ss-stage { margin: var(--gap-2) 0 0; padding: var(--space-5) var(--space-6) var(--space-6); background: var(--sheet); border: 1px solid var(--edge); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); }
+.page--app .ss-stage .rv { max-width: none; margin: 0; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; }
+/* "checks out" at a line's end, as on the wide sheet: the column leaves the line 28rem or more */
+@container sheet (min-width: 44rem) {
+  .page--app.is-session .row-status, .page--app.is-session .sheet:not(.is-stale) .row.is-unchecked .row-status--unchecked { display: inline-flex; grid-column: 3; grid-row: 1; margin: 0 var(--space-2); padding: 0; border: 0; background: none; font-size: var(--t-xs); font-weight: 700; }
+  .page--app.is-session .row-status .ico { display: none; }
+  .page--app.is-session .row-status--ok { color: var(--ok); }
+  .page--app.is-session .row-status--unchecked { color: var(--ink-2); }
+  .page--app.is-session .row-status__words { text-transform: lowercase; }
+  .page--app.is-session .row-status__words::first-letter { text-transform: none; }
+}
+/* the check row stays at the bottom of the window while its own place is below it (a phone pins the button alone, step R2);
+   its Enter tip waits outside a session */
+@media (min-width: 40rem) and (min-height: 30rem) {
+  .page--app.is-session #main #view-practice #work:not(.is-warm):not(.is-asking):not(.is-solved):not(.is-exit-open) > .check-row { position: sticky; bottom: 0; z-index: 6; margin: 0; padding: var(--space-3) var(--space-5) var(--space-3) var(--text-edge); background: var(--sheet); border-top: 1px solid var(--pin-edge, transparent); }
+  .page--app.is-session #work.is-pinned { --pin-edge: var(--rule-strong); }   /* (its edge shows while it is pinned, as at the foot of the lesson) */
+  .page--app.is-session #work > .check-row > .check-hint { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+  :root:has(.page--app.is-session #view-practice:not([hidden]) #work:not([hidden])) { scroll-padding-bottom: 5.5rem; }
+}
+/* nothing to say yet: no empty card (src/app.js quietStart: line 1 is done for the student and they have not checked) */
+.page--app.is-session #work.is-quiet > #feedback { display: none; }
+/* the last question until its first Check: Check my work is at its own place, under "How sure are you …" (pinned, it lay
+   over the choices) */
+@media (max-width: 39.99rem) {
+  .page--app.is-session #main #view-practice #work.is-exit-open > .check-row > #btn-check { position: static; box-shadow: 0 3px 0 var(--go-edge); }
+  .page--app.is-session #work.is-exit-open::after { display: none; }
+  .page--app.is-session #main #work.is-exit-open:not(.is-warm):not(.is-asking) { padding-bottom: var(--space-4); }
+}
+/* one left edge on the sheet: a plain note's words start where the problem's and the lines' do (the amber card keeps its
+   width and its bar), and "You are here" under the sheet starts at the bar's own edge */
+.page--app.is-session #work > #feedback:has(> #feedback-body > .verdict--info) { padding-inline-start: var(--text-edge); margin-inline-start: 0; }
+.page--app.is-session #work.note-under > #feedback:has(> #feedback-body > .verdict--info) { padding-inline-start: calc(var(--text-edge) - 6px); }
+.page--app.is-session #view-practice > #here { padding-inline: var(--space-6); }
+@media (max-width: 39.99rem) { .page--app.is-session #view-practice > #here { margin-inline: -16px; padding-inline: 16px; border-inline: 0; border-radius: 0; } }
+/* the band's line about the last question ("You fixed it.") */
+.page--app .solved-band .ss-exit-line { font-weight: 700; color: var(--ink); }
+/* a phone: the bar and every step's card run edge to edge under the top bar, their words at 16 px, as the practice sheet's */
+@media (max-width: 39.99rem) {
+  .page--app.is-session #view-practice > #ss-box[data-mode="run"] { margin: calc(-1 * var(--gap-3)) -16px calc(-1 * var(--gap-2)); }
+  .page--app .ss-bar { border-width: 0 0 1px; border-radius: 0; padding-inline-start: 16px; }
+  .page--app #ss-box[data-mode="run"] > .ss-stage { margin: 0; padding: var(--space-4) 16px; border-width: 0 0 1px; border-radius: 0; }
+  .page--app.is-session #work { border-top: 0; }
+}
+
+/* ---- the lesson (Learn): "The idea" and "An example"; its lines inside the card; Move and Why at reading size; the way
+   on stays at the bottom of the window while the lesson scrolls */
+.page--app .ss-stage > .ss-learn__label { margin: var(--space-1) 0 0; }
+.page--app .ss-stage .ss-idea { padding-left: 1.25rem; }
+.page--app .ss-stage .ss-idea__line { font-size: var(--t-md); }
+.page--app .ss-learn__idea { display: flex; flex-direction: column; gap: var(--space-3); }
+@container app (min-width: 45rem) { .page--app .ss-learn__idea:has(> .ss-idea__pic) { display: grid; grid-template-columns: minmax(0, 12fr) minmax(0, 13fr); align-items: center; gap: var(--space-5); } }
+.page--app .ss-idea__pic { margin: 0; padding: var(--space-3); display: flex; flex-direction: column; gap: var(--space-1); background: var(--sheet); border: 1px solid var(--edge); border-radius: var(--radius); }
+.page--app .ss-idea__pic svg, .page--app .ss-stage .next-pic svg { display: block; max-width: 100%; height: auto; }
+.page--app .ss-stage > .exm-card { background: var(--sheet-2); border: 1px solid var(--edge); border-radius: var(--radius); padding: var(--space-4); }
+.page--app .ss-stage .ex-problem { font-size: var(--t-lg); }
+.page--app .ss-stage :is(.ex-move, .ex-why) { font-size: var(--t-sm); color: var(--ink); }
+.page--app .ss-stage .next-pic { margin: var(--space-2) 0; }
+.page--app .ss-stage > .ss-acts:has(#ss-learn-go) { z-index: 4; align-items: center; gap: var(--space-2) var(--space-3); margin: 0 calc(-1 * var(--space-6)) calc(-1 * var(--space-6)); padding: var(--space-3) var(--space-6) var(--space-4); background: var(--sheet); border-top: 1px solid var(--rule); border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
+@media (min-height: 30rem) { .page--app .ss-stage > .ss-acts:has(#ss-learn-go) { position: sticky; bottom: 0; } }
+@media (max-width: 39.99rem) {
+  .page--app .ss-stage > .ss-acts:has(#ss-learn-go) { margin: 0 -16px calc(-1 * var(--space-4)); padding: var(--space-3) 16px; border-radius: 0; }
+  .page--app .ss-stage > .ss-acts:has(#ss-learn-go) #ss-learn-go { flex: 1 1 auto; justify-content: center; }
+}
+/* the closing screen: every box as wide as the column, the skill beside its small map */
+.page--app .ss-stage > .ss-code { max-width: none; }
+.page--app .ss-stage .ss-practiced { column-gap: var(--space-6); }
+.page--app .ss-stage .ss-practiced .tree-strip__pic { flex: 0 0 auto; }
+
+/* ---- the Quick review by itself: the same column and the same 16 px on a phone */
+.page--app .rv { width: 100%; max-width: 46rem; margin-inline: auto; padding: var(--space-5) var(--space-6); border: 1px solid var(--edge); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); }
+@media (max-width: 39.99rem) { .page--app .rv { width: auto; margin-inline: -16px; padding: var(--space-4) 16px; border-inline: 0; border-radius: 0; } }
+
+/* "Read ... aloud": the speaker starts at the words' own edge on these screens */
+.page--app :is(.qc--run, .ss-stage, .rv) .speak { margin: calc(-1 * var(--space-1)) 0 calc(-1 * var(--space-1)) calc(-1 * var(--space-2) - 2px); }   /* (44 px tall to press, a line's height to the eye) */
+
+/* ---- Regents practice: the set's trail beside "Question n of m", in view while the question scrolls */
+.page--app .rg-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4) var(--space-5); }
+.page--app .rg-bar > .rg-title { flex: 0 1 auto; min-width: 0; }
+.page--app .rg-bar > .trail { flex: none; }
+@media (min-height: 30rem) { .page--app #regents[data-phase="mc"] .rg-bar { position: sticky; top: 0; z-index: 5; margin-inline: calc(-1 * var(--sheet-pad)) calc(-1 * var(--sheet-end)); padding: var(--space-2) var(--sheet-end) var(--space-2) var(--sheet-pad); background: var(--sheet); } }

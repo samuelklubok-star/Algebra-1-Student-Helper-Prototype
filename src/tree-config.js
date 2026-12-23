@@ -190,6 +190,9 @@
           quadratics: 'quad-factor-solve', statistics: 'stat-five-number-iqr' },
         perBranch: { foundations: 2, 'linear-equations': 2, expressions: 1, 'linear-functions': 1, functions: 1 },
         maxQuestions: 6, maxCards: 10, secondsPerCard: 8, level: 2, minItems: 3, probes: 'branch', gates: 'now', maxStartHere: 3,
+        // a press within this many ms of a card's change is the end of the press on the card before it (a double click, a
+        // double tap, a key held down): it is not taken (src/app.js qcFresh). 0: every press is taken
+        pressGuardMs: 400,
         start: { rule: 'near', sameBranch: true }
       },
       // the Equations region check walks the equation-solving chain (distributing, then fractions and decimals), so those

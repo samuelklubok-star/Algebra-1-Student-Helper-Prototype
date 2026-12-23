@@ -1,11 +1,11 @@
 - region "Today’s session":
+  - heading "Review" [level=2]
   - 'list "Today’s session, step 1 of 5: Review."':
     - listitem: Review (you are here)
     - listitem: Learn (coming up)
     - listitem: Practice (coming up)
     - listitem: One more on your own (coming up)
     - listitem: Done (coming up)
-  - heading "Review" [level=2]
   - button "Stop for now"
   - region "Quick review":
     - heading "Question 1 of 2" [level=3]

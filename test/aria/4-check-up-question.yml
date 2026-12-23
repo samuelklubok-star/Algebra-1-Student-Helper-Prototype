@@ -1,11 +1,13 @@
 - region "Quick check-up":
+  - paragraph: Quick check-up
+  - paragraph: Take your time.
   - paragraph: Just getting started.
   - heading "Try this one" [level=3]
   - paragraph:
     - button "Solve"
     - text: 7x = 21
-  - paragraph: Type just the answer.
   - button "Read the question aloud"
+  - paragraph: Type just the answer.
   - textbox "Your answer":
     - /placeholder: Like x = 2.5
   - group "Insert a math symbol":

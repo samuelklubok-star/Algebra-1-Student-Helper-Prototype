@@ -102,7 +102,7 @@
       parabola: { samples: 48, span: 3 },
       dataPlot: { maxValues: 40, maxTicks: 25 },
       contrast: { autoShowPerVisit: 2, positiveOnly: true, minFrame: 230, gap: 16, examples: {} },
-      plotExample: { maxPoints: 3, maxCoord: 9, minSpan: 4, cell: 44, maxHeight: 280 },
+      plotExample: { maxPoints: 3, maxCoord: 9, minSpan: 7, cell: 44, maxHeight: 266 },
       twoTables: { rows: 3 }, timesChain: { maxSteps: 4, steps: 3 }, fractionStrips: { maxParts: 12 }, percentBar: { maxTimes: 3 }, numberCards: { maxCards: 12 },
       found: { on: true, kinds: ['balance', 'cross', 'roots', 'median'], span: 8, maxSquares: 24, maxHeight: 240 },
       // the same as src/pictures-config.js (it wins): with no config, every plot that could show the value asked waits
@@ -113,7 +113,7 @@
       tools: { plot: 'points', move: 'points', cross: 'points', line: 'line', numline: 'numline', ineq: 'ineq', curve: 'curve' },
       steps: [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000],
       maxCells: 30, maxCellsExact: 60, minHalf: 10, slack: 3, round: 5, around: 4, crossReach: 20, halfTap: 0.2, minCell: 9, maxHeight: 460, labelGapX: 26, labelGapY: 18,
-      maxPoints: 8, samples: 200, numline: { height: 78 }, given: { maxCells: 20, optionWidth: 230 }
+      maxPoints: 8, samples: 200, numline: { height: 78 }, given: { maxCells: 20, optionWidth: 230, labelX: 16, labelY: 13, stretch: 1.7 }
     }
   };
   function configOf(opts) {
@@ -1644,8 +1644,10 @@
   }
   // grid lines (every step), the axes, and the tick numbers (as many as fit; with `even`, when a square is the same
   // number across and up, both axes count by the same number of squares)
-  function gridAxes(shapes, G, win, C, even) {
-    var xv, yv, k;
+  // (every, a given picture: { every, everyY } squares between two numbers, no number on the frame's own lines, halos;
+  // dots: the y values with a dot on the y axis, whose numbers stand a little further from it)
+  function gridAxes(shapes, G, win, C, even, every) {
+    var xv, yv, k, tc = every ? 'gd-tick gd-tick--halo' : 'gd-tick', nc = every ? 'gd-axis-name gd-tick--halo' : 'gd-axis-name';
     shapes.push(rect(G.x0, G.y0, G.w, G.h, 'gd-plot'));
     var x1 = Math.ceil(win.xmin / win.xStep - 1e-7), x2 = Math.floor(win.xmax / win.xStep + 1e-7), y1 = Math.ceil(win.ymin / win.yStep - 1e-7), y2 = Math.floor(win.ymax / win.yStep + 1e-7);
     for (k = x1; k <= x2; k++) { xv = r6(k * win.xStep); if (xv !== 0) shapes.push(line(G.X(xv), G.y0, G.X(xv), G.y0 + G.h, 'gd-gridline')); }
@@ -1655,12 +1657,24 @@
     shapes.push(line(ax, G.y0, ax, G.y0 + G.h, 'gd-axis'));
     var kx = Math.max(1, Math.ceil(C.labelGapX / (G.w / Math.max(1, x2 - x1)))), ky = Math.max(1, Math.ceil(C.labelGapY / (G.h / Math.max(1, y2 - y1))));
     if (even && win.xStep === win.yStep) kx = ky = Math.max(kx, ky);
-    var below = G.y0 + G.h - ay >= 16, left = ax - G.x0 >= 30, ticks = [];
-    for (k = x1; k <= x2; k++) if (k !== 0 && k % kx === 0) { xv = r6(k * win.xStep); shapes.push(text(G.X(xv), below ? ay + 11 : ay - 9, fmt(xv), 'gd-tick')); ticks.push(fmt(xv)); }
-    for (k = y1; k <= y2; k++) if (k !== 0 && k % ky === 0) { yv = r6(k * win.yStep); shapes.push(text(left ? ax - 4 : ax + 4, G.Y(yv), fmt(yv), 'gd-tick', { anchor: left ? 'end' : 'start' })); ticks.push(fmt(yv)); }
-    if (win.xmin <= 0 && win.xmax >= 0 && win.ymin <= 0 && win.ymax >= 0) shapes.push(text(left ? ax - 4 : ax + 4, below ? ay + 11 : ay - 9, '0', 'gd-tick', { anchor: left ? 'end' : 'start' }));
-    shapes.push(text(G.x0 + G.w - 2, ay - 8, 'x', 'gd-axis-name', { anchor: 'end' }));
-    shapes.push(text(ax + 8, G.y0 + 8, 'y', 'gd-axis-name', { anchor: 'start' }));
+    if (every) { kx = every.every; ky = every.everyY; }
+    var below = G.y0 + G.h - ay >= 16, left = ax - G.x0 >= 30, ticks = [], up = -9, down = 11, zero = true, nameY = -8, off;
+    if (every) {
+      // the numbers of the two axes never meet: with low squares the x axis's go over it when the y axis counts down right
+      // under it, and 0 is left out when its neighbour is too near
+      down = 9; up = -8;
+      if (below && G.cy < 17 && y1 < -1 && ay - G.y0 >= 14) { below = false; nameY = 10; }
+      if (!below && nameY < 0) nameY = up - 11;
+      zero = G.cx >= 24 && G.cy >= 17;
+    }
+    for (k = x1; k <= x2; k++) if (k !== 0 && k % kx === 0 && !(every && (k === x1 || k === x2))) { xv = r6(k * win.xStep); shapes.push(text(G.X(xv), below ? ay + down : ay + up, fmt(xv), tc)); ticks.push(fmt(xv)); }
+    for (k = y1; k <= y2; k++) if (k !== 0 && k % ky === 0 && !(every && (k === y1 || k === y2))) { yv = r6(k * win.yStep); off = every && every.dots.indexOf(yv) >= 0 ? 8 : 4; shapes.push(text(left ? ax - off : ax + off, G.Y(yv), fmt(yv), tc, { anchor: left ? 'end' : 'start' })); ticks.push(fmt(yv)); }
+    if (zero && win.xmin <= 0 && win.xmax >= 0 && win.ymin <= 0 && win.ymax >= 0) shapes.push(text(left ? ax - 4 : ax + 4, below ? ay + down : ay + up, '0', tc, { anchor: left ? 'end' : 'start' }));
+    shapes.push(text(G.x0 + G.w - 2, ay + nameY, 'x', nc, { anchor: 'end' }));
+    // a given picture's axis names stand clear of its numbers: "y" on the side the y axis's numbers are not, and at the
+    // axis's other end when the x axis's numbers have its place
+    var yLeft = every && !left && ax - G.x0 >= 15, yLow = every && !below && ay - G.y0 < 30;
+    shapes.push(text(yLeft ? ax - 8 : ax + 8, yLow ? G.y0 + G.h - 8 : G.y0 + 8, 'y', nc, { anchor: yLeft ? 'end' : 'start' }));
     return ticks;
   }
   // a polyline cut to a box: the pieces inside it
@@ -1870,22 +1884,55 @@
     return { ok: true, model: 'grid', width: W, height: H, shapes: shapes, text: txt, labels: labels, ticks: ticks,
       plot: { x0: x0, y0: 0, w: r2(x1 - x0), h: H, xmin: F.xmin, xmax: F.xmax, ymin: 0, ymax: 0 } };
   }
-  // one square of a given picture's window: the first of `steps` with at most given.maxCells squares across the window
-  function gridStep(span, C) {
-    var list = C.steps.filter(function (s) { return s >= 1; }).sort(function (a, b) { return a - b; }), i;
-    for (i = 0; i < list.length; i++) if (span / list[i] <= C.given.maxCells) return list[i];
-    var s = list[list.length - 1];
-    while (span / s > C.given.maxCells) s *= 10;
-    return s;
+  // The picture of a graph the problem gives (step R6's review: a student counts squares on it). Its window is what the
+  // engine says the problem shows, rounded outward to whole squares with at least one square past every point the problem
+  // names. A square is the first of `steps` with at most given.maxCells squares across that leaves every line room for its
+  // number (given.labelX / labelY px, more for a longer number): every line has its number, none is skipped, so counting a
+  // rise by the numbers is right. The numbers of the two edge lines are left out (the frame would strike them). The squares
+  // are square unless the numbers of the x axis need more room (up to given.stretch times as wide as tall).
+  // maxH (the check-up's cards): the tallest the picture may be; it is laid out for that room, never shrunk to it.
+  // named: the points the problem's own words name ("the line through (1, −4) and (4, −13)"), marked with a dot; never a
+  // point the student has to find. all: the named points of every graph to choose from (their pictures share one window).
+  function givenFit(lo, hi, pts, room, need, C) {
+    var list = C.steps.filter(function (s) { return s >= 1; }).sort(function (a, b) { return a - b; }), i = 0, s, a, b, n;
+    for (;;) {
+      s = i < list.length ? list[i] : list[list.length - 1] * Math.pow(10, i - list.length + 1);
+      a = Math.floor(lo / s + 1e-9) * s; b = Math.ceil(hi / s - 1e-9) * s;
+      while (pts.some(function (p) { return p - a < s - 1e-9; })) a -= s;
+      while (pts.some(function (p) { return b - p < s - 1e-9; })) b += s;
+      n = Math.round((b - a) / s);
+      if ((n <= C.given.maxCells && room / n >= need(a, b, s)) || i > list.length + 6) return { min: r6(a), max: r6(b), step: s, cells: n };
+      i++;
+    }
   }
-  function givenGraph(fns, win0, W, C, words, letter) {
-    var win = { xmin: win0.xmin, xmax: win0.xmax, ymin: win0.ymin, ymax: win0.ymax }, shapes = [];
-    win.xStep = gridStep(win.xmax - win.xmin, C); win.yStep = gridStep(win.ymax - win.ymin, C);
-    var G = gridGeom(win, W, C), ticks = gridAxes(shapes, G, win, C);
+  function givenGraph(fns, win0, W, C, words, letter, maxH, all) {
+    var shapes = [], pts = all || namedOf(fns), avW = W - 2 * GRID_MARGIN, avH = (maxH > 0 ? maxH : C.maxHeight) - 2 * GRID_MARGIN;
+    // the widest number of the x axis, about 7 px a character of the 11 px type
+    var fx = givenFit(win0.xmin, win0.xmax, pts.map(function (p) { return p.x; }), avW, function (a, b, s) { return Math.max(C.given.labelX, 7 * Math.max(fmt(r6(a + s)).length, fmt(r6(b - s)).length) + 5); }, C);
+    var fy = givenFit(win0.ymin, win0.ymax, pts.map(function (p) { return p.y; }), avH, function () { return C.given.labelY; }, C);
+    var win = { xmin: fx.min, xmax: fx.max, ymin: fy.min, ymax: fy.max, xStep: fx.step, yStep: fy.step };
+    var needX = Math.max(C.given.labelX, 7 * Math.max(fmt(r6(fx.min + fx.step)).length, fmt(r6(fx.max - fx.step)).length) + 5);
+    var cy = Math.min(avW / fx.cells, avH / fy.cells), cx = Math.min(avW / fx.cells, Math.max(cy, Math.min(needX, cy * C.given.stretch)));
+    var w = cx * fx.cells, h = cy * fy.cells, x0 = GRID_MARGIN, y0 = GRID_MARGIN;
+    var G = { x0: x0, y0: y0, w: w, h: h, cx: cx, cy: cy, width: Math.ceil(w + 2 * GRID_MARGIN), height: h + 2 * GRID_MARGIN,
+      X: function (x) { return r2(x0 + (x - win.xmin) / (win.xmax - win.xmin) * w); }, Y: function (y) { return r2(y0 + h - (y - win.ymin) / (win.ymax - win.ymin) * h); } };
+    // the numbers go over the curves, each with a halo of the sheet (src/pictures.css), so no line runs through one
+    var axes = [], ticks = gridAxes(axes, G, win, C, false, { every: Math.max(1, Math.ceil(needX / cx - 1e-9)), everyY: Math.max(1, Math.ceil(C.given.labelY / cy - 1e-9)),
+      dots: namedOf(fns).filter(function (p) { return p.x === 0; }).map(function (p) { return r6(p.y); }) });
+    var isLabel = function (s) { return s.type === 'text'; };
+    shapes = axes.filter(function (s) { return !isLabel(s); });
     fns.forEach(function (Fn) { shapes = shapes.concat(fnShapes(Fn, G, win, C, 'gd-given')); });
+    shapes = shapes.concat(axes.filter(isLabel));
+    namedOf(fns).forEach(function (p) { shapes.push(circle(G.X(p.x), G.Y(p.y), 4.5, 'gd-given-pt gd-given-named')); });
     if (letter) shapes.push(text(G.x0 + 6, G.y0 + 12, letter, 'gd-letter', { anchor: 'start' }));
     var txt = letter ? [{ key: 'gd-given-option', params: { letter: letter, what: words || '' } }] : words ? [{ key: 'gd-given', params: { what: words } }] : [{ key: 'gd-given-plain' }];
-    return { ok: true, model: 'given', letter: letter || null, width: W, height: r2(G.height), shapes: shapes, text: txt, labels: (words ? [words] : []).concat(letter ? [letter] : []), ticks: ticks };
+    return { ok: true, model: 'given', letter: letter || null, width: G.width, height: r2(G.height), shapes: shapes, text: txt, labels: (words ? [words] : []).concat(letter ? [letter] : []), ticks: ticks,
+      win: win, named: namedOf(fns), cell: { w: r2(cx), h: r2(cy) } };
+  }
+  function namedOf(fns) {
+    var out = [];
+    (fns || []).forEach(function (Fn) { (Fn.named || []).forEach(function (p) { if (!out.some(function (q) { return q.x === p.x && q.y === p.y; })) out.push({ x: p.x, y: p.y }); }); });
+    return out;
   }
   function givenTable(tb, W, words) {
     var cols = tb.xs.length + 1, rows = tb.names.length + 1, cw = Math.min(56, Math.floor((W - 2 * PAD) / cols)), rh = 26, shapes = [], labels = [], x0 = PAD, y0 = PAD, r, c;
@@ -1900,14 +1947,16 @@
     return { ok: true, model: 'givenTable', width: Math.max(cw * cols + 2 * PAD, 120), height: rh * rows + 2 * PAD, shapes: shapes, text: words ? [{ key: 'gd-given-table', params: { what: words } }] : [{ key: 'gd-given-plain' }], labels: labels, ticks: [] };
   }
   // the pictures of what a read, compare, choose or cross problem gives (P.graph.draw); opts.words: { main, options:
-  // { A: … } } in the page's language, the problem's own description; opts.skipFns: the graphs are on the grid already
+  // { A: … } } in the page's language, the problem's own description; opts.skipFns: the graphs are on the grid already;
+  // opts.maxHeight: the tallest the problem's own graph may be, in px (left out: the config's)
   function givenScenes(P, opts) {
     var C = gcfg(opts), cfg = configOf(opts), out = [];
     if (!P || !P.ok || P.kind !== 'graph' || !P.graph || !P.graph.draw || !P.graph.draw.window) return out;
     var d = P.graph.draw, words = (opts && opts.words) || {}, W = Math.max(cfg.minWidth, Math.min(C.maxWidth || cfg.visuals.maxWidth, opts && opts.width ? Math.floor(opts.width) : cfg.width));
-    if (d.fns && d.fns.length && !(opts && opts.skipFns)) out.push(givenGraph(d.fns, d.window, W, C, words.main || '', null));
+    var all = namedOf((d.fns || []).concat.apply([], (d.options || []).map(function (o) { return o.fns; })));
+    if (d.fns && d.fns.length && !(opts && opts.skipFns)) out.push(givenGraph(d.fns, d.window, W, C, words.main || '', null, (opts && opts.maxHeight) || 0));
     if (d.table) out.push(givenTable(d.table, W, words.main || ''));
-    (d.options || []).forEach(function (o) { out.push(givenGraph(o.fns, d.window, Math.min(W, C.given.optionWidth), C, (words.options || {})[o.letter] || '', o.letter)); });
+    (d.options || []).forEach(function (o) { out.push(givenGraph(o.fns, d.window, Math.min(W, C.given.optionWidth), C, (words.options || {})[o.letter] || '', o.letter, 0, all)); });
     return out;
   }
 
@@ -1944,9 +1993,17 @@
       if (Math.round(pts[i].x) !== pts[i].x || Math.round(pts[i].y) !== pts[i].y || Math.abs(pts[i].x) > C.maxCoord || Math.abs(pts[i].y) > C.maxCoord) return refuse('plotExample', 'shape');
     }
     var xr = rangeAround(pts.map(function (p) { return p.x; }), C.minSpan), yr = rangeAround(pts.map(function (p) { return p.y; }), C.minSpan);
-    var cell = Math.min(C.cell, (W - 2 * PAD) / (xr[1] - xr[0]), C.maxHeight / (yr[1] - yr[0])), gw = cell * (xr[1] - xr[0]), gh = cell * (yr[1] - yr[0]);
-    var x0 = PAD + Math.max(0, (W - 2 * PAD - gw) / 2), y0 = PAD, g = grid(x0, y0, gw, gh, xr, yr), shapes = [], txt = [{ key: 'vz-plot' }];
+    // step R6: the grid reads as a grid: a number at every line along its left and bottom edges (outside the frame, so
+    // they never sit on an arrow's label) and the axes' names. They are the grid's own numbers, not words of the scene.
+    var mL = 20, mB = 16;
+    var cell = Math.min(C.cell, (W - 2 * PAD - mL) / (xr[1] - xr[0]), C.maxHeight / (yr[1] - yr[0])), gw = cell * (xr[1] - xr[0]), gh = cell * (yr[1] - yr[0]);
+    var x0 = PAD + mL + Math.max(0, (W - 2 * PAD - mL - gw) / 2), y0 = PAD, g = grid(x0, y0, gw, gh, xr, yr), shapes = [], txt = [{ key: 'vz-plot' }];
     axes(shapes, g, x0, y0, gw, gh, xr, yr);
+    for (var tx = Math.ceil(xr[0]); tx <= xr[1]; tx++) shapes.push(text(g.X(tx), y0 + gh + 10, fmt(tx), 'vz-tick__label'));
+    // (the stylesheet centres these labels on their point: each is placed by its middle)
+    for (var ty = Math.ceil(yr[0]); ty <= yr[1]; ty++) shapes.push(text(x0 - 11, g.Y(ty), fmt(ty), 'vz-tick__label'));
+    shapes.push(text(x0 + gw - 9, g.Y(0) - 9, 'x', 'vz-axis__name'));
+    shapes.push(text(g.X(0) + 9, y0 + 9, 'y', 'vz-axis__name'));
     pts.forEach(function (p) {
       if (p.x === 0 && p.y === 0) { txt.push({ key: 'vz-plot-origin' }); return; }
       txt.push({ key: 'vz-plot-point', params: { x: p.xs, y: p.ys } });
@@ -1958,9 +2015,10 @@
       }
       if (p.y !== 0) {
         shapes = shapes.concat(arrow(g.X(p.x), g.Y(0), g.X(p.x), g.Y(p.y), 'vz-step'));
-        // beside the arrow, away from the y axis (the other side when the panel ends there); about 32 px each way of its middle
-        var vx = g.X(p.x) + (p.x < 0 ? -38 : 38);
-        if (vx + 32 > W - PAD || vx - 32 < PAD) vx = g.X(p.x) + (p.x < 0 ? 38 : -38);
+        // beside the arrow, away from the y axis (the other side when the panel ends there); about 40 px each way of its
+        // middle (step R6: "down 6" ran over the panel's right edge; the room is counted for the longest words)
+        var vx = g.X(p.x) + (p.x < 0 ? -44 : 44);
+        if (vx + 40 > W - PAD || vx - 40 < PAD) vx = g.X(p.x) + (p.x < 0 ? 44 : -44);
         shapes.push(text(vx, g.Y(p.y / 2), String(Math.abs(p.y)), 'vz-step__label', { key: p.y > 0 ? 'vz-plot-lab-up' : 'vz-plot-lab-down' }));
         txt.push({ key: p.y > 0 ? 'vz-plot-go-up' : 'vz-plot-go-down', params: { n: String(Math.abs(p.y)) } });
       }
@@ -1970,7 +2028,7 @@
       // each point's own label past its arrow; (0, 0) only a dot where the axes cross (its words say so), clear of the labels
       if (p.x !== 0 || p.y !== 0) shapes.push(text(g.X(p.x), g.Y(p.y) + (p.y < 0 ? 14 : -12), '(' + p.xs + ', ' + p.ys + ')', 'vz-point__label'));
     });
-    return { ok: true, model: 'plotExample', width: W, height: y0 + gh + PAD, shapes: shapes, text: txt, labels: [], points: pts.map(function (p) { return { x: p.x, y: p.y }; }) };
+    return { ok: true, model: 'plotExample', width: W, height: y0 + gh + mB + PAD, shapes: shapes, text: txt, labels: [], points: pts.map(function (p) { return { x: p.x, y: p.y }; }) };
   }
 
   // ------------------------------------------------------------------ the later units (December 2026 review, 2.5)
