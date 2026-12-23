@@ -2713,15 +2713,14 @@ a { color: var(--go-ink); }
 .page--app .ss-code { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
 .page--app .ss-code > .ss-code__title { margin: 0; }
 .page--app .ss-code > :not(.ss-code__title):not(.btn) { flex-basis: 100%; }
-.page--app .ss-line__step.is-now[data-step="done"] .ss-line__mark { display: inline-grid; color: var(--ok); }
 @media (forced-colors: active) { .page--app .ss-close__head > .ss-close__disc { forced-color-adjust: none; background: CanvasText; color: Canvas; } .page--app .ss-code { border-color: CanvasText; } .page--app .te-mini__dot.is-lit:is(.is-done, .is-here) { fill: CanvasText; stroke: CanvasText; } .page--app .te-mini__role path { stroke: Canvas; } }
 .page--app .explain select { text-overflow: ellipsis; overflow: hidden; white-space: nowrap; padding-inline-end: var(--space-6); }
 :root { scroll-padding-top: var(--stick-top, 0px); }
 .page--app:is(.is-opening, .is-session:has(> #main > #view-practice:not([hidden]))) > .foot { width: 100%; max-width: min(46rem, calc(100% - 32px)); margin-inline: auto; }
 .page--app .trail { display: flex; align-items: center; list-style: none; margin: 0; padding: 0; font-size: var(--t-xs); }
-.page--app .trail__stop { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--ink-2); }
-.page--app .trail__stop + .trail__stop::before { content: ''; flex: none; width: 1.25rem; margin-inline-end: 0; border-top: 3px dashed var(--rule-strong); }
-.page--app .trail__stop + .trail__stop { margin-inline-start: var(--space-2); }
+.page--app .trail__stop { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--ink-2); }
+.page--app .trail__stop + .trail__stop::before { content: ''; flex: none; width: 1.125rem; border-top: 3px dashed var(--rule-strong); }
+.page--app .trail__stop + .trail__stop { margin-inline-start: var(--space-1); }
 .page--app .trail__stop.is-done + .trail__stop::before { border-top: 3px solid var(--ok); }
 .page--app .trail__stop.is-walked + .trail__stop::before { border-top: 3px solid var(--go); }
 .page--app .trail__group { display: inline-flex; align-items: center; gap: var(--space-1); }
@@ -2842,9 +2841,9 @@ a { color: var(--go-ink); }
 }
 .page--app .ss-line__name, .page--app .ss-bar[data-step="done"] > .ss-bar__name.is-off { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
 @container app (min-width: 45rem) {
-  .page--app .ss-bar:is([data-step="learn"], [data-step="done"]) .ss-line__name { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; font-weight: 700; }
-  .page--app .ss-bar[data-step="learn"] .trail__group > :first-child { width: 1.375rem; height: 1.375rem; }
-  .page--app .ss-bar[data-step="learn"] .trail__group > :not(:first-child), .page--app .ss-bar[data-step="done"] > .ss-bar__name { display: none; }
+  .page--app .ss-bar:is([data-step="learn"]:not(:has(.trail__stop:nth-child(5))), [data-step="done"]) .ss-line__name { position: static; width: auto; height: auto; margin: 0 0 0 var(--space-1); overflow: visible; clip: auto; font-weight: 700; }
+  .page--app .ss-bar[data-step="learn"]:not(:has(.trail__stop:nth-child(5))) .trail__group > :first-child { width: 1.375rem; height: 1.375rem; }
+  .page--app .ss-bar[data-step="learn"]:not(:has(.trail__stop:nth-child(5))) .trail__group > :not(:first-child), .page--app .ss-bar[data-step="done"] > .ss-bar__name { display: none; }
   .page--app .ss-bar[data-step="done"] > .trail { margin-inline: 0; flex: 1 1 auto; }
   .page--app .ss-bar[data-step="done"] .trail__stop + .trail__stop, .page--app .ss-bar[data-step="done"] .trail__stop + .trail__stop::before { flex: 1 1 auto; }
   .page--app .ss-bar[data-step="done"] { padding-inline-end: var(--space-6); }

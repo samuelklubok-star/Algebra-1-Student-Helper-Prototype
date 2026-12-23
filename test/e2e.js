@@ -1881,8 +1881,10 @@ async function quickChecks(browser) {
     ok('quick, keyboard: card 1 (the dots, no count since December 20, 2026), focus on its heading, the warm-up skill, a sample', sc.kind === 'card' && sc.n === 1 && sc.focus === 'qc-head' && sc.skill === F[0] && !!(await page.$('#qc-sample')) && !/Card \d|of up to/.test(sc.text), JSON.stringify(sc));
     const desc = require('../data/skills.json').find((x) => x.id === F[0]).studentDescription;
     ok('quick: the card shows the first sentence of the student description, not the name', (await text(page, '#qc-head')) === desc.split(/(?<=[.!?])\s/)[0].trim(), await text(page, '#qc-head'));
-    const labels = await page.$$eval('.qc-choices button', (bs) => bs.map((b) => ({ t: b.textContent, h: b.getBoundingClientRect().height, icon: !!b.querySelector('[aria-hidden="true"]') })));
-    ok('quick: three buttons in words with icons, each at least 44 px tall', labels.map((x) => x.t.replace(/^\W+/, '')).join('|') === 'I can do this|Not sure|New to me' && labels.every((x) => x.h >= 44 && x.icon), JSON.stringify(labels));
+    // (step R6: three equal answers: each has a quiet line under its words, and all three are drawn the same, none filled)
+    const labels = await page.$$eval('.qc-choices button', (bs) => bs.map((b) => { const c = getComputedStyle(b), i = getComputedStyle(b.querySelector('.qc-choice__i')); return { t: b.querySelector('.qc-choice__w').textContent, sub: b.querySelector('.qc-choice__s').textContent, h: b.getBoundingClientRect().height, w: Math.round(b.getBoundingClientRect().width), icon: !!b.querySelector('[aria-hidden="true"]'), filled: b.classList.contains('btn--primary'), look: [c.backgroundColor, c.borderTopColor, c.borderTopWidth, c.color, i.backgroundColor, i.color].join('|') }; }));
+    ok('quick: three buttons in words with icons and a quiet line each, at least 44 px tall', labels.map((x) => x.t).join('|') === 'I can do this|Not sure|New to me' && labels.map((x) => x.sub).join('|') === ['qc-can-sub', 'qc-not-sure-sub', 'qc-new-sub'].map((k) => require('../src/strings.js').en[k]).join('|') && labels.every((x) => x.h >= 44 && x.icon), JSON.stringify(labels));
+    ok('quick: the three answers are equal: the same size, the same colours, none filled', labels.every((x) => !x.filled && x.h === labels[0].h && x.w === labels[0].w && x.look === labels[0].look), JSON.stringify(labels));
     await tabKey(page);
     ok('quick, keyboard: Tab from the heading reaches "I can do this"', (await page.evaluate(() => document.activeElement.id)) === 'qc-can');
     await page.keyboard.press('Enter');
@@ -2113,9 +2115,9 @@ async function quickChecks(browser) {
     ok('quick, Spanish: the intro', !(await text(page, '#tree-diag')).includes('Muestra lo que ya sabes para avanzar más rápido.') && (await text(page, '#tree-diag')).includes('Ver dónde empiezo') && (await text(page, '#tree-diag')).includes(require('../src/strings.js').es['qc-optional-note']) &&
       !/prueba|examen|puntaje|calificación/i.test(await text(page, '#tree-diag')), await text(page, '#tree-diag'));
     await page.click('#qc-start');
-    const es = await page.$$eval('.qc-choices button', (bs) => bs.map((b) => b.textContent.replace(/^\W+/, '')));
+    const es = await page.$$eval('.qc-choices .qc-choice__w', (bs) => bs.map((b) => b.textContent));
     ok('quick, Spanish: Sé hacerlo, No sé bien, Es nuevo para mí', es.join('|') === 'Sé hacerlo|No sé bien|Es nuevo para mí', es.join('|'));
-    ok('quick, Spanish: no count (December 20, 2026): the dots and "Apenas empiezas." for a screen reader', (await text(page, '#qc-count')) === 'Apenas empiezas.' && (await page.getAttribute('#qc-count .qc-dots__row', 'aria-hidden')) === 'true');
+    ok('quick, Spanish: no count (December 20, 2026): the trail (step R6; hidden from a screen reader, no word or number in it) and "Apenas empiezas." for a screen reader', (await text(page, '#qc-count')) === 'Apenas empiezas.' && (await page.$$eval('#qc-count svg', (l) => l.length === 2 && l.every((x) => x.getAttribute('aria-hidden') === 'true' && x.textContent === ''))));
     await page.click('#qc-can'); await page.click('#qc-can');
     ok('quick, 320 px: the phone keys with "More keys" on the question', !!(await page.$('#qc-keys-more')) && (await page.$$eval('#qc-keys .key--more', (k) => k.every((x) => x.offsetParent === null))));
     await page.click('#qc-keys-more');
@@ -5388,9 +5390,9 @@ async function sessionChecks(browser) {
     const btns = (root) => Array.from(root.querySelectorAll('button')).filter((x) => vis(x) && !x.classList.contains('gl-term') && !x.classList.contains('key') && !x.classList.contains('lost-line')).map((x) => ({ id: x.id || x.className, words: x.textContent, mark: mark(x), h: Math.round(box(x).height), left: Math.round(box(x).left), right: Math.round(box(x).right),
       primary: x.classList.contains('btn--primary'), pressed: x.getAttribute('aria-pressed'), label: x.getAttribute('aria-label') }));
     const stage = $('ss-stage'), line = $('ss-line');
-    return { hidden: b.hidden, mode: b.dataset.mode, label: b.getAttribute('aria-label'), line: Array.from(b.querySelectorAll('.ss-line__step')).map((x) => ({ id: x.dataset.step, state: x.dataset.state, text: x.textContent, mark: mark(x), cur: x.getAttribute('aria-current') })),
+    return { hidden: b.hidden, mode: b.dataset.mode, label: b.getAttribute('aria-label'), line: Array.from(b.querySelectorAll('.ss-line__step')).map((x) => ({ id: x.dataset.step, state: x.dataset.state, text: x.textContent, mark: mark(x), cur: x.getAttribute('aria-current'), stop: (/is-(\w+)/.exec((x.querySelector('.trail__mark') || {}).className || '') || [])[1] || null })),
       lineLabel: line ? line.getAttribute('aria-label') : null, title: tt ? tt.textContent : null, step: tt ? tt.dataset.step : null, key: tt ? tt.dataset.key || null : null, skill: tt ? tt.dataset.skill || null : null,
-      entry: tx('ss-title'), note: tx('ss-note'), target: $('ss-note') ? $('ss-note').dataset.skill || null : null, notes: Array.from(b.querySelectorAll('#ss-head .ss-note')).map((x) => x.textContent), buttons: btns(b), focus: a ? a.id || a.tagName : null,
+      entry: tx('ss-title'), note: tx('ss-note'), target: $('ss-note') ? $('ss-note').dataset.skill || null : null, notes: Array.from(document.querySelectorAll('#ss-head .ss-note, #ss-notes .ss-note')).map((x) => x.textContent) /* (step R6: at the top of the sheet, not over it) */, buttons: btns(b), focus: a ? a.id || a.tagName : null,
       workHidden: $('work').hidden, fbHidden: $('feedback').hidden, pickHidden: $('pick-panel').hidden,
       lines: Array.from(document.querySelectorAll('.line-input')).map((x) => x.value), badge: (document.querySelector('.row-badge--done') || {}).textContent || null, problem: $('problem-line').textContent,
       sure: sure.hidden ? null : { text: sure.textContent, decided: sure.dataset.decided, ask: tx('ss-sure-ask'), note: tx('ss-exit-note'), verdict: tx('ss-exit-verdict'), buttons: btns(sure), group: (sure.querySelector('[role="group"]') || { getAttribute() { return null; } }).getAttribute('aria-labelledby') },
@@ -5784,7 +5786,7 @@ async function sessionChecks(browser) {
     await page.waitForSelector('#ss-stage #rv-answer');
     v = await ss(page);
     ok('session, keyboard: Enter on "Start today\'s session": the progress line names the five steps that will happen, Review first, no timer and no minutes', lineStr(v) === 'review:now learn:todo practice:todo exit:todo done:todo' && v.line[0].cur === 'step' &&
-      v.line.map((x) => x.text).join('|') === 'Review (you are here)|Learn (coming up)|Practice (coming up)|One more on your own (coming up)|Done (coming up)' && v.line.map((x) => x.mark).join() === 'current,pending,pending,pending,pending' && v.lineLabel === 'Today’s session, step 1 of 5: Review.' && !/minute|\d+:\d\d/i.test(v.line.map((x) => x.text).join(' ') + v.title), JSON.stringify(v.line) + v.lineLabel);
+      v.line.map((x) => x.text).join('|') === 'Review (you are here)|Learn (coming up)|Practice (coming up)|One more on your own (coming up)|Done (coming up)' && v.line.map((x) => x.stop).join() === 'now,todo,todo,todo,end' /* (step R6: the trail's stops: a pin, rings, a flag) */ && v.lineLabel === 'Today’s session, step 1 of 5: Review.' && !/minute|\d+:\d\d/i.test(v.line.map((x) => x.text).join(' ') + v.title), JSON.stringify(v.line) + v.lineLabel);
     const rv1 = await page.evaluate(() => { const b = document.getElementById('rv-box'), tt = document.getElementById('rv-title'); return { inStage: document.getElementById('ss-stage').contains(b), title: tt.textContent, key: tt.dataset.key, skill: tt.dataset.skill, focus: document.activeElement.id, stop: !!document.getElementById('rv-stop'), top: document.getElementById('rv-slot-top').hidden }; });
     ok('session, keyboard: the review is the first step, inside the session\'s box: "Question 1 of ' + SCFG.review + '" (the focus on it), on a skill done before; the stand-alone card is gone; the picker and the sheet are out of the way', rv1.inStage && rv1.title === 'Question 1 of ' + SCFG.review && rv1.focus === 'rv-title' &&
       rv1.skill !== TARGET && rv1.top && !rv1.stop && v.mode === 'run' && v.pickHidden && v.workHidden && v.fbHidden && v.step === 'review' && v.title === 'Review' && idOf(v.buttons.filter((b) => /^ss-/.test(b.id))) === 'ss-stop', JSON.stringify(rv1) + JSON.stringify(v.buttons.map((b) => b.id)));
@@ -6293,9 +6295,11 @@ async function sessionChecks(browser) {
     // against the first background under it, the dark paper on a phone)
     const look = await page.evaluate(() => { const css = (e, p) => getComputedStyle(e)[p], b = document.getElementById('ss-box'), s = document.getElementById('ss-sure');
       const bgOf = (el) => { for (let e = el; e; e = e.parentElement) { const c = getComputedStyle(e).backgroundColor; if (c && c !== 'transparent' && !/^rgba\(.*,\s*0\)$/.test(c)) return c; } return 'rgb(255, 255, 255)'; };
-      return { bg: bgOf(b), ink: css(document.getElementById('ss-step-title'), 'color'), note: css(b.querySelector('.ss-note'), 'color'),
-      sureBg: bgOf(s), ask: css(document.getElementById('ss-sure-ask'), 'color'), line: css(b.querySelector('.ss-line__step.is-done') || b.querySelector('.ss-line__step'), 'color') }; });
-    ok('session (dark): the session\'s box and the "How sure" box take the dark colors with light ink, readable (contrast 4.5 or more) (since "Trail" the box is a strip on the dark desk and "How sure" sits on the dark sheet)', look.bg === 'rgb(14, 13, 34)' && look.sureBg === 'rgb(35, 33, 80)' && contrast(look.ink, look.bg) >= 4.5 && contrast(look.note, look.bg) >= 4.5 && contrast(look.ask, look.sureBg) >= 4.5 && contrast(look.line, look.bg) >= 4.5, JSON.stringify(look));
+      const note = document.querySelector('#ss-notes .ss-note'), bar = document.getElementById('ss-bar'), done = b.querySelector('.trail__mark.is-done');
+      return { bg: bgOf(bar), ink: css(document.getElementById('ss-step-title'), 'color'), stop: css(document.getElementById('ss-stop'), 'color'), note: css(note, 'color'), noteBg: bgOf(note),
+      sureBg: bgOf(s), ask: css(document.getElementById('ss-sure-ask'), 'color'), mark: css(done, 'backgroundColor') }; });
+    // (step R6: the box is a one-row bar with its own band of the desk, and the step's notes sit at the top of the sheet)
+    ok('session (dark): the session\'s bar, the notes on the sheet and the "How sure" box take the dark colors with light ink, readable (contrast 4.5 or more); the walked stops stand out from the bar (3 or more)', look.bg === 'rgb(24, 22, 52)' && look.sureBg === 'rgb(35, 33, 80)' && look.noteBg === 'rgb(35, 33, 80)' && contrast(look.ink, look.bg) >= 4.5 && contrast(look.stop, look.bg) >= 4.5 && contrast(look.note, look.noteBg) >= 4.5 && contrast(look.ask, look.sureBg) >= 4.5 && contrast(look.mark, look.bg) >= 3, JSON.stringify(look));
     await page.screenshot({ path: path.join(SHOTS, 'session-es-320-dark.png'), fullPage: true });
     const pe = byId[v.key];
     await page.click('#ss-sure-very');
@@ -20715,6 +20719,7 @@ let browser;
   if (process.env.E2E_ONLY === 'controls') { await controlsChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'ladder') { await ladderChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'win') { await winChecks(browser); await finish(); return; }
+  if (process.env.E2E_ONLY === 'trail') { await trailChecks(browser); await finish(); return; }
 
   // ------------------------------------------------ 1. No AI available
   {
@@ -26894,6 +26899,7 @@ let browser;
   await controlsChecks(browser);   // "Trail", step R2: the button looks, Check's fixed look, states, headings, the calm sample
   await ladderChecks(browser);   // "Trail", step R4: one help ladder per moment
   await winChecks(browser);   // "Trail", step R5: the solved band, a finished skill's block, the numbers that add up
+  await trailChecks(browser);   // "Trail", step R6: the check-up's trail and cards, the session's bar and its one column
   await feel49Checks(browser);   // feel review 4.9 (the tree tab's folds): ran only by name until step R5
   await feel415Checks(browser);   // feel review 4.15 (Spanish check-up words): ran only by name until step R5
   // four more sections that ran only by name (found in step R5; each passes alone)
@@ -27323,10 +27329,11 @@ async function openCheckupChecks(browser) {
       buttons: Array.from(document.querySelectorAll('#tree-diag button:not(.gl-term)')).filter(vis).map((b) => b.id),
       words: Array.from(document.querySelectorAll('#tree-diag button:not(.gl-term)')).filter(vis).map((b) => b.textContent.trim()),
       stop: !!document.getElementById('qc-stop'), can: vis(document.getElementById('qc-can')), done: !!document.getElementById('qc-done'),
-      dots: dots ? { hidden: (dots.querySelector('.qc-dots__row') || {}).getAttribute ? dots.querySelector('.qc-dots__row').getAttribute('aria-hidden') : null, n: dots.querySelectorAll('.qc-dot').length, lit: dots.querySelectorAll('.qc-dot.is-lit').length, sr: (dots.querySelector('.sr-only') || {}).textContent || null } : null,
+      // the trail (step R6): one of its two drawings shows (a wide card's, a phone's); a pin, a flag, no text in it
+      dots: dots ? { drawn: Array.from(dots.querySelectorAll('svg')).map((x) => ({ hidden: x.getAttribute('aria-hidden'), text: x.textContent, shown: x.getClientRects().length > 0, pin: !!x.querySelector('.qc-scene__pin'), flag: !!x.querySelector('.qc-scene__flag') })), at: Number(dots.dataset.at), sr: (dots.querySelector('.sr-only') || {}).textContent || null } : null,
       diag: (document.getElementById('tree-diag') || {}).innerText || '', heads: heads, hash: location.hash, wide: document.documentElement.scrollWidth > innerWidth,
       focusMode: !!panel && panel.classList.contains('is-qc-focus'), map: vis(document.getElementById('tree-explorer')),
-      headColor: hd ? getComputedStyle(hd).color : null, whyColor: hd && hd.querySelector('.qc-open__why') ? getComputedStyle(hd.querySelector('.qc-open__why')).color : null, cardBg: getComputedStyle(document.getElementById('tree-diag')).backgroundColor };
+      headColor: hd ? getComputedStyle(hd).color : null, whyColor: hd && hd.querySelector('.qc-open__why') ? getComputedStyle(hd.querySelector('.qc-open__why')).color : null, cardBg: getComputedStyle(document.body).backgroundColor };   // (step R6: the welcome is on the desk, over the card)
   });
   const noSkippedLevel = (hs) => hs.length > 0 && hs[0] === 1 && hs.every((x, i) => i === 0 || x <= hs[i - 1] + 1);
   const COUNTISH = /Card \d|of up to|Tarjeta \d|como máximo|minute|minuto|Question \d|Pregunta \d/i;
@@ -27353,13 +27360,14 @@ async function openCheckupChecks(browser) {
     ok(N + ': the header stays: the title and the language switch', f.h1 && f.langBtn);
     ok(N + ': no skip: the tabs are away, no "Skip for now", no "Stop for now"; "' + S['qc-open-code'] + '" is the card\'s one other button',
       !f.tabs && !f.stop && f.buttons.indexOf('qc-open-code') >= 0 && f.buttons.every((id) => ['qc-can', 'qc-not-sure', 'qc-new', 'qc-open-code'].indexOf(id) >= 0) && !f.words.some((w) => /skip|saltar/i.test(w)), JSON.stringify(f.words));
-    ok(N + ': no count and no minutes: five soft dots (hidden from a screen reader), one lit, and the quiet line "' + S['qc-dots-start'] + '"',
-      !!f.dots && f.dots.hidden === 'true' && f.dots.n === 5 && f.dots.lit === 1 && f.dots.sr === S['qc-dots-start'] && !COUNTISH.test(f.diag), JSON.stringify(f.dots) + ' ' + f.diag.slice(0, 200));
+    ok(N + ': no count and no minutes: a pin at the start of its trail to a flag (step R6; a drawing, hidden from a screen reader, with no word or number in it) and the quiet line "' + S['qc-dots-start'] + '"',
+      !!f.dots && f.dots.drawn.length === 2 && f.dots.drawn.every((x) => x.hidden === 'true' && x.text === '' && x.pin && x.flag) && f.dots.drawn.filter((x) => x.shown).length === 1 && f.dots.at > 0 && f.dots.at < 0.3 && f.dots.sr === S['qc-dots-start'] && !COUNTISH.test(f.diag) && !/\d+ (of|de) \d+/.test(f.diag), JSON.stringify(f.dots) + ' ' + f.diag.slice(0, 200));
+    ok(N + ': a welcome, and a line that says there are no grades: "' + S['qc-open-why'] + '", "' + S['qc-no-grades'] + '"', f.diag.indexOf(S['qc-open-why']) >= 0 && f.diag.indexOf(S['qc-no-grades']) >= 0, f.diag.slice(0, 400));
     ok(N + ': no heading level skipped, no history entry (no hash), no page scroll sideways', noSkippedLevel(f.heads) && f.hash === '' && !f.wide, JSON.stringify([f.heads, f.hash, f.wide]));
     if (!R.opts.forced) ok(N + ': the heading and its line are readable (contrast at least 4.5)', contrast(f.headColor, f.cardBg) >= 4.5 && contrast(f.whyColor, f.cardBg) >= 4.5, JSON.stringify([f.headColor, f.whyColor, f.cardBg]));
     else {
-      const fc = await page.evaluate(() => { const d = document.querySelector('#qc-count .qc-dot'); return d ? getComputedStyle(d).borderTopStyle + '|' + getComputedStyle(d).borderTopWidth : ''; });
-      ok(N + ': in forced colors each dot keeps a border', /solid\|[1-9]/.test(fc), fc);
+      const fc = await page.evaluate(() => ['#qc-count', '.qc-card', '.qc-choice'].map((q) => { const c = getComputedStyle(document.querySelector('#tree-diag ' + q)); return c.borderLeftStyle + '|' + c.borderLeftWidth; }));
+      ok(N + ': in forced colors the trail, the card and each answer keep a border', fc.every((x) => /solid\|[1-9]/.test(x)), fc.join(' '));
     }
     // Practice waits: a click on the hidden tab and a hash change do not leave the check-up
     await page.evaluate(() => document.getElementById('view-tab-practice').click());
@@ -28065,6 +28073,220 @@ async function ladderChecks(browser) {
   }
 }
 
+// ---------------------------------------------------------------- "Trail", step R6: the check-up, the first run and the session's frame
+// While the check-up or a session has the page there is one centred column of 46rem, its steps share one left edge, and
+// on a phone the words start 16 px from the screen's edge (a card of the check-up: the card's edge). The next button is
+// inside the window where the page lands, at 1366x768 and at 390x844: every check-up card (a graph card included), the
+// question after it, the lesson, each session sheet, the last question and the closing screen. The check-up's trail: the
+// pin only walks forward, reaches the flag on the done screen, and no screen says a number, a count or a verdict. The
+// session's bar is one row in view on every step; its trail has a stop for each practice problem with the pin on the
+// one she is at. "Card for your teacher" waits for the closing screen. A flagged line, its note with the hint button, and
+// Check my work are between the bar and the pinned Check. The lesson draws the picture its idea names, whatever the
+// session's problems are. A Regents question has the same trail. 320 px and letters 8% wider hold at every text size.
+// E2E_ONLY=trail runs these checks alone.
+async function trailChecks(browser) {
+  const STR = require('../src/strings.js'), PDATA = require('../src/problems.js'), ENG = require('../src/engine.js'), CFG = require('../src/tree-config.js');
+  const byId = Object.fromEntries(PDATA.problems.map((p) => [p.id, p])), fill = (lang, key, params) => ENG.fillMessage(STR[lang][key], params || {});
+  const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  const WIDE = '* { letter-spacing: .045em; }';   // about 8% wider in the page's faces
+  const NO_ANCHOR = '* { overflow-anchor: none !important; }';
+  const VPS = [{ width: 1366, height: 768 }, { width: 390, height: 844 }];
+  const branches = (list) => '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckTreeConfig"); let c; Object.defineProperty(window, "StepCheckTreeConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.diagnostic && v.diagnostic.quick) v.diagnostic.quick.branches = ' + JSON.stringify(list) + '; if (prev && prev.set) prev.set(v); else c = v; } }); })();';
+
+  // ---- A. the check-up, every screen as the page lands on it
+  const screen = (page) => page.evaluate(() => {
+    const $ = (id) => document.getElementById(id), root = $('tree-diag'), card = root.querySelector('.qc-card'), scene = $('qc-count'), R = (e) => { const q = e.getBoundingClientRect(); return { l: Math.round(q.left), r: Math.round(q.right), t: Math.round(q.top), b: Math.round(q.bottom), w: Math.round(q.width), h: Math.round(q.height) }; };
+    const kind = $('qc-done') ? 'done' : $('qc-can') ? 'card' : $('qc-notsure-yet') ? 'question' : $('qc-skip') ? 'anyway' : $('qc-next') ? 'end' : $('qc-ask') ? 'ask' : 'none';
+    const acts = kind === 'done' ? [$('qc-go')] : Array.from(card.querySelectorAll('.qc-choices button')), fig = card.querySelector('.gd-given-figs svg'), text = $('qc-head') || $('qc-done');
+    return { kind, acts: acts.map((b) => Object.assign({ id: b.id }, R(b))), ih: innerHeight, iw: innerWidth, rem: parseFloat(getComputedStyle(document.documentElement).fontSize), card: R(card), col: R(root), scene: scene ? R(scene) : null, at: scene ? Number(scene.dataset.at) : null,
+      fig: fig ? Object.assign(R(fig), { tick: Math.min.apply(null, Array.from(fig.querySelectorAll('.gd-tick')).map((x) => parseFloat(getComputedStyle(x).fontSize) * fig.getBoundingClientRect().width / (fig.viewBox.baseVal.width || fig.getBoundingClientRect().width))) }) : null,
+      textLeft: text ? Math.round(text.getBoundingClientRect().left) : null, words: root.innerText, filled: Array.from(root.querySelectorAll('.btn--primary')).filter((b) => b.getClientRects().length).map((b) => b.id), side: document.documentElement.scrollWidth > innerWidth };
+  });
+  const inWin = (a, v) => a.t >= 0 && a.b <= v.ih;
+  for (const vp of VPS) for (const run of [{ name: 'as it opens', init: undefined, how: 'can' }, { name: 'the graphs chain', init: branches(['linear-functions', 'functions']), how: 'can' }, { name: '"New to me"', init: undefined, how: 'new' }]) {
+    const N = 'trail (check-up, ' + run.name + ', ' + vp.width + 'x' + vp.height + ')';
+    const { page, ctx, errors } = await newPage(browser, { openCheckup: true, mode: 'quick', viewport: vp, init: run.init });
+    await page.waitForSelector('#qc-can');
+    const seen = [];
+    for (let i = 0; i < 40; i++) {
+      await settle(page);
+      const v = await screen(page);
+      seen.push(v);
+      if (v.kind === 'done' || v.kind === 'none') break;
+      await page.click({ card: run.how === 'can' ? '#qc-can' : '#qc-new', question: '#qc-notsure-yet', anyway: '#qc-skip', end: '#qc-next' }[v.kind]);
+    }
+    const last = seen[seen.length - 1], short = (l) => JSON.stringify(l.map((v) => [v.kind, v.acts, v.card, v.fig, v.ih]));
+    const out = seen.filter((v) => !v.acts.length || !v.acts.every((a) => inWin(a, v)));
+    ok(N + ': on each of the ' + seen.length + ' screens the answers (the three choices, or Next and "Not sure yet") are inside the window where the page lands' + (run.init ? ', the graph card and its question too' : ''),
+      last.kind === 'done' && out.length === 0 && (!run.init || seen.some((v) => v.kind === 'card' && v.fig) && seen.some((v) => v.kind === 'question' && v.fig)), short(out.length ? out : [last]));
+    ok(N + ': one centred column, 46rem at the most, at the same place on every screen' + (vp.width < 640 ? ', 16 px from the screen\'s edges' : ''),
+      seen.every((v) => v.col.w <= 46 * v.rem + 1 && Math.abs(v.col.l - (v.iw - v.col.r)) <= 1 && v.card.l === seen[0].card.l && v.card.w === seen[0].card.w && !v.side && (vp.width >= 640 || v.card.l === 16)), JSON.stringify(seen.map((v) => [v.kind, v.col, v.card.l, v.card.w])));
+    ok(N + ': the pin only walks forward, and stands at the flag on the done screen alone', seen.every((v, k) => k === 0 || v.at >= seen[k - 1].at) && last.at === 1 && seen.slice(0, -1).every((v) => v.at < 0.95), seen.map((v) => v.at).join(' '));
+    ok(N + ': no count, number of cards, minutes or verdict on any screen', seen.slice(0, -1).every((v) => !/\d+ (of|de) \d+|Card \d|Question \d|minute|correct|wrong|score/i.test(v.words)), JSON.stringify(seen.map((v) => v.words.slice(0, 80))));
+    ok(N + ': no answer of a card is filled; a question has one filled button, the done screen one', seen.every((v) => v.kind === 'card' ? v.filled.length === 0 : v.filled.length === 1), JSON.stringify(seen.map((v) => [v.kind, v.filled])));
+    if (run.init) ok(N + ': a figure is no taller than about 40% of the window, its numbers at least 10 px', seen.filter((v) => v.fig).every((v) => v.fig.h <= v.ih * 0.4 + 2 && v.fig.tick >= 10 && v.fig.r <= v.card.r), JSON.stringify(seen.filter((v) => v.fig).map((v) => v.fig)));
+    ok(N + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // the first card in full: the size of its parts, "Can you do this?" as a heading, the save code under it in the same window
+  for (const vp of VPS) for (const lang of ['en', 'es']) {
+    const N = 'trail (first card, ' + lang + ', ' + vp.width + ' px)';
+    const { page, ctx } = await newPage(browser, { openCheckup: true, mode: 'quick', viewport: vp, query: lang === 'es' ? '?lang=es' : '' });
+    await page.waitForSelector('#qc-can'); await settle(page);
+    const v = await page.evaluate(() => { const px = (q) => parseFloat(getComputedStyle(document.querySelector(q)).fontSize), b = (q) => document.querySelector(q).getBoundingClientRect(), a = document.getElementById('qc-ask-title');
+      return { eyebrow: px('.qc-open__name'), ask: px('#qc-ask-title'), sample: px('#qc-sample'), support: px('#qc-head'), tag: a.tagName, askWords: a.textContent, group: document.querySelector('.qc-choices').getAttribute('aria-labelledby'), code: b('#qc-open-code').bottom, codeTop: b('#qc-open-code').top, card: b('.qc-card').bottom, ih: innerHeight,
+        beside: b('#qc-can').left > b('#qc-sample').right, note: document.getElementById('qc-nogrades').textContent, y: scrollY }; });
+    ok(N + ': the check-up\'s name is a small label (' + v.eyebrow + ' px), "' + v.askWords + '" the heading (' + v.ask + '), the example at least as large (' + v.sample + '), the skill\'s sentence support (' + v.support + '); the choices are named by the question',
+      v.eyebrow === 14 && v.ask === 22 && v.sample >= v.ask && v.support === 18 && /^H[45]$/.test(v.tag) && v.group === 'qc-ask-title' && v.askWords === STR[lang]['qc-ask'] && v.beside === (vp.width > 640), JSON.stringify(v));
+    if (lang === 'en') ok(N + ': "' + STR.en['qc-open-code'] + '" is right under the card, in the same window', v.codeTop >= v.card && v.code <= v.ih && v.y === 0, JSON.stringify([v.card, v.codeTop, v.code, v.ih]));
+    await ctx.close();
+  }
+
+  // ---- B. a whole session: the bar, the column, the next button in the window on every step
+  const step = (page) => page.evaluate(() => {
+    const $ = (id) => document.getElementById(id), on = (e) => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden', R = (e) => { const q = e.getBoundingClientRect(); return { l: Math.round(q.left), r: Math.round(q.right), t: Math.round(q.top), b: Math.round(q.bottom), w: Math.round(q.width), h: Math.round(q.height) }; };
+    const bar = $('ss-bar'), title = $('ss-step-title'), stage = $('ss-stage'), work = $('work'), card = on(stage) ? stage : work, close = $('ss-close-title');
+    const go = close ? $('ss-close') : on($('ss-learn-go')) ? $('ss-learn-go') : on($('ss-next-fb')) ? $('ss-next-fb') : on($('ss-finish')) ? $('ss-finish') : on($('rv-check')) ? $('rv-check') : on($('rv-next')) ? $('rv-next') : $('btn-check');
+    const edge = close ? document.querySelector('.ss-close__disc') : on(stage) ? stage.querySelector('.ss-idea, .ex-problem, .rv-title') : document.querySelector('#problem-line');
+    const group = document.querySelector('#ss-line .trail__group'), pins = document.querySelectorAll('#ss-line .trail__mark.is-now'), hit = (e) => { const q = R(e), x = document.elementFromPoint((q.l + q.r) / 2, (q.t + q.b) / 2); return !!x && e.contains(x); };
+    return { step: close ? 'done' : title.dataset.step, key: title ? title.dataset.key : null, title: title ? title.textContent : null, ih: innerHeight, iw: innerWidth, rem: parseFloat(getComputedStyle(document.documentElement).fontSize), y: Math.round(scrollY), bar: R(bar), barHit: hit(bar), barFits: bar.scrollWidth <= bar.clientWidth + 1, titleLeft: title ? R(title).l : null,
+      card: R(card), go: go && on(go) ? Object.assign({ id: go.id, hit: hit(go) }, R(go)) : null, edge: edge ? R(edge).l : null, main: R($('main')), marks: group ? Array.from(group.children).map((m) => (/is-(\w+)/.exec(m.className) || [])[1]) : null, pins: pins.length, flag: !!document.querySelector('#ss-line .trail__mark.is-end'),
+      stop: on($('ss-stop')) ? { inBar: bar.contains($('ss-stop')), name: $('ss-stop').textContent, h: R($('ss-stop')).h } : null, teacher: !!$('ho-show'), teacherEnd: !!$('ss-teacher'), side: document.documentElement.scrollWidth > innerWidth };
+  });
+  for (const vp of VPS) for (const lang of vp.width === 390 ? ['en', 'es'] : ['en']) {
+    const N = 'trail (session, ' + lang + ', ' + vp.width + 'x' + vp.height + ')';
+    const { page, ctx, errors } = await newPage(browser, { viewport: vp, query: lang === 'es' ? '?lang=es' : '' });
+    await page.addStyleTag({ content: NO_ANCHOR });
+    await page.click('#ss-start');
+    await page.waitForSelector('#ss-step-title');
+    const seen = [];
+    let flagged = null, hinted = null;
+    for (let i = 0; i < 40; i++) {
+      await settle(page); await settle(page);
+      const v = await step(page);
+      seen.push(v);
+      if (v.step === 'done') break;
+      if (v.go && v.go.id !== 'btn-check') { await page.click('#' + v.go.id); await page.waitForTimeout(50); continue; }
+      const p = byId[v.key], have = await page.$$eval('.line-input', (xs) => xs.map((x) => x.value)), from = have[0] && have[0].trim() ? 1 : 0;
+      if (!flagged && v.step === 'practice') {   // a slip first: the flagged line, its note and Check in one view; then the hint
+        const k = from;
+        await page.fill('#line-' + k, '977');
+        await page.click('#btn-check');
+        await page.waitForSelector('#row-' + k + '.is-wrong');
+        const look = () => page.evaluate((n) => { const q = (s) => { const e = document.querySelector(s); return e ? e.getBoundingClientRect() : null; }, r = q('#row-' + n), h = q('#feedback-body .coach-actions button, #feedback-body [data-fk="look-hint"]'), c = q('#btn-check'), b = q('#ss-bar'); return { row: r.top, hint: h ? h.bottom : null, check: [c.top, c.bottom], bar: b.bottom, ih: innerHeight, focus: document.activeElement ? document.activeElement.getAttribute('data-fk') : null }; }, k);
+        await settle(page); await settle(page);
+        flagged = await look();
+        await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]');
+        await page.waitForSelector('[data-fk="hint-1"]');
+        await settle(page); await settle(page);
+        hinted = await look();
+        await page.fill('#line-' + k, p.solution[k]);
+      }
+      for (let k = from; k < p.solution.length; k++) { if (!(await page.$('#line-' + k))) await page.click('#btn-add'); await page.fill('#line-' + k, p.solution[k]); }
+      if (v.step === 'exit' && await page.$('#ss-sure-very')) await page.click('#ss-sure-very');
+      await page.click('#btn-check');
+      await page.waitForSelector('#ss-next-fb, #ss-finish, #ss-close-title');
+    }
+    const steps = seen.map((v) => v.step), S = STR[lang];
+    ok(N + ': the walk goes from the lesson through every practice problem and the last question to the closing screen', steps[0] === 'learn' && steps.includes('practice') && steps.includes('exit') && steps[steps.length - 1] === 'done', steps.join(' '));
+    const bad = seen.filter((v) => !v.go || v.go.t < 0 || v.go.b > v.ih || !v.go.hit);
+    ok(N + ': on each of its ' + seen.length + ' screens the next button (' + Array.from(new Set(seen.map((v) => v.go && v.go.id))).join(', ') + ') is inside the window where the page lands, with nothing over it', bad.length === 0, JSON.stringify(bad.map((v) => [v.step, v.title, v.go, v.ih, v.y])));
+    const barBad = seen.filter((v) => v.bar.t < 0 || v.bar.b > v.ih || !v.barHit || v.bar.h > 60 || !v.barFits);
+    ok(N + ': the session\'s bar is one row (' + Array.from(new Set(seen.map((v) => v.bar.h))).join(', ') + ' px) and in view on every screen', barBad.length === 0, JSON.stringify(barBad.map((v) => [v.step, v.title, v.bar, v.y])));
+    ok(N + ': one centred column, 46rem at the most, at the same place for every step', seen.every((v) => v.card.w <= 46 * v.rem + 33 && v.card.l === seen[0].card.l && v.card.w === seen[0].card.w && Math.abs(v.card.l - (v.iw - v.card.r)) <= 1 && v.bar.l === seen[0].bar.l && !v.side), JSON.stringify(seen.map((v) => [v.step, v.card.l, v.card.w, v.bar.l])));
+    const noSheet = seen.filter((v) => v.step === 'learn' || v.step === 'done');
+    ok(N + ': one left edge: the heading in the bar and the words of the lesson and the closing screen' + (vp.width < 640 ? ', and the sheet\'s problem, all 16 px from the edge' : ''),
+      seen.every((v) => v.titleLeft === null || v.titleLeft === seen[0].titleLeft) && noSheet.every((v) => v.edge === seen[0].titleLeft) && (vp.width >= 640 || seen.every((v) => v.edge === 16)), JSON.stringify(seen.map((v) => [v.step, v.titleLeft, v.edge])));
+    const prac = seen.filter((v) => v.step === 'practice' || v.step === 'mixed');
+    ok(N + ': the trail has a stop for each practice problem and one pin, on the problem she is at; the heading says the count in words; a flag at the end',
+      prac.length >= 4 && prac.every((v) => { const m = /(\d+)\D+(\d+)/.exec(v.title); return v.marks && v.marks.length === Number(m[2]) && v.marks[Number(m[1]) - 1] === 'now' && v.pins === 1 && v.marks.slice(0, Number(m[1]) - 1).every((x) => x === 'done') && v.flag; }), JSON.stringify(prac.map((v) => [v.title, v.marks, v.pins])));
+    ok(N + ': "' + S['ss-stop'] + '" is in the bar with its whole name on every sheet, 44 px tall', seen.filter((v) => v.step === 'practice' || v.step === 'exit').some((v) => v.stop) && seen.filter((v) => v.stop && v.step !== 'learn').every((v) => v.stop.inBar && v.stop.name === S['ss-stop'] && v.stop.h >= 44), JSON.stringify(seen.map((v) => v.stop)));
+    ok(N + ': "' + S['ho-show'] + '" waits for the closing screen', seen.slice(0, -1).every((v) => !v.teacher && !v.teacherEnd) && seen[seen.length - 1].teacherEnd, JSON.stringify(seen.map((v) => [v.step, v.teacher, v.teacherEnd])));
+    const between = (f) => !!f && f.row >= f.bar - 1 && f.hint !== null && f.hint <= f.check[0] + 1 && f.check[1] <= f.ih && f.check[0] > f.row;
+    ok(N + ': after a slip the flagged line, its note with the hint button and Check my work are in one view, clear of the bar and of the pinned Check', between(flagged), JSON.stringify(flagged));
+    ok(N + ': ... and still after hint 1, which has the focus (the line keeps its place, with the browser\'s scroll anchoring off)', between(hinted) && hinted.focus === 'hint-1', JSON.stringify(hinted));
+    ok(N + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // "One more on your own", stopped and picked up again, on a phone: the page lands on the problem, never under it
+  {
+    const { page, ctx } = await newPage(browser, { viewport: { width: 390, height: 844 } });
+    await page.click('#ss-start'); await page.waitForSelector('#ss-learn-go'); await page.click('#ss-learn-go');
+    await page.waitForSelector('#ss-step-title[data-step="practice"]');
+    for (let i = 0; i < 12 && (await page.getAttribute('#ss-step-title', 'data-step')) !== 'exit'; i++) { await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight)); await moreClick(page, '#ss-next'); await settle(page); }
+    const v = await page.evaluate(() => ({ p: document.getElementById('problem-line').getBoundingClientRect().top, bar: document.getElementById('ss-bar').getBoundingClientRect().bottom, line: document.getElementById('line-0').getBoundingClientRect().bottom, ih: innerHeight }));
+    ok('trail (last question, 390 px): coming from the bottom of the problem before, the page lands with the new problem under the bar and line 1 in the window', v.p >= v.bar - 1 && v.line <= v.ih, JSON.stringify(v));
+    await ctx.close();
+  }
+
+  // ---- C. the lesson: its two parts are named, and the picture its idea talks about is drawn whatever problems were drawn
+  for (const lang of ['en', 'es']) {
+    const got = [];
+    for (let seed = 1; seed <= (lang === 'en' ? 6 : 1); seed++) {
+      const { page, ctx, errors } = await newPage(browser, { viewport: { width: 1366, height: 768 }, query: lang === 'es' ? '?lang=es' : '', init: '(() => { let s = ' + (seed * 7919) + '; Math.random = () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; }; })();' });
+      await page.click('#ss-start'); await page.waitForSelector('#ss-learn-go');
+      got.push(await page.evaluate(() => { const st = document.getElementById('ss-stage'), pic = st.querySelector('[data-pic="numberLine"] svg[role="img"], svg[role="img"]'); return { skill: document.getElementById('ss-idea').dataset.skill, idea: document.getElementById('ss-idea').textContent, heads: Array.from(st.querySelectorAll('h3')).map((x) => x.textContent), pic: !!st.querySelector('[data-pic="numberLine"] svg[role="img"]'), label: pic ? pic.getAttribute('aria-label') : null,
+        cap: (document.querySelector('#ss-idea-pic figcaption') || {}).textContent || null, side: document.documentElement.scrollWidth > innerWidth }; }));
+      if (errors.length) got.push({ error: errors.join(' | ') });
+      await ctx.close();
+    }
+    ok('trail (lesson, ' + lang + '): "' + STR[lang]['ss-learn-idea'] + '" and "' + STR[lang]['ss-learn-example'] + '" are headings over their parts', got.every((g) => g.heads && g.heads[0] === STR[lang]['ss-learn-idea'] && g.heads[1] === STR[lang]['ss-learn-example']), JSON.stringify(got.map((g) => g.heads)));
+    ok('trail (lesson, ' + lang + '): the idea of "Add and subtract integers" talks about the number line, and the number line is drawn (' + got.length + ' of ' + got.length + ' draws of the session\'s problems)', got.every((g) => g.skill === 'found-integer-add-sub' && g.pic && g.label && !g.side), JSON.stringify(got));
+  }
+
+  // ---- D. a Regents question: the same trail beside "Question n of m", with no word on how a question went
+  for (const vp of VPS) {
+    const N = 'trail (Regents, ' + vp.width + ' px)';
+    const { page, ctx, errors } = await newPage(browser, { viewport: vp });
+    await page.click('#view-tab-tree');
+    await page.waitForSelector('#save-input', { state: 'attached' });
+    await page.fill('#save-input', '0H60-00CG-0000-042M-V153-4J0J-W2MB-GKN'); await page.press('#save-input', 'Enter');
+    await page.waitForSelector('#rg-start', { state: 'attached' });
+    await page.click('#rg-start'); await page.waitForSelector('#rg-title');
+    const at = () => page.evaluate(() => { const w = document.getElementById('rg-trail'), t = document.getElementById('rg-title').getBoundingClientRect(), r = w.getBoundingClientRect(); return { hidden: w.getAttribute('aria-hidden'), marks: Array.from(w.querySelectorAll('.trail__mark')).map((m) => (/is-(\w+)/.exec(m.className) || [])[1]).join(' '), text: w.textContent, title: document.getElementById('rg-title').textContent, left: Math.round(t.left), top: Math.round(r.top), right: Math.round(r.right), iw: innerWidth, side: document.documentElement.scrollWidth > innerWidth }; });
+    const a = await at();
+    await page.click('#rg-next'); await settle(page);
+    const b = await at();
+    await page.evaluate(() => window.scrollBy(0, 260)); await settle(page);
+    const c = await at();
+    ok(N + ': a stop for each question, the pin on the one she is at, the ones behind it walked; for the eye only, beside the words "' + b.title + '"', a.hidden === 'true' && a.text === '' && a.marks === ['now'].concat(Array(8).fill('todo')).join(' ') && b.marks === ['walked', 'now'].concat(Array(7).fill('todo')).join(' ') && b.title === fill('en', 'rg-progress', { n: 2, count: 9 }), JSON.stringify([a, b]));
+    ok(N + ': it stays in view while the question scrolls, inside the page' + (vp.width < 640 ? '; the question starts 16 px from the edge' : ''), c.top >= 0 && c.top <= 80 && c.right <= c.iw && !c.side && (vp.width >= 640 || a.left === 16), JSON.stringify([a, c]));
+    ok(N + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- E. 320 px, every text size, letters 8% wider, English and Spanish: nothing leaves its box; and forced colors, dark
+  for (const lang of ['en', 'es']) for (const size of ['', 'large', 'xl']) {
+    const N = 'trail (320 px, ' + lang + ', text ' + (size || 'default') + ', letters 8% wider)';
+    const q = lang === 'es' ? '?lang=es' : '', grow = async (page) => { await page.addStyleTag({ content: WIDE }); await page.evaluate((s) => { if (s) document.documentElement.setAttribute('data-text', s); window.dispatchEvent(new Event('resize')); }, size); await settle(page); };
+    const boxes = (page, sel) => page.evaluate((s) => { const bad = []; document.querySelectorAll(s).forEach((e) => { if (!e.getClientRects().length) return; const box = e.getBoundingClientRect(); if (e.scrollWidth > e.clientWidth + 1 || box.right > innerWidth + 0.5 || box.left < -0.5) bad.push((e.id || e.className) + ' ' + e.scrollWidth + '>' + e.clientWidth + ' ' + Math.round(box.right)); }); return { bad, side: document.documentElement.scrollWidth - innerWidth }; }, sel);
+    const A = await newPage(browser, { openCheckup: true, mode: 'quick', viewport: { width: 320, height: 640 }, query: q, init: branches(['linear-functions', 'functions']) });
+    await A.page.waitForSelector('#qc-can'); await grow(A.page);
+    const c1 = await boxes(A.page, '.qc-card, .qc-sample, .qc-choice, .qc-choice__t, #qc-open-title, .qc-scene, .qc-foot');
+    await A.page.click('#qc-can'); await A.page.waitForSelector('#qc-notsure-yet'); await settle(A.page);
+    const c2 = await boxes(A.page, '.qc-card, .qc-card__l, .qc-card__r, #qc-answer, .qc-choices .btn, .gd-given-figs svg');
+    ok(N + ': the check-up\'s graph card and its question fit', c1.bad.length === 0 && c2.bad.length === 0 && c1.side <= 0 && c2.side <= 0, JSON.stringify([c1, c2]));
+    await A.ctx.close();
+    const B = await newPage(browser, { viewport: { width: 320, height: 640 }, query: q });
+    await grow(B.page);
+    await B.page.click('#ss-start'); await B.page.waitForSelector('#ss-learn-go'); await settle(B.page);
+    const s1 = await boxes(B.page, '.ss-bar, .ss-stage, .ss-stage .btn, .exm-card, .ss-idea__pic');
+    await B.page.click('#ss-learn-go'); await B.page.waitForSelector('#ss-step-title[data-step="practice"]'); await settle(B.page);
+    const s2 = await boxes(B.page, '.ss-bar, #ss-stop, #ss-step-title, .ss-notes, #btn-check');
+    const over = await B.page.evaluate(() => { const r = (e) => e.getBoundingClientRect(), t = r(document.getElementById('ss-step-title')), l = r(document.getElementById('ss-line')), s = r(document.getElementById('ss-stop')), hit = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1; return [hit(t, l), hit(l, s), hit(t, s)]; });
+    ok(N + ': the lesson, the session\'s bar and its sheet fit; the bar\'s heading, trail and "' + STR[lang]['ss-stop'] + '" never lie over each other', s1.bad.length === 0 && s2.bad.length === 0 && s1.side <= 0 && s2.side <= 0 && over.every((x) => !x), JSON.stringify([s1, s2, over]));
+    await B.ctx.close();
+  }
+  for (const look of ['dark', 'forced']) {
+    const { page, ctx, errors } = await newPage(browser, { openCheckup: true, mode: 'quick', viewport: { width: 1366, height: 768 }, dark: look === 'dark', forced: look === 'forced' });
+    await page.waitForSelector('#qc-can');
+    const v = await page.evaluate(() => { const c = (q, p) => getComputedStyle(document.querySelector('.qc-scene__svg--lg ' + q))[p]; return { ahead: c('.qc-scene__ahead', 'stroke'), hill: c('.qc-scene__hill-1', 'fill'), pin: c('.qc-scene__pin-body', 'fill'), ring: c('.qc-scene__pin-body', 'stroke'), walked: c('.qc-scene__walked', 'stroke') }; });
+    if (look === 'dark') ok('trail (dark): the way ahead is light dots on the dark hills (3:1 or more), the pin stands out from them', contrast(v.ahead, v.hill) >= 3 && contrast(v.pin, v.hill) >= 3, JSON.stringify(v));
+    ok('trail (' + look + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+}
+
 // ---------------------------------------------------------------- "Trail", steps R5 and R5b: solved, finished and closing moments
 // After a solve the page's order is the lines, the band, Next, the rest of the end note, then the line tools and the
 // two help doors (moved, never taken away). The band: a larger check, the heading, the solve's XP as a chip beside its
@@ -28374,7 +28596,7 @@ async function winChecks(browser) {
     await page.evaluate(() => window.scrollTo(0, 0));
     const f = await page.evaluate(() => {
       const $ = (id) => document.getElementById(id), cs = (e) => getComputedStyle(e), sk = document.querySelector('#ss-practiced .ss-skill'), teach = $('ss-teacher'), close = $('ss-close'), save = $('ss-save'), lit = document.querySelector('#ss-practiced .te-mini__dot.is-lit'), role = document.querySelector('#ss-practiced .te-mini__role');
-      const last = document.querySelector('#ss-line .ss-line__step[data-step="done"]'), mark = last && last.querySelector('.ss-line__mark'), r = close.getBoundingClientRect(), acts = Array.from(close.parentNode.querySelectorAll('button')).map((b) => b.id);
+      const last = document.querySelector('#ss-line .ss-line__step[data-step="done"]'), mark = last && last.querySelector('.trail__mark.is-done'), r = close.getBoundingClientRect(), acts = Array.from(close.parentNode.querySelectorAll('button')).map((b) => b.id);
       return { skillCls: sk ? sk.className : null, skillEdge: sk ? cs(sk).borderTopWidth + ' ' + cs(sk).borderTopColor : null, ghostEdge: save ? cs(save).borderTopWidth + ' ' + cs(save).borderTopColor : null, acts, closeTop: Math.round(r.top), closeBottom: Math.round(r.bottom), ih: window.innerHeight, primary: close.classList.contains('btn--primary'),
         lit: lit ? lit.getAttribute('class') : null, litFill: lit ? cs(lit).fill : null, role: !!role, star: !!document.querySelector('#ss-practiced .te-mini__star:not(.te-mini__role)'), lastState: last ? last.getAttribute('data-state') : null, lastTick: !!mark && mark.getClientRects().length > 0 && !!mark.querySelector('svg'),
         title: (document.querySelector('#ss-code .ss-code__title') || {}).textContent || null, wide: document.documentElement.scrollWidth > window.innerWidth };
@@ -28681,7 +28903,7 @@ async function controlsChecks(browser) {
       const shape = radius >= h / 2 - 1 ? 'pill' : radius >= 10 ? 'box' : radius > 0 ? 'soft' : 'square';
       const look = filled && name(bg) === 'go' ? 'primary'
         : el.tagName === 'SUMMARY' || el.classList.contains('keys-show') ? 'disclosure'
-        : el.matches('.find-choice, .rg-choice, .ask__choice, label.dp-opt, .tab, .problem-btn, .ss-sure__btn, .explore-chip') ? 'choice'
+        : el.matches('.find-choice, .rg-choice, .ask__choice, .qc-choice, label.dp-opt, .tab, .problem-btn, .ss-sure__btn, .explore-chip') ? 'choice'
         : el.closest('.masthead') ? 'bar tool'
         : el.matches('[role="tab"].view-tab') ? 'main tab'
         : edge && name(cs.borderTopColor) === 'go' && shape === 'pill' ? 'secondary'

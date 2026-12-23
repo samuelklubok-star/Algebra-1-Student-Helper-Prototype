@@ -3423,7 +3423,6 @@ a { color: var(--go-ink); }
 .page--app .ss-code { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
 .page--app .ss-code > .ss-code__title { margin: 0; }
 .page--app .ss-code > :not(.ss-code__title):not(.btn) { flex-basis: 100%; }
-.page--app .ss-line__step.is-now[data-step="done"] .ss-line__mark { display: inline-grid; color: var(--ok); }
 @media (forced-colors: active) { .page--app .ss-close__head > .ss-close__disc { forced-color-adjust: none; background: CanvasText; color: Canvas; } .page--app .ss-code { border-color: CanvasText; } .page--app .te-mini__dot.is-lit:is(.is-done, .is-here) { fill: CanvasText; stroke: CanvasText; } .page--app .te-mini__role path { stroke: Canvas; } }
 /* "Explain one step": the step's box ends its text with an ellipsis, never in the middle of a digit */
 .page--app .explain select { text-overflow: ellipsis; overflow: hidden; white-space: nowrap; padding-inline-end: var(--space-6); }
@@ -3439,9 +3438,9 @@ a { color: var(--go-ink); }
 
 /* ---- one progress component: the trail. A pin where she is, what was walked behind it, the end as a flag */
 .page--app .trail { display: flex; align-items: center; list-style: none; margin: 0; padding: 0; font-size: var(--t-xs); }
-.page--app .trail__stop { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--ink-2); }
-.page--app .trail__stop + .trail__stop::before { content: ''; flex: none; width: 1.25rem; margin-inline-end: 0; border-top: 3px dashed var(--rule-strong); }
-.page--app .trail__stop + .trail__stop { margin-inline-start: var(--space-2); }
+.page--app .trail__stop { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--ink-2); }
+.page--app .trail__stop + .trail__stop::before { content: ''; flex: none; width: 1.125rem; border-top: 3px dashed var(--rule-strong); }
+.page--app .trail__stop + .trail__stop { margin-inline-start: var(--space-1); }
 .page--app .trail__stop.is-done + .trail__stop::before { border-top: 3px solid var(--ok); }
 .page--app .trail__stop.is-walked + .trail__stop::before { border-top: 3px solid var(--go); }
 .page--app .trail__group { display: inline-flex; align-items: center; gap: var(--space-1); }
@@ -3583,12 +3582,12 @@ a { color: var(--go-ink); }
   .page--app.is-session #view-practice:has(> #work:not([hidden])) > #ss-box[data-mode="run"], .page--app.is-session #ss-box[data-mode="run"] > .ss-head { position: sticky; top: 0; z-index: 8; }
 }
 /* the stops' names are for a screen reader (the heading names the step she is at); the first screen and the last name them
-   for the eye too, where there is room */
+   for the eye too, where there is room (a session that starts with a review has five stops: no names on its lesson) */
 .page--app .ss-line__name, .page--app .ss-bar[data-step="done"] > .ss-bar__name.is-off { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
 @container app (min-width: 45rem) {
-  .page--app .ss-bar:is([data-step="learn"], [data-step="done"]) .ss-line__name { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; font-weight: 700; }
-  .page--app .ss-bar[data-step="learn"] .trail__group > :first-child { width: 1.375rem; height: 1.375rem; }
-  .page--app .ss-bar[data-step="learn"] .trail__group > :not(:first-child), .page--app .ss-bar[data-step="done"] > .ss-bar__name { display: none; }
+  .page--app .ss-bar:is([data-step="learn"]:not(:has(.trail__stop:nth-child(5))), [data-step="done"]) .ss-line__name { position: static; width: auto; height: auto; margin: 0 0 0 var(--space-1); overflow: visible; clip: auto; font-weight: 700; }
+  .page--app .ss-bar[data-step="learn"]:not(:has(.trail__stop:nth-child(5))) .trail__group > :first-child { width: 1.375rem; height: 1.375rem; }
+  .page--app .ss-bar[data-step="learn"]:not(:has(.trail__stop:nth-child(5))) .trail__group > :not(:first-child), .page--app .ss-bar[data-step="done"] > .ss-bar__name { display: none; }
   .page--app .ss-bar[data-step="done"] > .trail { margin-inline: 0; flex: 1 1 auto; }
   .page--app .ss-bar[data-step="done"] .trail__stop + .trail__stop, .page--app .ss-bar[data-step="done"] .trail__stop + .trail__stop::before { flex: 1 1 auto; }
   .page--app .ss-bar[data-step="done"] { padding-inline-end: var(--space-6); }
