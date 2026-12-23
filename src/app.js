@@ -5100,10 +5100,29 @@
     var body = $('feedback-body'), band = bandOn() && body ? body.querySelector(':scope > .solved-band') : null;
     var b = waits ? null : $('next-win') || (band ? body.querySelector(':scope > .band-next #ss-next-fb, :scope > .band-next #ss-finish') : null);
     if (!band || !window.scrollBy) { if (b && b.id === 'next-win') b.focus(); return; }
+    // the reason or the meaning still to write is the way on then: its box in view, the focus on its first control (step
+    // Q2). On a touch screen a text box would open the keyboard over the verdict: there the focus goes to the box's name
+    if (waits) {
+      var still = body.querySelector(':scope > .cl-why, :scope > .in-words'), first = still && still.querySelector('input:not([disabled]), textarea');
+      if (first && first.tagName === 'TEXTAREA' && coarse()) { first = still.querySelector('label'); if (first) first.setAttribute('tabindex', '-1'); }
+      if (first) { try { first.focus({ preventScroll: true }); } catch (e1) { first.focus(); } }
+      solvedLanding(band, still);
+      return;
+    }
     // the focus goes to the one filled Next (in a session its Next, or "Finish today's session"), without the browser's
     // own scroll: after a press of Check and after Ctrl+Enter from a line alike (step Q2)
     if (b) { try { b.focus({ preventScroll: true }); } catch (e) { b.focus(); } }
     solvedLanding(band, b);
+  }
+  // The reason picked or the meaning saved: the problem is finished now, and the filled Next is there. The focus lands on
+  // it, as after every solve (step Q2), with the words that say so as its description; the version 1 page keeps the
+  // focus on those words
+  function reasonLand(sel) {
+    var body = $('feedback-body'), said = body && body.querySelector(sel), b = bandOn() && body ? $('next-win') || body.querySelector(':scope > .band-next #ss-next-fb, :scope > .band-next #ss-finish') : null;
+    if (!b || !said) { pmLand(sel); return; }
+    if (!said.id) said.id = 'reason-said';
+    b.setAttribute('aria-describedby', said.id);
+    nextWinFocus(state.result);
   }
   // Where the page lands after the Check that solves (step R5), by its own arithmetic, never the browser's scroll
   // anchoring: the band's top and the whole filled Next inside the window. With a finished skill's block between them:
@@ -5124,7 +5143,10 @@
     var nextBottom = b ? (sticky && prev ? prev.getBoundingClientRect().bottom + 12 + b.getBoundingClientRect().height : b.getBoundingClientRect().bottom) - over : must;
     var fits = function (bottom, clear) { return bottom - top <= ih - 2 * pad - clear; }, dy = 0;
     var aim = function (bottom, clear) { if (top < pad) return top - pad; var edge = ih - pad - clear; return bottom > edge ? Math.min(bottom - edge, top - pad) : 0; };
-    if (fits(Math.max(nextBottom, must), 0)) dy = aim(Math.max(nextBottom, must), 0);
+    // step Q2: "One more thing to finish this skill." is seen with Next when there is room for both
+    var line = $('more-need'), low = line && line.getClientRects().length ? Math.max(line.getBoundingClientRect().bottom - over, nextBottom, must) : 0;
+    if (low && fits(low, 0)) dy = aim(low, 0);
+    else if (fits(Math.max(nextBottom, must), 0)) dy = aim(Math.max(nextBottom, must), 0);
     else if (fits(must, keep)) dy = aim(must, keep);
     else dy = (blk || band).getBoundingClientRect().top - over - pad;
     if (dy) window.scrollBy(0, Math.round(dy));
@@ -13257,7 +13279,7 @@
       W.status = W.wrong ? t('cl-why-yes-help') : t('cl-why-yes');
       celebrateSolve(r, celeCollect(function () { progressCheck(r, {}); }));
       renderFeedback(); renderSession(); renderTeacher();
-      pmLand('[data-fk="cl-why-status"]');   // the button the student was on is gone: focus lands on the words saying so
+      reasonLand('[data-fk="cl-why-status"]');   // the button the student was on is gone: Next, or the words saying so
       return;
     }
     // a reason that does not fit: never help and never a penalty (like a flagged word the student fixes alone, it is
@@ -13435,7 +13457,7 @@
     W.saved = true; W.error = ''; W.status = t('in-words-saved');
     celebrateSolve(r, celeCollect(function () { progressCheck(r, {}); }));
     renderFeedback(); renderSession(); renderTeacher();
-    pmLand('[data-fk="in-words-status"]');   // the button the student was on is gone: focus lands on the words saying so
+    reasonLand('[data-fk="in-words-status"]');   // the button the student was on is gone: Next, or the words saying so
   }
   function inWordsBox(body, r) {
     if (!inIs(r) || r.state !== 'complete') return;

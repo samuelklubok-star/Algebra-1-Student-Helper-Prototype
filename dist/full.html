@@ -42922,8 +42922,22 @@ StepCheckBoot.add("app.js", (function () {
     var body = $('feedback-body'), band = bandOn() && body ? body.querySelector(':scope > .solved-band') : null;
     var b = waits ? null : $('next-win') || (band ? body.querySelector(':scope > .band-next #ss-next-fb, :scope > .band-next #ss-finish') : null);
     if (!band || !window.scrollBy) { if (b && b.id === 'next-win') b.focus(); return; }
+    if (waits) {
+      var still = body.querySelector(':scope > .cl-why, :scope > .in-words'), first = still && still.querySelector('input:not([disabled]), textarea');
+      if (first && first.tagName === 'TEXTAREA' && coarse()) { first = still.querySelector('label'); if (first) first.setAttribute('tabindex', '-1'); }
+      if (first) { try { first.focus({ preventScroll: true }); } catch (e1) { first.focus(); } }
+      solvedLanding(band, still);
+      return;
+    }
     if (b) { try { b.focus({ preventScroll: true }); } catch (e) { b.focus(); } }
     solvedLanding(band, b);
+  }
+  function reasonLand(sel) {
+    var body = $('feedback-body'), said = body && body.querySelector(sel), b = bandOn() && body ? $('next-win') || body.querySelector(':scope > .band-next #ss-next-fb, :scope > .band-next #ss-finish') : null;
+    if (!b || !said) { pmLand(sel); return; }
+    if (!said.id) said.id = 'reason-said';
+    b.setAttribute('aria-describedby', said.id);
+    nextWinFocus(state.result);
   }
   function solvedLanding(band, b) {
     pinSync();
@@ -42938,7 +42952,9 @@ StepCheckBoot.add("app.js", (function () {
     var nextBottom = b ? (sticky && prev ? prev.getBoundingClientRect().bottom + 12 + b.getBoundingClientRect().height : b.getBoundingClientRect().bottom) - over : must;
     var fits = function (bottom, clear) { return bottom - top <= ih - 2 * pad - clear; }, dy = 0;
     var aim = function (bottom, clear) { if (top < pad) return top - pad; var edge = ih - pad - clear; return bottom > edge ? Math.min(bottom - edge, top - pad) : 0; };
-    if (fits(Math.max(nextBottom, must), 0)) dy = aim(Math.max(nextBottom, must), 0);
+    var line = $('more-need'), low = line && line.getClientRects().length ? Math.max(line.getBoundingClientRect().bottom - over, nextBottom, must) : 0;
+    if (low && fits(low, 0)) dy = aim(low, 0);
+    else if (fits(Math.max(nextBottom, must), 0)) dy = aim(Math.max(nextBottom, must), 0);
     else if (fits(must, keep)) dy = aim(must, keep);
     else dy = (blk || band).getBoundingClientRect().top - over - pad;
     if (dy) window.scrollBy(0, Math.round(dy));
@@ -49557,7 +49573,7 @@ StepCheckBoot.add("app.js", (function () {
       W.status = W.wrong ? t('cl-why-yes-help') : t('cl-why-yes');
       celebrateSolve(r, celeCollect(function () { progressCheck(r, {}); }));
       renderFeedback(); renderSession(); renderTeacher();
-      pmLand('[data-fk="cl-why-status"]');
+      reasonLand('[data-fk="cl-why-status"]');
       return;
     }
     W.wrong = true;
@@ -49696,7 +49712,7 @@ StepCheckBoot.add("app.js", (function () {
     W.saved = true; W.error = ''; W.status = t('in-words-saved');
     celebrateSolve(r, celeCollect(function () { progressCheck(r, {}); }));
     renderFeedback(); renderSession(); renderTeacher();
-    pmLand('[data-fk="in-words-status"]');
+    reasonLand('[data-fk="in-words-status"]');
   }
   function inWordsBox(body, r) {
     if (!inIs(r) || r.state !== 'complete') return;
