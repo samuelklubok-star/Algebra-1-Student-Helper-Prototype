@@ -137,11 +137,13 @@ for (const c of steps) {
 // time it checks a rounded problem.
 // (1) strictLast: false with exactFinishes: true gives every case of the rounding group the verdict it had before the
 //     step. `was` on a case is a copy of that verdict (RD4, RD15, RD18, RD22 and the A1- cases that changed); a case
-//     with no `was` did not change, so its `expect` is the old verdict too.
+//     with no `was` did not change, so its `expect` is the old verdict too. (The A1b- cases of the follow-up step
+//     are about a line written after the answer, which no switch brings back: their `was` is the verdict with the
+//     switches set back, where the answer above such a line may be unrounded and still finish the work.)
 // (2) Each switch alone, and no `rounding` section at all (the strict rule).
 // The config object is the one the engine reads, so it is put back in a finally: nothing after this section sees it.
 const SC = require('../src/steps-config.js');
-const RD_FIELDS = ['firstWrong', 'state', 'messageKey', 'reason', 'tags', 'notTags', 'mistake', 'answerText', 'refused', 'notes'];
+const RD_FIELDS = ['firstWrong', 'firstUnreadable', 'lineMessageKey', 'state', 'messageKey', 'reason', 'tags', 'notTags', 'mistake', 'answerText', 'refused', 'notes'];
 function rdWhy(c, e) {
   const unknown = Object.keys(e).filter((k) => RD_FIELDS.indexOf(k) < 0);
   if (unknown.length) return 'the switch check does not read expect.' + unknown.join(', ');
@@ -150,6 +152,8 @@ function rdWhy(c, e) {
   const w = r.firstWrong >= 0 ? r.lines[r.firstWrong] : null, tags = w && w.diag ? w.diag.tags : [];
   const why = [];
   if (r.firstWrong !== e.firstWrong) why.push(`first wrong line ${r.firstWrong + 1 || 'none'} (expected ${e.firstWrong + 1 || 'none'})`);
+  if (e.firstUnreadable !== undefined && r.firstUnreadable !== e.firstUnreadable) why.push(`first unreadable line ${r.firstUnreadable + 1 || 'none'} (expected ${e.firstUnreadable + 1 || 'none'})`);
+  if (e.lineMessageKey !== undefined && (r.firstUnreadable >= 0 ? r.lines[r.firstUnreadable].messageKey : undefined) !== e.lineMessageKey) why.push(`unreadable line message ${r.firstUnreadable >= 0 ? r.lines[r.firstUnreadable].messageKey : undefined} (expected ${e.lineMessageKey})`);
   if (r.state !== e.state) why.push(`state ${r.state} (expected ${e.state})`);
   if (e.messageKey !== undefined && r.messageKey !== e.messageKey) why.push(`message ${r.messageKey} (expected ${e.messageKey})`);
   if (e.reason !== undefined && (w ? w.reason : undefined) !== e.reason) why.push(`reason ${w ? w.reason : undefined} (expected ${e.reason})`);
@@ -462,7 +466,7 @@ const summary = [
   `  Finished / unfinished state correct: ${statePass}/${n} (${pct(statePass, n)})`,
   `  Mistake type detected (where specified): ${tagPass}/${tagChecks} (${pct(tagPass, tagChecks)})`,
   `  Cases fully passing: ${allPass}/${n} (${pct(allPass, n)})`,
-  `Rounding switches (Step A1): ${rdCases.length} rounding cases as they were before the step with strictLast: false and exactFinishes: true (${rdChanged.length} of them changed by the step), each switch alone, and no config: ${rdSwitchFails.length ? rdSwitchFails.length + ' problems' : 'all pass'}`,
+  `Rounding switches (Step A1): ${rdCases.length} rounding cases as they were before the step with strictLast: false and exactFinishes: true (${rdChanged.length} of them with another verdict as shipped), each switch alone, and no config: ${rdSwitchFails.length ? rdSwitchFails.length + ' problems' : 'all pass'}`,
   `Answer-leak guard: ${leakRows.filter((x) => x.pass).length}/${leakRows.length}; picture facts (group, merged, picture) hold ids and written terms only: ${factLeaks.length ? factLeaks.length + ' problems' : 'all pass'}`,
   `Example verifier: ${exRows.filter((x) => x.pass).length}/${exRows.length}`,
   `Answer lines in the other language (dataPhrase, graphPhrase): ${phraseRows.filter((x) => x.pass).length}/${phraseRows.length}`,

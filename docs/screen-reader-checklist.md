@@ -119,7 +119,7 @@ Snapshots: `1-type-a-problem.yml`, `1-sheet-flagged-line.yml`, `1-feedback.yml`.
 
 ### Flow 2: the hint ladder (2 minutes)
 
-Snapshots: `2-hint-1.yml`, `2-hint-2.yml`.
+Snapshots: `2-hint-1.yml`, `2-hint-2.yml`, and for the finished work at the end of this flow `1-solved.yml`.
 
 | # | Do | You should hear | OK? | Notes |
 |---|---|---|---|---|
@@ -131,7 +131,9 @@ Snapshots: `2-hint-1.yml`, `2-hint-2.yml`.
 | 2.6 | Change Step 1 to `8x + 4 = 20` and do not press Check yet. Move to Step 2 and back to Step 1. | **Step 1** … **Not checked yet**: the old **Take another look at line 1** is gone, because the line has changed. In **Feedback**: **You changed your work**, **Press Check my work when you’re ready.** | ☐ | |
 
 Now fix the rest of the work, so the next flows have something to build on: with Step 1 now `8x + 4 = 20`, change
-Step 2 to `8x = 16` and Step 3 to `x = 2`, and press **Check my work**. You should hear **Every step checks out**.
+Step 2 to `8x = 16` and Step 3 to `x = 2`, and press **Check my work**. You should hear **Every step checks out**,
+then **Solved with help**, the XP it earned and that using help never costs XP, then how many problems of this skill
+you have solved on your own, and you are on the button **Next problem**, which comes right after those words.
 
 ### Flow 5: "Find the mistake" (3 minutes)
 
@@ -176,7 +178,7 @@ Snapshots: `4-check-up-card.yml`, `4-check-up-question.yml`.
 ### Flow 6: "Today’s session" (5 minutes)
 
 Snapshots: `6-session-start.yml`, `6-session-review-question.yml`, `6-session-practice.yml`,
-`6-session-practice-lines.yml`, `6-session-one-more.yml`, `6-session-how-sure.yml`.
+`6-session-practice-lines.yml`, `6-session-one-more.yml`, `6-session-how-sure.yml`, `6-session-closing.yml`.
 
 | # | Do | You should hear | OK? | Notes |
 |---|---|---|---|---|
@@ -193,6 +195,11 @@ Snapshots: `6-session-start.yml`, `6-session-review-question.yml`, `6-session-pr
 A student who comes back with a save code hears one more step first, **Review**: **Question 1 of 2**, a problem, a box
 named **Your final answer**, the group **Insert a math symbol** and the button **Check my answer**
 (`6-session-review-question.yml`). You hear it in flow 7 if you start the session there.
+
+This flow stops before the session's last screen (`6-session-closing.yml`). A student who finishes hears there: the
+heading **You finished today’s session**, one sentence about the last question, **What you just practiced** with the
+skill as a button and how many of its problems are solved on your own, **Your save code** with the button
+**Save my progress**, then **Card for your teacher** and **Done for today**. No XP number and no streak is read there.
 
 ### Flow 7: a Regents-format question (4 minutes)
 

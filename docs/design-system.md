@@ -696,6 +696,34 @@ Rules of the coach's ladder:
 - Unchanged: every AI hint passes `leakCheck`, every example `verifyExample`, and the session's last question hides
   all of it until its first Check.
 
+### Solved, finished and closing (step R5)
+
+- **A solved problem is one band** at the top of the end note (`solvedBand` in `src/app.js`; the full page): a
+  2.75rem green disc with the tick, the heading, the kind line, the solve's XP as a chip inside its own sentence
+  ("Solved on your own: +10 XP."), and the skill's "n of 3 on your own" as pips. **The one filled Next is directly
+  under it** (the existing button, moved: the session's Next in a session, "Next problem" in free practice); it
+  takes the focus. "What's next?" and "See an example" stay in the check row above. The core page keeps Next in the
+  check row and its XP words in the tree note.
+- **Every XP number shown is what the tree's XP grew by.** The chip is the solve's own XP (10 on your own, 4 with
+  help, never zero). The total ("+n XP in all, with +2 for checking your work.") follows step D2's rule: it is said
+  only when more than the check came with the solve. A finished skill's ledger says it row by row instead. The rows
+  are recorded as each XP is earned (`gameSolved`'s `parts`), and the ledger shows only when they add up to what the
+  problem added. A browser check compares every number with the XP on the tree tab, in English and Spanish
+  (`E2E_ONLY=win`).
+- **A finished skill has its own block** under the band (`skillBlock`): the Done stamp and "You finished …!" as its
+  heading (an `h4`), the save code right under it with Copy, each newly open skill as a button that shows it on the
+  tree, and the ledger. No reward comes sooner than the done rule allows: a first visit sees pips, not this block.
+- **The session's closing screen**: a real heading with the larger tick beside it, the ONE closing sentence of
+  `src/session.js` `closing()` right under it (unchanged), "What you just practiced" with the session's skill as a
+  button and its pips under its name (the region's small map is the screen's one picture), then the save code in a
+  card of its own, named "Your save code" ("Save my progress" shows the code, as before). Never an XP or streak
+  number there.
+- **Heard as seen**: the band's XP sentence is one sentence with the chip inside it; the stamp and the tick are
+  decoration (`aria-hidden`); the ledger is a description list named "XP from this problem"; `test/aria/1-solved.yml`
+  and `6-session-closing.yml` record both screens.
+- Green is the only celebration color; nothing here moves under reduced motion; a mistake never gets a sound or a
+  mark; a solve's celebration shows once per finished work and a skill's once per visit (unchanged).
+
 ### Surfaces: the sheet, asides and notes (no cards)
 
 - **The sheet** is white (`--sheet`) on the lavender desk, with an `--edge` border, 22 px corners and `--shadow-1`;
