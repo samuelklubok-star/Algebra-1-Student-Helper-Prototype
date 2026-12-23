@@ -30986,7 +30986,7 @@ async function frameFixChecks(browser) {
       ok(N + id + ': ... and with the hint open the line, the hint, the box and "' + S['find-fix-btn'] + '" are', h5.length === 0, h5.join(', '));
       if (id === 'lin-2' && await seen(page, '#find-keys-show')) {
         await tap(page, '#find-keys-show'); await page.waitForSelector('#find-keys .key', { state: 'visible' });
-        await page.fill('#find-fix', '2'); await page.click('#find-keys .key'); await still(page);
+        await ready(page); await page.fill("#find-fix", "2"); await tap(page, "#find-keys .key"); await still(page);
         ok(N + 'a math key writes into the box', (await page.inputValue('#find-fix')).length > 1, await page.inputValue('#find-fix'));
         const h6 = await hidden(page, ['#find-fix', '#find-fix-go']);
         ok(N + '... with the keys open the box and its button are in the window', h6.length === 0, h6.join(', '));
@@ -31149,6 +31149,101 @@ async function frameFixChecks(browser) {
     // the small word over the problem is small in both languages
     const verb = await page.evaluate(() => { const v = document.querySelector('#problem-line .verb'), p = document.getElementById('problem-line'); return v ? [v.textContent, parseFloat(getComputedStyle(v).fontSize), parseFloat(getComputedStyle(p).fontSize)] : null; });
     ok(N + '"' + (o.lang === 'es' ? 'Resuelve' : 'Solve') + '" is the small label over the math', !verb || verb[1] < verb[2] * .8, JSON.stringify(verb));
+  });
+
+  // ---- 9 to 19. One look, one set of words and one place for each thing, and no more moving about than the press needs
+  for (const o of [{ vp: LAPTOP, lang: 'en' }, { vp: PHONE, lang: 'es' }]) await part('one look (' + o.lang + ', ' + wide(o.vp) + ')', async (open) => {
+    const N = 'one look (' + o.lang + ', ' + wide(o.vp) + '): ', phone = o.vp === PHONE, { page, pill, S, errors } = await start(open, o);
+    const calm = async () => { await ready(page); await page.mouse.move(1, 1); await still(page); await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => 0)))); };
+    // a picked choice: its mark is there to see and says it in the words every way uses; what was said about it is over the choices
+    const pickOf = (sel, note) => page.evaluate(({ sel, note }) => {
+      const e = Array.from(document.querySelectorAll(sel)).find((x) => x.getClientRects().length); if (!e) return null;
+      const say = e.querySelector('.choice__say'), i = e.querySelector('.choice__icon'), input = e.querySelector('input'), n = document.querySelector(note), first = e.parentNode.querySelector('.choice');
+      return { say: say ? say.textContent : '', mark: !!i && i.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && i.getBoundingClientRect().width > 10, circle: !!input && getComputedStyle(input).opacity !== '0' && input.getBoundingClientRect().width > 4, over: !!n && !!first && n.getBoundingClientRect().bottom <= first.getBoundingClientRect().top + 1 };
+    }, { sel, note });
+    const good = (p, words) => !!p && p.say === words && p.mark && !p.circle && p.over, picks = {};
+    // the sort: a row as tall as its equation, a pick with its mark
+    await openSort(page, pill);
+    const blank = async (k) => {
+      await page.waitForFunction((k) => Math.abs(document.getElementById('wm-item-S' + k).getBoundingClientRect().left - document.getElementById('which-items').getBoundingClientRect().left) < 3, k);
+      await calm();
+      return page.evaluate((k) => { const L = document.getElementById('which-items').getBoundingClientRect(); let b = 0; document.getElementById('wm-item-S' + k).querySelectorAll('*').forEach((e) => { if (e.getClientRects().length && e.checkVisibility() && !e.closest('.sr-only')) b = Math.max(b, e.getBoundingClientRect().bottom); }); return Math.round(L.bottom - b); }, k);
+    };
+    const gaps = [await blank(1)];
+    await tap(page, 'label[for="wm-S1-combine"]'); await page.waitForSelector('#wm-fb-S1'); await calm(); picks['sort, yes'] = await pickOf('#wm-item-S1 .choice:has(input:checked)', '#wm-fb-S1'); gaps.push(await blank(1));
+    await tap(page, '#which-nav-next'); gaps.push(await blank(2));
+    const eq2 = await hidden(page, ['#wm-item-S2 .choice:last-of-type']);
+    await tap(page, 'label[for="wm-S2-combine"]'); await page.waitForSelector('#wm-fb-S2'); await calm(); picks['sort, not'] = await pickOf('#wm-item-S2 .choice:has(input:checked)', '#wm-fb-S2');
+    await tap(page, '#which-nav-next'); gaps.push(await blank(3));
+    ok(N + 'the sort keeps no empty space under an equation (at most 40 px, picked or not)', gaps.every((g) => g >= -1 && g <= 40), gaps.join(', '));
+    ok(N + '"Next" shows the next equation with all its choices', eq2.length === 0, eq2.join(', '));
+    // the sort's end, and the way back to it from the mixed set; the mixed set's head keeps its height
+    await sortAll(page); await tap(page, '#which-mixed'); await page.waitForSelector('#which-pick:not([hidden])'); await still(page);
+    const headH = () => page.evaluate(() => { const e = Array.from(document.querySelectorAll('#view-practice .which .mode__head')).find((x) => x.getClientRects().length); return Math.round(e.getBoundingClientRect().height); });
+    const h1 = await headH(); await tap(page, '#which-next'); await still(page); const h2 = await headH();
+    ok(N + 'mixed practice: the head is as tall at equation 2 as at equation 1', Math.abs(h1 - h2) <= 2, h1 + ' and ' + h2);
+    await tap(page, '#which-back'); const back = await hidden(page, ['#which-ready', '#which-mixed']);
+    ok(N + '"' + S['wm-back'] + '" shows what was sorted and the filled button', back.length === 0, back.join(', '));
+    // Find the mistake
+    await give(page, 'lin-2'); await pill('find'); const it = FN.item(byId['lin-2'], {});
+    await page.waitForSelector('#find[data-ready="true"]'); await tap(page, '.find-skill'); await page.waitForSelector('#find[data-phase="spot"]');
+    const findPx = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.find-line__text')).fontSize));
+    await tap(page, '#find-line-' + (it.slip + 1)); await page.waitForSelector('#find .choice');
+    const other = await page.evaluate((m) => Array.from(document.querySelectorAll('#find button.choice')).map((b) => b.dataset.id).find((x) => x !== m), it.mistake);
+    await tap(page, '#find button.choice[data-id="' + other + '"]'); await calm(); picks['find, not'] = await pickOf('#find .choice.is-tried', '#find-msg');
+    // Like terms' Watch: the lines as in Find the mistake, no badge on each
+    await pill('path'); await page.waitForSelector('#path-next-step'); await tap(page, '#path-next-step'); await tap(page, '#path-next-step'); await calm();
+    const w = await page.evaluate(() => { const vis = (e) => e.getClientRects().length > 0 && e.checkVisibility(), L = Array.from(document.querySelectorAll('#view-practice .path-line')).filter(vis), t = Array.from(document.querySelectorAll('#view-practice .mode__title')).find(vis), left = (e) => { const r = document.createRange(); r.selectNodeContents(e); return Math.min(...Array.from(r.getClientRects()).filter((x) => x.width > 1).map((x) => x.left)); };
+      return { n: L.length, px: Math.min(...L.map((e) => parseFloat(getComputedStyle(e.querySelector('.path-line__text') || e).fontSize))), badges: L.filter((e) => e.querySelector('.row-badge')).length, frame: getComputedStyle(L[0]).borderLeftWidth, title: t ? Math.round(left(t)) : null }; });
+    ok(N + 'Like terms, Watch: the lines are as big as a student\'s work in Find the mistake, with no frame and no badge each', w.n >= 2 && w.px === findPx && w.badges === 0 && w.frame === '0px' && w.title !== null, JSON.stringify(w) + ' find ' + findPx);
+    // Regents practice: a pick, then a slip with its hint open, then the end
+    await tap(page, '#view-tab-tree'); await tap(page, '#rg-start'); await page.waitForSelector('#rg-choices');
+    const item = set.items[0], key = item.choices.findIndex((c) => c.mistake === null), pos = (orig) => RGN.choiceOrder(item, seed).indexOf(orig);
+    await tap(page, '#rg-choices [data-choice="' + pos(key === 0 ? 1 : 0) + '"]'); await page.waitForSelector('#rg-fb'); await calm(); picks['regents, not'] = await pickOf('#rg-choices .is-tried', '#rg-fb');
+    await tap(page, '#rg-next'); await still(page);
+    const item2 = set.items[1], key2 = item2.choices.findIndex((c) => c.mistake === null);
+    await tap(page, '#rg-choices [data-choice="' + RGN.choiceOrder(item2, seed).indexOf(key2) + '"]'); await page.waitForSelector('#rg-fb'); await calm(); picks['regents, yes'] = await pickOf('#rg-choices .is-right', '#rg-fb');
+    const yes = Object.keys(picks).filter((k) => /yes$/.test(k)), not = Object.keys(picks).filter((k) => /not$/.test(k));
+    ok(N + 'a pick has its mark, no radio circle, and one set of words in every way ("' + S['choice-yes'] + '", "' + S['choice-tried'] + '"), and what is said about it stands over the choices', yes.every((k) => good(picks[k], S['choice-yes'])) && not.every((k) => good(picks[k], S['choice-tried'])), JSON.stringify(picks));
+    await tap(page, '#rg-next'); await page.waitForSelector('#regents[data-phase="cr"]');
+    await page.fill('#line-0', set.items[2].solution[0].replace(/\d+(?=\D*$)/, (d) => String(+d + 1))); await tap(page, '#btn-check'); await page.waitForSelector('#feedback-body .verdict--wrong');
+    const inAmber = () => page.evaluate(() => { const n = document.getElementById('rg-next'), a = document.getElementById('rg-after'), w = document.getElementById('work'); let e = a, bg = ''; while (e && !bg) { const c = getComputedStyle(e).backgroundColor; if (c !== 'rgba(0, 0, 0, 0)') bg = c; e = e.parentElement; } return { inside: a.contains(n), bg, sheet: getComputedStyle(w).backgroundColor }; });
+    const amb = await inAmber();
+    if (phone) ok(N + 'Regents: "' + S['rg-next'] + '" stands on the sheet, not inside the amber "look again" card', amb.inside && amb.bg === amb.sheet, JSON.stringify(amb));
+    for (let i = 0; i < 2; i++) { await tap(page, '#rg-next'); await still(page); }
+    await page.waitForSelector('#rg-end-lines');
+    const end = await hidden(page, ['#rg-title', '#rg-end-lines p']), first = await page.evaluate(() => { const y = (id) => document.getElementById(id).getBoundingClientRect().top; return y('rg-end-lines') < y('rg-end-earned') && y('rg-end-earned') < y('rg-end-practice'); });
+    ok(N + 'Regents, the end: how it went comes first and is in the window', end.length === 0 && first, end.join(', ') + ' ' + first);
+    // a word problem whose math is an inequality: the grey words of line 1 never call it an equation
+    await tap(page, '#rg-back'); await page.waitForSelector('#pick-panel', { state: 'visible' });
+    const iq = byId['word-3'];   // "at least $300": 120 + 2c ≥ 300
+    if (!(await seen(page, '#tab-word'))) await tap(page, '#pick-fold-sum');
+    await tap(page, '#tab-word'); await page.waitForSelector('#topic-body .problem-btn');
+    const cue = await page.evaluate((id) => { const b = document.querySelector('.problem-btn[data-id="' + id + '"]') || (document.getElementById('more-practice').click(), document.querySelector('.problem-btn[data-id="' + id + '"]')); b.click(); return document.getElementById('line-0').placeholder; }, iq.id);
+    ok(N + 'a word problem about an inequality (' + iq.id + '): line 1 does not ask for "an equation"', !!cue && !/equation|ecuaci/i.test(cue), cue);
+    // My own problem: a line it cannot read keeps the page still; "Next problem" brings the form, not the picker
+    await pill('custom'); await page.waitForSelector('#own-box'); await still(page);
+    if (await seen(page, '#own-change')) await tap(page, '#own-change');
+    await page.fill('#custom-problem', 'hello there'); await still(page);
+    const y0 = await page.evaluate(() => scrollY); await tap(page, '#own-use'); await page.waitForSelector('#own-msg [role="alert"]');
+    const cant = await hidden(page, ['#custom-problem', '#own-use', '#own-msg [role="alert"]']), y1 = await page.evaluate(() => scrollY);
+    ok(N + 'My own problem: "I can\'t read that" shows with the box and its button' + (phone ? '' : ', and the page does not move'), cant.length === 0 && (phone || Math.abs(y1 - y0) <= 2), cant.join(', ') + ' moved ' + (y1 - y0));
+    await page.fill('#custom-problem', 'Solve 3x + 5x + 4 = 20'); await tap(page, '#own-use'); await page.waitForSelector('#own-box[data-stage="confirm"]'); await tap(page, '#own-use'); await page.waitForSelector('#own-box[data-form="away"]');
+    await typed(page, ['8x + 4 = 20', '8x = 16', 'x = 2']); await page.waitForSelector('#feedback-body .solved-band'); await tap(page, '#next-win');
+    const nx = await hidden(page, ['#own-title', '#custom-problem', '#own-use']), top = await page.evaluate(() => Math.round(document.querySelector('#own-box').getBoundingClientRect().top));
+    ok(N + 'My own problem, "' + S['btn-next-problem'] + '": the empty box and its button' + (phone ? ', at the top of the window (not the picker over it)' : ''), nx.length === 0 && (!phone || top < 40), nx.join(', ') + ' the card at ' + top);
+    ok(N + 'no page errors', errors.length === 0, errors.join(' | '));
+  });
+
+  // ---- 14. "Pick a problem", on "Find the mistake" before anything is practiced: the page moves only when it must
+  await part('Find before any practice (en, 1366x768)', async (open) => {
+    const { page, ctx } = await newPage(browser, Object.assign({}, SHIPPED, { openCheckup: false, openOnly: false, viewport: LAPTOP })); open.push(ctx);
+    await page.waitForSelector('#row-0');
+    if (!(await seen(page, '#tab-find'))) { if (!(await seen(page, '#mode-fold-sum'))) await tap(page, '#pick-fold-sum'); if (!(await seen(page, '#tab-find'))) await tap(page, '#mode-fold-sum'); }
+    await tap(page, '#tab-find'); await page.waitForSelector('#find-pick-problem'); await still(page);
+    const y0 = await page.evaluate(() => scrollY); await tap(page, '#find-pick-problem'); await page.waitForSelector('#topic-body .problem-btn');
+    const h = await hidden(page, ['#topic-body .problem-btn']), y1 = await page.evaluate(() => scrollY);
+    ok('one look (en, 1366x768): "Pick a problem" on Find the mistake shows the list beside it and leaves the page where it is', h.length === 0 && Math.abs(y1 - y0) <= 60, h.join(', ') + ' moved ' + (y1 - y0));
   });
 }
 

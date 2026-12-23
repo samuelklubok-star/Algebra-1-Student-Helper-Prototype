@@ -10440,15 +10440,15 @@
   // about). `firsts`: what the step may start at, the most first (the title, the problem, the line before, the line it asks
   // about); `lasts`: what it may end at, the most first (the row of actions, its filled button). The first pair that fits
   // is landed on; when none does, the last of `firsts` leads.
-  // opts.next: more places to start from, tried once none of the first ones fits with any of the last ones
+  // opts.next: more pairs of the two lists, tried in order once none of the first ones fits with any of the last ones
   function modeLandFit(firsts, lasts, opts) {
-    var there = function (e) { return !!e && e.getClientRects().length > 0; }, a = firsts.filter(there), z = lasts.filter(there), o = {}, i, j, k, sets = [a, ((opts || {}).next || []).filter(there)];
+    var there = function (e) { return !!e && e.getClientRects().length > 0; }, a = firsts.filter(there), z = lasts.filter(there), o = {}, i, j, k, sets = [[a, z]].concat(((opts || {}).next || []).map(function (s) { return [s[0].filter(there), s[1].filter(there)]; }));
     Object.keys(opts || {}).forEach(function (k) { o[k] = opts[k]; });
     o.lead = true;
     checkLook();
-    for (k = 0; k < 2; k++) for (j = 0; j < z.length; j++) for (i = 0; i < sets[k].length; i++) {
-      var from = sets[k][i], r = modeRoom(from);
-      if (z[j].getBoundingClientRect().bottom - from.getBoundingClientRect().top <= r.hi - r.lo) { modeLand(from, z[j], o); return; }
+    for (k = 0; k < sets.length; k++) for (j = 0; j < sets[k][1].length; j++) for (i = 0; i < sets[k][0].length; i++) {
+      var from = sets[k][0][i], to = sets[k][1][j], r = modeRoom(from);
+      if (to.getBoundingClientRect().bottom - from.getBoundingClientRect().top <= r.hi - r.lo) { modeLand(from, to, o); return; }
     }
     modeLand(a[a.length - 1] || null, z[z.length - 1] || null, o);
   }
@@ -10985,8 +10985,10 @@
     var msg = $('find-msg'), step = $('find-step'), acts = document.querySelector('#find > .mode__acts'), top = [$('find-title'), $('find-problem')], n = v.slip;
     if (v.phase === 'spot') { modeLandFit(top.concat([step, el]), [acts, msg || el]); return; }
     if (v.phase === 'after' || v.phase === 'done') { modeLandFit([msg && step && (msg.compareDocumentPosition(step) & 4) ? msg : null, step], [acts, modeMain(), $('find-side')], { clean: true }); return; }
-    var main = v.phase === 'label' ? $('find-choices') : modeMain();
-    modeLandFit(top.concat([$('find-line-' + (n - 1)), $('find-line-' + n)]), [acts, main], { clean: true, next: [msg && step && (msg.compareDocumentPosition(step) & 4) ? msg : null, step, $('find-hint'), $('find-fix')] });
+    // the line, the step, its box and all its buttons; with the problem over them where it fits (in the "own words" step it
+    // counts more than "Stop for now"); in a short window the step with its main button at least
+    var main = v.phase === 'label' ? $('find-choices') : modeMain(), near = [$('find-line-' + (n - 1)), $('find-line-' + n)], said = msg && step && (msg.compareDocumentPosition(step) & 4) ? msg : null;
+    modeLandFit(v.phase === 'say' ? top : top.concat(near), v.phase === 'say' ? [acts, main] : [acts], { clean: true, next: [[near, [acts, main]], [[said, step, $('find-hint'), $('find-fix')], [main]]] });
   }
   // proposal 4.14: "Pick a problem" under the note shown before anything is practiced: the first topic's problems
   function fmPickProblem() {
@@ -14396,7 +14398,11 @@
   function rgResume() {
     if (RGS.flow.phase !== 'item') { var out = RG.step(RGS.flow, { type: 'keep-going' }); RGS.flow = out.state; rgChanged(); }
     rgOpen();
+    rgLandSolved();
   }
+  // a shown-work question left once it was solved: what is left to do there is to go on, so the page lands as it does after
+  // the Check that solves (the grid and the lines can stand between the title and "Next question")
+  function rgLandSolved() { if (rgItem('cr') && !rgDay() && $('work').classList.contains('is-solved')) nextWinFocus(state.result); }
   // the Practice tab, the question the set is at (or its end screen), focus on its heading
   function rgOpen() {
     showView('practice');
@@ -14474,9 +14480,7 @@
     if (fresh) { RGS.preview = null; rgStart(); return; }
     RGS.flow = out.state; rgChanged();
     rgShow(); rgFocusTitle();
-    // a shown-work question left once it was solved: what is left to do there is to go on, so the page lands as it does after
-    // the Check that solves (the grid and the lines can stand between the title and "Next question")
-    if (rgItem('cr') && !rgDay() && $('work').classList.contains('is-solved')) nextWinFocus(state.result);
+    rgLandSolved();
   }
   function pickBeside() { var p = $('pick-panel'), w = $('work'); return !!p && !!w && p.getBoundingClientRect().left > w.getBoundingClientRect().left + 100; }
   function rgClose() {

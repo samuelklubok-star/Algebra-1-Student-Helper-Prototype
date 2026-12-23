@@ -2822,7 +2822,8 @@ a { color: var(--go-ink); }
 .page--app .find-write { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
 .page--app .find-write > .mode__box { flex: 1 1 14rem; }
 .page--app .find-keys[hidden] { display: none; }
-@media (max-height: 40rem) { .page--app #find .find-line.is-later, .page--app #find[data-phase="fix"] > :is(#find-said, #find-msg[data-kind="yes"]) { display: none; } }
+@media (max-width: 39.99rem), (max-height: 40rem) { .page--app #find[data-phase="fix"] > :is(#find-said, #find-msg[data-kind="yes"]), .page--app #find[data-phase="say"]:has(#find-choices .choice.is-right) > #find-msg[data-kind="yes"] { display: none; } }
+@media (max-height: 40rem) { .page--app #find .find-line.is-later, .page--app #find[data-phase="fix"]:has(#find-hint) .find-line__what { display: none; } }
 .page--app .find-xp { margin: calc(-1 * var(--space-1)) 0 0; display: flex; align-items: center; gap: var(--space-1); font-size: var(--t-sm); font-weight: 700; color: var(--ok); }
 .page--app .find-xp svg { width: 1.125rem; height: 1.125rem; }
 .page--app .find-skills { max-width: 40rem; }
@@ -47115,13 +47116,13 @@ StepCheckBoot.add("app.js", (function () {
     return { lo: Math.max(topCover(), over) + 8, hi: ih - (foot ? foot + 12 : 8) };
   }
   function modeLandFit(firsts, lasts, opts) {
-    var there = function (e) { return !!e && e.getClientRects().length > 0; }, a = firsts.filter(there), z = lasts.filter(there), o = {}, i, j, k, sets = [a, ((opts || {}).next || []).filter(there)];
+    var there = function (e) { return !!e && e.getClientRects().length > 0; }, a = firsts.filter(there), z = lasts.filter(there), o = {}, i, j, k, sets = [[a, z]].concat(((opts || {}).next || []).map(function (s) { return [s[0].filter(there), s[1].filter(there)]; }));
     Object.keys(opts || {}).forEach(function (k) { o[k] = opts[k]; });
     o.lead = true;
     checkLook();
-    for (k = 0; k < 2; k++) for (j = 0; j < z.length; j++) for (i = 0; i < sets[k].length; i++) {
-      var from = sets[k][i], r = modeRoom(from);
-      if (z[j].getBoundingClientRect().bottom - from.getBoundingClientRect().top <= r.hi - r.lo) { modeLand(from, z[j], o); return; }
+    for (k = 0; k < sets.length; k++) for (j = 0; j < sets[k][1].length; j++) for (i = 0; i < sets[k][0].length; i++) {
+      var from = sets[k][0][i], to = sets[k][1][j], r = modeRoom(from);
+      if (to.getBoundingClientRect().bottom - from.getBoundingClientRect().top <= r.hi - r.lo) { modeLand(from, to, o); return; }
     }
     modeLand(a[a.length - 1] || null, z[z.length - 1] || null, o);
   }
@@ -47565,8 +47566,8 @@ StepCheckBoot.add("app.js", (function () {
     var msg = $('find-msg'), step = $('find-step'), acts = document.querySelector('#find > .mode__acts'), top = [$('find-title'), $('find-problem')], n = v.slip;
     if (v.phase === 'spot') { modeLandFit(top.concat([step, el]), [acts, msg || el]); return; }
     if (v.phase === 'after' || v.phase === 'done') { modeLandFit([msg && step && (msg.compareDocumentPosition(step) & 4) ? msg : null, step], [acts, modeMain(), $('find-side')], { clean: true }); return; }
-    var main = v.phase === 'label' ? $('find-choices') : modeMain();
-    modeLandFit(top.concat([$('find-line-' + (n - 1)), $('find-line-' + n)]), [acts, main], { clean: true, next: [msg && step && (msg.compareDocumentPosition(step) & 4) ? msg : null, step, $('find-hint'), $('find-fix')] });
+    var main = v.phase === 'label' ? $('find-choices') : modeMain(), near = [$('find-line-' + (n - 1)), $('find-line-' + n)], said = msg && step && (msg.compareDocumentPosition(step) & 4) ? msg : null;
+    modeLandFit(v.phase === 'say' ? top : top.concat(near), v.phase === 'say' ? [acts, main] : [acts], { clean: true, next: [[near, [acts, main]], [[said, step, $('find-hint'), $('find-fix')], [main]]] });
   }
   function fmPickProblem() {
     var tp = D.topics[0];
@@ -50363,7 +50364,9 @@ StepCheckBoot.add("app.js", (function () {
   function rgResume() {
     if (RGS.flow.phase !== 'item') { var out = RG.step(RGS.flow, { type: 'keep-going' }); RGS.flow = out.state; rgChanged(); }
     rgOpen();
+    rgLandSolved();
   }
+  function rgLandSolved() { if (rgItem('cr') && !rgDay() && $('work').classList.contains('is-solved')) nextWinFocus(state.result); }
   function rgOpen() {
     showView('practice');
     rgShow();
@@ -50434,7 +50437,7 @@ StepCheckBoot.add("app.js", (function () {
     if (fresh) { RGS.preview = null; rgStart(); return; }
     RGS.flow = out.state; rgChanged();
     rgShow(); rgFocusTitle();
-    if (rgItem('cr') && !rgDay() && $('work').classList.contains('is-solved')) nextWinFocus(state.result);
+    rgLandSolved();
   }
   function pickBeside() { var p = $('pick-panel'), w = $('work'); return !!p && !!w && p.getBoundingClientRect().left > w.getBoundingClientRect().left + 100; }
   function rgClose() {
