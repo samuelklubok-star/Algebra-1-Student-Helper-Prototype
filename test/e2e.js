@@ -962,6 +962,9 @@ async function explorerChecks(browser) {
     await page.waitForSelector('.te-branch[data-unit="foundations"]');
     const jumped = await page.evaluate(() => ({ hash: location.hash, sel: !!document.querySelector('.te-node.is-selected[data-id="found-combine-like-terms"]'), title: document.getElementById('te-panel-title').textContent, focus: document.activeElement.id }));
     ok('explorer: tapping a chip jumps to that region and selects that skill', jumped.hash === '#skill-found-combine-like-terms' && jumped.sel && jumped.title === XM.skills['found-combine-like-terms'].name && jumped.focus === 'te-panel-title', JSON.stringify(jumped));
+    // step Q16: this page is for teachers, so its title is the long name; one line says what the student's card reads
+    const cardName = await page.evaluate(() => { const e = document.querySelector('.te-panel__short'); return e ? e.textContent : ''; });
+    ok('explorer: the panel keeps the long name and says the short one on the student\'s card', jumped.title === LONG('found-combine-like-terms') && cardName === 'Name on the student’s card: ' + SKILL_NAME['found-combine-like-terms'], cardName + ' | ' + jumped.title);
     // selecting lights what it needs and what it opens, across branches (chips and map regions too)
     await page.evaluate(() => { location.hash = '#skill-lin-combine-first'; });
     await shown(page);
