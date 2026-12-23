@@ -162,6 +162,12 @@ kind in words; the meter says "Hint n of 5" beside larger marks; hint 4's move h
 once which help counts; example lines look pressable at rest; pictures are laid out for their box in the page's text
 size. `docs/design-system.md`, "The help ladder", has the rules.
 
+Step R5 gave the win moments their shapes: a solved problem is one green band (a larger check, the heading, the
+solve's XP as a chip, the skill's pips) with the one filled Next directly under it; a finished skill has its own block
+(the Done stamp, its heading, "New skill open" as buttons, a small ledger that adds up, the save code with Copy); the
+session's closing screen shows the skill's pips and keeps the save code in a card. `docs/design-system.md`, "Solved,
+finished and closing", has the rules.
+
 ## What the mockup did not test, and each step must
 
 Spanish; Extra large text; forced colors; reduced motion; 320 px, 768 px and 400% zoom; the keyboard walk and the focus

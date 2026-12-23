@@ -277,11 +277,16 @@
       var unr = unrounded(R);
       if (R.state === 'complete' || unr) {
         out.finished = true;
-        // asked to round: an exact value, or one with more places than asked, is one rounding error (the engine says so
-        // itself with 'fin-round'; notRounded() reads the line when the engine's rule is set back to finish such work)
-        var li = -1;
-        for (i = 0; i < R.lines.length; i++) if (norm(R.lines[i].raw)) li = i;
-        if (P && P.round && li >= 0 && mine >= need && (unr || notRounded(R.lines[li].raw, P.round.place))) {
+        // asked to round: an exact value, or one with more places than asked, is one rounding error. The answer line is
+        // the last line that checks out (a check or a note written under it is not the answer). Step A1b: the engine's
+        // own word comes first. `unrounded` on the result: a right answer not written to the place. `rounded` on the
+        // answer line: written to the place, whatever else the line holds ("x ≈ ±2.2", "2.5 ÷ 3 ≈ 0.83",
+        // "5500(1.02)^6 ≈ 6194"), so no rounding error. With neither (the exact answer already at the place, a data
+        // question, the engine's rule set back), notRounded() reads the value the line ends with.
+        var li = R.lastOkIndex >= 0 && R.lines[R.lastOkIndex] && norm(R.lines[R.lastOkIndex].raw) ? R.lastOkIndex : -1;
+        if (li < 0) for (i = 0; i < R.lines.length; i++) if (norm(R.lines[i].raw)) li = i;
+        var left = !!(P && P.round && li >= 0) && (unr || (!R.lines[li].rounded && notRounded(R.lines[li].raw, P.round.place)));
+        if (left && mine >= need) {
           out.line = li + 1; out.lines = [li + 1]; out.round = true;
           out.errors = [{ line: li + 1, mistake: K.roundMistake, type: 'rounding' }];
           return end('slip', of - K.each);
@@ -364,11 +369,30 @@
     for (var i = 0; i < parts.length; i++) { if (!parts[i]) continue; if (!own(given, parts[i])) return false; any = true; }
     return any;
   }
-  // was the value left as it came (a root, a fraction, a power) or with more decimal places than the question asks?
+  // Was the answer line left unrounded? The value(s) the line ENDS WITH decide (Step A1b; before, any ±, / or ^
+  // anywhere on the line read as "left unrounded", so "x ≈ ±2.2" and "2.5 ÷ 3 ≈ 0.83" lost a credit): each root of
+  // "x ≈ ±2.2" or "x ≈ 0.56 or x ≈ −3.56", the right side of the last = or ≈ of "2.5 ÷ 3 ≈ 0.83" (the left side when
+  // the letter is on the right: "2.2 = x"). A number written to the place is rounded, whatever stands before it. A
+  // number with a digit past the place (or, to the nearest ten, not a whole ten), and a root, a fraction or a power
+  // left as the value ("x = 11/3", "x = ±√5"), is not. Words on the line (a data question's "strong positive
+  // association") say nothing either way.
   function notRounded(raw, place) {
-    var t = norm(raw), d = place < 1 ? Math.round(-Math.log(place) / Math.LN10) : 0, m = t.match(/\.\d+/g) || [];
-    if (/sqrt|√|\/|\^|±/.test(t)) return true;
-    for (var j = 0; j < m.length; j++) if (m[j].length - 1 > d) return true;
+    var t = norm(raw).replace(/~=|≈|≒/g, '='), d = place < 1 ? Math.round(-Math.log(place) / Math.LN10) : 0;
+    var pieces = t.split(/\s*(?:,|;|\bor\b|\band\b)\s*|\s+[oy]\s+(?=[a-z]\s*=)/), i, j;
+    for (i = 0; i < pieces.length; i++) {
+      var sides = pieces[i].split('='), v = sides[sides.length - 1].replace(/^\s+|\s+$/g, '');
+      if (sides.length > 1 && /^[a-z]$/.test(v)) v = sides[sides.length - 2].replace(/^\s+|\s+$/g, '');
+      if (!v) continue;
+      var decs = v.match(/\.\d+/g) || [];
+      for (j = 0; j < decs.length; j++) if (decs[j].length - 1 > d) return true;
+      var m = /^[+-]?\s*±?\s*(\d+(?:\.\d*)?|\.\d+)$/.exec(v);
+      if (m) {
+        var q = Number(m[1]) / place;
+        if (Math.abs(q - Math.round(q)) > 1e-7 * Math.max(1, Math.abs(q))) return true;
+        continue;
+      }
+      if (/sqrt|√|\/|\^|±/.test(v)) return true;
+    }
     return false;
   }
   function errorsOf(slips) { return slips.map(function (s) { return { line: s.index + 1, mistake: s.mistake, type: s.type }; }); }

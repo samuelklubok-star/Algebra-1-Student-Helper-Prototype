@@ -191,7 +191,17 @@ this one describes the layout at more length, file by file. If they disagree, th
   (`earlierWords`). The meter is `.ladder-row` (words, then `.ladder`). Hint 4's sentence is cut around the move's name
   from `t('guided')` itself (`guidedParts`, `guidedLine`). `helpCountsDue` shows `#help-counts` once; never change what
   counts there (`progress.done.help`). The coach's visual hint and an example's picture are laid out for their box
-  (`vzSceneAt`, `exPicWidth`, `pmRedraw`). Two more things are measured, never guessed: `headPlace` puts "Read the problem
+  (`vzSceneAt`, `exPicWidth`, `pmRedraw`). Step R5 (`docs/design-system.md`, "Solved,
+  finished and closing"): on the full page (`bandOn()`) finished work is a band (`solvedBand`: the verdict
+  `.solved-band`, the XP chip `.xp-chip` inside D2's own sentence, `ownPips`), and the one filled Next is moved
+  directly under it (`.band-next`; the core page keeps `checkRowNext`'s check-row place). `xpWords(Gn)` is the one
+  place the XP sentences are made. A finished skill's block is `skillBlock` (`#skill-block`, also `.tree-note`: the
+  heading `.tree-note__done`, `#save-line` right under it with `#sb-copy`, `.skill-block__open` buttons, `#ledger`).
+  The ledger's rows are `gameSolved`'s `parts`, recorded as each XP is earned (`earn`), plus `pre`: NEVER show an XP
+  number that is not what `tree.meta.xp` grew by (`E2E_ONLY=win` compares them with `#hud-xp`). The session's
+  closing screen (`.ss-close__head`, the sentence of `SS.closing()` right under it, `#ss-close-progress` with the
+  skill's pips, `#ss-code` as a card named `save-title`) shows no XP or streak number. Two more things are
+  measured, never guessed: `headPlace` puts "Read the problem
   aloud" at the end of the head's row or under the problem (`#work.speak-under`), and `pinSync` says whether the
   phone's pinned button is really stuck to the window's bottom (`#work.is-pinned`: only then is the strip behind it
   drawn). `lookMirrorFit()` draws the look-again copy of a line
@@ -464,6 +474,25 @@ this one describes the layout at more length, file by file. If they disagree, th
   "Today's session" shows the engine's sentence by Check (`data-note="fin-round"`), as it does for a story's missing
   equation; the check-up, the unlock check and the Quick review give one more try, as for any step on the way. Browser
   checks: `E2E_ONLY=fixes-engine2` (English and Spanish) and `E2E_ONLY=session` (J2).
+- Step A1b, two rounding follow-ups (cases `A1b-…` in `test/cases.js`). (1) Engine: on a "Round to …" problem "the
+  last line" is the last line of ROUNDED NUMBERS (`end` in `checkRounded`), not the last line of anything. A line
+  written after the rounded answer that is no line of numbers (words such as "so x is about 3.3", a check such as
+  `3(3.3) = 9.9`, side work) used to end the rounded reading, and the answer above it was judged as a decimal rounded in
+  the middle of the work: flagged, tag `rounded-early`. Such lines are the tail now (`rdTail`): each gets the verdict
+  the exact check gives that line after an answer (the same work with the rounded lines left blank): a note, side work,
+  a kind "I can't read this line" (state `unreadable`), or, when the line is not true, a flag on its own line. The
+  lines above the tail read exactly as they do without it, so 3.4 followed by words is still the slip `rounding`. One
+  thing is no tail: a line the exact check takes as a correct step (`x = 10/3` after `x = 3.3`): the value was rounded
+  early, as before (RD21). Another number line after the answer is read with it as before (A1-9: `x = 3.3` then
+  `x = 3.33` is "now round"; by `follows` it keeps the line before). A story's answer in a sentence after the rounded
+  answer is a note now (`sentenceAnswer` in `check()` runs once nothing is flagged). (2) Regents credit
+  (`src/regents.js`): a correctly rounded answer never costs the rounding credit, whatever else its line holds
+  (`x ≈ ±2.2`, the one-line `2.5 ÷ 3 ≈ 0.83`, `5500(1.02)^6 ≈ 6194`, `s = √(118/5) ≈ 4.9`). `credit()` takes the engine's
+  own word first (`unrounded` on the result; `rounded` on the answer line, which is the last line that checks out, not a
+  check or a note under it) and only then `notRounded()`, which reads the value(s) the line ENDS WITH (each root, the
+  right side of the last = or ≈): a number written to the place is rounded; a number with a digit past it, or a root, a
+  fraction or a power left as the value (`x = 11/3`, `x = ±√5`), is still one rounding error. Tested by `test/regents.js`
+  (the "(Step A1b)" block) and `E2E_ONLY=fixes-engine2`.
 - Keeping progress (trial step 4, `src/app.js` near the save code): "Have a save code?" on the Practice tab (`#pr-save`,
   `prSaveRender`, `prSaveLoad` through the tree box's `loadCode`; a closed `details` above "Pick a problem", until a code
   is loaded (it stays through the visit, so a Check moves nothing above line 1); the `prs-sum` key and the save box's words) and the
@@ -1580,7 +1609,8 @@ this one describes the layout at more length, file by file. If they disagree, th
   system's equations; never a story, a data list or the engine's own rewriting) or repeats a line is not work; "Round
   to ..." with a right answer left unrounded is one rounding error (`notRounded`, `credit.roundMistake`, the sentence
   `rg-msg-round`; since Step A1 the engine says so itself, `incomplete` with `fin-round` and `unrounded: true`, and
-  `unrounded()` reads that; `notRounded` reads the line when the engine's rule is set back); on an item with `teacherChecks`, when the lines above the first flagged or unreadable line are
+  `unrounded()` reads that; since Step A1b a line the engine marks `rounded` never costs the credit, and `notRounded`,
+  for a line with no word from the engine, reads the value the line ends with); on an item with `teacherChecks`, when the lines above the first flagged or unreadable line are
   finished work by themselves, those lines are scored alone and `after` names the line left to the teacher
   (`rg-msg-full-above`)), `message()` / `teacherLine()` (which sentence), a pure `init` / `step` / `view` flow (pick,
   checked, next, stop, keep-going; nothing is ever taken away), `ending()` (what earned credit, the skills to
@@ -1711,7 +1741,7 @@ this one describes the layout at more length, file by file. If they disagree, th
   the same solves inside and outside a session giving the same save code, XP, teacher rows and five-field class
   messages, Spanish, 320 px, dark, forced colors, nothing stored or sent).
 - `test/aria/`, screen readers (six improvements, Part 4, item 7b; `test/e2e.js` section 4ac, `E2E_ONLY=aria`, about 15
-  seconds): 22 YAML files, one per snapshot, named for its flow (1 type a problem and check it, 2 the hint ladder, 3 the
+  seconds): 24 YAML files (step R5 added `1-solved`, the solved band, and `6-session-closing`), one per snapshot, named for its flow (1 type a problem and check it, 2 the hint ladder, 3 the
   tree's world map and one region, 4 a quick check-up card and its question, 5 "Find the mistake", 6 "Today's
   session", 7 a Regents-format question, 8 the teacher's card). Each is `locator.ariaSnapshot()` of the smallest region
   that holds the flow (plain Playwright; no `@playwright/test`), on a page with a fixed run of random numbers and a
@@ -2078,7 +2108,7 @@ npm run check        # build + engine tests + browser tests
                      # (first: npx playwright install --with-deps chromium)
 npm run test:e2e                               # build + browser tests only (about 15 minutes)
 E2E_ONLY=find node test/e2e.js                 # one browser section alone, after a build. The names: aria, both,
-                     # asking, cardcode, classes, explorer, find, lost, gloss, handoff, natural, own, pacing, quick, regents, review, school, links, links-plus, print, print-more, reteach, brief, regents-day, save-line, learn, small, selfhost, guess, keep, regents-link, measure, session, size, speak, teacher-app, teacher-look, used,
+                     # asking, cardcode, classes, explorer, find, lost, gloss, handoff, natural, own, pacing, quick, regents, review, school, links, links-plus, print, print-more, reteach, brief, regents-day, save-line, learn, small, selfhost, guess, keep, regents-link, measure, session, size, speak, teacher-app, teacher-look, used, win,
                      # usedcredit, fixes and fixes-…, look-…, feel-1-1 to feel-1-5, feel-2-1 to feel-2-5, feel-3-1
                      # to feel-3-4, feel-4-1 to feel-4-15, dec-1, dec-3, dec-6, dec-7, dec-9 (the E2E_ONLY === lines near the end of
                      # test/e2e.js are the list)

@@ -795,6 +795,21 @@ progress record and the save code are unchanged, and the AI coach is not used.
 Distribute (2); “That helps” 1, “I’m still lost” 1.") and, in the tutor view on the student's own device, one row per
 move (lines pressed, the two answers, where). Move names and counts only; in the open page only, never stored or sent.
 
+## The solved band, a finished skill's block and the closing screen (step R5, December 2026)
+
+A solved problem now shows its XP as a small chip and the skill's "n of 3 on your own" as pips; a finished skill shows
+a small list of the XP that problem added, and the save code with a Copy button; the session's last screen shows the
+skill's pips and the save code in a box of its own. These are new pictures of numbers the page already had.
+
+**What stays in memory, for the visit only:** for the problem just solved, which XP amounts were added and for what
+(the first check, the solve, a finished skill, today's quest, a mission), as numbers. They are dropped with the next
+problem. Nothing the student types is involved, and nothing is stored in the browser.
+
+**What is sent:** nothing new. "Copy code" puts the save code on the clipboard only when the student presses it, as
+the Copy button on the Skill tree tab does; the code holds what it always held (see "The skill tree's save code" above).
+
+**What it shows the teacher:** nothing new.
+
 ## The Teacher app's new layout (step R9, December 2026)
 
 The Teacher app was laid out again in the app's look ("Trail"). It collects, stores and sends nothing new. What a
