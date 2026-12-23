@@ -295,7 +295,14 @@
       // refuses (a minus, a solution that isn't positive).
       // zero-product, forgot-plus-minus and inequality-flip: their home skills map to the area model and the balance,
       // pictures of another move (multiplying out, "do the same to both pans") that say nothing about the slip, so none.
-      byMistake: { 'inverse-inside-side': ['contrast'], 'zero-product': [], 'forgot-plus-minus': [], 'inequality-flip': [] },
+      // Step Q3 (help-1, decision b): combine-numbers (one side's plain numbers put together to another total): its home
+      // skill's balance shows "do the same to both pans", which says nothing about adding signed numbers inside one pan,
+      // so none: the hint ladder only.
+      byMistake: { 'inverse-inside-side': ['contrast'], 'zero-product': [], 'forgot-plus-minus': [], 'inequality-flip': [], 'combine-numbers': [] },
+      // Step Q3 (help-3b): in the coach box these pictures are never drawn from a line with a negative term (a minus in
+      // front of a term or a group): a level balance with −4, −2x and −6 chips shows weights that are not there. Such a
+      // slip gets the hint ladder only. "What's next?" level 3 keeps its own rules.
+      coachNoNegative: ['balance'],
       // core mode (resolved K18): in the coach box, with the feature `balance-auto` off, the models in coachLast are tried
       // only after every other picture of the slip refused (the balance last, not never); the contrast keeps its own rules
       coachLast: ['balance'],

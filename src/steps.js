@@ -1761,7 +1761,21 @@
     return /^(?:[a-z]=)?-?[0-9.\/]+$/.test(n) ? n : null;
   }
 
-  return { plan: plan, menu: menu, visual: visual, example: example, hasExample: hasExample, warmLeak: warmLeak,
+  // Step Q3 (student-persona-6): a number-only line that is two numbers, one added to or taken from the other, read as
+  // a walk on a number line: { a, b, dir } with a the first number as written (it may be negative), b the plain number
+  // after the sign and dir 'right' (added) or 'left' (taken away). Nothing is worked out: where the walk lands is never
+  // here. null for anything else (a letter, × or ÷, three numbers, a negative number added or taken away: "5 − (−2)").
+  function numberStep(text) {
+    var n = '';
+    try { n = S.normalize(String(text == null ? '' : text)); } catch (e) { return null; }
+    n = n.replace(/^\s*[A-Za-z\u00C0-\u024F:\s]+(?=[-\d(])/, '').replace(/\s+/g, '');   // a verb in front ("Simplify")
+    var m = /^(-?\d+(?:\.\d+)?|\(-\d+(?:\.\d+)?\))([+-])(\d+(?:\.\d+)?)$/.exec(n);
+    if (!m) return null;
+    var a = m[1].replace(/[()]/g, '').replace(/^-/, '\u2212');
+    return { a: a, b: m[3], dir: m[2] === '+' ? 'right' : 'left' };
+  }
+
+  return { plan: plan, menu: menu, visual: visual, example: example, hasExample: hasExample, warmLeak: warmLeak, numberStep: numberStep,
     moveTaken: moveTaken, skillForMove: skillForMove, skillsUsed: skillsUsed, compareSkills: compareSkills,
     readProblem: readProblem, sameProblem: sameProblem, answerLike: answerLike, doneStep: doneStep, judgeAnswer: judgeAnswer,
     ownLines: ownLines, answerOnly: answerOnly, guessTried: guessTried, answerOnlyConfig: aoConfig };

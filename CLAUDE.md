@@ -178,7 +178,12 @@ this one describes the layout at more length, file by file. If they disagree, th
   never moved by script) and `src/app.js` `marginPlace()` only says where it is drawn: `#work.note-side` (the right
   column, level with its line: `--flag-y`; `--side-push` on `#view-practice` moves the right column's cards under it
   when the line is beside them; `--side-min` keeps the page as tall as the card; `.note-elbow` / `--conn-y` at the
-  opening), `#work.note-under` (a narrow page: directly under its line, the row `.has-note` keeps `--note-h` of room),
+  opening), `#work.note-under` (a narrow page: directly under its line, the row `.has-note` keeps `--note-h` of room;
+  that room follows the card's height a frame or two late, and `marginRoom()` turns the browser's scroll anchoring off
+  for that one change while the student is in the card: with something under the card as the anchor the page scrolled by
+  the card's growth and the card jumped up by as much, so a math word's card left the screen. It stays on when the focus
+  is elsewhere (a line under the card being typed keeps its place), when the card is above the window and when the width
+  changed; `E2E_ONLY=gloss` and `E2E_ONLY=margin` check each),
   or neither (after the check row: finished work, a message, the opening on a narrow page). Long help ("What's next?",
   "See an example") is drawn into `#help-panel` (`helpHost()`; the core page keeps it in the feedback box). A press
   that changes what is above the pressed control holds that control's place itself (`ssFormSync`, `gdHold`), never
@@ -551,6 +556,43 @@ this one describes the layout at more length, file by file. If they disagree, th
   right side of the last = or ≈): a number written to the place is rounded; a number with a digit past it, or a root, a
   fraction or a power left as the value (`x = 11/3`, `x = ±√5`), is still one rounding error. Tested by `test/regents.js`
   (the "(Step A1b)" block) and `E2E_ONLY=fixes-engine2`.
+- Step Q3, slips named, pictured and hinted as what the student did (`docs/quality-audit.md` help-1, help-2, help-3,
+  student-persona-6; cases `CN…` in `test/cases.js`). `check()`'s status and reason are the same for every case, bank
+  line and generated line; only tags, facts and names on flagged lines moved.
+  (1) Engine, `mistakeRules`: the tag `combine-numbers` (mistake `combine-numbers`, "Got a different total for the
+  plain numbers on one side", home `lin-combine-first`, `computational`) on two lines that are each one equation or
+  inequality in one letter with the same symbol (`numbersCombined`): one side worth what it was, and on the other
+  side the letter terms still add up while the plain numbers do not (4x − 4 − 2x − 6 = 0 as 2x − 2 = 0). That side of
+  the line before is written with no parentheses and two or more plain numbers, and the line still has a number
+  there. The sides of an equation may be swapped. It goes behind a rule that is the student's line as written (a
+  number term taken off one side stays `one-side-only`) and ahead of rules that only share the line's solutions;
+  `move-term-sign` is taken out of such a line's tags (no term changed sides). The fact `sideKept: true` says one
+  whole side is worth what it was (`sideKept`), a yes or no and nothing else. Formulas with several letters, systems
+  and Simplify problems are left as they were.
+  (2) The page's name for a slip is `slipId(r)` in `src/app.js`, never `D.pickMistake` directly: `move-term-sign` with
+  `sideKept` is `'other'` (no name, no picture of moving a term, the pointed hints of an unnamed slip). The verdict's
+  frame is a pointer (`look-named`: "Look at: {what}." / "Mira: {what}."), and every `mt-` phrase is read after it.
+  (3) Pictures in the coach box (`vzAllowed`, also for "Find the mistake"'s picture): the area model draws the group
+  of the line before that the marked part came from (`StepCheckVisuals.areaPart(prevLine, line, span)`: term by term,
+  by kind, or the whole side; `{ part }`, `{ none }` or `{ any }`), or is left out; a model of
+  `visuals.coachNoNegative` (the balance) is never drawn from a line with a minus in front of a term or a group
+  (`hasNegative`), the example rung's own picture included. `visuals.byMistake['combine-numbers']` is `[]`.
+  (4) Hints: on a flagged line an example never opens on the harder one (`exampleCap`, `src/examples.js` `pick`
+  `opts.cap`), and is chosen by the shape of the line the flagged step started from as well as the problem's
+  (`exampleShape`; `shapeOf` reads `takeMore`, `subNeg`, `negStart` from a number-only line of two numbers; one extra
+  example in `data/examples.json` `extra`, shown only for its shape); `steps-config.js` `slipMoves` names the move an
+  example for a slip must show. Hint 1 on a number-only sign slip asks about the number written (`numberQuestion`,
+  `kh-number-sign-q`). Hint 4: `guided` ends with the move's name; the sentence after it is the move's description,
+  nothing for a move in `guided.nameOnly`, or on a number-only line of two numbers one sentence built from the line
+  (`StepCheckSteps.numberStep`, `guided-from-left` / `guided-from-right`), through the leak guard.
+  (5) The AI coach: `aiHint` also asks `src/brief.js` `fixIn` (`aiFix`), and a hint that writes out a line the engine
+  accepts in place of the flagged line is replaced by the built-in hint (the guard log says so); an AI example's one
+  sentence is left off for the same reason. It only ever makes the coach stricter.
+  A new mistake also needs: its number at the end of `MISTAKES` in `src/cardcode.js`, warm-ups in
+  `data/warmups.json`, a board question in `scripts/reteach-data.js` when its question names a line, Spanish words in
+  `es.mistakes` and an `mt-` phrase in both languages, and `find.notChoices` when its label is wide. Tested by
+  `test/run.js`, `test/visuals.js`, `test/examples.js`, `test/steps.js`, `test/brief.js`, `test/slip-families.js`
+  (two more families) and `E2E_ONLY=fixes-slips` (the "Step Q3" block).
 - Keeping progress (trial step 4, `src/app.js` near the save code): "Have a save code?" on the Practice tab (`#pr-save`,
   `prSaveRender`, `prSaveLoad` through the tree box's `loadCode`; a closed `details` above "Pick a problem", until a code
   is loaded (it stays through the visit, so a Check moves nothing above line 1); the `prs-sum` key and the save box's words) and the
@@ -784,6 +826,10 @@ this one describes the layout at more length, file by file. If they disagree, th
   (`readsGzip`: "gzip;q=0" refuses it) and plain to any other; the page is the same after unzipping.
 - `server/classes.js` – class totals for the teacher dashboard: counts per class code
   per day in one JSON file, deleted after 30 days, dashboard key stored as a hash.
+  A day holds five kinds of count and no other key (`DAY_KEYS`: `finished`, `unfinished`, `mistakes`, `slips`,
+  `paths`): the loader keeps exactly these, and checks `slips` and `paths` against the known ids and words (a damaged
+  map is dropped alone, with one log line; until the fix step of December 2026 `paths` was not kept, so a restart
+  lost it). A new kind of count goes in `DAY_KEYS` with its own check, and `test/server.js` restarts a store on it.
   Messages with any field beyond `code, problem, outcome, was, mistakes, path` are refused. Trial step 6: `path` (with
   `finished` only, one of `PATHS`: `clean`, `alone`, `help`, `shown`, `answer`; `attemptPath` in `src/app.js` from the
   attempt's help and slips, the tree's own `solveHelp`) is counted per day (`day.paths`) and summed in each period's
@@ -1877,7 +1923,7 @@ this one describes the layout at more length, file by file. If they disagree, th
   says whether a later line keeps the line before it (so a line that continues a slip correctly is not a new slip).
   `src/app.js` marks the line (`lookLine`: a wavy underline under the part, the "look again" marker, screen-reader
   words) and counts tries (`state.look`): at `tries.name` tries (`src/steps-config.js`; 1 since October 27, 2026, so
-  right away, the opening sample included) the slip is named (`look-named`, "The slip: …", the `mt-` phrases) with the engine's reason
+  right away, the opening sample included) the slip is named (`look-named`, "Look at: …" since step Q3, the `mt-` phrases) with the engine's reason
   sentence when it says more than the general "Line n doesn't follow from line m" (since the redesign's second pass the
   heading already names the line, so that one is not said again), and the coach box opens with the picture card and the hint ladder behind "I'd like a hint"; with `tries.name`
   at 2 the first check only marks; at `tries.warm` (3) a try that doesn't work opens

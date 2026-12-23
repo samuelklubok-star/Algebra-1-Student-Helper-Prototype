@@ -245,6 +245,17 @@
     return S.fillMessage(es[key], o.messageParams);
   }
   var MISTAKE_FIELDS = { label: 0, question: 1, nudge: 2 };
+  // Step Q3 (help-1): the catalog's name for the first flagged line, as the page uses it everywhere (the verdict, the
+  // hints, the picture, the teacher view, the class totals). "Moved a term to the other side" is a name only when a
+  // term changed sides: with one whole side as it was (the engine's fact sideKept) no term did, and the tag fits the
+  // line only by its solutions. Such a line gets no name: no "Look at: …", the pointed hints of an unnamed slip, and
+  // no picture of moving a term. The engine's tags are as they were.
+  function slipId(r) {
+    var id = D.pickMistake(r);
+    if (id !== 'move-term-sign' || !r || !r.lines) return id;
+    var line = r.lines[r.firstWrong], facts = line && line.diag && line.diag.facts;
+    return facts && facts.sideKept ? 'other' : id;
+  }
   function mistakeText(id, field) {
     var m = D.mistakeById(id), es = lang !== 'en' && T[lang] && T[lang].mistakes && T[lang].mistakes[m.id];
     return es ? es[MISTAKE_FIELDS[field]] : m[field];
@@ -652,7 +663,7 @@
     if (!A || A.key !== problemKey() || !r.ok) return;
     if (!state.sampleShown) A.counted = true;
     if (!A.counted || A.done) return;
-    if (r.firstWrong >= 0 && !A.sample) A.mistakes[aoGuess(r) ? 'other' : D.pickMistake(r)] = true;   // a bare guess is no slip (trial step 3)
+    if (r.firstWrong >= 0 && !A.sample) A.mistakes[aoGuess(r) ? 'other' : slipId(r)] = true;   // a bare guess is no slip (trial step 3)
     if (r.state === 'complete') { A.done = true; A.path = attemptPath(A, r); reportAttempt('finished'); }
     // K25: a problem being worked on shows on the dashboard at its first counted Check ("not finished yet"); the server's
     // "was" move turns it into finished later. A first Check that finishes the work sends "finished" alone.
@@ -1805,7 +1816,7 @@
       }
       if (r.state === 'complete' && !opts.auto) { state.session.finished[key] = true; ckSend({ type: 'finish', id: ckId() }); }
       if (r.firstWrong >= 0) {
-        var mid = aoGuess(r) ? 'other' : D.pickMistake(r), autoHint = false;   // a bare guess names no slip (trial step 3)
+        var mid = aoGuess(r) ? 'other' : slipId(r), autoHint = false;   // a bare guess names no slip (trial step 3)
         var line = r.lines[r.firstWrong];
         lookCheck(r, key, mid, opts);
         var named = lookNamed(state.look);
@@ -1941,7 +1952,7 @@
   // that line's top in #work; --work-min keeps the paper long enough for the whole note. Without the margin the note is
   // in the page's flow under the lines and nothing is set. Only custom properties change, never the order of the page.
   // The writes wait for the next frame and are skipped when nothing changed, so the size observer never feeds itself.
-  var MARGIN = { ro: null, frame: 0 };
+  var MARGIN = { ro: null, frame: 0, w: 0 };
   function marginWide() {
     var work = $('work');
     if (!work || !window.getComputedStyle) return false;
@@ -1959,6 +1970,22 @@
   function marginSet(work, name, value) {
     if (value == null) { if (work.style.getPropertyValue(name) !== '') work.style.removeProperty(name); return; }
     if (work.style.getPropertyValue(name) !== value) work.style.setProperty(name, value);
+  }
+  // The room under its line that the note gets on a narrow page (--note-h), as tall as the note. The note grows downward
+  // from the same top and what is under it moves down. The browser's scroll anchoring did the opposite: with something
+  // under the note as its anchor it scrolled the page by the note's growth, so the note jumped up by as much (a math
+  // word's card opened inside a hint left the screen with its word). So it is off for this one change while the student
+  // is in the note: the note is on the screen, and the focus is in it or nowhere (a press that draws the note again
+  // drops the focus for a moment). Otherwise the browser holds the place as it always did: the focus is somewhere else
+  // (a line under the note being typed), the note is above the window (the student reads the lines under it), or the
+  // page's width changed (a turned phone, where what is over the note changes too).
+  function marginRoom(work, fb) {
+    var px = Math.ceil(fb.offsetHeight) + 'px', was = work.style.getPropertyValue('--note-h'), w = work.clientWidth, a = document.activeElement, body = document.body;
+    var hold = !!was && was !== px && w === MARGIN.w && fb.getBoundingClientRect().top + parseFloat(was) > 0 && (!a || a === body || fb.contains(a));
+    MARGIN.w = w;
+    if (hold) body.style.overflowAnchor = 'none';
+    marginSet(work, '--note-h', px);
+    if (hold) { work.getBoundingClientRect(); body.style.overflowAnchor = ''; }   // (the read lays the page out while it is off)
   }
   // "Trail", step R3: where the coach's card is drawn. The card (#feedback) is the last part of the sheet in the page
   // and no script moves it; this only sets where it is drawn (src/style.css reads the classes and the lengths).
@@ -1994,7 +2021,7 @@
     if (mode === 'under') {
       row.classList.add('has-note');
       marginSet(work, '--flag-y', Math.round(rr.bottom - wr.top - bw) + 'px');
-      marginSet(work, '--note-h', Math.ceil(fb.offsetHeight) + 'px');
+      marginRoom(work, fb);
       marginSet(work, '--conn-y', null);
       if (view) { marginSet(view, '--side-min', null); marginSet(view, '--side-push', null); }
       return;
@@ -2159,7 +2186,7 @@
   function lookAskHint() {
     var r = state.result;
     if (!r || !r.ok || r.firstWrong < 0 || state.stale || ssHides('hint')) return;
-    var key = problemKey(), line = r.lines[r.firstWrong], mid = D.pickMistake(r);
+    var key = problemKey(), line = r.lines[r.firstWrong], mid = slipId(r);
     if (!state.hint) {
       state.hint = { key: key, lineIndex: r.firstWrong, raw: line.raw, level: 0, items: [], builtInMistake: (state.look && state.look.mistake) || mid, aiMistake: null, loading: false, error: '', picture: null, demo: false, record: null };
       pmAttach(r, key);
@@ -2254,7 +2281,7 @@
   function warmJudge(item, answer) {
     var j = NX && NX.judgeAnswer ? NX.judgeAnswer(item.check || item.text, answer, { word: !!item.story }) : { verdict: 'keep', r: null }, r = j.r;
     if (j.verdict === 'right') return { pass: true };
-    if (j.verdict === 'miss') return { pass: false, mid: D.pickMistake(r) };
+    if (j.verdict === 'miss') return { pass: false, mid: slipId(r) };
     if (!r) return { pass: null, keep: t('diag-unreadable-any') };
     if (r.firstUnreadable >= 0) return { pass: null, keep: t('diag-unreadable-any') };   // the check-ups' own note (resolved K15, part 1)
     return { pass: null, keep: item.story ? t('diag-incomplete') : (engineText(r) || t('diag-incomplete')) };
@@ -2647,7 +2674,7 @@
     function add(id) { if (id && !seen[id]) { seen[id] = true; out.push(id); } }
     if (state.look && state.look.key === problemKey() && !CATCH_ALL[state.look.mistake]) add(state.look.skill);
     attemptSkills().forEach(add);
-    if (state.result && state.result.ok && state.result.firstWrong >= 0) add(D.skillOfMistake(D.pickMistake(state.result)));
+    if (state.result && state.result.ok && state.result.firstWrong >= 0) add(D.skillOfMistake(slipId(state.result)));
     return out;
   }
   function exampleExclude(skill) {
@@ -2671,10 +2698,15 @@
     var seen = picSeen('next');
     return models.filter(function (m) { return !seen[m]; }).concat(models.filter(function (m) { return seen[m]; }));
   }
+  // Step Q3 (student-persona-6): while a line is flagged, help opens on the usual example or an easier one, never the
+  // harder one (src/examples.js pick, opts.cap); and the example is chosen by the shape of the line the flagged step
+  // started from as well as the problem's own (exampleShape).
+  function exampleCap() { var r = state.result; return r && r.ok && r.firstWrong >= 0 && !state.stale ? 'typical' : null; }
   function exampleFor(skills, level) {
     if (!EXM) return null;
     var P = state.result && state.result.ok ? state.result.problem : S.analyzeProblem(problemText());
     if (!P || !P.ok) return null;
+    var cap = exampleCap(), shape = exampleShape(P);
     // the problem's own skill first when the slip's home skill is under it in the map (the rule lives in src/examples.js)
     var order = EXM.preferSkill ? EXM.preferSkill(skills, attemptSkills()[0], window.StepCheckSkillPrereqs || null) : skills;
     // ... but only an example of it that shows the slip's move (one of the home skill's moves, with a negative for a home
@@ -2682,13 +2714,15 @@
     var given = (skills || []).filter(function (x) { return !!x; });
     if (given.length && order[0] !== given[0] && EXM.showsMove) {
       var home = given[0], hm = (window.StepCheckSkillMap || []).filter(function (x) { return x.id === home; })[0];
+      // (Step Q3: the slip's own move when the config names one, steps-config slipMoves, in place of any of the home skill's)
+      var slipM = state.look && state.look.key === problemKey() && NXC.slipMoves ? NXC.slipMoves[state.look.mistake] : null;
       var pk0 = hm && hm.moves && hm.moves.length ? EXM.pick([order[0]], P, { exclude: exampleExclude(order[0]), leak: leakOpts(), level: level || 'typical', lang: lang,
-        shows: { moves: hm.moves, negative: /negative/.test(home) }, seen: exSeenList(), shape: problemShape(P) }) : null;
+        shows: { moves: slipM || hm.moves, negative: /negative/.test(home) }, seen: exSeenList(), shape: shape, cap: cap }) : null;
       if (pk0) return pk0;
       order = given;
     }
     for (var i = 0; i < order.length; i++) {
-      var pk = EXM.pick([order[i]], P, { exclude: exampleExclude(order[i]), leak: leakOpts(), level: level || 'typical', lang: lang, seen: exSeenList(), shape: problemShape(P) });
+      var pk = EXM.pick([order[i]], P, { exclude: exampleExclude(order[i]), leak: leakOpts(), level: level || 'typical', lang: lang, seen: exSeenList(), shape: shape, cap: cap });
       if (pk) return pk;
     }
     return null;
@@ -2705,11 +2739,25 @@
     } else if (P && P.ok) texts.push(P.raw || '');
     return EXM.shapeOf(texts.join(' \n '));
   }
+  // the problem's shape, with the shape of the line the flagged step started from when the student wrote that line (a
+  // story's "22 − 62" is on the sheet, not in the story's words); never a story's hidden equation
+  function exampleShape(P) {
+    var a = problemShape(P), r = state.result, b = null, k;
+    if (EXM && EXM.shapeOf && r && r.ok && r.firstWrong >= 0 && !state.stale) {
+      var line = r.lines[r.firstWrong];
+      if (line.prevIndex >= 0) b = EXM.shapeOf(String(r.lines[line.prevIndex].raw));
+    }
+    if (!a || !b) return a || b;
+    var out = {};
+    for (k in a) if (Object.prototype.hasOwnProperty.call(a, k)) out[k] = a[k];
+    for (k in b) if (Object.prototype.hasOwnProperty.call(b, k) && b[k]) out[k] = true;
+    return out;
+  }
   // a catch-all slip's example: the first skill with one that fits; for a sign slip, an example with a negative in it
   // when one of the skill's levels has one, else the usual one
   function catchExample(skills, mid) {
     if (mid === 'sign-slip') {
-      var lv = ['typical', 'harder', 'easy'];
+      var lv = ['typical', 'easy'];   // (Step Q3: never the harder example first on a flagged line)
       for (var i = 0; i < lv.length; i++) {
         var pk = exampleFor(skills, lv[i]), ex = pk && pk.items[pk.at];
         if (ex && /[−-]/.test(ex.problem)) return pk;
@@ -2735,6 +2783,25 @@
     var shape = hintShape(r.problem, r.lines[r.firstWrong]);
     if (!shape || !CATCH_ALL[mid]) return null;
     var text = fillMistake(t('kh-' + shape + '-' + mid + '-' + field), r);
+    try { if (S.leakCheck(text, r.problem, leakOpts())) return null; } catch (e) { return null; }
+    return text;
+  }
+  // Step Q3 (student-persona-6): a sign slip on a number-only step (22 − 62 written as 40): hint 1 is built from the
+  // number the student wrote. "Which signs changed between the problem and line 1?" fits nothing on the page: no sign
+  // was written to change. Only with the engine's tag 'sign' (the line's value is the right one with the other sign),
+  // on a line and a line before it with no letter; through the leak guard; else null (the catalog's question).
+  function numberQuestion(r, mid) {
+    if (mid !== 'sign-slip') return null;
+    var line = r.lines[r.firstWrong], tags = (line.diag && line.diag.tags) || [];
+    if (tags.indexOf('sign') < 0 || r.problem.kind !== 'expr') return null;
+    var letter = /[a-z]/i, prevOk = line.prevIndex >= 0 ? !letter.test(S.normalize(String(r.lines[line.prevIndex].raw))) : !!r.problem.numeric;
+    if (!prevOk || letter.test(S.normalize(String(line.raw)))) return null;
+    var L = state.look, span = state.lookSpan, part = '';
+    if (L && L.key === problemKey() && L.lineIndex === r.firstWrong && span && span.level !== 'line') part = lookPartText(line.raw, span);
+    else part = String(line.raw);
+    part = part.replace(/^\s+|\s+$/g, '');
+    if (!part || part.length > 24) return null;
+    var text = fillMistake(t('kh-number-sign-q', { part: part }), r);
     try { if (S.leakCheck(text, r.problem, leakOpts())) return null; } catch (e) { return null; }
     return text;
   }
@@ -2863,6 +2930,13 @@
         var own = opts.skill && VMAP[opts.skill] ? VMAP[opts.skill].visuals || [] : [];
         // feel review 2.4: the example's own numbers first (parentheses: an area model; ax + b = c: a tape), then the skill's
         var models = V.exampleModels ? V.exampleModels(from, own) : own;
+        // (Step Q3, help-3b: the example rung sits in the coach box, where no balance is drawn from a line with a negative
+        // term: visuals.coachNoNegative. The example panels outside the box keep their pictures.)
+        if (opts.where === 'hint') {
+          var noNegX = ((PC && PC.visuals) || {}).coachNoNegative || [], negX = false;
+          try { negX = noNegX.length && V.hasNegative ? V.hasNegative(from) : false; } catch (eN) { negX = true; }
+          if (negX) models = models.filter(function (m) { return noNegX.indexOf(m) < 0; });
+        }
         var safe = function (sc) { return against.every(function (Pr) { return vzSafe(sc, Pr); }); };
         var safeWords = function (w) { return against.every(function (Pr) { return !S.leakCheck(w, Pr); }); };
         // plotting points: the example's own points on a grid, each reached by "right 2", "down 6" arrows
@@ -3291,7 +3365,8 @@
       return { level: 1, kind: 'question', source: 'built-in', text: t('false-arith', { L: cap(lineLabel(r.firstWrong)) }) };
     }
     // a catch-all slip on a graph, data or graph-move problem: words of that problem's shape (review 2026-12, 4.4)
-    if (level === 1) return { level: 1, kind: 'question', source: 'built-in', text: shapeHint(r, m.id, 'q') || fillMistake(mistakeText(m.id, 'question'), r) };
+    // (Step Q3: a sign slip on a number-only step asks about the number the student wrote: numberQuestion)
+    if (level === 1) return { level: 1, kind: 'question', source: 'built-in', text: shapeHint(r, m.id, 'q') || numberQuestion(r, m.id) || fillMistake(mistakeText(m.id, 'question'), r) };
     if (level === 2) {
       var f = line.diag && line.diag.facts && line.diag.facts.substitution;
       // a catch-all slip's nudge says where to look, in the student's own written part (review 2-2); else the catalog's
@@ -3317,7 +3392,20 @@
       var from4 = lineLabel(line.prevIndex), note4 = t('guided-note', { n: r.firstWrong + 1 });
       if (mv4) {
         var desc4 = pl4.desc ? t('move-desc-' + pl4.desc, { v: pl4.letter || r.problem.variable }) : lang === 'es' ? mv4.descriptionEs : mv4.description;
-        return { level: 4, kind: 'guided', source: 'built-in', text: t('guided', { from: from4, move: moveName(mv4.id), desc: desc4 }), parts: guidedParts(from4, moveName(mv4.id), desc4), note: note4 };
+        // Step Q3 (student-persona-6): the sentence after the move's name is its own piece, no longer part of one
+        // template. A move whose description only says its name again (steps-config guided.nameOnly) gets none; a
+        // number-only line of two numbers gets one built from that line as written ("Start at 22 on a number line and
+        // move 62 to the left."), through the leak guard, never where it lands. Never from a story's hidden equation.
+        var G4 = NXC.guided || {}, how4 = (G4.nameOnly || []).indexOf(mv4.id) >= 0 && !pl4.desc ? '' : desc4;
+        if (G4.fromLine && mv4.id === 'add-signed' && NX.numberStep) {
+          var src4 = line.prevIndex >= 0 ? lineMath(r.lines[line.prevIndex]) : wordProblem() || r.problem.subtractFrom ? null : r.problem.body || r.problem.raw, ns4 = null, walk4 = '';
+          try { ns4 = src4 ? NX.numberStep(src4) : null; } catch (e5) { ns4 = null; }
+          if (ns4) walk4 = t('guided-from-' + ns4.dir, { a: ns4.a, b: ns4.b });
+          try { if (walk4 && S.leakCheck(walk4, r.problem, leakOpts())) walk4 = ''; } catch (e6) { walk4 = ''; }
+          if (walk4) how4 = walk4;
+        }
+        var g4 = guidedParts(from4, moveName(mv4.id), how4);
+        return { level: 4, kind: 'guided', source: 'built-in', text: g4.lead + g4.move + g4.join + g4.desc, parts: g4, note: note4 };
       }
       return { level: 4, kind: 'guided', source: 'built-in', text: t('guided-none', { from: from4 }), note: note4 };
     }
@@ -3522,6 +3610,15 @@
 
   function validMistake(id) { return typeof id === 'string' && D.mistakes.some(function (m) { return m.id === id; }); }
 
+  // Step Q3: the first piece of math in an AI text that the engine accepts in place of the first flagged line (src/brief.js
+  // fixIn: the engine decides, piece by piece), or null. A page that can't ask counts the text as telling: the AI coach
+  // only ever gets stricter here, and the built-in hint is always there.
+  function aiFix(text) {
+    var B = window.StepCheckBrief, r = state.result;
+    if (!r || !r.ok || !(r.firstWrong >= 0)) return null;
+    if (!B || typeof B.fixIn !== 'function') return 'not checked';
+    try { return B.fixIn(S, text, r, checkOpts()); } catch (e) { return 'not checked'; }
+  }
   function aiHint(level) {
     var H = state.hint, P = state.result.problem;
     var ctl = H.ctl || (H.ctl = new AbortController());   // requestHint makes it first, so Stop shows with the thinking row
@@ -3532,6 +3629,14 @@
       var leak = S.leakCheck(msg, P, aiLeakOpts());
       if (leak) {
         state.guardLog.push({ what: 'Hint ' + level + ' blocked: it gave away ' + (leak.form || S.fmtNum(leak.value)), text: msg, key: problemKey() });
+        return null;
+      }
+      // Step Q3 (the stricter reading of rule 2): a hint that writes out a line the engine accepts in place of the
+      // flagged line hands over the fix ("Line 1 should be −3x + 12 = 6."), though it names no final answer: the
+      // built-in hint shows in its place.
+      var fix = aiFix(msg);
+      if (fix) {
+        state.guardLog.push({ what: 'Hint ' + level + ' blocked: it wrote out a line that works in place of ' + lineLabel(state.result.firstWrong) + ' (' + fix + ')', text: msg, key: problemKey() });
         return null;
       }
       return { level: level, kind: level === 1 ? 'question' : 'nudge', source: 'ai', text: msg };
@@ -3562,6 +3667,10 @@
         var leak = S.leakCheck([prob].concat(steps, [point]).join('\n'), P, leakOpts());
         if (v.ok && !leak) {
           if (validMistake(res.misconception)) H.aiMistake = res.misconception;
+          // (Step Q3) the example's one sentence about it is hint words too: one that writes out a line the engine
+          // accepts in place of the flagged line is left off (the checked example itself stays)
+          var fixP = point ? aiFix(point) : null;
+          if (fixP) { state.guardLog.push({ what: 'Example sentence left off: it wrote out a line that works in place of ' + lineLabel(state.result.firstWrong) + ' (' + fixP + ')', text: point, key: problemKey() }); point = ''; }
           return { level: 3, kind: 'example', source: 'ai', text: point, example: { problem: prob, steps: steps } };
         }
         var why = !v.ok ? exampleRejection(v) : 'it showed the student’s answer.';
@@ -4218,15 +4327,16 @@
     p.appendChild(h('span', { class: 'hint-guided__lead' }, mathNodes(g.lead, true)));
     p.appendChild(h('strong', { class: 'hint-move', 'data-fk': 'guided-move' }, mathNodes(g.move, true)));
     p.appendChild(h('span', { class: 'hint-guided__join', text: g.join }));
-    p.appendChild(h('span', { class: 'hint-guided__desc' }, mathNodes(g.desc, true)));
+    if (g.desc) p.appendChild(h('span', { class: 'hint-guided__desc' }, mathNodes(g.desc, true)));
     return p;
   }
   // the parts of t('guided') around the move's name, cut from the string itself (so English and Spanish need no second
   // string and the sentence can never differ from it)
+  // (Step Q3: t('guided') ends with the move's name; the sentence after it, when there is one, is its own piece)
   function guidedParts(from, move, desc) {
-    var A = '\u0001', B = '\u0002', raw = t('guided', { from: from, move: A, desc: B }), a = raw.indexOf(A), b = raw.indexOf(B);
-    if (a < 0 || b < a || raw.slice(b + 1)) return null;
-    return { lead: raw.slice(0, a), move: move, join: raw.slice(a + 1, b), desc: desc };
+    var A = '\u0001', raw = t('guided', { from: from, move: A }), a = raw.indexOf(A);
+    if (a < 0) return { lead: raw + ' ', move: move, join: desc ? ' ' : '', desc: desc || '' };
+    return { lead: raw.slice(0, a), move: move, join: raw.slice(a + 1) + (desc ? ' ' : ''), desc: desc || '' };
   }
   function hintNodeRaw(item) {
     var lvl = item.kind === 'question' ? 1 : item.kind === 'nudge' ? 2 : item.kind === 'guided' ? 4 : item.kind === 'solution' ? 5 : 3;
@@ -5102,6 +5212,26 @@
     for (i = 0; i < list.length; i++) { if (S.leakCheck(String(list[i]), Pr)) return false; }
     return true;
   }
+  // Step Q3 (help-3): the pictures a slip's box may draw from a line. (a) The area model draws the group of that line the
+  // marked part of the student's line came from (StepCheckVisuals.areaPart reads both lines); when that can't be
+  // decided, or the marked part is not from a group, the area model is left out: a picture of the group opened right
+  // says the opposite of the mark. (b) The models of visuals.coachNoNegative (the balance) are left out when the line
+  // has a minus in front of a term or a group. Returns { models, part }.
+  function vzAllowed(models, fromLine, lineRaw, span) {
+    var out = models.slice(), part = null, noNeg = ((PC && PC.visuals) || {}).coachNoNegative || [];
+    if (noNeg.length && V.hasNegative) {
+      var neg = true;
+      try { neg = V.hasNegative(fromLine); } catch (e) { neg = true; }
+      if (neg) out = out.filter(function (m) { return noNeg.indexOf(m) < 0; });
+    }
+    if (out.indexOf('area') >= 0 && V.areaPart) {
+      var ap = null;
+      try { ap = V.areaPart(fromLine, lineRaw, span); } catch (e2) { ap = { none: true }; }
+      if (!ap || ap.none) out = out.filter(function (m) { return m !== 'area'; });
+      else if (ap.part) part = ap.part;
+    }
+    return { models: out, part: part };
+  }
   function vzAttach(r, H) {
     if (!V || pathNoCards() || inIs(r) || ssHides('picture-cards')) return;   // a meaning question (Part 4, item 14): a picture would show the answer
     var k = r.firstWrong, line = r.lines[k], mid = (state.look && state.look.mistake) || H.builtInMistake, skill = D.skillOfMistake(mid);
@@ -5131,6 +5261,10 @@
     var fromLine = line.prevIndex >= 0 ? lineMath(r.lines[line.prevIndex]) : r.problem.body || r.problem.raw, sc = null;
     // the "same pan vs both pans" balance (Part 2, item 4) when the config names it; when it refuses, the other pictures
     // (one drawn already for this problem: the other pictures first, the balance only when none of them draws)
+    var span = state.look && state.look.key === problemKey() && state.look.lineIndex === k ? state.lookSpan : null;
+    var allow = vzAllowed(models, fromLine, line.raw, span), part = allow.part;
+    models = allow.models;
+    if (!models.length) return;
     var ctLast = models.indexOf('contrast') >= 0 && picSeen('next').contrast && models.length > 1;
     if (models.indexOf('contrast') >= 0 && !ctLast) { if (ctAttach(r, H, line, fromLine, skill)) { picSeenNote('contrast', 'coach'); return; } models = models.filter(function (m) { return m !== 'contrast'; }); if (!models.length) return; }
     // every one of the slip's pictures drawn already by "What's next?" level 3 (and no picture of its own in the config):
@@ -5140,12 +5274,13 @@
       attemptSkills().forEach(function (id) {
         ((VMAP[id] && VMAP[id].visuals) || []).forEach(function (m) { if (m !== 'contrast' && !seenNx[m] && V.models.indexOf(m) >= 0 && plain.indexOf(m) < 0 && extra.indexOf(m) < 0) extra.push(m); });
       });
+      extra = vzAllowed(extra, fromLine, line.raw, span).models;   // the same two rules for the problem's own pictures
     }
-    if (extra.length) { try { sc = V.first(extra, fromLine, { problem: r.problem, width: PC && PC.width }); } catch (e) { sc = null; } if (sc && !vzSafe(sc, r.problem)) sc = null; }
-    if (!sc) { try { sc = V.first(plain, fromLine, { problem: r.problem, width: PC && PC.width }); } catch (e2) { sc = null; } }
+    if (extra.length) { try { sc = V.first(extra, fromLine, { problem: r.problem, width: PC && PC.width, part: part }); } catch (e) { sc = null; } if (sc && !vzSafe(sc, r.problem)) sc = null; }
+    if (!sc) { try { sc = V.first(plain, fromLine, { problem: r.problem, width: PC && PC.width, part: part }); } catch (e2) { sc = null; } }
     if (sc && !vzSafe(sc, r.problem)) sc = null;
     if (!sc) { if (ctLast && ctAttach(r, H, line, fromLine, skill)) picSeenNote('contrast', 'coach'); return; }
-    H.visual = { scene: sc, model: sc.model, kind: sc.kind || null, lineNo: line.prevIndex >= 0 ? line.prevIndex + 1 : 0, skill: skill, from: fromLine, problem: r.problem };
+    H.visual = { scene: sc, model: sc.model, kind: sc.kind || null, lineNo: line.prevIndex >= 0 ? line.prevIndex + 1 : 0, skill: skill, from: fromLine, problem: r.problem, part: sc.model === 'area' ? part : null };
     picSeenNote(sc.model, 'coach');
     noteHelp('card', false);
   }
@@ -5153,7 +5288,7 @@
   function vzSceneAt(vz, width) {
     if (!vz.from || !V || typeof V.first !== 'function') return null;
     var sc = null;
-    try { sc = V.first([vz.model], vz.from, { problem: vz.problem, width: width }); } catch (e) { sc = null; }
+    try { sc = V.first([vz.model], vz.from, { problem: vz.problem, width: width, part: vz.part || null }); } catch (e) { sc = null; }
     if (!sc || !sc.ok || sc.model !== vz.model || (sc.kind || null) !== (vz.kind || null) || !vzSafe(sc, vz.problem)) return null;
     return sc;
   }
@@ -10515,7 +10650,11 @@
         else models = models.filter(function (x) { return x !== 'contrast'; });
       }
       if (!H && models.length) {
-        try { sc = V.first(models, fromLine, { problem: r.problem, width: PC && PC.width }); } catch (e) { sc = null; }
+        // (Step Q3: as the coach box draws it: the group the slip's part came from, no balance from a negative term)
+        var fmSpan = null;
+        try { fmSpan = S.locate(r.problem, line.prevIndex >= 0 ? r.lines[line.prevIndex].raw : null, line.raw); } catch (e3) { fmSpan = null; }
+        var fmAllow = vzAllowed(models, fromLine, line.raw, fmSpan);
+        try { sc = fmAllow.models.length ? V.first(fmAllow.models, fromLine, { problem: r.problem, width: PC && PC.width, part: fmAllow.part }) : null; } catch (e) { sc = null; }
         if (sc && vzSafe(sc, r.problem)) H = { visual: { scene: sc, model: sc.model, kind: sc.kind || null, lineNo: lineNo, skill: skill } };
       }
     }
@@ -16140,7 +16279,7 @@
       var r = null;
       try { r = S.check(p.text, p.sample); } catch (e) { r = null; }
       if (!r || !r.ok || r.firstWrong < 0) continue;
-      var mid = D.pickMistake(r), k = r.firstWrong;
+      var mid = slipId(r), k = r.firstWrong;
       if (!mid || mid === 'other') continue;
       var named = t('look-named', { what: t('mt-' + mid) }), q = fillMistake(mistakeText(mid, 'question'), r);
       try { if (open && S.leakCheck(named + ' ' + q, S.analyzeProblem(open), undefined)) continue; } catch (e) { /* the guard could not read the open problem */ }
@@ -16184,7 +16323,7 @@
   var DOOR = { slipsAt: null, flags: 0, checkFirst: false };
   function doorUnnamed(r) {
     if (!r || !r.ok || r.firstWrong < 0) return false;
-    var mid = (state.look && state.look.mistake) || D.pickMistake(r);
+    var mid = (state.look && state.look.mistake) || slipId(r);
     return !mid || mid === 'other';
   }
   function doorFlagged() {

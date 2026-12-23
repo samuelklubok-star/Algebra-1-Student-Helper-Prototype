@@ -1489,7 +1489,73 @@ const foundBy = {};
   });
 }
 
+// Step Q3 (help-3): the group of the line before that the marked part of the student's line came from (areaPart), the
+// area model drawn from that group only (vis.part), and a line with a negative term (hasNegative: the coach box draws no
+// balance from one). The marks are StepCheck.locate's own, as the page takes them.
+let q3Parts = 0, q3Bank = { part: 0, none: 0, any: 0 };
+{
+  const mark = (prob, prev, line) => { const P = S.analyzeProblem(prob); return { P, span: S.locate(P, prev, line), from: prev || P.body || P.raw }; };
+  const part = (prob, prev, line) => { const m = mark(prob, prev, line), ap = V.areaPart(m.from, line, m.span); const sc = ap.none ? null : V.first(['area'], m.from, { problem: m.P, part: ap.part, width: 520 }); return { ap, sc, m }; };
+  // [problem, line before (null: the problem), the student's line, the group the picture shows (null: no area picture)]
+  const PARTS = [
+    ['Solve 4(x − 1) − 2(x + 3) = 0', null, '4x - 4 - 2x + 6 = 0', '−2(x + 3)'],     // help-3a: the mark is on the second group's term
+    ['Solve 4(x − 1) − 2(x + 3) = 0', null, '4x - 1 - 2x - 6 = 0', '4(x − 1)'],      // and on the first group's
+    ['Solve 4(x − 1) − 2(x + 3) = 0', null, '2x + 2 = 0', null],                     // opened and put together in one line: it can't be decided
+    ['Solve 2(x + 3) = 14', null, '2x + 3 = 14', '2(x + 3)'],
+    ['Solve 3(x + 2) + 4 = 19', null, '3x + 2 + 4 = 19', '3(x + 2)'],
+    ['Solve 3(x + 2) + 4 = 19', null, '3x + 6 − 4 = 19', null],                      // the marked part is the loose term: the group was opened right
+    ['Solve −3(x − 4) + 2x = 10', null, '−3x − 12 + 2x = 10', '−3(x − 4)'],
+    ['Solve −3(x − 4) + 2x = 10', null, '−x − 12 = 10', '−3(x − 4)'],                // by kind: a marked number can't be the loose 2x
+    ['Solve (x + 3)² = 25', null, 'x² + 9 = 25', '(x + 3)²'],                        // the whole side is the group
+    ['Solve 2(x + 3) = 14', null, '2x + 6 = 7', null],                               // the mark is on the side with no group
+    ['Simplify 3(x − 4) + 2x', null, '3x − 4 + 2x', '3(x − 4)'],
+    ['Solve 5 + 2(x + 1) = 11', '5 + 2(x + 1) = 11', '5 + 2x + 1 = 11', '2(x + 1)']
+  ];
+  PARTS.forEach(([prob, prev, line, want]) => {
+    const r = part(prob, prev, line);
+    q3Parts++;
+    ok(r.m.span && typeof r.m.span.start === 'number', `Q3 areaPart: ${line} has a mark`);
+    if (want === null) ok(r.ap.none === true && !r.sc, `Q3 areaPart: ${prob} then ${line}: no area picture (${JSON.stringify(r.ap)})`);
+    else {
+      ok(r.ap.part && r.sc && r.sc.ok && r.sc.part === want, `Q3 areaPart: ${prob} then ${line}: the picture shows ${want} (${r.sc && r.sc.part}, ${JSON.stringify(r.ap)})`);
+      // never a product, the corrected line or the answer: the same picture leak tests as every area model
+      ['en', 'es'].forEach((lang) => { if (r.sc) guardWords(r.sc, lang).forEach((w) => ok(!S.leakCheck(w, r.m.P), `Q3 areaPart: "${w}" passes the leak guard (${prob}, ${lang})`)); });
+    }
+  });
+  // no group the area model draws in the line before: nothing to choose, as before (a trinomial's frame; no picture at all)
+  ok(V.areaPart('x² + 5x + 6 = 0', '(x + 2)(x + 4) = 0', S.locate(S.analyzeProblem('Solve x² + 5x + 6 = 0'), null, '(x + 2)(x + 4) = 0')).any === true, 'Q3 areaPart: a trinomial has no group to choose: any');
+  ok(V.areaPart('2x + 6 = 14', '2x = 20', S.locate(S.analyzeProblem('Solve 2x + 6 = 14'), null, '2x = 20')).any === true, 'Q3 areaPart: a line with no parentheses: any');
+  // no mark: one group is that group, two can't be decided
+  ok(V.areaPart('2(x + 3) = 14', '2x + 3 = 14', null).part && V.areaPart('4(x − 1) − 2(x + 3) = 0', '4x - 4 - 2x + 6 = 0', null).none === true, 'Q3 areaPart: with no mark, one group is the group and two are undecided');
+  // a part that is not one of the line's groups draws nothing
+  ok(!V.scene({ model: 'area', line: '4(x − 1) − 2(x + 3) = 0', part: { start: 3, end: 9 } }, { width: 520 }).ok, 'Q3 area: a part that is no group of the line is refused');
+  ok(V.scene({ model: 'area', line: '4(x − 1) − 2(x + 3) = 0' }, { width: 520 }).part === '4(x − 1)', 'Q3 area: with no part the first group is drawn, as before');
+  // hasNegative: a minus in front of a term or a group, as written
+  [['2x + 6 = 14', false], ['4x - 4 - 2x - 6 = 0', true], ['2x − 6 = 14', true], ['8 − (2x + 3) = 1', true], ['−3(x − 4) + 2x = 10', true], ['3(x + 2) + 4 = 19', false], ['5 = 2x + 1', false], ['−x = 4', true], ['x + 3 < 7', false]]
+    .forEach(([line, want]) => ok(V.hasNegative(line) === want, `Q3 hasNegative: ${line} is ${want}`));
+  ok(Array.isArray(PC.visuals.coachNoNegative) && PC.visuals.coachNoNegative.indexOf('balance') >= 0 && Array.isArray(PC.visuals.byMistake['combine-numbers']) && PC.visuals.byMistake['combine-numbers'].length === 0,
+    'Q3 config: the coach box draws no balance from a negative term, and the plain-numbers slip has no picture of its own');
+  // the bank: every flagged sample whose line before has a group gets one decision, and a group shown is a group of that line
+  D.problems.forEach((p) => {
+    if (!p.sample || p.story) return;
+    let r; try { r = S.check(p.text, p.sample); } catch (e) { return; }
+    if (!r.ok || r.firstWrong < 0) return;
+    const line = r.lines[r.firstWrong], from = line.prevIndex >= 0 ? p.sample[line.prevIndex] : r.problem.body || r.problem.raw;
+    let span = null; try { span = S.locate(r.problem, line.prevIndex >= 0 ? r.lines[line.prevIndex].raw : null, line.raw); } catch (e) { span = null; }
+    let ap; try { ap = V.areaPart(from, line.raw, span); } catch (e) { ap = null; }
+    if (!ok(!!ap && [ap.any === true, ap.none === true, !!ap.part].filter(Boolean).length === 1, `Q3 areaPart: ${p.id} gets one decision (${JSON.stringify(ap)})`)) return;
+    q3Bank[ap.any ? 'any' : ap.none ? 'none' : 'part']++;
+    if (ap.part) {
+      const sc = V.scene({ model: 'area', line: from, part: ap.part, problem: r.problem }, { width: 520 });
+      const n = S.normalize(from), own = n.slice(ap.part.start, ap.part.end);
+      ok(ap.part.start >= 0 && ap.part.end <= n.length && /\(/.test(own), `Q3 areaPart: ${p.id} the part is a group of the line before (${own})`);
+      if (sc.ok) ['en', 'es'].forEach((lang) => guardWords(sc, lang).forEach((w) => ok(!S.leakCheck(w, r.problem), `Q3 areaPart: ${p.id} "${w}" passes the leak guard (${lang})`)));
+    }
+  });
+}
+
 fails.slice(0, 60).forEach((f) => console.log('FAIL visuals: ' + f));
+console.log(`  Step Q3: the group a marked part came from: ${q3Parts} hand cases; ${q3Bank.part + q3Bank.none + q3Bank.any} flagged bank and pool samples (${q3Bank.part} show their group, ${q3Bank.none} get no area picture, ${q3Bank.any} have no group to choose)`);
 console.log(`  "See what you found" (feel review 3.2): ${foundCount} finished bank problems drawn (${Object.keys(foundBy).map((k) => k + ' ' + foundBy[k]).join(', ')})`);
 console.log(`  data plots (Part 4, item 13): ${dataPlots} bank problems that name a plot, each through the leak guard in both languages`);
 console.log(`  "What's next?" level 3, tiles and term groups: ${tlStates} states over ${tlProblems.size} bank and pool problems (the worked solution's and the sample's correct lines, and ${tlVariantStates} with the last line written another way: ${Object.keys(tlVariantHow).map((k) => k + ' ' + tlVariantHow[k]).join(', ')}); tiles ${tlDrawn} drawn, ${tlWorked} refused as worked out; term groups ${tgDrawn} drawn, ${tgWorked} refused as worked out, ${tgHeld} held back by the page's leak guard (a number written in the line; ${tgHeldMain} where level 3 names term groups); words in English and Spanish; ${tlAnswer.size} problems drawing the answer (${tlM3.size} by M3's own measure), ${tlHits.size} giving away the answer, the next line or a worked-out number (${tlNamed.size} on the picture level 3 names)`);

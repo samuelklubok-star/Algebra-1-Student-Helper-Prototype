@@ -588,6 +588,8 @@
     'kh-shift-other-q': 'Compare {n} with the problem. Which way does the change move the graph, and how far?',
     'kh-shift-other-n': 'In {n}, try one input in both functions. Which way did the point move, and how far?',
     'kh-part': 'In {n}, look at {part}. Check that part against the problem again.',
+    // Step Q3 (student-persona-6): a sign slip on a number-only step, asked from the number the student wrote
+    'kh-number-sign-q': 'In {n}, you wrote {part}. Does {p} come out above zero or below zero?',
     'ex-word': 'Read the story one sentence at a time and write what each number means, like “$25 at the start” or “$8 each week”. Then build {n} again from those parts.',
     'ex-none': 'There is no example for this one yet. Show your teacher {n}, or try a different problem.',
     'hint-1': 'Hint 1', 'hint-2': 'Hint 2', 'hint-3': 'Hint 3', 'hint-4': 'Hint 4', 'hint-5': 'Hint 5',
@@ -601,7 +603,11 @@
     'coach': 'Coach', 'thinking-example': 'Making a new example and checking each step…', 'thinking-question': 'Writing a question for you…',
     // the ladder's levels 4 (a guided step: the move, never the line) and 5 (the bank problem's own worked solution)
     'guide-step': 'Guide me through this step', 'show-solution': 'Show the full solution',
-    'guided': 'Use this move on {from}: {move}. {desc}',
+    // (Step Q3: the move's name ends this sentence; what comes after it is its own piece: the move's description, or on
+    // a number-only line one sentence built from the line as written, guided-from-left / guided-from-right)
+    'guided': 'Use this move on {from}: {move}.',
+    'guided-from-left': 'Start at {a} on a number line and move {b} to the left.',
+    'guided-from-right': 'Start at {a} on a number line and move {b} to the right.',
     'guided-none': 'Start from {from} and make one small change that keeps both sides equal.',
     'guided-note': 'Write only that one change as line {n}, then press Check my work.',
     'solution-intro': 'Here is this problem worked out, one change per line.',
@@ -1032,7 +1038,9 @@
     'sr-look-after': 'Line {n} doesn’t follow from the line before it. Take another look.',
     'look-mark': 'look here',
     'look-t': 'Line {n}: look again.',
-    'look-named': 'The slip: {what}.',
+    // Step Q3 (help-2): a pointer, not a verdict. "The slip: dividing every term." named the right action as the slip;
+    // "Look at: dividing every term." says where to look. Every mt- phrase below is read after these words.
+    'look-named': 'Look at: {what}.',
     'look-named-help': 'The picture and the example below show the move.',
     'look-tries': 'Change the line, then check again.',
     'mt-distribute-partial': 'the distributive property', 'mt-distribute-negative': 'a minus sign before parentheses',
@@ -1050,6 +1058,7 @@
     'mt-inequality-words': '“at least” and “at most”', 'mt-one-side-only': 'doing the same to both sides', 'mt-order-of-operations': 'the order of operations',
     'mt-dropped-variable': 'keeping the letter', 'mt-add-across-fractions': 'adding fractions', 'mt-fraction-divide-flip': 'dividing fractions', 'mt-other': 'this step',
     'mt-inverse-inside-side': 'combining terms on one side',   // Algebra 1 plan, item 1
+    'mt-combine-numbers': 'the plain numbers on one side',   // Step Q3 (help-1)
     'mt-slope-flipped': 'the top and bottom of slope', 'mt-rate-ignores-x-step': 'dividing by the change in x',
     'mt-variable-canceled-to-zero': 'what is left after x cancels',
     // Simplify review K06: the new catalog entry, and six ids pickMistake can return that had no phrase
@@ -2349,6 +2358,7 @@
     'kh-shift-other-q': 'Compara {n} con el problema. ¿Hacia dónde mueve la gráfica el cambio, y cuánto?',
     'kh-shift-other-n': 'En {n}, usa la misma entrada en las dos funciones. ¿Hacia dónde se movió el punto y cuánto?',
     'kh-part': 'En {n}, mira {part}. Compara esa parte con el problema otra vez.',
+    'kh-number-sign-q': 'En {n} escribiste {part}. ¿El resultado de {p} queda arriba o abajo de cero?',
     'ex-word': 'Lee la historia una oración a la vez y escribe qué significa cada número, como “$25 al principio” o “$8 cada semana”. Luego arma {n} otra vez con esas partes.',
     'ex-none': 'Todavía no hay un ejemplo para este. Muéstrale {n} a tu maestra o maestro, o elige otro.',
     'hint-1': 'Pista 1', 'hint-2': 'Pista 2', 'hint-3': 'Pista 3', 'hint-4': 'Pista 4', 'hint-5': 'Pista 5',
@@ -2361,7 +2371,9 @@
     'src-ai': 'Del tutor de IA, revisada para que no dé la respuesta', 'src-ai-example': 'Del tutor de IA: sin la respuesta y revisado paso a paso', 'src-builtin': 'Pista del programa',
     'coach': 'Tutor', 'thinking-example': 'Haciendo un ejemplo nuevo y revisando cada paso…', 'thinking-question': 'Escribiendo una pregunta para ti…',
     'guide-step': 'Guíame en este paso', 'show-solution': 'Mostrar la solución completa',
-    'guided': 'Usa este movimiento en {from}: {move}. {desc}',
+    'guided': 'Usa este movimiento en {from}: {move}.',
+    'guided-from-left': 'Empieza en {a} en una recta numérica y muévete {b} a la izquierda.',
+    'guided-from-right': 'Empieza en {a} en una recta numérica y muévete {b} a la derecha.',
     'guided-none': 'Empieza desde {from} y haz un cambio pequeño que mantenga los dos lados iguales.',
     'guided-note': 'Escribe solo ese cambio como la línea {n} y luego presiona Revisar mi trabajo.',
     'solution-intro': 'Aquí está este problema resuelto, un cambio por línea.',
@@ -2775,7 +2787,7 @@
     'sr-look-after': 'La línea {n} no sale de la línea anterior. Vuelve a mirarla.',
     'look-mark': 'mira aquí',
     'look-t': 'Línea {n}: vuelve a mirar.',
-    'look-named': 'El desliz: {what}.',
+    'look-named': 'Mira: {what}.',
     'look-named-help': 'El dibujo y el ejemplo de abajo muestran qué hacer.',
     'look-tries': 'Cambia la línea y revisa otra vez.',
     'mt-distribute-partial': 'la propiedad distributiva', 'mt-distribute-negative': 'un signo menos delante de un paréntesis',
@@ -2793,6 +2805,7 @@
     'mt-inequality-words': '“por lo menos” y “como máximo”', 'mt-one-side-only': 'hacer lo mismo en los dos lados', 'mt-order-of-operations': 'el orden de las operaciones',
     'mt-dropped-variable': 'conservar la letra', 'mt-add-across-fractions': 'sumar fracciones', 'mt-fraction-divide-flip': 'dividir fracciones', 'mt-other': 'este paso',
     'mt-inverse-inside-side': 'juntar los términos de un mismo lado',   // Algebra 1 plan, item 1
+    'mt-combine-numbers': 'los números solos de un lado',   // Step Q3 (help-1)
     'mt-slope-flipped': 'arriba y abajo de la pendiente', 'mt-rate-ignores-x-step': 'dividir entre el cambio en x',
     'mt-variable-canceled-to-zero': 'lo que queda al cancelar la x',
     'mt-divided-other-order': 'qué número va abajo',
@@ -3537,6 +3550,8 @@
       'fraction-divide-flip': ['Dividió fracciones sin voltear la segunda', 'Dividir entre una fracción es lo mismo que multiplicar por otra. ¿Por cuál?', 'En {n}, voltea la segunda fracción y luego multiplica.'],
       // Algebra 1 plan, item 1
       'inverse-inside-side': ['Quitó un término dentro de un solo lado en vez de combinar', '¿Los dos términos con x están del mismo lado del signo igual? Si es así, juntarlos solo reescribe ese lado.', 'En {n}, solo un lado perdió un término. Junta los términos semejantes de ese lado.'],
+      // Step Q3 (help-1)
+      'combine-numbers': ['Obtuvo otro total al juntar los números solos de un lado', 'Busca los números sin letra en un lado de {p}. ¿Cuánto suman, cada uno con su signo?', 'En {n}, los números solos de un lado suman distinto. Suma otra vez los números solos de {p}, con signos.'],
       // Part 3, extension 2
       'less-than-order': ['Escribió una resta con “menos que” en el orden contrario', 'Con “menos que” o “restado de”, se quita el primer número. ¿Qué número se quita en {n}?', '“5 menos que un número” significa el número, y luego quitar 5. Revisa el orden en {n}.'],
       // rounding (extension 8, Part 3 item 9)
