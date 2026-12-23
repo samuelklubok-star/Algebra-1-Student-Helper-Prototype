@@ -4953,7 +4953,8 @@ async function usedChecks(browser) {
   {
     const { page, ctx, errors } = await newPage(browser, { viewport: { width: 390, height: 844 } });
     await ownType(page);
-    await ownSolve(page);
+    for (let i = 0; i < OWN_LINES.length; i++) { if (i) await page.press('#line-' + (i - 1), 'Enter'); await page.fill('#line-' + i, OWN_LINES[i]); }
+    await page.click('#btn-check'); await page.waitForSelector('#next-win');   // (not ownSolve, which opens the box)
     const from = await page.evaluate(() => document.activeElement.id);
     await usedShot(page, 'used-naming-offered-before-390-light');   // (the picture opens the box: closed again before the walk)
     await page.evaluate(() => { document.getElementById('more-fold').open = false; document.getElementById('next-win').focus(); });
