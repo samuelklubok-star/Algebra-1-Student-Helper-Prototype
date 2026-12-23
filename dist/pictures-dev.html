@@ -336,6 +336,12 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .row.is-after .row-note { font-size: var(--t-md); color: var(--ink-3); line-height: 1.3; }
 .look-box { border: 1px dashed var(--rule-strong); border-radius: var(--radius); padding: var(--space-3) var(--space-4); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; }
 .look-box__note { color: var(--ink-2); }
+.print-btns { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.print-rows { display: flex; flex-direction: column; gap: var(--space-2); }
+.print-rows > p { margin: 0; }
+.print-rows > .print-btns + .print-btns { margin-top: var(--space-2); }
+.kv .print-rows { margin-bottom: var(--space-3); }
+.ho-details > .print-btns, .ho-card > .print-btns { margin-block: var(--space-4) var(--space-2); }
 .print-sheet { display: none; }
 @media print {
   html.is-printing body > *:not(.print-sheet) { display: none !important; }
@@ -348,7 +354,12 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
   html:root.is-printing { color-scheme: light; }
   html.is-printing, html.is-printing body { background: Canvas; }
   .print-exit .print-copy { min-height: 4.7in; display: flex; flex-direction: column; break-inside: avoid; }
-  .print-exit h1 { font-size: 14pt; }
+  .print-exit h1 { font-size: 14pt; margin: 0; }
+  .print-exit .print-head { display: flex; align-items: flex-end; justify-content: space-between; gap: .3in; min-height: .36in; margin-bottom: 4pt; }
+  .print-exit .print-head h1 { flex: none; }
+  .print-exit .print-name { flex: 0 1 5in; display: flex; align-items: flex-end; gap: .08in; min-width: 0; white-space: nowrap; }
+  .print-exit .print-name .print-blank { flex: 1 1 auto; min-width: 1in; border-bottom: 1px solid CanvasText; }
+  .print-exit .print-name .print-blank--date { flex: 0 0 1.2in; }
   .print-exit .print-copy > ol { flex: 1 1 auto; display: flex; flex-direction: column; margin: 0; padding-left: 0; list-style: none; counter-reset: exit-q; }
   .print-exit .print-copy > ol > li { flex: 1 1 0; display: flex; flex-direction: column; counter-increment: exit-q; }
   .print-exit .print-q { padding-left: 1.6em; text-indent: -1.6em; }
@@ -556,7 +567,8 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .foot details[open] { padding-bottom: var(--space-4); }
 .foot details[open] summary { margin-bottom: var(--space-1); }
 .foot details p + p { margin-top: var(--space-2); }
-.teacher-link { align-self: flex-start; color: var(--go); font-weight: 700; text-underline-offset: .2em; }
+.teacher-link { align-self: flex-start; color: var(--go-ink); font-weight: 700; text-underline-offset: .2em; }
+.teacher-link a { display: inline-flex; align-items: center; min-height: 44px; color: var(--go-ink); }
 .teacher-toggle { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; font-weight: 700; color: var(--ink); cursor: pointer; align-self: flex-start; }
 .teacher-toggle input { width: 1.25rem; height: 1.25rem; accent-color: var(--go); }
 .for-teachers .teacher-toggle, .for-teachers .teacher-link { display: flex; margin-top: var(--space-1); }
@@ -1026,12 +1038,13 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .ho-card { flex: 1 1 100%; margin-top: var(--space-2); border: 1px solid var(--rule-strong); border-radius: var(--radius); padding: var(--space-4) var(--space-5); color: var(--ink); background: var(--sheet); box-shadow: var(--shadow-1); font-size: var(--t-xs); display: flex; flex-direction: column; gap: var(--space-2); }
 .ho-card h3, .ho-card__title { font-size: var(--t-md); font-weight: 700; margin: 0; }
 .ho-card p { margin: 0; }
-.ho-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.ho-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-4); }
 .ho-rows li { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); align-items: baseline; }
 .ho-rows .tree-go { width: auto; max-width: 100%; flex-wrap: nowrap; }
 .ho-rows .tree-go > :not(.tree-go__arrow) { min-width: 0; }
 .ho-show, .ho-rows .tree-go { min-height: 44px; }
-.ho-row__words { flex: 1 1 14rem; min-width: 0; overflow-wrap: anywhere; }
+.ho-row__words { flex: 1 1 100%; min-width: 0; overflow-wrap: anywhere; }
+.ho-row__words .ho-line { display: block; text-wrap: pretty; }
 .ho-rows li[data-flags]:not([data-flags=""]) .tree-go { border-left: 4px solid var(--go); }
 .ho-short { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .35rem; }
 .ho-short li { overflow-wrap: anywhere; }
@@ -1045,7 +1058,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
   .ho-card.ho-card--short > #ho-close { grid-column: 2; align-self: center; }
 }
 .ho-details { border-top: 1px solid var(--rule); }
-.ho-details > summary { min-height: 44px; box-sizing: border-box; padding: .65rem 0; cursor: pointer; font-weight: 700; color: var(--ink); }
+.ho-details > summary, .tutor-more > summary { min-height: 44px; box-sizing: border-box; padding: .65rem 0; cursor: pointer; font-weight: 700; color: var(--ink); }
 .ho-details > * + * { margin-top: .45rem; }
 .ho-details h4 { font-size: var(--t-xs); margin-bottom: 0; color: var(--ink-2); }
 .ho-details .ho-copy, .ho-details p { overflow-wrap: anywhere; }
@@ -18225,7 +18238,7 @@ html { scrollbar-gutter: stable; }
     'placeholder-type': 'Type {sign} as {typed}',
     'aria-step': 'Step {n}', 'del-title': 'Delete this line', 'aria-del': 'Delete step {n}',
     'note-wrong': 'check this step', 'note-unreadable': 'I can’t read this line.', 'note-side-one': 'side work: one side only', 'note-side-line': 'the equation of one line',
-    'note-side': 'side calculation', 'note-rounded': 'a rounded value of your answer', 'note-words': 'a note about the step', 'ao-nudge': 'Try writing one step before your answer. Then press Check my work.', 'school-note': 'Your school turned off the AI coach. The checker and its own hints still work.', 'tab-link': 'From your teacher', 'link-intro': 'Your teacher picked these {n} problems for you.', 'link-intro-1': 'Your teacher picked this problem for you.', 'link-none': 'This link has no problems to open here. You can pick a problem below.', 'link-skipped-1': 'One problem from your teacher could not open.', 'link-skipped': '{n} problems from your teacher could not open.', 'link-done': 'That was the last problem from your teacher.', 'unit-none': 'This link names a unit the app doesn’t have. You can practice as usual.', 'pace-route': 'Your class is on {unit}. This skill comes first.', 'pace-none': 'You are done with {unit} for now, so this skill comes next.', 'pace-region': 'Your class is on {unit}.', 'pr-title': 'Practice on paper', 'pr-recheck-title': 'Check again on paper', 'pr-note': 'Show each step on its own line.', 'pr-part': '{skill}', 'pr-exit-title': 'Exit ticket', 'pr-find-note': 'Each problem shows a student’s work. Find the first slip in it.', 'pr-line': 'Line {n}:', 'pr-find-which': 'Which line has the slip?', 'pr-find-what': 'What happened?', 'pr-find-write': 'Write the line it should be.', 'cw-open': 'Check work I already did', 'cw-label': 'Your steps, one per line (if you already have them)', 'cw-note': 'Paste or type them. They are checked when you use the problem.', 'note-unclear': 'Hard to read in the photo. Check this line.',
+    'note-side': 'side calculation', 'note-rounded': 'a rounded value of your answer', 'note-words': 'a note about the step', 'ao-nudge': 'Try writing one step before your answer. Then press Check my work.', 'school-note': 'Your school turned off the AI coach. The checker and its own hints still work.', 'tab-link': 'From your teacher', 'link-intro': 'Your teacher picked these {n} problems for you.', 'link-intro-1': 'Your teacher picked this problem for you.', 'link-none': 'This link has no problems to open here. You can pick a problem below.', 'link-skipped-1': 'One problem from your teacher could not open.', 'link-skipped': '{n} problems from your teacher could not open.', 'link-done': 'That was the last problem from your teacher.', 'unit-none': 'This link names a unit the app doesn’t have. You can practice as usual.', 'pace-route': 'Your class is on {unit}. This skill comes first.', 'pace-none': 'You are done with {unit} for now, so this skill comes next.', 'pace-region': 'Your class is on {unit}.', 'pr-title': 'Practice on paper', 'pr-recheck-title': 'Check again on paper', 'pr-note': 'Show each step on its own line.', 'pr-part': '{skill}', 'pr-exit-title': 'Exit ticket', 'pr-name': 'Name', 'pr-date': 'Date', 'pr-find-note': 'Each problem shows a student’s work. Find the first slip in it.', 'pr-line': 'Line {n}:', 'pr-find-which': 'Which line has the slip?', 'pr-find-what': 'What happened?', 'pr-find-write': 'Write the line it should be.', 'cw-open': 'Check work I already did', 'cw-label': 'Your steps, one per line (if you already have them)', 'cw-note': 'Paste or type them. They are checked when you use the problem.', 'note-unclear': 'Hard to read in the photo. Check this line.',
     'key-insert': 'Insert {k}', 'key-or': 'or',
     'pick-first': 'Pick a practice problem or type your own first.',
     'line': 'line {n}', 'the-problem': 'the problem',
@@ -20019,7 +20032,7 @@ html { scrollbar-gutter: stable; }
     'placeholder-type': 'Escribe {sign} como {typed}',
     'aria-step': 'Paso {n}', 'del-title': 'Borrar esta línea', 'aria-del': 'Borrar el paso {n}',
     'note-wrong': 'revisa este paso', 'note-unreadable': 'No puedo leer esta línea.', 'note-side-one': 'trabajo aparte: un solo lado', 'note-side-line': 'la ecuación de una recta',
-    'note-side': 'cálculo aparte', 'note-rounded': 'un valor redondeado de tu respuesta', 'note-words': 'un apunte sobre el paso', 'ao-nudge': 'Escribe un paso antes de tu respuesta. Luego presiona Revisar mi trabajo.', 'school-note': 'Tu escuela apagó el tutor de IA. La revisión y sus propias pistas siguen funcionando.', 'tab-link': 'De tu docente', 'link-intro': 'Tu docente eligió estos {n} problemas para ti.', 'link-intro-1': 'Tu docente eligió este problema para ti.', 'link-none': 'Este enlace no trae problemas para abrir aquí. Puedes elegir un problema abajo.', 'link-skipped-1': 'Un problema de tu docente no se pudo abrir.', 'link-skipped': '{n} problemas de tu docente no se pudieron abrir.', 'link-done': 'Ese fue el último problema de tu docente.', 'unit-none': 'Este enlace nombra una unidad que la app no tiene. Puedes practicar como siempre.', 'pace-route': 'Tu clase está en {unit}. Esta habilidad va primero.', 'pace-none': 'Por ahora terminaste {unit}, así que sigue esta habilidad.', 'pace-region': 'Tu clase está en {unit}.', 'pr-title': 'Práctica en papel', 'pr-recheck-title': 'Repasa otra vez en papel', 'pr-note': 'Escribe cada paso en su propia línea.', 'pr-part': '{skill}', 'pr-exit-title': 'Boleto de salida', 'pr-find-note': 'Cada problema muestra el trabajo de un estudiante. Encuentra el primer desliz.', 'pr-line': 'Línea {n}:', 'pr-find-which': '¿Qué línea tiene el desliz?', 'pr-find-what': '¿Qué pasó?', 'pr-find-write': 'Escribe la línea como debe ser.', 'cw-open': 'Revisar trabajo que ya hice', 'cw-label': 'Tus pasos, uno por línea (si ya los tienes)', 'cw-note': 'Pégalos o escríbelos. Se revisan cuando usas el problema.', 'note-unclear': 'Difícil de leer en la foto. Revisa esta línea.',
+    'note-side': 'cálculo aparte', 'note-rounded': 'un valor redondeado de tu respuesta', 'note-words': 'un apunte sobre el paso', 'ao-nudge': 'Escribe un paso antes de tu respuesta. Luego presiona Revisar mi trabajo.', 'school-note': 'Tu escuela apagó el tutor de IA. La revisión y sus propias pistas siguen funcionando.', 'tab-link': 'De tu docente', 'link-intro': 'Tu docente eligió estos {n} problemas para ti.', 'link-intro-1': 'Tu docente eligió este problema para ti.', 'link-none': 'Este enlace no trae problemas para abrir aquí. Puedes elegir un problema abajo.', 'link-skipped-1': 'Un problema de tu docente no se pudo abrir.', 'link-skipped': '{n} problemas de tu docente no se pudieron abrir.', 'link-done': 'Ese fue el último problema de tu docente.', 'unit-none': 'Este enlace nombra una unidad que la app no tiene. Puedes practicar como siempre.', 'pace-route': 'Tu clase está en {unit}. Esta habilidad va primero.', 'pace-none': 'Por ahora terminaste {unit}, así que sigue esta habilidad.', 'pace-region': 'Tu clase está en {unit}.', 'pr-title': 'Práctica en papel', 'pr-recheck-title': 'Repasa otra vez en papel', 'pr-note': 'Escribe cada paso en su propia línea.', 'pr-part': '{skill}', 'pr-exit-title': 'Boleto de salida', 'pr-name': 'Nombre', 'pr-date': 'Fecha', 'pr-find-note': 'Cada problema muestra el trabajo de un estudiante. Encuentra el primer desliz.', 'pr-line': 'Línea {n}:', 'pr-find-which': '¿Qué línea tiene el desliz?', 'pr-find-what': '¿Qué pasó?', 'pr-find-write': 'Escribe la línea como debe ser.', 'cw-open': 'Revisar trabajo que ya hice', 'cw-label': 'Tus pasos, uno por línea (si ya los tienes)', 'cw-note': 'Pégalos o escríbelos. Se revisan cuando usas el problema.', 'note-unclear': 'Difícil de leer en la foto. Revisa esta línea.',
     'key-insert': 'Insertar {k}', 'key-or': 'o',
     'pick-first': 'Primero elige un problema de práctica o escribe el tuyo.',
     'line': 'la línea {n}', 'the-problem': 'el problema',

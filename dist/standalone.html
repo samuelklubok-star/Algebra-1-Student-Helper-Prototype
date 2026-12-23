@@ -340,6 +340,12 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .row.is-after .row-note { font-size: var(--t-md); color: var(--ink-3); line-height: 1.3; }
 .look-box { border: 1px dashed var(--rule-strong); border-radius: var(--radius); padding: var(--space-3) var(--space-4); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; }
 .look-box__note { color: var(--ink-2); }
+.print-btns { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.print-rows { display: flex; flex-direction: column; gap: var(--space-2); }
+.print-rows > p { margin: 0; }
+.print-rows > .print-btns + .print-btns { margin-top: var(--space-2); }
+.kv .print-rows { margin-bottom: var(--space-3); }
+.ho-details > .print-btns, .ho-card > .print-btns { margin-block: var(--space-4) var(--space-2); }
 .print-sheet { display: none; }
 @media print {
   html.is-printing body > *:not(.print-sheet) { display: none !important; }
@@ -352,7 +358,12 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
   html:root.is-printing { color-scheme: light; }
   html.is-printing, html.is-printing body { background: Canvas; }
   .print-exit .print-copy { min-height: 4.7in; display: flex; flex-direction: column; break-inside: avoid; }
-  .print-exit h1 { font-size: 14pt; }
+  .print-exit h1 { font-size: 14pt; margin: 0; }
+  .print-exit .print-head { display: flex; align-items: flex-end; justify-content: space-between; gap: .3in; min-height: .36in; margin-bottom: 4pt; }
+  .print-exit .print-head h1 { flex: none; }
+  .print-exit .print-name { flex: 0 1 5in; display: flex; align-items: flex-end; gap: .08in; min-width: 0; white-space: nowrap; }
+  .print-exit .print-name .print-blank { flex: 1 1 auto; min-width: 1in; border-bottom: 1px solid CanvasText; }
+  .print-exit .print-name .print-blank--date { flex: 0 0 1.2in; }
   .print-exit .print-copy > ol { flex: 1 1 auto; display: flex; flex-direction: column; margin: 0; padding-left: 0; list-style: none; counter-reset: exit-q; }
   .print-exit .print-copy > ol > li { flex: 1 1 0; display: flex; flex-direction: column; counter-increment: exit-q; }
   .print-exit .print-q { padding-left: 1.6em; text-indent: -1.6em; }
@@ -560,7 +571,8 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .foot details[open] { padding-bottom: var(--space-4); }
 .foot details[open] summary { margin-bottom: var(--space-1); }
 .foot details p + p { margin-top: var(--space-2); }
-.teacher-link { align-self: flex-start; color: var(--go); font-weight: 700; text-underline-offset: .2em; }
+.teacher-link { align-self: flex-start; color: var(--go-ink); font-weight: 700; text-underline-offset: .2em; }
+.teacher-link a { display: inline-flex; align-items: center; min-height: 44px; color: var(--go-ink); }
 .teacher-toggle { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; font-weight: 700; color: var(--ink); cursor: pointer; align-self: flex-start; }
 .teacher-toggle input { width: 1.25rem; height: 1.25rem; accent-color: var(--go); }
 .for-teachers .teacher-toggle, .for-teachers .teacher-link { display: flex; margin-top: var(--space-1); }
@@ -1030,12 +1042,13 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .ho-card { flex: 1 1 100%; margin-top: var(--space-2); border: 1px solid var(--rule-strong); border-radius: var(--radius); padding: var(--space-4) var(--space-5); color: var(--ink); background: var(--sheet); box-shadow: var(--shadow-1); font-size: var(--t-xs); display: flex; flex-direction: column; gap: var(--space-2); }
 .ho-card h3, .ho-card__title { font-size: var(--t-md); font-weight: 700; margin: 0; }
 .ho-card p { margin: 0; }
-.ho-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.ho-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-4); }
 .ho-rows li { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); align-items: baseline; }
 .ho-rows .tree-go { width: auto; max-width: 100%; flex-wrap: nowrap; }
 .ho-rows .tree-go > :not(.tree-go__arrow) { min-width: 0; }
 .ho-show, .ho-rows .tree-go { min-height: 44px; }
-.ho-row__words { flex: 1 1 14rem; min-width: 0; overflow-wrap: anywhere; }
+.ho-row__words { flex: 1 1 100%; min-width: 0; overflow-wrap: anywhere; }
+.ho-row__words .ho-line { display: block; text-wrap: pretty; }
 .ho-rows li[data-flags]:not([data-flags=""]) .tree-go { border-left: 4px solid var(--go); }
 .ho-short { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .35rem; }
 .ho-short li { overflow-wrap: anywhere; }
@@ -1049,7 +1062,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
   .ho-card.ho-card--short > #ho-close { grid-column: 2; align-self: center; }
 }
 .ho-details { border-top: 1px solid var(--rule); }
-.ho-details > summary { min-height: 44px; box-sizing: border-box; padding: .65rem 0; cursor: pointer; font-weight: 700; color: var(--ink); }
+.ho-details > summary, .tutor-more > summary { min-height: 44px; box-sizing: border-box; padding: .65rem 0; cursor: pointer; font-weight: 700; color: var(--ink); }
 .ho-details > * + * { margin-top: .45rem; }
 .ho-details h4 { font-size: var(--t-xs); margin-bottom: 0; color: var(--ink-2); }
 .ho-details .ho-copy, .ho-details p { overflow-wrap: anywhere; }
@@ -3285,7 +3298,7 @@ html:has(.te-page) { scrollbar-gutter: stable; }
 .te-results { display: flex; flex-direction: column; gap: .35rem; }
 .te-results:empty { display: none; }
 .te-results__line { font-size: var(--t-sm); }
-.te-results__list summary { cursor: pointer; font-weight: 700; color: var(--go); width: max-content; max-width: 100%; }
+.te-results__list summary { cursor: pointer; font-weight: 700; color: var(--go); width: max-content; max-width: 100%; min-height: 44px; box-sizing: border-box; padding: .65rem 0; }
 .te-chiplist { list-style: none; margin: .3rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .3rem; }
 .te-plain { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: .25rem; font-size: var(--t-xs); }
 .te-link { display: inline-flex; align-items: center; gap: .3rem; text-align: left; border: 1px solid var(--rule); border-left: 4px solid var(--rc, var(--rule)); background: var(--sheet); border-radius: 8px; padding: .25rem .5rem; font-size: var(--t-xs); cursor: pointer; min-height: 2rem; max-width: 100%; overflow-wrap: anywhere; }
@@ -18132,7 +18145,7 @@ StepCheckBoot.add("strings.js", (function () {
     'placeholder-type': 'Type {sign} as {typed}',
     'aria-step': 'Step {n}', 'del-title': 'Delete this line', 'aria-del': 'Delete step {n}',
     'note-wrong': 'check this step', 'note-unreadable': 'I can’t read this line.', 'note-side-one': 'side work: one side only', 'note-side-line': 'the equation of one line',
-    'note-side': 'side calculation', 'note-rounded': 'a rounded value of your answer', 'note-words': 'a note about the step', 'ao-nudge': 'Try writing one step before your answer. Then press Check my work.', 'school-note': 'Your school turned off the AI coach. The checker and its own hints still work.', 'tab-link': 'From your teacher', 'link-intro': 'Your teacher picked these {n} problems for you.', 'link-intro-1': 'Your teacher picked this problem for you.', 'link-none': 'This link has no problems to open here. You can pick a problem below.', 'link-skipped-1': 'One problem from your teacher could not open.', 'link-skipped': '{n} problems from your teacher could not open.', 'link-done': 'That was the last problem from your teacher.', 'unit-none': 'This link names a unit the app doesn’t have. You can practice as usual.', 'pace-route': 'Your class is on {unit}. This skill comes first.', 'pace-none': 'You are done with {unit} for now, so this skill comes next.', 'pace-region': 'Your class is on {unit}.', 'pr-title': 'Practice on paper', 'pr-recheck-title': 'Check again on paper', 'pr-note': 'Show each step on its own line.', 'pr-part': '{skill}', 'pr-exit-title': 'Exit ticket', 'pr-find-note': 'Each problem shows a student’s work. Find the first slip in it.', 'pr-line': 'Line {n}:', 'pr-find-which': 'Which line has the slip?', 'pr-find-what': 'What happened?', 'pr-find-write': 'Write the line it should be.', 'cw-open': 'Check work I already did', 'cw-label': 'Your steps, one per line (if you already have them)', 'cw-note': 'Paste or type them. They are checked when you use the problem.', 'note-unclear': 'Hard to read in the photo. Check this line.',
+    'note-side': 'side calculation', 'note-rounded': 'a rounded value of your answer', 'note-words': 'a note about the step', 'ao-nudge': 'Try writing one step before your answer. Then press Check my work.', 'school-note': 'Your school turned off the AI coach. The checker and its own hints still work.', 'tab-link': 'From your teacher', 'link-intro': 'Your teacher picked these {n} problems for you.', 'link-intro-1': 'Your teacher picked this problem for you.', 'link-none': 'This link has no problems to open here. You can pick a problem below.', 'link-skipped-1': 'One problem from your teacher could not open.', 'link-skipped': '{n} problems from your teacher could not open.', 'link-done': 'That was the last problem from your teacher.', 'unit-none': 'This link names a unit the app doesn’t have. You can practice as usual.', 'pace-route': 'Your class is on {unit}. This skill comes first.', 'pace-none': 'You are done with {unit} for now, so this skill comes next.', 'pace-region': 'Your class is on {unit}.', 'pr-title': 'Practice on paper', 'pr-recheck-title': 'Check again on paper', 'pr-note': 'Show each step on its own line.', 'pr-part': '{skill}', 'pr-exit-title': 'Exit ticket', 'pr-name': 'Name', 'pr-date': 'Date', 'pr-find-note': 'Each problem shows a student’s work. Find the first slip in it.', 'pr-line': 'Line {n}:', 'pr-find-which': 'Which line has the slip?', 'pr-find-what': 'What happened?', 'pr-find-write': 'Write the line it should be.', 'cw-open': 'Check work I already did', 'cw-label': 'Your steps, one per line (if you already have them)', 'cw-note': 'Paste or type them. They are checked when you use the problem.', 'note-unclear': 'Hard to read in the photo. Check this line.',
     'key-insert': 'Insert {k}', 'key-or': 'or',
     'pick-first': 'Pick a practice problem or type your own first.',
     'line': 'line {n}', 'the-problem': 'the problem',
@@ -19816,7 +19829,7 @@ StepCheckBoot.add("strings.js", (function () {
     'placeholder-type': 'Escribe {sign} como {typed}',
     'aria-step': 'Paso {n}', 'del-title': 'Borrar esta línea', 'aria-del': 'Borrar el paso {n}',
     'note-wrong': 'revisa este paso', 'note-unreadable': 'No puedo leer esta línea.', 'note-side-one': 'trabajo aparte: un solo lado', 'note-side-line': 'la ecuación de una recta',
-    'note-side': 'cálculo aparte', 'note-rounded': 'un valor redondeado de tu respuesta', 'note-words': 'un apunte sobre el paso', 'ao-nudge': 'Escribe un paso antes de tu respuesta. Luego presiona Revisar mi trabajo.', 'school-note': 'Tu escuela apagó el tutor de IA. La revisión y sus propias pistas siguen funcionando.', 'tab-link': 'De tu docente', 'link-intro': 'Tu docente eligió estos {n} problemas para ti.', 'link-intro-1': 'Tu docente eligió este problema para ti.', 'link-none': 'Este enlace no trae problemas para abrir aquí. Puedes elegir un problema abajo.', 'link-skipped-1': 'Un problema de tu docente no se pudo abrir.', 'link-skipped': '{n} problemas de tu docente no se pudieron abrir.', 'link-done': 'Ese fue el último problema de tu docente.', 'unit-none': 'Este enlace nombra una unidad que la app no tiene. Puedes practicar como siempre.', 'pace-route': 'Tu clase está en {unit}. Esta habilidad va primero.', 'pace-none': 'Por ahora terminaste {unit}, así que sigue esta habilidad.', 'pace-region': 'Tu clase está en {unit}.', 'pr-title': 'Práctica en papel', 'pr-recheck-title': 'Repasa otra vez en papel', 'pr-note': 'Escribe cada paso en su propia línea.', 'pr-part': '{skill}', 'pr-exit-title': 'Boleto de salida', 'pr-find-note': 'Cada problema muestra el trabajo de un estudiante. Encuentra el primer desliz.', 'pr-line': 'Línea {n}:', 'pr-find-which': '¿Qué línea tiene el desliz?', 'pr-find-what': '¿Qué pasó?', 'pr-find-write': 'Escribe la línea como debe ser.', 'cw-open': 'Revisar trabajo que ya hice', 'cw-label': 'Tus pasos, uno por línea (si ya los tienes)', 'cw-note': 'Pégalos o escríbelos. Se revisan cuando usas el problema.', 'note-unclear': 'Difícil de leer en la foto. Revisa esta línea.',
+    'note-side': 'cálculo aparte', 'note-rounded': 'un valor redondeado de tu respuesta', 'note-words': 'un apunte sobre el paso', 'ao-nudge': 'Escribe un paso antes de tu respuesta. Luego presiona Revisar mi trabajo.', 'school-note': 'Tu escuela apagó el tutor de IA. La revisión y sus propias pistas siguen funcionando.', 'tab-link': 'De tu docente', 'link-intro': 'Tu docente eligió estos {n} problemas para ti.', 'link-intro-1': 'Tu docente eligió este problema para ti.', 'link-none': 'Este enlace no trae problemas para abrir aquí. Puedes elegir un problema abajo.', 'link-skipped-1': 'Un problema de tu docente no se pudo abrir.', 'link-skipped': '{n} problemas de tu docente no se pudieron abrir.', 'link-done': 'Ese fue el último problema de tu docente.', 'unit-none': 'Este enlace nombra una unidad que la app no tiene. Puedes practicar como siempre.', 'pace-route': 'Tu clase está en {unit}. Esta habilidad va primero.', 'pace-none': 'Por ahora terminaste {unit}, así que sigue esta habilidad.', 'pace-region': 'Tu clase está en {unit}.', 'pr-title': 'Práctica en papel', 'pr-recheck-title': 'Repasa otra vez en papel', 'pr-note': 'Escribe cada paso en su propia línea.', 'pr-part': '{skill}', 'pr-exit-title': 'Boleto de salida', 'pr-name': 'Nombre', 'pr-date': 'Fecha', 'pr-find-note': 'Cada problema muestra el trabajo de un estudiante. Encuentra el primer desliz.', 'pr-line': 'Línea {n}:', 'pr-find-which': '¿Qué línea tiene el desliz?', 'pr-find-what': '¿Qué pasó?', 'pr-find-write': 'Escribe la línea como debe ser.', 'cw-open': 'Revisar trabajo que ya hice', 'cw-label': 'Tus pasos, uno por línea (si ya los tienes)', 'cw-note': 'Pégalos o escríbelos. Se revisan cuando usas el problema.', 'note-unclear': 'Difícil de leer en la foto. Revisa esta línea.',
     'key-insert': 'Insertar {k}', 'key-or': 'o',
     'pick-first': 'Primero elige un problema de práctica o escribe el tuyo.',
     'line': 'la línea {n}', 'the-problem': 'el problema',
@@ -21689,6 +21702,7 @@ StepCheckBoot.add("tree-config.js", (function () {
       defaultWhen: 'help-or-slip',
       recheckSources: ['practice', 'diagnostic', 'unlock-check'],
       short: {
+        unfinished: { show: true, last: ['other'] },
         repeatMistake: { times: 2, show: 3, skip: ['other'] },
         recheck: { show: 3 },
         problems: { lines: 5, listNumbers: 6 },
@@ -22100,6 +22114,8 @@ StepCheckBoot.add("progress.js", (function () {
         help: helpKinds, worked: worked });
       var aoN = r && r.answerOnly instanceof Array ? r.answerOnly.filter(function (key) { return has(r.clean, key); }).length : 0;
       if (aoN) rows[rows.length - 1].answerOnly = aoN;
+      var ufN = (X.unfinished instanceof Array ? X.unfinished : []).filter(function (u) { return u && u.skill === id; }).length;
+      if (ufN) rows[rows.length - 1].unfinished = ufN;
       if (r && r.named) rows[rows.length - 1].named = { match: r.named.match, close: r.named.close, different: r.named.different, notsure: r.named.notsure, score: namedScore(r.named), pairs: copy(r.named.pairs) };
     }
     var weight = function (row) { var n = 0; for (var j = 0; j < row.mistakes.length; j++) n += row.mistakes[j].n; return row.flags.length * 100 + row.helped * 3 + n * 2 + row.deepest; };
@@ -22111,9 +22127,30 @@ StepCheckBoot.add("progress.js", (function () {
     for (i = 0; i < rows.length; i++) if ((has(rows[i].flags, 'same-mistake') || has(rows[i].flags, 'unnamed-repeat')) && !has(asked, rows[i].id)) asked.push(rows[i].id);
     if (asked.length) recheck = asked.concat(recheck.filter(function (x) { return !has(asked, x); }));
     var checkup = checkupRow(cat, state, X.checkup, H, recheck);
-    return { rows: rows, recheck: recheck, totals: totals, checkup: checkup, short: shortCard(cat, H, rows, recheck, totals, checkup, X.exit) };
+    return { rows: rows, recheck: recheck, totals: totals, checkup: checkup, short: shortCard(cat, H, rows, recheck, totals, checkup, X.exit, X.unfinished) };
   }
-  function shortCard(cat, H, rows, recheck, totals, checkup, exit) {
+  function unfinishedOf(list, U) {
+    var on = {}, order = [], last = U.last instanceof Array ? U.last : [], best = null, n = 0, i;
+    if (U.show === false || !(list instanceof Array)) return null;
+    for (i = 0; i < list.length; i++) {
+      if (!list[i]) continue;
+      n++;
+      (list[i].mistakes instanceof Array ? list[i].mistakes : []).forEach(function (id, k) {
+        if (typeof id !== 'string') return;
+        if (!on[id]) { on[id] = { id: id, n: 0 }; order.push(id); }
+        on[id].n++; on[id].at = i; on[id].place = k;
+      });
+    }
+    if (!n) return null;
+    order.forEach(function (id) {
+      var a = on[id];
+      if (!best) { best = a; return; }
+      var la = has(last, a.id), lb = has(last, best.id);
+      if (la !== lb ? lb : a.n !== best.n ? a.n > best.n : a.at !== best.at ? a.at > best.at : a.place < best.place) best = a;
+    });
+    return { n: n, mistake: best ? best.id : null };
+  }
+  function shortCard(cat, H, rows, recheck, totals, checkup, exit, unfinished) {
     var S = H.short || {}, RM = S.repeatMistake || {}, RC = S.recheck || {}, skip = RM.skip instanceof Array ? RM.skip : [];
     var cap = function (list, n) { return typeof n === 'number' && n >= 0 ? list.slice(0, n) : list.slice(); };
     var focus = null, byId = {}, order = [], repeats = [], i, j;
@@ -22137,7 +22174,7 @@ StepCheckBoot.add("progress.js", (function () {
     repeats = repeats.sort(function (a, b) { return (b.item.n - a.item.n) || (a.idx - b.idx); }).map(function (x) { return x.item; });
     var shownRepeats = cap(repeats, RM.show), shownRecheck = cap(recheck, RC.show);
     var ex = exit && typeof exit.id === 'string' && cat.byId[exit.id] && typeof exit.ok === 'boolean' ? { id: exit.id, ok: exit.ok } : null;
-    return { totals: { alone: totals.alone, helped: totals.helped, answerOnly: totals.answerOnly || 0 }, exit: ex, focus: focus,
+    return { totals: { alone: totals.alone, helped: totals.helped, answerOnly: totals.answerOnly || 0 }, unfinished: unfinishedOf(unfinished, S.unfinished || {}), exit: ex, focus: focus,
       repeats: shownRepeats, repeatsMore: repeats.length - shownRepeats.length,
       recheck: shownRecheck, recheckMore: recheck.length - shownRecheck.length,
       items: 2 + (ex ? 1 : 0) + (focus ? 1 : 0) + (shownRepeats.length ? 1 : 0) };
@@ -23152,7 +23189,7 @@ StepCheckBoot.add("cardcode.js", (function () {
   'use strict';
 
   var ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
-  var VERSION = 2;
+  var VERSION = 3;
   var SALT = 509;
   var MAX = 9999;
   var TIMES = 2;
@@ -23199,7 +23236,7 @@ StepCheckBoot.add("cardcode.js", (function () {
     c = c || {};
     var T = c.totals || {}, i;
     var out = { totals: { alone: count(T.alone), helped: count(T.helped), answerOnly: count(T.answerOnly) }, exit: null, focus: null,
-      repeats: [], times: null, repeatsMore: 0, recheck: [], credited: [], recheckMore: 0 };
+      repeats: [], times: null, repeatsMore: 0, recheck: [], credited: [], recheckMore: 0, unfinished: null };
     if (c.exit && idOf(SKILLS, c.exit.id)) out.exit = { id: c.exit.id, ok: c.exit.ok === true };
     var F = c.focus;
     if (F && idOf(SKILLS, F.id)) {
@@ -23227,6 +23264,7 @@ StepCheckBoot.add("cardcode.js", (function () {
       if (has(cr, id)) out.credited.push(id);
     });
     if (out.recheck.length) out.recheckMore = count(c.recheckMore);
+    if (c.unfinished && count(c.unfinished.n)) out.unfinished = { n: count(c.unfinished.n), mistake: idOf(MISTAKES, c.unfinished.mistake) };
     return out;
   }
   function card(d, opts) {
@@ -23240,7 +23278,7 @@ StepCheckBoot.add("cardcode.js", (function () {
     }
     var cr = (d && d.checkup && d.checkup.credited) || [];
     return normalize({ totals: S.totals, exit: S.exit, focus: f, repeats: S.repeats, times: o.times, repeatsMore: S.repeatsMore,
-      recheck: S.recheck, credited: (S.recheck || []).filter(function (id) { return has(cr, id); }), recheckMore: S.recheckMore });
+      recheck: S.recheck, credited: (S.recheck || []).filter(function (id) { return has(cr, id); }), recheckMore: S.recheckMore, unfinished: S.unfinished });
   }
 
   function Writer() { this.bits = []; }
@@ -23270,7 +23308,7 @@ StepCheckBoot.add("cardcode.js", (function () {
   function encode(c) {
     var C = normalize(c), w = new Writer(), i;
     var skill = function (id) { w.put(SKILLS.indexOf(id), 8); };
-    w.put(VERSION, 3);
+    w.put(C.unfinished ? 3 : 2, 3);
     w.gamma(C.totals.alone + 1); w.gamma(C.totals.helped + 1); w.gamma(C.totals.answerOnly + 1);
     w.put(C.exit ? 1 : 0, 1);
     if (C.exit) { skill(C.exit.id); w.put(C.exit.ok ? 1 : 0, 1); }
@@ -23301,6 +23339,11 @@ StepCheckBoot.add("cardcode.js", (function () {
     w.gamma(C.recheck.length + 1);
     C.recheck.forEach(function (id) { skill(id); w.put(has(C.credited, id) ? 1 : 0, 1); });
     if (C.recheck.length) w.gamma(C.recheckMore + 1);
+    if (C.unfinished) {
+      w.gamma(C.unfinished.n);
+      w.put(C.unfinished.mistake ? 1 : 0, 1);
+      if (C.unfinished.mistake) w.put(MISTAKES.indexOf(C.unfinished.mistake), 7);
+    }
     while (w.bits.length % 5) w.bits.push(0);
     var vals = [];
     for (i = 0; i < w.bits.length; i += 5) vals.push(w.bits[i] * 16 + w.bits[i + 1] * 8 + w.bits[i + 2] * 4 + w.bits[i + 3] * 2 + w.bits[i + 4]);
@@ -23329,11 +23372,12 @@ StepCheckBoot.add("cardcode.js", (function () {
     body.forEach(function (x) { for (var k = 4; k >= 0; k--) bits.push((x >> k) & 1); });
     try {
       var r = new Reader(bits), version = r.get(3);
-      if (version !== VERSION && version !== 1) return { ok: false, reason: version > VERSION ? 'newer' : 'typo' };
+      if (version < 1 || version > VERSION) return { ok: false, reason: version > VERSION ? 'newer' : 'typo' };
       var flagList = version === 1 ? FLAGS_V1 : FLAGS;
       var skill = function () { var x = r.get(8); if (x >= SKILLS.length) throw new Error('skill'); return SKILLS[x]; };
+      var mistake = function () { var x = r.get(7); if (x >= MISTAKES.length) throw new Error('mistake'); return MISTAKES[x]; };
       var C = { totals: { alone: r.gamma() - 1, helped: r.gamma() - 1, answerOnly: r.gamma() - 1 }, exit: null, focus: null,
-        repeats: [], times: null, repeatsMore: 0, recheck: [], credited: [], recheckMore: 0 };
+        repeats: [], times: null, repeatsMore: 0, recheck: [], credited: [], recheckMore: 0, unfinished: null };
       if (r.get(1)) C.exit = { id: skill(), ok: r.get(1) === 1 };
       if (r.get(1)) {
         var id = skill(), source = r.get(1), mv = r.get(4);
@@ -23356,16 +23400,15 @@ StepCheckBoot.add("cardcode.js", (function () {
       if (nr) {
         C.times = r.get(1) ? r.gamma() : TIMES;
         for (i = 0; i < nr; i++) {
-          var mi = r.get(7);
-          if (mi >= MISTAKES.length) throw new Error('mistake');
-          var mn = r.gamma() - 1 + C.times;
-          C.repeats.push({ id: MISTAKES[mi], n: mn, alone: r.gamma() - 1 });
+          var mid = mistake(), mn = r.gamma() - 1 + C.times;
+          C.repeats.push({ id: mid, n: mn, alone: r.gamma() - 1 });
         }
         C.repeatsMore = r.gamma() - 1;
       }
       var nc = r.gamma() - 1;
       for (i = 0; i < nc; i++) { var rid = skill(); C.recheck.push(rid); if (r.get(1)) C.credited.push(rid); }
       if (nc) C.recheckMore = r.gamma() - 1;
+      if (version >= 3) { C.unfinished = { n: r.gamma(), mistake: null }; if (r.get(1)) C.unfinished.mistake = mistake(); }
       if (bits.length - r.i >= 5) return { ok: false, reason: 'typo' };
       while (r.i < bits.length) if (r.get(1)) return { ok: false, reason: 'typo' };
       var again = normalize(C);
@@ -23391,9 +23434,18 @@ StepCheckBoot.add("cardcode.js", (function () {
     return 'Finished alone: ' + T.alone + (T.answerOnly ? ' (' + T.answerOnly + ' with the answer only)' : '') + '. With help: ' + T.helped + '.';
   }
   function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+  function unfinishedWords(u, label) {
+    if (!u.mistake) return u.n + '.';
+    return u.n + '. ' + (u.n > 1 ? 'Came up most: ' : 'Came up: ') + (u.mistake === 'other' ? 'a slip the checker could not name' : cap(label(u.mistake))) + '.';
+  }
+  function unfinishedLines(c, label) {
+    var w = totalsWords(c.totals), at = w.indexOf(':') + 1;
+    return [['Started, not finished:', unfinishedWords(c.unfinished, label)], [w.slice(0, at), w.slice(at + 1)]];
+  }
   function items(c, ctx) {
     var name = ctx.name, label = ctx.label, under = ctx.details === false ? ' more under Details on the student’s card' : ' more under Details', out = [];
-    out.push({ kind: 'finished', cls: 'ho-totals', text: totalsWords(c.totals) });
+    out.push(c.unfinished ? { kind: 'finished', cls: 'ho-totals', attrs: { 'data-unfinished': String(c.unfinished.n) }, lines: unfinishedLines(c, label) } :
+      { kind: 'finished', cls: 'ho-totals', text: totalsWords(c.totals) });
     if (c.exit) out.push({ kind: 'exit', text: 'Exit question on ' + name(c.exit.id) + ': ' + (c.exit.ok ? 'solved on the first check.' : 'not yet on the first check.') });
     if (c.focus) {
       var F = c.focus;
@@ -23527,7 +23579,7 @@ StepCheckBoot.add("cardcode.js", (function () {
   }
 
   return { encode: encode, decode: decode, clean: clean, normalize: normalize, card: card, items: items, draw: draw, reader: reader, spell: spell,
-    words: WORDS, moveWords: moveWords, why: why, flagWords: flagWords, totalsWords: totalsWords, notes: READ_NOTES,
+    words: WORDS, moveWords: moveWords, why: why, flagWords: flagWords, totalsWords: totalsWords, unfinishedWords: unfinishedWords, notes: READ_NOTES,
     lists: { skills: SKILLS, mistakes: MISTAKES, flags: FLAGS, moves: MOVES, reasons: REASONS }, version: VERSION };
 }));
 
@@ -28790,7 +28842,20 @@ StepCheckBoot.add("printpack.js", (function () {
     return out;
   }
 
-  return { pick: pick, answer: answer, exitPick: exitPick, findPick: findPick, fitsHalf: function (p, config) { return fitsHalf(p, cfg(config).exit); },
+  function again(last, now) {
+    if (!last || !now) return false;
+    var skills = uniq(now.skills), asked = uniq(last.asked), avoid = now.avoid || {}, seen = last.seen || {};
+    var among = function (list) { return function (id) { return list.indexOf(id) >= 0; }; };
+    if (!asked.length) return false;
+    if (now.key) {
+      var on = uniq(last.on).filter(among(asked));
+      return (on.length ? on : asked).every(among(skills));
+    }
+    return skills.length === asked.length && asked.every(among(skills)) &&
+      (last.ids || []).every(function (id) { return !(own(avoid, id) && avoid[id]) || !!(own(seen, id) && seen[id]); });
+  }
+
+  return { pick: pick, answer: answer, again: again, exitPick: exitPick, findPick: findPick, fitsHalf: function (p, config) { return fitsHalf(p, cfg(config).exit); },
     printable: function (p, opts, config) { return printable(p, opts, cfg(config)); }, defaults: DEFAULTS };
 });
 
@@ -42796,21 +42861,25 @@ StepCheckBoot.add("app.js", (function () {
     if (tagged && tagged.id && tagged.skills && tagged.skills.length && !rgOn()) row('Teacher link', linkCopyRow(tagged.id, tagged.skills[0]));
     else if (ownTopic() && linkTypedOk(problemText())) row('Teacher link', linkCopyRow(null, null, problemText()));
     if (featureOn('print-skill') && tagged && tagged.id && tagged.skills && tagged.skills.length && !rgOn() && window.StepCheckPrint && prnPick([tagged.skills[0]], 1).length) {
-      var pSkill = tagged.skills[0];
-      row('Print', prnButtons(function (box) {
-        box.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'prn-skill', onclick: function () { prnSkill(pSkill, false); } }, 'Print fresh problems of this skill'));
-        box.appendChild(document.createTextNode(' '));
-        box.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'prn-skill-key', onclick: function () { prnSkill(pSkill, true); } }, 'Fresh problems with the answer key'));
+      var pSkill = tagged.skills[0], prNoteAt = h('div', { class: 'print-rows' });
+      prNoteAt.appendChild(prnButtons(function (box) {
+        add(box, [prnButton('prn-skill', 'Print fresh problems of this skill', function () { prnSkill(pSkill, false); }), ' ',
+          prnButton('prn-skill-key', 'Problems with the answer key', function () { prnSkill(pSkill, true); }), ' ',
+          prnButton('prn-skill-new', 'New problems', function () { prnSkill(pSkill, false, true); }, 'of this skill')]);
       }));
+      row('Print', prNoteAt);
     }
     if (!rgOn() && window.StepCheckPrint) {
       var exSkills = prnPracticed(tagged && tagged.id && tagged.skills && tagged.skills.length ? tagged.skills[0] : null);
-      var exBox = prnButtons(function () {});
+      var exBox = h('div', { class: 'print-rows' });
       if (exSkills.length && prnMoreButtons(exBox, 'prn-', exSkills, { exit: 'Print an exit ticket', find: 'Print a “Find the mistake” sheet', keys: true })) {
         var exOn = prnOnWords(exSkills);
-        row('More to print', exOn ? h('div', null, exBox, h('p', { class: 'print-on', id: 'prn-on', text: exOn })) : exBox);
+        if (exOn) exBox.appendChild(h('p', { class: 'print-on', id: 'prn-on', text: exOn }));
+        row('More to print', exBox);
+        prNoteAt = exBox;
       }
     }
+    if (prNoteAt) prNoteAt.appendChild(h('p', { class: 'print-on', id: 'prn-note', text: PRN_NOTE }));
     if (ownTopic() && problemText() && window.StepCheckSkills) {
       var typed = typedSkills();
       if (typed.length) row("Skills (from the problem's shape)", skillNames(typed));
@@ -46731,6 +46800,8 @@ StepCheckBoot.add("app.js", (function () {
     var sx = ssTeacherExtra();
     if (sx.exit) X.exit = sx.exit;
     if (sx.recheck.length) X.recheck = sx.recheck;
+    X.unfinished = HP.order.map(function (k) { return HP.by[k]; }).filter(function (e) { return e.checks > 0 && !e.done; })
+      .map(function (e) { return { skill: e.skills[0] || null, mistakes: hpSlips(e.key).map(function (x) { return x.id; }) }; });
     return X;
   }
   function hoData() { return hoReady() ? PG.handoff(tree.cat, tree.prog, hoExtra(), { today: today() }) : null; }
@@ -46759,25 +46830,35 @@ StepCheckBoot.add("app.js", (function () {
     });
     return out;
   }
-  function hoRowWords(row) {
-    var cfg = hoConfig(), bits = ['alone ' + row.alone + (row.answerOnly ? ' (answer only ' + row.answerOnly + ')' : '') + ', with help ' + row.helped];
-    if (row.flagged > 0) bits.push('lines flagged ' + row.flagged);
-    if (row.mistakes.length) bits.push('came up: ' + row.mistakes.map(function (m) { return cap(D.mistakeById(m.id).label) + ' (' + m.n + '; fixed with no help asked ' + m.alone + ')'; }).join(', '));
-    var hw = row.help ? hoHelpWords(row.help) : row.deepest ? 'deepest hint ' + row.deepest + ' of ' + cfg.rungs : 'no hints asked';
-    if (row.helped > 0 && (hw === 'help used: none' || hw === 'no hints asked')) hw = 'the help was on the problem\'s own skill';
-    bits.push(hw);
-    if (row.fulls) bits.push('full solutions ' + row.fulls);
-    if (row.why && row.why['rapid-hints']) bits.push(hoFlagWords(row, ['rapid-hints'])[0]);
+  function hoRowLines(row) {
+    var cfg = hoConfig(), out = [['Solved:', 'alone ' + row.alone + (row.answerOnly ? ' (answer only ' + row.answerOnly + ')' : '') + ', with help ' + row.helped]];
+    if (row.unfinished) out.push(['Started, not finished:', String(row.unfinished)]);
+    if (row.flagged > 0) out.push(['Lines flagged:', String(row.flagged)]);
+    if (row.mistakes.length) out.push(['Came up:', row.mistakes.map(function (m) { return cap(D.mistakeById(m.id).label) + ' (' + m.n + '; fixed with no help asked ' + m.alone + ')'; }).join(', ')]);
+    var hw = row.help ? hoHelpWords(row.help).replace(/^help used: /, '') : row.deepest ? 'deepest hint ' + row.deepest + ' of ' + cfg.rungs : 'none';
+    if (row.helped > 0 && hw === 'none') hw = 'the help was on the problem\'s own skill';
+    out.push(['Help used:', hw]);
+    if (row.fulls) out.push(['Full solutions:', String(row.fulls)]);
+    var fast = row.why && row.why['rapid-hints'] ? hoFlagWords(row, ['rapid-hints'])[0].split(/: (?=\d)/) : null;
+    if (fast) out.push([cap(fast[0]) + ':', fast[1]]);
     var openFlags = (row.shortFlags || row.flags).filter(function (f) { return f !== 'rapid-hints'; });
-    if (openFlags.length) bits.push('flag: ' + hoFlagWords(row, openFlags).join(', '));
-    if (row.resolved && row.resolved.length) bits.push('cleared by the end: ' + hoFlagWords(row, row.resolved).join(', '));
+    if (openFlags.length) out.push(['Flag:', hoFlagWords(row, openFlags).join(', ')]);
+    if (row.resolved && row.resolved.length) out.push(['Cleared by the end:', hoFlagWords(row, row.resolved).join(', ')]);
     if (row.named) {
       var nm = row.named, mv = function (id) { var m = moveById(id); return m ? m.name : id; };
-      bits.push('named it: matched ' + nm.match + ' / close ' + nm.close + ' / different ' + nm.different + ' / not sure ' + nm.notsure);
-      (nm.pairs || []).forEach(function (pr) { bits.push('picked “' + (pr.picked ? skillNameEn(pr.picked) : 'a skill') + '” where the checker saw “' + (pr.move ? mv(pr.move) : skillNameEn(pr.seen)) + '”'); });
+      out.push(['Named it:', 'matched ' + nm.match + ' / close ' + nm.close + ' / different ' + nm.different + ' / not sure ' + nm.notsure]);
+      (nm.pairs || []).forEach(function (pr) { out.push(['Picked:', '“' + (pr.picked ? skillNameEn(pr.picked) : 'a skill') + '” where the checker saw “' + (pr.move ? mv(pr.move) : skillNameEn(pr.seen)) + '”']); });
     }
-    if (row.suggest) bits.push('try: ' + hoMoveWords(row.suggest));
-    return bits.join('; ');
+    if (row.suggest) out.push(['Try:', hoMoveWords(row.suggest)]);
+    return out;
+  }
+  function hoRowFacts(row) {
+    var el = h('div', { class: 'ho-row__words' });
+    hoRowLines(row).forEach(function (p, i) {
+      if (i) el.appendChild(document.createTextNode(' '));
+      el.appendChild(h('span', { class: 'ho-line' }, h('strong', { text: p[0] }), ' ' + p[1]));
+    });
+    return el;
   }
   var hoDetailsOpen = {};
   function hoWhy(x) { return CC.why(x, skillNameEn); }
@@ -46841,7 +46922,7 @@ StepCheckBoot.add("app.js", (function () {
         rowsEl.appendChild(h('li', { 'data-skill': row.id, 'data-flags': (full ? row.flags : (row.shortFlags || row.flags)).join(' ') },
           treeReady() ? h('button', { type: 'button', class: 'tree-go ho-go', 'aria-label': 'Open ' + skillNameEn(row.id) + ' on the tree', onclick: function () { selectSkill(row.id, true); } },
             iconAs('next', 'tree-go__arrow'), h('span', { text: skillNameEn(row.id) })) : h('strong', { class: 'ho-skill', text: skillNameEn(row.id) }),
-          h('span', { class: 'ho-row__words', text: ' — ' + hoRowWords(row) })));
+          hoRowFacts(row)));
       });
     } else rowsEl = h('p', { class: 'ho-norows', text: 'No skill touched yet this visit.' });
     var C = d.checkup, cu = null;
@@ -46873,14 +46954,15 @@ StepCheckBoot.add("app.js", (function () {
       prEl = prnButtons(function (box) {
         if (d.recheck && d.recheck.length && featureOn('print-recheck')) {
           prAny = true;
-          box.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: pre + 'print', onclick: function () { prnRecheck(d.recheck, false); } }, 'Print a recheck sheet (no answers)'));
-          if (state.teacher) { box.appendChild(document.createTextNode(' ')); box.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: pre + 'print-key', onclick: function () { prnRecheck(d.recheck, true); } }, 'With the answer key')); }
+          box.appendChild(prnButton(pre + 'print', 'Print a recheck sheet (no answers)', function () { prnRecheck(d.recheck, false); }));
+          if (state.teacher) add(box, [' ', prnButton(pre + 'print-key', 'With the answer key', function () { prnRecheck(d.recheck, true); }), ' ', prnButton(pre + 'print-new', 'New problems', function () { prnRecheck(d.recheck, false, true); }, 'for the recheck sheet')]);
         }
         if (prSkills.length && prnMoreButtons(box, pre + 'print-', prSkills, { exit: 'Print an exit ticket (no answers)', find: 'Print a “Find the mistake” sheet (no answers)' })) prAny = true;
       });
       if (!prAny) prEl = null;
     }
     if (full) {
+      if (d.short.unfinished) card.appendChild(h('p', { class: 'ho-unfinished' }, h('strong', { text: 'Started, not finished:' }), ' ' + CC.unfinishedWords(d.short.unfinished, function (id) { return D.mistakeById(id).label; })));
       card.appendChild(h('p', { class: 'ho-totals', text: hoTotalsWords(d.totals) }));
       card.appendChild(rowsEl);
       card.appendChild(h('p', { class: 'ho-recheck', text: hoRecheckWords(d.recheck, d) }));
@@ -51321,8 +51403,8 @@ StepCheckBoot.add("app.js", (function () {
       d.rows.forEach(function (row) {
         rows.appendChild(full ? h('li', { 'data-skill': row.id, 'data-flags': row.flags.join(' ') },
           h('button', { type: 'button', class: 'tree-go ho-go', 'aria-label': 'Open ' + skillNameEn(row.id) + ' on the tree', onclick: function () { selectSkill(row.id, true); } },
-            iconAs('next', 'tree-go__arrow'), h('span', { text: skillNameEn(row.id) })), h('span', { class: 'ho-row__words', text: ' — ' + hoRowWords(row) })) :
-          h('li', { 'data-skill': row.id, 'data-flags': (row.shortFlags || row.flags).join(' '), text: skillNameEn(row.id) + ' — ' + hoRowWords(row) }));
+            iconAs('next', 'tree-go__arrow'), h('span', { text: skillNameEn(row.id) })), hoRowFacts(row)) :
+          h('li', { 'data-skill': row.id, 'data-flags': (row.shortFlags || row.flags).join(' ') }, h('strong', { class: 'ho-skill', text: skillNameEn(row.id) }), hoRowFacts(row)));
       });
       det.appendChild(rows);
       if (d.recheck && d.recheck.length) det.appendChild(h('p', { class: 'ho-recheck', text: hoRecheckWords(d.recheck, d) }));
@@ -51916,7 +51998,7 @@ StepCheckBoot.add("app.js", (function () {
     var LKS = window.StepCheckLinks;
     return !!(text && LKS && LKS.typedCheck(text, function (tx) { return S.analyzeProblem(tx); }, window.StepCheckStepsConfig && window.StepCheckStepsConfig.links).ok);
   }
-  var PRN = { seen: {}, last: null, kinds: {}, findN: 0, findPlan: null, printed: {} };
+  var PRN = { seen: {}, last: null, kinds: {}, findN: 0, findPlan: null, printed: {}, kept: {} };
   function prnConfig() { var c = window.StepCheckStepsConfig; return (c && c.print) || null; }
   function prnKind(p) {
     if (p.id && Object.prototype.hasOwnProperty.call(PRN.kinds, p.id)) return PRN.kinds[p.id];
@@ -51929,6 +52011,22 @@ StepCheckBoot.add("app.js", (function () {
     var PR = window.StepCheckPrint;
     if (!PR) return [];
     return PR.pick(skills, D.problems, { n: n, avoid: prnAvoid(), later: PRN.printed, seed: Math.floor(Math.random() * 4294967295) + 1, kindOf: prnKind }, prnConfig());
+  }
+  function prnKept(kind, skills, key, fresh) {
+    var PR = window.StepCheckPrint, k = PRN.kept[kind];
+    return !fresh && k && PR.again(k, { skills: skills, avoid: prnAvoid(), key: key }) ? k.what : null;
+  }
+  function prnKeep(kind, skills, what, ids, on) {
+    var avoid = prnAvoid(), seen = {};
+    ids.forEach(function (id) { if (avoid[id]) seen[id] = true; });
+    PRN.kept[kind] = { what: what, ids: ids, asked: skills.slice(), on: on, seen: seen };
+    return what;
+  }
+  function prnGroups(kind, skills, n, key, fresh) {
+    var g = prnKept(kind, skills, key, fresh);
+    if (g) return g;
+    g = prnPick(skills, n);
+    return prnKeep(kind, skills, g, g.reduce(function (a, x) { return a.concat(x.ids); }, []), g.map(function (x) { return x.skill; }));
   }
   function prnSheet(title, groups, key) {
     var PR = window.StepCheckPrint;
@@ -51963,14 +52061,18 @@ StepCheckBoot.add("app.js", (function () {
     try { window.print(); } catch (e) { done(); }
     return n;
   }
-  function prnRecheck(ids, key) {
+  function prnRecheck(ids, key, fresh) {
     var c = prnConfig() || {};
-    return prnSheet(t('pr-recheck-title'), prnPick(ids, c.perSkill), key);
+    return prnSheet(t('pr-recheck-title'), prnGroups('recheck', ids, c.perSkill, key, fresh), key);
   }
-  function prnSkill(id, key) {
+  function prnSkill(id, key, fresh) {
     var c = prnConfig() || {};
-    return prnSheet(t('pr-title'), prnPick([id], c.skillProblems), key);
+    return prnSheet(t('pr-title'), prnGroups('skill ' + id, [id], c.skillProblems, key, fresh), key);
   }
+  function prnButton(id, text, fn, sheet) {
+    return h('button', { type: 'button', class: 'btn btn--ghost', id: id, 'aria-label': sheet ? text + ' ' + sheet : null, onclick: fn }, text);
+  }
+  var PRN_NOTE = 'The answer key is for the sheet you printed last. “New problems” makes a new sheet.';
   function prnButtons(make) {
     var box = h('p', { class: 'print-btns' });
     make(box);
@@ -52015,13 +52117,20 @@ StepCheckBoot.add("app.js", (function () {
     return items;
   }
   function prnFindReady(skills) { var c = prnConfig(); return prnFindPlan(skills).length >= ((c && c.find && c.find.minItems) || 3); }
-  function prnExit(skills, key) {
-    var picks = prnExitPick(skills);
+  function prnExit(skills, key, fresh) {
+    var picks = prnKept('exit', skills, key, fresh);
+    if (!picks) {
+      picks = prnExitPick(skills);
+      if (picks.length) prnKeep('exit', skills, picks, picks.map(function (x) { return x.id; }), picks.map(function (x) { return x.skill; }));
+    }
     if (!picks.length) return 0;
     var PR = window.StepCheckPrint;
     var sheet = h('section', { class: 'print-sheet print-exit', id: 'print-sheet', lang: lang, 'aria-hidden': 'true', 'data-kind': 'exit' });
     var copy = function (k) {
-      var c = h('div', { class: 'print-copy', 'data-copy': String(k) }, h('h1', { text: t('pr-exit-title') }), h('p', { text: t('pr-note') }));
+      var c = h('div', { class: 'print-copy', 'data-copy': String(k) },
+        h('div', { class: 'print-head' }, h('h1', { text: t('pr-exit-title') }),
+          h('div', { class: 'print-name' }, h('span', { text: t('pr-name') + ' ' }), h('span', { class: 'print-blank' }), h('span', { text: ' ' + t('pr-date') + ' ' }), h('span', { class: 'print-blank print-blank--date' }))),
+        h('p', { text: t('pr-note') }));
       var ol = h('ol', null);
       picks.forEach(function (x) {
         var p = practice(x.id);
@@ -52069,8 +52178,8 @@ StepCheckBoot.add("app.js", (function () {
     if (fd.length) out.push('“Find the mistake” sheet on: ' + names(fd) + '.');
     return out.join(' ');
   }
-  function prnFind(skills, key) {
-    var F = window.StepCheckFind, plan = prnFindPlan(skills);
+  function prnFind(skills, key, fresh) {
+    var F = window.StepCheckFind, kept = prnKept('find', skills, key, fresh), plan = kept || prnFindPlan(skills);
     if (!F || !plan.length) return 0;
     var sheet = h('section', { class: 'print-sheet print-find', id: 'print-sheet', lang: lang, 'aria-hidden': 'true', 'data-kind': 'find' },
       h('h1', { text: t('find-title') }), h('p', { text: t('pr-find-note') }));
@@ -52105,19 +52214,25 @@ StepCheckBoot.add("app.js", (function () {
     if (!n) return 0;
     sheet.appendChild(ol);
     if (key) sheet.appendChild(h('section', { class: 'print-key', lang: 'en' }, h('h1', { text: 'Find the mistake: answer key' }), prnKeySkills(drawn), kl));
-    PRN.findN++;
+    if (!kept) {
+      PRN.findN++;
+      prnKeep('find', skills, plan, drawn.map(function (x) { return x.id; }), drawn.map(function (x) { return x.skill; }));
+    }
     return prnOut(sheet, n, key, 'find');
   }
   function prnMoreButtons(box, pre, skills, words) {
-    var any = false, keys = !!(words.keys && state.teacher), sp = function () { if (box.childNodes.length) box.appendChild(document.createTextNode(' ')); };
-    var b = function (id, text, fn) { sp(); box.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: pre + id, onclick: fn }, text)); any = true; };
+    var any = false, keys = !!(words.keys && state.teacher), to = box;
+    var b = function (id, text, fn, sheet) { if (to.childNodes.length) to.appendChild(document.createTextNode(' ')); to.appendChild(prnButton(pre + id, text, fn, sheet)); any = true; };
+    var line = function () { if (words.keys) { to = h('p', { class: 'print-btns' }); box.appendChild(to); } };
     if (featureOn('print-exit') && prnExitPick(skills).length) {
+      line();
       b('exit', words.exit, function () { prnExit(skills, false); });
-      if (keys) b('exit-key', 'Exit ticket with the answer key', function () { prnExit(skills, true); });
+      if (keys) { b('exit-key', 'Exit ticket with the answer key', function () { prnExit(skills, true); }); b('exit-new', 'New problems', function () { prnExit(skills, false, true); }, 'for the exit ticket'); }
     }
     if (featureOn('print-find') && prnFindReady(skills)) {
+      line();
       b('find', words.find, function () { prnFind(skills, false); });
-      if (keys) b('find-key', '“Find the mistake” sheet with the answer key', function () { prnFind(skills, true); });
+      if (keys) { b('find-key', '“Find the mistake” sheet with the answer key', function () { prnFind(skills, true); }); b('find-new', 'New problems', function () { prnFind(skills, false, true); }, 'for the “Find the mistake” sheet'); }
     }
     return any;
   }

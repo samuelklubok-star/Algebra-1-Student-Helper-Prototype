@@ -279,7 +279,8 @@ this one describes the layout at more length, file by file. If they disagree, th
   (`treeDecorate`) and the missions and today's quest as markers (`treeMarkers`), and keeps the English-only map review.
   Six improvements, Part 1: `game.xp.find` (the XP for a slip line found on the first tap), `progress.findCountsAsSolve`
   (false: a "Find the mistake" round never counts toward done) and `handoff.short` (the short teacher card: how often a
-  mistake must come up to be named, how many are named, how many skills to recheck are named). Part 2: the `review`
+  mistake must come up to be named, how many are named, how many skills to recheck are named, and since Step Q15
+  `unfinished`, the line for problems started and not finished). Part 2: the `review`
   section (the "Quick review": `minDays` 1, `count` 3, `laterDaySlots` 1, `xp` 2, `redo`, `minLines` 2, `preferLines` 3,
   `retries` 1, `levels`, `skipKinds`); never hard-code one of these in `src/review.js` or `src/app.js`.
 - `src/tree-explorer.js`, `src/tree-explorer-config.js`, `src/tree-explorer.html`, `src/tree-explorer.css` – the skill tree
@@ -391,11 +392,15 @@ this one describes the layout at more length, file by file. If they disagree, th
   from the `handoff` table of `src/tree-config.js`; `recheck`, the skills done today, for the teacher's paper check
   another day); the page shows it behind "Show your teacher" in the session summary and always in the tutor view
   (English, memory only). The card behind "Show your teacher" stays short: `handoff().short` gives at most five items
-  (finished alone and with help; `exit`, the exit question's result, a slot "Today's session" fills through
+  (`unfinished`, the problems checked and not finished with the mistake most of them had, "Started, not finished: n", first
+  when there are any and in one item with finished alone and with help (Step Q15: `extra.unfinished`, one `{ skill,
+  mistakes }` per such problem, from `hoExtra` in `src/app.js` and its `HP` record; `handoff.short.unfinished`: `last`
+  names the mistakes named only when nothing else came up); `exit`, the exit question's result, a slot "Today's session" fills through
   `extra.exit`; `focus`, the one skill that most needs the teacher with its move, the top flagged row or else the
   check-up's first Start here skill; mistakes that came up twice or more; the first skills to recheck; the numbers are
   `handoff.short` in `src/tree-config.js`), and `hoCard` puts the rows by skill, the full check-up row and the line to
-  copy under "Details", a native `<details>` that starts closed. A new feature adds at most one clause under Details;
+  copy under "Details", a native `<details>` that starts closed. A row is short lines with bold labels (`hoRowLines`,
+  `hoRowFacts`: "Solved:", "Came up:", "Help used:", "Try:"), never one run-on line. A new feature adds at most one clause under Details;
   full rows go only in the tutor view (`hoCard({ full: true })`). `test/e2e.js` `E2E_ONLY=handoff` checks it at 320 px.
   (item 3) The done rule also needs one clean solve that is *varied* (from the mixed set of
   "Which move comes first?", or a first move unlike the one of the last problem solved, any skill:
@@ -657,7 +662,10 @@ this one describes the layout at more length, file by file. If they disagree, th
   from here). The card holds ids and counts only (totals; the exit question's skill and result; the focus skill with its
   flags, move, count and gap skills, or its check-up reason and the skill it stepped down from; mistake ids that came up
   twice or more with two counts; up to three skills to recheck and whether each was credited; how many more of each sit
-  under Details), never a name, text, work, answer, date or class code. Format version 1: 3 bits of version, counts in
+  under Details; since Step Q15 how many problems were started and not finished, with one mistake id), never a name, text,
+  work, answer, date or class code. Format version 3 is version 2 with that last field at its end, written only for a card
+  that has one (`encode`), so every other card has the code it always had and an older page still reads it; versions 1 and
+  2 read as before, and a newer code says so. A new field goes at the end of the format with a new version, a new move at the end of `MOVES`. Format version 1: 3 bits of version, counts in
   Elias gamma, skills 8 bits by the save code's frozen version 1 list (`SC.lists[1]`), mistakes 7 bits by `MISTAKES`
   (append only), `FLAGS` (in `handoff()`'s order), `MOVES` (0 is none) and `REASONS`; Crockford base32 in groups of 4
   with 2 check characters (a weighted sum mod 1021 from a salt of its own: any one typo or swap is caught, and a save code
@@ -670,7 +678,7 @@ this one describes the layout at more length, file by file. If they disagree, th
   between groups and a 320 px page never scrolls sideways), a space, then "Card code: 5 D 5 S - …" in `.sr-only` (not
   selectable, so a copied line is the label and the code); under the five items, before Details, on every short card:
   `ho-card`, `ho-card-qc`, `ho-card-ss`; never on the tutor view's full card; below 30rem the card's privacy note shares
-  its row with Close, so the closed card of review finding 12-17 still fits 320 x 568 with a 34-character code), the save
+  its row with Close, so the closed card of review finding 12-17 still fits 320 x 568 with a 37-character code), the save
   box's `save-is-card` line (a card code typed into "Have a save code?" is named as the card code for the teacher), and
   the teacher view's last part "Read a card code" (`div.tv-cc` under its own h3, the whole width, after every row about
   the problem on screen; `tvCardReader`, `TVCC`: built once and moved back on every redraw, the focus kept; ids `tv-cc-…`,
@@ -954,7 +962,11 @@ this one describes the layout at more length, file by file. If they disagree, th
   (the roles are written out, and the words beside the numbers, `.t-row-word`, are never read out). The page says "mistake"
   and "problems started", never "slip" or "tries" beside them. One disclosure mark on the whole page (`.page--teacher
   summary`). On paper the sheet is headed "Class totals" with the day (`#t-paper-title`), never the class code, and
-  closed warm-ups and words about the screen are left out.
+  closed warm-ups and words about the screen are left out. Since Step Q15 a heading, its small line and a table's head
+  stay with what follows on paper, a table leaves neither its first nor its last row alone on a page (`break-after: avoid`
+  in the print rules, with "Plan the next class" as blocks there, because a flex column ignores it), and the count of each
+  mistake is a right-aligned column before its bar (`.t-bar-value`). "Share finished" is not on Letter paper: the table
+  follows its own width, and both of its counts are there.
   "Start at problem" (`#t-from` in `makerPanel`, a list of the numbers; `linkList`, `pickFrom`, `pickSent`, `fromWords`)
   replaces the hand-edited `&from=`: on the full student page, which reads no `from=`, the link holds the problems from
   that one on (as many as a link holds); on the core page (`CORE_KEYS`, from `window.StepCheckStudentPage.core`) the
@@ -1048,7 +1060,12 @@ this one describes the layout at more length, file by file. If they disagree, th
   hand-off card's Details, "Print a recheck sheet (no answers)" (`perSkill` problems for each skill of "Recheck on paper
   another day"), and the teacher view's "Print" row (`#prn-skill`: `skillProblems` fresh problems of the open problem's
   main skill). The answer key (`.print-key`, English, a page of its own) is printed only from the teacher view
-  (`#prn-skill-key`, and `-print-key` on the card while the teacher view is on). Tested by `test/printpack.js` and
+  (`#prn-skill-key`, and `-print-key` on the card while the teacher view is on). The key is for the sheet just printed
+  (Step Q15): `PRN.kept` holds the last sheet of each kind (ids and skills, memory only), and `again(last, now)` in
+  `src/printpack.js` says whether a press prints it again: with the key while its skills are still the ones asked for,
+  without the key also only while none of its problems was opened or shown since (`prnKept`, `prnKeep`). "New problems"
+  is its own button (`#prn-skill-new`, `#prn-exit-new`, `#prn-find-new`, `-print-new` on the card with the teacher view
+  on; its label names the sheet) and one line under the last row says it (`#prn-note`). Tested by `test/printpack.js` and
   `test/e2e.js` (`E2E_ONLY=print`, with `window.print` replaced by a counter and print media emulated).
   Ideas step 3, two more sheets. `exitPick(skills, problems, opts)` (the exit ticket: `print.exit.problems` (3) fresh
   problems, one skill after another over the first `exit.maxSkills` skills that have a problem to print (a screen-only
@@ -1074,7 +1091,7 @@ this one describes the layout at more length, file by file. If they disagree, th
   problem, a story by its words and never its equation, "Here is a student’s work.", "Line n:" and the sample's lines as
   written, then `pr-find-which` with a blank, `pr-find-what` with the three choices A to C, each a box and its words: the
   `find-ch-` plain words when they pass the leak guard next to the item's problem, else the catalog label, as on screen,
-  and `pr-find-write` with a line to write on); a print moves on to another set (`PRN.findN`). The worksheet's plan is
+  and `pr-find-write` with a line to write on); a new sheet moves on to another set (`PRN.findN`). The worksheet's plan is
   worked out once per skills, visit's problems, printed problems and print (`prnFindPlan`; `PRN.kinds` keeps each
   problem's kind), and its button shows only with at least `minItems` items. Ways in (`prnMoreButtons`): the same
   paragraph under the hand-off card's Details, with no answers only ("Print an exit ticket (no answers)", "Print a
@@ -1084,7 +1101,9 @@ this one describes the layout at more length, file by file. If they disagree, th
   its own) starts with "Skills: …" (`prnKeySkills`), then the ticket's answers in order, or per item "Slip on line n · B
   (the English words of the sheet's choice, `prnFindLabelEn`) · Should be: <corrected line>". The link maker on
   `/teacher` (`#lk-print` in `src/teacher.js`) says in one sentence how to reach "More to print" for a skill. Nothing
-  about the student is on a sheet (no name line either: the owner's call). The sheets print dark ink on white whatever
+  about the student is on a sheet. Each copy of the exit ticket has a blank "Name ____  Date ____" on its title's row
+  (`.print-name`, `pr-name` / `pr-date`; Step Q15, decided for the owner): written on paper only, never typed into the app;
+  no other sheet has one. The sheets print dark ink on white whatever
   the screen's theme (`color-scheme: light; color: CanvasText` in the print styles), with no desk color under them
   (`html.is-printing body { background: none }`). Words: `pr-exit-title`, `pr-find-note`, `pr-line`, `pr-find-which`,
   `pr-find-what`, `pr-find-write` (and the `find-` keys). Tested by `test/printpack.js` (every skill's ticket and sheet,
@@ -1225,7 +1244,7 @@ this one describes the layout at more length, file by file. If they disagree, th
   "From your teacher" below. `docs/teacher-links.md` ("On the core page") lists every place the two read a link
   differently. The hand-off card is `teacherCard()`: version 1's per-problem card (`hpCard`, K17) on the core page, main's
   closed card with its card code (`hoCard`; the card code is format 2, which also carries `unnamed-repeat` and a focus
-  "cleared by the end", and still reads format 1) on the full page. On the full card the face's words are
+  "cleared by the end", and still reads format 1; format 3 since Step Q15 for a card with a problem left unfinished) on the full page. On the full card the face's words are
   `src/cardcode.js`'s (main's: "a prerequisite gap (a foundation skill)", "fixed alone"), and the rows under Details are
   `src/app.js`'s in K09's words ("the same foundation slip came up more than once"); the browser checks hold both (an open
   wording choice). The teacher page carries every practice problem, so its dashboard names a generated one by its own
@@ -1529,7 +1548,8 @@ this one describes the layout at more length, file by file. If they disagree, th
 - `test/check.js`, `test/e2e-part.js`, `test/check-selftest.js` – `npm run check` in parts (December 2026): every file of
   `test/all.js` and every part of `test/e2e.js`, one less than the cores at a time (at most 4), the longest first. A browser
   part is one section function the whole run calls on a line of its own (`await usedChecks(browser);`), read from the file,
-  so a new section is a part by itself; everything else is the part "main". A part that fails runs once more alone to help
+  so a new section is a part by itself (a section that only calls other sections, like `fixes2026Checks`, gives each of
+  them); everything else is the part "main". A part that fails runs once more alone to help
   find the cause and still counts as a failure. One after another they no longer fit in GitHub's 60 minutes. A new long
   section can go in the `LONG` list, so it starts early. `test/check-selftest.js` proves the parts are the whole.
 - `test/cases.js`, `test/run.js`, `test/terms-check.js` – engine tests (terms-check.js
@@ -1565,7 +1585,8 @@ this one describes the layout at more length, file by file. If they disagree, th
 - `test/savecode.js` – the save code in Node (in `npm test`): round trips, every typo and swap caught, forgiving input,
   versions, lengths, what a code holds, save and load with the progress record, ES5.
 - `test/cardcode.js` – the card code in Node (in `npm test`, about 2 seconds): the lists (every skill and catalog mistake
-  numbered, every handoff flag and move placed and worded, the flags in `handoff()`'s order), 20,000 random cards and the
+  numbered, every handoff flag and move placed and worded, the flags in `handoff()`'s order), 12 codes made by the page
+  before Step Q15 that still read the same, 20,000 random cards and the
   cards of 3,000 random visits through `handoff()` round-trip (their items are `short.items`), every typo and swap
   caught on 400 codes (dropped or added characters printed), forgiving input (a copied "Card code:" label too) and every
   reason (the kind lines send the teacher to the student, never to the student's screen), a save code never read as
@@ -1750,8 +1771,8 @@ this one describes the layout at more length, file by file. If they disagree, th
   (`practiceSkill`) skips a problem finished this visit (`state.session.finished`), whose repeat would not count; a save
   code with no done skill says `save-loaded-none` ("Welcome back. Your XP and streak are loaded."); the teacher
   dashboard names a generated problem "A practice problem: <skill name>" (`problemName` in `src/teacher.js`, from
-  `pool-<skill>-<n>` and `window.StepCheckSkills`); the teacher view's key button is "New problems, with the answer key"
-  (each press draws new problems). `test/aria/` runs with the fold on, and its flow 9 checks step 9.0 (the pacing line
+  `pool-<skill>-<n>` and `window.StepCheckSkills`); the teacher view's key button is "Problems with the answer key"
+  (the key of the sheet just printed since Step Q15; "New problems" is its own button). `test/aria/` runs with the fold on, and its flow 9 checks step 9.0 (the pacing line
   read with "Start today’s session") and the steps that open a fold first (1.2, 1.9, 5.1, 6.4, 6.6).
 - `src/regents.js`, `data/regents-items.json`, `data/regents-reference.json` – "Regents practice" (six improvements,
   Part 3, item 6): a short mixed set in the format of the Regents Examination in Algebra I, original questions only.

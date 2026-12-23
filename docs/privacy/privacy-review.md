@@ -189,6 +189,13 @@ record each time the card is opened (skill ids, mistake ids, counts, yes or no),
 no problem text, no work, no typed words, no score and no times. A new feature may add one clause under "Details"
 ("Find the mistake: spotted 2 of 3; fixed 1."); its full rows show only in the tutor view on the student's own device.
 
+**"Started, not finished: n" (step Q15, December 2026).** When the student checked a problem and has not finished it, the
+card says so first, with the mistake that came up in most of these problems ("Started, not finished: 1. Came up: Sign
+error with a negative and parentheses."). It is a count and a mistake id from the catalog, like the lines beside it,
+worked out from the record of this visit the page already keeps in memory. It never says which problem, and never holds
+the problem's words or the student's lines. Finishing the problem takes the line away. Nothing new is stored or sent: the
+class message keeps its six fields. The rows under Details hold the same facts as before, now one short line each.
+
 ## The "Quick review" (six improvements, Part 2, November 2026)
 
 After a save code from an earlier day is loaded, the page may offer "Quick review: 3 questions" on skills that are
@@ -580,12 +587,17 @@ closes). Which skills a recheck sheet covers comes from the hand-off card the st
 Two more sheets of the same kind. The exit ticket holds fresh bank problems on the skills of the hand-off card (the
 skills worked on in this visit, ids the page already keeps in memory), twice on one page; the worksheet holds planted
 sample work from the bank ("a student's work" is the bank's made-up sample, never the student's own lines) with three
-choices from the built-in catalog. Neither holds a name, a name line, the student's work or a result. To keep them fresh
+choices from the built-in catalog. Neither holds a name, the student's work or a result. Each copy of the exit ticket has
+a blank line for a name and a date (step Q15): **a name is written on paper only, by hand, and never typed into the
+app.** The page has no box for one, and the line is two empty rules drawn when the sheet is printed. The paper belongs to
+the teacher, like any exit ticket. To keep the sheets fresh
 the page leaves out every problem the student saw in this visit, using only lists it already keeps in memory for its own
 features: the problems opened, the warm-up questions asked, the Quick review's questions and the worked lines it showed,
 the check-up and unlock questions, Today's session's planned problems and the "Find the mistake" rounds shown. It also
 remembers which problems it put on a sheet in this visit and how many worksheets it printed, so the next sheet is
-another set (ids and a count, memory only, gone when the page closes). The answer keys print only from the teacher view;
+another set (ids and a count, memory only, gone when the page closes). Since step Q15 it also keeps the last sheet of
+each kind for the visit (its problem ids, its skill ids and which of its problems had been seen by then), so the answer
+key and a second copy are for that same sheet; that too is memory only. The answer keys print only from the teacher view;
 a key names the skills the sheet covers. Everything is built in the page's memory and handed to the browser's print
 dialog; nothing is stored or sent, and no AI is called. The teacher page's link maker only says in words how to reach
 these sheets; it adds nothing to a link.
@@ -655,7 +667,9 @@ worked out in the page's memory from the card already on the screen and holds on
 counts: problems finished alone, with help and with the answer only; the exit question's skill and whether it was solved
 on the first check; the one skill that most needs the teacher (its id, its flags as codes, the suggested move as a code,
 how many times the same mistake came up, the foundation skills behind a prerequisite gap, or the check-up's reason and
-the skill it stepped down from); the mistake types that came up twice or more (catalog ids with two counts each); up to
+the skill it stepped down from); the mistake types that came up twice or more (catalog ids with two counts each); how
+many problems were started and not finished, with the one mistake type that came up in most of them (a count and a catalog
+id, step Q15); up to
 three skills to recheck on paper (ids, and whether the check-up credited each one without asking); and how many more
 mistakes or skills sit under Details. It never holds a name, problem text, work, an answer, a date, a class code or the
 rows under Details (`src/cardcode.js`; `test/cardcode.js` checks this with names, problem text, work, dates and class
@@ -715,7 +729,7 @@ history and every commit; the check still sends the model only the 60 hand-writt
 
 Merging the Simplify review's version 1 prototype with main stores and sends nothing new. The core page reads a
 teacher's link through main's `src/links.js` (the same keys, plus `standard=`, which only picks bank problems); what
-it reads stays in the page's memory, and `src/link.js` is gone. The card code (ideas step 6) is now format 2: besides
+it reads stays in the page's memory, and `src/link.js` is gone. The card code (ideas step 6) is now format 2 (format 3 for a card with a problem left unfinished, step Q15, above): besides
 format 1's ids and counts it carries one more flag bit (slips the checker could not name came up again and again) and
 one bit for a focus skill that was cleared by the end of the visit; still no name, problem text, work, answer, date or
 class code, and a format-1 code still reads. The teacher page carries both link makers (version 1's, with "Show

@@ -24,24 +24,28 @@
  *                 | { id, source: 'checkup', reason: 'missed' | 'not-sure' | 'new', from, move },
  *     ('cleared': version 1's K09 "Cleared by the end", a repeat the student got past later in the visit)
  *     repeats: [{ id: mistake id, n, alone }], times (null with no repeats), repeatsMore,
- *     recheck: [ids], credited: [the ids of recheck credited by the check-up, not asked], recheckMore }
- * The format (version 2; version 1 still reads), as bits, then Crockford base32 (as the save code: 0-9 and A-Z without I, L, O, U; any case;
+ *     recheck: [ids], credited: [the ids of recheck credited by the check-up, not asked], recheckMore,
+ *     unfinished: null | { n, mistake: mistake id or null } }   (problems started and not finished: Step Q15)
+ * The format (version 3 for a card with problems started and not finished, else version 2; version 1 still reads), as bits, then Crockford base32 (as the save code: 0-9 and A-Z without I, L, O, U; any case;
  * O reads as 0, I and L as 1; dashes and spaces are skipped; a "Card code:" label copied in front is taken off) in groups of 4,
  * with 2 check characters at the end:
- *    3  format version (2; a version-1 code reads with version 1's 6 flags and no cleared bit)
+ *    3  format version (3 with the last field below, 2 without it, so a card with nothing unfinished has the same code as
+ *         before Step Q15; a version-1 code reads with version 1's 6 flags and no cleared bit)
  *       totals: alone, helped, answerOnly, each in Elias gamma (+1)
  *    1  exit question? then 8 skill, 1 solved on the first check
  *    1  focus? then 8 skill, 1 source (0 flagged, 1 check-up), 4 move (MOVES, 0 none);
- *         flagged: 7 flags (one bit each, FLAGS order; version 1: 6, FLAGS_V1), then 1 cleared (version 2 only); with
+ *         flagged: 7 flags (one bit each, FLAGS order; version 1: 6, FLAGS_V1), then 1 cleared (not in version 1); with
  *         'same-mistake' its count in gamma; with 'prerequisite-gap' gamma(how many + 1) and 8 each;  check-up: 2 reason
  *         (REASONS), 1 from? then 8 skill
  *       repeats: gamma(how many + 1); with any, 1 (0: times is 2; 1: gamma(times) follows), then each 7 mistake
  *         (MISTAKES), gamma(n - times + 1), gamma(fixed alone + 1), then gamma(more + 1)
  *       recheck: gamma(how many + 1), each 8 skill and 1 credited; with any, gamma(more + 1)
+ *       unfinished (version 3 only, never 0): gamma(how many), 1 mistake? then 7 mistake (MISTAKES)
  *    then 0 bits up to a whole character (a code with a whole character more, or a 1 there, does not read).
  * Skills are numbered by the save code's version 1 list (src/savecode.js lists[1], frozen), mistakes by MISTAKES below
  * * (append only: an index never changes). Lengths: a card with nothing on it is 4 characters, a typical card (a problem
- * or three, one flagged skill, one mistake twice, a skill or two to recheck) 13 to 19, the longest about 40.
+ * or three, one flagged skill, one mistake twice, a skill or two to recheck) 13 to 19, the longest about 40;
+ * "Started, not finished" adds 2 or 3.
  * The 2 check characters are a weighted sum of the others mod 1021 started from a salt of its own, so any one
  * mistyped character and any two swapped neighbours are caught, and a save code never reads as a card code (nor a
  * card code as a save code).
@@ -55,7 +59,7 @@
   'use strict';
 
   var ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
-  var VERSION = 2;
+  var VERSION = 3;   // the newest format this file reads; encode() writes 3 only for a card with unfinished problems, else 2
   var SALT = 509;   // the check's start: a save code's is 0
   var MAX = 9999;   // a count never goes past this in a code
   var TIMES = 2;    // the repeats' threshold the code carries in one bit
@@ -113,7 +117,7 @@
     c = c || {};
     var T = c.totals || {}, i;
     var out = { totals: { alone: count(T.alone), helped: count(T.helped), answerOnly: count(T.answerOnly) }, exit: null, focus: null,
-      repeats: [], times: null, repeatsMore: 0, recheck: [], credited: [], recheckMore: 0 };
+      repeats: [], times: null, repeatsMore: 0, recheck: [], credited: [], recheckMore: 0, unfinished: null };
     if (c.exit && idOf(SKILLS, c.exit.id)) out.exit = { id: c.exit.id, ok: c.exit.ok === true };
     var F = c.focus;
     if (F && idOf(SKILLS, F.id)) {
@@ -141,6 +145,7 @@
       if (has(cr, id)) out.credited.push(id);
     });
     if (out.recheck.length) out.recheckMore = count(c.recheckMore);
+    if (c.unfinished && count(c.unfinished.n)) out.unfinished = { n: count(c.unfinished.n), mistake: idOf(MISTAKES, c.unfinished.mistake) };
     return out;
   }
   // the card of the page's hand-off data (PG.handoff's result): the closed card's items and what their words need
@@ -155,7 +160,7 @@
     }
     var cr = (d && d.checkup && d.checkup.credited) || [];
     return normalize({ totals: S.totals, exit: S.exit, focus: f, repeats: S.repeats, times: o.times, repeatsMore: S.repeatsMore,
-      recheck: S.recheck, credited: (S.recheck || []).filter(function (id) { return has(cr, id); }), recheckMore: S.recheckMore });
+      recheck: S.recheck, credited: (S.recheck || []).filter(function (id) { return has(cr, id); }), recheckMore: S.recheckMore, unfinished: S.unfinished });
   }
 
   // ---- bits
@@ -186,7 +191,7 @@
   function encode(c) {
     var C = normalize(c), w = new Writer(), i;
     var skill = function (id) { w.put(SKILLS.indexOf(id), 8); };
-    w.put(VERSION, 3);
+    w.put(C.unfinished ? 3 : 2, 3);
     w.gamma(C.totals.alone + 1); w.gamma(C.totals.helped + 1); w.gamma(C.totals.answerOnly + 1);
     w.put(C.exit ? 1 : 0, 1);
     if (C.exit) { skill(C.exit.id); w.put(C.exit.ok ? 1 : 0, 1); }
@@ -217,6 +222,11 @@
     w.gamma(C.recheck.length + 1);
     C.recheck.forEach(function (id) { skill(id); w.put(has(C.credited, id) ? 1 : 0, 1); });
     if (C.recheck.length) w.gamma(C.recheckMore + 1);
+    if (C.unfinished) {
+      w.gamma(C.unfinished.n);
+      w.put(C.unfinished.mistake ? 1 : 0, 1);
+      if (C.unfinished.mistake) w.put(MISTAKES.indexOf(C.unfinished.mistake), 7);
+    }
     while (w.bits.length % 5) w.bits.push(0);
     var vals = [];
     for (i = 0; i < w.bits.length; i += 5) vals.push(w.bits[i] * 16 + w.bits[i + 1] * 8 + w.bits[i + 2] * 4 + w.bits[i + 3] * 2 + w.bits[i + 4]);
@@ -246,11 +256,12 @@
     body.forEach(function (x) { for (var k = 4; k >= 0; k--) bits.push((x >> k) & 1); });
     try {
       var r = new Reader(bits), version = r.get(3);
-      if (version !== VERSION && version !== 1) return { ok: false, reason: version > VERSION ? 'newer' : 'typo' };
+      if (version < 1 || version > VERSION) return { ok: false, reason: version > VERSION ? 'newer' : 'typo' };
       var flagList = version === 1 ? FLAGS_V1 : FLAGS;
       var skill = function () { var x = r.get(8); if (x >= SKILLS.length) throw new Error('skill'); return SKILLS[x]; };
+      var mistake = function () { var x = r.get(7); if (x >= MISTAKES.length) throw new Error('mistake'); return MISTAKES[x]; };
       var C = { totals: { alone: r.gamma() - 1, helped: r.gamma() - 1, answerOnly: r.gamma() - 1 }, exit: null, focus: null,
-        repeats: [], times: null, repeatsMore: 0, recheck: [], credited: [], recheckMore: 0 };
+        repeats: [], times: null, repeatsMore: 0, recheck: [], credited: [], recheckMore: 0, unfinished: null };
       if (r.get(1)) C.exit = { id: skill(), ok: r.get(1) === 1 };
       if (r.get(1)) {
         var id = skill(), source = r.get(1), mv = r.get(4);
@@ -273,16 +284,15 @@
       if (nr) {
         C.times = r.get(1) ? r.gamma() : TIMES;
         for (i = 0; i < nr; i++) {
-          var mi = r.get(7);
-          if (mi >= MISTAKES.length) throw new Error('mistake');
-          var mn = r.gamma() - 1 + C.times;
-          C.repeats.push({ id: MISTAKES[mi], n: mn, alone: r.gamma() - 1 });
+          var mid = mistake(), mn = r.gamma() - 1 + C.times;
+          C.repeats.push({ id: mid, n: mn, alone: r.gamma() - 1 });
         }
         C.repeatsMore = r.gamma() - 1;
       }
       var nc = r.gamma() - 1;
       for (i = 0; i < nc; i++) { var rid = skill(); C.recheck.push(rid); if (r.get(1)) C.credited.push(rid); }
       if (nc) C.recheckMore = r.gamma() - 1;
+      if (version >= 3) { C.unfinished = { n: r.gamma(), mistake: null }; if (r.get(1)) C.unfinished.mistake = mistake(); }
       // what is left is the padding to a whole character: fewer than 5 bits, all 0
       if (bits.length - r.i >= 5) return { ok: false, reason: 'typo' };
       while (r.i < bits.length) if (r.get(1)) return { ok: false, reason: 'typo' };
@@ -313,10 +323,22 @@
     return 'Finished alone: ' + T.alone + (T.answerOnly ? ' (' + T.answerOnly + ' with the answer only)' : '') + '. With help: ' + T.helped + '.';
   }
   function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+  // "1. Came up: Sign error with a negative and parentheses." / "3. Came up most: …" / "1." (no slip on them)
+  function unfinishedWords(u, label) {
+    if (!u.mistake) return u.n + '.';
+    return u.n + '. ' + (u.n > 1 ? 'Came up most: ' : 'Came up: ') + (u.mistake === 'other' ? 'a slip the checker could not name' : cap(label(u.mistake))) + '.';
+  }
+  // the first item's lines when a problem was started and not finished: that first, then the totals under it (Step Q15:
+  // one item of two short lines, so the closed card keeps to five)
+  function unfinishedLines(c, label) {
+    var w = totalsWords(c.totals), at = w.indexOf(':') + 1;
+    return [['Started, not finished:', unfinishedWords(c.unfinished, label)], [w.slice(0, at), w.slice(at + 1)]];
+  }
   // [{ kind, cls, text }] or, for the one skill that needs the teacher, [{ kind, attrs, lines: [[label, words]] }]
   function items(c, ctx) {
     var name = ctx.name, label = ctx.label, under = ctx.details === false ? ' more under Details on the student’s card' : ' more under Details', out = [];
-    out.push({ kind: 'finished', cls: 'ho-totals', text: totalsWords(c.totals) });
+    out.push(c.unfinished ? { kind: 'finished', cls: 'ho-totals', attrs: { 'data-unfinished': String(c.unfinished.n) }, lines: unfinishedLines(c, label) } :
+      { kind: 'finished', cls: 'ho-totals', text: totalsWords(c.totals) });
     if (c.exit) out.push({ kind: 'exit', text: 'Exit question on ' + name(c.exit.id) + ': ' + (c.exit.ok ? 'solved on the first check.' : 'not yet on the first check.') });
     if (c.focus) {
       var F = c.focus;
@@ -460,6 +482,6 @@
   }
 
   return { encode: encode, decode: decode, clean: clean, normalize: normalize, card: card, items: items, draw: draw, reader: reader, spell: spell,
-    words: WORDS, moveWords: moveWords, why: why, flagWords: flagWords, totalsWords: totalsWords, notes: READ_NOTES,
+    words: WORDS, moveWords: moveWords, why: why, flagWords: flagWords, totalsWords: totalsWords, unfinishedWords: unfinishedWords, notes: READ_NOTES,
     lists: { skills: SKILLS, mistakes: MISTAKES, flags: FLAGS, moves: MOVES, reasons: REASONS }, version: VERSION };
 }));
