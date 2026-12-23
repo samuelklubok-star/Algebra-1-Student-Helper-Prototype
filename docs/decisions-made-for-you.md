@@ -337,7 +337,7 @@ Decided in the brief, for the steps still to come (each takes effect when its st
 - **Q2, the last question's focus is on "Finish today's session", not on the verdict's words.** A screen reader reads the words by themselves when they appear, as after every solve.
 - **Q2, when a reason or a meaning is still to write, the focus goes there first, and to Next once it is given.** On a phone it goes to the box's name, so the keyboard does not cover the verdict.
 - **Q2, that line 1 was done for the student is said once after the solve,** in the sentence beside the pips. The XP line, the kind line and the card gave it three more times.
-- **Q2, on a computer Next is pinned to the bottom of the window when a finished skill's block pushes it below.** A phone already did that. The save code stays above it.
+- **Q2, on a computer Next is pinned to the bottom of the window when a finished skill's block pushes it below.** A phone already did that. The save code stays above it; with a skill name of four lines only its label does, and the code is one small scroll down.
 - **Q2, on a session's last question "How sure are you" and Check my work are pinned together on a computer.** With five lines or more they were under the window.
 - **Q2, the last problem of a teacher's link has no Next, so the focus goes to "That was the last problem from your teacher."**
 - **Q2, "One quick question: why do these go together?" on the like-terms path stays on the screen.** The step names only the naming and the explaining.
