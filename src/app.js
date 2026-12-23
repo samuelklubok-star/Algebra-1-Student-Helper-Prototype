@@ -2155,7 +2155,8 @@
       for (i = 0; i < boxes.length; i++) { var a = boxes[i][0] - dy, b = boxes[i][1] - dy; if ((lo && a < lo - 1 && b > lo + 1) || (foot && a < hi - 1 && b > hi + 1)) n += boxes[i][2]; }
       return n;
     };
-    var fits = function (dy) { return keep.every(function (k) { return k[0] - dy >= lo - 1 && k[1] - dy <= hi + 1; }); };
+    // (step Q2: a move down never takes what must be seen to the very edge: Next stood 1 px under a laptop's window)
+    var fits = function (dy) { return keep.every(function (k) { return k[0] - dy >= lo - 1 && (dy >= 0 || k[1] - dy <= hi - 6); }); };
     var best = 0, least = cuts(0), y = window.pageYOffset || 0, most = document.documentElement.scrollHeight - ih - y, d;
     for (d = 1; least && d <= 90; d++) {
       [d, -d].forEach(function (dy) { if (dy <= most && dy >= -y && fits(dy)) { var c = cuts(dy); if (c < least) { least = c; best = dy; } } });
@@ -5113,8 +5114,10 @@
     }
     // the focus goes to the one filled Next (in a session its Next, or "Finish today's session"), without the browser's
     // own scroll: after a press of Check and after Ctrl+Enter from a line alike (step Q2)
-    if (b) { try { b.focus({ preventScroll: true }); } catch (e) { b.focus(); } }
-    solvedLanding(band, b);
+    var end = b || $('link-done');   // (the last problem of a teacher's link has no Next: the words in its place)
+    if (end && !b) end.setAttribute('tabindex', '-1');
+    if (end) { try { end.focus({ preventScroll: true }); } catch (e) { end.focus(); } }
+    solvedLanding(band, end);
   }
   // The reason picked or the meaning saved: the problem is finished now, and the filled Next is there. The focus lands on
   // it, as after every solve (step Q2), with the words that say so as its description; the version 1 page keeps the
@@ -8336,7 +8339,7 @@
     box.hidden = false;
     if (box.open !== MORE.open) box.open = MORE.open;
     box.classList.toggle('more-fold--need', need);
-    var nx = $('feedback-body').querySelector('.band-next .btn--primary');
+    var nx = $('feedback-body').querySelector('.band-next .btn--primary') || $('link-done');
     if (nx && need) nx.setAttribute('aria-describedby', 'more-need');   // heard with Next, which has the focus
     return body;
   }

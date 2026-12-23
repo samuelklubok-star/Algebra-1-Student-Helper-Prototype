@@ -135,7 +135,9 @@ Snapshots: `2-hint-1.yml`, `2-hint-2.yml`, for step 2.7 `1-so-far.yml`, and for 
 Now finish the work, so the next flows have something to build on: type `8x = 16` in Step 2, press Enter, type
 `x = 2` in Step 3, and press **Check my work**. You should hear **Every step checks out**,
 then **Solved with help**, the XP it earned and that using help never costs XP, then how many problems of this skill
-you have solved on your own, and you are on the button **Next problem**, which comes right after those words.
+you have solved on your own, and you are on the button **Next problem**, which comes right after those words. After it
+comes the box **More for this problem**, "collapsed": naming the skills, explaining a step and what you just practiced
+are in it. You can leave it closed.
 
 ### Flow 5: "Find the mistake" (3 minutes)
 
@@ -251,8 +253,8 @@ with their own problems (the teacher page makes both). Here five easy problems f
 | 9.1 | Open a new tab with the student page, and put this at the end of its address: `?p=Simplify -5 + 7&p=Simplify -3 + 9&p=Solve x + 4 = 9&p=Simplify 2x + 3x&p=Simplify -8 + 2` (if the address already has a `?` in it, start with `&` in place of the `?`). Load it. | Under "Pick a problem", the topic **From your teacher** is the selected tab, with **Your teacher picked these 5 problems for you.** The first problem is on the sheet. | ☐ | |
 | 9.2 | Move to the box **Step 1**, type `2` and press **Check my work**. | **Every step checks out** and **You did every step on your own.** You land on the button **Next problem**. | ☐ | |
 | 9.3 | Press **Next problem**. Do the next three problems the same way: type `6`, then `x = 5`, then `5x`, each time **Check my work** and then **Next problem**. | Each one checks out the same way. After the fourth one a quick question asks why 2x and 3x go together; you can leave it. | ☐ | |
-| 9.4 | On the last problem, type `-6` and press **Check my work**. | **Every step checks out**, then **That was the last problem from your teacher.** (there is no **Next problem** now), and **To finish the skill “Add and subtract integers”, explain one step below.** | ☐ | |
-| 9.5 | Move down to the box **Explain one step in your own words**, type `I added the two numbers with their signs.` and press **Done explaining** (with the AI coach on, the button is **Check my explanation**). | **Thanks for explaining. You can read it with your teacher.** (with the AI coach on, the coach's reply). | ☐ | |
+| 9.4 | On the last problem, type `-6` and press **Check my work**. | **Every step checks out**. You land on the words **That was the last problem from your teacher.** (there is no **Next problem** now), and with them you hear **One more thing to finish this skill.** Right after them is the box **More for this problem**, "expanded": it opened by itself, because explaining one step is all this skill still needs. (After every other problem it is there too, "collapsed", under **Next problem**.) | ☐ | |
+| 9.5 | Move on to the box **Explain one step in your own words**, the first thing in it, type `I added the two numbers with their signs.` and press **Done explaining** (with the AI coach on, the button is **Check my explanation**). | **Thanks for explaining. You can read it with your teacher.** (with the AI coach on, the coach's reply). | ☐ | |
 | 9.6 | Jump to the heading **Feedback** and read down. | **Every step checks out**, then **You finished “Add and subtract integers”!** as a heading, the XP the skill earned, the list **XP from this problem** ending in **Total**, then **Your save code** and its letters and numbers read one by one, group by group, the button **Copy code**, then **Write it down. Next time, type it on the Skill tree tab.**, and after the block **That was the last problem from your teacher.** The code is read once, never as one long word; **Copy code** is the only button beside it. | ☐ | |
 
 ## In Spanish: two flows (3 minutes)
