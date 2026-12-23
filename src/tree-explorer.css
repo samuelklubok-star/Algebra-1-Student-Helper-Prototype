@@ -774,6 +774,18 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 .te-student .te-panel { --panel-pad: var(--space-4); }
 .te-student .te-panel__top { background: var(--sheet); }
 .te-panel .tree-details { border: 0; padding: 0; }
+/* a small window (a phone on its side, a laptop zoomed in: step Q11): a sheet from the bottom would be a strip with
+   its title in it and nothing else. The drawer takes the whole window, and everything in it scrolls but one row: Close.
+   (The boxes inside are taken out of the layout, so the row can stay at the top all the way down.) While it covers the
+   window it is a dialog for the keyboard and a screen reader (src/tree-explorer.js drawerRole) */
+@media (max-height: 599.98px) and (max-width: 999.98px) {
+  .te-student .te-panel { top: 0; max-height: none; padding-top: 0; border: 0; border-radius: 0; box-shadow: none; gap: var(--space-3); scroll-padding-block: calc(44px + var(--space-3)) var(--space-3); }
+  .te-student .te-panel :is(.te-panel__body, .tree-details, .tree-head, .tree-head__name) { display: contents; }
+  .te-student .te-panel .te-panel__top:not(.tree-head) { margin-top: 0; top: 0; padding-block: 0; }
+  .te-student .te-panel .tree-head .te-panel__close { order: -1; position: sticky; top: 0; z-index: 2; align-self: stretch; justify-content: flex-end; margin-inline: calc(-1 * var(--panel-pad)); padding-inline: var(--panel-pad); background: var(--sheet); border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; }
+  .te-student .te-panel .tree-head .te-panel__close:focus-visible { outline-offset: -4px; }
+  .te-student .te-panel .tree-head__act { padding-bottom: var(--space-3); border-bottom: 1px solid var(--rule); }
+}
 .te-panel .te-panel__where { font-weight: 700; color: var(--ink); min-width: 0; }
 .te-panel__close .te-ico { width: 1.15rem; height: 1.15rem; }
 .te-student .te-panel__title { font-weight: 700; }

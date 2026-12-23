@@ -3867,6 +3867,14 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 .te-student .te-panel { --panel-pad: var(--space-4); }
 .te-student .te-panel__top { background: var(--sheet); }
 .te-panel .tree-details { border: 0; padding: 0; }
+@media (max-height: 599.98px) and (max-width: 999.98px) {
+  .te-student .te-panel { top: 0; max-height: none; padding-top: 0; border: 0; border-radius: 0; box-shadow: none; gap: var(--space-3); scroll-padding-block: calc(44px + var(--space-3)) var(--space-3); }
+  .te-student .te-panel :is(.te-panel__body, .tree-details, .tree-head, .tree-head__name) { display: contents; }
+  .te-student .te-panel .te-panel__top:not(.tree-head) { margin-top: 0; top: 0; padding-block: 0; }
+  .te-student .te-panel .tree-head .te-panel__close { order: -1; position: sticky; top: 0; z-index: 2; align-self: stretch; justify-content: flex-end; margin-inline: calc(-1 * var(--panel-pad)); padding-inline: var(--panel-pad); background: var(--sheet); border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; }
+  .te-student .te-panel .tree-head .te-panel__close:focus-visible { outline-offset: -4px; }
+  .te-student .te-panel .tree-head__act { padding-bottom: var(--space-3); border-bottom: 1px solid var(--rule); }
+}
 .te-panel .te-panel__where { font-weight: 700; color: var(--ink); min-width: 0; }
 .te-panel__close .te-ico { width: 1.15rem; height: 1.15rem; }
 .te-student .te-panel__title { font-weight: 700; }
@@ -18138,7 +18146,8 @@ StepCheckBoot.add("strings.js", (function () {
     'tree-go-aria': 'Go to {name} in the tree',
     'tx-bar-aria': 'Find a skill', 'tx-panel-aria': 'About this skill',
     'tx-search': 'Find a skill', 'tx-search-try': 'Try “slope” or “factor”', 'tx-search-list': 'Skills that match', 'tx-search-none': 'No skill matches that. Try a shorter word.',
-    'tx-search-help': 'Type part of a skill name. Press Enter to go to the first one, or the down arrow to pick one.',
+    'tx-search-near': 'Nothing matches that exactly. These are the closest:', 'tx-search-region': 'the whole region', 'tx-search-count': 'Results: {n}.',
+    'tx-search-help': 'Type a topic in your own words. Press Enter to go to the first one, or the down arrow to pick one.',
     'tx-show-soon': 'Show coming soon',
     'tx-map': 'World map',
     'tx-card-done': '{n} of {total} done', 'tx-here': 'You are here', 'tx-today': 'Start here today', 'you-all': 'Every skill on your map is done.', 'here-other': 'This problem practices', 'tx-lit': '{n} lit', 'tx-open-region': 'Open this region.', 'tx-ground': 'Everything starts here.',
@@ -19828,7 +19837,8 @@ StepCheckBoot.add("strings.js", (function () {
     'tree-go-aria': 'Ir a {name} en el árbol',
     'tx-bar-aria': 'Busca una habilidad', 'tx-panel-aria': 'Sobre esta habilidad',
     'tx-search': 'Busca una habilidad', 'tx-search-try': 'Intenta «pendiente» o «factorizar»', 'tx-search-list': 'Habilidades que coinciden', 'tx-search-none': 'Ninguna habilidad coincide. Intenta con una palabra más corta.',
-    'tx-search-help': 'Escribe parte del nombre de una habilidad. Presiona Enter para ir a la primera, o la flecha hacia abajo para elegir una.',
+    'tx-search-near': 'Nada coincide exactamente. Estas son las más parecidas:', 'tx-search-region': 'toda la región', 'tx-search-count': 'Resultados: {n}.',
+    'tx-search-help': 'Escribe un tema con tus palabras. Presiona Enter para ir a la primera, o la flecha hacia abajo para elegir una.',
     'tx-show-soon': 'Mostrar las que llegan pronto',
     'tx-map': 'Mapa del mundo',
     'tx-card-done': '{n} de {total} hechas', 'tx-here': 'Estás aquí', 'tx-today': 'Empieza aquí hoy', 'you-all': 'Terminaste todas las habilidades de tu mapa.', 'here-other': 'Con este problema practicas', 'tx-lit': '{n} iluminadas', 'tx-open-region': 'Abre esta región.', 'tx-ground': 'Todo empieza aquí.',
@@ -23904,6 +23914,69 @@ StepCheckBoot.add("tree-explorer-config.js", (function () {
 
     problemsPage: 40,
     searchResults: 8,
+    find: {
+      near: 5,
+      regions: 2,
+      startFrom: 3,
+      typoFrom: 4,
+      looseFrom: 7,
+      where: { say: 1.1, name: 1, english: .9, desc: .5, region: .35 },
+      how: { same: 1, stem: .95, start: .8, kin: .65, typo: .55, loose: .3 },
+      softly: .1,
+      whole: .2,
+      skip: {
+        en: 'a an the of to in on at for from with and or is are be it its this that my me i you we do does did dont doesnt cant im get understand how what when where why which can need want help find finding calculate make use using work learn study practice problem problems question questions law laws method methods way math algebra homework worksheet example examples',
+        es: 'el la los las lo un una unos unas de del al a en con por para y o u e que se su mi me yo tu como cuando donde cual es son hacer hago hace hallar calcular encontrar encuentro entiendo sacar saco usar quiero necesito ayuda aprender practicar problema problemas ejercicio ejercicios ley leyes metodo metodos tarea matematicas algebra ejemplo ejemplos'
+      },
+      signs: [['√', 'square root'], ['%', 'percent'], ['<', 'inequality'], ['>', 'inequality'], ['≤', 'inequality'], ['≥', 'inequality'], ['=', 'equation'], ['^', 'exponent'], ['/', 'fraction']],
+      synonyms: [
+        { say: 'steepness | steep | gradient | inclinacion | inclinada', skills: 'linf-slope-graph linf-slope-points' },
+        { say: 'slope formula | formula de la pendiente', skills: 'linf-slope-points linf-slope-graph' },
+        { say: 'linear equation | ecuacion lineal', skills: '#linear-equations found-one-step-equation lin-two-step lin-vars-both-sides' },
+        { say: 'multi step', skills: 'lin-combine-first lin-distribute lin-vars-both-sides' },
+        { say: 'foil', skills: 'expr-binomial-product expr-square-binomial' },
+        { say: 'producto notable', skills: 'expr-square-binomial expr-binomial-product expr-factor-dos' },
+        { say: 'expand | bracket', skills: 'found-distribute expr-mono-times-poly expr-binomial-product' },
+        { say: 'simplify expression | simplificar expresion', skills: 'found-combine-like-terms found-order-of-operations' },
+        { say: 'mean | average | promedio', skills: 'stat-mean-median' },
+        { say: 'factoring | factorizacion', skills: 'expr-factor-gcf expr-factor-trinomial expr-factor-dos expr-factor-completely quad-factor-solve' },
+        { say: 'percent off | discount | sale | tax | descuento | rebaja | impuesto', skills: 'found-percent-change found-percent-of' },
+        { say: 'por ciento', skills: 'found-percent-of found-percent-change' },
+        { say: 'solve for x | find x | isolate | despejar x | hallar x | encontrar x | resolver x', skills: 'found-one-step-equation lin-two-step lin-vars-both-sides lin-combine-first lin-distribute' },
+        { say: 'two sides | dos lados', skills: 'lin-vars-both-sides' },
+        { say: 'plug in | sustituir valores', skills: 'found-evaluate-expression func-evaluate' },
+        { say: 'negatives | negative numbers | numeros negativos | negativos', skills: 'found-integer-add-sub found-integer-mult-div' },
+        { say: 'ley de signos | ley de los signos | leyes de los signos', skills: 'found-integer-mult-div' },
+        { say: 'word problem | story problem | problema de palabras | problema con palabras | problema verbal', skills: 'lin-create-equation found-write-expression linf-model sys-create lin-ineq-create quad-create-equation exp-write-context' },
+        { say: 'parabola', skills: 'quad-graph-features quad-axis-vertex quad-interpret-context' },
+        { say: 'x squared | x^2 | second degree | segundo grado | ecuacion de segundo grado | x al cuadrado', skills: '#quadratics quad-sqrt-solve quad-factor-solve' },
+        { say: 'pemdas | gemdas | jerarquia', skills: 'found-order-of-operations' },
+        { say: 'whisker | bigotes', skills: 'stat-box-plot' },
+        { say: 'compound interest | interes compuesto', skills: 'exp-write-context exp-interpret-params exp-evaluate' },
+        { say: 'literal equation | ecuacion literal', skills: 'lin-formula-rearrange lin-literal-coef' },
+        { say: 'radical', skills: 'num-simplify-sqrt num-add-sub-radicals num-mult-div-radicals num-rationalize' },
+        { say: 'gcf | mcd | maximo comun divisor', skills: 'found-gcf expr-factor-gcf' },
+        { say: 'proportion | proporcion | regla de tres', skills: 'found-unit-rate' },
+        { say: 'addition', skills: 'found-integer-add-sub found-fraction-add-sub' },
+        { say: '1 step | un paso', skills: 'found-one-step-equation' },
+        { say: '2 step | 2 pasos', skills: 'lin-two-step lin-ineq-two-step' },
+        { say: 'f(x)', skills: 'func-evaluate func-interpret-notation' },
+        { say: 'is it a function | function or not', skills: 'func-is-function' },
+        { say: 'transformation | shift | mover grafica', skills: 'func-transform-vertical func-transform-horizontal func-transform-stretch' },
+        { say: 'intersecting | intersection', skills: 'sys-graph-solve sys-intersect-solve' },
+        { say: 'greater than | less than | mayor que | menor que', skills: 'found-inequality-graph lin-ineq-create lin-ineq-two-step' },
+        { say: 'raices de una ecuacion | roots of an equation', skills: 'quad-zeros-factors quad-factor-solve quad-sqrt-solve' },
+        { say: 'quartile | cuartil', skills: 'stat-five-number-iqr stat-box-plot' },
+        { say: 'nth term | termino n', skills: 'seq-arith-term seq-geom-term seq-arith-write seq-geom-write' },
+        { say: 'inecuacion', skills: '#linear-equations found-inequality-graph lin-ineq-two-step lin-ineq-flip' },
+        { say: 'cartesiano', skills: 'found-plot-points' },
+        { say: 'ordenada al origen', skills: 'linf-graph-slope-intercept linf-interpret' },
+        { say: 'formula general', skills: 'quad-formula-rational quad-formula-irrational' },
+        { say: 'reduccion', skills: 'sys-elimination' },
+        { say: 'igualacion', skills: 'sys-substitution' },
+        { say: 'secuencia | progresion', skills: '#sequences seq-identify-type seq-arith-term seq-geom-term' }
+      ]
+    },
 
     examples: {
       day: '2026-11-04',
@@ -24370,23 +24443,178 @@ StepCheckBoot.add("tree-explorer.js", (function () {
     });
     return out;
   }
-  function search(M, text, max) {
+  function searchNames(M, text, max) {
     var q = norm(text).replace(/^\s+|\s+$/g, '');
     if (!q) return [];
     var hits = [];
     M.ids.forEach(function (id) {
-      var s = M.skills[id], names = [norm(s.name), norm(s.nameEn)], score = -1;
-      names.forEach(function (n) {
-        if (n.indexOf(q) === 0) score = Math.max(score, 3);
-        else if (new RegExp('(^|[^a-z0-9])' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(n)) score = Math.max(score, 2);
-        else if (n.indexOf(q) >= 0) score = Math.max(score, 1);
-      });
+      var score = nameHolds(M.skills[id], q);
       if (score < 0 && id.indexOf(q) >= 0) score = 0;
       if (score >= 0) hits.push({ id: id, score: score });
     });
-    hits.sort(function (a, b) { return b.score - a.score || M.regions[M.skills[a.id].unit].index - M.regions[M.skills[b.id].unit].index || M.skills[a.id].depth - M.skills[b.id].depth || M.skills[a.id].order - M.skills[b.id].order; });
-    return hits.slice(0, max || M.C.searchResults).map(function (h) { return h.id; });
+    return byScore(M, hits).slice(0, max || M.C.searchResults).map(function (h) { return h.id; });
   }
+  function namesOf(s) { return [s.name, s.nameEn, s.short, s.shortEn].filter(Boolean); }
+  function nameHolds(s, q) {
+    var at = new RegExp('(^|[^a-z0-9])' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    return Math.max.apply(null, namesOf(s).map(norm).map(function (n) { return n.indexOf(q) === 0 ? 3 : at.test(n) ? 2 : n.indexOf(q) >= 0 ? 1 : -1; }));
+  }
+  function byScore(M, hits) {
+    return hits.sort(function (a, b) { return b.score - a.score || M.regions[M.skills[a.id].unit].index - M.regions[M.skills[b.id].unit].index || M.skills[a.id].depth - M.skills[b.id].depth || M.skills[a.id].order - M.skills[b.id].order; });
+  }
+
+  function oneEn(w) { return w.length > 4 && /ies$/.test(w) ? w.replace(/ies$/, 'y') : w.length > 3 ? w.replace(/([^sui])s$/, '$1') : w; }
+  function oneEs(w) { return w.length > 4 ? w.replace(/ces$/, 'z').replace(/([nlrdj])es$/, '$1').replace(/([aeiou])s$/, '$1') : w; }
+  function stemEn(w) {
+    w = oneEn(w);
+    w = w.length > 5 ? w.replace(/ing$/, '') : w;
+    w = w.length > 4 ? w.replace(/(ed|ion)$/, '') : w;
+    return w.length > 2 ? w.replace(/([b-df-hj-np-tv-z])\1$/, '$1').replace(/e$/, '') : w;
+  }
+  function stemEs(w) {
+    w = oneEs(w);
+    var cut = w.length > 4 ? w.replace(/(ando|iendo|ar|er|ir|ado|ada|ido|ida)$/, '') : w;
+    return cut.length > 2 && cut !== w ? cut : w.length > 3 ? w.replace(/[aeo]$/, '') : w;
+  }
+  function plainMath(t) {
+    return norm(t).replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, function (m) { return '^' + m.split('').map(function (c) { return '⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c); }).join(''); }).replace(/−/g, '-').replace(/[×·]/g, '*').replace(/÷/g, '/');
+  }
+  function readText(text) {
+    var out = { runs: [], words: [] }, run = '', parts = plainMath(text).replace(/%/g, ' % ').split(/\s+/);
+    var SIGN = /[-+*\/=<>≤≥]/, end = function () { if (/[a-z0-9]/.test(run) && /[^a-z0-9]/.test(run)) out.runs.push(run); else if (run) add(run); run = ''; };
+    var add = function (p) { (p.replace(/(n)['’](t)\b/g, '$1$2').match(/[a-z0-9]+|[%√<>≤≥]/g) || []).forEach(function (w) { out.words.push(w); }); };
+    parts.forEach(function (p, i) {
+      var bare = p.replace(/[.,;:?!"“”¿¡]+$/, ''), near = SIGN.test(run.slice(-1)) || (/^[-+*\/=<>≤≥]/.test(parts[i + 1] || ''));
+      var math = bare && !/[a-z]{3}/.test(bare) && !/["“”,;]/.test(bare) && (/^[a-z]+$/.test(bare) ? near : /[0-9^=<>≤≥+*\/()|√-]/.test(bare) && !/^\d+$/.test(bare) || (/^\d+$/.test(bare) && near));
+      if (math) run += bare; else { end(); add(p); }
+      if (bare !== p) end();
+    });
+    end();
+    return out;
+  }
+  function shapeOf(run) {
+    return run.replace(/(\^?)\d+(\.\d+)?/g, function (m, up) { return up ? m : '#'; }).replace(/[a-z]/g, 'x').replace(/[<>≤≥]=?/g, '<').replace(/-/g, '+').replace(/(^|[=<(])\+/g, '$1');
+  }
+  function lettersOff(a, b, most) {
+    if (Math.abs(a.length - b.length) > most) return most + 1;
+    var prev2 = null, prev = [], i, j;
+    for (j = 0; j <= b.length; j++) prev[j] = j;
+    for (i = 1; i <= a.length; i++) {
+      var row = [i];
+      for (j = 1; j <= b.length; j++) {
+        row[j] = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1));
+        if (prev2 && a.charAt(i - 1) === b.charAt(j - 2) && a.charAt(i - 2) === b.charAt(j - 1)) row[j] = Math.min(row[j], prev2[j - 2] + 1);
+      }
+      prev2 = prev; prev = row;
+    }
+    return prev[b.length];
+  }
+  function word(w) { return { w: w, one: { en: oneEn(w), es: oneEs(w) }, en: stemEn(w), es: stemEs(w) }; }
+  function sameWord(q, v) { return q.w === v.w || (v.lang ? q[v.lang] === v[v.lang] : q.en === v.en || q.es === v.es); }
+  function findIndex(M) {
+    if (M.findIndex) return M.findIndex;
+    var F = M.C.find, all = {}, list = [], es = M.data.skillsEs || {}, other = M.lang === 'es' ? 'en' : 'es', X = { words: list, runs: {}, says: [] };
+    var put = function (text, lang, to, much) {
+      readText(text).words.forEach(function (w) {
+        var k = lang + ':' + w, v = all[k];
+        if (!v) { v = all[k] = word(w); v.lang = lang; v.at = {}; list.push(v); }
+        to.forEach(function (id) { v.at[id] = Math.max(v.at[id] || 0, much); });
+      });
+    };
+    M.ids.forEach(function (id) {
+      var s = M.skills[id], e = es[id] || {};
+      [s.name, s.short].forEach(function (n) { if (n) put(n, M.lang, [id], F.where.name); });
+      (other === 'en' ? [s.nameEn, s.shortEn] : [e.name, e.shortName]).forEach(function (n) { if (n) put(n, other, [id], F.where.english); });
+      put(s.desc, M.lang, [id], F.where.desc);
+      X.runs[id] = readText(s.desc).runs.concat(readText(s.name).runs, s.short ? readText(s.short).runs : []);
+    });
+    M.units.forEach(function (u) {
+      var R = M.regions[u], names = M.data.branchNames || {};
+      put(R.name, M.lang, R.skills, F.where.region); put(R.name, M.lang, ['#' + u], 1);
+      if ((names[other] || {})[u]) put(names[other][u], other, ['#' + u], 1);
+    });
+    F.synonyms.forEach(function (e) {
+      e.say.split('|').forEach(function (say) { var r = readText(say); X.says.push({ words: r.words.map(word), run: r.runs[0] || null, to: e.skills.split(' ') }); });
+    });
+    X.says.sort(function (a, b) { return b.words.length - a.words.length; });
+    return (M.findIndex = X);
+  }
+  function find(M, text, max) {
+    var F = M.C.find, X = findIndex(M), out = { ids: [], regions: [], near: false }, read = readText(text), typed = norm(text).replace(/^\s+|\s+$/g, '').replace(/\s+/g, ' ');
+    var skip = {}, terms = [], how = F.how, i;
+    if (!typed) return out;
+    (F.skip.en + ' ' + F.skip.es).split(' ').forEach(function (w) { skip[w] = true; });
+    var raise = function (map, id, n) { if (!(map[id] >= n)) map[id] = n; };
+    var fits = function (q, last, loose) {
+      var map = {}, any = false;
+      var scan = function (test) { X.words.forEach(function (v) { var n = test(v); if (n) { any = true; keys(v.at).forEach(function (id) { raise(map, id, n * v.at[id]); }); } }); };
+      scan(function (v) { return q.w === v.w || q.one[v.lang] === v.one[v.lang] ? how.same : sameWord(q, v) ? how.stem : (q.w.length >= F.startFrom || last) && v.w.indexOf(q.w) === 0 ? how.start : 0; });
+      if (!any) scan(function (v) { return q[v.lang].length >= 6 && v[v.lang].length >= 6 && q[v.lang].slice(0, 6) === v[v.lang].slice(0, 6) ? how.kin : 0; });
+      if (!any && q.w.length >= F.typoFrom) scan(function (v) { return v.w.length >= F.typoFrom && v.w.length + q.w.length > 2 * F.typoFrom && (lettersOff(q.w, v.w, 1) <= 1 || (q[v.lang].length > F.typoFrom && lettersOff(q[v.lang], v[v.lang], 1) <= 1)) ? how.typo : 0; });
+      if (!any && loose && q.w.length >= F.looseFrom) scan(function (v) { return v.w.length >= F.looseFrom && lettersOff(q.w, v.w, 2) <= 2 ? how.loose : 0; });
+      return map;
+    };
+    var both = function (maps) {
+      var map = {};
+      if (maps.length) keys(maps[0]).forEach(function (id) { if (maps.every(function (m) { return m[id]; })) map[id] = sum(maps.map(function (m) { return m[id]; })) / maps.length; });
+      return map;
+    };
+    var words = read.words.map(word), lastWord = words.length && !/\s$/.test(text) ? words[words.length - 1] : null;
+    var own = function (list, loose) { return both(list.filter(function (q) { return !soft(q); }).map(function (q) { return fits(q, q === lastWord, loose); })); };
+    var soft = function (q) { return !!skip[q.w] || q.w.length < 2 || /^\d+$/.test(q.w); };
+    read.runs.forEach(function (r) {
+      var map = {}, shape = shapeOf(r);
+      X.says.forEach(function (s) { if (s.run === r) s.to.forEach(function (id, k) { raise(map, id, F.where.say - k / 100); }); });
+      M.ids.forEach(function (id) {
+        X.runs[id].forEach(function (x) {
+          var at = x.indexOf(r), a = x.charAt(at - 1), b = x.charAt(at + r.length);
+          if (x === r) raise(map, id, how.same);
+          else if (at >= 0 && !(/[a-z]/.test(a) && /^[a-z]/.test(r)) && !(/\d/.test(a) && /^\d/.test(r)) && !(/[a-z0-9]/.test(b) && /[a-z0-9]$/.test(r))) raise(map, id, how.stem);
+          else if (/#/.test(shape) && /[+*\/=<(]/.test(shape) && shapeOf(x) === shape) raise(map, id, how.start);
+        });
+      });
+      if (keys(map).length) { terms.push({ map: map, need: true }); return; }
+      F.signs.some(function (g) { if (r.indexOf(g[0]) < 0) return false; words = words.concat(readText(g[1]).words.map(word)); return true; });
+    });
+    for (i = 0; i < words.length; i++) F.signs.forEach(function (g) { if (words[i].w === g[0]) words.splice.apply(words, [i, 1].concat(readText(g[1]).words.map(word))); });
+    X.says.forEach(function (s) {
+      if (s.run || !s.words.length) return;
+      for (var k = 0; k + s.words.length <= words.length; k++) {
+        var part = words.slice(k, k + s.words.length);
+        if (!part.every(function (q, n) { return q && (sameWord(q, s.words[n]) || (q.w.length > F.typoFrom && s.words[n].w.length > F.typoFrom && lettersOff(q.w, s.words[n].w, 1) <= 1)); })) continue;
+        var map = own(part);
+        s.to.forEach(function (id, n) { raise(map, id, F.where.say - n / 100); });
+        terms.push({ map: map, need: true });
+        for (var z = 0; z < part.length; z++) words[k + z] = null;
+      }
+    });
+    words = words.filter(Boolean);
+    var alone = !terms.length && words.every(soft);
+    var singles = words.map(function (q) { return { q: q, map: fits(q, q === lastWord), need: alone || !soft(q) }; });
+    terms = terms.concat(singles);
+    var rank = function (all) {
+      var got = {};
+      terms.forEach(function (t) {
+        var ids = keys(t.map), rare = Math.log(1 + M.ids.length / Math.max(1, ids.length));
+        ids.forEach(function (id) { var g = got[id] = got[id] || { id: id, score: 0, n: 0 }; g.score += t.map[id] * rare * (t.need ? 1 : F.softly); if (t.need) g.n++; });
+      });
+      var want = terms.filter(function (t) { return t.need; }).length;
+      return keys(got).map(function (id) { return got[id]; }).filter(function (g) { return all ? g.n === want : g.n > 0; });
+    };
+    var hits = rank(true);
+    out.near = !hits.some(function (g) { return g.id.charAt(0) !== '#'; });
+    if (out.near) {
+      singles.forEach(function (t) { if (t.need && !keys(t.map).length) t.map = fits(t.q, t.q === lastWord, true); });
+      hits = rank(false);
+    }
+    var regions = hits.filter(function (g) { return g.id.charAt(0) === '#'; }), skills = hits.filter(function (g) { return g.id.charAt(0) !== '#'; });
+    skills.forEach(function (g) { var n = nameHolds(M.skills[g.id], typed); g.score += n === 3 ? 2 * F.whole : n > 0 && / /.test(typed) ? F.whole : 0; });
+    out.ids = byScore(M, skills).slice(0, max || (out.near ? F.near : M.C.searchResults)).map(function (g) { return g.id; });
+    if (!out.near && typed.length > 2) out.regions = regions.sort(function (a, b) { return b.score - a.score || M.regions[a.id.slice(1)].index - M.regions[b.id.slice(1)].index; }).slice(0, F.regions).map(function (g) { return g.id.slice(1); });
+    out.near = out.near && out.ids.length > 0;
+    return out;
+  }
+  function search(M, text, max) { var f = find(M, text, max); return f.near ? [] : f.ids; }
   function searchProblems(M, text, unit, flaggedOnly) {
     var q = norm(text).replace(/^\s+|\s+$/g, '');
     return M.problems.filter(function (p) {
@@ -24568,7 +24796,7 @@ StepCheckBoot.add("tree-explorer.js", (function () {
     return { view: 'map' };
   }
 
-  var API = { model: model, ancestors: ancestors, descendants: descendants, route: route, light: light, filter: filter, search: search, searchProblems: searchProblems,
+  var API = { model: model, ancestors: ancestors, descendants: descendants, route: route, light: light, filter: filter, search: search, searchNames: searchNames, find: find, searchProblems: searchProblems,
     miniMap: miniMap, studentStates: studentStates, realStates: realStates, leftToDo: leftToDo, startedOn: startedOn, studentRegion: studentRegion, pageData: pageData, notesText: notesText, parseHash: parseHash,
     regionState: regionState, nearCount: nearCount, wayIn: wayIn, trail: trail, trailLead: trailLead, linkState: linkState, firstOf: firstOf,
     practiceWords: practiceWords, config: CONFIG };
@@ -24735,7 +24963,7 @@ StepCheckBoot.add("tree-explorer.js", (function () {
       els.search.addEventListener('input', renderSearch);
       els.search.addEventListener('keydown', function (e) {
         var first = els.searchList.querySelector('button');
-        if (e.key === 'Enter') { e.preventDefault(); if (first) first.click(); }
+        if (e.key === 'Enter') { e.preventDefault(); if (first && els.searchList.getAttribute('data-near') === 'true') first.focus(); else if (first) first.click(); }
         else if (e.key === 'ArrowDown' && first) { e.preventDefault(); first.focus(); }
         else if (e.key === 'Escape' && els.search.value) { e.preventDefault(); e.stopPropagation(); els.search.value = ''; renderSearch(); }
       });
@@ -24779,21 +25007,30 @@ StepCheckBoot.add("tree-explorer.js", (function () {
       els.bar.appendChild(tools);
     }
     function renderSearch() {
-      var ids = search(M, els.search.value);
+      var typed = els.search.value, F = student ? find(M, typed) : { ids: searchNames(M, typed), regions: [], near: false }, k = 0;
       clear(els.searchList);
-      els.searchList.hidden = !els.search.value;
-      if (els.search.value && !ids.length) els.searchList.appendChild(h('li', { 'class': 'te-search__none', text: student ? W('tx-search-none') : 'No skill matches.' }));
-      ids.forEach(function (id, k) {
-        var b = h('button', { type: 'button', 'class': 'te-search__hit', 'data-id': id, on: {
-          click: function () { els.search.value = ''; renderSearch(); st.opener = 'skill-' + id; go('#skill-' + id); },
+      els.searchList.hidden = student ? !/\S/.test(typed) : !typed;
+      els.searchList.setAttribute('data-near', F.near ? 'true' : 'false');
+      var hit = function (attrs, hash, opener, kids) {
+        var n = k++;
+        attrs.type = 'button'; attrs['class'] = 'te-search__hit';
+        attrs.on = {
+          click: function () { els.search.value = ''; renderSearch(); if (opener) st.opener = opener; go(hash); },
           keydown: function (e) {
             var all = els.searchList.querySelectorAll('button');
-            if (e.key === 'ArrowDown' && all[k + 1]) { e.preventDefault(); all[k + 1].focus(); }
-            else if (e.key === 'ArrowUp') { e.preventDefault(); (all[k - 1] || els.search).focus(); }
+            if (e.key === 'ArrowDown' && all[n + 1]) { e.preventDefault(); all[n + 1].focus(); }
+            else if (e.key === 'ArrowUp') { e.preventDefault(); (all[n - 1] || els.search).focus(); }
             else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); els.search.focus(); }
-          } } }, [skillName(id), h('span', { 'class': 'te-search__where' }, [' · ', regionName(M.skills[id].unit)])]);
-        els.searchList.appendChild(h('li', {}, [b]));
-      });
+          }
+        };
+        els.searchList.appendChild(h('li', {}, [h('button', attrs, kids)]));
+      };
+      var none = !F.ids.length && !F.regions.length, note = els.searchList.hidden ? '' : none ? (student ? W('tx-search-none') : 'No skill matches.') : F.near ? W('tx-search-near') : '';
+      if (note) els.searchList.appendChild(h('li', { 'class': 'te-search__none', text: note }));
+      F.regions.forEach(function (u) { hit({ 'data-unit': u }, '#branch-' + u, null, [regionName(u), h('span', { 'class': 'te-search__where' }, [' · ', W('tx-search-region')])]); });
+      F.ids.forEach(function (id) { hit({ 'data-id': id }, '#skill-' + id, 'skill-' + id, [skillName(id), h('span', { 'class': 'te-search__where' }, [' · ', regionName(M.skills[id].unit)])]); });
+      var said = !student || els.searchList.hidden ? '' : none ? note : (note ? note + ' ' : '') + W('tx-search-count', { n: k });
+      if (student && said !== els.searchSaid) { els.searchSaid = said; if (said) say(said); }
     }
     function renderResults() {
       clear(els.results);
@@ -25772,8 +26009,26 @@ StepCheckBoot.add("tree-explorer.js", (function () {
       return { top: body.top, end: end, edge: edge, high: high, room: Math.min(winH() - edge, end) - top };
     }
     function rem(n) { return n * (parseFloat(win.getComputedStyle(doc.documentElement).fontSize) || 16); }
+    function coversAll() {
+      if (els.panel.hidden || !isSheet()) return false;
+      var b = els.panel.getBoundingClientRect();
+      return b.top < 1 && b.bottom > winH() - 1;
+    }
+    function drawerRole() {
+      var all = coversAll();
+      if (all === (els.panel.getAttribute('role') === 'dialog')) return;
+      if (all) { els.panel.setAttribute('role', 'dialog'); els.panel.setAttribute('aria-modal', 'true'); } else { els.panel.removeAttribute('role'); els.panel.removeAttribute('aria-modal'); }
+    }
+    function drawerTab(e) {
+      if (e.key !== 'Tab' || e.altKey || e.ctrlKey || e.metaKey || !coversAll()) return;
+      var all = Array.prototype.filter.call(els.panel.querySelectorAll('a[href], button, input, select, textarea, summary, [tabindex]'), function (x) { return x.tabIndex >= 0 && !x.disabled && x.getClientRects().length > 0; });
+      var first = all[0], last = all[all.length - 1], on = doc.activeElement;
+      if (!first) return;
+      if (e.shiftKey ? on === first || all.indexOf(on) < 0 : on === last) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+    }
     function fitDrawer() {
       if (!student || !win.getComputedStyle) return;
+      drawerRole();
       if (els.panel.hidden || isSheet()) { els.panel.style.maxHeight = ''; return; }
       var R = drawerRoom();
       els.panel.style.maxHeight = Math.round(Math.max(Math.min(rem(12), R.high), R.room)) + 'px';
@@ -25796,6 +26051,7 @@ StepCheckBoot.add("tree-explorer.js", (function () {
       var fitting = false, later = function () { if (fitting || els.panel.hidden) return; fitting = true; (win.requestAnimationFrame || win.setTimeout)(function () { fitting = false; fitDrawer(); }); };
       win.addEventListener('scroll', later, { passive: true });
       win.addEventListener('resize', later);
+      els.panel.addEventListener('keydown', drawerTab);
     }
     function focusHere(u) {
       var S = students(), id = S && S.here;
