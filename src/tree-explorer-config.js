@@ -84,10 +84,11 @@
       // says; the page scrolls just enough for that, the picked card staying in view)
       drawer: { room: 28, edge: .75 },
       // ... and one mark under its status (a thing that just happened comes before a standing fact)
-      marks: ['justused', 'named', 'suggest', 'bonus'],
+      // (`gap`, step Q9: missed in the check-up and worth practicing)
+      marks: ['justused', 'named', 'suggest', 'gap', 'bonus'],
       // the page's own marks (opts.decorate adds them to the button): which class is which flag or mark
       pageFlags: { 'tree-node__start': 'start' },
-      pageMarks: { 'tree-node__justused': 'justused', 'tree-node__named': 'named', 'tree-node__suggest': 'suggest' }
+      pageMarks: { 'tree-node__justused': 'justused', 'tree-node__named': 'named', 'tree-node__suggest': 'suggest', 'tree-node__gap': 'gap' }
     },
 
     // Problems panel: rows shown at a time (then "Show more")

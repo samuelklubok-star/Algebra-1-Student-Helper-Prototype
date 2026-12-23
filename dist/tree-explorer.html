@@ -859,6 +859,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .diag-count { font-weight: 700; color: var(--ink-2); font-size: var(--t-xs); letter-spacing: .02em; }
 .diag-problem { font-size: var(--t-lg); overflow-wrap: anywhere; }
 .diag-answer { max-width: 22rem; width: 100%; border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); background: var(--sheet); color: var(--ink); font-size: var(--t-md); min-height: 44px; }
+.diag-answer[aria-invalid="true"] { border-color: var(--warn); border-width: 2px; }
 .diag-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .diag-actions button { min-height: 44px; }
 .qc-open-load { border-top: 1px dashed var(--rule); padding-top: var(--space-3); }
@@ -2790,7 +2791,7 @@ a { color: var(--go-ink); }
 .page--app .qc-scene__pole { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
 .page--app .qc-scene__pin-body { fill: var(--here); stroke: var(--sheet); stroke-width: 3; }
 .page--app .qc-scene__pin-dot { fill: var(--sheet); }
-@media (min-height: 40rem) { .page--app .qc--run > .qc-scene { position: sticky; top: 0; z-index: 3; } }
+@media (min-height: 40rem) { .page--app .qc--run:not(:has(> .qc-card--done)) > .qc-scene { position: sticky; top: 0; z-index: 3; } }
 .page--app .qc-card { background: var(--sheet); border: 1px solid var(--edge); border-radius: 0 0 var(--radius-lg) var(--radius-lg); box-shadow: var(--shadow-1); }
 .page--app .qc-card--two { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); }
 .page--app :is(.qc-card__l, .qc-card__r, .qc-card--one) { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-3); min-width: 0; padding: var(--space-5) var(--space-6); }
@@ -3554,8 +3555,8 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 .te-skill__flags { position: absolute; top: -.8rem; right: var(--space-3); display: flex; max-width: calc(100% - 1.5rem); pointer-events: none; }
 .te-skill__marks { display: flex; flex-wrap: wrap; gap: var(--space-1); }
 .te-skill__flags > [hidden], .te-skill__marks > [hidden] { display: none; }
-.te-student .te-tag, .te-student .tree-node__start, .te-student .tree-node__suggest, .te-student .tree-node__named, .te-student .tree-node__justused { display: inline-flex; align-items: center; gap: var(--space-1); margin: 0; padding: var(--space-1) var(--space-2); border: 0; border-radius: var(--radius-pill); font-family: var(--font-body); font-size: var(--t-xs); font-style: normal; font-weight: 700; line-height: 1.2; white-space: nowrap; }
-.te-student .te-tag :is(svg, .te-ico), .te-student :is(.tree-node__start, .tree-node__named, .tree-node__justused) :is(svg, .ico) { display: inline-grid; flex: none; width: 1rem; height: 1rem; }
+.te-student .te-tag, .te-student .tree-node__start, .te-student .tree-node__suggest, .te-student .tree-node__named, .te-student .tree-node__justused, .te-student .tree-node__gap { display: inline-flex; align-items: center; gap: var(--space-1); margin: 0; padding: var(--space-1) var(--space-2); border: 0; border-radius: var(--radius-pill); font-family: var(--font-body); font-size: var(--t-xs); font-style: normal; font-weight: 700; line-height: 1.2; white-space: nowrap; }
+.te-student .te-tag :is(svg, .te-ico), .te-student :is(.tree-node__start, .tree-node__named, .tree-node__justused, .tree-node__gap) :is(svg, .ico) { display: inline-grid; flex: none; width: 1rem; height: 1rem; }
 .te-student .te-tag--here, .te-student .te-node.is-here .tree-node__start { background: var(--here); color: var(--on-here); }
 .te-student .tree-node__start { background: var(--go-soft); color: var(--go-ink); box-shadow: inset 0 0 0 2px var(--go); }
 .te-student .te-node.is-here .tree-node__start { box-shadow: none; }
@@ -3566,6 +3567,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 .te-student .te-tag--bonus, .te-student .te-tag--quiet { padding-inline: 0; background: none; color: var(--ink-2); font-weight: 600; }
 .te-student .tree-node__named { padding-inline: 0; background: none; color: var(--ok); }
 .te-student .tree-node__justused { padding-inline: 0; background: none; color: var(--go-ink); }
+.te-student .tree-node__gap { padding-inline: 0; background: none; color: var(--ink-2); }
 .te-student .tree-node__suggest { border: 1px solid var(--go); background: var(--go-soft); color: var(--go-ink); }
 .te-student .tree-node__meta { align-self: stretch; }
 .te-student .te-node.is-next .te-skill { box-shadow: none; }
@@ -3906,6 +3908,16 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
     // when two-step equations are open and not done. rule 'low' brings back the older rule (the lowest open skill on the
     // route under it). What is asked and credited is the same either way (START=low node scripts/quick-checkup-sim.js
     // prints the older rule's tables). The done screen names the skill a moved starting point leads to (`qc-why-under`).
+    // Step Q9: start.above: with nothing "not yet" and something answered right, the starting point is one step up from the
+    // highest skill answered right in the chain the student got furthest in (reason 'above'; false: the next skill on the
+    // path, as before, which put a student who factors trinomials on rounding). It marks nothing done.
+    // `anyway`: "Want to try one anyway?" at the bottom of a chain, after "Not sure" only: 'until-skip' (until the student
+    // says Skip to it once), 'always' (at every bottom) or false (never: then a student who thinks too little of what they
+    // know starts more levels too low, 1.7 instead of 1.0 in scripts/quick-checkup-sim.js, so it stays).
+    // `endAfterNew`: the check-up ends once a skill every region left needs is "New to me" and this many cards in a row were
+    // (2: one tap never ends it, so "New to me" is no skip button; 0: it always walks every region).
+    // `maxMissed`: how many skills missed in the check-up, beside the starting point, the done screen names ("Also worth
+    // practicing: …"), only skills of the `missedUnit` region that can be worked on now; the tree marks every one.
     // region: the region check (a quiet offer in a region's header, or "Check this region" in the node panel): the same
     // cards and rules along that region's chain, at most `maxQuestions` questions and `maxCards` cards; `spine` and `entry`
     // override quick.spine and quick.entry for a region check.
@@ -3942,7 +3954,8 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
         // a press within this many ms of a card's change is the end of the press on the card before it (a double click, a
         // double tap, a key held down): it is not taken (src/app.js qcFresh). 0: every press is taken
         pressGuardMs: 400,
-        start: { rule: 'near', sameBranch: true }
+        anyway: 'until-skip', endAfterNew: 2, maxMissed: 2, missedUnit: 'foundations',
+        start: { rule: 'near', sameBranch: true, above: true }
       },
       // the Equations region check walks the equation-solving chain (distributing, then fractions and decimals), so those
       // skills are reachable from a check even though the quick start's Equations chain is the inequalities one
@@ -4227,6 +4240,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
         // 'checkup-missed-under' when a skill it needs is also Start here or was not checked)
         'checkup-new': 'first-teach',
         'checkup-not-sure': 'watch-one-problem',
+        'checkup-above': 'watch-one-problem',   // (step Q9: one step up from right answers, so nothing to repair)
         // (the check-up asks for a typed answer only, so there is no line of work to redo: review finding 12-16)
         'checkup-missed': 'ask-on-paper',
         'checkup-missed-under': 'prerequisite-first'
@@ -4665,7 +4679,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
   //     warmups: [{ skill, mistake, cleared }]                   warm-ups run and whether the spot was fixed after
   //     rapid:   { nodeId: count }                               hint rungs asked less than handoff.rapidHints.seconds after the one before
   //     units:   { skillId: unit }                               each skill's unit (for the prerequisite gap)
-  //     checkup: { right, credited, startHere }                   the quick check-up's row (step N; checkupRow below)
+  //     checkup: { right, credited, startHere, missed }           the quick check-up's row (step N; checkupRow below)
   //     exit:    { id, ok }                                       the exit question's result ("Today's session"; shortCard below)
   //     recheck: [skillId]                                        skills to put on "Recheck on paper another day" whatever their
   //              record says ("Today's session": its target skill, first seen in the app today or not); ids in the
@@ -4808,7 +4822,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
   //              here as { id, ok }; anything else (no id in the catalog, no true / false) is null.
   //   3 focus    the ONE skill that most needs the teacher, or null: the top flagged row { id, source: 'flagged', flags,
   //              move }, or, when no row is flagged, the check-up's first Start here skill { id, source: 'checkup',
-  //              reason, from, move }
+  //              reason, from, move } (never one that is only a step up from what the student got right, reason 'above')
   //   4 repeats  [{ id, n, alone }]: mistakes that came up short.repeatMistake.times or more this visit, every skill
   //              together, most often first, at most .show of them (repeatsMore counts the rest; an id in .skip never)
   //   5 recheck  the first short.recheck.show ids of `recheck` (recheckMore counts the rest; always shown, "none yet")
@@ -4845,8 +4859,9 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
     for (i = 0; i < rows.length && !focus; i++) if (rows[i].resolved && rows[i].resolved.length) focus = { id: rows[i].id, source: 'cleared', flags: rows[i].resolved.slice(), move: null };
     var anyWork = false;
     for (i = 0; i < rows.length; i++) if (rows[i].worked) anyWork = true;
-    if (!focus && checkup && checkup.starting.length && !(S.checkupFocus === 'before-work' && anyWork)) {
-      var st = checkup.starting[0];
+    // (step Q9: a starting point one step up from right answers, reason 'above', is no need for the teacher: no focus)
+    var st = checkup ? checkup.starting.filter(function (x) { return x.reason !== 'above'; })[0] : null;
+    if (!focus && st && !(S.checkupFocus === 'before-work' && anyWork)) {
       focus = { id: st.id, source: 'checkup', reason: st.reason, from: st.from, move: st.move };
     }
     for (i = 0; i < rows.length; i++) for (j = 0; j < rows[i].mistakes.length; j++) {
@@ -4866,14 +4881,15 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
       items: 2 + (ex ? 1 : 0) + (focus ? 1 : 0) + (shownRepeats.length ? 1 : 0) };
   }
   // The check-up row (step N): what the quick check-up found, kept neutral (the student shows the card). extra.checkup =
-  // { right: [ids asked and answered right], credited: [ids credited from them], startHere: [{ id, reason }] } (memory
-  // only). -> null, or { checked, credited, starting: [{ id, reason, from, move }], recheck } (from: the chain skill the
+  // { right: [ids asked and answered right], credited: [ids credited from them], startHere: [{ id, reason }], missed: [ids
+  // asked and missed] } (memory only). -> null, or { checked, credited, starting: [{ id, reason, from, move }], missed,
+  // recheck } (missed, step Q9: the ones not done and not a starting point, in the order given; from: the chain skill the
   // reason belongs to, when Start here moved down from it to a prerequisite; else null) where checked and credited keep only
-  // skills still done, `move` is the handoff.moves code ('checkup-new', 'checkup-not-sure', 'checkup-missed', or
+  // skills still done, `move` is the handoff.moves code ('checkup-new', 'checkup-not-sure', 'checkup-above', 'checkup-missed', or
   // 'checkup-missed-under' when a skill under it is also Start here or not done) and recheck lists the check-up's skills
   // among the card's "Recheck on paper another day" (all of them: a check-up credit is checked once).
   function checkupRow(cat, state, C, H, recheck) {
-    if (!C || !(C.right || C.credited || C.startHere)) return null;
+    if (!C || !(C.right || C.credited || C.startHere || C.missed)) return null;
     var M = H.moves || {}, done = function (id) { var r = state.skills[id]; return !!(r && r.done); };
     var starts = (C.startHere || []).filter(function (s) { return s && cat.byId[s.id] && !done(s.id); });
     var startIds = starts.map(function (s) { return s.id; });
@@ -4883,9 +4899,10 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
       return out;
     }
     var checked = (C.right || []).filter(done), credited = (C.credited || []).filter(function (id) { return done(id) && !has(checked, id); });
-    return { checked: checked, credited: credited,
+    var missed = (C.missed || []).filter(function (id, i, a) { return cat.byId[id] && a.indexOf(id) === i && !done(id) && !has(startIds, id); });
+    return { checked: checked, credited: credited, missed: missed,
       starting: starts.map(function (s) {
-        var code = s.reason === 'new' ? 'checkup-new' : s.reason === 'not-sure' ? 'checkup-not-sure' : 'checkup-missed';
+        var code = s.reason === 'new' ? 'checkup-new' : s.reason === 'not-sure' ? 'checkup-not-sure' : s.reason === 'above' ? 'checkup-above' : 'checkup-missed';
         if (s.reason === 'missed' && under(s.id).some(function (u) { var c = cat.byId[u]; return has(startIds, u) || (c && c.canFinish && !done(u)); })) code = 'checkup-missed-under';
         return { id: s.id, reason: s.reason, from: s.from && s.from !== s.id ? s.from : null, move: M[code] || M['default'] || null };
       }),
@@ -5367,10 +5384,11 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
       // says; the page scrolls just enough for that, the picked card staying in view)
       drawer: { room: 28, edge: .75 },
       // ... and one mark under its status (a thing that just happened comes before a standing fact)
-      marks: ['justused', 'named', 'suggest', 'bonus'],
+      // (`gap`, step Q9: missed in the check-up and worth practicing)
+      marks: ['justused', 'named', 'suggest', 'gap', 'bonus'],
       // the page's own marks (opts.decorate adds them to the button): which class is which flag or mark
       pageFlags: { 'tree-node__start': 'start' },
-      pageMarks: { 'tree-node__justused': 'justused', 'tree-node__named': 'named', 'tree-node__suggest': 'suggest' }
+      pageMarks: { 'tree-node__justused': 'justused', 'tree-node__named': 'named', 'tree-node__suggest': 'suggest', 'tree-node__gap': 'gap' }
     },
 
     // Problems panel: rows shown at a time (then "Show more")

@@ -49,8 +49,9 @@
     picker: { poolFirst: 4 },
     grid: { askAgainMs: 600 },
     // the math keyboard: the keys a phone shows first (the rest behind "More keys"); wider than `phoneMaxPx`, every key shows
-    // `checkupFirst`: the fewer keys the check-up's final-answer box shows first at every width (the rest behind "More keys")
-    keyboard: { phoneMaxPx: 640, first: ['x', 'x²', '−', '(', ')', '/', '≤', '≥'], checkupFirst: ['x', '−', '/'] },
+    // `checkupFirst`: the fewer keys the check-up's final-answer box shows first at every width (the rest behind "More keys");
+    // `checkupIneq` (step Q9): the ones it adds on an inequality question, all four signs, so none points at the answer
+    keyboard: { phoneMaxPx: 640, first: ['x', 'x²', '−', '(', ')', '/', '≤', '≥'], checkupFirst: ['x', '−', '/'], checkupIneq: ['<', '>', '≤', '≥'] },
     // the AI coach (src/app.js): a hint longer than `hintMaxChars` characters is dropped before the leak guard and the
     // built-in hint shows (scripts/coach-eval-score.js reads the same number); an AI worked example keeps at most
     // `exampleMaxSteps` steps; a student's own words are cut at `ownWordsMaxChars` before they are sent, and the AI's
@@ -71,9 +72,10 @@
     // the example in the answer box of the check-up, the unlock check and the "Quick review" ("Like x = 2.5"), ONE per
     // question shape ({v} is the question's letter). It is chosen by the shape alone, never by the answer, so it can
     // never hint at the answer by changing; each is a value no question in the bank or the check-up items has as its
-    // finished answer (a decimal where a number is shown: test/steps.js checks every question). A shape not listed says
+    // finished answer (a decimal where a number is shown: test/steps.js checks every question; `int`, step Q9: a whole
+    // number on a question of whole numbers alone, "Simplify −5 − 6", whose answer is always one). A shape not listed says
     // "Your final answer" instead.
-    answerLike: { eq: '{v} = 2.5', two: '{v} = 0.5, {v} = −1.5', ineq: '{v} > 1.5', compound: '−0.5 < {v} ≤ 2.5', num: '2.75',
+    answerLike: { eq: '{v} = 2.5', two: '{v} = 0.5, {v} = −1.5', ineq: '{v} > 1.5', compound: '−0.5 < {v} ≤ 2.5', num: '2.75', int: '40',
       expr: '5{v} − 3', factor: '(2{v} + 1)({v} + 7)', point: '(1.5, −2.5)', system: '{v1} = 1.5, {v2} = 2.5' },
     // "Which move comes first?" (Algebra 1 plan, part 2, item 2; src/which.js): the sort takes the first `sortItems` of
     // data/which-move.json; below `passSort` picks that work, one kind line suggests another look (never a block); the

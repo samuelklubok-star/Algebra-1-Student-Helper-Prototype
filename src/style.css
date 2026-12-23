@@ -1068,6 +1068,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .diag-count { font-weight: 700; color: var(--ink-2); font-size: var(--t-xs); letter-spacing: .02em; }
 .diag-problem { font-size: var(--t-lg); overflow-wrap: anywhere; }
 .diag-answer { max-width: 22rem; width: 100%; border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); background: var(--sheet); color: var(--ink); font-size: var(--t-md); min-height: 44px; }
+.diag-answer[aria-invalid="true"] { border-color: var(--warn); border-width: 2px; }   /* (step Q9: an answer the checker can't read yet; the note under the box says what to do) */
 .diag-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .diag-actions button { min-height: 44px; }
 /* the quick check-up (step N): one card per screen, three labeled buttons with icons, at least 44 px tall */
@@ -3533,7 +3534,8 @@ a { color: var(--go-ink); }
 .page--app .qc-scene__pole { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
 .page--app .qc-scene__pin-body { fill: var(--here); stroke: var(--sheet); stroke-width: 3; }
 .page--app .qc-scene__pin-dot { fill: var(--sheet); }
-@media (min-height: 40rem) { .page--app .qc--run > .qc-scene { position: sticky; top: 0; z-index: 3; } }
+/* (the last screen's picture stays where it is: with the teacher's card open it would lie over the card's words) */
+@media (min-height: 40rem) { .page--app .qc--run:not(:has(> .qc-card--done)) > .qc-scene { position: sticky; top: 0; z-index: 3; } }
 /* the card */
 .page--app .qc-card { background: var(--sheet); border: 1px solid var(--edge); border-radius: 0 0 var(--radius-lg) var(--radius-lg); box-shadow: var(--shadow-1); }
 .page--app .qc-card--two { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); }

@@ -560,8 +560,8 @@ add({ name: 'session-exit-fixed', landed: true, screen: 'Practice tab, "Today\'s
   run: async (page) => { const sol = await shippedExitMiss(page); await page.fill('#line-' + (sol.length - 1), sol[sol.length - 1]); await page.click('#btn-check'); await page.waitForSelector('#feedback-body .solved-band'); await page.waitForTimeout(600); } });
 add({ name: 'session-closing', landed: true, focus: '#ss-close-title', screen: 'Practice tab, "Today\'s session"', state: 'today\'s session\'s closing screen', how: AS_SHIPPED + '; each step: #ss-learn-go / the asking steps / #ss-next / #ss-finish, or the bank solution typed + Check + #ss-next-fb, until #ss-close-title (90 s budget)',
   opts: { openCheckup: true }, run: async (page) => { await shippedSession(page); await sessionToEnd(page, 90000); } });
-add({ name: 'checkup-anyway', landed: true, screen: 'Skill tree tab, opening check-up', state: '"Want to try one anyway?" after "New to me" on the first card', how: 'page load, #qc-new', opts: { openCheckup: true },
-  run: async (page) => { await page.waitForSelector('#qc-new'); await page.click('#qc-new'); await page.waitForSelector('#qc-skip'); await page.waitForTimeout(300); } });
+add({ name: 'checkup-anyway', landed: true, screen: 'Skill tree tab, opening check-up', state: '"Want to try one anyway?" after "Not sure" on the first card', how: 'page load, #qc-not-sure', opts: { openCheckup: true },
+  run: async (page) => { await page.waitForSelector('#qc-not-sure'); await page.click('#qc-not-sure'); await page.waitForSelector('#qc-skip'); await page.waitForTimeout(300); } });
 
 // step R6: the check-up's graph card and its question (the quick check-up started on the graphs chain, for the picture),
 // a session's practice problem under its bar, the last question, and a "Quick review" question

@@ -859,6 +859,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .diag-count { font-weight: 700; color: var(--ink-2); font-size: var(--t-xs); letter-spacing: .02em; }
 .diag-problem { font-size: var(--t-lg); overflow-wrap: anywhere; }
 .diag-answer { max-width: 22rem; width: 100%; border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); background: var(--sheet); color: var(--ink); font-size: var(--t-md); min-height: 44px; }
+.diag-answer[aria-invalid="true"] { border-color: var(--warn); border-width: 2px; }
 .diag-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .diag-actions button { min-height: 44px; }
 .qc-open-load { border-top: 1px dashed var(--rule); padding-top: var(--space-3); }
@@ -2790,7 +2791,7 @@ a { color: var(--go-ink); }
 .page--app .qc-scene__pole { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
 .page--app .qc-scene__pin-body { fill: var(--here); stroke: var(--sheet); stroke-width: 3; }
 .page--app .qc-scene__pin-dot { fill: var(--sheet); }
-@media (min-height: 40rem) { .page--app .qc--run > .qc-scene { position: sticky; top: 0; z-index: 3; } }
+@media (min-height: 40rem) { .page--app .qc--run:not(:has(> .qc-card--done)) > .qc-scene { position: sticky; top: 0; z-index: 3; } }
 .page--app .qc-card { background: var(--sheet); border: 1px solid var(--edge); border-radius: 0 0 var(--radius-lg) var(--radius-lg); box-shadow: var(--shadow-1); }
 .page--app .qc-card--two { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); }
 .page--app :is(.qc-card__l, .qc-card__r, .qc-card--one) { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-3); min-width: 0; padding: var(--space-5) var(--space-6); }
@@ -17909,7 +17910,9 @@ html { scrollbar-gutter: stable; }
     'qc-turn-again': 'One more like this',
     'qc-anyway': 'Want to try one anyway?',
     'qc-yes': 'Yes', 'qc-skip': 'Skip',
-    'qc-end': 'Thanks. On to the next one.',
+    // the line over a card (step Q9; src/app.js qcLine): a new topic (its name is over the line), a question with no card
+    // of its own, the next one after a typed answer. The same words whatever the answer was: never a verdict
+    'qc-end': 'Got it. We try a little of each topic.', 'qc-helps': 'Got it. This one helps find your start.', 'qc-got-it': 'Got it. Next one.',
     'qc-next': 'Next',
     'qc-done-some': 'You already know {n} skills. They’re marked done, so you can skip them.',
     'qc-done-one': 'You already know 1 skill. It’s marked done, so you can skip it.',
@@ -17919,7 +17922,9 @@ html { scrollbar-gutter: stable; }
     'qc-start-here': 'Your starting point: {skill}',
     'qc-why-answers': 'From your answers today.',
     'qc-why-path': 'It is the next skill on your path.',
-    'qc-why-under': 'You need it for “{skill}”, so you start here.',
+    'qc-why-under': 'You need it for the next skills in {region}, so you start here.',
+    'qc-why-above': 'It’s one step up from what you already know.',
+    'qc-also': 'Also worth practicing: {skills}.', 'qc-quote': '“{skill}”', 'qc-gap-tag': 'Worth practicing',
     'qc-others': 'Other starting points',
     'qc-tag': 'Your starting point', 'qc-tag-aria': 'A good place to start.',
     'qc-node-checked': 'Checked once in the check-up.',
@@ -19729,7 +19734,7 @@ html { scrollbar-gutter: stable; }
     'qc-turn-again': 'Una más como esta',
     'qc-anyway': '¿Quieres probar una?',
     'qc-yes': 'Sí', 'qc-skip': 'Saltar',
-    'qc-end': 'Gracias. Vamos a la siguiente.',
+    'qc-end': 'Listo. Vemos un poco de cada tema.', 'qc-helps': 'Listo. Esta ayuda a ver dónde empiezas.', 'qc-got-it': 'Listo. La siguiente.',
     'qc-next': 'Siguiente',
     'qc-done-some': 'Ya sabes {n} habilidades. Están marcadas como hechas, así que puedes saltarlas.',
     'qc-done-one': 'Ya sabes 1 habilidad. Está marcada como hecha, así que puedes saltarla.',
@@ -19739,7 +19744,9 @@ html { scrollbar-gutter: stable; }
     'qc-start-here': 'Tu punto de partida: {skill}',
     'qc-why-answers': 'Según tus respuestas de hoy.',
     'qc-why-path': 'Es la siguiente habilidad de tu camino.',
-    'qc-why-under': 'La necesitas para «{skill}», así que empiezas aquí.',
+    'qc-why-under': 'La necesitas para lo que sigue en {region}, así que empiezas aquí.',
+    'qc-why-above': 'Es un paso más de lo que ya sabes.',
+    'qc-also': 'También vale la pena practicar: {skills}.', 'qc-quote': '«{skill}»', 'qc-gap-tag': 'Vale la pena practicarla',
     'qc-others': 'Otros puntos de partida',
     'qc-tag': 'Tu punto de partida', 'qc-tag-aria': 'Un buen lugar para empezar.',
     'qc-node-checked': 'Vista una vez en el chequeo rápido.',

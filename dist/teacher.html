@@ -859,6 +859,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .diag-count { font-weight: 700; color: var(--ink-2); font-size: var(--t-xs); letter-spacing: .02em; }
 .diag-problem { font-size: var(--t-lg); overflow-wrap: anywhere; }
 .diag-answer { max-width: 22rem; width: 100%; border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); background: var(--sheet); color: var(--ink); font-size: var(--t-md); min-height: 44px; }
+.diag-answer[aria-invalid="true"] { border-color: var(--warn); border-width: 2px; }
 .diag-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .diag-actions button { min-height: 44px; }
 .qc-open-load { border-top: 1px dashed var(--rule); padding-top: var(--space-3); }
@@ -2790,7 +2791,7 @@ a { color: var(--go-ink); }
 .page--app .qc-scene__pole { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
 .page--app .qc-scene__pin-body { fill: var(--here); stroke: var(--sheet); stroke-width: 3; }
 .page--app .qc-scene__pin-dot { fill: var(--sheet); }
-@media (min-height: 40rem) { .page--app .qc--run > .qc-scene { position: sticky; top: 0; z-index: 3; } }
+@media (min-height: 40rem) { .page--app .qc--run:not(:has(> .qc-card--done)) > .qc-scene { position: sticky; top: 0; z-index: 3; } }
 .page--app .qc-card { background: var(--sheet); border: 1px solid var(--edge); border-radius: 0 0 var(--radius-lg) var(--radius-lg); box-shadow: var(--shadow-1); }
 .page--app .qc-card--two { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); }
 .page--app :is(.qc-card__l, .qc-card__r, .qc-card--one) { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-3); min-width: 0; padding: var(--space-5) var(--space-6); }
@@ -3375,11 +3376,11 @@ a { color: var(--go-ink); }
     own: { storyWords: 5 },
     picker: { poolFirst: 4 },
     grid: { askAgainMs: 600 },
-    keyboard: { phoneMaxPx: 640, first: ['x', 'x²', '−', '(', ')', '/', '≤', '≥'], checkupFirst: ['x', '−', '/'] },
+    keyboard: { phoneMaxPx: 640, first: ['x', 'x²', '−', '(', ')', '/', '≤', '≥'], checkupFirst: ['x', '−', '/'], checkupIneq: ['<', '>', '≤', '≥'] },
     guided: { nameOnly: ['add-signed', 'multiply-signed'], fromLine: true },
     slipMoves: { 'combine-numbers': ['combine-like-terms'] },
     ai: { waitMs: { hint: 10000, explain: 20000, example: 30000, transcribe: 30000 }, hintMaxChars: 600, exampleMaxSteps: 6, ownWordsMaxChars: 300, feedbackMaxChars: 400, photoProblemMaxChars: 300, photoMaxLines: 30 },
-    answerLike: { eq: '{v} = 2.5', two: '{v} = 0.5, {v} = −1.5', ineq: '{v} > 1.5', compound: '−0.5 < {v} ≤ 2.5', num: '2.75',
+    answerLike: { eq: '{v} = 2.5', two: '{v} = 0.5, {v} = −1.5', ineq: '{v} > 1.5', compound: '−0.5 < {v} ≤ 2.5', num: '2.75', int: '40',
       expr: '5{v} − 3', factor: '(2{v} + 1)({v} + 7)', point: '(1.5, −2.5)', system: '{v1} = 1.5, {v2} = 2.5' },
     celebrate: { on: true,
       moves: ['flip-inequality', 'zero-product', 'complete-square', 'quadratic-formula', 'add-equations', 'substitute', 'factor',

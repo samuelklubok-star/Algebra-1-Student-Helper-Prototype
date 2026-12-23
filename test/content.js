@@ -180,6 +180,22 @@ console.log(`  units: ${unitSkills.length} skills, ${complete} complete, ${[...d
   NUMBER_IS_THE_SKILL.forEach((id) => ok(skillIds.has(id) && !POOL.problems.some((p) => p.skills[0] === id && p.warmOnly), `${id}: on the list, so none of its problems is a warm-up`));
   const warm = POOL.problems.filter((p) => p.warmOnly !== undefined);
   ok(warm.length > 0 && warm.every((p) => p.warmOnly === true && OWN12.includes(p.skills[0])) && !D.base.some((p) => p.warmOnly), `the warm-ups are the twelve skills' own older problems (${warm.length}), and no hand-written problem is one`);
+  // step Q9 (finding first-run-11): the check-up takes one typed answer and draws no grid, so none of its questions says
+  // "Plot ..."; the words ask for the point or the number, the text the engine checks stays, and a number on a number line is
+  // never in the words. The practice problems still say "Plot": there the grid is on the page.
+  {
+    const said = (it) => it.story || it.text, plots = ITEMS.items.filter((it) => /^(plot|ubica)\b/i.test(it.text));
+    ok(plots.length >= 7 && ITEMS.items.every((it) => !/^\s*plot\b/i.test(said(it)) && !/^\s*(ubica|grafica el punto)\b/i.test(it.storyEs || it.textEs || '')), `no check-up question says "Plot ..." (${ITEMS.items.filter((it) => /^\s*plot\b/i.test(said(it))).map((it) => it.text).slice(0, 3).join('; ')})`);
+    ok(plots.every((it) => it.ask === true && !!it.story && !!it.storyEs), 'every one of them has its own words, in English and Spanish');
+    plots.forEach((it) => {
+      const P = S.analyzeProblem(it.text), typed = String(P.answerText);
+      const r = S.check(it.text, [typed]);
+      ok(P.ok && r.state === 'complete', `"${it.story}": the answer typed alone finishes it (${typed}: ${r.state})`);
+      if (/number line/.test(it.text)) ok(!it.story.includes(it.text.replace(/^Plot | on a number line\.$/g, '')) && !it.story.includes(it.answer.replace('point at ', '')), `"${it.story}": the number is not in the words`);
+      else ok(/\(x, y\)/.test(it.story) && /\(x, y\)/.test(it.storyEs) && !it.story.includes(it.answer), `"${it.story}": says how to write a point, never the point`);
+    });
+    ok(POOL.problems.some((p) => /^Plot /.test(p.text || '')), 'the practice problems still say "Plot ..."');
+  }
   // no question of the twelve hands the student the procedure: in a story that counts, or in any check-up question
   const HANDED = /second term (minus|divided by) the first|change in \S+ over the change in|divide by how many|out of \d+, in lowest|Use the (row|column) total|find (the )?y when|and compare it|b²\s*−\s*4ac|−b\/\(2a\)|is 1 (plus|minus) the rate|\(\d[\d.]* − \d[\d.]*\) · 100/i;
   const table = [];
