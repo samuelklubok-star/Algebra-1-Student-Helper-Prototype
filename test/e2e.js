@@ -27930,8 +27930,9 @@ let browser;
       ok('which: "Try it" opens the Practice tab on this topic, where it was', back.practice && back.tab === 'true' && back.focus === 'tab-which' && back.title === 'Mixed practice: equation 2 of 4', JSON.stringify(back));
       // back to the sort keeps the picks
       await page.click('#which-back');
-      const srt = await page.evaluate(() => ({ items: document.querySelectorAll('.which-item').length, picked: document.querySelectorAll('.which-item input:checked').length, work: document.getElementById('work').hidden, focus: document.activeElement.id, picker: document.getElementById('which-pick').hidden }));
-      ok('which, back to the sort: the ten picks are kept, the sheet is hidden, focus on the first radio', srt.items === 10 && srt.picked === 10 && srt.work && srt.focus === 'wm-S1-distribute' && srt.picker, JSON.stringify(srt));
+      const srt = await page.evaluate(() => ({ items: document.querySelectorAll('.which-item').length, picked: document.querySelectorAll('.which-item input:checked').length, work: document.getElementById('work').hidden, focus: document.activeElement.id, title: document.getElementById('which-title').textContent, picker: document.getElementById('which-pick').hidden }));
+      // (changed on purpose, step R8's review: with all ten sorted the page lands on the sort's end, its title and the way on, not back on equation 1)
+      ok('which, back to the sort: the ten picks are kept, the sheet is hidden, focus on the title that says all ten are sorted', srt.items === 10 && srt.picked === 10 && srt.work && srt.focus === 'which-title' && srt.title === STR.en['wm-sorted'].replace('{k}', '10') && srt.picker, JSON.stringify(srt));
       ok('which: no page errors', errors.length === 0, errors.join(' | '));
       await ctx.close();
     }
