@@ -28955,7 +28955,7 @@ async function frameChecks(browser) {
     [['the top bar', $('header.masthead')], ['the question\'s row', $('#regents:not([hidden]) .rg-bar')], ['the row of actions', $('#regents[data-phase="end"] #rg-nav')]].forEach(([k, e]) => { if (!vis(e)) return; const r = R(e), y = (Math.max(0, r.top) + Math.min(H, r.bottom)) / 2; if (r.bottom <= 2 || r.top >= H - 2) return; for (let i = 1; i <= 5; i++) { const x = document.elementFromPoint(r.left + r.width * i / 6, y); if (!x || !e.contains(x)) covered.push(k + ' under ' + (x ? x.id || x.className || x.tagName : 'nothing')); } });
     const start = $('#ss-start, #ss-keep-going');
     // cut in two by the window's own top or bottom (more than 5 px of it on each side): a line of work, a choice, a note, a control, a heading of the card
-    const sliced = Array.from(scope.querySelectorAll('.find-line, .choice, .mode-note, .mode__title, .mode__step, .mode__acts > *, input:not([type=radio]), textarea')).filter((e) => vis(e) && !e.closest('.sr-only') && R(e).height < 170 && ((R(e).top < -5 && R(e).bottom > 5) || (R(e).top < H - 5 && R(e).bottom > H + 5))).map((e) => (e.id || e.className) + ' ' + Math.round(R(e).top) + ' to ' + Math.round(R(e).bottom));
+    const sliced = Array.from(scope.querySelectorAll('.find-line, .choice, .mode-note, .mode__title, .mode__step, .mode__acts > *, legend.mode__problem, input:not([type=radio]), textarea')).concat([$('header.masthead')]).filter((e) => vis(e) && !e.closest('.sr-only') && R(e).height < 170 && ((R(e).top < -5 && R(e).bottom > 5) || (R(e).top < H - 5 && R(e).bottom > H + 5))).map((e) => (e.id || e.className) + ' ' + Math.round(R(e).top) + ' to ' + Math.round(R(e).bottom));
     return { sliced, way: $('#view-practice').getAttribute('data-way') || '', card: { l: R(card).left, w: R(card).width, t: R(card).top, b: R(card).bottom }, work: vis(work) ? { l: R(work).left, w: R(work).width, t: R(work).top } : null, joined: card !== work && vis(work), edges, cut, covered,
       filled: Array.from(document.querySelectorAll('.view:not([hidden]) .btn--primary')).filter(vis).map((b) => ({ id: b.id, inWin: R(b).top >= 0 && R(b).bottom <= H })), start: vis(start) ? start.classList.contains('btn--primary') : null,
       side: document.documentElement.scrollWidth - W, name: vis(scope.querySelector('.mode__name')) ? scope.querySelector('.mode__name').textContent.trim() : getComputedStyle($('#problem-line'), '::before').content.replace(/"/g, '').replace(/ \/ *$/, ''), kicker: $('#problem-line').getAttribute('data-kicker'), heads: Array.from(scope.querySelectorAll('.mode__title')).filter(vis).length };
@@ -29018,6 +29018,9 @@ async function frameChecks(browser) {
     // ---- My own problem: Check waits until there is something to check, then it leads
     await pill('custom'); await page.waitForSelector('#own-box');
     const o1 = await stop('own: empty', 1, S['tab-custom']), c1 = await seen(page, '#btn-check');
+    if (vp.width === 1366) await page.evaluate(() => scrollTo(0, 0));   // (from the page's very top, with the top bar on screen)
+    await page.fill('#custom-problem', 'hello there'); await tap(page, '#own-use'); await page.waitForSelector('#own-box .own-ex');
+    await stop('own: words it can\'t read', 1, S['tab-custom']);
     await page.fill('#custom-problem', S === STR.es ? 'Resuelve 3x + 5x + 4 = 20' : 'Solve 3x + 5x + 4 = 20'); await tap(page, '#own-use'); await page.waitForSelector('#own-box[data-stage="confirm"]');
     const o2 = await stop('own: is this it?', 1, S['tab-custom']);
     await tap(page, '#own-use'); await page.waitForSelector('#own-box[data-stage="enter"]');
@@ -29035,6 +29038,9 @@ async function frameChecks(browser) {
     await stop('like terms: a line shown', 1, S['tab-path']);
     await tap(page, '#path-my-turn'); await page.waitForSelector('#line-1', { state: 'visible' });
     await stop('like terms: line 1 done for you', 1, S['tab-path']);
+
+    const l2 = await page.evaluate(() => { const r = document.activeElement.closest('.row').getBoundingClientRect(), c = document.getElementById('btn-check').getBoundingClientRect(), w = document.getElementById('work'); return { at: document.activeElement.id, problem: document.getElementById('problem-line').getBoundingClientRect().top, row: [r.top, r.bottom], check: [c.top, c.bottom], ih: innerHeight, pinned: w.classList.contains('is-pinned') }; });
+    ok(N + ': the sheet opens with the problem, the lines done and the empty line, which has the caret, in the window, clear of Check my work', l2.at === 'line-1' && l2.problem >= -1 && l2.row[0] >= -1 && l2.row[1] <= l2.check[0] + 1 && l2.check[1] <= l2.ih + 1, JSON.stringify(l2));
 
     // ---- a word problem's asking steps
     if (!(await seen(page, '#tab-word'))) await tap(page, '#pick-fold-sum');
@@ -29083,7 +29089,7 @@ async function frameChecks(browser) {
 
     // ---- what every stop has to be
     const J = (l) => JSON.stringify(l), off = stops.filter((x) => Math.abs(x.card.l - ref.l) > 1 || Math.abs(x.card.w - ref.w) > 1 || (x.joined && (Math.abs(x.work.l - x.card.l) > 1 || Math.abs(x.work.w - x.card.w) > 1 || Math.abs(x.work.t - x.card.b) > 1.5)));
-    ok(N + ': at each of ' + stops.length + ' stops the card is in the practice sheet\'s place (' + Math.round(ref.l) + ' px, ' + Math.round(ref.w) + ' wide), and joined to the sheet when the work goes on there', stops.length === 32 && off.length === 0, J(off.map((x) => [x.what, x.card, x.work])));
+    ok(N + ': at each of ' + stops.length + ' stops the card is in the practice sheet\'s place (' + Math.round(ref.l) + ' px, ' + Math.round(ref.w) + ' wide), and joined to the sheet when the work goes on there', stops.length === 33 && off.length === 0, J(off.map((x) => [x.what, x.card, x.work])));
     const base = stops[0].edges.title, ragged = stops.filter((x) => Object.keys(x.edges).some((k) => Math.abs(x.edges[k] - base) > 1.5));
     ok(N + ': the label, the title, the problem, the step, the choices, the notes and the first button of every way start at one edge (' + Math.round(base) + ' px)', ragged.length === 0, J(ragged.map((x) => [x.what, Object.keys(x.edges).filter((k) => Math.abs(x.edges[k] - base) > 1.5).map((k) => k + ' ' + x.edges[k])])));
     const fill = stops.filter((x) => x.filled.length !== x.want || x.filled.some((b) => !b.inWin));
@@ -29091,7 +29097,7 @@ async function frameChecks(browser) {
     const lies = stops.filter((x) => x.cut.length || x.covered.length);
     ok(N + ': nothing lies over the top bar, a stuck row or the pinned Check, and none of them leaves half a control', lies.length === 0, J(lies.map((x) => [x.what, x.cut, x.covered])));
     const sliced = stops.filter((x) => x.sliced.length);
-    ok(N + ': no landing cuts a line, a choice, a note or a control of the card in two at the window\'s top or bottom', sliced.length === 0, J(sliced.map((x) => [x.what, x.sliced])));
+    ok(N + ': no landing cuts the top bar, or a line, a choice, a note or a control of the card, in two at the window\'s top or bottom', sliced.length === 0, J(sliced.map((x) => [x.what, x.sliced])));
     const side = stops.filter((x) => x.side > 0);
     ok(N + ': no scroll sideways at any stop', side.length === 0, J(side.map((x) => [x.what, x.side])));
     const named = stops.filter((x) => (x.name || x.kicker) !== x.label || (x.kicker === null && x.heads !== 1));

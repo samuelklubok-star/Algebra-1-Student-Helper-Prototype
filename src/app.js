@@ -1244,7 +1244,7 @@
     renderAll();
     modeTurn();
     if (pasted.length && !keep) { cwCheck(); return; }
-    focusLine(0);
+    sheetLand(0);
   }
   // "Check my work" (build step 3): the pasted work as lines (each line of the box, spaces at its ends and empty lines
   // taken off, at most cwMaxLines), checked at once with the student's own Check (it counts like one: the class totals,
@@ -1515,6 +1515,17 @@
   }
 
   // opts.preventScroll: the caller has put the line on the screen itself (pathFocus)
+  // The sheet opens in one of the other ways to practice (step R8): the caret goes to its line, and the page moves only as
+  // far as it takes to have the problem, that line and Check my work in the window. A sheet too long for that keeps the line.
+  function sheetLand(i) {
+    var pl = $('problem-line'), ln = $('line-' + i), b = $('btn-check');
+    if (askHold() || !pl || !ln || !pl.getClientRects().length) { focusLine(i); return; }
+    focusLine(i, { preventScroll: true });
+    pinSync();
+    modeLand(pl, b && b.getClientRects().length && !$('work').classList.contains('is-pinned') ? b : ln.closest('.row') || ln, { lead: true });
+    var r = ln.getBoundingClientRect();
+    if (r.bottom > window.innerHeight - footCover() || r.top < 0) ln.scrollIntoView({ block: 'nearest' });
+  }
   function focusLine(i, opts) {
     if (askHold()) { askFocus(); return; }   // step-asking: the sheet waits under "What is it asking?"
     var el = $('line-' + i);
@@ -1992,13 +2003,26 @@
       var r = e.getBoundingClientRect();
       if (near(r) && r.height < 170) boxes.push([r.top, r.bottom, e.classList.contains('row') || e.tagName === 'DIV' ? 2 : 3]);
     });
+    // what stands over the card in its own column: the top bar, the session's strip, the picker on a phone
+    if (card) Array.prototype.forEach.call(document.querySelectorAll('.masthead, #ss-box button, #ss-box p, #pick-panel button, #pick-panel summary'), function (e) {
+      if (!e.getClientRects().length) return;
+      var r = e.getBoundingClientRect(), c = hosts[0].getBoundingClientRect();
+      if (r.bottom <= c.top + 1 && r.right > c.left && r.left < c.right && near(r)) boxes.push([r.top, r.bottom, e.tagName === 'P' ? 1 : e.tagName === 'HEADER' ? 5 : 2]);   // (half a top bar is the worst of all)
+    });
     // the words, line by line
     var range = document.createRange();
-    all('#problem-line, #story-line, p, h3, h4, li').forEach(function (e) {
+    all('#problem-line, #story-line, p, h3, h4, li' + (card ? ', legend' : '')).forEach(function (e) {
       if (skip(e) || e.closest('button') || e.querySelector('p, li')) return;
       range.selectNodeContents(e);
       Array.prototype.forEach.call(range.getClientRects(), function (r) { if (near(r) && r.height < 60) boxes.push([r.top + 2, r.bottom - (card ? 0 : 2), 1]); });   // (no tail of a letter at the window's top)
     });
+    // the small label over the problem ("Word problem", "Solve") is drawn by the style sheet, so it has no text to measure
+    var pl = card ? $('problem-line') : null, tag = pl && pl.getClientRects().length && window.getComputedStyle ? getComputedStyle(pl, '::before') : null;
+    if (tag && tag.content && tag.content !== 'none' && tag.content !== 'normal' && tag.display === 'block') {
+      range.selectNodeContents(pl);
+      var pt = pl.getBoundingClientRect().top + (parseFloat(getComputedStyle(pl).paddingTop) || 0), w1 = range.getClientRects()[0];
+      if (w1 && w1.top - pt > 8 && near({ height: 9, width: 9, top: pt, bottom: w1.top })) boxes.push([pt, w1.top - 2, 1]);
+    }
     (must || []).forEach(function (e) { if (e && e.getClientRects().length) { var r = e.getBoundingClientRect(); if (r.top >= lo - 1 && r.bottom <= hi + 1) keep.push([r.top, r.bottom]); } });
     var cuts = function (dy) {
       var n = 0;
@@ -6354,15 +6378,7 @@
     else if (target === 'sheet') {
       var i = state.lines.length - 1;
       for (var k = 0; k < state.lines.length; k++) if (!state.prefilled[k] && !String(state.lines[k] || '').trim()) { i = k; break; }
-      // the problem and the lines done for the student come into view with the empty line, so line 1 can be read
-      // and continued (review finding 1a-9); a sheet too long for the screen keeps the empty line in view
-      var pl = $('problem-line'), ln = $('line-' + i);
-      if (pl && ln && pl.getClientRects().length) {
-        focusLine(i, { preventScroll: true });
-        modeLand(pl, $('btn-check') && $('btn-check').getClientRects().length ? $('btn-check') : ln, { lead: true });
-        var lr = ln.getBoundingClientRect();
-        if (lr.bottom > window.innerHeight - footCover() || lr.top < 0) ln.scrollIntoView({ block: 'nearest' });
-      } else focusLine(i);
+      sheetLand(i);   // (the lines done for the student come into view too, so line 1 can be read and continued: review finding 1a-9)
     }
   }
   // "Next problem": how the problem on the sheet went decides where the path goes next
@@ -8228,7 +8244,7 @@
         askLog(B, null);
         modeTurn();
         var li = Math.max(0, state.lines.length - 1), box1 = $('line-' + li);
-        if (!ssHasTab() || !box1) { focusLine(li); return; }
+        if (!ssHasTab() || !box1) { sheetLand(li); return; }
         // in a session the sheet opens as a new step does: from its top under the bar, moved on only as far as the line
         // needs (the browser's own scroll put the line at the top and the problem out of the window with large text)
         box1.focus({ preventScroll: true });
@@ -10186,7 +10202,7 @@
     pathStatus(whichSay(out.says) + ' ' + t('wm-sheet-open'));
     nextIdleArm();   // the quiet offer starts once the sheet is open
     modeTurn();
-    if (out.focus === 'sheet') focusLine(0);
+    if (out.focus === 'sheet') sheetLand(0);
   }
   function whichNext() {
     var out = whichSend({ type: 'next' });
