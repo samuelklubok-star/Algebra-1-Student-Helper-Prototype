@@ -8064,7 +8064,8 @@ async function fixes2026Verdicts(browser) {
       await page.fill('#line-3', '');
       await typeLines(page, ['−5 < 2x + 1', '−6 < 2x', '−3 < x']);
       got = await verdict(page);
-      ok('fix 5a-2: one part solved and the work stopped there: every line checks out and the sheet says keep going', got.rows.slice(0, 3).every((st) => st === 'ok') && got.feedback.includes('Keep going'), JSON.stringify(got));
+      // (changed on purpose in step Q1: "keep going" names the line that checks out and the line to go on with, which is there)
+      ok('fix 5a-2: one part solved and the work stopped there: every line checks out and the sheet says keep going', got.rows.slice(0, 3).every((st) => st === 'ok') && got.feedback.includes('Line 3 checks out. Write your next step on line 4.'), JSON.stringify(got));
       ok('fix 5a-2: no page errors (slip and stop)', errors.length === 0, errors.join(' | '));
       await ctx.close();
     }
@@ -10168,7 +10169,9 @@ async function fixes2026Look(browser) {
       return { pool: document.querySelectorAll('.problem-btn--pool').length, sel: sel ? sel.dataset.id : null, selPool: !!(sel && sel.classList.contains('problem-btn--pool')),
         more: more ? more.getAttribute('aria-expanded') : null, workTop: wt.top, innerH: innerHeight, docH: document.documentElement.scrollHeight, sideways: document.documentElement.scrollWidth > innerWidth };
     });
-    ok('fix 1a-1 (' + vp.width + 'x' + vp.height + '): "Practice this skill" lists only the opened pool problem, the pool closed ("More practice"), the page short', v.sel && v.pool <= 1 && (!v.selPool || v.pool === 1) && v.more !== 'true' && v.docH < 6000 && !v.sideways, JSON.stringify(v));
+    // (changed on purpose in step Q1: "Numbers" has only pool problems, and its list shows the first few of them,
+    // picker.poolFirst in src/steps-config.js, where it had none but the opened one; the rest stay closed)
+    ok('fix 1a-1 (' + vp.width + 'x' + vp.height + '): "Practice this skill" lists the first few pool problems, the opened one with them, the rest closed ("More practice"), the page short', v.sel && v.selPool && v.pool <= require('../src/steps-config.js').picker.poolFirst + 1 && v.more === 'false' && v.docH < 6000 && !v.sideways, JSON.stringify(v));
     ok('fix 1a-1 (' + vp.width + 'x' + vp.height + '): the student lands on "Show your work" (its title at the top of the screen)', v.workTop >= -1 && v.workTop < v.innerH / 2, JSON.stringify(v));
     ok('fix 1a-1 (' + vp.width + 'x' + vp.height + '): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
