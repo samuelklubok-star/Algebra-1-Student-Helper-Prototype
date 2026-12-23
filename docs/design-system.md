@@ -221,6 +221,13 @@ The lowest ratio over the five accents, in light and dark. Text needs 4.5:1; bor
 | text | `--ok` | `--sheet-2` | 4.5:1 | 5.64 | 7.72 |
 | text | `--ok` | `--desk` | 4.5:1 | 4.76 | 10.57 |
 | text | `--ok` | `--ok-soft` | 4.5:1 | 5.25 | 6.84 |
+| text | `--on-celebrate` | `--ok` | 4.5:1 | 6.10 | 8.50 |
+| text | `--neutral` | `--sheet-2` | 4.5:1 | 6.24 | 5.79 |
+| text | `--ok` | `--go-soft` | 4.5:1 | 4.88 | 6.99 |
+| text | `--ok` | `--here-soft` | 4.5:1 | 5.04 | 7.68 |
+| text | `--go-ink` | `--ok-soft` | 4.5:1 | 7.56 | 6.51 |
+| text | `--go-ink` | `--here-soft` | 4.5:1 | 7.27 | 7.31 |
+| text | `--here-ink` | `--ok-soft` | 4.5:1 | 6.11 | 6.36 |
 | text | `--warn` | `--sheet` | 4.5:1 | 8.47 | 11.32 |
 | text | `--warn` | `--desk` | 4.5:1 | 6.61 | 14.47 |
 | text | `--warn` | `--warn-soft` | 4.5:1 | 7.88 | 11.64 |
@@ -274,6 +281,11 @@ The lowest ratio over the five accents, in light and dark. Text needs 4.5:1; bor
 | border / icon | `--rule-strong` | `--desk` | 3:1 | 3.52 | 5.15 |
 | border / icon | `--celebrate` | `--sheet` | 3:1 | 6.10 | 8.27 |
 | border / icon | `--celebrate` | `--desk` | 3:1 | 4.76 | 10.57 |
+| border / icon | `--rule-strong` | `--sheet-2` | 3:1 | 4.17 | 3.76 |
+| border / icon | `--go` | `--sheet-2` | 3:1 | 6.34 | 5.95 |
+| border / icon | `--go` | `--go-soft` | 3:1 | 5.49 | 5.39 |
+| border / icon | `--ok` | `--ok-soft` | 3:1 | 5.25 | 6.84 |
+| border / icon | `--here` | `--here-soft` | 3:1 | 4.12 | 6.03 |
 | border / icon | `--swatch-teal` | `--sheet` | 3:1 | 10.51 | 9.13 |
 | border / icon | `--swatch-coral` | `--sheet` | 3:1 | 8.85 | 8.34 |
 | border / icon | `--swatch-violet` | `--sheet` | 3:1 | 8.20 | 8.77 |
@@ -559,9 +571,10 @@ every control on the main screens and fails on one that does not, and holds the 
   the control under it is in full view. Lines the page scrolls to stop above it. (A strip that faded in made the controls
   under it look cut in two; the edge says "this is pinned", as at the foot of the lesson.)
 - **Skill tree**: the tab's start button ("Start today's session", or "Practice this skill" under the path when there
-  is no session to offer) is the filled one; while the drawer shows a filled button ("Practice this skill", "Unlock
-  with a quick check") the tab's other filled buttons are outlined until the drawer closes (`treeLook`). "Try the
-  launch" (missions) and "Regents practice" are always outlined.
+  is no session to offer), in the "You are here" strip over the map, is the filled one; the check-up's button beside
+  it is outlined. While the drawer shows a filled button ("Practice this skill", "Unlock with a quick check") the
+  tab's other filled buttons are outlined until the drawer closes (`treeLook`). "Try the launch" (missions) and
+  "Regents practice" are always outlined.
 - **The first screen is the quick check-up** (the owner's decision of December 20, 2026): its first card on the Skill
   tree tab, three equal answers and no filled button, no skip and no tabs until its done screen, whose filled button
   is "Start today's session" ("The check-up, the first run and the session", below).
@@ -577,9 +590,10 @@ The first Practice screen had 22 controls in its first window on a laptop and 16
 the window on the phone. The budget (`test/calm-budget.json` `full`, checked by `test/core.js`): at most 14 controls
 and 95 words in the first window at 1366 x 768 and at 390 x 844. Step R3 measures 8 to 13 controls and 57 to 82 words.
 
-**The "You are here" card leads** (step R3; `ssForm`, `ssFormSync`, `openingNow` in `src/app.js`). While the sample
+**The session's card leads** (step R3; `ssForm`, `ssFormSync`, `openingNow` in `src/app.js`). While the sample
 the page opened with is on the sheet and the student has not checked it, cleared it or opened another problem, the
-session's box is a card: "You are here", "Today's session", the skill, the plan's steps as a row of stops
+session's box is a card: "Start here today" or "You are here" (`ssKicker`: the words and the color of the skill tree's
+strip, by the same `youNow`), "Today's session", the skill, the plan's steps as a row of stops
 (`src/session.js` `plan().line`), "n of 3 on your own" as pips, one Start, "Not today"; under it, as one card with it,
 "Or pick a problem myself". Never XP, a streak or the rocket: they are on the tree tab. On a laptop the card is the
 top of the right column; on a narrower page it is over the sheet. Three states:
@@ -646,7 +660,11 @@ sheet in the page and no script moves it):
   it. **Growing hints:** the card grows downward from the same top; the cards under it move down with it.
 - *Under its line* (a narrower page): the card is drawn directly under its line, inside the list, with 1rem of side
   padding and an amber edge; the line keeps the card's height as room under it, so the next line starts under the
-  card.
+  card. **Growing hints:** here too the card grows downward from the same top and the lines under it move down. While
+  the student is in the card, the page turns the browser's scroll anchoring off for that change (`marginRoom` in
+  `src/app.js`): with something under the card as the anchor, the page scrolled by the card's growth and the card jumped
+  up (a math word's card, opened inside a hint, left the screen with its word). A line under the card that is being
+  typed keeps its place, as before.
 - *After the check row*: finished work (the end note, in two columns when there is room), a message with no line of
   its own, and the opening's sample on a narrow page, where the note waits under the check row until a check of the
   student's own has run. At the opening on a laptop the note sits under the "You are here" card and the connector
@@ -871,6 +889,82 @@ and the projector view make the whole card larger by scaling the type tokens, so
 
 `test/e2e.js` `E2E_ONLY=frame` walks every way with no opt-out at 1366x768, 390x844, 768 px and 320 px (Spanish, letters 8%
 wider) and holds all of this.
+
+### The skill tree tab (step R7)
+
+The tab is one column of sheets on the desk, like Practice: the "You are here" strip, the map's sheet, the Regents
+card, "Missions and tools", the save code. Its rules are in `src/tree-explorer.css` (the section "the student's Skill
+tree tab"), which uses the page's tokens and the region colors; the layout follows the page's column (`@container
+app`, in rem), so larger text gets fewer columns.
+
+- **One answer to "where is the student"** (`youNow` in `src/app.js`): the running session's skill; else the check-up's
+  first starting point that is not done; else the skill last worked on this visit, while it is open and not done; else
+  the first on the path. The strip's heading, the pin on the map and in the climb, the session's button, today's quest,
+  "Next on your path" and Practice's card all read it, so the filled button always starts the skill the strip names.
+- **The pink says "You are here" only with something this visit to show it**: a session, a check-up, a problem checked.
+  On a blank first visit, and right after a save code, the same places say **"Start here today"** in the go violet's
+  soft look (`data-calm` on the strip and on the map's section). On Practice, the session's card says the same two
+  (`#ss-kicker`, `data-calm`: violet with a star, or pink with a pin), and a problem of another skill than that one
+  says "This problem practices", also calm. The pink pin of a session's bar is on the session's skill, which is what
+  `youNow` answers while it runs.
+- **The strip** (`#tree-you`) sits over the map: the rocket in its tile, that chip beside the skill's name (a heading;
+  it breaks between words, and takes the whole width on the narrowest page), chips (XP always; the streak, freeze days
+  and the rocket's parts once there is one; "Today's quest (n of m)", a chip that opens in place), and one near goal in
+  words. Its right side has **one left edge**: the tab's **one filled button**, "Start today's session", with the
+  check-up's outlined one beside it in the same row; a note under its own button, never over it; then "Next on your
+  path: <skill>", one button whose label and skill are one flow of text. It names a skill that this one opens (this one
+  is all it still needs), else the next open skill of its region; with neither it says "Also open:" (`nextUp` in
+  `src/game.js`).
+- **The rocket** (`rocketSvg`) is a small scene that fills its tile: the moon, a few stars, the ground. Built parts are
+  solid, each kind in its own color (`--go`, `--sun`, `--on-night`, `--hill-3`, `--rule-strong`) with a `--night` line
+  round it; the next part is a dashed outline; nothing else is drawn. With nothing built there is the pad's outline and
+  a dotted way up to the moon. An upgrade whose part is not built yet waits as a small crate. Never pink (position
+  only) and never the green of "done".
+- **The world map is tier rows of real cards at every width**, the start row first: "Start here", "First level",
+  "Second level", "Top level". One column on a phone, two from a 36rem page column, four from 62rem; from 75rem a
+  tier's name sits beside its row. No roads. **Every card is white with its region's tint on the glyph's tile only**, so
+  the one green on the map is what is done. A card has an edge, its name, a progress bar with "n of m done", and one
+  chip: the first that applies of lit, where the student is, today's quest, "Locked" (a lock; a region with nothing
+  open yet has the quiet paper and a dashed edge, like a locked skill). **A region that is done** is the green card with
+  the tick on its disc and "Done", always, and its mission on one line more. The order is `student.chips` and
+  `student.doneLine` in `src/tree-explorer-config.js`; every word stays in the card's name.
+- **One direction: down.** The map runs down from "Start here", and a region lists its first row at the top too. **The
+  trail** is the rail beside the tiers and beside a climb's rows: a green node and a solid green line where the way is
+  walked (every row before it is done too), the filled node where the student is and a solid line into it, a ring and a
+  dotted line ahead. A row's number is for a screen reader. Words on every card say the same, so the rail is for the
+  eye only.
+- **A skill card** is drawn for long names: up to three lines, four at Extra large (`student.nameLines`). A longer name
+  is cut between two words, never inside one, and two cards of a region never read the same (`fitNames`); the whole
+  name stays in the card for a screen reader and is the drawer's title. It shows one state (an icon in a disc and the
+  word), **from the first solve that counts the same pips and "1 of 3 on your own" as Practice's card**, at most one
+  flag and one mark. Open skills stand out: a solid violet edge and an arrow in a violet disc (never a padlock); done is
+  green with a tick; locked is grey and dashed; a locked skill one step away is dashed violet and says "1 skill to go";
+  where the student is, pink. The check-up's other starting points are open skills with a violet tag.
+- **A region** is one column on a phone, two from 36rem, three from 75rem (where they stay wide enough with the drawer
+  beside them), and **the columns stay when the drawer opens**. A region where nothing can be practiced yet says what
+  opens it, with a link to a skill to work on now ("Opens after 4 skills. Start with: ...").
+- **A pick marks and links only what the drawer lists**: the skills it needs directly ("Needed first") and the ones it
+  opens directly ("Opens up"). A link runs from disc to disc through the empty band under a line of cards and the gap
+  between two columns (`drawLinks`), so it never crosses a card, a word or a flag; links that share a way are one line.
+  Solid green between two done skills, solid into the skill the student is on, dotted ahead. The other cards step back,
+  never the one that says where the student is. The marks go when the drawer closes; a goal's route stays until "Clear
+  the highlight". A one-column climb draws no line: every card that is not done says "Needs:" once, then its list.
+- **The drawer** beside the climb is as tall as the room there is (`fitDrawer`): from the window's top to the window's
+  end or the climb's end, and it scrolls inside. After a pick at least `student.drawer.room` rem of it are in the
+  window (`placePick`: the page scrolls by what is missing and the picked card stays in view), so its title and its
+  button always are. Nothing here leans on scroll anchoring: the page measures the card and keeps it in place
+  (`keepCard`). It leads with the skill's whole name, its state (said once) and its button, then the skill's sentence;
+  then "To finish this skill:" and a short list of things to do, true to the done rule, each with a drawn mark, with
+  what the words mean behind "What these mean"; then what it needs and what it opens. A locked skill's drawer says what
+  opens it once and shows nothing that cannot be used yet.
+- **The Regents card** (`#tree-ready`) holds "Regents ready" with its bar, the "Regents practice" button under the
+  bar (still the one way in) and its two switches, together.
+- **Checks**: `test/e2e.js` `E2E_ONLY=tree-trail` (the strip, the map from 320 to 1440 px, the rail, the cards, the
+  links, the drawer, the Regents card, Spanish, Extra large text, wide letter spacing with a very long name, dark,
+  forced colors, reduced motion) and `E2E_ONLY=tree-review` (the design review's fixes: the drawer at every row of two
+  regions, one answer to "where is the student" in every state, all 141 picks and their links, every name in both
+  languages, the rocket at 0, 3, 10 and 12 parts, and the rest), `test/tree-explorer.js` for the data the tab is drawn
+  from, `test/session.js` and `test/game.js` for the order of `youNow` and `nextUp`.
 
 ### Surfaces: the sheet, asides and notes (no cards)
 

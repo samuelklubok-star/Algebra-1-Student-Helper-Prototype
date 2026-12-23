@@ -178,7 +178,12 @@ this one describes the layout at more length, file by file. If they disagree, th
   never moved by script) and `src/app.js` `marginPlace()` only says where it is drawn: `#work.note-side` (the right
   column, level with its line: `--flag-y`; `--side-push` on `#view-practice` moves the right column's cards under it
   when the line is beside them; `--side-min` keeps the page as tall as the card; `.note-elbow` / `--conn-y` at the
-  opening), `#work.note-under` (a narrow page: directly under its line, the row `.has-note` keeps `--note-h` of room),
+  opening), `#work.note-under` (a narrow page: directly under its line, the row `.has-note` keeps `--note-h` of room;
+  that room follows the card's height a frame or two late, and `marginRoom()` turns the browser's scroll anchoring off
+  for that one change while the student is in the card: with something under the card as the anchor the page scrolled by
+  the card's growth and the card jumped up by as much, so a math word's card left the screen. It stays on when the focus
+  is elsewhere (a line under the card being typed keeps its place), when the card is above the window and when the width
+  changed; `E2E_ONLY=gloss` and `E2E_ONLY=margin` check each),
   or neither (after the check row: finished work, a message, the opening on a narrow page). Long help ("What's next?",
   "See an example") is drawn into `#help-panel` (`helpHost()`; the core page keeps it in the feedback box). A press
   that changes what is above the pressed control holds that control's place itself (`ssFormSync`, `gdHold`), never
@@ -304,6 +309,54 @@ this one describes the layout at more length, file by file. If they disagree, th
   fills the drawer while picking in place of the page's panel and the goal box; the picker UI is `src/app.js`'s).
   "What you just practiced" on the Practice tab (`renderStrip` in `src/app.js`, `#tree-strip`) draws `miniMap()` with the
   skill lit, its region and Part 1's strip words (and, since "Used skills light up", every skill the problem used).
+  "Trail", step R7 (the tab's look; student mode only, the audit page is as it was): the student's view is drawn into
+  one frame that stays (`#te-view` > one `section`, `te-map` or `te-branch`, with `.te-top` (the way back and the
+  tools: the page's `tools()` node, then the search), `.te-zone` (a region's head, its note, the light note's slot)
+  and `.te-body` (`.te-stage`, the drawer `#te-panel`)); `renderView` holds the section's height while it is drawn
+  again, so the page never gets shorter for a moment (never rely on scroll anchoring: the browser checks turn it off).
+  The world map is tier rows of cards at every width (`studentMap`, `studentCard`: `.te-tier.te-trail` with an `h4`,
+  `button.te-card[data-unit][data-state]`, its bar, count and chips; no roads and no second list for phones), a
+  skill is `studentNode` (`.te-node` > `button.te-skill.tree-node` with `.te-skill__disc`, `__name`, `__state`,
+  `__flags`, `__marks`; then `div.te-needs`, "Needs:" once and one list, shown on a one-column climb only and the
+  button's `aria-describedby` at every width), a climb lists its first row at the TOP (one direction, down from "Start
+  here"; the audit page keeps its rows from the bottom up), its rows are groups named "Row n" (for a screen reader
+  only) beside the trail's rail, and the arrow keys go to the card drawn right above or below. A pick lights its direct
+  needs and openings only (`light(M, 'pick', id)`; the audit page's `'skill'` is everything under and over), and
+  `drawLinks` draws one link each through the empty bands and column gaps (never over a card, a word or a flag;
+  `te-line--walked` / `--here` / `--ahead`); the marks go when the drawer closes, a goal's route stays until cleared.
+  The drawer beside the climb: `fitDrawer` (as tall as the room to the window's end or the climb's), `placePick` (its
+  title and button and the picked card in the window), `keepCard` (a card keeps its place while the climb is drawn
+  again). `fitNames` cuts a long name between words (`student.nameLines`), never two the same in a region; the words
+  cut stay in the DOM for a screen reader. Plain data for all of it, tested in Node: `regionState()` (done, open or
+  locked; here), `nearCount()` (a locked skill one step away), `wayIn()` (what opens a locked region, and the skill to
+  start with: its header's line), `trail()` and `trailLead()` (the rail: walked, here, ahead), `linkState()`,
+  `firstOf()`, `realStates()`'s `here` and `calm` from the page; the ONE chip a region card shows (a done region always
+  "Done", with one line more under it: `doneLine`) and the ONE flag and mark a skill card shows follow the `student`
+  section of `src/tree-explorer-config.js` (`chips`, `doneLine`, `flags`, `marks`, `pageFlags`, `pageMarks`: never
+  hard-code an order in `src/tree-explorer.js` or `src/app.js`). Its styles are the last section
+  of `src/tree-explorer.css` ("the student's Skill tree tab"): the page's tokens, layout by the page's column
+  (`@container app`, in rem). `src/app.js`: the "You are here" strip over the map (`#tree-you` in `src/shell.html`:
+  `#tree-hud` filled by `renderGame` with the rocket, `#you-skill`, the chips, today's quest as the disclosure
+  `#tree-quest` and the near goal `#hud-rocket-next`; `#ss-tree`, the session's box with the tab's one filled button;
+  `#tree-you-checkup`, where `renderQuick` draws the quick check-up's resting button through `youCheckupSlot` (its
+  card `#tree-diag` shows only while a check-up screen is open; the full check-up keeps its resting card);
+  `#tree-you-path`, "Next on your path: <skill>" as the one button `#you-next`), the Regents card
+  `#tree-ready` under the map ("Regents ready", `rgEntry`'s button and switches), "What the marks mean" in the
+  sheet's top row (`treeLegendBox`, mounted through `tools`), and the drawer's order in `renderTreeDetails` (the
+  skill's sentence first, `#tree-marks`, "To finish this skill:" and the list `.tree-checks` of `.tree-check` items
+  (`data-todo` own / varied / spaced / explain: the done rule as things to do), the words' meaning behind
+  `details.tree-key`). `youNow()` in `src/app.js` is the ONE answer to "where is the student" (the running session's
+  skill; the check-up's first starting point not done; the skill last worked on this visit, `tree.worked`, while open;
+  the first on the path): the strip, the map, `ssTarget`, `questNow` (asked for before the map is drawn), `nextNow`
+  (`src/game.js` `nextUp`) and Practice's cards (`hereRender`, and the session card's `ssKicker`) all read it; never work it out a second time. With nothing
+  this visit to show it (`sure` false: a blank first visit, right after a save code) they say "Start here today" in the
+  calm look, never the pink "You are here". `rocketSvg` draws built parts solid, the next as a dashed outline and
+  nothing else (`ROCKET_PARTS`, 100 x 100 units; its colors are in `src/tree-explorer.css`). Tested by
+  `test/tree-explorer.js` and `test/e2e.js` (`E2E_ONLY=tree-review`: each fix of the design review; `E2E_ONLY=tree-trail`:
+  the strip, the map from 320 to 1440 px, the rail, the cards, links for the pick only, the columns kept when the
+  drawer opens, the drawer, the Regents card, a phone's words, Spanish, Extra large text, wide letter spacing with a
+  very long name, dark, forced colors, reduced motion, nothing stored or sent). `docs/design-system.md`, "The skill
+  tree tab", has the rules.
 - `scripts/tree-explorer-data.js` – builds the explorer's one data blob from the real files (read only): the map, Spanish
   names, branch names, every bank and pool problem with its skills and planted mistake (a hand-written problem's is the
   one the engine names on its sample, worked out here so the page needs no math.js), the catalog labels, per-skill counts
@@ -544,6 +597,43 @@ this one describes the layout at more length, file by file. If they disagree, th
   right side of the last = or ≈): a number written to the place is rounded; a number with a digit past it, or a root, a
   fraction or a power left as the value (`x = 11/3`, `x = ±√5`), is still one rounding error. Tested by `test/regents.js`
   (the "(Step A1b)" block) and `E2E_ONLY=fixes-engine2`.
+- Step Q3, slips named, pictured and hinted as what the student did (`docs/quality-audit.md` help-1, help-2, help-3,
+  student-persona-6; cases `CN…` in `test/cases.js`). `check()`'s status and reason are the same for every case, bank
+  line and generated line; only tags, facts and names on flagged lines moved.
+  (1) Engine, `mistakeRules`: the tag `combine-numbers` (mistake `combine-numbers`, "Got a different total for the
+  plain numbers on one side", home `lin-combine-first`, `computational`) on two lines that are each one equation or
+  inequality in one letter with the same symbol (`numbersCombined`): one side worth what it was, and on the other
+  side the letter terms still add up while the plain numbers do not (4x − 4 − 2x − 6 = 0 as 2x − 2 = 0). That side of
+  the line before is written with no parentheses and two or more plain numbers, and the line still has a number
+  there. The sides of an equation may be swapped. It goes behind a rule that is the student's line as written (a
+  number term taken off one side stays `one-side-only`) and ahead of rules that only share the line's solutions;
+  `move-term-sign` is taken out of such a line's tags (no term changed sides). The fact `sideKept: true` says one
+  whole side is worth what it was (`sideKept`), a yes or no and nothing else. Formulas with several letters, systems
+  and Simplify problems are left as they were.
+  (2) The page's name for a slip is `slipId(r)` in `src/app.js`, never `D.pickMistake` directly: `move-term-sign` with
+  `sideKept` is `'other'` (no name, no picture of moving a term, the pointed hints of an unnamed slip). The verdict's
+  frame is a pointer (`look-named`: "Look at: {what}." / "Mira: {what}."), and every `mt-` phrase is read after it.
+  (3) Pictures in the coach box (`vzAllowed`, also for "Find the mistake"'s picture): the area model draws the group
+  of the line before that the marked part came from (`StepCheckVisuals.areaPart(prevLine, line, span)`: term by term,
+  by kind, or the whole side; `{ part }`, `{ none }` or `{ any }`), or is left out; a model of
+  `visuals.coachNoNegative` (the balance) is never drawn from a line with a minus in front of a term or a group
+  (`hasNegative`), the example rung's own picture included. `visuals.byMistake['combine-numbers']` is `[]`.
+  (4) Hints: on a flagged line an example never opens on the harder one (`exampleCap`, `src/examples.js` `pick`
+  `opts.cap`), and is chosen by the shape of the line the flagged step started from as well as the problem's
+  (`exampleShape`; `shapeOf` reads `takeMore`, `subNeg`, `negStart` from a number-only line of two numbers; one extra
+  example in `data/examples.json` `extra`, shown only for its shape); `steps-config.js` `slipMoves` names the move an
+  example for a slip must show. Hint 1 on a number-only sign slip asks about the number written (`numberQuestion`,
+  `kh-number-sign-q`). Hint 4: `guided` ends with the move's name; the sentence after it is the move's description,
+  nothing for a move in `guided.nameOnly`, or on a number-only line of two numbers one sentence built from the line
+  (`StepCheckSteps.numberStep`, `guided-from-left` / `guided-from-right`), through the leak guard.
+  (5) The AI coach: `aiHint` also asks `src/brief.js` `fixIn` (`aiFix`), and a hint that writes out a line the engine
+  accepts in place of the flagged line is replaced by the built-in hint (the guard log says so); an AI example's one
+  sentence is left off for the same reason. It only ever makes the coach stricter.
+  A new mistake also needs: its number at the end of `MISTAKES` in `src/cardcode.js`, warm-ups in
+  `data/warmups.json`, a board question in `scripts/reteach-data.js` when its question names a line, Spanish words in
+  `es.mistakes` and an `mt-` phrase in both languages, and `find.notChoices` when its label is wide. Tested by
+  `test/run.js`, `test/visuals.js`, `test/examples.js`, `test/steps.js`, `test/brief.js`, `test/slip-families.js`
+  (two more families) and `E2E_ONLY=fixes-slips` (the "Step Q3" block).
 - Keeping progress (trial step 4, `src/app.js` near the save code): "Have a save code?" on the Practice tab (`#pr-save`,
   `prSaveRender`, `prSaveLoad` through the tree box's `loadCode`; a closed `details` above "Pick a problem", until a code
   is loaded (it stays through the visit, so a Check moves nothing above line 1); the `prs-sum` key and the save box's words) and the
@@ -622,6 +712,9 @@ this one describes the layout at more length, file by file. If they disagree, th
   taken away; the line under "You solved it" says which, the bar under the tree says both amounts; the rocket's
   upgrades count a helped solve at `upgrades.helpedWeight` (0.5) through `meta.helped`, a per-visit count the save
   code does not carry (a loaded code's solves count fully). `path(ids, w, statusOf, isStuck)` skips stuck skills.
+  Step R7: `nextUp(cur, { cat, statusOf, path, steer })` gives "Next on your path" for the skill the student is on, as
+  `{ id, kind }`: `opens` (the first skill it opens, locked or not), else `region` (the next open one of its region), else
+  `also` ("Also open"), or null.
   Step D2 (the grading audit's B.5): the `fixed` kind (a flagged line fixed with no help, once 10 XP) is deleted from
   `game.xp`, with its `gameXp('fixed')` call and the string `game-xp-with-fix`; `attempt` (2, a problem's first check)
   stays. A slip fixed alone and then solved earns 2 + 10 = 12, what a clean solve earns and never more. A kind that is
@@ -774,6 +867,10 @@ this one describes the layout at more length, file by file. If they disagree, th
   (`readsGzip`: "gzip;q=0" refuses it) and plain to any other; the page is the same after unzipping.
 - `server/classes.js` – class totals for the teacher dashboard: counts per class code
   per day in one JSON file, deleted after 30 days, dashboard key stored as a hash.
+  A day holds five kinds of count and no other key (`DAY_KEYS`: `finished`, `unfinished`, `mistakes`, `slips`,
+  `paths`): the loader keeps exactly these, and checks `slips` and `paths` against the known ids and words (a damaged
+  map is dropped alone, with one log line; until the fix step of December 2026 `paths` was not kept, so a restart
+  lost it). A new kind of count goes in `DAY_KEYS` with its own check, and `test/server.js` restarts a store on it.
   Messages with any field beyond `code, problem, outcome, was, mistakes, path` are refused. Trial step 6: `path` (with
   `finished` only, one of `PATHS`: `clean`, `alone`, `help`, `shown`, `answer`; `attemptPath` in `src/app.js` from the
   attempt's help and slips, the tree's own `solveHelp`) is counted per day (`day.paths`) and summed in each period's
@@ -1562,7 +1659,8 @@ this one describes the layout at more length, file by file. If they disagree, th
   stored or sent. Tested by `test/review.js` (in `npm test`, about 15 seconds) and `test/e2e.js` (4z,
   `E2E_ONLY=review`).
 - `src/session.js` – "Today's session" (six improvements, Part 2, item 5): one ready-made session on ONE target skill.
-  `target({ startHere, path, statusOf })` (the check-up's first starting-point skill that is not done, else the next on
+  `target({ startHere, worked, path, statusOf })` (the check-up's first starting-point skill that is not done, else the
+  skill last worked on this visit while it is open (step R7, `youNow` in `src/app.js`), else the next on
   the path), `primary()` (the ONE primary start button of a tab: the session, for a new student too; the quick check-up is optional
   and never a tab's start button, since November 2026; since December 20, 2026 the full page opens on it first, below
   under "The opening check-up"),
@@ -1813,7 +1911,7 @@ this one describes the layout at more length, file by file. If they disagree, th
   the same solves inside and outside a session giving the same save code, XP, teacher rows and five-field class
   messages, Spanish, 320 px, dark, forced colors, nothing stored or sent).
 - `test/aria/`, screen readers (six improvements, Part 4, item 7b; `test/e2e.js` section 4ac, `E2E_ONLY=aria`, about 15
-  seconds): 26 YAML files (step R5 added `1-solved`, the solved band, and `6-session-closing`; step R6 the notes at the top of a session's sheet, `6-session-practice-note` and `6-session-one-more-notes`), one per snapshot, named for its flow (1 type a problem and check it, 2 the hint ladder, 3 the
+  seconds): 27 YAML files (step R5 added `1-solved`, the solved band, and `6-session-closing`; step R6 the notes at the top of a session's sheet, `6-session-practice-note` and `6-session-one-more-notes`; step R7 added `3-you-are-here`, the strip over the map, and recorded flow 3 again), one per snapshot, named for its flow (1 type a problem and check it, 2 the hint ladder, 3 the
   tree's world map and one region, 4 a quick check-up card and its question, 5 "Find the mistake", 6 "Today's
   session", 7 a Regents-format question, 8 the teacher's card). Each is `locator.ariaSnapshot()` of the smallest region
   that holds the flow (plain Playwright; no `@playwright/test`), on a page with a fixed run of random numbers and a
@@ -1866,7 +1964,7 @@ this one describes the layout at more length, file by file. If they disagree, th
   says whether a later line keeps the line before it (so a line that continues a slip correctly is not a new slip).
   `src/app.js` marks the line (`lookLine`: a wavy underline under the part, the "look again" marker, screen-reader
   words) and counts tries (`state.look`): at `tries.name` tries (`src/steps-config.js`; 1 since October 27, 2026, so
-  right away, the opening sample included) the slip is named (`look-named`, "The slip: …", the `mt-` phrases) with the engine's reason
+  right away, the opening sample included) the slip is named (`look-named`, "Look at: …" since step Q3, the `mt-` phrases) with the engine's reason
   sentence when it says more than the general "Line n doesn't follow from line m" (since the redesign's second pass the
   heading already names the line, so that one is not said again), and the coach box opens with the picture card and the hint ladder behind "I'd like a hint"; with `tries.name`
   at 2 the first check only marks; at `tries.warm` (3) a try that doesn't work opens
@@ -2181,7 +2279,7 @@ npm run check        # build + engine tests + browser tests
 npm run test:e2e                               # build + browser tests only (about 15 minutes)
 E2E_ONLY=find node test/e2e.js                 # one browser section alone, after a build. The names: aria, both,
                      # asking, cardcode, classes, explorer, find, frame, lost, gloss, handoff, natural, own, pacing, quick, regents, review, school, links, links-plus, print, print-more, reteach, brief, regents-day, save-line, learn, small, selfhost, guess, keep, regents-link, measure, session, shipped, size, speak, teacher-app, teacher-look, trail, used, win,
-                     # usedcredit, fixes and fixes-…, look-…, feel-1-1 to feel-1-5, feel-2-1 to feel-2-5, feel-3-1
+                     # usedcredit, tree-trail, tree-review, fixes and fixes-…, look-…, feel-1-1 to feel-1-5, feel-2-1 to feel-2-5, feel-3-1
                      # to feel-3-4, feel-4-1 to feel-4-15, dec-1, dec-3, dec-6, dec-7, dec-9 (the E2E_ONLY === lines near the end of
                      # test/e2e.js are the list)
 E2E_ONLY=aria node test/e2e.js                 # the screen-reader snapshots alone (test/aria/)

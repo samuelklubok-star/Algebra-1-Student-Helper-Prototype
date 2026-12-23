@@ -1,47 +1,42 @@
-- main:
-  - region "Equations and inequalities":
-    - navigation "Regions":
-      - button "World map"
-      - 'button "Before: Expressions and polynomials"'
-      - 'button "Next: Systems"'
-    - heading "Equations and inequalities" [level=3]
-    - paragraph: 15 skills, climbing from the bottom up. “Needs” under a skill names what it needs from another region. Arrow keys move between skills.
-    - paragraph: "A quick check for this region: just a few cards."
-    - button "Check this region"
-    - button "Not now"
-    - button "Solve a linear equation with fraction or decimal coefficients. Locked.": Solve a linear equation with fraction or decimal coefficients Locked
-    - list "Needs from other regions":
-      - listitem: "Needs: Multiply and divide fractions · Ground work (grades 6–8)"
-      - listitem: "Needs: Add and subtract fractions with unlike denominators · Ground work (grades 6–8)"
-    - button "Recognize a linear equation with no solution or infinitely many solutions. Locked.": Recognize a linear equation with no solution or infinitely many solutions Locked
-    - button "Justify each step of solving an equation with a property. Locked.": Justify each step of solving an equation with a property Locked
-    - button "Interpret the solution of an equation or inequality in context. Locked.": Interpret the solution of an equation or inequality in context Locked
-    - list "Needs from other regions":
-      - listitem: "Needs: Choose a sensible level of accuracy when reporting an answer · Numbers and roots"
-    - button "Solve a linear equation whose coefficients are letters. Locked.": Solve a linear equation whose coefficients are letters Locked
-    - list "Needs from other regions":
-      - listitem: "Needs: Factor out the greatest common factor · Expressions and polynomials"
-    - button "Solve a compound inequality (and / or). Locked. Bonus.": Solve a compound inequality (and / or) Locked Bonus
+- region "Equations and inequalities":
+  - button "World map"
+  - group: What the marks mean
+  - region "Find a skill":
+    - text: Find a skill
+    - searchbox "Find a skill"
+    - text: Type part of a skill name. Press Enter to go to the first one, or the down arrow to pick one.
+  - heading "Equations and inequalities" [level=3]
+  - paragraph: 15 skills. Start at the top and work your way down. Arrow keys move between skills.
+  - navigation "Regions":
+    - 'button "Before: Expressions and polynomials"'
+    - 'button "Next: Systems"'
+  - paragraph:
+    - text: "Opens after 3 skills. Start with:"
+    - button "Add and subtract integers"
+  - paragraph: "A quick check for this region: just a few cards."
+  - button "Check this region"
+  - button "Not now"
+  - paragraph: Pick a skill to see what it needs first and what it opens up.
+  - group "Row 1":
+    - text: Row 1
+    - button "Solve a two-step linear equation. Locked.": Solve a two-step linear equation Locked
+  - group "Row 2":
+    - text: Row 2
+    - button "Solve a linear equation that needs like terms combined first. Locked.": Solve a linear equation that needs like terms combined first Locked
+    - button "Write a one-variable linear equation for a real-world situation. Locked.": Write a one-variable linear equation for a real-world situation Locked
+    - button "Solve a two-step linear inequality. Locked.": Solve a two-step linear inequality Locked
+    - button "Rewrite a formula or a two-variable equation to solve for a given variable. Locked.": Rewrite a formula or a two-variable equation to solve for a given variable Locked
+  - group "Row 3":
+    - text: Row 3
     - button "Solve a linear equation that needs the distributive property. Locked.": Solve a linear equation that needs the distributive property Locked
-    - list "Needs from other regions":
-      - listitem: "Needs: Distribute a negative number over a sum or difference · Ground work (grades 6–8)"
     - button "Solve a linear equation with variables on both sides. Locked.": Solve a linear equation with variables on both sides Locked
     - button "Solve a linear inequality that requires reversing the sign. Locked.": Solve a linear inequality that requires reversing the sign Locked
     - button "Write a one-variable linear inequality for a real-world situation. Locked.": Write a one-variable linear inequality for a real-world situation Locked
-    - list "Needs from other regions":
-      - listitem: "Needs: Use inequality symbols and graph a simple inequality on a number line · Ground work (grades 6–8)"
-    - button "Solve a linear equation that needs like terms combined first. Locked.": Solve a linear equation that needs like terms combined first Locked
-    - list "Needs from other regions":
-      - listitem: "Needs: Combine like terms in a linear expression · Ground work (grades 6–8)"
-    - button "Write a one-variable linear equation for a real-world situation. Locked.": Write a one-variable linear equation for a real-world situation Locked
-    - list "Needs from other regions":
-      - listitem: "Needs: Translate a verbal phrase into an algebraic expression · Ground work (grades 6–8)"
-    - button "Solve a two-step linear inequality. Locked.": Solve a two-step linear inequality Locked
-    - list "Needs from other regions":
-      - listitem: "Needs: Use inequality symbols and graph a simple inequality on a number line · Ground work (grades 6–8)"
-    - button "Rewrite a formula or a two-variable equation to solve for a given variable. Locked.": Rewrite a formula or a two-variable equation to solve for a given variable Locked
-    - list "Needs from other regions":
-      - listitem: "Needs: Multiply and divide fractions · Ground work (grades 6–8)"
-    - button "Solve a two-step linear equation. Locked.": Solve a two-step linear equation Locked
-    - list "Needs from other regions":
-      - listitem: "Needs: Solve a one-step linear equation · Ground work (grades 6–8)"
+  - group "Row 4":
+    - text: Row 4
+    - button "Solve a linear equation with fraction or decimal coefficients. Locked.": Solve a linear equation with fraction or decimal coefficients Locked
+    - button "Recognize a linear equation with no solution or infinitely many solutions. Locked.": Recognize a linear equation with no solution or infinitely many solutions Locked
+    - button "Justify each step of solving an equation with a property. Locked.": Justify each step of solving an equation with a property Locked
+    - button "Interpret the solution of an equation or inequality in context. Locked.": Interpret the solution of an equation or inequality in context Locked
+    - button "Solve a linear equation whose coefficients are letters. Locked.": Solve a linear equation whose coefficients are letters Locked
+    - button "Solve a compound inequality (and / or). Locked. Bonus.": Solve a compound inequality (and / or) Locked Bonus

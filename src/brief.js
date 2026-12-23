@@ -86,6 +86,17 @@
     return null;
   }
 
+  // Step Q3 (the AI coach's hints, src/app.js aiHint): the same question for a check result the page holds. The first
+  // piece of math in a text that the engine accepts in place of the first flagged line of r (the corrected line, or a
+  // later line of the right work), else null. opts: the options the page checked with (a story problem).
+  function fixIn(S, text, r, opts) {
+    if (!S || !r || !r.ok || !(r.firstWrong >= 0) || !r.lines || !r.problem || !r.problem.raw) return null;
+    var n = r.firstWrong, problem = r.problem.raw, before = [], seen = [tight(S, problem)], k;
+    for (k = 0; k < n; k++) before.push(lineText(S, r.lines[k]));
+    r.lines.forEach(function (l) { if (l && l.raw) seen.push(tight(S, l.raw)); });
+    return tellsFix(S, text, problem, before, seen, n, opts);
+  }
+
   function make(r, ctx) {
     ctx = ctx || {};
     var S = ctx.S, D = ctx.D, NX = ctx.NX;
@@ -160,5 +171,5 @@
     return rows;
   }
 
-  return { make: make, words: words, mathPieces: mathPieces, tellsFix: tellsFix, WHERE: WHERE };
+  return { make: make, words: words, mathPieces: mathPieces, tellsFix: tellsFix, fixIn: fixIn, WHERE: WHERE };
 });

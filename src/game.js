@@ -135,6 +135,36 @@
     return { ids: list, from: 'none', unit: unit, under: under };
   }
 
+  // "Next on your path" beside "You are here" (step R7, after review): what comes after the skill `cur` the student is on.
+  // nextUp(cur, o) -> { id, kind } or null. o: cat (src/progress.js catalog), statusOf(id), path (the page's path: never a
+  // done or stuck skill), steer (a class unit steers the path: its skills come first).
+  //   kind 'opens':  a skill that finishing `cur` opens: `cur` is the only skill it still needs. The path's own unit first
+  //                  while it steers, then cur's region, then the path's order
+  //   kind 'region': with none, the next skill of cur's region that can be practiced now, in the path's order
+  //   kind 'also':   with neither, another skill that can be practiced now, wherever it is: "Also open", never "next"
+  // A student working on systems is never sent "next" to integers.
+  function nextUp(cur, o) {
+    o = o || {};
+    var cat = o.cat, path = o.path || [], statusOf = typeof o.statusOf === 'function' ? o.statusOf : function () { return null; };
+    if (!cur || !cat || !cat.byId || !cat.byId[cur]) return null;
+    var unit = cat.byId[cur].unit;
+    var past = function (id) { var s = statusOf(id); return s === 'done' || s === 'refresh' || s === 'soon'; };   // (a coming-soon skill never blocks)
+    var now = function (id) { var s = statusOf(id); return s === 'open' || s === 'working'; };
+    var at = function (id) { var i = path.indexOf(id); return i < 0 ? path.length + cat.ids.indexOf(id) : i; };
+    var opens = cat.ids.filter(function (id) {
+      var needs = cat.byId[id].prerequisites || [];
+      return needs.indexOf(cur) >= 0 && !past(id) && needs.every(function (p) { return p === cur || !cat.byId[p] || past(p); });
+    }).sort(function (a, b) {
+      var steer = o.steer ? (path.indexOf(a) < 0 ? 1 : 0) - (path.indexOf(b) < 0 ? 1 : 0) : 0;
+      return steer || (cat.byId[a].unit === unit ? 0 : 1) - (cat.byId[b].unit === unit ? 0 : 1) || at(a) - at(b);
+    });
+    if (opens.length) return { id: opens[0], kind: 'opens' };
+    var rest = path.filter(function (id) { return id !== cur && cat.byId[id] && now(id); });
+    var near = rest.filter(function (id) { return cat.byId[id].unit === unit; });
+    if (near.length) return { id: near[0], kind: 'region' };
+    return rest.length ? { id: rest[0], kind: 'also' } : null;
+  }
+
   function xp(meta, kind) {
     var m = copy(meta);
     m.xp = (m.xp || 0) + (G.xp[kind] || 0);
@@ -245,6 +275,6 @@
     return { day: today, skill: pathIds[0] || null, need: G.quest.problems, refresh: leastFresh || null, solved: 0, refreshed: false, done: false };
   }
 
-  return { weights: weights, regentsReady: regentsReady, readyView: readyView, path: path, pace: pace, xp: xp, namedXp: namedXp, dayDone: dayDone, streakNow: streakNow, carry: carry, abilitiesFor: abilitiesFor,
+  return { weights: weights, regentsReady: regentsReady, readyView: readyView, path: path, pace: pace, nextUp: nextUp, xp: xp, namedXp: namedXp, dayDone: dayDone, streakNow: streakNow, carry: carry, abilitiesFor: abilitiesFor,
     rocketParts: rocketParts, rocket: rocket, bosses: bosses, quest: quest, category: category, days: days, config: G };
 }));

@@ -73,17 +73,33 @@
   var SHAPE_FRAC = /\(\s*\d+\s*\/\s*\d+\s*\)\s*[a-z]|\b\d*\s*[a-z]\s*\/\s*\d+|[½⅓¼⅔¾]\s*[a-z]/i;
   var SHAPE_LEAST = /\bat least\b|\bno less than\b|\bal menos\b|\bcomo m[ií]nimo\b/i;
   var SHAPE_MOST = /\bat most\b|\bno more than\b|\bcomo m[aá]ximo\b|\ba lo sumo\b|\bno m[aá]s de\b/i;
+  // Step Q3 (student-persona-6): a number-only line that is two numbers, one added to or taken from the other, by its
+  // shape: takeMore (a − b with b the bigger and neither negative: 22 − 62 ends below zero), subNeg (a negative number
+  // taken away: 5 − (−2)), negStart (it starts below zero: −7 + 3). Read from the expression as written, a verb in
+  // front left off; never from an answer. null for anything else (a letter, × or ÷, three numbers).
+  function numberShape(line) {
+    var n = String(line || '').replace(/[−‒–]/g, '-').replace(/^\s*[A-Za-z\u00C0-\u024F:\s]+(?=[-\d(])/, '').replace(/\s+/g, '');
+    var m = /^(-?\d+(?:\.\d+)?|\(-\d+(?:\.\d+)?\))([+-])(-?\d+(?:\.\d+)?|\(-\d+(?:\.\d+)?\))$/.exec(n);
+    if (!m) return null;
+    var a = Number(m[1].replace(/[()]/g, '')), b = Number(m[3].replace(/[()]/g, ''));
+    if (m[2] === '-' && b < 0) return 'subNeg';
+    if (m[2] === '-' && a >= 0 && b > a) return 'takeMore';
+    if (a < 0 && b >= 0) return 'negStart';
+    return null;
+  }
   function shapeOf(text) {
     var t = String(text || '');
-    var o = { frac: SHAPE_FRAC.test(t), atLeast: SHAPE_LEAST.test(t), atMost: SHAPE_MOST.test(t) };
-    return o.frac || o.atLeast || o.atMost ? o : null;
+    var o = { frac: SHAPE_FRAC.test(t), atLeast: SHAPE_LEAST.test(t), atMost: SHAPE_MOST.test(t) }, any = o.frac || o.atLeast || o.atMost;
+    t.split('\n').forEach(function (ln) { var k = numberShape(ln); if (k) { o[k] = true; any = true; } });
+    return any ? o : null;
   }
   function exShape(ex) { return shapeOf([ex.problem, ex.story || '', ex.storyEs || ''].join(' \n ')); }
   function shapeMatch(ex, shape) {
     var e = exShape(ex);
     if (!e || !shape) return false;
     if ((ex.steps || []).some(function (st) { return st.move === 'clear-fractions' || st.move === 'flip-inequality'; })) return false;
-    return (shape.frac && e.frac) || (shape.atLeast && e.atLeast) || (shape.atMost && e.atMost);
+    return !!((shape.frac && e.frac) || (shape.atLeast && e.atLeast) || (shape.atMost && e.atMost) ||
+      (shape.takeMore && e.takeMore) || (shape.subNeg && e.subNeg) || (shape.negStart && e.negStart));
   }
   function skillsWithExamples() { return Object.keys(data().skills); }
   function dropped() { return (data().dropped || []).slice(); }
@@ -427,24 +443,37 @@
       var items = pool.map(function (ex) { return { ex: ex, fit: fits(ex, P, opts) }; }).filter(function (x) { return x.fit.ok && (!opts.shows || showsMove(x.ex, opts.shows)); }).map(function (x) { return x.ex; });
       if (!items.length) continue;
       items.sort(function (a, b) { return levelIndex(a.level) - levelIndex(b.level); });
-      var want = levelIndex(opts.level || 'typical'), at = 0, best = 99, fresh = items.some(function (ex) { return !seenHas(opts.seen, ex); });
+      // Step Q3 (student-persona-6): opts.cap ('typical' on a flagged line): the card never opens on an example above
+      // that level, so help on a line that went off starts with the usual example or an easier one ("Show a harder one"
+      // still steps to the harder one). A skill whose only fitting examples are above the cap is passed over.
+      var capAt = opts.cap ? levelIndex(opts.cap) : 99, opens = function (ex) { return levelIndex(ex.level) <= capAt; };
+      if (!items.some(opens)) continue;
+      var want = Math.min(levelIndex(opts.level || 'typical'), capAt), at = -1, best = 99, fresh = items.some(function (ex) { return opens(ex) && !seenHas(opts.seen, ex); });
       // K07: with opts.shape, an example of the same shape comes first (with no clear-the-fractions or flip step), the
       // level nearest the one asked; with none of that shape, the choice below as before
-      var shaped = opts.shape ? items.filter(function (ex) { return shapeMatch(ex, opts.shape); }) : [];
+      var shaped = opts.shape ? items.filter(function (ex) { return opens(ex) && shapeMatch(ex, opts.shape); }) : [];
       if (shaped.length) {
         var sAt = -1, sBest = 99, sFresh = shaped.some(function (ex) { return !seenHas(opts.seen, ex); });
         items.forEach(function (ex, j) { if (shaped.indexOf(ex) < 0) return; var d = Math.abs(levelIndex(ex.level) - want); if (d < sBest && !(sFresh && seenHas(opts.seen, ex))) { sBest = d; sAt = j; } });
         // (review) the other example of the chosen one's level leaves the list, so "Show an easier one" / "Show a harder
         // one" always step to another level, as their words say
         if (sAt >= 0) {
-          var chosen = items[sAt], lv = levelIndex(chosen.level);
-          var kept = items.filter(function (ex) { return ex === chosen || levelIndex(ex.level) !== lv; });
+          // (Step Q3: an extra example shows only as the one chosen for its shape, so the list keeps one per level)
+          var chosen = items[sAt], lv = levelIndex(chosen.level), extras = extraFor(list[i]);
+          var kept = items.filter(function (ex) { return ex === chosen || (levelIndex(ex.level) !== lv && extras.indexOf(ex) < 0); });
           return { skill: list[i], items: kept, at: kept.indexOf(chosen) };
         }
       }
+      // (Step Q3) with none of that shape, the extras leave the list: they are for their shape only
+      if (opts.shape) {
+        var own = extraFor(list[i]);
+        items = items.filter(function (ex) { return own.indexOf(ex) < 0; });
+        if (!items.some(opens)) continue;
+        fresh = items.some(function (ex) { return opens(ex) && !seenHas(opts.seen, ex); });
+      }
       // the level asked for, or the nearest; an example already seen this visit only when every one of them was
-      items.forEach(function (ex, j) { var d = Math.abs(levelIndex(ex.level) - want); if (d < best && !(fresh && seenHas(opts.seen, ex))) { best = d; at = j; } });
-      return { skill: list[i], items: items, at: at };
+      items.forEach(function (ex, j) { var d = Math.abs(levelIndex(ex.level) - want); if (opens(ex) && d < best && !(fresh && seenHas(opts.seen, ex))) { best = d; at = j; } });
+      return { skill: list[i], items: items, at: at < 0 ? 0 : at };
     }
     return null;
   }

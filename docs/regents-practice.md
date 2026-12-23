@@ -238,6 +238,7 @@ The 83 mistakes: 22 computational, 56 conceptual, 1 rounding, 4 graphing. 26 row
 | `add-across-fractions` | Added the tops and the bottoms | conceptual | Tops and bottoms added: a different, untrue rule. |  |
 | `fraction-divide-flip` | Divided fractions without flipping the second one | conceptual | Dividing fractions without the reciprocal: the procedure is missing a step. |  |
 | `inverse-inside-side` | Took a term away inside one side instead of combining | conceptual | A term taken away inside one side as if it were being undone: two procedures confused. |  |
+| `combine-numbers` | Got a different total for the plain numbers on one side | computational | The plain numbers of one side added to another total, the letter terms and the method right: a slip in the arithmetic. | please confirm |
 | `slope-flipped` | Put the change in x over the change in y | conceptual | Change in x over change in y: the formula upside down ('using the incorrect formula' is the Rating Guide's example). |  |
 | `rate-ignores-x-step` | Used the change in y without dividing by the change in x | conceptual | The change in y used as the slope with no division: the formula is not used. |  |
 | `variable-canceled-to-zero` | Wrote x = 0 when the x terms canceled | conceptual | x = 0 written when the x terms canceled: what the last line means. |  |

@@ -187,6 +187,20 @@ mockup's 64rem, so the check-up and the session have one width; the session's ba
 closing screen, where they fit; a session's sheet has the coach's card under the line, not in a right
 column.
 
+Step R7 rebuilt the Skill tree tab (built beside the other steps, ahead of R6): a "You are here" strip over the map
+(the rocket with a near goal, XP, today's quest as a chip, one filled button, the check-up's small button, "Next on
+your path" as a button); the world map as labelled tier rows of real cards at every width, the start row first, with
+no roads; a region as a climb with the path so far beside its rows, its columns kept when the drawer opens and links
+drawn for the picked skill only; skill cards drawn for long names with one state, one flag and
+one mark; a drawer that leads with the skill's sentence and a short checklist; "Regents ready" on a card with its
+button and switches. Where it differs from the mockup: one view at a time (the map, then a region; the mockup showed
+both side by side), the start row at the top, no lines at rest, the app's own rocket drawing, and headings on the
+heading scale in place of small capital labels. After its design review: one answer to where the student is in every
+place, in pink only once something shows it ("Start here today" before that); a drawer whose title and button never
+leave the window; a pick that marks and links its direct needs and openings only; names cut between words; white cards,
+so green means done; every region from its first row down, like the map; and the rocket as a small filled picture in
+the mockup's style. `docs/design-system.md`, "The skill tree tab", has the rules.
+
 Step R8 gave the other ways to practice one frame: Find the mistake, "Which move comes first?", Regents practice, My own
 problem, Like terms practice and a word problem's asking steps. Each takes the practice sheet's place, so the left edge
 and the width stay when a student goes from one to another, with one label, one title, one problem style, one choice

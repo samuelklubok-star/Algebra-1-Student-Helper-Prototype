@@ -1,14 +1,42 @@
-- main:
-  - region "World map":
-    - heading "World map" [level=3]
-    - button "Ground work (grades 6–8). 0 of 21 done. You are here. Today’s quest. Open this region. Everything starts here.": Ground work (grades 6–8) 0 of 21 done You are here Today’s quest Everything starts here.
-    - button "Numbers and roots. 0 of 7 done. Open this region.": Numbers and roots 0 of 7 done
-    - button "Expressions and polynomials. 0 of 16 done. Open this region.": Expressions and polynomials 0 of 16 done
-    - button "Equations and inequalities. 0 of 15 done. Open this region.": Equations and inequalities 0 of 15 done
-    - button "Functions. 0 of 16 done. Open this region.": Functions 0 of 16 done
-    - button "Systems. 0 of 10 done. Open this region.": Systems 0 of 10 done
-    - button "Lines and graphs. 0 of 9 done. Open this region.": Lines and graphs 0 of 9 done
-    - button "Growth and decay. 0 of 9 done. Open this region.": Growth and decay 0 of 9 done
-    - button "Patterns and sequences. 0 of 6 done. Open this region.": Patterns and sequences 0 of 6 done
-    - button "Data and statistics. 0 of 14 done. Open this region.": Data and statistics 0 of 14 done
-    - button "Quadratics. 0 of 18 done. Open this region.": Quadratics 0 of 18 done
+- region "World map":
+  - heading "World map" [level=3]
+  - group: What the marks mean
+  - region "Find a skill":
+    - text: Find a skill
+    - searchbox "Find a skill"
+    - text: Type part of a skill name. Press Enter to go to the first one, or the down arrow to pick one.
+  - region "Start here":
+    - heading "Start here" [level=4]
+    - list:
+      - listitem:
+        - button "Ground work (grades 6–8). 0 of 21 done. Start here today. Today’s quest. Open this region. Everything starts here.": Ground work (grades 6–8) 0 of 21 done Start here today
+    - paragraph: Everything starts here.
+  - region "First level":
+    - heading "First level" [level=4]
+    - list:
+      - listitem:
+        - button "Numbers and roots. 0 of 7 done. Locked. Open this region.": Numbers and roots 0 of 7 done Locked
+      - listitem:
+        - button "Expressions and polynomials. 0 of 16 done. Locked. Open this region.": Expressions and polynomials 0 of 16 done Locked
+      - listitem:
+        - button "Equations and inequalities. 0 of 15 done. Locked. Open this region.": Equations and inequalities 0 of 15 done Locked
+      - listitem:
+        - button "Functions. 0 of 16 done. Locked. Open this region.": Functions 0 of 16 done Locked
+  - region "Second level":
+    - heading "Second level" [level=4]
+    - list:
+      - listitem:
+        - button "Systems. 0 of 10 done. Locked. Open this region.": Systems 0 of 10 done Locked
+      - listitem:
+        - button "Lines and graphs. 0 of 9 done. Locked. Open this region.": Lines and graphs 0 of 9 done Locked
+      - listitem:
+        - button "Growth and decay. 0 of 9 done. Locked. Open this region.": Growth and decay 0 of 9 done Locked
+      - listitem:
+        - button "Patterns and sequences. 0 of 6 done. Locked. Open this region.": Patterns and sequences 0 of 6 done Locked
+  - region "Top level":
+    - heading "Top level" [level=4]
+    - list:
+      - listitem:
+        - button "Quadratics. 0 of 18 done. Locked. Open this region.": Quadratics 0 of 18 done Locked
+      - listitem:
+        - button "Data and statistics. 0 of 14 done. Locked. Open this region.": Data and statistics 0 of 14 done Locked

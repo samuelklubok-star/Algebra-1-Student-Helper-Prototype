@@ -4,7 +4,7 @@
     - button "Line 1"
     - text: ": look again."
   - paragraph:
-    - text: "The slip: moving a"
+    - text: "Look at: moving a"
     - button "term"
     - text: over.
   - text: Coach

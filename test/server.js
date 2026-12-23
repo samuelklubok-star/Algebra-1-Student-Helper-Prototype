@@ -154,6 +154,88 @@ const PNG = Buffer.from('89504e470d0a1a0a', 'hex').toString('base64');
       const P7 = tot.body.periods['7'];
       ok('path: the totals count each path, an event with none counted as finished only', JSON.stringify(P7.paths) === JSON.stringify({ clean: 1, alone: 2, help: 1, shown: 1, answer: 1 }) && P7.finished['lin-1'] === 6 && P7.finished['lin-2'] === 1, P7);
     });
+
+    // A restart keeps the paths (the fix step, December 2026). The loader kept four kinds of count for each day and
+    // deleted every other key, this fifth kind with them: each restart of the server lost how the problems of the days
+    // before it were finished, from the dashboard, from its CSV and, at the next write, from the file.
+    {
+      const DAY = 24 * 60 * 60 * 1000;
+      let clock = Date.UTC(2026, 9, 5, 15, 0, 0);            // 5 October 2026, 15:00 UTC
+      const cls = tempClasses();
+      let code, key;
+      const pathsOnDisk = () => { const c = JSON.parse(fs.readFileSync(cls.file, 'utf8')).classes[code]; return c ? Object.keys(c.days).sort().map((d) => d + ' ' + JSON.stringify(c.days[d].paths || null)).join(' | ') : 'no class'; };
+      await withServer({ classes: cls, now: () => clock }, async (base) => {
+        const made = await call(base, 'POST', '/api/class');
+        code = made.body.code; key = made.body.key;
+        for (const p of ['clean', 'alone', 'alone', 'help']) await call(base, 'POST', '/api/class/event', { code, problem: 'lin-1', outcome: 'finished', path: p });
+        clock += 2 * DAY;
+        await call(base, 'POST', '/api/class/event', { code, problem: 'lin-2', outcome: 'finished', path: 'shown', mistakes: ['sign-slip'] });
+      });
+      const before = pathsOnDisk();
+      ok('path, restart: when the server stops, the file holds each day\'s paths', before === '2026-10-05 {"clean":1,"alone":2,"help":1} | 2026-10-07 {"shown":1}', before);
+      await withServer({ classes: cls, now: () => clock }, async (base, logs, server) => {
+        const totals = async () => (await call(base, 'GET', '/api/class/' + code + '/totals', undefined, key)).body;
+        let tot = await totals();
+        ok('path, restart: a new server on the same file still has today\'s paths in the dashboard\'s reply', JSON.stringify(tot.periods.today.paths) === '{"shown":1}' && tot.periods.today.finished['lin-2'] === 1, tot.periods.today);
+        ok('path, restart: and the paths of the day before it, summed for the last 7 and 30 days', JSON.stringify(tot.periods['7'].paths) === '{"clean":1,"alone":2,"help":1,"shown":1}' && JSON.stringify(tot.periods['30'].paths) === JSON.stringify(tot.periods['7'].paths) &&
+          JSON.stringify(tot.periods.yesterday.paths) === '{"clean":1,"alone":2,"help":1}', tot.periods);
+        ok('path, restart: the other counts are there as before (finished, mistakes)', tot.periods['7'].finished['lin-1'] === 4 && tot.periods['7'].finished['lin-2'] === 1 && tot.periods['7'].mistakes['sign-slip'] === 1, tot.periods['7']);
+        ok('path, restart: reading the file logged nothing about it', !/paths|damaged/.test(JSON.stringify(logs)), JSON.stringify(logs).slice(0, 300));
+        // a problem finished after the restart adds to the day's paths, and the next write keeps every day's
+        await call(base, 'POST', '/api/class/event', { code, problem: 'lin-2', outcome: 'finished', path: 'shown' });
+        server.classes.flush();
+        tot = await totals();
+        ok('path, restart: a problem finished after the restart adds to the same day\'s paths, and the next write keeps the earlier day\'s too',
+          JSON.stringify(tot.periods.today.paths) === '{"shown":2}' && pathsOnDisk() === '2026-10-05 {"clean":1,"alone":2,"help":1} | 2026-10-07 {"shown":2}', pathsOnDisk());
+        // the 30 days: a day's paths go with the day, as its other counts do
+        clock += 28 * DAY;                                      // 4 November: 5 October is 31 days old, 7 October is 29
+        tot = await totals();
+        ok('path, retention: after 30 days a day\'s paths are deleted with the day, from the reply and from the file; a later day keeps its own',
+          JSON.stringify(tot.periods['30'].paths) === '{"shown":2}' && !tot.periods['30'].finished['lin-1'] && pathsOnDisk() === '2026-10-07 {"shown":2}', { reply: tot.periods['30'], file: pathsOnDisk() });
+        // "Delete all class data" takes the paths with everything else
+        const del = await call(base, 'DELETE', '/api/class/' + code, undefined, key);
+        const left = fs.readFileSync(cls.file, 'utf8');
+        ok('path, delete all: the class and every path count are gone from the file at once', del.status === 200 && pathsOnDisk() === 'no class' && !/paths|shown/.test(left), left.slice(0, 200));
+      });
+    }
+
+    // A paths map that is not what the server writes (plain counts under the five words) is dropped when the file is
+    // read: that map alone, with one line in the log, as a damaged slips map is. The day's other counts stay.
+    {
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stepcheck-paths-')); tempDirs.push(dir);
+      const file = path.join(dir, 'c.json'), KEY = 'a-teacher-key-for-this-check';
+      const write = (paths) => fs.writeFileSync(file, JSON.stringify({ format: 1, classes: { ABCDEF: { keyHash: crypto.createHash('sha256').update(KEY).digest('hex'), made: '2026-12-01',
+        days: { '2026-12-09': Object.assign({ finished: { 'lin-1': 3 }, unfinished: { 'lin-2': 1 }, mistakes: { 'sign-slip': 2 }, slips: { 'lin-1 sign-slip': 2 } }, paths === undefined ? {} : { paths }) } } } }));
+      const open = () => { const logs = []; const store = CL.createClassStore({ file, now: () => Date.UTC(2026, 11, 10, 15), log: (l) => logs.push(l), tz: '' }); const t = store.totals('ABCDEF', KEY).periods['7']; return { store, logs, t }; };
+      const rest = (t) => t.finished['lin-1'] === 3 && t.unfinished['lin-2'] === 1 && t.mistakes['sign-slip'] === 2;
+      for (const [name, paths] of [['a word the server never writes', { clean: 1, lucky: 2 }], ['a count that is not a number', { clean: 'many' }], ['a count that is no finite number', { alone: null }],
+        ['a count below zero', { clean: 2, help: -1 }], ['a count that is not whole', { alone: 1.5 }], ['a list', ['clean', 'alone']], ['a word', 'clean'], ['nothing (null)', null], ['a number', 7]]) {
+        write(paths);
+        const g = open(), line = JSON.stringify(g.logs);
+        ok('path, damaged file (' + name + '): the paths map is dropped, and only it: the day\'s finished, unfinished and mistake counts stay', rest(g.t) && Object.keys(g.t.paths).length === 0, g.t);
+        ok('path, damaged file (' + name + '): one log line says a paths map was dropped, with no class code, problem or count in it', g.logs.length === 1 && /paths/.test(line) && !/ABCDEF|lin-|sign-slip|lucky|many/.test(line), line);
+        // the next write leaves the damaged map out of the file, and nothing else
+        g.store.record({ code: 'ABCDEF', problem: 'lin-1', outcome: 'finished', path: 'clean' }); g.store.flush(); g.store.close();
+        const day9 = JSON.parse(fs.readFileSync(file, 'utf8')).classes.ABCDEF.days['2026-12-09'];
+        ok('path, damaged file (' + name + '): the file written next has that day without the map and with its other counts', day9.paths === undefined && day9.finished['lin-1'] === 3 && day9.slips['lin-1 sign-slip'] === 2, day9);
+      }
+      // a map as the server writes it is kept; a day with none has none
+      write({ clean: 2, alone: 1, help: 4, shown: 1, answer: 3 });
+      let g = open();
+      ok('path, file: a map of counts under the five words is kept as it is, with nothing logged', JSON.stringify(g.t.paths) === '{"clean":2,"alone":1,"help":4,"shown":1,"answer":3}' && rest(g.t) && g.logs.length === 0, { paths: g.t.paths, logs: g.logs });
+      g.store.close();
+      write(undefined);
+      g = open();
+      ok('path, file: a day written before trial step 6 (no paths map) reads as before', Object.keys(g.t.paths).length === 0 && rest(g.t) && g.logs.length === 0, { paths: g.t.paths, logs: g.logs });
+      g.store.close();
+      // a key of a day that the store does not know is still never kept (the loader's own rule, unchanged)
+      fs.writeFileSync(file, JSON.stringify({ format: 1, classes: { ABCDEF: { keyHash: crypto.createHash('sha256').update(KEY).digest('hex'), made: '2026-12-01',
+        days: { '2026-12-09': { finished: { 'lin-1': 3 }, unfinished: { 'lin-2': 1 }, mistakes: { 'sign-slip': 2 }, paths: { alone: 1 }, names: { 'lin-1': 'a name' } } } } } }));
+      g = open();
+      g.store.record({ code: 'ABCDEF', problem: 'lin-1', outcome: 'finished' }); g.store.flush(); g.store.close();
+      const kept = Object.keys(JSON.parse(fs.readFileSync(file, 'utf8')).classes.ABCDEF.days['2026-12-09']).sort().join();
+      ok('path, file: a key of a day the server does not know is still dropped; paths is no longer one of them', kept === 'finished,mistakes,paths,unfinished' && JSON.stringify(g.t.paths) === '{"alone":1}', kept);
+    }
   }
 
   // ---------------------------------------------------------------- no third party (trial step 1)
