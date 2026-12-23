@@ -432,8 +432,112 @@
     if (!T.ok || T.sides.length !== 1 || T.sides[0].groups.length) return null;
     return T.sides[0].terms.map(function (tm) { return { label: termLabel(tm), neg: isNeg(tm), kind: kindOf(tm), start: tm.start, end: tm.end }; });
   }
-  function areaParse(lineText) {
+  // Step Q3 (help-3a). Every part of a normalized line the area model can draw (a squared group, two groups multiplied,
+  // a number or x times a group), as { start, end }, left to right; a trinomial's frame has no part of its own.
+  function areaSpans(n) {
+    var out = [], m, re;
+    var free = function (a, b) { return !out.some(function (c) { return a < c.end && b > c.start; }); };
+    if (!/\)\s*\(/.test(n)) { re = /\(([^()]+)\)\s*\^?\s*(²|2)\b/g; while ((m = re.exec(n))) out.push({ start: m.index, end: m.index + m[0].length }); }
+    re = /\(([^()]+)\)\s*\(([^()]+)\)(?!\s*[\^²³])/g;
+    while ((m = re.exec(n))) if (free(m.index, m.index + m[0].length)) out.push({ start: m.index, end: m.index + m[0].length });
+    re = /(^|[^a-z0-9)*\/])(-?\s*(?:\d+(?:\.\d+)?(?:\/\d+)?\s*)?x?)\s*\*?\s*\(([^()]+)\)(?!\s*[\^²³])/g;
+    while ((m = re.exec(n))) { var at = m.index + m[1].length; if (free(at, m.index + m[0].length)) out.push({ start: at, end: m.index + m[0].length }); }
+    // only the parts the area model reads on their own (a group of numbers alone, "(4 + 2) · 2", is no rectangle)
+    out = out.filter(function (c) { var A0 = null; try { A0 = areaParse(n.slice(c.start, c.end)); } catch (e) { A0 = null; } return !!A0 && A0.kind !== 'factor'; });
+    out.sort(function (a, b) { return a.start - b.start; });
+    return out;
+  }
+  // the two sides of a normalized line as { start, end } (one for an expression); null for a compound line
+  function plainSides(n) {
+    var re = /<=|>=|[=<>≤≥]/g, m, ops = [];
+    while ((m = re.exec(n))) ops.push({ at: m.index, end: m.index + m[0].length });
+    if (!ops.length) return [{ start: 0, end: n.length }];
+    if (ops.length !== 1) return null;
+    return [{ start: 0, end: ops[0].at }, { start: ops[0].end, end: n.length }];
+  }
+  // the written terms of a piece of a normalized line with no parentheses in it: its text cut at each + or − (a sign at
+  // the very start, or right after "*", "/" or "^", belongs to its term), as { kind } ('1' a number, else a letter term)
+  function plainTerms(text) {
+    var out = [], cur = '', i, c, prev;
+    for (i = 0; i < text.length; i++) {
+      c = text.charAt(i); prev = cur.replace(/\s+$/, '').slice(-1);
+      if ((c === '+' || c === '-') && cur.replace(/\s/g, '') && !/[*\/^]/.test(prev)) { out.push(cur); cur = c; } else cur += c;
+    }
+    out.push(cur);
+    return out.map(function (t) { return t.replace(/\s/g, ''); }).filter(function (t) { return t && t !== '+' && t !== '-'; })
+      .map(function (t) { return { kind: /[a-z]/i.test(t) ? (/\^2/.test(t) ? 'x2' : /\^/.test(t) ? 'other' : /x/.test(t) ? 'x' : 'other') : '1' }; });
+  }
+  // One side of the line before as the terms a student writes when each "number times a group" on it is opened and
+  // nothing is put together: in order, each with the group it comes from (null: a loose term). null when the side has
+  // a group of another kind (a squared group, two groups multiplied: opening those gives another number of terms).
+  function openedSlots(n, side, mine) {
+    var slots = [], at = side.start, bad = false;
+    var loose = function (a, b) { plainTerms(n.slice(a, b)).forEach(function (t) { slots.push({ from: null, kind: t.kind }); }); };
+    mine.forEach(function (c) {
+      var own = n.slice(c.start, c.end), m = /^(-?\s*(?:\d+(?:\.\d+)?(?:\/\d+)?\s*)?x?)\s*\*?\s*\(([^()]+)\)$/.exec(own);
+      if (!m) { bad = true; return; }
+      loose(at, c.start);
+      plainTerms(m[2]).forEach(function () { slots.push({ from: c, kind: null }); });
+      at = c.end;
+    });
+    if (bad) return null;
+    loose(at, side.end);
+    return slots;
+  }
+  // Which group of the line before does the marked part of the student's line come from? (help-3a: the picture drew the
+  // first group of 4(x − 1) − 2(x + 3) = 0, the one opened right, while the mark sat on the second group's term.)
+  //   { any: true }   the line before has no group the area model draws: nothing to choose (a trinomial's frame, or no
+  //                   area picture at all), as before
+  //   { part }        the group, as { start, end } of the line before, normalized
+  //   { none: true }  it can't be decided, or the marked part is not from a group: no area picture
+  // Decided three ways, in this order: term by term (the student's side has as many terms as the side before it with
+  // its groups opened: the k-th came from the k-th); by kind (one group on that side, and no loose term of the marked
+  // part's kind: a marked number can't be the loose 2x); or the whole side is that one group. span: StepCheck.locate's
+  // { start, end, text } on the student's line (null: the page has no mark).
+  function areaPart(prevLine, line, span) {
+    var n = S.normalize(prevLine), cands = areaSpans(n);
+    if (!cands.length) return { any: true };
+    if (!span || typeof span.start !== 'number' || typeof span.text !== 'string') return cands.length === 1 ? { part: cands[0] } : { none: true };
+    var pSides = plainSides(n), lSides = plainSides(span.text), k = -1;
+    if (!pSides || !lSides || pSides.length !== lSides.length) return { none: true };
+    lSides.forEach(function (sd, i) { if (span.start >= sd.start && span.end <= sd.end) k = i; });
+    if (k < 0) return cands.length === 1 ? { part: cands[0] } : { none: true };   // the whole line is marked
+    var mine = cands.filter(function (c) { return c.start >= pSides[k].start && c.end <= pSides[k].end; });
+    if (!mine.length) return { none: true };   // the marked side had no group: the slip is not in one
+    var Tl = S.terms(line), slots = openedSlots(n, pSides[k], mine);
+    if (slots && Tl.ok && Tl.normalized === span.text && Tl.sides.length === lSides.length) {
+      var ls = Tl.sides[k], hit = ls.terms.filter(function (tm) { return span.start < tm.end && span.end > tm.start; });
+      if (hit.length && slots.length === ls.terms.length) {
+        var from = [];
+        hit.forEach(function (tm) { var c = slots[ls.terms.indexOf(tm)].from; if (from.indexOf(c) < 0) from.push(c); });
+        return from.length === 1 && from[0] ? { part: from[0] } : { none: true };
+      }
+      if (hit.length && mine.length === 1) {
+        var loose = slots.filter(function (sl) { return !sl.from; }).map(function (sl) { return sl.kind; });
+        if (hit.every(function (tm) { return loose.indexOf(kindOf(tm)) < 0; })) return { part: mine[0] };
+        return { none: true };
+      }
+    }
+    var whole = function (c) { return n.slice(c.start, c.end).replace(/\s+/g, '') === n.slice(pSides[k].start, pSides[k].end).replace(/\s+/g, ''); };
+    return mine.length === 1 && whole(mine[0]) ? { part: mine[0] } : { none: true };
+  }
+  // a line with a minus in front of a term or a group, as written (the coach box draws no balance from one: help-3b)
+  function hasNegative(lineText) {
+    var T = S.terms(lineText);
+    if (!T.ok) return /[-−]/.test(S.normalize(lineText));   // a line the engine can't list term by term: any minus counts
+    return T.sides.some(function (side) { return side.terms.some(isNeg) || side.groups.some(function (g) { return g.sign < 0; }); });
+  }
+  // part: { start, end } of the normalized line (areaPart): only the group there is read, or nothing
+  function areaParse(lineText, part) {
     var n = S.normalize(lineText), m;
+    if (part && typeof part.start === 'number') {
+      var own = areaSpans(n).filter(function (c) { return c.start === part.start && c.end === part.end; });
+      if (own.length !== 1) return null;
+      var A1 = areaParse(n.slice(part.start, part.end));
+      if (!A1 || A1.kind === 'factor') return null;
+      A1.at = part.start + (A1.at || 0);
+      return A1;
+    }
     // (a + b)(c + d) and (a + b)^2 / (a + b)²
     m = /\(([^()]+)\)\s*\^?\s*(²|2)\b/.exec(n);
     if (m && !/\)\s*\(/.test(n)) { var g = sideTerms(m[1]); if (g) return { kind: 'square', rows: g, cols: g, part: pretty('(' + m[1] + ')²'), at: m.index }; }
@@ -466,7 +570,7 @@
   function area(vis, opts) {
     var cfg = configOf(opts), W = widthOf(opts, cfg);
     if (W < cfg.minWidth) return refuse('area', 'too-narrow');
-    var A = areaParse(vis.line);
+    var A = areaParse(vis.line, vis.part);
     if (!A) return refuse('area', 'shape');
     var shapes = [], labelW = 44, top = 30, left = labelW + PAD;
     if (A.kind === 'factor') {
@@ -2242,7 +2346,7 @@
   function first(list, line, opts) {
     for (var i = 0; i < (list || []).length; i++) {
       if (!SCENES[list[i]]) continue;
-      var sc = scene({ model: list[i], line: line, problem: opts && opts.problem, focus: opts && opts.focus }, opts);
+      var sc = scene({ model: list[i], line: line, problem: opts && opts.problem, focus: opts && opts.focus, part: opts && opts.part }, opts);
       if (sc.ok) return sc;
     }
     return null;
@@ -2255,6 +2359,8 @@
     scene: scene,
     draw: draw,
     first: first,
+    areaPart: areaPart,       // Step Q3: the group of the line before that a marked part came from
+    hasNegative: hasNegative, // Step Q3: a minus in front of a term or a group, as written
     texts: texts,
     leakTexts: leakTexts,
     shown: shown,

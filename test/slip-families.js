@@ -1,5 +1,5 @@
 /*
- * Slip families (Simplify review K06, piece 7): 24 families of common struggling-student slips, 40 synthetic lines each
+ * Slip families (Simplify review K06, piece 7; two more in step Q3): 26 families of common struggling-student slips, 40 synthetic lines each
  * from a fixed seed, and how often the engine names each (never test/real/). The test fails when a family's named count
  * goes below test/slip-families-baseline.json, or its count of wrong names goes above it. `--record` re-records the
  * baseline on purpose (say so in the commit), like test/size-budget.json. Usage: node test/slip-families.js [--record]
@@ -45,6 +45,11 @@ const F = {
   'order of operations: add before multiply': { exp: ['order-of-operations'], gen() { const a = ri(2, 9), b = ri(2, 9), c = ri(2, 9); return [`Simplify ${a} + ${b} · ${c}`, [`${(a + b) * c}`]]; } },
   'evaluate: coefficient squared with the base': { exp: ['order-of-operations', 'negative-square'], gen() { const a = ri(2, 5), v = ri(2, 4); return [`Evaluate ${a}x^2 for x = ${v}`, [`${a * v}^2`]]; } },
   'negative squared without parentheses': { exp: ['negative-square'], gen() { const a = ri(2, 5), v = ri(2, 5); return [`Evaluate x^2 + ${a} for x = -${v}`, [`${-v * v + a}`]]; } },
+  // Step Q3 (help-1): the plain numbers of one side put together to another total, the letter terms and the other side
+  // right. Last in the list, so the families above draw the numbers they always drew. (b is never c or 2c: −b + c would
+  // then be 0, a side that lost its numbers, or −c, the line with −b taken off, which keeps its name one-side-only.)
+  'plain numbers, one sign flipped (ax - b - c = d -> ax + (c-b) = d)': { exp: ['combine-numbers'], gen() { const a = ri(2, 9), x = ri(2, 9), c = ri(2, 9); let b = ri(2, 12); while (b === c || b === 2 * c) b = ri(2, 12); const d = a * x - b - c, e = c - b; return [`Solve ${a}x - ${b} - ${c} = ${d}`, [`${a}x ${e > 0 ? '+ ' + e : '- ' + -e} = ${d}`]]; } },
+  'plain numbers after combining x terms (ax - b - cx - e = 0 -> (a-c)x - (e-b) = 0)': { exp: ['combine-numbers'], gen() { const c = ri(2, 5), a = c + ri(1, 4), b = ri(2, 6); let e = b + ri(1, 6); while (e === 2 * b) e = b + ri(1, 6); return [`Solve ${a}x - ${b} - ${c}x - ${e} = 0`, [`${a - c === 1 ? '' : a - c}x - ${e - b} = 0`]]; } },
 };
 const out = {}; const examples = {};
 for (const name of Object.keys(F)) {

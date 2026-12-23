@@ -441,6 +441,11 @@
   "found-one-step-equation": [
    {"level": "typical", "problem": "Solve x/4 = 5", "steps": [
     {"line": "x = 20", "move": "undo-mult-div", "why": "x was divided by 4. Multiply both sides by 4 to undo it.", "whyEs": "x se dividió entre 4. Multiplica los dos lados por 4 para deshacerlo."}]}
+  ],
+  "found-integer-add-sub": [
+   {"level": "typical", "problem": "Simplify 18 − 43", "steps": [
+    {"line": "−(43 − 18)", "move": "rewrite-form", "why": "43 is more than 18, so you end below zero. Find how far apart the two numbers are.", "whyEs": "43 es más que 18, así que terminas debajo de cero. Busca qué tan lejos están los dos números."},
+    {"line": "−25", "move": "simplify-number", "why": "43 − 18 is 25, and the answer is below zero.", "whyEs": "43 − 18 es 25, y la respuesta queda debajo de cero."}]}
   ]
  }
 }

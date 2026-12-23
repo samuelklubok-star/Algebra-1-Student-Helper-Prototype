@@ -894,6 +894,36 @@
       "text": "Solve 18 = 3x + 4x + 4"
     }
   ],
+  "combine-numbers": [
+    {
+      "level": 1,
+      "text": "Solve x + 2 + 3 = 9"
+    },
+    {
+      "level": 1,
+      "text": "Solve x + 6 + 1 = 12"
+    },
+    {
+      "level": 2,
+      "text": "Solve 2x + 3 + 5 = 14"
+    },
+    {
+      "level": 2,
+      "text": "Solve 3x + 6 − 2 = 19"
+    },
+    {
+      "level": 2,
+      "text": "Solve 2x − 4 + 9 = 11"
+    },
+    {
+      "level": 3,
+      "text": "Solve 4x − 3 − 5 = 12"
+    },
+    {
+      "level": 3,
+      "text": "Solve 20 = 3x − 4 − 6"
+    }
+  ],
   "slope-flipped": [
     {
       "level": 1,

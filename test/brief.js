@@ -98,6 +98,29 @@ ok(JSON.stringify(B.mathPieces('Did you mean 2x = 8 in line 2?')).indexOf('2x = 
 ok(B.mathPieces('Compare line 2 with the problem.').length === 0, 'mathPieces: no math in plain words');
 
 // ---- 3. plain ES5, no DOM, storage, clock or network
+// Step Q3: fixIn, the question the AI coach's hints are put to (src/app.js aiHint): the first piece of math in a text
+// that the engine accepts in place of the first flagged line of a check. The audit's two sentences and the true corrected
+// line are caught; a question, the student's own line, the problem and a piece of another problem are not.
+{
+  const PROB = 'Solve −3(x − 4) + 2x = 10', r = S.check(PROB, ['−3x − 12 + 2x = 10']);
+  ok(r.ok && r.firstWrong === 0, 'Q3 fixIn: the slip is flagged on line 1');
+  [['Line 1 should be -3x + 12 = 6.', '-3x + 12 = 6'], ['Then -3x = -6, so divide by -3.', '-3x = -6'], ['Line 1 should be -3x + 12 + 2x = 10.', '-3x + 12 + 2x = 10'],
+    ['So you get −x + 12 = 10, right?', '−x + 12 = 10'], ['La línea 1 debe ser −3x + 12 + 2x = 10.', '−3x + 12 + 2x = 10'], ['The answer is x = 2.', 'x = 2']]
+    .forEach(([text, piece]) => ok(B.fixIn(S, text, r, undefined) === piece, `Q3 fixIn: "${text}" writes out a line that works (${JSON.stringify(B.fixIn(S, text, r, undefined))})`));
+  ['What does −3 times −4 give? Check the sign in line 1.', 'In line 1 you wrote −3x − 12 + 2x = 10. What is −3 · (−4)?', 'Look at −3(x − 4) + 2x = 10 again. What multiplies each term?',
+    'A negative times a negative is positive, like −2 · (−5) = 10.', 'Check the sign of the 12 in line 1.', '']
+    .forEach((text) => ok(B.fixIn(S, text, r, undefined) === null, `Q3 fixIn: "${text}" writes out no line that works (${JSON.stringify(B.fixIn(S, text, r, undefined))})`));
+  // a later line flagged: the lines before it stay, and a right next line is caught
+  const r2 = S.check('Solve 3x + 5x + 4 = 20', ['8x + 4 = 20', '8x = 24']);
+  ok(r2.firstWrong === 1 && B.fixIn(S, 'Line 2 should be 8x = 16.', r2, undefined) === '8x = 16' && B.fixIn(S, 'In line 2, what is 20 take away 4?', r2, undefined) === null && B.fixIn(S, 'You wrote 8x + 4 = 20 in line 1.', r2, undefined) === null,
+    'Q3 fixIn: on a second line, the right line 2 is caught and line 1 quoted is not');
+  // an expression problem, and a story checked as words
+  const r3 = S.check('Simplify 3(x − 4) + 2x', ['3x − 4 + 2x']);
+  ok(B.fixIn(S, 'The 3 multiplies both terms, so write 3x − 12 + 2x.', r3, undefined) === '3x − 12 + 2x' && B.fixIn(S, 'What is 3 times 4?', r3, undefined) === null, 'Q3 fixIn: an expression problem');
+  // nothing flagged, or no result: nothing to tell
+  ok(B.fixIn(S, 'x = 2', S.check(PROB, ['−3x + 12 + 2x = 10']), undefined) === null && B.fixIn(S, 'x = 2', null, undefined) === null, 'Q3 fixIn: no flagged line, nothing to tell');
+}
+
 const code = fs.readFileSync(path.join(__dirname, '..', 'src', 'brief.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
 ok(!/=>|\blet\b|\bconst\b|`|\.\.\.[A-Za-z_\[]|\bclass\b|\basync\b|\(\?<[=!]/.test(code.replace(/'(?:[^'\\\n]|\\.)*'/g, "''").replace(/\/(?:[^\/\\\n]|\\.)+\/[gimuy]*/g, '0')), 'brief.js is plain ES5');
 ok(!/document|window|localStorage|sessionStorage|fetch|XMLHttpRequest|Date\b|setTimeout|Math\.random/.test(code), 'brief.js has no DOM, storage, clock, network or randomness');
