@@ -30737,7 +30737,10 @@ async function frameChecks(browser) {
     ok(N + ': no scroll sideways at any stop', side.length === 0, J(side.map((x) => [x.what, x.side])));
     // (changed on purpose, step R8's review: with your own problem in use the form is folded away, so the label stands right
     // over the problem itself, with no title between them)
-    const own = ['own: in use', 'own: a slip'], named = stops.filter((x) => (x.name || x.kicker) !== x.label || (x.kicker === null && x.heads !== (own.includes(x.what) ? 0 : 1)));
+    // (and on the smallest phones, up to 360 px, the label gives its place to what is said about a pick of a Regents set: with
+    // it the window could not hold the question, the note and the choices with nothing cut at an edge. Every other stop has it)
+    const picked = vp.width <= 360 ? ['regents: a choice tried', 'regents: the right one'] : [];
+    const own = ['own: in use', 'own: a slip'], named = stops.filter((x) => (picked.includes(x.what) ? x.name !== 'none' : (x.name || x.kicker) !== x.label) || (x.kicker === null && x.heads !== (own.includes(x.what) ? 0 : 1)));
     ok(N + ': a small label says which way it is at every stop, over one title', named.length === 0, J(named.map((x) => [x.what, x.name, x.label, x.heads])));
     ok(N + ': the session\'s start button is outlined at every stop', stops.every((x) => x.start !== true), J(stops.filter((x) => x.start === true).map((x) => x.what)));
     // ---- one look for a choice set aside, one for the right one

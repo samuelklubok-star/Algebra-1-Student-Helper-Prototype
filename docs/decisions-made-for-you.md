@@ -312,6 +312,7 @@ Decided in the brief, for the steps still to come (each takes effect when its st
 - **R8, the grey words in line 1 of a word problem never call an inequality an equation.** They say "An inequality with c" only when the question says inequality itself. Else they say "Write it with c", so they give nothing away.
 - **R8, the pink ring around a box keeps its color.** It is the design's own color for "the keyboard is here". In these ways it is thinner around a box, and in Find the mistake it is around the small ring of a line and not around the whole line.
 - **R8, on a phone a Regents question that is solved keeps "Next question" at the bottom of the window,** as "Next problem" is on the practice sheet.
+- **R8, on the smallest phones a Regents question puts its label and "Part I · Multiple choice" away once a choice is picked.** The question, what is said about the pick and the choices need that room. The words are back with the next question.
 - **R8, "Like terms practice" has the same frame,** though the step did not name it. It is one of the "Other ways to practice", and it would have been the only one left in the old look.
 - **R8, "+ Add a line" and "Read the problem aloud" on the practice sheet start at the same left edge as the problem.** They were a few pixels off, and with a card joined on top of the sheet it showed.
 - **R8, the mixed set of "Which move comes first?" says its introduction once.** It was there twice, over the picker and under it.
