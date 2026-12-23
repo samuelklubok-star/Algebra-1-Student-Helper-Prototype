@@ -32474,7 +32474,7 @@ async function accessChecks(browser) {
     return { hidden: p.hidden, role: p.getAttribute('role'), modal: p.getAttribute('aria-modal'), name: (document.getElementById(p.getAttribute('aria-labelledby')) || {}).textContent || p.getAttribute('aria-label') || '', top: Math.round(b.top), bottom: Math.round(b.bottom), w: Math.round(b.width), iw: innerWidth, ih: innerHeight,
       wide: p.scrollWidth - p.clientWidth, side: document.documentElement.scrollWidth - innerWidth, long: p.scrollHeight - p.clientHeight, at: Math.round(p.scrollTop),
       close: c ? [Math.round(c.getBoundingClientRect().top), Math.round(c.getBoundingClientRect().bottom)] : null, title: t ? [Math.round(t.getBoundingClientRect().top), Math.round(t.getBoundingClientRect().bottom)] : null,
-      stuck: Array.from(p.querySelectorAll('*')).filter((e) => e.getClientRects().length && /sticky|fixed/.test(getComputedStyle(e).position)).map((e) => String(e.className).split(' ')[0]),
+      stuck: Array.from(p.querySelectorAll('*')).filter((e) => e.getClientRects().length && /sticky|fixed/.test(getComputedStyle(e).position)).map((e) => (String(e.className).match(/te-panel__\w+/) || [String(e.className)])[0]),
       focus: a.id || a.getAttribute('data-key') || String(a.className).split(' ')[0], words: a.textContent.trim().slice(0, 30), inside: p.contains(a), spot: [Math.round(r.top), Math.round(r.bottom)], seen: !!mid && (mid === a || a.contains(mid)) };
   });
   for (const [lang, vp] of [['en', { width: 342, height: 192 }], ['es', { width: 342, height: 192 }], ['en', { width: 683, height: 384 }], ['es', { width: 683, height: 384 }]]) {
@@ -32544,7 +32544,7 @@ async function accessChecks(browser) {
     ok(N + ': no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
-  // the tree as a picker ("Which skills did you use?") has a drawer of its own kind: the audit page's drawer is unchanged
+  // the audit page's drawer is the older one, at every size
   {
     const { page, ctx, errors } = await explorerPage(browser, { viewport: { width: 683, height: 384 }, hash: '#skill-lin-distribute' });
     const d = await page.evaluate(() => { const p = document.getElementById('te-panel'); return { role: p.getAttribute('role'), top: p.getBoundingClientRect().top, mains: Array.from(document.querySelectorAll('main, [role="main"]')).map((x) => x.id) }; });
@@ -32564,7 +32564,7 @@ async function accessChecks(browser) {
 
   // ---- forced colors: the open tab differs by its fill and its weight; a closed one shows no line that looks open
   for (const dark of [false, true]) {
-    const N = 'access (forced colors, ' + (dark ? 'dark' : 'light') + ')', { page, ctx } = await newPage(browser, { forced: true, dark });
+    const N = 'access (forced colors, ' + (dark ? 'dark' : 'light') + ')', { page, ctx } = await newPage(browser, { forced: true, dark, reduced: true });
     for (const open of ['view-tab-tree', 'view-tab-practice']) {
       await page.click('#' + open);
       const t = await page.evaluate(() => {
@@ -32604,12 +32604,12 @@ async function accessChecks(browser) {
     await page.click('#feedback-body .go-line');
     ok(N + ': pressing it goes to line 1', await page.evaluate(() => document.activeElement.id === 'line-0'));
     await page.click('#btn-example');
-    await page.waitForSelector('.exm .lost-line');
-    r = await room(page, '.exm .lost-line');
+    await page.waitForSelector('#main .lost-line');   // (after a flagged Check the example opens as a rung of the help ladder)
+    r = await room(page, '#main .lost-line');
     ok(N + ': each line of the example takes a tap 44 px tall and takes none from what is near it (' + r.length + ')', r.length >= 2 && r.every((x) => x.tall >= 44 && x.wide >= 44 && !x.taken.length), JSON.stringify(r));
     // the closest two lines can ever be: with nothing written between them
-    await page.evaluate(() => document.querySelectorAll('.exm .exm-steps > li > :not(.lost-line)').forEach((x) => { x.style.display = 'none'; }));
-    r = await room(page, '.exm .lost-line');
+    await page.evaluate(() => document.querySelectorAll('#main .exm-steps > li > :not(.lost-line)').forEach((x) => { x.style.display = 'none'; }));
+    r = await room(page, '#main .lost-line');
     ok(N + ': two lines right under each other keep 44 px each, one never over the other', r.every((x) => x.tall >= 44) && r.every((x, i) => !i || x.top > r[i - 1].bottom), JSON.stringify(r));
     ok(N + ': no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
