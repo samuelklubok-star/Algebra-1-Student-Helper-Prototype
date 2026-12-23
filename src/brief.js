@@ -97,6 +97,19 @@
     return tellsFix(S, text, problem, before, seen, n, opts);
   }
 
+  // Step Q7 (a hint that stays on screen while the work is edited, src/app.js helpKeepWhileEditing): the same question for
+  // the sheet as it is now. r is the last check, lines the sheet's lines now. The first piece of math in the text that is
+  // no longer on the sheet and that the engine accepts at the first line that changed, else null: a hint that quoted a
+  // right line says that line's answer once the student changes or takes away the line it quoted.
+  function fixEdited(S, text, r, lines, opts) {
+    if (!S || !r || !r.ok || !r.lines || !r.problem || !r.problem.raw || !lines) return null;
+    var problem = r.problem.raw, same = function (a, b) { return String(a == null ? '' : a).replace(/\s+/g, '') === String(b == null ? '' : b).replace(/\s+/g, ''); };
+    var at = 0, seen = [tight(S, problem)];
+    while (at < lines.length && at < r.lines.length && same(lines[at], r.lines[at].raw)) at++;
+    lines.forEach(function (l) { if (l && /\S/.test(l)) seen.push(tight(S, l)); });
+    return tellsFix(S, text, problem, lines.slice(0, at), seen, at, opts);
+  }
+
   function make(r, ctx) {
     ctx = ctx || {};
     var S = ctx.S, D = ctx.D, NX = ctx.NX;
@@ -171,5 +184,5 @@
     return rows;
   }
 
-  return { make: make, words: words, mathPieces: mathPieces, tellsFix: tellsFix, fixIn: fixIn, WHERE: WHERE };
+  return { make: make, words: words, mathPieces: mathPieces, tellsFix: tellsFix, fixIn: fixIn, fixEdited: fixEdited, WHERE: WHERE };
 });

@@ -1159,7 +1159,7 @@
     if (sample) noteHelp('sample', !opened);
     state.lines = lines && lines.length ? lines.slice() : [''];
     pmClose();
-    state.result = null; state.stale = false; state.pageCheck = false; state.hint = null; state.hintsWere = null; state.explain = null; state.confirm = null; state.ckWhy = null;
+    state.result = null; state.stale = false; state.noteAt = -1; state.pageCheck = false; state.hint = null; state.hintsWere = null; state.explain = null; state.confirm = null; state.ckWhy = null;
     state.unclear = {}; state.fromModel = {}; state.prefilled = {}; state.sampleShown = !!sample;
     state.calm = !!sample;   // the sample as the page shows it, before the student's first Check (calmSync)
     state.opening = !!(sample && opened);   // the sample the page opens with ("Trail", step R3: openingNow)
@@ -1568,6 +1568,7 @@
     if (state.prefilled[i]) { delete state.prefilled[i]; applyStatuses(); }
     if (state.sampleShown) { state.sampleShown = false; renderProblemLine(); }
     markStale();
+    helpKeptSync();
     exploreSheetEdited();
     gdTypedSync();
   }
@@ -1603,11 +1604,12 @@
     topWrote();
     markStale();
     renderSheet(keepFocusAtEnd ? at + items.length - 1 : at);
+    helpKeptSync();
     exploreSheetEdited();
   }
   function removeLine(i, fromButton) {
     topWrote();
-    if (state.lines.length === 1) { state.lines[0] = ''; state.fromModel = {}; state.prefilled = {}; renderSheet(0); markStale(); exploreSheetEdited(); return; }
+    if (state.lines.length === 1) { state.lines[0] = ''; state.fromModel = {}; state.prefilled = {}; renderSheet(0); markStale(); helpKeptSync(); exploreSheetEdited(); return; }
     state.lines.splice(i, 1);
     remapRemoved(i);
     state.edited = true;
@@ -1630,6 +1632,7 @@
     state.fromModel = move(state.fromModel);
     state.prefilled = move(state.prefilled);
     state.copied = move(state.copied);
+    if (state.noteAt >= from) state.noteAt += delta;   // Step Q7: the line the kept help is about
   }
   // Line i was taken away: its marks go with it, and the marks of the lines below move up one.
   function remapRemoved(i) {
@@ -1645,6 +1648,7 @@
     state.fromModel = move(state.fromModel);
     state.prefilled = move(state.prefilled);
     state.copied = move(state.copied);
+    if (state.noteAt >= i) state.noteAt = Math.max(0, state.noteAt - 1);   // Step Q7: its own line taken away: the line before it
   }
   // side work on a story whose answer is a number (ideas step 1): "5 + 1 + 13 + 9 + 12 = 40" is never continued by
   // copying it down, so the line after a number line with "=" (or one the last check called side work) starts empty
@@ -1797,6 +1801,7 @@
       if (!aKeep) { if (state.next && !state.example) helpUnfold(); nextClose(); }
     }
     state.result = r; state.stale = false;
+    state.noteAt = r.ok ? r.firstWrong : -1;   // Step Q7: the line the help is about, which moves with its line while the work is edited
     state.pageCheck = !!opts.auto;   // the page's own check (line 1 of a Finish problem): quietStart
     // the student pressed Check and a line needs another look: the feedback box speaks even with the panel open
     state.feedbackLive = !opts.byModel && !opts.auto && (!r.ok || r.state === 'wrong' || r.state === 'unreadable');
@@ -2032,9 +2037,10 @@
   // the line the note is about: the flagged line, the first line the checker could not read, or the last line of work
   // that is fine so far. Finished work has no line of its own: its end note follows the check row.
   function marginRow() {
-    var r = state.result;
-    if (!r || !r.ok || state.stale) return null;
-    var k = r.state === 'wrong' ? r.firstWrong : r.state === 'unreadable' ? r.firstUnreadable : r.state === 'incomplete' ? state.lines.length - 1 : -1;
+    var r = state.result, kept = helpKept();
+    if (!r || !r.ok || (state.stale && !kept)) return null;
+    // (Step Q7: help kept while the work is edited stays beside the line it is about, wherever that line is now)
+    var k = kept ? Math.min(state.noteAt, state.lines.length - 1) : r.state === 'wrong' ? r.firstWrong : r.state === 'unreadable' ? r.firstUnreadable : r.state === 'incomplete' ? state.lines.length - 1 : -1;
     var row = k >= 0 ? $('row-' + k) : null;
     // (step R6's review: a line that is not on the page has no place. While "What is it asking?" or a warm-up holds the
     // sheet back, the card was drawn from a line at the window's corner, over the top bar)
@@ -2596,7 +2602,7 @@
       if (N.level < NXC.next.levels) { N.level++; N.earlierOpen = false; }
     } else {
       var pl = r.state === 'complete' ? { ok: false, reason: 'finished' } : NX.plan(r.problem, fromRaw, { word: !!wordProblem(), lines: linesToCheck() });
-      N = state.next = { key: key, fromIndex: fromIndex, fromRaw: fromRaw, level: 1, plan: pl, picked: [], right: false, menu: [], example: null, seed: (state.session.checks || 0) + ':' + fromIndex };
+      N = state.next = { key: key, fromIndex: fromIndex, fromRaw: fromRaw, fromLine: fromIndex >= 0 ? r.lines[fromIndex].raw : null, level: 1, plan: pl, picked: [], right: false, menu: [], example: null, seed: (state.session.checks || 0) + ':' + fromIndex };
       if (pl.ok) {
         N.menu = NX.menu(pl, N.seed + '|' + text, NXC.next.menuSize);
         nextLogMove(pl.move);
@@ -3100,7 +3106,7 @@
   }
   function renderExamplePanel(body) {
     var X = state.example;
-    if (!X || X.key !== problemKey() || state.stale) return;
+    if (!X || X.key !== problemKey() || (state.stale && !helpKeepOn())) return;
     var old = body.querySelector('.exm');
     if (old) old.remove();
     var box = h('section', { class: 'next exm', 'aria-label': t('exm-title') });
@@ -3124,7 +3130,7 @@
   }
   function renderNextPanel(body) {
     var N = state.next;
-    if (!N || N.key !== problemKey() || state.stale) return;
+    if (!N || N.key !== problemKey() || !nextStays(N)) return;
     var old = body.querySelector('.next');
     if (old) old.remove();
     var box = h('section', { class: 'next', 'aria-label': t(featureOn('whats-next') ? 'nx-btn' : 'door-region') }), pl = N.plan;
@@ -3793,7 +3799,7 @@
 
   function requestHint(level, opts) {
     var H = state.hint;
-    if (!H || H.loading || ssHides('hint')) return;
+    if (!H || H.loading || ssHides('hint') || (state.stale && helpKeepOn())) return;   // (kept help is read only: the next hint is after the next Check)
     // focus follows the request only when it came from a control in the feedback box (the ladder's buttons): a
     // keyboard user lands on the thinking row and then on the new hint, not back at the top of the page. A check
     // or a sample's own first hint moves nothing.
@@ -3837,7 +3843,7 @@
       // the AI coach's example is a worked problem too: the practice path never asks for it, or its answer, later
       if (item.example && state.topic === 'path' && state.path) pathSend({ type: 'avoid', text: item.example.problem });
       renderFeedback(); renderTeacher();
-      if (H.landNext) { H.landNext = false; pmLand('[data-fk="hint-' + (item.level || level) + '"]'); }
+      if (H.landNext) { H.landNext = false; if (!state.stale) pmLand('[data-fk="hint-' + (item.level || level) + '"]'); }   // (the student is typing: the focus stays in the line)
     }).then(null, function () {
       // a throw above (a reply or a render that went wrong): the thinking row and its Stop never stay (review 14a-9)
       if (state.hint !== H || !H.loading) return;
@@ -4532,32 +4538,11 @@
     after.forEach(function (x) { coach.insertBefore(x, first); });
   }
   function coachTail(coach, H) {
-    // a hint already in the box stays the node it is (pmUpdateCoach keeps them): the box is a live region, and a node
-    // put back in would be read again, so only a hint that is new is made and read
-    // help that replaces, not piles up (feel review 4.3): the newest hint stays in view and the hints before it fold
-    // into one closed "Earlier help (n)"; while a new hint is on its way, or "What's next?" or "See an example" took
-    // over (H.foldAll), every hint shown so far folds. A hint moved into the closed fold is the same node and is not
-    // read again (a closed <details> hides its content from a screen reader).
-    // (step R4: the newest hint is never folded, not while the next one is on its way and not while a help panel is open)
-    var nFold = Math.max(0, H.items.length - 1);
-    var fold = coach.querySelector('.help-earlier');
-    var fkOf = function (it, i) { return 'hint-' + (it.level || i + 1); };   // a rung is known by its level (the ladder can go straight to the example rung)
-    var foldWords = nFold > 0 ? earlierWords(H.items.slice(0, nFold).map(function (it, i) { return it.level || i + 1; })) : '';
-    if (nFold > 0) {
-      if (!fold) { fold = earlierFold(nFold, !!H.earlierOpen, function (open) { H.earlierOpen = open; }, foldWords); coach.appendChild(fold); }
-      else earlierFoldSet(fold, nFold, !!H.earlierOpen, foldWords);
-    } else if (fold) { fold.parentNode.removeChild(fold); fold = null; }
-    H.items.forEach(function (it, i) {
-      var n = coach.querySelector('[data-fk="' + fkOf(it, i) + '"]');
-      if (!n) { n = hintNode(it); n.setAttribute('data-fk', fkOf(it, i)); }
-      var home = i < nFold ? fold : coach;
-      if (n.parentNode !== home) home.appendChild(n);
-    });
+    hintsArrange(coach, H, H.items);
     // "Read aloud": one button for the box, under its label (the picture card stays right over the hints and the
     // buttons); it reads the newest hint, or the coach's message so far
-    var newest = H.items.length ? H.items[H.items.length - 1] : null, lab = coach.querySelector('.coach-label');
-    var slot = raSlot('coach', !newest ? 'speak-coach' : newest.kind === 'solution' ? 'speak-solution' : 'speak-hint', newest ? { n: newest.level } : null);
-    if (slot) coach.insertBefore(slot, lab ? lab.nextSibling : coach.firstChild);
+    var newest = H.items.length ? H.items[H.items.length - 1] : null;
+    coachSpeak(coach, newest);
     if (H.loading) {
       var label = H.loadingLevel === 3 ? t('thinking-example') : t('thinking-question');
       var row = h('div', { class: 'thinking', role: 'status', tabindex: '-1', 'data-fk': 'pm-thinking' }, h('span', { class: 'dots', 'aria-hidden': 'true' }, h('span'), h('span'), h('span')), label);
@@ -4619,6 +4604,36 @@
     coach.appendChild(actions);
     if ($('help-counts')) { var askBtn = actions.querySelector('[data-fk="pm-hint"]'); if (askBtn) askBtn.setAttribute('aria-describedby', 'help-counts'); }
     fillKept(!!actions.querySelector('[data-fk="still-stuck"], [data-fk="show-example"], [data-fk="guide-step"], [data-fk="show-solution"], [data-fk="pm-hint"]'));
+  }
+  // the rung an item is on (the ladder can go straight to the example rung)
+  function hintFk(H, it) { return 'hint-' + (it.level || H.items.indexOf(it) + 1); }
+  // the hints in the box: the newest of `items` in view, the ones before it in one closed fold (allFold: every one in it)
+  function hintsArrange(coach, H, items, allFold) {
+    // a hint already in the box stays the node it is (pmUpdateCoach keeps them): the box is a live region, and a node
+    // put back in would be read again, so only a hint that is new is made and read
+    // help that replaces, not piles up (feel review 4.3): the newest hint stays in view and the hints before it fold
+    // into one closed "Earlier help (n)"; while a new hint is on its way, or "What's next?" or "See an example" took
+    // over (H.foldAll), every hint shown so far folds. A hint moved into the closed fold is the same node and is not
+    // read again (a closed <details> hides its content from a screen reader).
+    // (step R4: the newest hint is never folded, not while the next one is on its way and not while a help panel is open)
+    var nFold = allFold ? items.length : Math.max(0, items.length - 1);
+    var fold = coach.querySelector('.help-earlier');
+    var foldWords = nFold > 0 ? earlierWords(items.slice(0, nFold).map(function (it) { return it.level || H.items.indexOf(it) + 1; })) : '';
+    if (nFold > 0) {
+      if (!fold) { fold = earlierFold(nFold, !!H.earlierOpen, function (open) { H.earlierOpen = open; }, foldWords); coach.appendChild(fold); }
+      else earlierFoldSet(fold, nFold, !!H.earlierOpen, foldWords);
+    } else if (fold) { fold.parentNode.removeChild(fold); fold = null; }
+    items.forEach(function (it, i) {
+      var fk = hintFk(H, it), n = coach.querySelector('[data-fk="' + fk + '"]');
+      if (!n) { n = hintNode(it); n.setAttribute('data-fk', fk); }
+      var home = i < nFold ? fold : coach;
+      if (n.parentNode !== home) home.appendChild(n);
+    });
+  }
+  // "Read aloud" for the coach's box: its button under the label
+  function coachSpeak(coach, newest) {
+    var lab = coach.querySelector('.coach-label'), slot = raSlot('coach', !newest ? 'speak-coach' : newest.kind === 'solution' ? 'speak-solution' : 'speak-hint', newest ? { n: newest.level } : null);
+    if (slot) coach.insertBefore(slot, lab ? lab.nextSibling : coach.firstChild);
   }
   // "Which help counts" is worth saying only while it can still change something: the attempt has no help that counts
   // yet (solveHelp, the tree's own notion), the tree is on, and the problem can count toward "on your own" at all
@@ -4933,6 +4948,7 @@
     var body = $('feedback-body'), help = helpHost(), active = document.activeElement, fk = active && (body.contains(active) || help.contains(active)) ? active.getAttribute('data-fk') : null;
     renderFeedbackBox(body);
     if (help !== body) clear(help);
+    if (state.stale) helpKeptWas = helpKeptSig();   // (step Q7: what may stay on edited work, as drawn now)
     checkRowNext(body);
     // the warm-up card has its own Check: the sheet's Check, "What's next?" and "See an example" are away while it is up
     // (the December 2026 review, 4.7; src/style.css #work.is-warm)
@@ -5002,7 +5018,8 @@
     // after the student's own Check of a line that needs another look (its hint is read too; set before the change)
     body.setAttribute('aria-live', feedbackLiveValue());
     // while the flagged line is edited, a picture card stays where it is (V3, decision 6): nothing is read again
-    if (r && state.stale && pmKeepWhileEditing(body)) { renderEntry(); return; }
+    // (Step Q7: so do the hints already shown, under "Help from your last check": help.keepAfterEdit)
+    if (r && state.stale && (helpKeepOn() ? helpKeepWhileEditing(body) : pmKeepWhileEditing(body))) { renderEntry(); return; }
     // the same flagged line, a hint more or a hint on its way: only the coach box's tail changes
     // (not while the line about answers tried with no work is up or due: the whole box is drawn, build step 2)
     if (r && !state.stale && r.ok && r.state === 'wrong' && state.hint && !aoNudgeShows() && !body.querySelector('[data-fk="ao-nudge"]') && pmUpdateCoach(body, wrongVerdict(r))) { renderEntry(); return; }
@@ -5666,6 +5683,92 @@
       fig.setAttribute('data-readonly', 'true');
     }
     return true;
+  }
+  // ---- Step Q7 (accessibility-2): the help on screen survives an edit (help.keepAfterEdit in src/steps-config.js; the
+  // full page only). The first key after a Check withdraws the verdict and every line's mark, as before, and nothing
+  // else: the hints and the picture already shown stay the nodes they are, read only, under "Help from your last check",
+  // beside the line they are about, until the next Check, Clear or another problem. What asks for more help goes (the
+  // ladder and its buttons), and so does everything that said how the last check went. The label and the words say
+  // nothing about the line as it is now: a line that is right by now reads the same as one that is not.
+  //   A kept hint may never be, or turn into, the answer to the line being written:
+  //   - hint 5 (the full solution) is put away while the student writes, with one line that says so; it is back with the
+  //     next Check, as before;
+  //   - a hint that quoted a line of the sheet is asked again (src/brief.js fixEdited) once that line is not on the sheet
+  //     as it was: a piece of math the engine accepts where the student is writing takes the hint away;
+  //   - a picture stays while the line it is drawn from is on the sheet as it was.
+  // Nothing is counted here (the help was counted when it was shown), and the AI coach's hints_already_given and the
+  // next Check's "same slip" rules (K05) read state.hint, which an edit does not touch.
+  function helpKeepOn() { return !coreOn() && !!(NXC && NXC.help && NXC.help.keepAfterEdit); }
+  function helpKept() { return !!(state.stale && document.querySelector('#feedback-body > .coach.is-kept')); }
+  function lineStays(raw) { return state.lines.some(function (l) { return sameRaw(l, raw); }); }
+  function hintStays(it) {
+    if (it.kind === 'solution') return !it.solution;
+    if (!it.text) return true;
+    var B = window.StepCheckBrief, now = linesToCheck();
+    if (!B || typeof B.fixEdited !== 'function') return false;   // a page that can't ask keeps nothing
+    try { return !B.fixEdited(S, it.text, state.result, now, checkOpts()); } catch (e) { return false; }
+  }
+  function pictureStays(H) {
+    var c = H.picture, vz = H.visual, r = state.result, from = c ? c.prevIndex : vz ? (vz.lineNo || 0) - 1 : -1;
+    if (ssHides('picture-cards') || (!c && !vz) || (vz && !c && vz.wait) || (c && pmConfig().keepWhileEditing === false)) return false;
+    return from < 0 || !!(r.lines[from] && lineStays(r.lines[from].raw));
+  }
+  // what of the last check's help may be on screen now: { items, pic, put (the full solution is put away) }, or null
+  function helpStays() {
+    var H = state.hint, r = state.result;
+    if (!state.stale || !helpKeepOn() || !H || !r || !r.ok || r.state !== 'wrong' || H.key !== problemKey() || ssHides('hint') || (state.warm && state.warm.key === H.key)) return null;
+    var out = { items: H.items.filter(hintStays), pic: pictureStays(H), put: H.items.some(function (it) { return it.kind === 'solution' && !!it.solution; }) };
+    return out.items.length || out.pic || out.put ? out : null;
+  }
+  function staleVerdict() { var v = verdict('info', t('stale-t'), t('stale-b')); v.classList.add('verdict--stale'); return v; }
+  function helpKeepWhileEditing(body) {
+    var H = state.hint, keep = helpStays();
+    if (!keep) return false;
+    var coach = body.querySelector('.coach:not(.pm-confirm)'), old = body.querySelector('.verdict--stale'), fig, seen = {};
+    if (coach && (coach.getAttribute('data-hint') !== coachKey(H) || coach.getAttribute('data-lang') !== lang)) coach = null;
+    if (!coach) {   // another language, or the box was drawn without it: made again, the same way
+      clear(body); old = null;
+      coach = h('div', { class: 'coach', 'data-hint': coachKey(H), 'data-lang': lang }, h('span', { class: 'coach-label' }));
+      body.appendChild(coach);
+      if (keep.pic && H.picture) pmFigure(coach, H, true, null); else if (keep.pic) vzFigure(coach, H);
+    }
+    Array.prototype.slice.call(body.children).forEach(function (c) { if (c !== coach && c !== old) body.removeChild(c); });
+    if (!old) body.insertBefore(staleVerdict(), coach);
+    coach.classList.add('is-kept');
+    var lab = coach.querySelector('.coach-label');
+    if (lab.textContent !== t('help-from-last')) lab.textContent = t('help-from-last');
+    fig = coach.querySelector('figure.pm, figure.vz');
+    if (fig && !keep.pic) { coach.removeChild(fig); fig = null; }
+    else if (!fig && keep.pic) { if (H.picture) fig = pmFigure(coach, H, true, lab.nextSibling); else { fig = vzFigure(coach, H); if (fig) coach.insertBefore(fig, lab.nextSibling); } }
+    if (fig && fig.classList.contains('pm') && fig.getAttribute('data-readonly') !== 'true') {
+      Array.prototype.slice.call(fig.querySelectorAll('button')).forEach(function (b) { b.parentNode.removeChild(b); });
+      fig.setAttribute('data-readonly', 'true');
+    }
+    keep.items.forEach(function (it) { seen[hintFk(H, it)] = true; });
+    Array.prototype.slice.call(coach.querySelectorAll('[data-fk^="hint-"]')).forEach(function (n) { if (/^hint-\d+$/.test(n.getAttribute('data-fk')) && !seen[n.getAttribute('data-fk')]) n.parentNode.removeChild(n); });
+    Array.prototype.slice.call(coach.children).forEach(function (c) { if (c !== lab && c !== fig && !c.classList.contains('help-earlier') && !seen[c.getAttribute('data-fk')]) coach.removeChild(c); });
+    hintsArrange(coach, H, keep.items, keep.put);
+    if (keep.items.length && !keep.put) coachSpeak(coach, keep.items[keep.items.length - 1]);
+    if (keep.put) coach.appendChild(h('p', { class: 'field-note help-put-away', 'data-fk': 'help-put-away', text: t('help-put-away') }));
+    shortOrder(coach);
+    return true;
+  }
+  // a later key can change what may stay (a line that a hint quotes, or that a picture or the "What's next?" panel is
+  // drawn from, is changed): the box is drawn again only then
+  function helpKeptSig() {
+    var keep = helpStays(), H = state.hint;
+    return JSON.stringify([keep ? [keep.items.map(function (it) { return H.items.indexOf(it); }), keep.pic, keep.put] : null, !!state.next && nextStays(state.next)]);
+  }
+  var helpKeptWas = '';
+  function helpKeptSync() {
+    if (!state.stale || !helpKeepOn()) return;
+    var sig = helpKeptSig();
+    if (sig !== helpKeptWas) renderFeedback();
+  }
+  // the panel of "What's next?" on edited work: it stays while the line it starts from is the line it was
+  function nextStays(N) {
+    if (!state.stale) return true;
+    return helpKeepOn() && (N.fromLine == null || (N.fromIndex < state.lines.length && sameRaw(state.lines[N.fromIndex], N.fromLine)));
   }
   // After the fix: the student's own group opened (the card's confirm picture) with "Yes. Every tile in the frame
   // flipped.", for the check that fixed the line (state.confirm) and nothing else
