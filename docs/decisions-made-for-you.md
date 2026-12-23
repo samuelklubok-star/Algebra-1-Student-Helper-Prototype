@@ -160,6 +160,6 @@ Decided in the brief, for the steps still to come (each takes effect when its st
 - **A2, the three worked examples of each of the twelve skills are written by hand.** The old ones were the same bare arithmetic.
 - **A2, the quick check-up may ask a question in a sentence or two, for these skills only.** It asked no stories before; without this, four of its skills would have had nothing fair to ask.
 - **A2, the hidden arithmetic behind a story is no longer on the check-up's or the unlock check's page.** It was there for screen readers only, so a student who listens was told which numbers to use.
-- **A2, the teacher's warm-up link and the printed sheets leave warm-ups out,** and in the teacher's problem list their names end in "(practice only)". An exit ticket on two-way tables now has one question, because the new ones take more room than half a page gives three.
+- **A2, a teacher's link to a skill, the warm-up link and the printed sheets leave warm-ups out,** and in the teacher's problem list their names end in "(practice only)". An exit ticket on two-way tables now has one question, because the new ones take more room than half a page gives three.
 - **A2, two-way tables are given in words, not drawn.** Drawing a table is a new kind of picture and a step of its own.
 - **A2, the page's size was recorded again (3,658.1 KB, 54 KB more, about 15 KB of it from R5b).** 99 problems in two languages, their check-up questions and what the checker learned to read. The 1,800 KB target is still open.

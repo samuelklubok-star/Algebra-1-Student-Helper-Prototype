@@ -238,7 +238,7 @@
   // a skill's problems: the hand-written ones first, then the generated pool, each in the bank's order
   function ownProblems(problems, id) {
     var hand = [], pool = [];
-    problems.forEach(function (p) { if (p.skills && p.skills[0] === id) (p.pool ? pool : hand).push(p.id); });
+    problems.forEach(function (p) { if (p.skills && p.skills[0] === id && !p.warmOnly) (p.pool ? pool : hand).push(p.id); });   // (never a warm-up, step A2: a link to a skill asks the skill's own question)
     return hand.concat(pool);
   }
   // one from each list in turn, until max

@@ -27407,7 +27407,7 @@ StepCheckBoot.add("links.js", (function () {
 
   function ownProblems(problems, id) {
     var hand = [], pool = [];
-    problems.forEach(function (p) { if (p.skills && p.skills[0] === id) (p.pool ? pool : hand).push(p.id); });
+    problems.forEach(function (p) { if (p.skills && p.skills[0] === id && !p.warmOnly) (p.pool ? pool : hand).push(p.id); });
     return hand.concat(pool);
   }
   function interleave(lists, max) {

@@ -1908,8 +1908,8 @@ this one describes the layout at more length, file by file. If they disagree, th
   `catalog()` lists it in `warm` and leaves it out of `canFinish`; the band says why beside its pips (`band-why-warm`)
   and the strip's line is `strip-warm`; naming its skills is not offered; the topic lists and "Practice this skill" put
   it after the problems that count. No plan asks one: the check-up and its quick form, the unlock check, the Quick
-  review, "Today's session", the teacher's warm-up link (`src/warmup.js`; its name there ends "(practice only)") and the
-  print pack. `practiceOnly: true` keeps a guessable form out of the check-up items; `ask: true` on an item lets the
+  review, "Today's session", a teacher's link to a skill (`src/links.js`), the teacher's warm-up link (`src/warmup.js`; its
+  name in the teacher's list ends "(practice only)") and the print pack. `practiceOnly: true` keeps a guessable form out of the check-up items; `ask: true` on an item lets the
   quick check-up ask it in words (`qcWords`); a question in words never puts its hidden arithmetic on the page. The
   engine reads "arithmetic or geometric?" (the classify type `sequence`, `clSequence`) and, on a word problem, more of a
   student's own side work: values and parts the target names in `[uses …]` markup (`readUses`), "f(4) = 18", and
