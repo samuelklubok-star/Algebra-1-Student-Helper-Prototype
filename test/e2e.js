@@ -2249,7 +2249,7 @@ async function quickChecks(browser) {
 async function handoffShortChecks(browser) {
   const PDATA = require('../src/problems.js');
   const HCFG = require('../src/tree-config.js').handoff;
-  const SK = (id) => SKILL_NAME[id].replace(/\s*\[enrichment\]\s*$/, '');
+  const SK = LONG;   // the teacher's card: the long names (step Q16)
   // what a person looking at the card sees: every list item and paragraph that takes room, the note on privacy left out
   const cardView = (page, sel) => page.evaluate((x) => {
     const c = document.querySelector(x);
