@@ -29890,7 +29890,8 @@ async function deadEndChecks(browser) {
   {
     const { page, ctx, errors } = await newPage(browser, { fold: true });
     const firsts = {};
-    for (const id of ['lin-two-step', 'lin-distribute', 'lin-vars-both-sides', 'found-one-step-equation']) {
+    // (three of the skills a new student has open; by level alone each of them starts with a story)
+    for (const id of ['found-integer-add-sub', 'found-gcf', 'found-plot-points']) {
       await treeOpen(page, id);
       await page.click('#tree-details .tree-practice');
       firsts[id] = await page.evaluate(() => ({ word: !!document.querySelector('#problem-line .word-story, #problem-line .story, #ask:not([hidden])'), text: document.getElementById('problem-line').textContent }));
