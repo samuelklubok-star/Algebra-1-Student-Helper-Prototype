@@ -28,7 +28,7 @@ All of it is in one file on the server (`server/.data/classes.json`, or `CLASS_D
 | For each day: unfinished problems, by problem id | `{"quad-6": 2}` | "Started, not finished". |
 | For each day: mistake types | `{"distribute-partial": 3}` | "Mistakes that came up most", and the three biggest of the last 7 days in "What to reteach tomorrow". Each type counts once per problem. |
 | For each day: mistake types per problem (since Classroom-ready version 1; `CLASS_SLIPS=off` keeps none) | `{"lin-1 distribute-partial": 2}` | A problem's top slip on the dashboard, shown only once that slip came up 3 times. At most 3,000 pairs a day. |
-| For each day: how finished problems were finished (since trial step 6) | `{"alone": 2, "help": 1}` | "How finished problems were finished" and "Slips fixed alone". Five words only: `clean`, `alone`, `help`, `shown`, `answer`. |
+| For each day: how finished problems were finished (since trial step 6) | `{"alone": 2, "help": 1}` | "How students finished" and "Slips fixed alone". Five words only: `clean`, `alone`, `help`, `shown`, `answer`. |
 
 A problem a student typed in themselves is counted as `custom`. Its text is never sent. A "Regents practice" question (six improvements, Part 3) is counted as `custom` too, never under an id of its own, so the totals cannot tell which question it was.
 
@@ -530,8 +530,9 @@ help; `alone`: a line flagged and fixed with no help; `help`: with help; `shown`
 `answer`: the answer alone on a problem with steps). The server refuses any other value and refuses it on an unfinished
 problem. It is counted like the rest, per class code per day, with no name, no id of a student and no order, and deleted
 after 30 days. (Until the fix step of December 2026 the server dropped these counts each time it restarted, so it kept
-less than this says; it now keeps them like the other counts. Nothing new is stored or sent.) The dashboard sums it for the view on screen ("How finished problems were finished" and the share of
-slips fixed alone). It is the trial's measure of "students fix their own slips". "Download these totals (CSV)" makes a
+less than this says; it now keeps them like the other counts. Nothing new is stored or sent.) The dashboard sums it for
+the view on screen ("How students finished", with how many problems with a mistake or help were fixed alone). It is the
+trial's measure of "students fix their own slips". "Download these totals (CSV)" makes a
 file of the view's numbers in the teacher's browser: problem names, mistake types, the five words and counts, no class
 code, key, name or student work; nothing is sent to make it. As with every count, a small class's numbers can point at
 one student, which the dashboard already says.
@@ -557,7 +558,7 @@ and never sent. A problem with a web or mail address in it is left out, so a lin
 student. A typed problem counts in class totals as "custom", exactly as a problem a student types: the same
 fields, no problem text. The page writes nothing new to the address or the browser's storage.
 
-"Make a link for my class" on the teacher page builds the link in the teacher's browser. What the teacher types (the
+"Make a link to a standard, a worksheet or a unit" on the teacher page builds the link in the teacher's browser. What the teacher types (the
 worksheet, the ids, the class code) stays in that page's memory: it is read by the engine there, never sent to the class
 server or anywhere else, and gone when the page closes. The link is copied with the browser's clipboard, or selected for
 the teacher to copy; nothing is stored. To read the worksheet, the teacher page loads math.js from the same CDN
@@ -815,6 +816,39 @@ problem. Nothing the student types is involved, and nothing is stored in the bro
 the Copy button on the Skill tree tab does; the code holds what it always held (see "The skill tree's save code" above).
 
 **What it shows the teacher:** nothing new.
+
+## The Teacher app's new layout (step R9, December 2026)
+
+The Teacher app was laid out again in the app's look ("Trail"). It collects, stores and sends nothing new. What a
+teacher sees about a class changed in three small ways, all from the counts the server already sent:
+
+**What is shown differently.** "Plan the next class" is now on the dashboard whatever days the tables show. Its
+first part, "What to reteach tomorrow", reads the last 7 days, as before (it used to show in the 7-day view only). Its
+second part, the warm-up link, reads the last day with practice before today, as before (it used to show under "Last
+practice day" only). Both come from the one answer of `GET /api/class/:code/totals`, which always held all four
+periods; no new request is made and no new count is kept. A problem's top slip still shows only at the server's
+minimum count, and "Other or unclear" is still left out of the reteach list. The totals are now one row under the
+class's band in every state, and "Read a card code" sits right under them.
+
+**The class code on screen.** The dashboard's band shows the class code in large letters beside the students' link.
+The code was on that screen before (in the heading and in the link). It is as large as the totals, and the link is in
+large letters, so a class can read both from the back of the room; "For your screen, not the board." stands in the
+same band, beside the time of the last update. The foot of the dashboard says it in full and once: the page is for the
+teacher's screen, no names, accounts or student work are kept, and in a small group the numbers can still point to one
+student. (An earlier line there said "nothing tells one student from another"; it read as the opposite, so it is
+gone.) The teacher key is never on the dashboard. Neither the code nor the key is in a printed title or address, and
+since the review the printed sheet itself is headed "Class totals" with the day and holds no class code.
+
+**What was decided not to build, for privacy.** No list of the card codes a teacher read is kept, not even in the
+tab's memory: a card is on screen until the next one is typed, as before, or until the teacher presses "Clear card",
+which takes the card and its code off the page. Signing out does the same. No button opens the student page with the
+teacher view on: an address with `teacher=1` in it would be one press from being shared. The print sheets did not
+join the Teacher app: they need the whole problem bank with its answers, and the Teacher app, which anyone can open
+without a key, carries none of it (only each problem's name and the answers shown after sign-in, as before).
+
+**"Start at problem".** In "Make a link to one skill" a teacher can pick the problem a link starts at. The link then
+holds the problems from that one on (on the core page: the same list with `from=`). A link still holds problems and
+the class code only, never anything about a student. Nothing is stored in the browser, as before.
 
 ## Risks and what was done about them
 
