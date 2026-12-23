@@ -548,11 +548,12 @@ add({ name: 'tree-locked', screen: 'Skill tree tab', state: 'a region where noth
   run: async (page) => { await showTree(page); await toHash(page, '#branch-quadratics'); await page.evaluate(() => window.scrollTo(0, 0)); } });
 
 // (the session's pictures are taken as a student gets there: no opt-out, the asking steps on)
+const STORY_FIRST = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckStepsConfig"); let c; Object.defineProperty(window, "StepCheckStepsConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { v.session.plainFirst = false; if (prev && prev.set) prev.set(v); else c = v; } }); })();';
 const AS_SHIPPED = 'the page as shipped: the opening check-up ("New to me" on every card), #qc-go';
 add({ name: 'session-learn', landed: true, screen: 'Practice tab, "Today\'s session"', state: 'today\'s session started: its Learn step', how: AS_SHIPPED, opts: { openCheckup: true },
   run: async (page) => { await shippedSession(page); } });
-add({ name: 'session-asking', landed: true, screen: 'Practice tab, "Today\'s session"', state: 'a session\'s first practice problem as it opens: "In your own words" over the sheet that waits', how: AS_SHIPPED + ', #ss-learn-go', opts: { openCheckup: true },
-  run: async (page) => { await shippedPractice(page); } });
+add({ name: 'session-asking', landed: true, screen: 'Practice tab, "Today\'s session"', state: 'a story in the session as it opens: "In your own words" over the sheet that waits (a new skill starts with a plain problem since step Q1)', how: 'the page as shipped, session.plainFirst off so that a story is first; #qc-go, #ss-learn-go', opts: { openCheckup: true, init: STORY_FIRST },
+  run: async (page) => { await shippedPractice(page); await page.waitForSelector('#ask-words'); } });
 add({ name: 'session-slip', landed: true, screen: 'Practice tab, "Today\'s session"', state: 'the first practice problem after a slip on line 2', how: AS_SHIPPED + ', #ss-learn-go, past the asking steps, "99" in line 2, Check', opts: { openCheckup: true },
   run: async (page) => { await shippedSlip(page); } });
 add({ name: 'session-hint', landed: true, screen: 'Practice tab, "Today\'s session"', state: 'the same slip with hint 1', how: 'as session-slip, then [data-fk=pm-hint]', opts: { openCheckup: true },
@@ -563,8 +564,8 @@ add({ name: 'session-exit-fixed', landed: true, screen: 'Practice tab, "Today\'s
   run: async (page) => { const sol = await shippedExitMiss(page); await page.fill('#line-' + (sol.length - 1), sol[sol.length - 1]); await page.click('#btn-check'); await page.waitForSelector('#feedback-body .solved-band'); await page.waitForTimeout(600); } });
 add({ name: 'session-closing', landed: true, focus: '#ss-close-title', screen: 'Practice tab, "Today\'s session"', state: 'today\'s session\'s closing screen', how: AS_SHIPPED + '; each step: #ss-learn-go / the asking steps / #ss-next / #ss-finish, or the bank solution typed + Check + #ss-next-fb, until #ss-close-title (90 s budget)',
   opts: { openCheckup: true }, run: async (page) => { await shippedSession(page); await sessionToEnd(page, 90000); } });
-add({ name: 'checkup-anyway', landed: true, screen: 'Skill tree tab, opening check-up', state: '"Want to try one anyway?" after "New to me" on the first card', how: 'page load, #qc-new', opts: { openCheckup: true },
-  run: async (page) => { await page.waitForSelector('#qc-new'); await page.click('#qc-new'); await page.waitForSelector('#qc-skip'); await page.waitForTimeout(300); } });
+add({ name: 'checkup-anyway', landed: true, screen: 'Skill tree tab, opening check-up', state: '"Want to try one anyway?" after "Not sure" on the first card', how: 'page load, #qc-not-sure', opts: { openCheckup: true },
+  run: async (page) => { await page.waitForSelector('#qc-not-sure'); await page.click('#qc-not-sure'); await page.waitForSelector('#qc-skip'); await page.waitForTimeout(300); } });
 
 // step R6: the check-up's graph card and its question (the quick check-up started on the graphs chain, for the picture),
 // a session's practice problem under its bar, the last question, and a "Quick review" question

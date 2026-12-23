@@ -11,11 +11,17 @@
  *   StepCheckBoot.add(name, fn)            a module: build.js wraps each file of src/ in one function
  *   StepCheckBoot.start()                  the page's last script: when the data is ready, run the modules in order
  *   StepCheckBoot.ready                    true once every module has run
+ *   StepCheckBoot.shown()                  src/app.js boot() calls it as it draws the first screen: the loading frame goes
  *   StepCheckBoot.failed                   '' or why the page did not start: 'old' (no DecompressionStream) or 'load'
  *                                          (the data is damaged: not base64, not gzip or not JSON; loading again can help)
  *
- * While the data unpacks the page shows its frame, its buttons off and the "Loading…" line at the bottom edge (#boot-line,
- * written by build.js in both languages; waiting() narrows it to the page's language; gone on ready and in fail()).
+ * While the page loads it shows its title and one "Loading…" line in the middle, in the page's own colors (step Q10: the
+ * class is-booting on <html> and #boot-line, both written by build.js; waiting() narrows the line to the page's language).
+ * They stay until shown(), so the student never sees the empty sheet or dead tabs before the first screen; a message that
+ * the page cannot start takes their place.
+ * math.js stands between this script and the modules, and a host that never answers would hold the page there for good. So
+ * a watchdog waits WORDS.mathWaitMs (src/look-config.js boot.mathWaitMs), then shows the page's own "The math checker
+ * didn't load" with its button. The page goes on waiting underneath: math.js that comes after all takes the message away.
  * A browser without DecompressionStream (Chrome and Edge before 80, Firefox before 113, Safari before 16.4) or a page whose data does not
  * unpack gets a plain message in English or Spanish instead of the app, never a blank page and never an uncaught error.
  * The words are 'boot-old' and 'boot-load' of src/strings.js (build.js writes them in here, because the strings module
@@ -30,8 +36,8 @@
 }(typeof self !== 'undefined' ? self : this, function (root, WORDS) {
   'use strict';
 
-  var mods = [], names = [], all = null, started = false;
-  var B = { ready: false, failed: '', data: data, add: add, start: start };
+  var mods = [], names = [], all = null, started = false, watch = null, late = null;
+  var B = { ready: false, failed: '', data: data, add: add, start: start, shown: shown };
 
   function lang() {
     var loc = root.location || {}, nav = root.navigator || {};
@@ -43,7 +49,7 @@
   // The plain message in place of the app: the title stays, everything that needs the app is hidden.
   function fail(kind) {
     var doc = root.document, page, kids, i, l, box, p, off;
-    bootLineGone();   // K11: never "Loading…" over a message that says the page cannot start
+    shown();   // K11: never "Loading…" over a message that says the page cannot start
     if (B.failed) return;
     B.failed = kind;
     page = doc && doc.querySelector && doc.querySelector('.page');
@@ -64,9 +70,54 @@
     page.appendChild(box);
   }
 
+  // The first screen is drawn, or a message takes its place: the loading frame goes, all of it at once.
+  function shown() {
+    var el = root.document && root.document.documentElement;
+    if (watch !== null && root.clearTimeout) root.clearTimeout(watch);
+    watch = null;
+    lateGone();
+    bootLineGone();
+    if (el && el.className) el.className = el.className.replace(/(^|\s)is-booting(?=\s|$)/g, '');
+  }
+
+  // The watchdog: math.js has not come. The page's own message for that ('no-math', the one src/app.js shows when the file
+  // could not be loaded), with its button, in the place of the "Loading…" line. The loading frame stays on, so lateGone()
+  // is all it takes to go on when the file comes after all (start() runs only once math.js has loaded or given up).
+  function mathLate() {
+    var doc = root.document, page, el, l, p, b;
+    watch = null;
+    if (root.math || started || B.failed || late) return;
+    page = doc && doc.querySelector && doc.querySelector('.page');
+    if (!page) return;
+    l = lang();
+    late = doc.createElement('section');
+    late.className = 'panel boot-msg';
+    late.id = 'no-math';
+    late.setAttribute('role', 'alert');
+    late.setAttribute('lang', l);
+    p = doc.createElement('p');
+    p.textContent = WORDS.math[l];
+    b = doc.createElement('button');
+    b.setAttribute('type', 'button');
+    b.className = 'btn btn--primary';
+    b.textContent = WORDS.again[l];
+    b.onclick = function () { root.location.reload(); };
+    late.appendChild(p);
+    late.appendChild(b);
+    el = bootLine();
+    if (el) el.hidden = true;
+    page.appendChild(late);
+  }
+  function lateGone() {
+    var el = bootLine();
+    if (late && late.parentNode) late.parentNode.removeChild(late);
+    late = null;
+    if (el) el.hidden = false;
+  }
+
   // While the page loads its buttons are off (src/shell.html gives them "disabled"; src/app.js boot() turns them on) and
-  // the loading line at the bottom edge says "Loading…" ('boot-wait') in the page's language (K11: in view on a phone,
-  // and the Feedback box stays empty, so a screen reader hears it once).
+  // the loading line says "Loading…" ('boot-wait') in the page's language (K11: in view on a phone, and the Feedback box
+  // stays empty, so a screen reader hears it once).
   function bootLine() { var doc = root.document; return doc && doc.getElementById ? doc.getElementById('boot-line') : null; }
   function bootLineGone() { var el = bootLine(); if (el && el.parentNode) el.parentNode.removeChild(el); }
   function waiting() {
@@ -93,25 +144,28 @@
     } catch (e) { fail('load'); return; }   // text that is not base64: damaged data, not an old browser (those were turned away above)
     all = root.Promise.all(jobs);
     all.then(null, function () { fail('load'); });   // data that does not unpack: the message, and no error left uncaught
+    if (WORDS && WORDS.mathWaitMs > 0 && !root.math) watch = root.setTimeout(mathLate, WORDS.mathWaitMs);
   }
 
   function add(name, fn) { if (mods) mods.push([name, fn]); }
 
   function run(fn) {
-    try { fn(); } catch (e) { root.setTimeout(function () { throw e; }, 0); }
+    try { fn(); return true; } catch (e) { root.setTimeout(function () { throw e; }, 0); return false; }
   }
 
   function start() {
     if (started || B.failed) return;
     started = true;
+    lateGone();   // math.js came after all: back to "Loading…" for the rest of the start
     (all || root.Promise.resolve([])).then(function (vals) {
-      var list = mods, i;
+      var list = mods, i, app = true;
       if (B.failed) return;
       for (i = 0; i < names.length; i++) root[names[i]] = vals[i];
       mods = null;
-      for (i = 0; i < list.length; i++) run(list[i][1]);
-      B.ready = true;
-      bootLineGone();   // K11: the app is here
+      for (i = 0; i < list.length; i++) app = run(list[i][1]);
+      // the last module is the page itself (src/app.js): one that broke as it loaded draws no first screen, so say so
+      if (!app) { fail('load'); return; }
+      B.ready = true;   // the loading frame goes with shown(), when the page has its first screen
     }, function () { /* the message is already up */ });
   }
 

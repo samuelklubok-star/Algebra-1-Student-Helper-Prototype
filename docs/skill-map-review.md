@@ -4,6 +4,208 @@ Generated from `data/skills.json` and `src/problems.js` by `node scripts/skill-m
 
 How to review: for each row, write **OK** or what to change in the last column. Check that the skill is one thing a student can learn in 10-15 minutes, that the student description is clear for a struggling student, that the prerequisites are what a student needs right before it, that the standard code is right, and that the common and planned mistakes are the ones students really make. "Checker" says how well the math checker handles the skill today: checkable (every step and the finished answer), partial (some forms or only the answer), or not-yet. Mark up a copy (or comment on the pull request); running the script again overwrites this file.
 
+## Short student names (141), not yet read by a teacher
+
+Students read the short name on the skill tree's cards, in "Today's session", "Today's quest" and "Next on your path", and in every other sentence that names a skill. The long name stays under it when a student opens the skill, and everything a teacher reads keeps the long name.
+
+**These names are drafts. No teacher has read them yet.** Two things to look for: would a student know from the short name what they will be doing, and could they mix it up with another name in the same table? Write **OK** or a better name in the last column. To change one, edit `shortName` in `data/skills.json` (English) or `data/skills-es.json` (Spanish). `node scripts/check-skills.js` says when a name is too long or too close to another one.
+
+### Foundations (grades 6-8) (21)
+
+| Short name (students) | Short name in Spanish | Long name (teachers) | OK / change |
+| --- | --- | --- | --- |
+| **Add and subtract integers** | Sumar y restar números enteros | Add and subtract integers<br><sub>`found-integer-add-sub`</sub> |  |
+| **Multiply and divide integers** | Multiplicar y dividir números enteros | Multiply and divide integers<br><sub>`found-integer-mult-div`</sub> |  |
+| **Plot and read points** | Marcar y leer puntos | Plot and read points on a number line and the coordinate plane<br><sub>`found-plot-points`</sub> |  |
+| **Inequalities on a number line** | Desigualdades en la recta numérica | Use inequality symbols and graph a simple inequality on a number line<br><sub>`found-inequality-graph`</sub> |  |
+| **Simplify fractions** | Simplificar fracciones | Find the greatest common factor and use it to simplify a fraction<br><sub>`found-gcf`</sub> |  |
+| **Add and subtract fractions** | Sumar y restar fracciones | Add and subtract fractions with unlike denominators<br><sub>`found-fraction-add-sub`</sub> |  |
+| **Multiply and divide fractions** | Multiplicar y dividir fracciones | Multiply and divide fractions<br><sub>`found-fraction-mult-div`</sub> |  |
+| **Work out powers like 2⁵** | Calcular potencias como 2⁵ | Evaluate whole-number powers, including negative bases<br><sub>`found-powers`</sub> |  |
+| **Square roots of perfect squares** | Raíces de cuadrados perfectos | Find square roots of perfect squares<br><sub>`found-perfect-square-roots`</sub> |  |
+| **Rational or irrational numbers** | Números racionales o irracionales | Classify a number as rational or irrational<br><sub>`found-classify-rational`</sub> |  |
+| **Order of operations** | Orden de las operaciones | Use the order of operations on a numerical expression<br><sub>`found-order-of-operations`</sub> |  |
+| **Evaluate an expression** | Evaluar una expresión | Evaluate an algebraic expression for given values<br><sub>`found-evaluate-expression`</sub> |  |
+| **Turn words into expressions** | Convertir palabras en expresiones | Translate a verbal phrase into an algebraic expression<br><sub>`found-write-expression`</sub> |  |
+| **What 3x means** | Qué significa 3x | Read a term: 3x means 3 copies of x<br><sub>`found-term-meaning`</sub> |  |
+| **Combine like terms** | Combinar términos semejantes | Combine like terms in a linear expression<br><sub>`found-combine-like-terms`</sub> |  |
+| **Distribute 3(x + 4)** | Distribuir 3(x + 4) | Distribute a positive number over a sum or difference<br><sub>`found-distribute`</sub> |  |
+| **Distribute a negative number** | Distribuir un número negativo | Distribute a negative number over a sum or difference<br><sub>`found-distribute-negative`</sub> |  |
+| **One-step equations** | Ecuaciones de un paso | Solve a one-step linear equation<br><sub>`found-one-step-equation`</sub> |  |
+| **Find a unit rate** | Hallar una tasa unitaria | Find a unit rate from a ratio or a table<br><sub>`found-unit-rate`</sub> |  |
+| **Percent of a number** | Porcentaje de un número | Find a percent of a number or the whole from a part<br><sub>`found-percent-of`</sub> |  |
+| **Percent increase or decrease** | Aumento o disminución porcentual | Apply a percent increase or decrease with a multiplier<br><sub>`found-percent-change`</sub> |  |
+
+### Number and quantity (7)
+
+| Short name (students) | Short name in Spanish | Long name (teachers) | OK / change |
+| --- | --- | --- | --- |
+| **Change units** | Convertir unidades | Convert units using conversion factors<br><sub>`num-unit-conversion`</sub> |  |
+| **Round to a place that makes sense** | Redondear a un lugar que tenga sentido | Choose a sensible level of accuracy when reporting an answer<br><sub>`num-accuracy`</sub> |  |
+| **Simplify square roots** | Simplificar raíces cuadradas | Simplify the square root of a whole number<br><sub>`num-simplify-sqrt`</sub> |  |
+| **Add and subtract square roots** | Sumar y restar raíces cuadradas | Add and subtract square roots<br><sub>`num-add-sub-radicals`</sub> |  |
+| **Multiply and divide square roots** | Multiplicar y dividir raíces cuadradas | Multiply and divide square roots<br><sub>`num-mult-div-radicals`</sub> |  |
+| **Clear a root from a denominator** | Quitar la raíz del denominador | Rationalize a denominator of the form a/√b<br><sub>`num-rationalize`</sub> |  |
+| **Rational or irrational sums** | Sumas racionales o irracionales | Classify a sum or product of rational and irrational numbers<br><sub>`num-classify-sum-product`</sub> |  |
+
+### Expressions and polynomials (16)
+
+| Short name (students) | Short name in Spanish | Long name (teachers) | OK / change |
+| --- | --- | --- | --- |
+| **Polynomials in standard form** | Polinomios en forma estándar | Write a polynomial in standard form and name its parts<br><sub>`expr-poly-standard-form`</sub> |  |
+| **What parts of an expression mean** | Qué significa cada parte de la expresión | Interpret the parts of an expression in a real-world context<br><sub>`expr-interpret-context`</sub> |  |
+| **Add and subtract polynomials** | Sumar y restar polinomios | Add and subtract polynomials<br><sub>`expr-add-sub-poly`</sub> |  |
+| **Multiply terms with exponents** | Multiplicar términos con exponentes | Multiply monomials using the product rule<br><sub>`expr-mult-monomials`</sub> |  |
+| **Raise a term to a power** | Elevar un término a una potencia | Raise a monomial to a power<br><sub>`expr-power-monomial`</sub> |  |
+| **Divide terms with exponents** | Dividir términos con exponentes | Divide monomials and use the zero exponent<br><sub>`expr-divide-monomials`</sub> |  |
+| **Multiply a term by a polynomial** | Multiplicar un término por un polinomio | Multiply a polynomial by a monomial<br><sub>`expr-mono-times-poly`</sub> |  |
+| **Multiply two binomials** | Multiplicar dos binomios | Multiply two binomials<br><sub>`expr-binomial-product`</sub> |  |
+| **Square a binomial** | Elevar un binomio al cuadrado | Square a binomial<br><sub>`expr-square-binomial`</sub> |  |
+| **Binomial times trinomial** | Binomio por trinomio | Multiply a binomial by a trinomial<br><sub>`expr-poly-product`</sub> |  |
+| **Take out the common factor** | Sacar el factor común | Factor out the greatest common factor<br><sub>`expr-factor-gcf`</sub> |  |
+| **Factor x² + bx + c** | Factorizar x² + bx + c | Factor a trinomial x² + bx + c<br><sub>`expr-factor-trinomial`</sub> |  |
+| **Factor a difference of squares** | Factorizar una diferencia de cuadrados | Factor a difference of two squares<br><sub>`expr-factor-dos`</sub> |  |
+| **Factor completely** | Factorizar por completo | Factor completely: take out the GCF, then factor what is left<br><sub>`expr-factor-completely`</sub> |  |
+| **Factor with x² as one block** | Factorizar con x² como un bloque | Factor by treating x² (or another expression) as one quantity<br><sub>`expr-factor-structure`</sub> |  |
+| **Rewrite with exponent rules** | Reescribir con reglas de exponentes | Rewrite an exponential expression using exponent rules<br><sub>`expr-exp-rewrite`</sub> |  |
+
+### Linear equations and inequalities (15)
+
+| Short name (students) | Short name in Spanish | Long name (teachers) | OK / change |
+| --- | --- | --- | --- |
+| **Two-step equations** | Ecuaciones de dos pasos | Solve a two-step linear equation<br><sub>`lin-two-step`</sub> |  |
+| **Equations with like terms** | Ecuaciones con términos semejantes | Solve a linear equation that needs like terms combined first<br><sub>`lin-combine-first`</sub> |  |
+| **Equations with parentheses** | Ecuaciones con paréntesis | Solve a linear equation that needs the distributive property<br><sub>`lin-distribute`</sub> |  |
+| **Equations with x on both sides** | Ecuaciones con x en los dos lados | Solve a linear equation with variables on both sides<br><sub>`lin-vars-both-sides`</sub> |  |
+| **Fraction and decimal equations** | Ecuaciones con fracciones o decimales | Solve a linear equation with fraction or decimal coefficients<br><sub>`lin-fractions-decimals`</sub> |  |
+| **No solution or infinitely many** | Sin solución o infinitas soluciones | Recognize a linear equation with no solution or infinitely many solutions<br><sub>`lin-special-cases`</sub> |  |
+| **Name the rule for each step** | Nombrar la regla de cada paso | Justify each step of solving an equation with a property<br><sub>`lin-justify-steps`</sub> |  |
+| **Write an equation from a story** | Escribir la ecuación de una historia | Write a one-variable linear equation for a real-world situation<br><sub>`lin-create-equation`</sub> |  |
+| **Two-step inequalities** | Desigualdades de dos pasos | Solve a two-step linear inequality<br><sub>`lin-ineq-two-step`</sub> |  |
+| **Inequalities that flip the sign** | Desigualdades donde se voltea el signo | Solve a linear inequality that requires reversing the sign<br><sub>`lin-ineq-flip`</sub> |  |
+| **Write an inequality from a story** | Escribir la desigualdad de una historia | Write a one-variable linear inequality for a real-world situation<br><sub>`lin-ineq-create`</sub> |  |
+| **What an answer means in a story** | Qué dice la respuesta en la historia | Interpret the solution of an equation or inequality in context<br><sub>`lin-interpret-solution`</sub> |  |
+| **Solve a formula for a letter** | Despejar una letra de una fórmula | Rewrite a formula or a two-variable equation to solve for a given variable<br><sub>`lin-formula-rearrange`</sub> |  |
+| **Solve ax + b = c for x** | Despejar x en ax + b = c | Solve a linear equation whose coefficients are letters<br><sub>`lin-literal-coef`</sub> |  |
+| **Inequalities with and / or** | Desigualdades con y / o | Solve a compound inequality (and / or) [enrichment]<br><sub>`lin-ineq-compound`</sub> |  |
+
+### Functions (16)
+
+| Short name (students) | Short name in Spanish | Long name (teachers) | OK / change |
+| --- | --- | --- | --- |
+| **Tell if it is a function** | Decidir si es una función | Decide whether a relation is a function<br><sub>`func-is-function`</sub> |  |
+| **Find f(x) for a given x** | Hallar f(x) para un valor de x | Evaluate a function at a given input from a rule, table, or graph<br><sub>`func-evaluate`</sub> |  |
+| **What f(2) = 30 means** | Qué significa f(2) = 30 | Interpret a function notation statement in context<br><sub>`func-interpret-notation`</sub> |  |
+| **Domain and range** | Dominio y rango | State the domain and range from points, a table, or a graph<br><sub>`func-domain-range`</sub> |  |
+| **Domain that fits a story** | Dominio que encaja en una historia | Choose an appropriate domain for a function in context<br><sub>`func-domain-context`</sub> |  |
+| **Where a graph crosses the axes** | Dónde una gráfica cruza los ejes | Identify intercepts and where a function is positive or negative<br><sub>`func-intercepts-sign`</sub> |  |
+| **Where a graph rises or falls** | Dónde una gráfica sube o baja | Identify where a function increases or decreases and its maximum or minimum<br><sub>`func-increase-decrease`</sub> |  |
+| **Match a graph to a story** | Unir una gráfica con una historia | Sketch or choose a graph that matches a description of a situation<br><sub>`func-graph-story`</sub> |  |
+| **Average rate of change** | Tasa de cambio promedio | Calculate and interpret average rate of change over an interval<br><sub>`func-avg-rate`</sub> |  |
+| **Compare two functions** | Comparar dos funciones | Compare properties of two functions shown in different ways<br><sub>`func-compare`</sub> |  |
+| **Graph \|x\| and √x** | Graficar \|x\| y √x | Graph absolute value and square root functions and show key features<br><sub>`func-graph-abs-sqrt`</sub> |  |
+| **Evaluate a piecewise function** | Evaluar una función por partes | Evaluate a piecewise function, including a step function<br><sub>`func-piecewise`</sub> |  |
+| **Graph a piecewise function** | Graficar una función por partes | Graph a piecewise function, including a step function<br><sub>`func-piecewise-graph`</sub> |  |
+| **Move a graph up or down** | Mover una gráfica hacia arriba o abajo | Describe the effect of f(x) + k on a graph and find k<br><sub>`func-transform-vertical`</sub> |  |
+| **Move a graph left or right** | Mover una gráfica hacia los lados | Describe the effect of f(x + k) on a graph<br><sub>`func-transform-horizontal`</sub> |  |
+| **Stretch or flip a graph** | Estirar o voltear una gráfica | Describe the effect of k·f(x) on a graph<br><sub>`func-transform-stretch`</sub> |  |
+
+### Linear functions (9)
+
+| Short name (students) | Short name in Spanish | Long name (teachers) | OK / change |
+| --- | --- | --- | --- |
+| **Slope from a graph** | Pendiente a partir de una gráfica | Find the slope of a line from its graph<br><sub>`linf-slope-graph`</sub> |  |
+| **Slope from two points or a table** | Pendiente con dos puntos o una tabla | Find the slope (rate of change) from two points or a table<br><sub>`linf-slope-points`</sub> |  |
+| **Graph y = mx + b** | Graficar y = mx + b | Graph a line from slope-intercept form<br><sub>`linf-graph-slope-intercept`</sub> |  |
+| **Horizontal and vertical lines** | Rectas horizontales y verticales | Recognize zero and undefined slope and graph horizontal and vertical lines<br><sub>`linf-horizontal-vertical`</sub> |  |
+| **Check if a point is a solution** | Comprobar si un punto es solución | Check whether an ordered pair is a solution of an equation, an inequality, or a system<br><sub>`linf-point-on-line`</sub> |  |
+| **Graph a line from its intercepts** | Graficar una recta con sus interceptos | Find the intercepts of a line and use them to graph it<br><sub>`linf-graph-intercepts`</sub> |  |
+| **Write the equation of a line** | Escribir la ecuación de una recta | Write the equation of a line from its slope and a point, or from two points<br><sub>`linf-write-equation`</sub> |  |
+| **What slope and y-intercept mean** | Qué dicen la pendiente y el intercepto | Interpret the slope and y-intercept of a linear function in context<br><sub>`linf-interpret`</sub> |  |
+| **Stories with a steady rate** | Historias con una tasa constante | Write and use a linear function to model a situation<br><sub>`linf-model`</sub> |  |
+
+### Systems (10)
+
+| Short name (students) | Short name in Spanish | Long name (teachers) | OK / change |
+| --- | --- | --- | --- |
+| **Solve a system by graphing** | Resolver un sistema con gráficas | Solve a system of two linear equations by graphing<br><sub>`sys-graph-solve`</sub> |  |
+| **Solve a system by substitution** | Resolver un sistema por sustitución | Solve a system of linear equations by substitution<br><sub>`sys-substitution`</sub> |  |
+| **Solve a system by elimination** | Resolver un sistema por eliminación | Solve a system of linear equations by elimination<br><sub>`sys-elimination`</sub> |  |
+| **How many solutions a system has** | Cuántas soluciones tiene un sistema | Determine whether a linear system has one, no, or infinitely many solutions<br><sub>`sys-number-of-solutions`</sub> |  |
+| **Write a system from a story** | Escribir el sistema de una historia | Write a system of linear equations for a real-world situation<br><sub>`sys-create`</sub> |  |
+| **Write inequalities with x and y** | Escribir desigualdades con x e y | Write a linear inequality or a system of linear inequalities in two variables for a real-world situation<br><sub>`sys-create-ineq`</sub> |  |
+| **Graph an inequality with x and y** | Graficar una desigualdad con x e y | Graph a linear inequality in two variables<br><sub>`sys-ineq-graph`</sub> |  |
+| **Graph a system of inequalities** | Graficar un sistema de desigualdades | Graph a system of linear inequalities and identify its solution region<br><sub>`sys-ineq-system-graph`</sub> |  |
+| **Solve f(x) = g(x) with a graph** | Resolver f(x) = g(x) con una gráfica | Solve f(x) = g(x) using the intersection of two graphs or a table<br><sub>`sys-intersect-solve`</sub> |  |
+| **Where a line meets a parabola** | Dónde una recta cruza una parábola | Solve a linear-quadratic system algebraically<br><sub>`sys-linquad-solve`</sub> |  |
+
+### Exponential functions (9)
+
+| Short name (students) | Short name in Spanish | Long name (teachers) | OK / change |
+| --- | --- | --- | --- |
+| **Linear or exponential tables** | Tablas lineales o exponenciales | Decide whether a table shows a linear or an exponential function<br><sub>`exp-linear-or-exp-table`</sub> |  |
+| **Linear or exponential stories** | Historias lineales o exponenciales | Decide whether a situation is linear or exponential from its description<br><sub>`exp-linear-or-exp-context`</sub> |  |
+| **Starting amount and growth rate** | Cantidad inicial y tasa de crecimiento | Identify the starting amount, growth or decay factor, and percent rate in a(b)^x<br><sub>`exp-interpret-params`</sub> |  |
+| **Evaluate an exponential function** | Evaluar una función exponencial | Evaluate an exponential function or model for a given input<br><sub>`exp-evaluate`</sub> |  |
+| **Exponential function from a story** | Función exponencial de una historia | Write an exponential function from a description<br><sub>`exp-write-context`</sub> |  |
+| **Graph an exponential function** | Graficar una función exponencial | Graph an exponential function and identify its key features<br><sub>`exp-graph`</sub> |  |
+| **Exponential function from points** | Función exponencial a partir de puntos | Write an exponential function from a table, a graph, or two points<br><sub>`exp-write-points`</sub> |  |
+| **When an amount reaches a goal** | Cuándo una cantidad llega a una meta | Solve an exponential equation in context using a table or graph<br><sub>`exp-solve-table-graph`</sub> |  |
+| **Which growth ends up bigger** | Qué crecimiento termina siendo mayor | Show that exponential growth eventually exceeds linear and quadratic growth<br><sub>`exp-compare-growth`</sub> |  |
+
+### Sequences (6)
+
+| Short name (students) | Short name in Spanish | Long name (teachers) | OK / change |
+| --- | --- | --- | --- |
+| **Arithmetic or geometric sequence** | Sucesión aritmética o geométrica | Read subscript notation and identify an arithmetic or geometric sequence<br><sub>`seq-identify-type`</sub> |  |
+| **Terms of an arithmetic sequence** | Términos de una sucesión aritmética | Find a term of an arithmetic sequence from its explicit formula<br><sub>`seq-arith-term`</sub> |  |
+| **Formula for an arithmetic sequence** | Fórmula de una sucesión aritmética | Write an explicit formula for an arithmetic sequence<br><sub>`seq-arith-write`</sub> |  |
+| **Which term has a given value** | Qué término tiene un valor dado | Find the term number of a given value in an arithmetic sequence<br><sub>`seq-arith-find-n`</sub> |  |
+| **Terms of a geometric sequence** | Términos de una sucesión geométrica | Find a term of a geometric sequence from its explicit formula<br><sub>`seq-geom-term`</sub> |  |
+| **Formula for a geometric sequence** | Fórmula de una sucesión geométrica | Write an explicit formula for a geometric sequence<br><sub>`seq-geom-write`</sub> |  |
+
+### Quadratics (18)
+
+| Short name (students) | Short name in Spanish | Long name (teachers) | OK / change |
+| --- | --- | --- | --- |
+| **Set each factor to 0** | Igualar cada factor a 0 | Solve a factored quadratic equation using the zero product property<br><sub>`quad-zero-product`</sub> |  |
+| **Factor and solve x² + bx + c = 0** | Factorizar y resolver x² + bx + c = 0 | Solve x² + bx + c = 0 by factoring<br><sub>`quad-factor-solve`</sub> |  |
+| **Make one side 0 then factor** | Dejar 0 en un lado y factorizar | Solve a quadratic by factoring after moving all terms to one side<br><sub>`quad-factor-rearrange`</sub> |  |
+| **Solve with a common factor** | Resolver con un factor común | Solve a quadratic by factoring out a common factor first<br><sub>`quad-factor-gcf`</sub> |  |
+| **Factor and solve with 2x² or 3x²** | Factorizar y resolver con 2x² o 3x² | Factor and solve ax² + bx + c = 0 when a is not 1 and there is no common factor [enrichment]<br><sub>`quad-factor-a-not-1`</sub> |  |
+| **Find the zeros from the factors** | Hallar los ceros con los factores | Connect zeros, factors, and x-intercepts of a quadratic function<br><sub>`quad-zeros-factors`</sub> |  |
+| **Solve equations like x² = 49** | Resolver ecuaciones como x² = 49 | Solve x² = k by taking square roots (±)<br><sub>`quad-sqrt-solve`</sub> |  |
+| **Solve equations like (x − 2)² = 9** | Resolver ecuaciones como (x − 2)² = 9 | Solve (x − p)² = q by taking square roots<br><sub>`quad-sqrt-binomial`</sub> |  |
+| **Complete the square to solve** | Completar el cuadrado para resolver | Solve a quadratic equation by completing the square<br><sub>`quad-complete-square`</sub> |  |
+| **Use the quadratic formula** | Usar la fórmula cuadrática | Identify a, b, and c and solve with the quadratic formula when the answers are rational<br><sub>`quad-formula-rational`</sub> |  |
+| **Quadratic formula with √ answers** | Fórmula cuadrática y respuestas con √ | Solve with the quadratic formula when the answers are irrational<br><sub>`quad-formula-irrational`</sub> |  |
+| **Count solutions with b² − 4ac** | Contar soluciones con b² − 4ac | Use the discriminant to find the number of real solutions<br><sub>`quad-discriminant`</sub> |  |
+| **Axis of symmetry and vertex** | Eje de simetría y vértice | Find the axis of symmetry and the vertex from standard form<br><sub>`quad-axis-vertex`</sub> |  |
+| **Read the vertex in vertex form** | Leer el vértice en la forma de vértice | Read the vertex and whether it is a maximum or minimum from vertex form<br><sub>`quad-vertex-form-read`</sub> |  |
+| **Change to vertex form** | Cambiar a la forma de vértice | Rewrite a quadratic function in vertex form by completing the square<br><sub>`quad-vertex-form-convert`</sub> |  |
+| **Graph a parabola** | Graficar una parábola | Graph a quadratic function and label its key features<br><sub>`quad-graph-features`</sub> |  |
+| **What a parabola means in a story** | Qué dice una parábola en una historia | Interpret the vertex, zeros and y-intercept of a quadratic model in context<br><sub>`quad-interpret-context`</sub> |  |
+| **Write a quadratic from a story** | Escribir la cuadrática de una historia | Write a quadratic equation or function for a real-world situation<br><sub>`quad-create-equation`</sub> |  |
+
+### Statistics (14)
+
+| Short name (students) | Short name in Spanish | Long name (teachers) | OK / change |
+| --- | --- | --- | --- |
+| **Dot plots and histograms** | Diagramas de puntos e histogramas | Make and read a dot plot or histogram<br><sub>`stat-dot-plot-histogram`</sub> |  |
+| **Mean and median** | Media y mediana | Find the mean and median of a data set<br><sub>`stat-mean-median`</sub> |  |
+| **Quartiles and five-number summary** | Cuartiles y resumen de cinco números | Find the five-number summary and interquartile range<br><sub>`stat-five-number-iqr`</sub> |  |
+| **Box plots** | Diagramas de caja | Make and read a box plot<br><sub>`stat-box-plot`</sub> |  |
+| **Standard deviation** | Desviación estándar | Find and interpret sample standard deviation with technology<br><sub>`stat-std-dev`</sub> |  |
+| **Choose mean or median by shape** | Elegir media o mediana según la forma | Choose center and spread based on shape and outliers<br><sub>`stat-shape-center`</sub> |  |
+| **Compare two groups of data** | Comparar dos grupos de datos | Compare two data distributions in context<br><sub>`stat-compare-distributions`</sub> |  |
+| **Two-way tables** | Tablas de doble entrada | Complete a two-way table and find joint and marginal relative frequencies<br><sub>`stat-two-way-table`</sub> |  |
+| **Compare rows of a two-way table** | Comparar las filas de una tabla | Find conditional relative frequencies and identify an association<br><sub>`stat-conditional-association`</sub> |  |
+| **Scatter plots** | Diagramas de dispersión | Make a scatter plot and describe the association<br><sub>`stat-scatter-association`</sub> |  |
+| **Predict with a best-fit line** | Predecir con la recta de mejor ajuste | Find a linear regression line with technology and use it to predict<br><sub>`stat-regression-line`</sub> |  |
+| **What a best-fit line tells you** | Qué te dice la recta de mejor ajuste | Interpret the slope and intercept of a linear model in context<br><sub>`stat-interpret-slope-intercept`</sub> |  |
+| **Correlation coefficient r** | Coeficiente de correlación r | Find and interpret the correlation coefficient<br><sub>`stat-correlation-r`</sub> |  |
+| **Correlation or cause** | Correlación o causa | Distinguish correlation from causation<br><sub>`stat-correlation-causation`</sub> |  |
+
 ## Needs a look first (109)
 
 These have a note from the person who drafted the map. Every standard code in the map was found in the official NYSED Next Generation Mathematics Learning Standards (2017), so none is marked **check code**; whether each code is the best fit for its skill is still worth a look.

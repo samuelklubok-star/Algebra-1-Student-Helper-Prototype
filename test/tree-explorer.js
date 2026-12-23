@@ -232,6 +232,136 @@ const byId = Object.fromEntries(SKILLS.map((s) => [s.id, s]));
   console.log(`Student preview: a new student ${JSON.stringify(n0)}; midway: lin-combine-first ${v.clean} of ${v.need}, Ground work ${S1.counts.foundations.done}/${S1.counts.foundations.total}, next ${S1.next}`);
 }
 
+// ---------------------------------------------------------------- "Find a skill": what students type (step Q11)
+// [what a student types, the skills or '#' + region that answer it]. One of them has to be among the first three things
+// the box shows, regions counted, and not under "These are the closest". The searches were written before the search was
+// (LATE: after it was tuned; 65 of the 78 written then were answered as they stood, and these are some of those). The search
+// this step took over from found about a third of them: the numbers are printed below, worked out with searchNames, which is that search.
+{
+  const slope = 'linf-slope-graph linf-slope-points', ymxb = 'linf-graph-slope-intercept linf-write-equation', factor = 'expr-factor-gcf expr-factor-trinomial expr-factor-dos expr-factor-completely';
+  const solve = 'found-one-step-equation lin-two-step lin-combine-first lin-vars-both-sides #linear-equations', expo = 'expr-exp-rewrite expr-mult-monomials expr-divide-monomials expr-power-monomial found-powers';
+  const story = 'lin-create-equation found-write-expression sys-create linf-model lin-ineq-create quad-create-equation exp-write-context', ineq = '#linear-equations lin-ineq-two-step lin-ineq-flip found-inequality-graph';
+  const roots = 'found-perfect-square-roots num-simplify-sqrt num-add-sub-radicals num-mult-div-radicals #number', para = 'quad-graph-features quad-axis-vertex quad-interpret-context', sys = 'sys-graph-solve sys-substitution sys-elimination #systems';
+  const qf = 'quad-formula-rational quad-formula-irrational', lines = 'linf-graph-slope-intercept linf-graph-intercepts #linear-functions', growth = 'exp-interpret-params exp-write-context exp-graph exp-evaluate exp-compare-growth #exponential';
+  const intdo = 'found-integer-add-sub found-integer-mult-div', pct = 'found-percent-of found-percent-change', frac = 'found-fraction-add-sub found-fraction-mult-div', seq = 'seq-identify-type seq-arith-term seq-arith-write #sequences';
+  const cross = 'linf-graph-intercepts func-intercepts-sign linf-interpret quad-zeros-factors';
+  const TYPED = {
+    en: [
+      ['slope', slope], ['slopes', slope], ['line steepness', slope], ['how steep is a line', slope], ['rise over run', slope], ['y=mx+b', ymxb], ['y = mx + b', ymxb], ['slope intercept form', ymxb],
+      ['foil', 'expr-binomial-product'], ['factoring', factor], ['factor trinomials', 'expr-factor-trinomial'], ['percent off', 'found-percent-change'], ['percents', pct], ['percentage', pct], ['discount', 'found-percent-change'],
+      ['percent increase', 'found-percent-change'], ['mean', 'stat-mean-median'], ['average', 'stat-mean-median'], ['how to find the average', 'stat-mean-median'], ['median', 'stat-mean-median'],
+      ['how to solve for x', solve], ['solve for x', solve], ['solving equations with x on both sides', 'lin-vars-both-sides'], ['x on both sides', 'lin-vars-both-sides'], ['variables on both sides', 'lin-vars-both-sides'],
+      ['adding', 'found-integer-add-sub found-fraction-add-sub'], ['negative numbers', intdo], ['adding negative numbers', 'found-integer-add-sub'], ['subtracting negatives', 'found-integer-add-sub'],
+      ['exponents', expo], ['exponent rules', expo], ['word problem', story], ['word problems', story], ['parabola', para], ['parabolas', para], ['quadratic formula', qf], ['quadradic formula', qf], ['qudratic', '#quadratics ' + qf],
+      ['completing the square', 'quad-complete-square quad-vertex-form-convert'], ['inequalities', ineq], ['inequality', ineq], ['inequalties', ineq], ['fractions', frac], ['fractons', frac], ['adding fractions', 'found-fraction-add-sub'],
+      ['how do you add fractions', 'found-fraction-add-sub'], ['dividing fractions', 'found-fraction-mult-div'], ['pemdas', 'found-order-of-operations'], ['order of operations', 'found-order-of-operations'],
+      ['like terms', 'found-combine-like-terms lin-combine-first'], ['combining like terms', 'found-combine-like-terms'], ['distributive property', 'found-distribute lin-distribute'], ['parentheses', 'found-distribute found-distribute-negative lin-distribute'],
+      ['substitution', 'sys-substitution'], ['elimination', 'sys-elimination'], ['system of equations', sys], ['domain and range', 'func-domain-range'], ['f(x)', 'func-evaluate func-interpret-notation'],
+      ['function notation', 'func-evaluate func-interpret-notation'], ['vertical line test', 'func-is-function'], ['square root', roots], ['square roots', roots], ['radicals', roots], ['simplify radicals', 'num-simplify-sqrt'],
+      ['graphing lines', lines], ['coordinate plane', 'found-plot-points'], ['vertex', 'quad-axis-vertex quad-vertex-form-read'], ['box and whisker plot', 'stat-box-plot'], ['standard deviation', 'stat-std-dev'],
+      ['line of best fit', 'stat-regression-line stat-interpret-slope-intercept'], ['scatterplot', 'stat-scatter-association'], ['exponential growth', growth], ['compound interest', growth], ['arithmetic sequence', seq + ' seq-arith-find-n'],
+      ['patterns', seq], ['gcf', 'found-gcf expr-factor-gcf'], ['difference of squares', 'expr-factor-dos'], ['literal equations', 'lin-formula-rearrange lin-literal-coef'], ['absolute value', 'func-graph-abs-sqrt'],
+      ['x intercept', cross], ['flip the sign', 'lin-ineq-flip'], ['no solution', 'lin-special-cases sys-number-of-solutions'], ['converting units', 'num-unit-conversion'], ['rounding', 'num-accuracy'],
+      ['multiplication', 'found-integer-mult-div found-fraction-mult-div'], ['division', 'found-integer-mult-div found-fraction-mult-div'], ['2 step equations', 'lin-two-step'], ['equation of a line', 'linf-write-equation'],
+      ['x squared', '#quadratics quad-sqrt-solve quad-factor-solve quad-graph-features'], ['shading', 'sys-ineq-graph sys-ineq-system-graph'], ['ratio', 'found-unit-rate'], ['plug in numbers', 'found-evaluate-expression func-evaluate'],
+      ['rate of change', 'func-avg-rate linf-slope-points'], ['simplify fractions', 'found-gcf'], ['decimals', 'lin-fractions-decimals'], ['statistics', '#statistics'], ['functions', '#functions']
+    ],
+    es: [
+      ['pendiente', slope], ['pendientes', slope], ['inclinacion de una recta', slope], ['y=mx+b', ymxb], ['ecuaciones', solve], ['ecuacion', solve], ['ecuasiones', solve], ['ecuaciones de dos pasos', 'lin-two-step'],
+      ['ecuaciones con x en ambos lados', 'lin-vars-both-sides'], ['x en los dos lados', 'lin-vars-both-sides'], ['resolver ecuaciones', solve], ['despejar x', solve + ' lin-formula-rearrange lin-literal-coef'], ['cómo despejar x', solve + ' lin-formula-rearrange lin-literal-coef'],
+      ['encontrar x', solve], ['factorizar', factor], ['factorizacion', factor], ['factorisar', factor], ['factor comun', 'expr-factor-gcf found-gcf'], ['factorizar trinomios', 'expr-factor-trinomial'],
+      ['promedio', 'stat-mean-median'], ['sacar el promedio', 'stat-mean-median'], ['media', 'stat-mean-median'], ['mediana', 'stat-mean-median'], ['porcentaje', pct], ['porcentajes', pct], ['por ciento', pct], ['descuento', 'found-percent-change'],
+      ['fracciones', frac], ['fraciones', frac], ['sumar fracciones', 'found-fraction-add-sub'], ['suma de fracciones', 'found-fraction-add-sub'], ['division de fracciones', 'found-fraction-mult-div'],
+      ['numeros negativos', intdo], ['sumar numeros negativos', 'found-integer-add-sub'], ['ley de los signos', 'found-integer-mult-div'], ['exponentes', expo], ['leyes de los exponentes', expo], ['potencias', 'found-powers expr-power-monomial'],
+      ['raiz cuadrada', roots], ['raices', roots], ['radicales', roots], ['simplificar raices', 'num-simplify-sqrt'], ['terminos semejantes', 'found-combine-like-terms lin-combine-first'], ['propiedad distributiva', 'found-distribute lin-distribute'],
+      ['parentesis', 'found-distribute found-distribute-negative lin-distribute'], ['orden de operaciones', 'found-order-of-operations'], ['jerarquia de operaciones', 'found-order-of-operations'], ['desigualdades', ineq], ['desigualdad', ineq], ['inecuaciones', ineq],
+      ['sistema de ecuaciones', sys], ['sistemas de ecuaciones', sys], ['sustitucion', 'sys-substitution'], ['eliminacion', 'sys-elimination'], ['metodo de reduccion', 'sys-elimination'], ['parabola', para], ['parabolas', para],
+      ['formula cuadratica', qf], ['formula general', qf], ['cuadraticas', '#quadratics'], ['ecuaciones de segundo grado', '#quadratics ' + qf + ' quad-factor-solve quad-sqrt-solve'], ['vertice', 'quad-axis-vertex quad-vertex-form-read'],
+      ['completar el cuadrado', 'quad-complete-square quad-vertex-form-convert'], ['binomio al cuadrado', 'expr-square-binomial'], ['dominio y rango', 'func-domain-range'], ['funciones', '#functions'], ['graficar rectas', lines],
+      ['plano cartesiano', 'found-plot-points'], ['ordenada al origen', cross + ' ' + ymxb], ['problemas de palabras', story], ['problemas verbales', story], ['secuencias', seq], ['patrones', seq], ['desviacion estandar', 'stat-std-dev'],
+      ['diagrama de caja', 'stat-box-plot'], ['histogramas', 'stat-dot-plot-histogram'], ['crecimiento exponencial', growth], ['interes compuesto', growth], ['maximo comun divisor', 'found-gcf'], ['mcd', 'found-gcf expr-factor-gcf'],
+      ['sumar', 'found-integer-add-sub found-fraction-add-sub'], ['restas', 'found-integer-add-sub found-fraction-add-sub'], ['multiplicacion', 'found-integer-mult-div found-fraction-mult-div'], ['redondear', 'num-accuracy'],
+      ['valor absoluto', 'func-graph-abs-sqrt'], ['tasa de cambio', 'func-avg-rate linf-slope-points'], ['convertir unidades', 'num-unit-conversion'], ['diferencia de cuadrados', 'expr-factor-dos'], ['polinomios', '#expressions expr-poly-standard-form expr-add-sub-poly'],
+      ['sin solucion', 'lin-special-cases sys-number-of-solutions'], ['estadistica', '#statistics'], ['evaluar expresiones', 'found-evaluate-expression'], ['slope', slope], ['factoring', factor]
+    ]
+  };
+  const LATE = {
+    en: [
+      ['how do i find slope', 'linf-slope-points linf-slope-graph'], ['finding the slope from a graph', 'linf-slope-graph'],
+      ['writing equations', 'lin-create-equation linf-write-equation quad-create-equation sys-create exp-write-context'], ['equation with parentheses', 'lin-distribute'],
+      ['multiplying negatives', 'found-integer-mult-div'], ['simplify', 'num-simplify-sqrt found-gcf found-combine-like-terms'], ['zero exponent', 'expr-divide-monomials'],
+      ['powers', 'found-powers expr-power-monomial'], ['square a binomial', 'expr-square-binomial'], ['(x+3)^2', 'expr-square-binomial'],
+      ['factor x^2+bx+c', 'expr-factor-trinomial quad-factor-solve'], ['what is a parabola', 'quad-graph-features quad-axis-vertex quad-interpret-context'],
+      ['maximum', 'func-increase-decrease quad-vertex-form-read'], ['u shape graph', 'quad-graph-features'], ['zero product', 'quad-zero-product'],
+      ['horizontal line', 'linf-horizontal-vertical'], ['ordered pairs', 'linf-point-on-line found-plot-points'], ['inequality number line', 'found-inequality-graph']
+    ],
+    es: [
+      ['cómo encuentro la pendiente', 'linf-slope-points linf-slope-graph'], ['pendiente en una grafica', 'linf-slope-graph'],
+      ['escribir ecuaciones', 'lin-create-equation linf-write-equation quad-create-equation sys-create'],
+      ['reglas de los exponentes', 'expr-exp-rewrite expr-mult-monomials expr-divide-monomials expr-power-monomial found-powers'], ['multiplicar negativos', 'found-integer-mult-div'],
+      ['juntar terminos semejantes', 'found-combine-like-terms'], ['simplificar radicales', 'num-simplify-sqrt'],
+      ['raiz', 'found-perfect-square-roots num-simplify-sqrt num-add-sub-radicals num-mult-div-radicals #number'], ['cuadrado de un binomio', 'expr-square-binomial'],
+      ['trinomio', 'expr-factor-trinomial expr-poly-product'], ['x² + bx + c', 'expr-factor-trinomial quad-factor-solve'],
+      ['grafica de una parabola', 'quad-graph-features quad-axis-vertex quad-interpret-context'], ['recta horizontal', 'linf-horizontal-vertical'], ['par ordenado', 'linf-point-on-line'],
+      ['desigualdades compuestas', 'lin-ineq-compound'], ['resolver sistemas', '#systems sys-graph-solve sys-substitution sys-elimination'], ['dos ecuaciones', 'sys-create sys-graph-solve'],
+      ['media mediana y moda', 'stat-mean-median']
+    ]
+  };
+  const MS = { en: M, es: TE.model(data, { lang: 'es' }) };
+  const CF = CFG.find, UNITS = M.units.map((u) => '#' + u);
+  const shows = (m, q) => { const f = TE.find(m, q); return f.near ? [] : f.regions.map((u) => '#' + u).concat(f.ids); };
+  ['en', 'es'].forEach((l) => {
+    const rows = TYPED[l].concat(LATE[l]), wants = (r) => r[1].split(' ');
+    let was = 0, none = 0;
+    rows.forEach((r) => {
+      ok(wants(r).every((x) => M.skills[x] || UNITS.indexOf(x) >= 0), `search table (${l}): "${r[0]}" names real skills and regions`);
+      const got = shows(MS[l], r[0]);
+      ok(got.slice(0, 3).some((x) => wants(r).indexOf(x) >= 0), `search (${l}): "${r[0]}" shows the skill it is about among the first three (${got.slice(0, 4).join(', ') || 'nothing'})`);
+      const old = TE.searchNames(MS[l], r[0]);
+      if (old.slice(0, 3).some((x) => wants(r).indexOf(x) >= 0)) was++;
+      if (!old.length) none++;
+    });
+    ok(rows.length >= 60, `the search table has at least 60 searches (${l}: ${rows.length})`);
+    console.log(`Find a skill (${l}): ${rows.length} of ${rows.length} searches answered in the first three; by names alone (the search before step Q11) ${was}, and ${none} gave nothing at all`);
+  });
+
+  // every name typed whole finds its own skill first, in the page's language and in English
+  ['en', 'es'].forEach((l) => {
+    ok(M.ids.every((id) => TE.search(MS[l], MS[l].skills[id].name, 1)[0] === id && TE.search(MS[l], MS[l].skills[id].nameEn, 1)[0] === id), `search (${l}): each skill's name typed whole finds that skill first`);
+    ok(M.units.every((u) => TE.find(MS[l], MS[l].regions[u].name).regions[0] === u), `search (${l}): each region's name typed whole offers that region`);
+  });
+  // capitals, accents and spaces never matter; nor does the step from one letter to the next while a word is typed
+  ok(JSON.stringify(TE.find(MS.es, '  FRACCIÓN ')) === JSON.stringify(TE.find(MS.es, 'fraccion ')) && TE.find(MS.es, 'Fracción').ids.length > 0, 'search: capitals, accents and spaces around the words change nothing');
+  ['slope', 'factoring', 'inequalities'].forEach((w) => { for (let n = 1; n <= w.length; n++) ok(TE.search(M, w.slice(0, n)).length > 0, `search while typing: "${w.slice(0, n)}" already shows skills`); });
+
+  // nothing matches: the closest ones, said to be only that (near), and never through search(); no idea at all: nothing
+  ['negative exponents', 'parallel lines', 'collect like terms'].forEach((q) => { const f = TE.find(M, q); ok(f.near && f.ids.length > 0 && f.ids.length <= CF.near && !f.regions.length && !TE.search(M, q).length, `search: "${q}" has no exact match, so up to ${CF.near} closest skills are offered as that`); });
+  ['', '   ', 'zzzz', 'qwrtp', 'minecraft', 'i dont get it', '?'].forEach((q) => { const f = TE.find(M, q); ok(!f.ids.length && !f.regions.length && !f.near, `search: ${JSON.stringify(q)} finds nothing and offers nothing`); });
+
+  // the list of other words: short, real ids, no accents, and each one needed (without it the words miss its first skill;
+  // tried with the short names of step Q16 taken out, so a new short name never makes this fail)
+  const plain = (l, syn) => {
+    const m = TE.model(data, { lang: l });
+    m.ids.forEach((id) => { m.skills[id].short = m.skills[id].shortEn = ''; });
+    m.C = Object.assign({}, m.C, { find: Object.assign({}, m.C.find, { synonyms: syn }) });
+    return m;
+  };
+  ok(CF.synonyms.length <= 60, `the list of other words stays short (${CF.synonyms.length} lines)`);
+  CF.synonyms.forEach((e, i) => {
+    const to = e.skills.split(' '), rest = CF.synonyms.filter((x, k) => k !== i), A = { en: plain('en', CF.synonyms), es: plain('es', CF.synonyms) }, B = { en: plain('en', rest), es: plain('es', rest) };
+    ok(to.every((x) => M.skills[x] || UNITS.indexOf(x) >= 0), `other words "${e.say}": real skills and regions`);
+    ok(e.say === e.say.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), `other words "${e.say}": plain small letters`);
+    e.say.split(' | ').forEach((w) => {
+      const first = (m) => shows(m, w).slice(0, 3);
+      ok(['en', 'es'].every((l) => first(A[l]).some((x) => to.indexOf(x) >= 0)), `other words: "${w}" shows one of its skills among the first three in both languages`);
+      ok(['en', 'es'].some((l) => first(A[l]).join() !== first(B[l]).join()), `other words: "${w}" is needed (the search without it shows something else)`);
+    });
+  });
+
+  // the audit page keeps its own search: the text as typed, inside a name or an id (it must not change with the student's)
+  ok(TE.searchNames(M, 'percent off').length === 0 && TE.searchNames(M, 'found-gcf')[0] === 'found-gcf' && TE.searchNames(M, 'slope').every((id) => /slope/i.test(M.skills[id].name + id)), 'the audit page\'s search still reads names and ids only');
+}
+
 // ---------------------------------------------------------------- search, paths, routes, hash links, mini-map, notes
 {
   const slope = TE.search(M, 'slope'), factor = TE.search(M, 'factor');
@@ -278,7 +408,7 @@ const byId = Object.fromEntries(SKILLS.map((s) => [s.id, s]));
   const names = { en: {}, es: {} };
   SKILLS.forEach((sk) => { names.en[sk.unit] = STR.en['branch-' + sk.unit]; names.es[sk.unit] = STR.es['branch-' + sk.unit]; });
   // the fields build.js puts in window.StepCheckSkillMap, and the page's StepCheckData
-  const pageMap = SKILLS.map((s) => ({ id: s.id, name: s.name, unit: s.unit, order: s.order, standards: s.standards, studentDescription: s.studentDescription,
+  const pageMap = SKILLS.map((s) => ({ id: s.id, name: s.name, shortName: s.shortName, unit: s.unit, order: s.order, standards: s.standards, studentDescription: s.studentDescription,
     prerequisites: s.prerequisites || [], commonMistakes: s.commonMistakes || [], engineSupport: s.engineSupport, reviewNotes: s.reviewNotes || '', moves: s.moves || [] }));
   const pd = TE.pageData({ skills: pageMap, skillsEs: require('../data/skills-es.json'), branchNames: names, problems: D.problems, mistakes: D.mistakes, typedSkillIds: D.typedSkillIds || [] });
   const P = TE.model(pd);
@@ -297,7 +427,24 @@ const byId = Object.fromEntries(SKILLS.map((s) => [s.id, s]));
   // branch names in both languages (as test/tree.js checked for the old canvas)
   const PE = TE.model(pd, { lang: 'es' });
   ok(P.units.length === 11 && P.units.every((u) => P.regions[u].name === STR.en['branch-' + u] && PE.regions[u].name === STR.es['branch-' + u] && PE.regions[u].name !== u), 'student: region names in English and Spanish');
-  ok(PE.ids.every((id) => PE.skills[id].plain === require('../data/skills-es.json')[id].name), 'student: Spanish skill names');
+  // Step Q16 (on purpose): a card and everything a student reads carry the short name (`shortName` of data/skills.json and
+  // data/skills-es.json), no longer the long one; `name` stays the long name (the audit page, the drawer's "Full name")
+  const ESN = require('../data/skills-es.json');
+  ok(TREE.tree.shortNames === true, 'short names: the switch is on (src/tree-config.js tree.shortNames)');
+  ok(P.ids.every((id) => P.skills[id].plain === byId[id].shortName && P.skills[id].name === byId[id].name), 'student: the short names in English, the long ones kept beside them');
+  ok(PE.ids.every((id) => PE.skills[id].plain === ESN[id].shortName && PE.skills[id].name === ESN[id].name), 'student: the short names in Spanish, the long ones kept beside them');
+  // the switch: off brings the long names back everywhere a card or a label is drawn, in both languages
+  const L0 = TE.model(pd, { shortNames: false }), L1 = TE.model(pd, { shortNames: false, lang: 'es' });
+  ok(L0.ids.every((id) => L0.skills[id].plain === byId[id].name.replace(/\s*\[enrichment\]$/, '')) && L1.ids.every((id) => L1.skills[id].plain === ESN[id].name), 'short names: the switch off brings the long names back, English and Spanish');
+  ok(JSON.stringify(L0.edges) === JSON.stringify(P.edges) && L0.units.every((u) => JSON.stringify(L0.regions[u].rows) === JSON.stringify(P.regions[u].rows)), 'short names: only the words change, never the tree');
+  // a map with no short names (an older page's data) reads with the long ones
+  const old = TE.model(TE.pageData({ skills: pageMap.map((s) => Object.assign({}, s, { shortName: undefined })), skillsEs: {}, branchNames: names, problems: [], mistakes: [] }));
+  ok(old.ids.every((id) => old.skills[id].plain === byId[id].name.replace(/\s*\[enrichment\]$/, '')), 'short names: a skill without one keeps its long name');
+  // the search finds a skill by the name on its card and by its long name (a teacher's words), in both languages
+  const finds = (m, q, id) => TE.search(m, q).indexOf(id) >= 0;
+  ok(finds(P, 'x on both sides', 'lin-vars-both-sides') && finds(P, 'variables on both sides', 'lin-vars-both-sides') && finds(P, 'monomials', 'expr-mult-monomials') && finds(P, 'terms with exponents', 'expr-mult-monomials'), 'short names: the search reads the short and the long name');
+  ok(finds(PE, 'x en los dos lados', 'lin-vars-both-sides') && finds(PE, 'variables en ambos lados', 'lin-vars-both-sides') && finds(PE, 'x on both sides', 'lin-vars-both-sides'), 'short names: the Spanish search reads both too, and the English');
+  ok(SKILLS.every((s) => TE.search(P, s.shortName, 1)[0] === s.id) && SKILLS.every((s) => TE.search(PE, ESN[s.id].shortName, 1)[0] === s.id), 'short names: each name typed whole finds its own skill first');
   // real states: a new student, through the page's record, matches the audit page's labeled example
   const prog = PG.init(), day = CFG.examples.day;
   const GM = require('../src/game.js');

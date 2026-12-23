@@ -23,7 +23,8 @@
  *
  * Privacy: nothing a student writes or uploads is stored or logged. Each request logs only its path
  * (with any class code replaced by :code, a path it doesn't know by "(unknown)"), task, model, status and duration. Client IP addresses are held
- * in memory for the rate limits and dropped when their window ends. Class totals are counts only; see
+ * in memory for the rate limits and dropped when their window ends. A coach request from a page in a class carries the class
+ * code in a header (x-class-code), read for the limit alone: never logged, never sent on. Class totals are counts only; see
  * docs/privacy/privacy-review.md.
  *
  * The math engine still decides right and wrong, and the page still runs every hint through
@@ -75,7 +76,10 @@ function settingsFromEnv(env) {
     host: env.HOST || '127.0.0.1',
     models: { quick: env.COACH_MODEL_QUICK || 'claude-haiku-4-5', default: env.COACH_MODEL_DEFAULT || 'claude-sonnet-5-5' },
     timeouts: { quick: num(env.COACH_TIMEOUT_MS, 10000), slow: num(env.COACH_SLOW_TIMEOUT_MS, 30000) },
-    rateLimit: { max: num(env.COACH_RATE_LIMIT, 30), windowMs: num(env.COACH_RATE_WINDOW_MS, 5 * 60 * 1000) },
+    // Step Q10: max counts one address and one class code together (one school address no longer shares one budget between
+    // its classes); a page in no class counts by its address alone. addressMax is all of one address's coach requests,
+    // whatever class codes they name, so making more classes never lifts the cost without end.
+    rateLimit: { max: num(env.COACH_RATE_LIMIT, 30), windowMs: num(env.COACH_RATE_WINDOW_MS, 5 * 60 * 1000), addressMax: num(env.COACH_ADDRESS_LIMIT, 5 * num(env.COACH_RATE_LIMIT, 30)) },
     trustProxy: env.COACH_TRUST_PROXY === '1',
     // School mode (build step 4): SCHOOL_MODE=on (or 1) turns off the AI coach, the photo reader and the teacher view
     school: /^(on|1|true)$/i.test(String(env.SCHOOL_MODE || '').trim()),
@@ -208,6 +212,7 @@ function createServer(options) {
   const log = o.log || ((line) => console.log(JSON.stringify(line)));
   const now = o.now || Date.now;
   const allow = makeRateLimiter(o.rateLimit.max, o.rateLimit.windowMs, now);
+  const allowAddress = makeRateLimiter(o.rateLimit.addressMax || 5 * o.rateLimit.max, o.rateLimit.windowMs, now);
   const page = o.page || PAGE;
   const teacherPage = o.teacherPage || TEACHER_PAGE;
   const classes = o.classes ? createClassStore({ file: o.classes.file, now, log, max: o.classes.max, tz: o.classes.tz, slips: o.classes.slips, slipMin: o.classes.slipMin }) : null;
@@ -221,6 +226,12 @@ function createServer(options) {
   // Behind a proxy (COACH_TRUST_PROXY=1) the client's address is the LAST X-Forwarded-For entry: the one our proxy set or
   // appended. Entries before it come from the client and can be anything, so they never pick a rate-limit window.
   const clientIp = (req) => (o.trustProxy && String(req.headers['x-forwarded-for'] || '').split(',').pop().trim()) || req.socket.remoteAddress || 'unknown';
+  // whose budget a coach request comes out of (step Q10): the address and the class together, and only for a class that
+  // exists here, so a made-up code buys nothing; else the address alone
+  const coachKey = (req, ip) => {
+    const code = String(req.headers['x-class-code'] || '').toUpperCase();
+    return classes && /^[0-9A-Z]{6}$/.test(code) && classes.exists(code) ? ip + '|' + code : ip;
+  };
   // school mode (SCHOOL_MODE=on, build step 4): the page is sent with the school meta line, the coach answers nothing
   const schoolPage = (html) => Buffer.from(schoolHtml(html.toString('utf8')), 'utf8');
   // No third party (trial step 1): each page is sent with its fonts and math.js from this server (/fonts/, /math.js,
@@ -432,7 +443,7 @@ function createServer(options) {
     if (!client) { send(res, 503, { error: 'not_configured' }); done(503); return; }
 
     const ip = clientIp(req);
-    if (!allow(ip)) { send(res, 429, { error: 'rate_limited' }, { 'retry-after': String(Math.ceil(o.rateLimit.windowMs / 1000)) }); done(429); return; }
+    if (!allow(coachKey(req, ip)) || !allowAddress(ip)) { send(res, 429, { error: 'rate_limited' }, { 'retry-after': String(Math.ceil(o.rateLimit.windowMs / 1000)) }); done(429); return; }
 
     let body;
     try { body = JSON.parse(await readBody(req, MAX_BODY_BYTES)); } catch (e) {

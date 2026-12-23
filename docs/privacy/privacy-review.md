@@ -897,6 +897,19 @@ as every other type, with no new field. A hint the page refuses is not sent anyw
 **What it shows the teacher:** the new name in the same places as every other mistake type, and one more reason in the
 guard log ("it wrote out a line that works in place of line n").
 
+## Help that stays on screen (step Q7, December 2026)
+
+The hints and the picture a student has open stay on screen while they change their work, until the next Check. The
+"See an example" and "What's next?" panels open where they can be seen, and a request to the AI coach has a time limit.
+
+**What stays in memory, for the visit only:** nothing new. The hints were already kept in the page until the next Check
+or the next problem; they were only taken off the screen at the first key. The page now also remembers which line the
+note stood beside. All of it goes with Clear, another problem or a reload.
+
+**What is sent:** nothing new. A hint that stays is not asked for again and is not counted again in the class totals. The
+check that a kept hint does not say the answer to a changed line runs in the page. A coach request that takes longer
+than the limit is dropped, and the built-in hint shows.
+
 ## The check-up, the first run and the session screens (step R6, December 2026)
 
 New layout and drawings only. The trail, the pin's place on it, the stops of a session or a Regents set and the picture
@@ -920,6 +933,67 @@ problem: finished or not finished yet. Nothing says that it was a warm-up.
 **What it shows the teacher:** the new problems in the same lists and counts. In the teacher's own problem list a
 warm-up's name ends in "(practice only)".
 
+## Loading, sound and the coach's limit (step Q10, December 2026)
+
+The page starts faster, sound starts off, and each class has its own share of the AI coach.
+
+**What stays in memory, for the visit only:** whether a link said "sound off" (`sound=off` in the teacher's link). It is
+read from the address each time, like the rest of a teacher's link, and says nothing about a student.
+
+**What is sent:** the coach request now carries the class code, in a header (`x-class-code`), when the student is in a
+class: it is used only for the limit and never logged. It is not in what goes to the model, and it is not kept: the
+count for an address and a class is in memory only and is dropped when its 5 minutes end. Nothing else is new.
+
+**What it shows the teacher:** nothing new. The link maker has one more box, "Keep sound off".
+
+## No dead ends in the first ten minutes (step Q1, December 2026)
+
+Next, Check, the check-up's answer box and "My own problem" now always show the way on.
+
+**What stays in memory, for the visit only:** which skill "Next problem" went to (one skill id, for the line under the
+problem; gone with the next problem), and which points on the grid the page has already asked about, so it asks once. A
+reload clears both. What a student types into "My own problem" is read on the page to choose one of two fixed notes; it is
+not kept anywhere new.
+
+**What is sent:** nothing new. When Check only points at "Write this line", nothing is checked, so no class total is sent.
+
+**What it shows the teacher:** nothing new.
+
+## Short names for the skills (step Q16, December 2026)
+
+Every skill has a short name for students beside its long one. Both are words in the page, the same for every student.
+
+**What stays in memory, for the visit only:** nothing new. **What is sent:** nothing new. The save code, the card code and
+the class totals hold skill numbers, ids and counts as before, never a name, so older codes still load.
+
+**What it shows the teacher:** the long names, as before.
+
+## "Find a skill" reads what students type (step Q11, December 2026)
+
+The search box on the skill tree now understands a student's own words, in English and Spanish.
+
+**What stays in memory, for the visit only:** what is typed stays in the box and is gone when a result is pressed, the box is
+cleared or the page is reloaded. It is compared with the skill names, their descriptions and a short list of other words,
+all of them inside the page. No list of past searches is made.
+
+**What is sent:** nothing. The words are not in the page's address either (that names only the skill or region opened).
+
+**What it shows the teacher:** nothing. A student may type anything into the box, a name too, so searches are never counted
+or shown.
+
+## Gaps the check-up found (step Q9, December 2026)
+
+The check-up now says which skills it asked and the student missed, when they are not the starting point.
+
+**What stays in memory, for the visit only:** those skill ids, in one list (at most as many as the check-up asked, so six).
+A save code that is loaded empties it. No answer and no words the student typed are kept.
+
+**What is sent or stored:** nothing. The save code, the class totals and the card's code are as before.
+
+**What it shows:** the student sees at most two of them by name on the check-up's last screen ("Also worth practicing:
+…") and a mark, "Worth practicing", on the skill tree. The teacher's card, on the student's own screen, lists them in the
+check-up's row ("Asked and missed: …") and in the line to copy onto a group sheet. There is still no score and no count.
+
 ## Risks and what was done about them
 
 | Risk | What the prototype does | What is left |
@@ -930,7 +1004,7 @@ warm-up's name ends in "(practice only)".
 | **Too many classes fill the server.** | At most 500 classes (`CLASS_MAX`), and at most 5 new classes per hour from one address. | – |
 | **The data file is stolen.** | It holds only codes, key hashes, dates and counts. | Real use needs HTTPS and an encrypted disk (see the checklist). |
 | **Another site tricks a teacher into pressing Delete.** | Other sites can't put the teacher page inside a frame. | – |
-| **A whole school shares one internet address.** | The class message limit (300 per 5 minutes) fits a full class. | The AI coach limit (30 requests per 5 minutes per address) may be too low for a class on one network. Raise `COACH_RATE_LIMIT`, and set `COACH_TRUST_PROXY=1` behind a proxy you run. |
+| **A whole school shares one internet address.** | The class message limit (300 per 5 minutes) fits a full class. | The AI coach limit counts each class apart (30 requests per 5 minutes per class at an address, and five times that for the whole address), so one class can't use up another's; it may still be low for a whole class. Raise `COACH_RATE_LIMIT` ([`docs/hosting.md`](../hosting.md)), and set `COACH_TRUST_PROXY=1` behind a proxy you run. |
 
 ## The laws, in plain words
 

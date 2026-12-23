@@ -27,9 +27,11 @@ const DATA = path.join(__dirname, '..', 'data');
 const BLOBS = [
   // the generated practice pool and the check-up items (section 5): src/problems.js appends the pool to the bank
   { name: 'StepCheckProblemPool', file: 'problems-pool.json' },
+  // the hand-written problems' kinds (step Q10: src/problems.js puts them on; the pool and the items carry their own)
+  { name: 'StepCheckBankKinds', file: 'bank-kinds.json', pick: (f) => f.kinds },
   { name: 'StepCheckDiagnosticItems', file: 'diagnostic-items.json' },
   // the skill tree (T1) draws every skill with the fields its boxes and details panel show
-  { name: 'StepCheckSkillMap', file: 'skills.json', pick: (skills) => skills.map((s) => ({ id: s.id, name: s.name, unit: s.unit, order: s.order, standards: s.standards,
+  { name: 'StepCheckSkillMap', file: 'skills.json', pick: (skills) => skills.map((s) => ({ id: s.id, name: s.name, shortName: s.shortName, unit: s.unit, order: s.order, standards: s.standards,
     studentDescription: s.studentDescription, prerequisites: s.prerequisites || [], commonMistakes: s.commonMistakes || [], engineSupport: s.engineSupport,
     reviewNotes: s.reviewNotes || '', moves: s.moves || [] })) },
   // the skill names and student descriptions in Spanish (T6)

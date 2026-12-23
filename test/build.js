@@ -51,7 +51,8 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
   const byName = Object.fromEntries(values.map((v) => [v.name, v.value]));
   const skills = JSON.parse(read('data/skills.json'));
   ok(byName.StepCheckSkillMap.length === skills.length && byName.StepCheckSkillMap.every((s, i) => s.id === skills[i].id && s.name === skills[i].name && same(s.prerequisites, skills[i].prerequisites || []) &&
-    Object.keys(s).join() === 'id,name,unit,order,standards,studentDescription,prerequisites,commonMistakes,engineSupport,reviewNotes,moves'), 'data: the skill map holds every skill with the fields the tree shows');
+    s.shortName === skills[i].shortName && !!s.shortName &&   // (step Q16, changed on purpose: the page carries the short student name too)
+    Object.keys(s).join() === 'id,name,shortName,unit,order,standards,studentDescription,prerequisites,commonMistakes,engineSupport,reviewNotes,moves'), 'data: the skill map holds every skill with the fields the tree shows');
   const gloss = JSON.parse(read('data/glossary.json'));
   ok(Object.keys(byName.StepCheckGlossaryData).join() === 'version,skip,terms' && same(byName.StepCheckGlossaryData.terms, gloss.terms) && same(byName.StepCheckGlossaryData.skip, gloss.skip), 'data: the glossary without its note to readers');
   const which = JSON.parse(read('data/which-move.json'));
@@ -107,6 +108,14 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
     const S2 = require('../src/engine.js');
     ok(TDj && Dp.problems.every((p) => { const P = S2.analyzeProblem(p.target || p.text); return !P.ok || TDj.answers[p.id] === String(P.answerText); }), 'dist/teacher.html: every answer is the engine\'s own answerText');
   }
+  // step Q1: the page as it is published (scripts/live-page.js): the wrapper around the built page, the page itself untouched
+  {
+    const LP = require('../scripts/live-page.js'), page = read('dist/algebra-step-checker.html'), live = LP.wrap(page);
+    ok(!/<!doctype/i.test(page.slice(0, 2000)), 'live page: the built page leaves its outer HTML out, so the wrapper is needed');
+    ok(/^<!doctype html><html><head>/.test(live) && /<meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">/.test(live.slice(0, 400)) && live.trim().endsWith('</body></html>'), 'live page: a doctype, the viewport with the safe areas, and the end tags');
+    ok(live === LP.HEAD + page + LP.TAIL, 'live page: nothing inside the page changes');
+    ok([live, '<p>no</p>'].every((x) => { try { LP.wrap(x); return false; } catch (e) { return true; } }), 'live page: a page that has its outer HTML, or is not the build\'s, is refused');
+  }
   for (const f of ['dist/standalone.html', 'dist/algebra-step-checker.html']) {
     if (!ok(fs.existsSync(path.join(ROOT, f)), f + ' is built (run npm run build first)')) continue;
     const html = read(f);
@@ -119,6 +128,16 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
       try { got = JSON.parse(zlib.gunzipSync(Buffer.from(blobs[v.name] || '', 'base64')).toString('utf8')); } catch (e) { got = 'error: ' + e.message; }
       ok(same(got, v.value), f + ': ' + v.name + ' unpacks (Node\'s own gunzip) to the data of ' + v.file);
     });
+    // step Q10: the kinds the opening check-up plans from are in the page, one for each check-up item and bank problem,
+    // and each is what the engine says about that very text (the page itself never asks the engine for them)
+    {
+      const EN = require('../src/engine.js'), DP = require('../src/problems.js'), un = (n) => { try { return PD.unpack(blobs[n]); } catch (e) { return null; } };
+      const say = (text) => { const Pk = EN.analyzeProblem(text); return Pk.guessAs || Pk.kind || ''; };
+      const it2 = (un('StepCheckDiagnosticItems') || { items: [] }).items, po2 = (un('StepCheckProblemPool') || { problems: [] }).problems, bk2 = un('StepCheckBankKinds') || {};
+      const offKinds = it2.concat(po2).filter((q) => !q.kind || q.kind !== say(q.target || q.text)).map((q) => (q.id || q.skill) + ': ' + q.kind)
+        .concat(DP.base.filter((p) => !bk2[p.id] || bk2[p.id] !== say(p.target || p.text)).map((p) => p.id + ': ' + bk2[p.id]));
+      ok(it2.length > 1000 && po2.length > 1000 && DP.base.length >= 60 && offKinds.length === 0, f + ': every check-up item and bank problem carries its kind, the engine\'s own', [it2.length, po2.length, DP.base.length, offKinds.length, offKinds.slice(0, 4)]);
+    }
     // nothing twice: no data global is also written as plain text, and a few long pieces of the data are not in the page
     ok(!/root\.StepCheck(ProblemPool|DiagnosticItems|SkillMap|SkillMapEs|Moves|Warmups|SkillVisuals|ExamplesData|ExamplesPool|GlossaryData|WhichItems|RegentsItems|RegentsReference) = [\[{]/.test(html), f + ': no data piece is also in the page as plain text');
     const pool = byName.StepCheckProblemPool, longTexts = [];
@@ -274,11 +293,25 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
   // writes the Feedback box, and removes it on ready and in fail(). Every static text of src/shell.html is its string.
   {
     for (const f of ['dist/standalone.html', 'dist/algebra-step-checker.html']) {
-      const page = read(f), at = page.indexOf('id="boot-line"'), fonts = page.indexOf('fonts.googleapis.com'), style = page.indexOf('<style');
+      const page = read(f), at = page.indexOf('id="boot-line"'), fonts = page.indexOf('fonts.googleapis.com'), style = page.indexOf('<style>\n');
       ok(at > 0 && at < fonts && at < style, 'K11: ' + f + ': the loading line comes before the fonts and the stylesheet', [at, fonts, style]);
-      const tag = (/<div id="boot-line"[^>]*>[\s\S]*?<\/div>/.exec(page) || [''])[0], st = (/style="([^"]*)"/.exec(tag) || ['', ''])[1];
+      const tag = (/<div id="boot-line"[^>]*>[\s\S]*?<\/div>/.exec(page) || [''])[0], st = (/<style id="boot-css">\n([\s\S]*?)\n<\/style>/.exec(page) || ['', ''])[1];
       ok(/role="status"/.test(tag) && tag.indexOf(T.en['boot-wait']) > 0 && tag.indexOf('<span lang="es">' + T.es['boot-wait'] + '</span>') > 0, 'K11: ' + f + ': the line is a status with boot-wait in English and Spanish', tag);
-      ok(st && !/#|rgb\(|hsl\(|animation|transition/.test(st) && /position: fixed/.test(st) && /Canvas/.test(st) && !/\dpx/.test(st), 'K11: ' + f + ': the line has system colors, rem sizes and no motion', st);
+      // changed on purpose (step Q10): the line had system colors on a white page; now the page wears its own desk color from
+      // the first bytes. The two colors are the tokens, with the tokens' own values for the moment before the sheet is there
+      const DT = require('../scripts/design-tokens.js'), TK = DT.load(), li = DT.theme(TK, 'light', 'teal'), dk = DT.theme(TK, 'dark', 'teal');
+      const colorOf = (t) => 'background: var(--desk, ' + t.desk + '); color: var(--ink, ' + t.ink + ');';
+      ok(st.indexOf('.is-booting { ' + colorOf(li) + ' }') >= 0 && st.indexOf('@media (prefers-color-scheme: dark) { .is-booting { ' + colorOf(dk) + ' } }') >= 0 && (st.match(/#[0-9a-f]{3,8}\b/gi) || []).length === 4 && !/rgb\(|hsl\(/.test(st),
+        'Q10: ' + f + ': the loading frame wears the page\'s own desk and ink, light and dark, and no other color', st);
+      ok(/#boot-line \{ position: fixed;/.test(st) && /align-items: center; justify-content: center/.test(st) && !/animation|transition/.test(st) && !/\dpx/.test(st), 'K11: ' + f + ': the line sits in the middle, takes no room, has rem sizes and no motion', st);
+      ok(/\.is-booting \.page > \*:not\(\.masthead\):not\(\.boot-msg\), \.is-booting \.masthead \.views, \.is-booting \.masthead \.lede \{ display: none !important; \}/.test(st) && /\.is-booting \.masthead \.masthead__top \{ visibility: hidden; \}/.test(st),
+        'Q10: ' + f + ': while it loads the tabs, the sheet and the footer are hidden, so only the title and the line show', st);
+      // the class that hides them is put on by a line of script before anything it hides: no script, nothing hidden
+      const put = page.indexOf('<script>document.documentElement.className += " is-booting";</script>');
+      ok(put > 0 && put < at && put < page.indexOf('<div class="page') && !/<html[^>]*is-booting/.test(page), 'Q10: ' + f + ': the page with no JavaScript is not hidden');
+      // the font rules never hold the page back: fetched as a print style, switched on when they are here
+      const sheets = page.match(/<link[^>]+rel="stylesheet"[^>]*>/g) || [];
+      ok(sheets.length === 1 && /media="print" onload="this\.media='all'" href="https:\/\/fonts\.googleapis\.com\/css2\?/.test(sheets[0]), 'Q10: ' + f + ': the font stylesheet does not block the page', sheets);
       ok((page.match(/id="boot-line"/g) || []).length === 1 && /<noscript><style>#boot-line \{ display: none; \}<\/style><\/noscript>/.test(page), 'K11: ' + f + ': one line, hidden with no JavaScript');
     }
     const sa = read('dist/standalone.html'), head = sa.slice(sa.indexOf('<head>'), sa.indexOf('</head>'));
@@ -288,6 +321,7 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
       const F = fakeRoot(over), line = { textContent: 'Loading… · Cargando…', attrs: {}, setAttribute(k, v) { this.attrs[k] = v; }, parentNode: null }, fb = { textContent: '' };
       const holder = { removeChild(c) { c.parentNode = null; holder.gone = true; } };
       line.parentNode = holder;
+      F.root.document.documentElement = { className: 'a is-booting b' };
       F.root.document.getElementById = (id) => (id === 'boot-line' ? (line.parentNode ? line : null) : id === 'feedback-body' ? fb : null);
       return { F, line, fb, holder };
     };
@@ -297,12 +331,68 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
       B.data({ A: PD.pack([1]) });
       ok(X.line.textContent === T.es['boot-wait'] && X.line.attrs.lang === 'es' && X.fb.textContent === '', 'K11: boot.js narrows the line to the page\'s language and leaves the Feedback box empty', [X.line.textContent, X.line.attrs, X.fb.textContent]);
       B.add('one', function () {}); B.start(); await ended(B, 'the loading line, a page that starts');
-      ok(B.ready && X.holder.gone === true, 'K11: the line is gone on ready');
+      // changed on purpose (step Q10): the line went on ready, a few seconds before the first screen was drawn; it now goes
+      // with the frame when the page says that screen is there
+      ok(B.ready && !X.holder.gone && X.F.root.document.documentElement.className === 'a is-booting b', 'Q10: ready is not yet a screen: the loading frame stays');
+      B.shown();
+      ok(X.holder.gone === true && X.F.root.document.documentElement.className === 'a b', 'Q10: the line and the frame go together when the first screen is drawn', X.F.root.document.documentElement.className);
+      B.shown();
+      ok(X.F.root.document.documentElement.className === 'a b' && X.F.made.length === 0, 'Q10: shown() twice does nothing more');
     }
     for (const kind of ['old', 'load']) {
       const X = mk(kind === 'old' ? { DecompressionStream: undefined } : {}), B = makeBoot(X.F.root, W2);
       B.data(kind === 'old' ? { A: PD.pack([1]) } : { A: 'not base64 !!' }); B.start(); await ended(B, 'the loading line, a page that cannot start (' + kind + ')');
-      ok(B.failed === kind && X.holder.gone === true, 'K11: the line is gone when the page cannot start (' + kind + ')', [B.failed, X.holder.gone]);
+      ok(B.failed === kind && X.holder.gone === true && X.F.root.document.documentElement.className === 'a b', 'K11: the line (and the loading frame) is gone when the page cannot start (' + kind + ')', [B.failed, X.holder.gone]);
+    }
+    // step Q10: the page's own module breaks as it loads: it will draw no first screen, so the page says so
+    {
+      const X = mk(), B = makeBoot(X.F.root, W2);
+      B.data({ A: PD.pack([1]) });
+      B.add('one', function () {}); B.add('app.js', function () { throw new Error('app.js broke'); }); B.start(); await ended(B, 'the page itself breaks');
+      ok(B.failed === 'load' && B.ready === false && X.holder.gone === true && X.F.made.length === 2 && X.F.made[1].textContent === WORDS.load.en, 'Q10: the page\'s own code breaks as it loads: the "load it again" message, never "Loading…" for good', [B.failed, X.F.made.length]);
+    }
+    // step Q10, the watchdog: a math.js host that never answers holds the page before its modules. After the config's wait the
+    // page's own message comes, with its button; math.js that comes after all takes it away and the page starts
+    {
+      const LC = require('../src/look-config.js').boot, ms = LC.mathWaitMs;
+      ok(ms >= 10000 && ms <= 20000, 'Q10: the wait for math.js is about 15 seconds (src/look-config.js boot.mathWaitMs)', ms);
+      ok(read('src/boot.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '').indexOf(String(ms)) < 0, 'Q10: boot.js has no copy of the number');
+      const built = /StepCheckBoot = factory\(root, (\{[^\n]*?\})\);/.exec(read('dist/standalone.html')), BW = built ? JSON.parse(built[1]) : {};
+      ok(BW.mathWaitMs === ms && BW.math && BW.math.en === T.en['no-math'] && BW.math.es === T.es['no-math'] && BW.again.en === T.en['no-math-reload'] && BW.again.es === T.es['no-math-reload'], 'Q10: the built start script has the wait and the page\'s own words for it', BW);
+      const WD = Object.assign({}, W2, { math: BW.math, again: BW.again, mathWaitMs: ms });
+      const mkW = (over) => { const X = mk(over); const set = [], off = []; X.F.root.setTimeout = (fn, t) => { set.push([fn, t]); return set.length; }; X.F.root.clearTimeout = (id) => { off.push(id); };
+        X.F.page.appendChild = function (c) { this.children.push(c); c.parentNode = this; return c; }; X.F.page.removeChild = function (c) { this.children.splice(this.children.indexOf(c), 1); c.parentNode = null; };
+        return Object.assign(X, { set, off, box: () => X.F.page.children.filter((c) => c.id === 'no-math') }); };
+      for (const lg of ['en', 'es']) {
+        const X = mkW({ location: { search: '?lang=' + lg, reload() { this.again = true; } } }), B = makeBoot(X.F.root, WD);
+        B.data({ A: PD.pack([1]) });
+        ok(X.set.length === 1 && X.set[0][1] === ms && X.box().length === 0, 'Q10 (' + lg + '): the start waits for math.js with one timer of the config\'s length');
+        X.set[0][0]();
+        const b = X.box()[0];
+        ok(b && b.attrs.role === 'alert' && b.attrs.lang === lg && /boot-msg/.test(b.className) && b.children[0].textContent === T[lg]['no-math'] && b.children[1].textContent === T[lg]['no-math-reload'] && X.line.hidden === true && !X.holder.gone,
+          'Q10 (' + lg + '): math.js never came: the plain message as an alert, with the button, in place of "Loading…"', b && [b.attrs, b.children.map((c) => c.textContent)]);
+        ok(B.failed === '' && X.F.root.document.documentElement.className === 'a is-booting b', 'Q10 (' + lg + '): the page still waits underneath, its dead controls hidden');
+        b.children[1].onclick();
+        ok(X.F.root.location.again === true, 'Q10 (' + lg + '): the button loads the page again');
+        // it comes after all
+        X.F.root.math = {}; let ran = 0;
+        B.add('app.js', function () { ran++; B.shown(); }); B.start();
+        ok(X.box().length === 0 && X.line.hidden === false, 'Q10 (' + lg + '): math.js comes late: the message goes, "Loading…" is back');
+        await ended(B, 'math.js that came late');
+        ok(B.ready && ran === 1 && X.holder.gone === true && X.box().length === 0, 'Q10 (' + lg + '): and the page starts as always');
+      }
+      {
+        // math.js is here but the rest of the page is still on its way: no message about math.js; a page that started: no timer left
+        const X = mkW(), B = makeBoot(X.F.root, WD);
+        B.data({ A: PD.pack([1]) }); X.F.root.math = {}; X.set[0][0]();
+        ok(X.box().length === 0 && X.line.hidden !== true, 'Q10: math.js is here when the wait ends: no message, still "Loading…"');
+        const Y = mkW(), C = makeBoot(Y.F.root, WD);
+        C.data({ A: PD.pack([1]) }); C.add('app.js', function () { C.shown(); }); C.start(); await ended(C, 'the wait of a page that starts');
+        ok(Y.off.indexOf(1) >= 0 && Y.box().length === 0, 'Q10: a page that started stops its watchdog');
+        const Z = mkW({ DecompressionStream: undefined }), E = makeBoot(Z.F.root, WD);
+        E.data({ A: PD.pack([1]) }); await ended(E, 'an old browser with the watchdog'); Z.set.forEach((s) => s[0]());
+        ok(E.failed === 'old' && Z.box().length === 0, 'Q10: a browser that is too old gets its own message only');
+      }
     }
     // the frame's static words are the strings' (so the wording rules hold for them too)
     const shell = read('src/shell.html'), dec = (x) => x.replace(/&rsquo;/g, '’').replace(/&lsquo;/g, '‘').replace(/&middot;/g, '·').replace(/&hellip;/g, '…').replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ').replace(/&times;/g, '×').replace(/&minus;/g, '−');

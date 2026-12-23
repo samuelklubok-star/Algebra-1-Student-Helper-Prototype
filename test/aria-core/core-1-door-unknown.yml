@@ -3,7 +3,7 @@
   - button "All problems"
   - paragraph:
     - strong: Problem 1 of 1 from your teacher
-    - text: · Describe the effect of f(x) + k on a graph and find k
+    - text: · Move a graph up or down
   - paragraph: g(x) = f(x) + 9. How does the graph of g compare to the graph of f?
   - button "Read the problem aloud"
   - list "Your steps":
@@ -12,7 +12,7 @@
         - /placeholder: Which way, how far
   - button "Check my work"
   - button "Show me a similar example"
-  - text: Press Enter for a new line. Hint 1 of 2
+  - text: Press Enter for a new line. Ctrl+Enter checks your work. Hint 1 of 2
   - region "Feedback":
     - heading "Feedback" [level=2]
     - heading "One step per line" [level=3]

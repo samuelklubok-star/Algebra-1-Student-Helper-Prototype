@@ -223,7 +223,7 @@
     for (i = 0; i < list.length; i++) {
       var p = list[i], sk = (p && p.skills) || [];
       if (!p || typeof p.id !== 'string' || !has(sk, skill) || solved[p.id] || p.warmOnly) continue;   // (never a warm-up, step A2: it counts toward nothing)
-      out.push({ key: p.id, skills: sk.slice(), main: sk[0] === skill, level: levelOf(p), lines: (p.solution || []).length,
+      out.push({ key: p.id, skills: sk.slice(), main: sk[0] === skill, level: levelOf(p), lines: (p.solution || []).length, story: !!p.story,
         guess: typeof o.guessable === 'function' ? !!o.guessable(p.target || p.text || '') : false,
         finish: o.finish !== false && finishLine(p, o.check, opts).ok, seen: !!seen[p.id] });
     }
@@ -306,7 +306,7 @@
       keys[key] = true;
       var c = isObj(x) ? x : {};
       out.push({ key: key, skill: skill, skills: isArr(c.skills) ? c.skills.slice() : [skill], main: c.main !== false,
-        level: count(c.level, 2) || 2, guess: c.guess === true, finish: c.finish === true, seen: c.seen === true });
+        level: count(c.level, 2) || 2, guess: c.guess === true, finish: c.finish === true, seen: c.seen === true, story: c.story === true });
     }
     return out;
   }
@@ -333,7 +333,7 @@
     var isSeen = function (c) { return c.seen || !!seen[c.key]; };
     var notGuess = function (c) { return !c.guess; };
     var C = shuffled(norm(o.practiceProblems, tgt).filter(notSolved), rnd);
-    var L = R.levels || {}, wantPractice = count(R.practice, 0), firstSeen = !o.hasAttempts;
+    var L = R.levels || {}, wantPractice = count(R.practice, 0), firstSeen = !o.hasAttempts, plainFirst = R.plainFirst !== false;
 
     // (e) the exit question first, so no practice problem can be it: one new problem of the target skill
     var exit = null;
@@ -363,7 +363,8 @@
     if (firstSeen && n > 0) {
       var fin = C.filter(function (c) { return c.finish; });
       if (fin.length) {
-        var f = take(C, C.indexOf(fin[best(fin, slots[0])]));
+        // (step Q1, session.plainFirst: a new skill starts with a plain problem of its own when there is one)
+        var f = take(C, C.indexOf(fin[best(fin, slots[0], plainFirst ? function (c) { return c.main && !c.story; } : null)]));
         practice.push({ key: f.key, skill: tgt, level: f.level, finish: true });
         finish.given = true;
         slots.shift();
@@ -371,7 +372,8 @@
     } else if (firstSeen) finish.reason = 'no-practice';
     var rest = [];
     for (i = 0; i < slots.length; i++) rest.push(take(C, best(C, slots[i])));
-    rest = rest.map(function (c, idx) { return { c: c, idx: idx }; }).sort(function (a, b) { return a.c.level - b.c.level || a.idx - b.idx; }).map(function (x) { return x.c; });
+    // easy to harder; with session.plainFirst (step Q1) the plain ones come before the stories, easy to harder in each
+    rest = rest.map(function (c, idx) { return { c: c, idx: idx }; }).sort(function (a, b) { return (plainFirst ? (a.c.story ? 1 : 0) - (b.c.story ? 1 : 0) : 0) || a.c.level - b.c.level || a.idx - b.idx; }).map(function (x) { return x.c; });
     for (i = 0; i < rest.length; i++) practice.push({ key: rest[i].key, skill: tgt, level: rest[i].level, finish: false });
     for (i = 0; i < practice.length; i++) used[practice[i].key] = true;
     if (!practice.length) skipped.push({ step: 'practice', reason: wantPractice ? 'one-problem-left' : 'off' });

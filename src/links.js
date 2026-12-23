@@ -20,6 +20,10 @@
  *                                    one of the config's unitAliases). It goes with any of the above and with class=: they
  *                                    choose the Practice list, the unit steers the path (src/game.js pace). unit(search,
  *                                    units) reads it, unitKey(text, units) gives the region id ('' when unknown).
+ *   sound=off                        (step Q10) keeps the soft sounds off for everyone who opens the link: the Display panel's
+ *                                    Sound group says so and can't be changed. It goes with any of the above and with
+ *                                    class= alone; soundOff(search, hash) reads it, before or after the #. Sounds start off
+ *                                    anyway (src/look-config.js sound.on), so a link without it leaves the choice to the student.
  * parse(search) reads the address's query; resolve(link, { problems, skills, analyze, config }) gives the problem ids (a
  * typed problem gets an id of its own, "link:1", "link:2", ..., and its words in `typed`). For the link maker on the
  * teacher page (src/teacher.js): write(o) gives the query of a link, idsFrom(text) the problem ids in pasted ids or
@@ -335,6 +339,10 @@
     var from = parseInt(one('from'), 10), tx = one('text'), lg = one('lang');
     return { from: isFinite(from) ? from : null, example: one('example') === '1', text: tx === 'large' || tx === 'xl' ? tx : null, lang: lg === 'en' || lg === 'es' ? lg : null };
   }
+  // sound=off in the query or after the #: the teacher's link keeps the soft sounds off. Any other value is no choice.
+  function soundOff(search, hash) {
+    return /[?&#]sound=off(?=[&#]|$)/i.test(String(search || '')) || /[?&#]sound=off(?=[&#]|$)/i.test(String(hash || ''));
+  }
   // The core page's numbered list (K23 §2): { kind: 'set' | 'skill' | null, items: [{ n, id } | { n, text } | { n,
   // dropped: true, why }], skill (skill= when it names a skill the page has; a set then shows under its name), from (1 ..
   // the list's length, at most fromMax), example, text, lang (extras), dropped: [n], ignored: ['skill'], assign (set, p,
@@ -406,6 +414,7 @@
   // Version 1's extras (the core page's makers): o.from (start at problem n, when above 1), o.example (true: a worked example
   // first), o.lang ('es'), o.text ('large' or 'xl'), after the unit; and with kind 'set', o.p: the teacher's own problems
   // after the set's ids, one p= each (what the core page's reader numbers on after the set).
+  // o.sound 'off' (step Q10): sound=off, last; with a class code it is a link of its own (the class's join link).
   function write(o, config) {
     var c = cfg(config), q = [], seen = [], typed = [];
     if (!o) return '';
@@ -416,8 +425,8 @@
     else seen = [];
     if (o.kind === 'set' && o.p instanceof Array) o.p.forEach(function (v) { v = tidy(v); if (v && typed.indexOf(v) < 0 && typed.length < c.maxTyped) typed.push(v); });
     var un = typeof o.unit === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(o.unit) ? o.unit : '';
-    if (!seen.length && !typed.length && !un) return '';
-    var cls = classCode(o.cls);
+    var cls = classCode(o.cls), quiet = o.sound === 'off';
+    if (!seen.length && !typed.length && !un && !(quiet && cls)) return '';
     if (cls) q.push('class=' + cls);
     if (o.kind === 'p') seen.forEach(function (v) { q.push('p=' + encodeURIComponent(v)); });
     else if (seen.length) q.push(o.kind + '=' + seen.map(encodeURIComponent).join(','));
@@ -427,6 +436,7 @@
     if (o.example) q.push('example=1');
     if (o.lang === 'es') q.push('lang=es');
     if (o.text === 'large' || o.text === 'xl') q.push('text=' + o.text);
+    if (quiet) q.push('sound=off');
     return q.join('&');
   }
 
@@ -506,5 +516,5 @@
 
   return { parse: parse, resolve: resolve, standardKey: standardKey, typedCheck: typedCheck, write: write, idsFrom: idsFrom,
     worksheet: worksheet, classCode: classCode, unit: unit, unitKey: unitKey, typedPrefix: TYPED, defaults: DEFAULTS,
-    where: where, extras: extras, items: items, pSafe: pSafe, unnumber: unnumber };
+    where: where, extras: extras, soundOff: soundOff, items: items, pSafe: pSafe, unnumber: unnumber };
 });

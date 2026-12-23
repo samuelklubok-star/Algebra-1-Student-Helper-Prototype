@@ -526,6 +526,12 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .lost-note__icon { width: 1rem; height: 1rem; flex: none; }
 .lost-line { font: inherit; color: inherit; background: var(--sheet); border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); padding: .1rem .5rem; margin: 0;
   display: inline-flex; align-items: center; gap: .45rem; max-width: 100%; text-align: start; cursor: pointer; overflow-wrap: anywhere; }
+/* a finger's room (step Q11): "Line 1" in a flagged line's heading and each line of a worked example look as small as
+   the words they are, and take a press 44 px tall. The room is see-through and lies over plain words only: the lines of
+   an example keep 44 px and a gap between them, and a dotted word's letters stay above it (.gl-term__w) */
+.go-line, .lost-line { position: relative; }
+.go-line::before, .lost-line::before { content: ''; position: absolute; inset-inline: 0; top: 50%; height: max(100%, 44px); transform: translateY(-50%); }
+.exm-steps > li:has(> .lost-line) { min-height: 44px; }
 .lost-line:hover { background: var(--go-soft); }
 .lost-line[aria-expanded="true"] { background: var(--go-soft); border-color: var(--go); box-shadow: inset 0 0 0 1px var(--go); }
 .lost-line__icon { width: 1rem; height: 1rem; flex: none; color: var(--ink-3); }
@@ -1047,6 +1053,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .diag-count { font-weight: 700; color: var(--ink-2); font-size: var(--t-xs); letter-spacing: .02em; }
 .diag-problem { font-size: var(--t-lg); overflow-wrap: anywhere; }
 .diag-answer { max-width: 22rem; width: 100%; border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); background: var(--sheet); color: var(--ink); font-size: var(--t-md); min-height: 44px; }
+.diag-answer[aria-invalid="true"] { border-color: var(--warn); border-width: 2px; }   /* (step Q9: an answer the checker can't read yet; the note under the box says what to do) */
 .diag-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .diag-actions button { min-height: 44px; }
 /* the quick check-up (step N): one card per screen, three labeled buttons with icons, at least 44 px tall */
@@ -1115,10 +1122,6 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .save-note:focus { outline: none; }
 /* the game layer (T5): clean shapes, words beside every number, no sound */
 .hud { border: 1px solid var(--rule); border-radius: var(--radius); padding: var(--space-4) var(--space-5); background: var(--sheet); box-shadow: var(--shadow-1); }
-/* the rocket's column is wide enough for its sentences to read as two or three lines, not a narrow tower */
-.hud-main { display: grid; grid-template-columns: minmax(12rem, 20rem) minmax(0, 1fr); gap: var(--space-4) var(--space-5); align-items: center; }
-.hud-side { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
-.hud-side p { margin: 0; }
 /* XP, the streak and the freeze days: soft chips, each a number in the heading face, its words and its icon */
 .hud-stats { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-2); font-size: var(--t-xs); color: var(--ink-2); }
 .hud-stats > li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-1); padding: var(--space-1) var(--space-3) var(--space-1) var(--space-2); border: 1px solid var(--rule); border-radius: var(--radius); background: var(--desk); max-width: 100%; }
@@ -1191,11 +1194,10 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .tool.is-earned .tool__icon { background: var(--sheet); color: var(--ok); }
 .tool__icon svg { width: 1.1rem; height: 1.1rem; }
 .tool__icon--sign { font-family: var(--font-math); font-size: var(--t-md); line-height: 1; }
-.tree-details__nick { color: var(--ink-2); font-size: var(--t-xs); }
+.tree-details__nick, .tree-details__full { color: var(--ink-2); font-size: var(--t-xs); }
 .tree-node.just-opened { animation: node-open 1.2s ease-out 1; position: relative; z-index: 2; }
 @keyframes node-open { 0% { transform: scale(.85); box-shadow: 0 0 0 0 var(--go); } 50% { transform: scale(1.06); box-shadow: 0 0 0 8px var(--go-soft); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .rocket--launch, .tree-node.just-opened { animation: none; } .tree-node.just-opened { outline: 3px solid var(--go); outline-offset: 2px; } }
-@media (max-width: 30rem) { .hud-main { grid-template-columns: minmax(0, 1fr); } }
 @media (forced-colors: active) { .rocket__part, .rocket-map__line, .rocket-map__stop { stroke: GrayText; } .rocket__part.is-built { stroke: CanvasText; } .rocket__up, .rocket__trail { stroke: CanvasText; } .rocket__deco, .rocket-map__here { fill: CanvasText; } .rocket-map__stop.is-passed { fill: CanvasText; } .rocket-map__stop.is-here { stroke: Highlight; } .hud-ready__bar span { background: Highlight; } .tool.is-earned { border-color: Highlight; } }
 /* the friendly look's badges and chips on the tree tab keep an outline in forced colors (their fills drop out there) */
 @media (forced-colors: active) {
@@ -1211,6 +1213,9 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
   .tree-legend__icon, .tree-strip { border-color: CanvasText; }
 }
 
+@media (max-width: 21rem) {
+  .row .line-input::placeholder { font-size: var(--t-sup); }   /* step Q1: a story's words for line 1 are whole at 320 px too */
+}
 @media (max-width: 30rem) {
   :root { --gutter: 3rem; }
   .panel { --panel-pad: 1rem; }
@@ -1677,7 +1682,6 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .ss-btn { min-height: 44px; display: inline-flex; align-items: center; gap: var(--space-2); text-align: left; }
 /* a change of pace (the December 2026 review, proposal 3.4): a quiet offer under the step's buttons */
 .ss-pace { display: flex; flex-direction: column; gap: var(--space-2); padding-top: var(--space-3); border-top: 1px dashed var(--rule); min-width: 0; }
-.ss-go { min-height: 44px; }
 /* the optional quick check-up on Practice: one outlined button and its short note, under the session's box (never a card) */
 /* folded while a "Regents practice" set has the tab: the title and its one outlined button on one line */
 .ss[data-folded="true"] .ss-head { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); }
@@ -1723,7 +1727,7 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 @media (max-width: 30rem) { .ss .btn--primary, .ss-sure .btn--primary { width: auto; } }
 @media (forced-colors: active) {
   .ss, .ss-sure, .ss-practiced { border-color: CanvasText; }
-  .ss-btn, .ss-go { border: 1px solid ButtonText; }
+  .ss-btn { border: 1px solid ButtonText; }
   .ss-sure__btn.is-picked { border: 3px solid Highlight; }
   .ss-sure__verdict[data-ok="true"] > span:first-child, .ss-sure__verdict[data-ok="true"] .ss-sure__icon { color: CanvasText; }
   .ss-sure { border-left-color: Highlight; }
@@ -2064,7 +2068,9 @@ body:has(> .page--app) { background: var(--desk); }
 .page--app .view-tab[aria-selected="true"] { background: none; border-color: var(--go); color: var(--ink); box-shadow: none; }
 .page--app .view-tab:hover:not([aria-selected="true"]) { background: none; color: var(--ink); border-color: var(--rule-strong); }
 .page--app .view-tab__icon { display: none; }
-@media (forced-colors: active) { .page--app .view-tab[aria-selected="true"] { border-bottom-color: Highlight; } }
+/* forced colors paint a see-through border: a closed tab's takes the page's own color, so only the open one has a line.
+   The open tab is bold there and the closed one is not (step Q11), so the two differ by more than a color */
+@media (forced-colors: active) { .page--app .view-tab { border-bottom-color: Canvas; font-weight: 500; } .page--app .view-tab[aria-selected="true"] { border-bottom-color: Highlight; font-weight: 700; } }
 
 /* ---- one surface: a section is paper, not a card; the numbered badges and the template's chips are gone */
 .page--app .panel:not(.te-panel) { --panel-pad: 0px; background: transparent; border: 0; border-radius: 0; box-shadow: none; padding: 0; gap: var(--gap-2); }
@@ -2222,6 +2228,20 @@ body:has(> .page--app) { background: var(--desk); }
 .page--app .coach { border: 0; border-radius: 0; background: none; box-shadow: none; padding: 0; margin-top: 0; gap: var(--space-3); }
 .page--app .coach::before { content: none; }
 .page--app .coach-label { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+/* step Q7: the help kept while the work is edited says what it is (the one coach label that shows) */
+.page--app .coach.is-kept > .coach-label { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; white-space: normal; font-family: var(--font-body); font-weight: 700; font-size: var(--t-sm); line-height: 1.4; color: var(--ink-2); }
+/* the picture folded to one line while an example or "What's next?" is open: the triangle and the words of the fold above it */
+.pic-fold { margin: 0; }
+.pic-fold__btn { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; width: 100%; padding: var(--space-2) 0; border: 0; background: none; font: inherit; font-weight: 600; color: var(--go-ink); text-align: start; cursor: pointer; }
+.pic-fold__btn::before { content: ''; flex: none; width: 0; height: 0; border-inline-start: .4em solid currentColor; border-block: .28em solid transparent; }
+.pic-fold__btn[aria-expanded="true"]::before { transform: rotate(90deg); }
+.is-folded > .hint-tag { display: none; }
+@media (forced-colors: active) { .pic-fold__btn::before { border-inline-start-color: CanvasText; } }
+/* the two lines a long hint is about, as the student wrote them */
+.hint-quote { grid-column: 2; display: flex; flex-direction: column; gap: var(--space-1); padding-inline-start: var(--space-3); border-inline-start: 3px solid var(--rule-strong); }
+.hint-quote p { margin: 0; }
+.ex-here { margin: 0; }
+.page--app .ex-here > .ex-tag { font-weight: 700; color: var(--ink); }
 .page--app .coach > .speak { justify-content: flex-end; margin-bottom: calc(-1 * var(--space-3)); }
 /* a numbered hint hangs its numeral in a narrow column; a hint with a word tag ("Picture", "Example") is one column */
 .page--app .hint { position: relative; grid-template-columns: minmax(0, 1fr); gap: var(--space-1) var(--space-2); }
@@ -2406,7 +2426,6 @@ body:has(> .page--app) { background: var(--desk); }
 
 /* the Progress ledger: the rocket small, the numbers on one line (each still says its words) */
 .page--app .hud { background: none; border: 0; border-top: 1px solid var(--rule); border-radius: 0; box-shadow: none; padding: var(--space-4) 0 0; }
-.page--app .hud-main { grid-template-columns: minmax(13rem, 17rem) minmax(0, 1fr); align-items: start; }
 .page--app .hud-rocket { background: none; padding: 0; }
 .page--app .rocket { width: 4rem; }
 .page--app .hud-stats { gap: var(--space-1) var(--space-5); align-items: baseline; }
@@ -2498,7 +2517,6 @@ body:has(> .page--app) { background: var(--desk); }
   .page--app #tree-diag.diag { border-inline: 0; margin-inline: -16px; padding: var(--space-4) 16px var(--space-5); max-width: none; }
 }
 @media (forced-colors: active) { .page--app .pm-demo.is-on, .page--app .btn.pm-demo.is-on:hover:not([disabled]), .page--app .btn.pm-demo.is-on:active:not([disabled]) { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; filter: none; } .page--app .pm-demo.is-on:focus-visible { outline-color: CanvasText; } }
-@media (max-width: 30rem) { .page--app .hud-main { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 39.99rem) { #work > .gl-pop { width: auto; max-width: min(22rem, calc(100% - 32px)); } }
 /* no letter-spaced uppercase anywhere on the student page: a small label is a quiet word in the book's italic */
 .page--app :is(.eyebrow, .explore-label, .rv-worked__n, .rg-ref__group) { text-transform: none; letter-spacing: 0; }
@@ -2551,11 +2569,9 @@ body:has(> .page--app) { background: var(--desk); }
    The ledger under the map is one line: next on the path, then each number once it is above zero (data-zero hides a
    zero), the rocket small beside it with one sentence. The XP rules are under "How it works"; today's quest is one
    line under today's session; a region's mission shows only when it can be flown; the save code is a quiet line. */
-.page--app .hud-main { grid-template-columns: auto minmax(0, 1fr); gap: var(--space-2) var(--space-5); align-items: center; }
 .page--app .hud-rocket { flex-direction: row; align-items: center; gap: var(--space-3); max-width: 22rem; }
 .page--app .hud-rocket svg:first-child { flex: none; }
 .page--app .hud-rocket .hud-rocket__next, .page--app .hud-rocket .rocket-map, .page--app .hud-rocket--empty .hud-rocket__words { display: none; }
-.page--app .hud-side { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-5); }
 .page--app .hud-next { order: 0; border-top: 0; padding-top: 0; }
 .page--app .hud-stats { flex: 0 1 auto; }
 .page--app .hud-stats strong { font-size: var(--t-lg); }
@@ -2563,15 +2579,7 @@ body:has(> .page--app) { background: var(--desk); }
 .page--app .hud-ready { flex: 1 1 100%; }
 .page--app .hud-ready--count { flex: 0 1 auto; }
 .page--app .hud-ready--count .hud-ready__note { display: none; }
-@media (max-width: 30rem) { .page--app .hud-main { grid-template-columns: minmax(0, 1fr); } .page--app .hud-side { flex-direction: column; } }
-.page--app .game-row--today { display: block; margin-top: calc(-1 * var(--space-3)); }
-.page--app .game-row--today .quest { border-top: 0; padding: 0 0 var(--space-3); flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); }
-.page--app .game-row--today .quest h3 { font-size: var(--t-md); font-weight: 700; }
-.page--app .game-row--today .quest h3::after { content: ':'; content: ':' / ''; }
-.page--app .game-row--today .quest-list { margin: 0; padding: 0; list-style: none; }
-.page--app .game-row--today .quest-list li { display: inline; }
-.page--app .game-row--today .quest .quest-mark, .page--app .quest-note--reward { display: none; }
-.page--app .game-row--today .quest-list li.is-done { color: var(--ok); }
+.page--app .quest-note--reward { display: none; }
 .te-student .te-card .te-mission--locked { display: none; }
 .page--app .save { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
 .page--app .save h3 { font-size: var(--t-md); }
@@ -2580,9 +2588,12 @@ body:has(> .page--app) { background: var(--desk); }
    cards and the questions are the sheet) */
 .page--app #tree-diag.diag:not(:has(.qc-head, .diag-answer)) { background: none; border: 0; border-top: 1px solid var(--rule); padding: var(--space-3) 0; margin: 0; max-width: none; }
 .page--app #tree-diag.diag:not(:has(.qc-head, .diag-answer)) h3 { font-size: var(--t-lg); border-left: 0; padding-left: 0; }
-.page--app .game-row--today .quest h3 { display: block; }
 .te-student .te-badge--quest { background: none; border: 0; padding: 0; font-weight: 600; color: var(--ink-2); }
 .te-student .te-badge--quest svg, .te-student .te-badge--quest .te-ico { display: none; }
+/* a message in the place of the whole page (math.js or the data did not come: src/boot.js, noMath in src/app.js; step Q10):
+   the reading column, and on a wide window the button at its own width */
+.page--app .boot-msg { width: 100%; max-width: 46rem; margin-inline: auto; }
+@media (min-width: 40rem) { .page--app .boot-msg .btn { align-self: flex-start; justify-self: start; } }
 /* after the sheet: the optional check-up, "Check work I already did" and "Have a save code?" (second pass, item 10) */
 .page--app .ss-opt, .page--app .pr-save { margin: 0; }
 /* the finished work (second pass, item 13): with every step checked out and nothing edited since, the Enter tip steps
@@ -2793,7 +2804,7 @@ a { color: var(--go-ink); }
 .page--app .masthead .view-tab[aria-selected="true"] { background: var(--on-night); color: var(--night); border: 0; }
 .page--app .masthead .view-tab:hover:not([aria-selected="true"]) { background: color-mix(in srgb, var(--on-night) 14%, transparent); color: var(--on-night); border: 0; }
 .page--app .masthead .view-tab:focus-visible { outline-offset: 2px; }
-@media (forced-colors: active) { .page--app .masthead .views { border: 1px solid CanvasText; } .page--app .masthead .view-tab[aria-selected="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; } }
+@media (forced-colors: active) { .page--app .masthead .views { border: 1px solid CanvasText; } .page--app .masthead .view-tab { font-weight: 500; } .page--app .masthead .view-tab[aria-selected="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; font-weight: 700; } }
 @media (max-width: 39.99rem) {
   /* a phone: two rows: the name and the tools, then the tabs */
   .page--app .masthead .views { order: 3; margin-left: 0; }
@@ -3243,7 +3254,8 @@ a { color: var(--go-ink); }
 .page--app .qc-scene__pole { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
 .page--app .qc-scene__pin-body { fill: var(--here); stroke: var(--sheet); stroke-width: 3; }
 .page--app .qc-scene__pin-dot { fill: var(--sheet); }
-@media (min-height: 40rem) { .page--app .qc--run > .qc-scene { position: sticky; top: 0; z-index: 3; } }
+/* (the last screen's picture stays where it is: with the teacher's card open it would lie over the card's words) */
+@media (min-height: 40rem) { .page--app .qc--run:not(:has(> .qc-card--done)) > .qc-scene { position: sticky; top: 0; z-index: 3; } }
 /* the card */
 .page--app .qc-card { background: var(--sheet); border: 1px solid var(--edge); border-radius: 0 0 var(--radius-lg) var(--radius-lg); box-shadow: var(--shadow-1); }
 .page--app .qc-card--two { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); }
@@ -3405,6 +3417,15 @@ a { color: var(--go-ink); }
   .page--app.is-session #work > .check-row > .check-hint { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
   :root:has(.page--app.is-session #view-practice:not([hidden]) #work:not([hidden])) { scroll-padding-bottom: 5.5rem; }
 }
+/* step Q7 (practice-laptop-2): outside a session too, on a wide screen, Check my work's row stays at the bottom of the window
+   while the sheet is longer than the window. At its own place it looks as before (the padding is its margin's) */
+@media (min-width: 40rem) and (min-height: 30rem) {
+  .page--app:not(.is-session) #main #view-practice #work:not(.is-warm):not(.is-asking):not(.is-solved):not(.is-opening) > .check-row { position: sticky; bottom: 0; z-index: 6; margin: 0 0 calc(-1 * var(--space-3)); padding: var(--space-3) var(--space-5) var(--space-3) var(--text-edge); background: var(--sheet); border-top: 1px solid var(--pin-edge, transparent); border-end-start-radius: var(--pin-corner, calc(var(--radius-lg) - 1px)); border-end-end-radius: var(--pin-corner, calc(var(--radius-lg) - 1px)); }
+  .page--app:not(.is-session) #work.is-pinned { --pin-edge: var(--rule-strong); --pin-corner: 0px; }
+  :root:has(.page--app:not(.is-session) #view-practice:not([hidden]) #work:not([hidden])) { scroll-padding-bottom: max(6.75rem, var(--pin-foot, 0px)); }
+}
+/* a phone has no Ctrl key: its half of the tip waits for a wide screen */
+@media (max-width: 39.99rem) { .check-hint__key { display: none; } }
 /* nothing to say yet: no empty card (src/app.js quietStart: line 1 is done for the student and they have not checked) */
 .page--app.is-session #work.is-quiet > #feedback { display: none; }
 /* the last question until its first Check: Check my work is at its own place, under "How sure are you …" (pinned, it lay

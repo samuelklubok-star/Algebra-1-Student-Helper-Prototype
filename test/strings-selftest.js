@@ -72,6 +72,14 @@ SKILLS.forEach((k) => {
   if (BANNED.es.test(es.name + ' ' + es.studentDescription)) problems.push('skill ' + k.id + ': uses a word a student should never read');
   if (mathOf(k.studentDescription) !== mathOf(es.studentDescription)) problems.push('skill ' + k.id + ': the math differs from the English description');
   if (sentences(es.studentDescription) > Math.max(2, sentences(k.studentDescription))) problems.push('skill ' + k.id + ': description longer than 2 sentences');
+  // the short student name (step Q16): there in both languages, the same math, kind words, no tag, not the English one
+  // left untranslated, and never longer than the long name it stands for
+  if (!String(k.shortName || '').trim() || !String(es.shortName || '').trim()) { problems.push('skill ' + k.id + ': missing short name'); return; }
+  if (mathOf(k.shortName) !== mathOf(es.shortName)) problems.push('skill ' + k.id + ': the math of the Spanish short name differs from the English one');
+  if (BANNED.es.test(es.shortName) || BANNED.en.test(k.shortName)) problems.push('skill ' + k.id + ': the short name uses a word a student should never read');
+  if (/[\[\]]/.test(k.shortName + es.shortName)) problems.push('skill ' + k.id + ': a short name keeps a [tag]');
+  if (es.shortName === k.shortName) problems.push('skill ' + k.id + ': the Spanish short name is still in English');
+  if (es.shortName.length > es.name.length) problems.push('skill ' + k.id + ': the Spanish short name is longer than the long one');
 });
 Object.keys(ES_SKILLS).filter((id) => !SKILLS.some((k) => k.id === id)).forEach((id) => problems.push('skill ' + id + ': Spanish for a skill not in the map'));
 
