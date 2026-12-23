@@ -1955,6 +1955,10 @@ this one describes the layout at more length, file by file. If they disagree, th
   files differ from what it writes. Never edit the pool by hand. A template's `steps` (an array, or a function of the
   candidate) names the move of each solution line, setup line included, for its worked example; without it the
   template's `moves` are spread over the lines in order (a guess past the list).
+  A worked line never pads the work (`test/content.js`: no added 0, no 0 or 1 to multiply by that the question does not
+  hold, no line said twice). A bank line whose answer is words ("median = 13", "geometric") is English data; the page
+  writes it through `mathLine(line, problemText)` / `pageLine` (`src/app.js`), which on the Spanish page gives
+  `src/examples.js` `esLine`'s words, the ones the engine reads the same way (`test/examples.js`, `E2E_ONLY=es-lines`).
   The skill's own question (step A2; rule 11 of `docs/content-prompts.md`): `scripts/content-templates-a2.js` holds the
   templates of twelve skills whose older problems were often bare arithmetic ("Simplify 14 − 5" for "arithmetic or
   geometric"): `seq-identify-type`, `stat-two-way-table`, `stat-conditional-association`, `stat-mean-median`,
@@ -2159,7 +2163,7 @@ npm run check        # build + engine tests + browser tests
                      # (first: npx playwright install --with-deps chromium)
 npm run test:e2e                               # build + browser tests only (about 15 minutes)
 E2E_ONLY=find node test/e2e.js                 # one browser section alone, after a build. The names: aria, both,
-                     # asking, cardcode, classes, explorer, find, lost, gloss, handoff, natural, own, pacing, quick, regents, review, school, links, links-plus, print, print-more, reteach, brief, regents-day, save-line, learn, small, selfhost, guess, keep, regents-link, measure, session, size, speak, teacher-app, teacher-look, used, win,
+                     # es-lines, asking, cardcode, classes, explorer, find, lost, gloss, handoff, natural, own, pacing, quick, regents, review, school, links, links-plus, print, print-more, reteach, brief, regents-day, save-line, learn, small, selfhost, guess, keep, regents-link, measure, session, size, speak, teacher-app, teacher-look, used, win,
                      # usedcredit, fixes and fixes-…, look-…, feel-1-1 to feel-1-5, feel-2-1 to feel-2-5, feel-3-1
                      # to feel-3-4, feel-4-1 to feel-4-15, dec-1, dec-3, dec-6, dec-7, dec-9 (the E2E_ONLY === lines near the end of
                      # test/e2e.js are the list)

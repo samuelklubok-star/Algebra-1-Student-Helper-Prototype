@@ -15,26 +15,26 @@ work is still the better test (`test/real/`), and the rates there may differ.
 
 | Way | Problems | Lines | Flagged as a slip | Can't read | Not finished |
 |---|---|---|---|---|---|
-| no spaces around signs: "2x+3=11" | 999 | 2542 | 0 (0.0%) | 0 (0.0%) | 0 |
-| extra spaces | 999 | 2542 | 0 (0.0%) | 0 (0.0%) | 0 |
-| a capital letter for the variable | 999 | 2542 | 0 (0.0%) | 0 (0.0%) | 0 |
-| a long minus sign (−) for every minus | 999 | 2542 | 0 (0.0%) | 0 (0.0%) | 0 |
-| step numbers in front: "1) ", "2) " | 999 | 2542 | 0 (0.0%) | 0 (0.0%) | 0 |
-| "Step 1: " in front | 999 | 2542 | 0 (0.0%) | 0 (0.0%) | 0 |
-| a bullet in front: "• " | 999 | 2542 | 0 (0.0%) | 0 (0.0%) | 0 |
-| a line of words before each step: "simplify both sides" | 999 | 5084 | 0 (0.0%) | 0 (0.0%) | 0 |
-| the operation written under both sides between steps: "/2 /2" | 838 | 3924 | 0 (0.0%) | 0 (0.0%) | 0 |
-| a note in parentheses after each step: "(simplify)" | 999 | 2542 | 0 (0.0%) | 0 (0.0%) | 0 |
-| a note in words after each step: "  simplify both sides" | 999 | 2542 | 0 (0.0%) | 0 (0.0%) | 0 |
-| "is the answer" after the last line | 387 | 1209 | 0 (0.0%) | 0 (0.0%) | 0 |
-| "<-- answer" after the last line | 999 | 2542 | 0 (0.0%) | 0 (0.0%) | 0 |
-| a unit after the last line: "units" | 289 | 884 | 0 (0.0%) | 0 (0.0%) | 0 |
-| a check mark after the last line: " ✓" | 999 | 2542 | 0 (0.0%) | 0 (0.0%) | 0 |
-| "!" after the last line | 984 | 2518 | 0 (0.0%) | 0 (0.0%) | 0 |
-| "so " in front of the last line | 999 | 2542 | 0 (0.0%) | 0 (0.0%) | 0 |
+| no spaces around signs: "2x+3=11" | 999 | 2543 | 0 (0.0%) | 0 (0.0%) | 0 |
+| extra spaces | 999 | 2543 | 0 (0.0%) | 0 (0.0%) | 0 |
+| a capital letter for the variable | 999 | 2543 | 0 (0.0%) | 0 (0.0%) | 0 |
+| a long minus sign (−) for every minus | 999 | 2543 | 0 (0.0%) | 0 (0.0%) | 0 |
+| step numbers in front: "1) ", "2) " | 999 | 2543 | 0 (0.0%) | 0 (0.0%) | 0 |
+| "Step 1: " in front | 999 | 2543 | 0 (0.0%) | 0 (0.0%) | 0 |
+| a bullet in front: "• " | 999 | 2543 | 0 (0.0%) | 0 (0.0%) | 0 |
+| a line of words before each step: "simplify both sides" | 999 | 5086 | 0 (0.0%) | 0 (0.0%) | 0 |
+| the operation written under both sides between steps: "/2 /2" | 838 | 3926 | 0 (0.0%) | 0 (0.0%) | 0 |
+| a note in parentheses after each step: "(simplify)" | 999 | 2543 | 0 (0.0%) | 0 (0.0%) | 0 |
+| a note in words after each step: "  simplify both sides" | 999 | 2543 | 0 (0.0%) | 0 (0.0%) | 0 |
+| "is the answer" after the last line | 390 | 1216 | 0 (0.0%) | 0 (0.0%) | 0 |
+| "<-- answer" after the last line | 999 | 2543 | 0 (0.0%) | 0 (0.0%) | 0 |
+| a unit after the last line: "units" | 292 | 891 | 0 (0.0%) | 0 (0.0%) | 0 |
+| a check mark after the last line: " ✓" | 999 | 2543 | 0 (0.0%) | 0 (0.0%) | 0 |
+| "!" after the last line | 984 | 2519 | 0 (0.0%) | 0 (0.0%) | 0 |
+| "so " in front of the last line | 999 | 2543 | 0 (0.0%) | 0 (0.0%) | 0 |
 | two steps on one line joined by an arrow: "a → b" (not on a story, where line 1 is the equation, or a system, where a dropped step can hold a value) | 93 | 131 | 0 (0.0%) | 0 (0.0%) | 0 |
 
-Total: 44254 lines, 0 flagged as a slip (0.0%), 0 it can't read (0.0%).
+Total: 44285 lines, 0 flagged as a slip (0.0%), 0 it can't read (0.0%).
 
 How each way looks, on the first problem it applies to:
 
@@ -60,14 +60,14 @@ How each way looks, on the first problem it applies to:
 ## Slips stay flagged
 
 Each bank problem's planted sample (a slip on a known line) was written again in each way above that keeps one step
-per line: 13711 messy samples, 0 with the slip no longer flagged on its line. Cleaning never hides a slip.
+per line: 13717 messy samples, 0 with the slip no longer flagged on its line. Cleaning never hides a slip.
 
 ## Not read yet (measured, not required)
 
 | Way | Problems | Lines | Flagged as a slip | Can't read | Not finished |
 |---|---|---|---|---|---|
-| "equals" in words for "=" | 325 | 1075 | 0 (0.0%) | 325 (30.2%) | 325 |
-| the step named after a bar: "2x = 8 | −3" | 838 | 2381 | 0 (0.0%) | 379 (15.9%) | 379 |
+| "equals" in words for "=" | 328 | 1082 | 0 (0.0%) | 328 (30.3%) | 328 |
+| the step named after a bar: "2x = 8 | −3" | 838 | 2382 | 0 (0.0%) | 382 (16.0%) | 382 |
 
 - **"equals" in words for "="** (Solve 2(x + 3) = 14): `2x + 6 = 14`, `2x = 8`, `x equals 4`
 - **the step named after a bar: "2x = 8 | −3"** (Solve 2(x + 3) = 14): `2x + 6 = 14 | /2`, `2x = 8 | /2`, `x = 4`

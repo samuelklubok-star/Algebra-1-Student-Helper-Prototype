@@ -186,6 +186,6 @@ Decided in the brief, for the steps still to come (each takes effect when its st
 - **A2, on "arithmetic or geometric?" the calculation slip is called "the calculation", with hints of its own.** "Check the arithmetic" would name one of the two answers, so the guard refused it and the student got no hint.
 - **A2, in "Find the vertex" a y worked out rightly from a slipped x is not marked as a second slip.** The y is the point's other number, not a next step from the x.
 - **A2, "association" is a math word a student can tap.** The new questions say "If there is no association", and the word is not an everyday one.
-- **A2, the page's size was recorded again (3,661.5 KB, 57 KB more, about 15 KB of it from R5b).** 99 problems in two languages, their check-up questions and what the checker learned to read. The 1,800 KB target is still open.
+- **A2, the page's size was recorded again (3,661.6 KB, 58 KB more, about 15 KB of it from R5b).** 99 problems in two languages, their check-up questions and what the checker learned to read. The 1,800 KB target is still open.
 - **A2, a missing coordinate on a flat or an up-and-down line is k + 4, not k.** Then the first line, k + 4 = 8, says that both points have the same y, and the answer is not just copied from the question.
 - **A2, an answer in words is in Spanish wherever the Spanish page writes a line.** Sample work, worked examples, the Quick review and "Find the mistake" still said "median = 13" and "geometric", for older problems too.

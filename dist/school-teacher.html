@@ -38486,6 +38486,7 @@ StepCheckBoot.add("app.js", (function () {
       return t(gm === 'plot' && P.graph.dim === 1 ? 'placeholder-number-line' : 'placeholder-point');
     }
     if (P.kind === 'data') return t(P.data.asks.length === 1 && P.data.asks[0] === 'association' ? 'placeholder-data-word' : 'placeholder-data');
+    if (P.kind === 'classify') return t('placeholder-data-word');
     if (P.kind === 'func' && P.mode === 'compare') return t('placeholder-shift');
     if (P.kind === 'func' && P.mode === 'write') {
       var fm = /^\s*([a-z])\s*\(\s*([a-z])\s*\)\s*=/i.exec(String(P.answerText || ''));

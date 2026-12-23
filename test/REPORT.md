@@ -15,7 +15,7 @@ Answer lines in the other language (dataPhrase, graphPhrase): 18/18
 Classify reasons (extension 7): 86 classify cases, reasons right, deterministic, worded in both languages and never holding the answer word: all pass
 Problem bank: 1450/1450 problems valid; samples with a detected mistake type: 1332/1450; planted mistake listed by its skills: 1450/1450
 Written terms (StepCheck.terms): hand cases 150/150; generated expressions 2000/2000; shapes that must be refused 300/300
-  Practice and real-work lines: 7489/7489 pass (4809 read, 2680 refused with a known reason, 0 mismatches)
+  Practice and real-work lines: 7490/7490 pass (4812 read, 2678 refused with a known reason, 0 mismatches)
 Lines the pictures write (StepCheck.rewrite): hand cases 59/59; fuzz 192 lines, 5836 actions, 1456 lines written, 163 explore flows (672 lines): all pass
 ```
 
@@ -3247,14 +3247,14 @@ prime | yes | yes | pass |
 | pool-linf-horizontal-vertical-1 | A flat line (story; equation Simplify (−3 − (−3))/(5 − 0)) | linf-horizontal-vertical | line 2 | arithmetic | yes | pass |
 | pool-linf-horizontal-vertical-2 | Simplify (−4 − (−4))/(1 − 0) | linf-horizontal-vertical | line 1 | arithmetic | yes | pass |
 | pool-linf-horizontal-vertical-3 | Simplify (−6 − (−6))/(8 − 4) | linf-horizontal-vertical | line 1 | arithmetic | yes | pass |
-| pool-linf-horizontal-vertical-13 | A slope of zero (story; equation Simplify 8 + 0(3 − (−2))) | linf-horizontal-vertical | line 1 | word-setup | yes | pass |
-| pool-linf-horizontal-vertical-14 | A slope that is undefined (story; equation Simplify −5 + 0(8 − 4)) | linf-horizontal-vertical | line 1 | word-setup | yes | pass |
+| pool-linf-horizontal-vertical-13 | A slope of zero (story; equation Solve k + 4 = 8) | linf-horizontal-vertical | line 1 | word-setup | yes | pass |
+| pool-linf-horizontal-vertical-14 | A slope that is undefined (story; equation Solve k − 7 = −5) | linf-horizontal-vertical | line 1 | word-setup | yes | pass |
 | pool-linf-horizontal-vertical-15 | Which equation is the line (story; equation What is its equation? (A) y = 5 (B) x = 2 (C) y = 2 (D) x = 5 [es] ¿Cuál es su ecuación? (A) y = 5 (B) x = 2 (C) y = 2 (D) x = 5 [key C] [skill linf-horizontal-vertical] [tag B coordinates-swapped]) | linf-horizontal-vertical | line 1 | coordinates-swapped | yes | pass |
 | pool-linf-horizontal-vertical-4 | A horizontal line (story; equation Simplify (5 − 5)/(4 − (−2))) | linf-horizontal-vertical | line 2 | arithmetic | yes | pass |
 | pool-linf-horizontal-vertical-5 | Simplify (−4 − (−4))/(3 − (−5)) | linf-horizontal-vertical | line 1 | arithmetic | yes | pass |
 | pool-linf-horizontal-vertical-6 | Simplify (−2 − (−2))/(3 − (−4)) | linf-horizontal-vertical | line 1 | arithmetic | yes | pass |
 | pool-linf-horizontal-vertical-16 | Graph x − 1 = 0. | linf-horizontal-vertical | line 2 | coordinates-swapped | yes | pass |
-| pool-linf-horizontal-vertical-17 | Two lines that cross (story; equation Simplify 7 + 0(1 − (−4))) | linf-horizontal-vertical | line 1 | word-setup | yes | pass |
+| pool-linf-horizontal-vertical-17 | Two lines that cross (story; equation Solve 2k + 3 = 7) | linf-horizontal-vertical | line 1 | word-setup | yes | pass |
 | pool-linf-horizontal-vertical-18 | No slope at all (story; equation Which line has an undefined slope? (A) x = 5y (B) x = 5 (C) y = 5 (D) y = 5x [es] ¿Qué recta tiene una pendiente que no está definida? (A) x = 5y (B) x = 5 (C) y = 5 (D) y = 5x [key B] [skill linf-horizontal-vertical] [tag C word-setup]) | linf-horizontal-vertical | line 1 | other | yes | pass |
 | pool-linf-horizontal-vertical-7 | A steady reading (story; equation Simplify (35 − 35)/(5 − 2)) | linf-horizontal-vertical | line 2 | arithmetic | yes | pass |
 | pool-linf-horizontal-vertical-8 | Simplify (75 − 75)/(8 − 3) | linf-horizontal-vertical | line 1 | arithmetic | yes | pass |
@@ -4070,7 +4070,7 @@ prime | yes | yes | pass |
 
 ## Written terms (StepCheck.terms)
 
-The visual models are drawn from this: each line split into its terms as written, never combined. A number after → is the term once its group is opened. Also checked: 2000 generated expressions (2000 pass), 300 shapes that must be refused (300 pass), and 7489 lines from the practice problems and the real-work set (4809 read, 2680 refused: exponent 120, function 203, letter-in-denominator 32, letter-times-group 69, nested-groups 16, power-of-group 74, product-of-groups 345, several-parts 397, two-letters-in-term 156, unreadable:operator 122, unreadable:symbol 519, unreadable:syntax 593, words 34; 0 problems).
+The visual models are drawn from this: each line split into its terms as written, never combined. A number after → is the term once its group is opened. Also checked: 2000 generated expressions (2000 pass), 300 shapes that must be refused (300 pass), and 7490 lines from the practice problems and the real-work set (4812 read, 2678 refused: exponent 120, function 203, letter-in-denominator 32, letter-times-group 69, nested-groups 14, power-of-group 74, product-of-groups 345, several-parts 397, two-letters-in-term 156, unreadable:operator 122, unreadable:symbol 519, unreadable:syntax 593, words 34; 0 problems).
 
 | ID | Group | Line | Read as | Result |
 | --- | --- | --- | --- | --- |

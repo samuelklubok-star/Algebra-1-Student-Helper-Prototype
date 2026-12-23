@@ -20095,6 +20095,11 @@ async function feel44Checks(browser) {
     p = await ph();
     ok(tag + ': a data problem says "' + L['placeholder-data'] + '"', p === L['placeholder-data'], p);
     if (phone) { const fw = await fits(); ok(tag + ': that grey text is no wider than the equation example it replaces', fw === true, String(fw)); }
+    // (step A2) a question answered with a word: never "First, like 7x = 28"
+    await customProblem(page, 'Is the sequence 6, 12, 24, 48, … arithmetic or geometric?');
+    p = await ph();
+    ok(tag + ': a question answered with a word says "' + L['placeholder-data-word'] + '"', p === L['placeholder-data-word'], p);
+    await customProblem(page, 'Find the range of 4, 8, 9, 15.');
     await page.fill('#line-0', 'range = 15 − 4');
     await press('#btn-add');
     await page.fill('#line-1', 'range = 12');
@@ -21557,6 +21562,7 @@ let browser;
   if (process.env.E2E_ONLY === 'controls') { await controlsChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'ladder') { await ladderChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'win') { await winChecks(browser); await finish(); return; }
+  if (process.env.E2E_ONLY === 'es-lines') { await esLinesChecks(browser); await finish(); return; }
 
   // ------------------------------------------------ 1. No AI available
   {
@@ -27736,6 +27742,7 @@ let browser;
   await controlsChecks(browser);   // "Trail", step R2: the button looks, Check's fixed look, states, headings, the calm sample
   await ladderChecks(browser);   // "Trail", step R4: one help ladder per moment
   await winChecks(browser);   // "Trail", step R5: the solved band, a finished skill's block, the numbers that add up
+  await esLinesChecks(browser);   // step A2: an answer in words is in Spanish wherever the page writes the line
   await feel49Checks(browser);   // feel review 4.9 (the tree tab's folds): ran only by name until step R5
   await feel415Checks(browser);   // feel review 4.15 (Spanish check-up words): ran only by name until step R5
   // four more sections that ran only by name (found in step R5; each passes alone)
@@ -28923,6 +28930,91 @@ async function ladderChecks(browser) {
 // added, the ledger's rows add up to its total, and each is compared here with the XP the tree tab shows, in English
 // and Spanish. Reduced motion; forced colors; 320 px with letters 8% wider. The session's closing screen. E2E_ONLY=win
 // runs these checks alone.
+// ------------------------------------------------ step A2: an answer in words is in Spanish wherever the page writes the line
+// "median = 13", "geometric" and "through (−7, 0) and (−7, 3)" are the bank's own lines. The Spanish page writes them in
+// Spanish (src/examples.js esLine) in the sample work, a worked example, a Quick review's worked lines and "Find the
+// mistake", and reads them the same way. E2E_ONLY=es-lines
+async function esLinesChecks(browser) {
+  const PDATA = require('../src/problems.js'), RVN = require('../src/review.js'), FND = require('../src/find.js'), EXN = require('../src/examples.js'), STR = require('../src/strings.js'), SCODE = require('../src/savecode.js');
+  const byId = Object.fromEntries(PDATA.problems.map((p) => [p.id, p])), textOf = (p) => p.target || p.text;
+  const WORDS = { none: STR.es['warm-ans-none'], all: STR.es['warm-ans-all'], noneReal: STR.es['sol-ans-none-real'] }, es = (l, p) => EXN.esLine(l, textOf(p), WORDS);
+  const EN = /\b(?:median|mean|mode|range|through|and|arithmetic|geometric|neither|the|is|answer|line)\b/i;
+  // the letters alone: the page draws a power raised and a minus long
+  const plain = (x) => String(x).replace(/[\s^()]/g, '').replace(/[-−]/g, '−');
+  const { page, ctx, errors } = await newPage(browser, { query: '?lang=es', viewport: { width: 390, height: 844 } });
+  const openBank = async (id) => {
+    const p = byId[id], tab = p.story ? 'word' : p.topic;
+    if (await page.evaluate(() => document.getElementById('view-practice').hidden)) await page.click('#view-tab-practice');
+    await page.click('#tab-' + tab);
+    if (!(await page.$('.problem-btn[data-id="' + id + '"]'))) await page.click('#more-practice');
+    await page.click('.problem-btn[data-id="' + id + '"]');
+  };
+  for (const id of ['pool-seq-identify-type-10', 'pool-stat-mean-median-20', 'pool-linf-horizontal-vertical-10']) {
+    const p = byId[id], want = p.sample.map((l) => es(l, p));
+    await openBank(id);
+    await page.click('#btn-example');
+    await page.waitForSelector('.exm-steps li');
+    const v = await page.evaluate(() => ({ problem: document.getElementById('problem-line').innerText, lines: Array.from(document.querySelectorAll('.exm-steps .exm-line')).map((e) => e.innerText) }));
+    ok('es lines, ' + id + ': the problem and every line of its worked example have no English word', !EN.test(v.problem) && v.lines.length > 0 && !v.lines.some((l) => EN.test(l)), JSON.stringify(v));
+    await page.click('#btn-example').catch(() => {});
+    await moreClick(page, '#btn-sample');
+    const got = await page.evaluate(() => Array.from(document.querySelectorAll('#lines input[id^="line-"]')).map((e) => e.value));
+    ok('es lines, ' + id + ': the sample work on the sheet is in Spanish (' + want.join(' / ') + ')', got.join('\n') === want.join('\n') && want.join() !== p.sample.join(), JSON.stringify(got));
+    await page.click('#btn-check');
+    const fb = await page.evaluate(() => document.getElementById('feedback').innerText);
+    ok('es lines, ' + id + ': the checker reads it as the same sample: line ' + (p.plant + 1) + ' is the one to look at', fb.includes(STR.es['look-t'].replace('{n}', p.plant + 1)), fb.slice(0, 160));
+  }
+  // a review and a round of "Find the mistake" on skills whose answers are words
+  const DONE = ['stat-mean-median', 'stat-dot-plot-histogram', 'stat-std-dev'], day = '2026-01-05';
+  const codeOf = (done) => SCODE.encode({ day, done, fresh: Object.fromEntries(done.map((id) => [id, day])), xp: 0, streak: 0, freezes: 0, abilities: [], solved: 3, quests: 0 });
+  await page.click('#view-tab-tree');
+  await page.fill('#save-input', codeOf(DONE));
+  await page.press('#save-input', 'Enter');
+  await page.click('#rv-start');
+  let read = 0, inWords = 0;
+  const left = [];
+  for (let i = 0; i < 6 && await page.$('#rv-answer'); i++) {
+    const p = byId[await page.$eval('#rv-title', (e) => e.dataset.key)];
+    await page.fill('#rv-answer', reviewMiss(RVN, p));
+    await page.press('#rv-answer', 'Enter');
+    if (await page.$('#rv-worked')) {
+      const got = await page.$$eval('#rv-worked .rv-worked__line', (l) => l.map((e) => e.innerText)), bank = RVN.worked(p).map((w) => w.line);
+      got.forEach((l, k) => { read++; if (es(bank[k], p) !== bank[k]) inWords++; if (EN.test(l) || plain(l) !== plain(es(bank[k], p))) left.push(p.id + ': ' + l); });
+    }
+    await page.click('#rv-next');
+  }
+  ok('es lines, Quick review: the worked lines are in Spanish (' + read + ' read, ' + inWords + ' with an answer in words)', read > 3 && inWords > 1 && !left.length, left.join('; '));
+  ok('es lines: no page errors', errors.length === 0, errors.join(' | '));
+  await ctx.close();
+  // the one item whose slip is an answer in words: "media = 155/5 = 31", then "mediana = 4"
+  const F = await newPage(browser, { query: '?lang=es', viewport: { width: 390, height: 844 } }), fp = F.page, it = FND.item(byId['pool-stat-mean-median-20'], { es: STR.es.mistakes });
+  await fp.click('#view-tab-tree');
+  await fp.fill('#save-input', codeOf(['stat-mean-median']));
+  await fp.press('#save-input', 'Enter');
+  await fp.waitForSelector('#save-note');
+  await fp.click('#view-tab-practice');
+  await fp.click('#tab-find');
+  await fp.waitForSelector('#find[data-phase="list"][data-ready="true"]');
+  await fp.click('.find-skill[data-skill="stat-mean-median"]');
+  await fp.waitForSelector('#find[data-phase="spot"]');
+  const want = it.lines.map((l) => es(l, byId[it.id])), n = it.slip + 1;
+  const fd = await fp.evaluate(() => ({ lines: Array.from(document.querySelectorAll('#find-lines .find-line__text')).map((e) => e.innerText), labels: Array.from(document.querySelectorAll('#find-lines button')).map((e) => e.getAttribute('aria-label')) }));
+  ok('es lines, Find the mistake: each line, and what a screen reader hears for it, is in Spanish (' + want.join(' / ') + ')', fd.lines.join('\n') === want.join('\n') && !fd.lines.concat(fd.labels).some((l) => EN.test(l)) && fd.labels.every((l, k) => l.includes(want[k])), JSON.stringify(fd));
+  await fp.click('#find-line-' + n);
+  await fp.waitForSelector('#find[data-phase="label"]');
+  await fp.click('.find-choice[data-id="' + it.mistake + '"]');
+  await fp.waitForSelector('#find[data-phase="say"]');
+  await fp.fill('#find-words', 'primero se ordena la lista');
+  await fp.click('#find-say-go');
+  await fp.waitForSelector('#find[data-phase="fix"]');
+  const tryFix = async (line) => { if (line !== null) await fp.fill('#find-fix', line); await fp.press('#find-fix', 'Enter'); await fp.waitForFunction(() => !!document.getElementById('find-msg')); return fp.evaluate(() => ({ box: (document.getElementById('find-fix') || {}).value, key: document.getElementById('find-msg').dataset.key, phase: document.getElementById('find').dataset.phase, side: Array.from(document.querySelectorAll('#find-side .find-side__line')).map((e) => e.innerText) })); };
+  const box = await fp.inputValue('#find-fix'), a = await tryFix(null), b = await tryFix(want[0]), c = await tryFix('mediana = 35');
+  ok('es lines, Find the mistake: the fix box starts with the line in Spanish; the same line, or line 1 said again, is not a fix', box === want[it.slip] && a.key === 'find-fix-change' && b.key === 'find-fix-same' && b.phase === 'fix', JSON.stringify([box, a, b]));
+  ok('es lines, Find the mistake: the line written right finishes it, with both lines side by side in Spanish', c.phase === 'after' && c.side.join() === want[it.slip] + ',mediana = 35', JSON.stringify(c));
+  ok('es lines, Find the mistake: no page errors', F.errors.length === 0, F.errors.join(' | '));
+  await F.ctx.close();
+}
+
 async function winChecks(browser) {
   const STR = require('../src/strings.js'), ENG = require('../src/engine.js'), CFG = require('../src/tree-config.js'), PDATA = require('../src/problems.js');
   const byId = Object.fromEntries(PDATA.problems.map((p) => [p.id, p]));
