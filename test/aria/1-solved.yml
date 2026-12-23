@@ -4,13 +4,13 @@
   - paragraph: x is by itself, so you solved it.
   - paragraph: You got there with some help, and that counts as practice. Line 1 put the like terms together.
   - paragraph: "Solved with help: +4 XP. Using help never costs you XP."
-  - paragraph: 0 of 3 on your own
+  - paragraph: "Streak started: 1 day."
+  - paragraph: You used help, so this one is practice. The next ones can count.
   - button "Next problem"
   - figure "Your answer keeps both pans level.":
     - paragraph: See what you found
     - 'img "A balance scale. On the left pan: x. On the right pan: 2. The pans are level. The scale stays level with x alone on one pan and 2 on the other."': x 2
     - text: Your answer keeps both pans level.
-  - paragraph: "Streak started: 1 day."
   - heading "Which skills did you use?" [level=3]
   - paragraph: Name each step on your skill tree, then the whole problem.
   - button "Name the skills"
