@@ -9,11 +9,11 @@
   - paragraph: You solved one more on your own today.
   - paragraph: Today’s quest is done.
   - paragraph: What you just practiced
-  - img "Map of Equations and inequalities. Solve a two-step linear equation is lit."
+  - img "Map of Equations and inequalities. “Two-step equations” is lit."
   - paragraph: Equations and inequalities
   - list:
     - listitem:
-      - button "Open Solve a two-step linear equation on your tree": Solve a two-step linear equation
+      - button "Open “Two-step equations” on your tree": Two-step equations
       - paragraph: 1 of 3 on your own
   - paragraph: Save your progress
   - button "Save my progress"

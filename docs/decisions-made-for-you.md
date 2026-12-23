@@ -315,6 +315,30 @@ Decided in the brief, for the steps still to come (each takes effect when its st
 - **Q1, on a phone line 1 of a story says "Story as math, with w" ("En matemáticas, con w").** The full words do not fit a phone's line in Spanish, and the letter to use, at the end, was the part that was cut off. A computer shows the full words.
 - **Q1, on a session's last question a right but unfinished Check also leaves an empty next line.** The focus stays on "This is not finished yet. Keep going …", as before, and no line gets a mark.
 - **Q1, a sentence that cannot take the line's number stays as it is:** "x is by itself. Now simplify the number on the other side." The new empty line is under it all the same, and a hint box never has more than two sentences.
+- **Q7, the hints and the picture stay on screen while the student changes the work, and only the mark goes.** The old rule cleared everything at the first key. One switch brings it back: `help.keepAfterEdit` in `src/steps-config.js`.
+- **Q7, kept help is for reading only.** The buttons for the next hint, the flip and the balance are gone until the next Check: a new hint would be about a line that is not there any more.
+- **Q7, the full solution is put away at the first key, with one line that says so.** Hints 1 to 4 stay. Copying the solution line by line would not be the student's own work. The next Check with the same slip brings it back.
+- **Q7, a kept hint goes when it would say the answer.** A hint can quote a line that was right. If the student changes or deletes that line, the quote would be its answer, so the hint is hidden until the line is back or the next Check.
+- **Q7, a kept picture goes when the line it was drawn from changes.** It would be a picture of something that is not on the page.
+- **Q7, the box does not say that a changed line is right now.** Only Check says so. The words are the same whether the change was good or not.
+- **Q7, "See an example" and "What's next?" work on changed work too.** Before, a press did nothing at all. "What's next?" closes when the line it starts from is changed.
+- **Q7, the time limits for the AI coach on the page: 10 seconds for a hint, 20 for a comment on an explanation, 30 for an example or a photo.** They are the server's own limits, with room for the explanation. After that the built-in help shows.
+- **Q7, "Ctrl+Enter checks your work" is not shown on a phone.** A phone's keyboard has no such key. The help text still names it.
+- **Q7, hints 3 and 4 repeat the two lines only when those do not fit on the screen with the hint.** Hints 1 and 2 are short and always fit.
+- **Q7, the coach's picture folds to one line from the example hint on.** The example has a picture of its own, and two pictures pushed the lines off the screen. One press opens it.
+- **Q7, an example has a picture only when one of its steps makes the same move as the slip.** The picture is of the line that step starts from. Without such a step it showed a move the student did not ask about.
+- **Q7, a later line that does not follow says "look here next" ("mira aquí después").** A second "look again" made it look like two slips.
+- **Q7, the core page (switched off today) keeps its old way of clearing.** Its hints are built differently, and no student sees it now.
+- **Q7, the Check row stays at the bottom of the window whenever its own place is below it.** The step asked for this while the sheet is taller than the window. A short sheet low on the page has the same problem, so the rule is the same.
+- **Q16, the 141 short names are drafts by the engineer, in English and Spanish.** The brief asked for that. All pairs are the first table of `docs/skill-map-review.md`, marked "not yet read by a teacher", with a column to correct them.
+- **Q16, students read the short name everywhere, not only on the four places the brief names.** One skill keeps one name in every sentence, button and list for a student. Only the opened skill adds the long one.
+- **Q16, an opened skill shows the short name as its title and the long one on a small line, "Full name: …".** The brief says the drawer keeps the long name. A title that differs from the card just pressed would look like another skill. When both names are the same there is no second line.
+- **Q16, a sentence that names a skill in the middle puts the name in quotes.** "Open “Equations with x on both sides” on your tree" reads better than without them. Twelve sentences changed, six in each language, all heard by a screen reader only.
+- **Q16, "Rational or irrational sums", not "When a sum is rational".** The second one gives away the answer to its own problems. A test now checks every name for that.
+- **Q16, only words the app already uses with students.** So "Change units", not "Convert units", and "Round to a place that makes sense", not "Choose a level of accuracy".
+- **Q16, "Make a link for my class" lists the long names, and its line for students uses the short ones.** The list is for the teacher; the line tells students what to pick, so it says what their screen says. The Teacher app does the same.
+- **Q16, the search on the tree finds a skill by its short or its long name.** A student may type a word from the board.
+- **Q16, the audit page of the tree, for teachers, keeps the long names** and adds one line with the name on the student's card.
 - **Q11, the teachers' review page (`dist/tree-explorer.html`) keeps its old search and its old drawer.** The step says that page must not change, so everything new is for the student's tree only.
 - **Q11, a search that names a whole region ("statistics") shows the region first, then its skills.** Pressing that row opens the region.
 - **Q11, when nothing matches exactly, Enter does not open the first suggestion.** It moves to it, so a student sees what it is before it opens. When something does match, Enter opens the first one, as before.

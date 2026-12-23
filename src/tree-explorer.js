@@ -61,6 +61,9 @@
     var M = { C: C, lang: lang, data: data, ids: [], skills: {}, units: [], regions: {}, edges: [], chips: [], problems: [], problemById: {}, mistakes: data.mistakes || {} };
     var BONUS = /\s*\[enrichment\]\s*$/;
     var es = data.skillsEs || {}, i, j;
+    // the short student names (step Q16; tree.shortNames in src/tree-config.js, or opts.shortNames): `plain` is the name a
+    // student reads on a card, in a label and in a sentence; `name` stays the long one (the audit page, the search)
+    var short = opts.shortNames === undefined ? !!(TREE.tree && TREE.tree.shortNames) : !!opts.shortNames;
     // regions, in the student tree's branch order (src/tree-config.js), Ground work first
     var order = [TREE.roots].concat(TREE.branches);
     data.skills.forEach(function (s) { if (!has(order, s.unit)) order.push(s.unit); });
@@ -77,8 +80,8 @@
     data.skills.forEach(function (s) {
       var e = es[s.id] || {};
       M.ids.push(s.id);
-      var shown = lang === 'es' && e.name ? e.name : s.name;
-      M.skills[s.id] = { id: s.id, unit: s.unit, order: s.order, nameEn: s.name, name: shown, plain: String(shown).replace(BONUS, ''), desc: lang === 'es' && e.studentDescription ? e.studentDescription : s.studentDescription,
+      var shown = lang === 'es' && e.name ? e.name : s.name, brief = (lang === 'es' && e.name ? e.shortName : s.shortName) || '';
+      M.skills[s.id] = { id: s.id, unit: s.unit, order: s.order, nameEn: s.name, name: shown, plain: short && brief ? brief : String(shown).replace(BONUS, ''), short: brief, shortEn: s.shortName || '', desc: lang === 'es' && e.studentDescription ? e.studentDescription : s.studentDescription,
         descEn: s.studentDescription, standards: s.standards.slice(), engine: s.engineSupport, prereqs: s.prerequisites.slice(), opens: [], mistakes: s.commonMistakes.slice(),
         reviewNotes: s.reviewNotes || '', enrichment: /\[enrichment\]/.test(s.name) || /\[enrichment\]/.test(s.reviewNotes || ''), main: [], also: [],
         items: (data.counts.items || {})[s.id] || 0, examples: (data.counts.examples || {})[s.id] || 0,
@@ -893,7 +896,7 @@
     (src.mistakes || []).forEach(function (m) { mistakes[m.id] = { label: m.label, skill: m.skill || null }; });
     return {
       skills: (src.skills || []).map(function (s) {
-        return { id: s.id, name: s.name, unit: s.unit, order: s.order, standards: (s.standards || []).slice(), studentDescription: s.studentDescription || '',
+        return { id: s.id, name: s.name, shortName: s.shortName || '', unit: s.unit, order: s.order, standards: (s.standards || []).slice(), studentDescription: s.studentDescription || '',
           prerequisites: (s.prerequisites || []).slice(), commonMistakes: (s.commonMistakes || []).slice(), engineSupport: s.engineSupport || 'not-yet', reviewNotes: s.reviewNotes || '' };
       }),
       skillsEs: src.skillsEs || {},
@@ -2017,6 +2020,7 @@
       var k = M.skills[id], S = st.student ? students() : null, R = M.regions[k.unit];
       body.appendChild(h('h2', { id: 'te-panel-title', tabindex: '-1', 'class': 'te-panel__title' }, [skillName(id)]));
       body.appendChild(h('p', { 'class': 'te-panel__where', style: regionStyle(k.unit) }, [icon(k.unit, 'te-icon--sm'), regionName(k.unit), ' · row ' + (k.depth + 1) + ' of ' + R.rows.length + ' · ', h('code', { text: id })]));
+      if (k.plain !== k.name) body.appendChild(h('p', { 'class': 'te-note te-panel__short' }, ['Name on the student’s card: ', h('strong', { lang: langAttr(), text: k.plain })]));   // step Q16
       body.appendChild(h('p', { 'class': 'te-panel__desc', lang: langAttr(), text: k.desc }));
       var goalOn = st.light && st.light.kind === 'goal' && st.light.id === id;
       body.appendChild(h('div', { 'class': 'te-actions' }, [

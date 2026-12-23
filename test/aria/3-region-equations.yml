@@ -19,24 +19,24 @@
   - paragraph: Pick a skill to see what it needs first and what it opens up.
   - group "Row 1":
     - text: Row 1
-    - button "Solve a two-step linear equation. Locked.": Solve a two-step linear equation Locked
+    - button "Two-step equations. Locked.": Two-step equations Locked
   - group "Row 2":
     - text: Row 2
-    - button "Solve a linear equation that needs like terms combined first. Locked.": Solve a linear equation that needs like terms combined first Locked
-    - button "Write a one-variable linear equation for a real-world situation. Locked.": Write a one-variable linear equation for a real-world situation Locked
-    - button "Solve a two-step linear inequality. Locked.": Solve a two-step linear inequality Locked
-    - button "Rewrite a formula or a two-variable equation to solve for a given variable. Locked.": Rewrite a formula or a two-variable equation to solve for a given variable Locked
+    - button "Equations with like terms. Locked.": Equations with like terms Locked
+    - button "Write an equation from a story. Locked.": Write an equation from a story Locked
+    - button "Two-step inequalities. Locked.": Two-step inequalities Locked
+    - button "Solve a formula for a letter. Locked.": Solve a formula for a letter Locked
   - group "Row 3":
     - text: Row 3
-    - button "Solve a linear equation that needs the distributive property. Locked.": Solve a linear equation that needs the distributive property Locked
-    - button "Solve a linear equation with variables on both sides. Locked.": Solve a linear equation with variables on both sides Locked
-    - button "Solve a linear inequality that requires reversing the sign. Locked.": Solve a linear inequality that requires reversing the sign Locked
-    - button "Write a one-variable linear inequality for a real-world situation. Locked.": Write a one-variable linear inequality for a real-world situation Locked
+    - button "Equations with parentheses. Locked.": Equations with parentheses Locked
+    - button "Equations with x on both sides. Locked.": Equations with x on both sides Locked
+    - button "Inequalities that flip the sign. Locked.": Inequalities that flip the sign Locked
+    - button "Write an inequality from a story. Locked.": Write an inequality from a story Locked
   - group "Row 4":
     - text: Row 4
-    - button "Solve a linear equation with fraction or decimal coefficients. Locked.": Solve a linear equation with fraction or decimal coefficients Locked
-    - button "Recognize a linear equation with no solution or infinitely many solutions. Locked.": Recognize a linear equation with no solution or infinitely many solutions Locked
-    - button "Justify each step of solving an equation with a property. Locked.": Justify each step of solving an equation with a property Locked
-    - button "Interpret the solution of an equation or inequality in context. Locked.": Interpret the solution of an equation or inequality in context Locked
-    - button "Solve a linear equation whose coefficients are letters. Locked.": Solve a linear equation whose coefficients are letters Locked
-    - button "Solve a compound inequality (and / or). Locked. Bonus.": Solve a compound inequality (and / or) Locked Bonus
+    - button "Fraction and decimal equations. Locked.": Fraction and decimal equations Locked
+    - button "No solution or infinitely many. Locked.": No solution or infinitely many Locked
+    - button "Name the rule for each step. Locked.": Name the rule for each step Locked
+    - button "What an answer means in a story. Locked.": What an answer means in a story Locked
+    - button "Solve ax + b = c for x. Locked.": Solve ax + b = c for x Locked
+    - button "Inequalities with and / or. Locked. Bonus.": Inequalities with and / or Locked Bonus

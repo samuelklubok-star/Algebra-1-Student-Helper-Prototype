@@ -46,9 +46,10 @@ const BANNED_ES = /\b(prueba|examen|nota|calificación|puntaje)\b/i, BANNED_QC =
 // (step-asking: "What is it asking?", ask-, its choices, hints and Find lines too)
 // (qc-open-, qc-dots-, qc-prompt, qc-answer-aria and qc-turn: the check-up's words of December 20, 2026, "not like a standardized test")
 // (step Q1: own-note-, gd-unwritten and incomplete-next: the way on from a typed story, points on the grid and a right line)
+// (short name: the 141 short student names of the skills in both languages, step Q16, below)
 // (lost-: "I get lost here", the panel under a worked example's line, December 21, 2026; its second sentence for each move,
 // data/moves.json plain / plainEs, below)
-const NEW_KEYS = /^(en|es):(?:(?:find|speak|gl|rv|ss|rg|cm|pk|tw|set|hp|mk|ao|cw|link|pr|ask|qc-open|qc-dots|lost)-|how-speak$|save-line$|qc-prompt$|qc-answer-aria$|qc-turn$|own-note-|gd-unwritten|incomplete-next$|glossary |regents |learn )/;
+const NEW_KEYS = /^(en|es):(?:(?:find|speak|gl|rv|ss|rg|cm|pk|tw|set|hp|mk|ao|cw|link|pr|ask|qc-open|qc-dots|lost)-|how-speak$|save-line$|qc-prompt$|qc-answer-aria$|qc-turn$|own-note-|gd-unwritten|incomplete-next$|glossary |regents |learn |short name )/;
 let newStrings = 0;
 const CONTENT = /^(story|example .* story|warm-up .* story|check-up .* story|meaning question|problem |example pool .* choice|check-up item .* choice)/;
 // "this line" is fine where the words sit on that line (a picture's note, the line's own hint); pointing at another
@@ -110,6 +111,13 @@ function checkProblem(where, text) {
     if (typeof v === 'string') check(lang + ':' + k, v, lang);
   });
 });
+// step Q16: the short student names of the skills (data/skills.json, data/skills-es.json): on cards, in lists and in sentences
+(() => {
+  const SK = require('../data/skills.json'), SE = require('../data/skills-es.json');
+  let named = 0;
+  SK.forEach((s) => { [[s.shortName, 'en'], [(SE[s.id] || {}).shortName, 'es']].forEach(([n, l]) => { if (n) named++; check(`${l}:short name ${s.id}`, n, l); }); });
+  ok(named === 2 * SK.length, `every skill has a short name in both languages (${named} of ${2 * SK.length})`);
+})();
 D.mistakes.forEach((m) => {
   // the label is the teacher view's and the AI prompt's name for the type, and since the tree's "Came up this visit"
   // list (Algebra 1 plan, Part 1) students read it too, in both languages

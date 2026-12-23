@@ -408,7 +408,7 @@ const byId = Object.fromEntries(SKILLS.map((s) => [s.id, s]));
   const names = { en: {}, es: {} };
   SKILLS.forEach((sk) => { names.en[sk.unit] = STR.en['branch-' + sk.unit]; names.es[sk.unit] = STR.es['branch-' + sk.unit]; });
   // the fields build.js puts in window.StepCheckSkillMap, and the page's StepCheckData
-  const pageMap = SKILLS.map((s) => ({ id: s.id, name: s.name, unit: s.unit, order: s.order, standards: s.standards, studentDescription: s.studentDescription,
+  const pageMap = SKILLS.map((s) => ({ id: s.id, name: s.name, shortName: s.shortName, unit: s.unit, order: s.order, standards: s.standards, studentDescription: s.studentDescription,
     prerequisites: s.prerequisites || [], commonMistakes: s.commonMistakes || [], engineSupport: s.engineSupport, reviewNotes: s.reviewNotes || '', moves: s.moves || [] }));
   const pd = TE.pageData({ skills: pageMap, skillsEs: require('../data/skills-es.json'), branchNames: names, problems: D.problems, mistakes: D.mistakes, typedSkillIds: D.typedSkillIds || [] });
   const P = TE.model(pd);
@@ -427,7 +427,24 @@ const byId = Object.fromEntries(SKILLS.map((s) => [s.id, s]));
   // branch names in both languages (as test/tree.js checked for the old canvas)
   const PE = TE.model(pd, { lang: 'es' });
   ok(P.units.length === 11 && P.units.every((u) => P.regions[u].name === STR.en['branch-' + u] && PE.regions[u].name === STR.es['branch-' + u] && PE.regions[u].name !== u), 'student: region names in English and Spanish');
-  ok(PE.ids.every((id) => PE.skills[id].plain === require('../data/skills-es.json')[id].name), 'student: Spanish skill names');
+  // Step Q16 (on purpose): a card and everything a student reads carry the short name (`shortName` of data/skills.json and
+  // data/skills-es.json), no longer the long one; `name` stays the long name (the audit page, the drawer's "Full name")
+  const ESN = require('../data/skills-es.json');
+  ok(TREE.tree.shortNames === true, 'short names: the switch is on (src/tree-config.js tree.shortNames)');
+  ok(P.ids.every((id) => P.skills[id].plain === byId[id].shortName && P.skills[id].name === byId[id].name), 'student: the short names in English, the long ones kept beside them');
+  ok(PE.ids.every((id) => PE.skills[id].plain === ESN[id].shortName && PE.skills[id].name === ESN[id].name), 'student: the short names in Spanish, the long ones kept beside them');
+  // the switch: off brings the long names back everywhere a card or a label is drawn, in both languages
+  const L0 = TE.model(pd, { shortNames: false }), L1 = TE.model(pd, { shortNames: false, lang: 'es' });
+  ok(L0.ids.every((id) => L0.skills[id].plain === byId[id].name.replace(/\s*\[enrichment\]$/, '')) && L1.ids.every((id) => L1.skills[id].plain === ESN[id].name), 'short names: the switch off brings the long names back, English and Spanish');
+  ok(JSON.stringify(L0.edges) === JSON.stringify(P.edges) && L0.units.every((u) => JSON.stringify(L0.regions[u].rows) === JSON.stringify(P.regions[u].rows)), 'short names: only the words change, never the tree');
+  // a map with no short names (an older page's data) reads with the long ones
+  const old = TE.model(TE.pageData({ skills: pageMap.map((s) => Object.assign({}, s, { shortName: undefined })), skillsEs: {}, branchNames: names, problems: [], mistakes: [] }));
+  ok(old.ids.every((id) => old.skills[id].plain === byId[id].name.replace(/\s*\[enrichment\]$/, '')), 'short names: a skill without one keeps its long name');
+  // the search finds a skill by the name on its card and by its long name (a teacher's words), in both languages
+  const finds = (m, q, id) => TE.search(m, q).indexOf(id) >= 0;
+  ok(finds(P, 'x on both sides', 'lin-vars-both-sides') && finds(P, 'variables on both sides', 'lin-vars-both-sides') && finds(P, 'monomials', 'expr-mult-monomials') && finds(P, 'terms with exponents', 'expr-mult-monomials'), 'short names: the search reads the short and the long name');
+  ok(finds(PE, 'x en los dos lados', 'lin-vars-both-sides') && finds(PE, 'variables en ambos lados', 'lin-vars-both-sides') && finds(PE, 'x on both sides', 'lin-vars-both-sides'), 'short names: the Spanish search reads both too, and the English');
+  ok(SKILLS.every((s) => TE.search(P, s.shortName, 1)[0] === s.id) && SKILLS.every((s) => TE.search(PE, ESN[s.id].shortName, 1)[0] === s.id), 'short names: each name typed whole finds its own skill first');
   // real states: a new student, through the page's record, matches the audit page's labeled example
   const prog = PG.init(), day = CFG.examples.day;
   const GM = require('../src/game.js');

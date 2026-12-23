@@ -2,6 +2,7 @@
   {
     "id": "found-integer-add-sub",
     "name": "Add and subtract integers",
+    "shortName": "Add and subtract integers",
     "unit": "foundations",
     "order": 1,
     "standards": [
@@ -31,6 +32,7 @@
   {
     "id": "found-integer-mult-div",
     "name": "Multiply and divide integers",
+    "shortName": "Multiply and divide integers",
     "unit": "foundations",
     "order": 2,
     "standards": [
@@ -57,6 +59,7 @@
   {
     "id": "found-plot-points",
     "name": "Plot and read points on a number line and the coordinate plane",
+    "shortName": "Plot and read points",
     "unit": "foundations",
     "order": 3,
     "standards": [
@@ -86,6 +89,7 @@
   {
     "id": "found-inequality-graph",
     "name": "Use inequality symbols and graph a simple inequality on a number line",
+    "shortName": "Inequalities on a number line",
     "unit": "foundations",
     "order": 4,
     "standards": [
@@ -118,6 +122,7 @@
   {
     "id": "found-gcf",
     "name": "Find the greatest common factor and use it to simplify a fraction",
+    "shortName": "Simplify fractions",
     "unit": "foundations",
     "order": 5,
     "standards": [
@@ -153,6 +158,7 @@
   {
     "id": "found-fraction-add-sub",
     "name": "Add and subtract fractions with unlike denominators",
+    "shortName": "Add and subtract fractions",
     "unit": "foundations",
     "order": 6,
     "standards": [
@@ -182,6 +188,7 @@
   {
     "id": "found-fraction-mult-div",
     "name": "Multiply and divide fractions",
+    "shortName": "Multiply and divide fractions",
     "unit": "foundations",
     "order": 7,
     "standards": [
@@ -211,6 +218,7 @@
   {
     "id": "found-powers",
     "name": "Evaluate whole-number powers, including negative bases",
+    "shortName": "Work out powers like 2⁵",
     "unit": "foundations",
     "order": 8,
     "standards": [
@@ -242,6 +250,7 @@
   {
     "id": "found-perfect-square-roots",
     "name": "Find square roots of perfect squares",
+    "shortName": "Square roots of perfect squares",
     "unit": "foundations",
     "order": 9,
     "standards": [
@@ -271,6 +280,7 @@
   {
     "id": "found-classify-rational",
     "name": "Classify a number as rational or irrational",
+    "shortName": "Rational or irrational numbers",
     "unit": "foundations",
     "order": 10,
     "standards": [
@@ -302,6 +312,7 @@
   {
     "id": "found-order-of-operations",
     "name": "Use the order of operations on a numerical expression",
+    "shortName": "Order of operations",
     "unit": "foundations",
     "order": 11,
     "standards": [
@@ -331,6 +342,7 @@
   {
     "id": "found-evaluate-expression",
     "name": "Evaluate an algebraic expression for given values",
+    "shortName": "Evaluate an expression",
     "unit": "foundations",
     "order": 12,
     "standards": [
@@ -364,6 +376,7 @@
   {
     "id": "found-write-expression",
     "name": "Translate a verbal phrase into an algebraic expression",
+    "shortName": "Turn words into expressions",
     "unit": "foundations",
     "order": 13,
     "standards": [
@@ -395,6 +408,7 @@
   {
     "id": "found-term-meaning",
     "name": "Read a term: 3x means 3 copies of x",
+    "shortName": "What 3x means",
     "unit": "foundations",
     "order": 14,
     "standards": [
@@ -428,6 +442,7 @@
   {
     "id": "found-combine-like-terms",
     "name": "Combine like terms in a linear expression",
+    "shortName": "Combine like terms",
     "unit": "foundations",
     "order": 15,
     "standards": [
@@ -459,6 +474,7 @@
   {
     "id": "found-distribute",
     "name": "Distribute a positive number over a sum or difference",
+    "shortName": "Distribute 3(x + 4)",
     "unit": "foundations",
     "order": 16,
     "standards": [
@@ -485,6 +501,7 @@
   {
     "id": "found-distribute-negative",
     "name": "Distribute a negative number over a sum or difference",
+    "shortName": "Distribute a negative number",
     "unit": "foundations",
     "order": 17,
     "standards": [
@@ -510,6 +527,7 @@
   {
     "id": "found-one-step-equation",
     "name": "Solve a one-step linear equation",
+    "shortName": "One-step equations",
     "unit": "foundations",
     "order": 18,
     "standards": [
@@ -540,6 +558,7 @@
   {
     "id": "found-unit-rate",
     "name": "Find a unit rate from a ratio or a table",
+    "shortName": "Find a unit rate",
     "unit": "foundations",
     "order": 19,
     "standards": [
@@ -571,6 +590,7 @@
   {
     "id": "found-percent-of",
     "name": "Find a percent of a number or the whole from a part",
+    "shortName": "Percent of a number",
     "unit": "foundations",
     "order": 20,
     "standards": [
@@ -602,6 +622,7 @@
   {
     "id": "found-percent-change",
     "name": "Apply a percent increase or decrease with a multiplier",
+    "shortName": "Percent increase or decrease",
     "unit": "foundations",
     "order": 21,
     "standards": [
@@ -633,6 +654,7 @@
   {
     "id": "num-unit-conversion",
     "name": "Convert units using conversion factors",
+    "shortName": "Change units",
     "unit": "number",
     "order": 1,
     "standards": [
@@ -668,6 +690,7 @@
   {
     "id": "num-accuracy",
     "name": "Choose a sensible level of accuracy when reporting an answer",
+    "shortName": "Round to a place that makes sense",
     "unit": "number",
     "order": 2,
     "standards": [
@@ -692,6 +715,7 @@
   {
     "id": "num-simplify-sqrt",
     "name": "Simplify the square root of a whole number",
+    "shortName": "Simplify square roots",
     "unit": "number",
     "order": 3,
     "standards": [
@@ -726,6 +750,7 @@
   {
     "id": "num-add-sub-radicals",
     "name": "Add and subtract square roots",
+    "shortName": "Add and subtract square roots",
     "unit": "number",
     "order": 4,
     "standards": [
@@ -763,6 +788,7 @@
   {
     "id": "num-mult-div-radicals",
     "name": "Multiply and divide square roots",
+    "shortName": "Multiply and divide square roots",
     "unit": "number",
     "order": 5,
     "standards": [
@@ -798,6 +824,7 @@
   {
     "id": "num-rationalize",
     "name": "Rationalize a denominator of the form a/√b",
+    "shortName": "Clear a root from a denominator",
     "unit": "number",
     "order": 6,
     "standards": [
@@ -829,6 +856,7 @@
   {
     "id": "num-classify-sum-product",
     "name": "Classify a sum or product of rational and irrational numbers",
+    "shortName": "Rational or irrational sums",
     "unit": "number",
     "order": 7,
     "standards": [
@@ -861,6 +889,7 @@
   {
     "id": "expr-poly-standard-form",
     "name": "Write a polynomial in standard form and name its parts",
+    "shortName": "Polynomials in standard form",
     "unit": "expressions",
     "order": 1,
     "standards": [
@@ -896,6 +925,7 @@
   {
     "id": "expr-interpret-context",
     "name": "Interpret the parts of an expression in a real-world context",
+    "shortName": "What parts of an expression mean",
     "unit": "expressions",
     "order": 2,
     "standards": [
@@ -926,6 +956,7 @@
   {
     "id": "expr-add-sub-poly",
     "name": "Add and subtract polynomials",
+    "shortName": "Add and subtract polynomials",
     "unit": "expressions",
     "order": 3,
     "standards": [
@@ -958,6 +989,7 @@
   {
     "id": "expr-mult-monomials",
     "name": "Multiply monomials using the product rule",
+    "shortName": "Multiply terms with exponents",
     "unit": "expressions",
     "order": 4,
     "standards": [
@@ -989,6 +1021,7 @@
   {
     "id": "expr-power-monomial",
     "name": "Raise a monomial to a power",
+    "shortName": "Raise a term to a power",
     "unit": "expressions",
     "order": 5,
     "standards": [
@@ -1016,6 +1049,7 @@
   {
     "id": "expr-divide-monomials",
     "name": "Divide monomials and use the zero exponent",
+    "shortName": "Divide terms with exponents",
     "unit": "expressions",
     "order": 6,
     "standards": [
@@ -1048,6 +1082,7 @@
   {
     "id": "expr-mono-times-poly",
     "name": "Multiply a polynomial by a monomial",
+    "shortName": "Multiply a term by a polynomial",
     "unit": "expressions",
     "order": 7,
     "standards": [
@@ -1082,6 +1117,7 @@
   {
     "id": "expr-binomial-product",
     "name": "Multiply two binomials",
+    "shortName": "Multiply two binomials",
     "unit": "expressions",
     "order": 8,
     "standards": [
@@ -1118,6 +1154,7 @@
   {
     "id": "expr-square-binomial",
     "name": "Square a binomial",
+    "shortName": "Square a binomial",
     "unit": "expressions",
     "order": 9,
     "standards": [
@@ -1150,6 +1187,7 @@
   {
     "id": "expr-poly-product",
     "name": "Multiply a binomial by a trinomial",
+    "shortName": "Binomial times trinomial",
     "unit": "expressions",
     "order": 10,
     "standards": [
@@ -1178,6 +1216,7 @@
   {
     "id": "expr-factor-gcf",
     "name": "Factor out the greatest common factor",
+    "shortName": "Take out the common factor",
     "unit": "expressions",
     "order": 11,
     "standards": [
@@ -1213,6 +1252,7 @@
   {
     "id": "expr-factor-trinomial",
     "name": "Factor a trinomial x² + bx + c",
+    "shortName": "Factor x² + bx + c",
     "unit": "expressions",
     "order": 12,
     "standards": [
@@ -1251,6 +1291,7 @@
   {
     "id": "expr-factor-dos",
     "name": "Factor a difference of two squares",
+    "shortName": "Factor a difference of squares",
     "unit": "expressions",
     "order": 13,
     "standards": [
@@ -1287,6 +1328,7 @@
   {
     "id": "expr-factor-completely",
     "name": "Factor completely: take out the GCF, then factor what is left",
+    "shortName": "Factor completely",
     "unit": "expressions",
     "order": 14,
     "standards": [
@@ -1319,6 +1361,7 @@
   {
     "id": "expr-factor-structure",
     "name": "Factor by treating x² (or another expression) as one quantity",
+    "shortName": "Factor with x² as one block",
     "unit": "expressions",
     "order": 15,
     "standards": [
@@ -1354,6 +1397,7 @@
   {
     "id": "expr-exp-rewrite",
     "name": "Rewrite an exponential expression using exponent rules",
+    "shortName": "Rewrite with exponent rules",
     "unit": "expressions",
     "order": 16,
     "standards": [
@@ -1388,6 +1432,7 @@
   {
     "id": "lin-two-step",
     "name": "Solve a two-step linear equation",
+    "shortName": "Two-step equations",
     "unit": "linear-equations",
     "order": 1,
     "standards": [
@@ -1420,6 +1465,7 @@
   {
     "id": "lin-combine-first",
     "name": "Solve a linear equation that needs like terms combined first",
+    "shortName": "Equations with like terms",
     "unit": "linear-equations",
     "order": 2,
     "standards": [
@@ -1454,6 +1500,7 @@
   {
     "id": "lin-distribute",
     "name": "Solve a linear equation that needs the distributive property",
+    "shortName": "Equations with parentheses",
     "unit": "linear-equations",
     "order": 3,
     "standards": [
@@ -1487,6 +1534,7 @@
   {
     "id": "lin-vars-both-sides",
     "name": "Solve a linear equation with variables on both sides",
+    "shortName": "Equations with x on both sides",
     "unit": "linear-equations",
     "order": 4,
     "standards": [
@@ -1518,6 +1566,7 @@
   {
     "id": "lin-fractions-decimals",
     "name": "Solve a linear equation with fraction or decimal coefficients",
+    "shortName": "Fraction and decimal equations",
     "unit": "linear-equations",
     "order": 5,
     "standards": [
@@ -1552,6 +1601,7 @@
   {
     "id": "lin-special-cases",
     "name": "Recognize a linear equation with no solution or infinitely many solutions",
+    "shortName": "No solution or infinitely many",
     "unit": "linear-equations",
     "order": 6,
     "standards": [
@@ -1583,6 +1633,7 @@
   {
     "id": "lin-justify-steps",
     "name": "Justify each step of solving an equation with a property",
+    "shortName": "Name the rule for each step",
     "unit": "linear-equations",
     "order": 7,
     "standards": [
@@ -1611,6 +1662,7 @@
   {
     "id": "lin-create-equation",
     "name": "Write a one-variable linear equation for a real-world situation",
+    "shortName": "Write an equation from a story",
     "unit": "linear-equations",
     "order": 8,
     "standards": [
@@ -1640,6 +1692,7 @@
   {
     "id": "lin-ineq-two-step",
     "name": "Solve a two-step linear inequality",
+    "shortName": "Two-step inequalities",
     "unit": "linear-equations",
     "order": 9,
     "standards": [
@@ -1670,6 +1723,7 @@
   {
     "id": "lin-ineq-flip",
     "name": "Solve a linear inequality that requires reversing the sign",
+    "shortName": "Inequalities that flip the sign",
     "unit": "linear-equations",
     "order": 10,
     "standards": [
@@ -1702,6 +1756,7 @@
   {
     "id": "lin-ineq-create",
     "name": "Write a one-variable linear inequality for a real-world situation",
+    "shortName": "Write an inequality from a story",
     "unit": "linear-equations",
     "order": 11,
     "standards": [
@@ -1732,6 +1787,7 @@
   {
     "id": "lin-interpret-solution",
     "name": "Interpret the solution of an equation or inequality in context",
+    "shortName": "What an answer means in a story",
     "unit": "linear-equations",
     "order": 12,
     "standards": [
@@ -1763,6 +1819,7 @@
   {
     "id": "lin-formula-rearrange",
     "name": "Rewrite a formula or a two-variable equation to solve for a given variable",
+    "shortName": "Solve a formula for a letter",
     "unit": "linear-equations",
     "order": 13,
     "standards": [
@@ -1798,6 +1855,7 @@
   {
     "id": "lin-literal-coef",
     "name": "Solve a linear equation whose coefficients are letters",
+    "shortName": "Solve ax + b = c for x",
     "unit": "linear-equations",
     "order": 14,
     "standards": [
@@ -1834,6 +1892,7 @@
   {
     "id": "lin-ineq-compound",
     "name": "Solve a compound inequality (and / or) [enrichment]",
+    "shortName": "Inequalities with and / or",
     "unit": "linear-equations",
     "order": 15,
     "standards": [],
@@ -1864,6 +1923,7 @@
   {
     "id": "sys-graph-solve",
     "name": "Solve a system of two linear equations by graphing",
+    "shortName": "Solve a system by graphing",
     "unit": "systems",
     "order": 1,
     "standards": [
@@ -1893,6 +1953,7 @@
   {
     "id": "sys-substitution",
     "name": "Solve a system of linear equations by substitution",
+    "shortName": "Solve a system by substitution",
     "unit": "systems",
     "order": 2,
     "standards": [
@@ -1930,6 +1991,7 @@
   {
     "id": "sys-elimination",
     "name": "Solve a system of linear equations by elimination",
+    "shortName": "Solve a system by elimination",
     "unit": "systems",
     "order": 3,
     "standards": [
@@ -1969,6 +2031,7 @@
   {
     "id": "sys-number-of-solutions",
     "name": "Determine whether a linear system has one, no, or infinitely many solutions",
+    "shortName": "How many solutions a system has",
     "unit": "systems",
     "order": 4,
     "standards": [
@@ -1996,6 +2059,7 @@
   {
     "id": "sys-create",
     "name": "Write a system of linear equations for a real-world situation",
+    "shortName": "Write a system from a story",
     "unit": "systems",
     "order": 5,
     "standards": [
@@ -2025,6 +2089,7 @@
   {
     "id": "sys-create-ineq",
     "name": "Write a linear inequality or a system of linear inequalities in two variables for a real-world situation",
+    "shortName": "Write inequalities with x and y",
     "unit": "systems",
     "order": 6,
     "standards": [
@@ -2057,6 +2122,7 @@
   {
     "id": "sys-ineq-graph",
     "name": "Graph a linear inequality in two variables",
+    "shortName": "Graph an inequality with x and y",
     "unit": "systems",
     "order": 7,
     "standards": [
@@ -2085,6 +2151,7 @@
   {
     "id": "sys-ineq-system-graph",
     "name": "Graph a system of linear inequalities and identify its solution region",
+    "shortName": "Graph a system of inequalities",
     "unit": "systems",
     "order": 8,
     "standards": [
@@ -2115,6 +2182,7 @@
   {
     "id": "sys-intersect-solve",
     "name": "Solve f(x) = g(x) using the intersection of two graphs or a table",
+    "shortName": "Solve f(x) = g(x) with a graph",
     "unit": "systems",
     "order": 9,
     "standards": [
@@ -2147,6 +2215,7 @@
   {
     "id": "sys-linquad-solve",
     "name": "Solve a linear-quadratic system algebraically",
+    "shortName": "Where a line meets a parabola",
     "unit": "systems",
     "order": 10,
     "standards": [
@@ -2181,6 +2250,7 @@
   {
     "id": "func-is-function",
     "name": "Decide whether a relation is a function",
+    "shortName": "Tell if it is a function",
     "unit": "functions",
     "order": 1,
     "standards": [
@@ -2207,6 +2277,7 @@
   {
     "id": "func-evaluate",
     "name": "Evaluate a function at a given input from a rule, table, or graph",
+    "shortName": "Find f(x) for a given x",
     "unit": "functions",
     "order": 2,
     "standards": [
@@ -2242,6 +2313,7 @@
   {
     "id": "func-interpret-notation",
     "name": "Interpret a function notation statement in context",
+    "shortName": "What f(2) = 30 means",
     "unit": "functions",
     "order": 3,
     "standards": [
@@ -2270,6 +2342,7 @@
   {
     "id": "func-domain-range",
     "name": "State the domain and range from points, a table, or a graph",
+    "shortName": "Domain and range",
     "unit": "functions",
     "order": 4,
     "standards": [
@@ -2302,6 +2375,7 @@
   {
     "id": "func-domain-context",
     "name": "Choose an appropriate domain for a function in context",
+    "shortName": "Domain that fits a story",
     "unit": "functions",
     "order": 5,
     "standards": [
@@ -2326,6 +2400,7 @@
   {
     "id": "func-intercepts-sign",
     "name": "Identify intercepts and where a function is positive or negative",
+    "shortName": "Where a graph crosses the axes",
     "unit": "functions",
     "order": 6,
     "standards": [
@@ -2357,6 +2432,7 @@
   {
     "id": "func-increase-decrease",
     "name": "Identify where a function increases or decreases and its maximum or minimum",
+    "shortName": "Where a graph rises or falls",
     "unit": "functions",
     "order": 7,
     "standards": [
@@ -2386,6 +2462,7 @@
   {
     "id": "func-graph-story",
     "name": "Sketch or choose a graph that matches a description of a situation",
+    "shortName": "Match a graph to a story",
     "unit": "functions",
     "order": 8,
     "standards": [
@@ -2417,6 +2494,7 @@
   {
     "id": "func-avg-rate",
     "name": "Calculate and interpret average rate of change over an interval",
+    "shortName": "Average rate of change",
     "unit": "functions",
     "order": 9,
     "standards": [
@@ -2455,6 +2533,7 @@
   {
     "id": "func-compare",
     "name": "Compare properties of two functions shown in different ways",
+    "shortName": "Compare two functions",
     "unit": "functions",
     "order": 10,
     "standards": [
@@ -2479,6 +2558,7 @@
   {
     "id": "func-graph-abs-sqrt",
     "name": "Graph absolute value and square root functions and show key features",
+    "shortName": "Graph |x| and √x",
     "unit": "functions",
     "order": 11,
     "standards": [
@@ -2510,6 +2590,7 @@
   {
     "id": "func-piecewise",
     "name": "Evaluate a piecewise function, including a step function",
+    "shortName": "Evaluate a piecewise function",
     "unit": "functions",
     "order": 12,
     "standards": [
@@ -2542,6 +2623,7 @@
   {
     "id": "func-piecewise-graph",
     "name": "Graph a piecewise function, including a step function",
+    "shortName": "Graph a piecewise function",
     "unit": "functions",
     "order": 13,
     "standards": [
@@ -2572,6 +2654,7 @@
   {
     "id": "func-transform-vertical",
     "name": "Describe the effect of f(x) + k on a graph and find k",
+    "shortName": "Move a graph up or down",
     "unit": "functions",
     "order": 14,
     "standards": [
@@ -2598,6 +2681,7 @@
   {
     "id": "func-transform-horizontal",
     "name": "Describe the effect of f(x + k) on a graph",
+    "shortName": "Move a graph left or right",
     "unit": "functions",
     "order": 15,
     "standards": [
@@ -2624,6 +2708,7 @@
   {
     "id": "func-transform-stretch",
     "name": "Describe the effect of k·f(x) on a graph",
+    "shortName": "Stretch or flip a graph",
     "unit": "functions",
     "order": 16,
     "standards": [
@@ -2659,6 +2744,7 @@
   {
     "id": "linf-slope-graph",
     "name": "Find the slope of a line from its graph",
+    "shortName": "Slope from a graph",
     "unit": "linear-functions",
     "order": 1,
     "standards": [
@@ -2693,6 +2779,7 @@
   {
     "id": "linf-slope-points",
     "name": "Find the slope (rate of change) from two points or a table",
+    "shortName": "Slope from two points or a table",
     "unit": "linear-functions",
     "order": 2,
     "standards": [
@@ -2728,6 +2815,7 @@
   {
     "id": "linf-graph-slope-intercept",
     "name": "Graph a line from slope-intercept form",
+    "shortName": "Graph y = mx + b",
     "unit": "linear-functions",
     "order": 3,
     "standards": [
@@ -2756,6 +2844,7 @@
   {
     "id": "linf-horizontal-vertical",
     "name": "Recognize zero and undefined slope and graph horizontal and vertical lines",
+    "shortName": "Horizontal and vertical lines",
     "unit": "linear-functions",
     "order": 4,
     "standards": [
@@ -2792,6 +2881,7 @@
   {
     "id": "linf-point-on-line",
     "name": "Check whether an ordered pair is a solution of an equation, an inequality, or a system",
+    "shortName": "Check if a point is a solution",
     "unit": "linear-functions",
     "order": 5,
     "standards": [
@@ -2828,6 +2918,7 @@
   {
     "id": "linf-graph-intercepts",
     "name": "Find the intercepts of a line and use them to graph it",
+    "shortName": "Graph a line from its intercepts",
     "unit": "linear-functions",
     "order": 6,
     "standards": [
@@ -2858,6 +2949,7 @@
   {
     "id": "linf-write-equation",
     "name": "Write the equation of a line from its slope and a point, or from two points",
+    "shortName": "Write the equation of a line",
     "unit": "linear-functions",
     "order": 7,
     "standards": [
@@ -2905,6 +2997,7 @@
   {
     "id": "linf-interpret",
     "name": "Interpret the slope and y-intercept of a linear function in context",
+    "shortName": "What slope and y-intercept mean",
     "unit": "linear-functions",
     "order": 8,
     "standards": [
@@ -2935,6 +3028,7 @@
   {
     "id": "linf-model",
     "name": "Write and use a linear function to model a situation",
+    "shortName": "Stories with a steady rate",
     "unit": "linear-functions",
     "order": 9,
     "standards": [
@@ -2968,6 +3062,7 @@
   {
     "id": "exp-linear-or-exp-table",
     "name": "Decide whether a table shows a linear or an exponential function",
+    "shortName": "Linear or exponential tables",
     "unit": "exponential",
     "order": 1,
     "standards": [
@@ -3002,6 +3097,7 @@
   {
     "id": "exp-linear-or-exp-context",
     "name": "Decide whether a situation is linear or exponential from its description",
+    "shortName": "Linear or exponential stories",
     "unit": "exponential",
     "order": 2,
     "standards": [
@@ -3027,6 +3123,7 @@
   {
     "id": "exp-interpret-params",
     "name": "Identify the starting amount, growth or decay factor, and percent rate in a(b)^x",
+    "shortName": "Starting amount and growth rate",
     "unit": "exponential",
     "order": 3,
     "standards": [
@@ -3067,6 +3164,7 @@
   {
     "id": "exp-evaluate",
     "name": "Evaluate an exponential function or model for a given input",
+    "shortName": "Evaluate an exponential function",
     "unit": "exponential",
     "order": 4,
     "standards": [
@@ -3103,6 +3201,7 @@
   {
     "id": "exp-write-context",
     "name": "Write an exponential function from a description",
+    "shortName": "Exponential function from a story",
     "unit": "exponential",
     "order": 5,
     "standards": [
@@ -3138,6 +3237,7 @@
   {
     "id": "exp-graph",
     "name": "Graph an exponential function and identify its key features",
+    "shortName": "Graph an exponential function",
     "unit": "exponential",
     "order": 6,
     "standards": [
@@ -3171,6 +3271,7 @@
   {
     "id": "exp-write-points",
     "name": "Write an exponential function from a table, a graph, or two points",
+    "shortName": "Exponential function from points",
     "unit": "exponential",
     "order": 7,
     "standards": [
@@ -3204,6 +3305,7 @@
   {
     "id": "exp-solve-table-graph",
     "name": "Solve an exponential equation in context using a table or graph",
+    "shortName": "When an amount reaches a goal",
     "unit": "exponential",
     "order": 8,
     "standards": [
@@ -3243,6 +3345,7 @@
   {
     "id": "exp-compare-growth",
     "name": "Show that exponential growth eventually exceeds linear and quadratic growth",
+    "shortName": "Which growth ends up bigger",
     "unit": "exponential",
     "order": 9,
     "standards": [
@@ -3274,6 +3377,7 @@
   {
     "id": "seq-identify-type",
     "name": "Read subscript notation and identify an arithmetic or geometric sequence",
+    "shortName": "Arithmetic or geometric sequence",
     "unit": "sequences",
     "order": 1,
     "standards": [
@@ -3314,6 +3418,7 @@
   {
     "id": "seq-arith-term",
     "name": "Find a term of an arithmetic sequence from its explicit formula",
+    "shortName": "Terms of an arithmetic sequence",
     "unit": "sequences",
     "order": 2,
     "standards": [
@@ -3345,6 +3450,7 @@
   {
     "id": "seq-arith-write",
     "name": "Write an explicit formula for an arithmetic sequence",
+    "shortName": "Formula for an arithmetic sequence",
     "unit": "sequences",
     "order": 3,
     "standards": [
@@ -3383,6 +3489,7 @@
   {
     "id": "seq-arith-find-n",
     "name": "Find the term number of a given value in an arithmetic sequence",
+    "shortName": "Which term has a given value",
     "unit": "sequences",
     "order": 4,
     "standards": [
@@ -3420,6 +3527,7 @@
   {
     "id": "seq-geom-term",
     "name": "Find a term of a geometric sequence from its explicit formula",
+    "shortName": "Terms of a geometric sequence",
     "unit": "sequences",
     "order": 5,
     "standards": [
@@ -3459,6 +3567,7 @@
   {
     "id": "seq-geom-write",
     "name": "Write an explicit formula for a geometric sequence",
+    "shortName": "Formula for a geometric sequence",
     "unit": "sequences",
     "order": 6,
     "standards": [
@@ -3487,6 +3596,7 @@
   {
     "id": "quad-zero-product",
     "name": "Solve a factored quadratic equation using the zero product property",
+    "shortName": "Set each factor to 0",
     "unit": "quadratics",
     "order": 1,
     "standards": [
@@ -3513,6 +3623,7 @@
   {
     "id": "quad-factor-solve",
     "name": "Solve x² + bx + c = 0 by factoring",
+    "shortName": "Factor and solve x² + bx + c = 0",
     "unit": "quadratics",
     "order": 2,
     "standards": [
@@ -3541,6 +3652,7 @@
   {
     "id": "quad-factor-rearrange",
     "name": "Solve a quadratic by factoring after moving all terms to one side",
+    "shortName": "Make one side 0 then factor",
     "unit": "quadratics",
     "order": 3,
     "standards": [
@@ -3577,6 +3689,7 @@
   {
     "id": "quad-factor-gcf",
     "name": "Solve a quadratic by factoring out a common factor first",
+    "shortName": "Solve with a common factor",
     "unit": "quadratics",
     "order": 4,
     "standards": [
@@ -3607,6 +3720,7 @@
   {
     "id": "quad-factor-a-not-1",
     "name": "Factor and solve ax² + bx + c = 0 when a is not 1 and there is no common factor [enrichment]",
+    "shortName": "Factor and solve with 2x² or 3x²",
     "unit": "quadratics",
     "order": 5,
     "standards": [
@@ -3635,6 +3749,7 @@
   {
     "id": "quad-zeros-factors",
     "name": "Connect zeros, factors, and x-intercepts of a quadratic function",
+    "shortName": "Find the zeros from the factors",
     "unit": "quadratics",
     "order": 6,
     "standards": [
@@ -3664,6 +3779,7 @@
   {
     "id": "quad-sqrt-solve",
     "name": "Solve x² = k by taking square roots (±)",
+    "shortName": "Solve equations like x² = 49",
     "unit": "quadratics",
     "order": 7,
     "standards": [
@@ -3700,6 +3816,7 @@
   {
     "id": "quad-sqrt-binomial",
     "name": "Solve (x − p)² = q by taking square roots",
+    "shortName": "Solve equations like (x − 2)² = 9",
     "unit": "quadratics",
     "order": 8,
     "standards": [
@@ -3735,6 +3852,7 @@
   {
     "id": "quad-complete-square",
     "name": "Solve a quadratic equation by completing the square",
+    "shortName": "Complete the square to solve",
     "unit": "quadratics",
     "order": 9,
     "standards": [
@@ -3774,6 +3892,7 @@
   {
     "id": "quad-formula-rational",
     "name": "Identify a, b, and c and solve with the quadratic formula when the answers are rational",
+    "shortName": "Use the quadratic formula",
     "unit": "quadratics",
     "order": 10,
     "standards": [
@@ -3810,6 +3929,7 @@
   {
     "id": "quad-formula-irrational",
     "name": "Solve with the quadratic formula when the answers are irrational",
+    "shortName": "Quadratic formula with √ answers",
     "unit": "quadratics",
     "order": 11,
     "standards": [
@@ -3851,6 +3971,7 @@
   {
     "id": "quad-discriminant",
     "name": "Use the discriminant to find the number of real solutions",
+    "shortName": "Count solutions with b² − 4ac",
     "unit": "quadratics",
     "order": 12,
     "standards": [
@@ -3879,6 +4000,7 @@
   {
     "id": "quad-axis-vertex",
     "name": "Find the axis of symmetry and the vertex from standard form",
+    "shortName": "Axis of symmetry and vertex",
     "unit": "quadratics",
     "order": 13,
     "standards": [
@@ -3909,6 +4031,7 @@
   {
     "id": "quad-vertex-form-read",
     "name": "Read the vertex and whether it is a maximum or minimum from vertex form",
+    "shortName": "Read the vertex in vertex form",
     "unit": "quadratics",
     "order": 14,
     "standards": [
@@ -3940,6 +4063,7 @@
   {
     "id": "quad-vertex-form-convert",
     "name": "Rewrite a quadratic function in vertex form by completing the square",
+    "shortName": "Change to vertex form",
     "unit": "quadratics",
     "order": 15,
     "standards": [
@@ -3971,6 +4095,7 @@
   {
     "id": "quad-graph-features",
     "name": "Graph a quadratic function and label its key features",
+    "shortName": "Graph a parabola",
     "unit": "quadratics",
     "order": 16,
     "standards": [
@@ -4004,6 +4129,7 @@
   {
     "id": "quad-interpret-context",
     "name": "Interpret the vertex, zeros and y-intercept of a quadratic model in context",
+    "shortName": "What a parabola means in a story",
     "unit": "quadratics",
     "order": 17,
     "standards": [
@@ -4038,6 +4164,7 @@
   {
     "id": "quad-create-equation",
     "name": "Write a quadratic equation or function for a real-world situation",
+    "shortName": "Write a quadratic from a story",
     "unit": "quadratics",
     "order": 18,
     "standards": [
@@ -4070,6 +4197,7 @@
   {
     "id": "stat-dot-plot-histogram",
     "name": "Make and read a dot plot or histogram",
+    "shortName": "Dot plots and histograms",
     "unit": "statistics",
     "order": 1,
     "standards": [
@@ -4096,6 +4224,7 @@
   {
     "id": "stat-mean-median",
     "name": "Find the mean and median of a data set",
+    "shortName": "Mean and median",
     "unit": "statistics",
     "order": 2,
     "standards": [
@@ -4129,6 +4258,7 @@
   {
     "id": "stat-five-number-iqr",
     "name": "Find the five-number summary and interquartile range",
+    "shortName": "Quartiles and five-number summary",
     "unit": "statistics",
     "order": 3,
     "standards": [
@@ -4155,6 +4285,7 @@
   {
     "id": "stat-box-plot",
     "name": "Make and read a box plot",
+    "shortName": "Box plots",
     "unit": "statistics",
     "order": 4,
     "standards": [
@@ -4184,6 +4315,7 @@
   {
     "id": "stat-std-dev",
     "name": "Find and interpret sample standard deviation with technology",
+    "shortName": "Standard deviation",
     "unit": "statistics",
     "order": 5,
     "standards": [
@@ -4215,6 +4347,7 @@
   {
     "id": "stat-shape-center",
     "name": "Choose center and spread based on shape and outliers",
+    "shortName": "Choose mean or median by shape",
     "unit": "statistics",
     "order": 6,
     "standards": [
@@ -4249,6 +4382,7 @@
   {
     "id": "stat-compare-distributions",
     "name": "Compare two data distributions in context",
+    "shortName": "Compare two groups of data",
     "unit": "statistics",
     "order": 7,
     "standards": [
@@ -4276,6 +4410,7 @@
   {
     "id": "stat-two-way-table",
     "name": "Complete a two-way table and find joint and marginal relative frequencies",
+    "shortName": "Two-way tables",
     "unit": "statistics",
     "order": 8,
     "standards": [
@@ -4306,6 +4441,7 @@
   {
     "id": "stat-conditional-association",
     "name": "Find conditional relative frequencies and identify an association",
+    "shortName": "Compare rows of a two-way table",
     "unit": "statistics",
     "order": 9,
     "standards": [
@@ -4340,6 +4476,7 @@
   {
     "id": "stat-scatter-association",
     "name": "Make a scatter plot and describe the association",
+    "shortName": "Scatter plots",
     "unit": "statistics",
     "order": 10,
     "standards": [
@@ -4370,6 +4507,7 @@
   {
     "id": "stat-regression-line",
     "name": "Find a linear regression line with technology and use it to predict",
+    "shortName": "Predict with a best-fit line",
     "unit": "statistics",
     "order": 11,
     "standards": [
@@ -4405,6 +4543,7 @@
   {
     "id": "stat-interpret-slope-intercept",
     "name": "Interpret the slope and intercept of a linear model in context",
+    "shortName": "What a best-fit line tells you",
     "unit": "statistics",
     "order": 12,
     "standards": [
@@ -4434,6 +4573,7 @@
   {
     "id": "stat-correlation-r",
     "name": "Find and interpret the correlation coefficient",
+    "shortName": "Correlation coefficient r",
     "unit": "statistics",
     "order": 13,
     "standards": [
@@ -4463,6 +4603,7 @@
   {
     "id": "stat-correlation-causation",
     "name": "Distinguish correlation from causation",
+    "shortName": "Correlation or cause",
     "unit": "statistics",
     "order": 14,
     "standards": [

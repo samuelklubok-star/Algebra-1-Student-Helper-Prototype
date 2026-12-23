@@ -648,6 +648,8 @@ The frame of `docs/design-mockups/c/practice.html`. The left rail of problems is
   with `--pen-soft` and its number takes the pen's color. "look again" is a pill on the amber band.
 - **Long help** ("What's next?", "See an example") opens in `#help-panel`, across the sheet under the check row. The
   coach's card holds only the verdict, the picture and the newest hint (earlier hints fold under "Earlier help").
+  A panel that does not fit under the check row opens with its top 16 px under the window's top (step Q7), and the
+  coach's picture is one line, a button with its name ("Picture of line 1", `.pic-fold`), while a panel is open.
 
 **Where the coach's card is drawn** (`marginPlace` in `src/app.js`; the card, `#feedback`, is the last part of the
 sheet in the page and no script moves it):
@@ -669,7 +671,12 @@ sheet in the page and no script moves it):
   student's own has run. At the opening on a laptop the note sits under the "You are here" card and the connector
   runs down the gap to it.
 - At 640 px and narrower the check row is pinned to the bottom of the window (`position: sticky`, so the order in the
-  page and for Tab stays), with Check as the filled button.
+  page and for Tab stays), with Check as the filled button. On a wider screen the whole row is pinned while the sheet is
+  taller than the window (step Q7): square corners and a line on top while it is pinned, the sheet's own round corners
+  when it is at its place. Focus and jumps leave room for it (`scroll-padding-bottom`).
+- *Work changed after a check* (step Q7): the card stays where it was. Its heading is "You changed your work", and
+  under the label "Help from your last check" the hints and the picture stay to be read, with no button of the ladder.
+  The marks, the notes and the underline on the lines are gone at the first key.
 
 ### The help ladder (step R4)
 
@@ -695,6 +702,10 @@ Rules of the coach's ladder:
 - **The newest hint is never folded**: not while the next one is on its way, not while a help panel is open, not
   when the same slip is checked again. Earlier hints fold under their names.
 - **Hint 4** puts the move's name on its own bold line; the sentence is the same sentence.
+- **A hint shares the window with its two lines** when they fit together; hints 3 and 4 start with a quote of the two
+  lines (`.hint-quote`: the line's name and the line as written) when they do not (step Q7).
+- **The step to look at** in an example for a slip carries the words "Look at this step" (`.ex-here`), and the picture is
+  of the line that step starts from, right under it.
 - **Which help counts** is said once, before the first hint of a problem that has no help yet: a hint or an example
   counts, the picture alone does not. The words follow `progress.done.help` in `src/tree-config.js`, which this step
   does not change; a browser check compares the two.

@@ -18,6 +18,11 @@
     branches: ['number', 'expressions', 'linear-equations', 'systems', 'functions', 'linear-functions', 'exponential',
       'sequences', 'quadratics', 'statistics'],
 
+    // The skill names a student reads (step Q16). shortNames true: the short student name (`shortName` in data/skills.json,
+    // Spanish in data/skills-es.json) on every card, button and sentence for students; the drawer shows the long name under
+    // it, and everything for teachers keeps the long name. false: the long names everywhere, as before.
+    tree: { shortNames: true },
+
     // K08 / K21: a walk across skills (the Word problems list) never enters these skills; they open only when picked
     next: { neverEnter: ['lin-special-cases', 'sys-number-of-solutions'] },
 
