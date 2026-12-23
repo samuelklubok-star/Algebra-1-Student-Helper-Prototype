@@ -187,8 +187,8 @@ T['stat-two-way-table'] = [
   { name: 'a box from a row total', level: 2, topic: 'word', word: true, own: true, moves: ['read-table', 'simplify-number'], make(r) {
     const c = pick(r, TABLES), v = counts(r); if (!v || !distinct(v)) return null;
     const [[a, b], [d, e]] = v, N = a + b + d + e, R1 = a + b;
-    return ask('A box from two totals', 'Una casilla a partir de dos totales', `A two-way table shows ${N} ${c.who[0]}. ${R1} are ${c.r[0][2]}, and ${a + d} of all the ${c.who[0]} ${c.c[0][0]}. If ${a} ${c.r[0][2]} ${c.c[0][0]}, how many ${c.r[1][2]} ${c.c[1][0]}?`,
-      `Una tabla de doble entrada muestra ${N} ${c.who[1]}. ${R1} son ${c.r[0][3]}, y ${a + d} de todos los ${c.who[1]} ${c.c[0][1]}. Si ${a} ${c.r[0][3]} ${c.c[0][1]}, ¿cuántos ${c.r[1][3]} ${c.c[1][1]}?`,
+    return ask('A box from two totals', 'Una casilla a partir de dos totales', `A two-way table shows ${N} ${c.who[0]}. Each one ${c.c[0][4]} or ${c.c[1][4]}, not both. ${R1} are ${c.r[0][2]}, and ${a + d} of all the ${c.who[0]} ${c.c[0][0]}. If ${a} ${c.r[0][2]} ${c.c[0][0]}, how many ${c.r[1][2]} ${c.c[1][0]}?`,
+      `Una tabla de doble entrada muestra ${N} ${c.who[1]}. Cada uno ${c.c[0][5]} o ${c.c[1][5]}, no las dos cosas. ${R1} son ${c.r[0][3]}, y ${a + d} de todos los ${c.who[1]} ${c.c[0][1]}. Si ${a} ${c.r[0][3]} ${c.c[0][1]}, ¿cuántos ${c.r[1][3]} ${c.c[1][1]}?`,
       `Simplify (${N} ${M} ${R1}) ${M} (${a + d} ${M} ${a})${uses([`${R1} ${M} ${a}`, `${N} ${M} ${a + d}`, `${N - a - d} ${M} ${b}`])}`, [`(${N} ${M} ${R1}) ${M} (${a + d} ${M} ${a})`, `${d + e} ${M} ${d}`, n(e)], [`${N} ${M} ${R1}`, n(d + e)], 'word-setup', 1);
   } },
   { name: 'a share as a decimal', level: 3, topic: 'word', word: true, own: true, moves: ['read-table', 'compute-statistic', 'percent-decimal'], make(r) {

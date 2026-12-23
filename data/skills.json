@@ -2822,7 +2822,7 @@
       }
     ],
     "engineSupport": "partial",
-    "reviewNotes": "Merges the drafted sys-verify-point skill (checking a point in a system or an inequality) into this one, since it is the same substitution check repeated. No single standard names this; it is tagged with the standards it supports, including AI-A.CED.3 for “is this combination possible?” questions in context. It sits in this unit because the graphing, systems and inequality-graphing skills build on it. Step A2: practice asks for a missing coordinate and, as a pick with its reason, whether a point is on the line or solves an inequality or a system."
+    "reviewNotes": "Merges the drafted sys-verify-point skill (checking a point in a system or an inequality) into this one, since it is the same substitution check repeated. No single standard names this; it is tagged with the standards it supports, including AI-A.CED.3 for “is this combination possible?” questions in context. It sits in this unit because the graphing, systems and inequality-graphing skills build on it. Step A2: practice asks for a missing coordinate, and for a yes or no with its reason (one of four answers) about a point and a line, an inequality or a system."
   },
   {
     "id": "linf-graph-intercepts",

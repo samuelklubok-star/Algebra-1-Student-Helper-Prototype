@@ -21199,8 +21199,8 @@
    ],
    "title": "A box from two totals",
    "titleEs": "Una casilla a partir de dos totales",
-   "story": "A two-way table shows 60 members. 22 are beginners, and 21 of all the members play guitar. If 12 beginners play guitar, how many advanced members play drums?",
-   "storyEs": "Una tabla de doble entrada muestra 60 miembros. 22 son principiantes, y 21 de todos los miembros tocan guitarra. Si 12 principiantes tocan guitarra, ¿cuántos miembros avanzados tocan batería?",
+   "story": "A two-way table shows 60 members. Each one plays guitar or plays drums, not both. 22 are beginners, and 21 of all the members play guitar. If 12 beginners play guitar, how many advanced members play drums?",
+   "storyEs": "Una tabla de doble entrada muestra 60 miembros. Cada uno toca guitarra o toca batería, no las dos cosas. 22 son principiantes, y 21 de todos los miembros tocan guitarra. Si 12 principiantes tocan guitarra, ¿cuántos miembros avanzados tocan batería?",
    "target": "Simplify (60 − 22) − (21 − 12) [uses 22 − 12; 60 − 21; 39 − 10]",
    "sample": [
     "60 − 22",

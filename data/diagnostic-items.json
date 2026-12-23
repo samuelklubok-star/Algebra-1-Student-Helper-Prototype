@@ -5372,8 +5372,8 @@
    "answer": "38",
    "level": 2,
    "lines": 3,
-   "story": "A two-way table shows 100 members. 42 are new members, and 45 of all the members come in the morning. If 25 new members come in the morning, how many long-time members come at night?",
-   "storyEs": "Una tabla de doble entrada muestra 100 miembros. 42 son miembros nuevos, y 45 de todos los miembros vienen por la mañana. Si 25 miembros nuevos vienen por la mañana, ¿cuántos miembros antiguos vienen por la noche?",
+   "story": "A two-way table shows 100 members. Each one comes in the morning or comes at night, not both. 42 are new members, and 45 of all the members come in the morning. If 25 new members come in the morning, how many long-time members come at night?",
+   "storyEs": "Una tabla de doble entrada muestra 100 miembros. Cada uno viene por la mañana o viene por la noche, no las dos cosas. 42 son miembros nuevos, y 45 de todos los miembros vienen por la mañana. Si 25 miembros nuevos vienen por la mañana, ¿cuántos miembros antiguos vienen por la noche?",
    "ask": true
   },
   {

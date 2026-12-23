@@ -882,6 +882,8 @@
   // Skill ids for the typed problem, from its shape; [] when not sure. Only the teacher view and the click record use them.
   function typedSkills() { return D.skillsFor ? D.skillsFor(problemText(), S, { prereqs: window.StepCheckSkillPrereqs || null }) : []; }
   function checkOpts() { if (state.topic === 'regents') return rgCheckOpts(); var wp = wordProblem(); return wp ? (wp.modelGiven ? { word: true, modelGiven: true } : { word: true }) : undefined; }   // a Regents question says itself whether its first line is the student's own equation
+  // a story's hidden target as math: without the note that names the student's fair side work (`[uses …]`, src/engine.js readUses)
+  function plainTarget(x) { return String(x || '').replace(/\s*\[uses [^\]]*\]\s*$/i, ''); }
   function leakOpts() { var w = wordProblem(); return w ? { model: w.target } : undefined; }
   // An AI hint is also checked for the answer said with another letter ("x = 2" on a problem in n): anyLetter.
   function aiLeakOpts() { var w = wordProblem(); return w ? { model: w.target, anyLetter: true } : { anyLetter: true }; }
@@ -3457,7 +3459,7 @@
     if (pre.length) notes.prefilled_lines = pre.join(', ') + ' (filled in by the app, not written by the student)';
     return {
       problem: P.kind === 'interpret' ? (wordProblem() ? wordProblem().story + ' ' : '') + inPlainText(P) : wordProblem() ? wordProblem().story : P.raw,   // a meaning question: its words and choices, never the markup
-      model_equation_SECRET: wordProblem() && P.kind !== 'interpret' ? wordProblem().target + ' (any equation with the same solutions is right; the student must write it themselves)' : undefined,
+      model_equation_SECRET: wordProblem() && P.kind !== 'interpret' ? plainTarget(wordProblem().target) + ' (any equation with the same solutions is right; the student must write it themselves)' : undefined,
       topic: P.topic,
       student_lines: r.lines.filter(function (l) { return l.status !== 'empty' && l.status !== 'unchecked'; })
         .map(function (l) { return 'line ' + (l.index + 1) + ': ' + l.raw; }),
@@ -4960,7 +4962,7 @@
     var P = r && r.ok ? r.problem : S.analyzeProblem(problemText());
     if (wordProblem()) row('Story', wordProblem().story);
     if (inIsText(problemText())) row(wordProblem() ? 'Question (hidden from the student)' : 'Problem', inPlainText(S.analyzeProblem(problemText())));   // a meaning question: no markup
-    else row(wordProblem() ? 'Equation (hidden from the student)' : 'Problem', problemText() || '(none)');
+    else row(wordProblem() ? 'Equation (hidden from the student)' : 'Problem', plainTarget(problemText()) || '(none)');
     if (P && P.ok) {
       row('Topic', teacherTopicName(P.topic));
       row('Answer', mathNodes(P.answerText || 'n/a'));

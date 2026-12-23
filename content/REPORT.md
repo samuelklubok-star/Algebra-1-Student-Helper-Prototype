@@ -418,10 +418,10 @@ No new mistake id was added in part 2: every planted mistake is a catalog id fro
   - solution: n + d = 10 → 5n + 10d = 70 → 5n + 5d = 50 → 5d = 20 → d = 4 → n = 6
   - sample with `setup-wrong-operation` at line 2: n + d = 10 → 10n + 5d = 70
   - Spanish: 10 monedas, de 5 y de 10 centavos, valen 70 centavos. Sea n el número de monedas de 5 y d el de monedas de 10. Escribe dos ecuaciones y resuélvelas.
-- **pool-stat-two-way-table-15** (stat-two-way-table, level 2): A two-way table shows 60 members. 22 are beginners, and 21 of all the members play guitar. If 12 beginners play guitar, how many advanced members play drums? [target: Simplify (60 − 22) − (21 − 12) [uses 22 − 12; 60 − 21; 39 − 10]]
+- **pool-stat-two-way-table-15** (stat-two-way-table, level 2): A two-way table shows 60 members. Each one plays guitar or plays drums, not both. 22 are beginners, and 21 of all the members play guitar. If 12 beginners play guitar, how many advanced members play drums? [target: Simplify (60 − 22) − (21 − 12) [uses 22 − 12; 60 − 21; 39 − 10]]
   - solution: (60 − 22) − (21 − 12) → 38 − 9 → 29
   - sample with `word-setup` at line 2: 60 − 22 → 38
-  - Spanish: Una tabla de doble entrada muestra 60 miembros. 22 son principiantes, y 21 de todos los miembros tocan guitarra. Si 12 principiantes tocan guitarra, ¿cuántos miembros avanzados tocan batería?
+  - Spanish: Una tabla de doble entrada muestra 60 miembros. Cada uno toca guitarra o toca batería, no las dos cosas. 22 son principiantes, y 21 de todos los miembros tocan guitarra. Si 12 principiantes tocan guitarra, ¿cuántos miembros avanzados tocan batería?
 - **pool-lin-create-equation-5** (lin-create-equation, level 2): Three consecutive whole numbers add up to 72. Let n be the smallest. Find n. [target: Solve n + n + 1 + n + 2 = 72]
   - solution: n + n + 1 + n + 2 = 72 → 3n + 3 = 72 → 3n = 69 → n = 23
   - sample with `word-setup` at line 1: n + n + n = 72 → 3n = 72 → n = 24

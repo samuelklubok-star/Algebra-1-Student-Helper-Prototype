@@ -1062,6 +1062,8 @@
   // extension 7's classify skills with content (a typed story-only skill such as exp-linear-or-exp-context is not here:
   // test/typed-skills.js reads the plain problems only)
   typedSkillIds.push('exp-linear-or-exp-table', 'stat-shape-center');
+  // step A2: arithmetic or geometric, the lines x = a and y = b, and f(x) = a(b)^x at a number
+  typedSkillIds.push('seq-identify-type', 'linf-horizontal-vertical', 'exp-evaluate');
   // data lists (Part 4, item 13): every skill dataSkills can give
   typedSkillIds.push('stat-box-plot', 'stat-dot-plot-histogram', 'stat-correlation-r', 'stat-scatter-association', 'stat-std-dev', 'stat-five-number-iqr', 'stat-mean-median');
 
@@ -1103,8 +1105,9 @@
       else if (P.kind === 'expr') out = P.verb === 'factor' ? factorSkills(P, S) : simplifySkills(P);
       else if (P.kind === 'words') out = ['found-write-expression'];
       else if (P.kind === 'data') out = dataSkills(P);   // data lists (Part 4, item 13)
-      else if (P.kind === 'graph') out = (P.graph.skills || []).slice();   // graphs (extension 6): the engine names the skill
-      else if (P.kind === 'func') out = P.mode === 'evaluate' ? ['func-evaluate'] : P.shape && /^(vertical|horizontal|stretch)$/.test(P.shape.kind) ? ['func-transform-' + P.shape.kind] : [];
+      // graphs (extension 6): the engine names the skill; the line x = 3 or y = −5 is a skill of its own (step A2)
+      else if (P.kind === 'graph') out = P.graph.mode === 'line' && P.graph.line && (P.graph.line.vertical || P.graph.line.A === 0) ? ['linf-horizontal-vertical'] : (P.graph.skills || []).slice();
+      else if (P.kind === 'func') out = P.mode === 'evaluate' ? [/\^\s*\(?\s*[-−]?\s*\d*[a-z]/i.test(P.raw || '') ? 'exp-evaluate' : 'func-evaluate'] : P.shape && /^(vertical|horizontal|stretch)$/.test(P.shape.kind) ? ['func-transform-' + P.shape.kind] : [];
       else if (P.topic === 'linear' && ch && ch.sides.length === 2) out = linearSkills(P, ch);
       else if (P.topic === 'inequality' && ch) out = inequalitySkills(P, ch);
       else if (P.topic === 'quadratic' && ch) out = quadraticSkills(P, ch, text);

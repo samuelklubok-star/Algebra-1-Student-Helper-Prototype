@@ -28313,7 +28313,11 @@ async function winChecks(browser) {
     await openPool(OWN); await work(OWN);
     const w = await band(page);
     ok(tag + 'then the skill\'s own question ("' + OWN.story.slice(0, 60) + '…"): it counts, and it is the first that does (' + (w.pips && w.pips.n) + ' of ' + (w.pips && w.pips.need) + ': "' + (w.pips && w.pips.words) + '")',
-      !!w.pips && w.pips.n === 1 && w.pips.on === 1 && w.pips.why === null && w.pips.words !== says && errors.length === 0, JSON.stringify(w.pips) + errors.join('|'));
+      !!w.pips && w.pips.n === 1 && w.pips.on === 1 && w.pips.why === null && w.pips.words !== says, JSON.stringify(w.pips));
+    // the note after a story's hidden arithmetic (`[uses …]`, for the checker alone) is on no screen, the teacher view's row included
+    await teacherSwitch(page, '#teacher-toggle', true);
+    const row = await page.evaluate(() => { const b = document.body.cloneNode(true); b.querySelectorAll('script').forEach((x) => x.remove()); const h = b.innerHTML; return { uses: /\[\s*uses/i.test(h), row: /Equation \(hidden from the student\)/.test(h) }; });
+    ok(tag + 'the teacher view shows the story\'s hidden arithmetic without the checker\'s own note', /\[uses /.test(OWN.target) && row.row && !row.uses && errors.length === 0, JSON.stringify(row) + errors.join('|'));
     await ctx.close();
   }
   // ---- C2. "Today's session": line 1 done for her. The caption says so; ONE Next in the window (the band's; the
