@@ -10,6 +10,10 @@
   'use strict';
 
   return {
+    // The start of the page (src/boot.js, step Q10). mathWaitMs: how long the page waits for math.js, in ms, before it says
+    // "The math checker didn't load" with a button to load the page again. It keeps waiting under that message: math.js that
+    // comes late still starts the page. build.js writes the number into the start script, which runs before this file.
+    boot: { mathWaitMs: 15000 },
     // Celebrations (docs/design-system.md, "Celebrations and sound"). A solve (the engine says the work is finished, on
     // the student's own Check) gets a quick check-and-sparkle on the finished line and one kind line; a solve with help
     // gets the gentler version. A skill that becomes done by the student's work gets the bigger moment, once per skill

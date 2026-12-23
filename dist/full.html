@@ -7,11 +7,20 @@
 <title>Algebra Step Checker</title></head>
 <body>
 
-<div id="boot-line" role="status" style="position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; margin: 0; padding: .75rem 1rem; font: 1rem/1.4 system-ui, sans-serif; background: Canvas; color: CanvasText; border-top: .0625rem solid CanvasText;">Loading…<span aria-hidden="true"> · </span><span lang="es">Cargando…</span></div>
+<script>document.documentElement.className += " is-booting";</script>
+<style id="boot-css">
+.is-booting { background: var(--desk, #e4e1f5); color: var(--ink, #1a1840); }
+@media (prefers-color-scheme: dark) { .is-booting { background: var(--desk, #0e0d22); color: var(--ink, #efeefc); } }
+#boot-line { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 50; display: flex; align-items: center; justify-content: center; gap: .4em; margin: 0; padding: 1rem; font: 1.25rem/1.4 system-ui, sans-serif; }
+#boot-line[hidden] { display: none; }
+.is-booting .page > *:not(.masthead):not(.boot-msg), .is-booting .masthead .views, .is-booting .masthead .lede { display: none !important; }
+.is-booting .masthead .masthead__top { visibility: hidden; }
+</style>
+<div id="boot-line" role="status">Loading…<span aria-hidden="true"> · </span><span lang="es">Cargando…</span></div>
 <noscript><style>#boot-line { display: none; }</style></noscript>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&display=swap">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&display=swap">
 <style>
 :root {
   --desk: #e4e1f5;
@@ -4144,12 +4153,12 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 <script>
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory;
-  else root.StepCheckBoot = factory(root, {"old":{"en":"This browser is too old for this page. Please open the page in a newer Chrome, Edge, Firefox or Safari.","es":"Este navegador es muy antiguo para esta página. Abre la página en un Chrome, Edge, Firefox o Safari más nuevo."},"load":{"en":"The page did not finish loading. Please load it again.","es":"La página no terminó de cargar. Vuelve a cargarla."},"wait":{"en":"Loading…","es":"Cargando…"}});
+  else root.StepCheckBoot = factory(root, {"old":{"en":"This browser is too old for this page. Please open the page in a newer Chrome, Edge, Firefox or Safari.","es":"Este navegador es muy antiguo para esta página. Abre la página en un Chrome, Edge, Firefox o Safari más nuevo."},"load":{"en":"The page did not finish loading. Please load it again.","es":"La página no terminó de cargar. Vuelve a cargarla."},"wait":{"en":"Loading…","es":"Cargando…"},"math":{"en":"The math checker didn’t load. Check your internet connection and reload the page.","es":"El revisor de matemáticas no cargó. Revisa tu conexión a internet y vuelve a cargar la página."},"again":{"en":"Load the page again","es":"Volver a cargar la página"},"mathWaitMs":15000});
 }(typeof self !== 'undefined' ? self : this, function (root, WORDS) {
   'use strict';
 
-  var mods = [], names = [], all = null, started = false;
-  var B = { ready: false, failed: '', data: data, add: add, start: start };
+  var mods = [], names = [], all = null, started = false, watch = null, late = null;
+  var B = { ready: false, failed: '', data: data, add: add, start: start, shown: shown };
 
   function lang() {
     var loc = root.location || {}, nav = root.navigator || {};
@@ -4160,7 +4169,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 
   function fail(kind) {
     var doc = root.document, page, kids, i, l, box, p, off;
-    bootLineGone();
+    shown();
     if (B.failed) return;
     B.failed = kind;
     page = doc && doc.querySelector && doc.querySelector('.page');
@@ -4179,6 +4188,47 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
     p.textContent = (WORDS && WORDS[kind] && WORDS[kind][l]) || '';
     box.appendChild(p);
     page.appendChild(box);
+  }
+
+  function shown() {
+    var el = root.document && root.document.documentElement;
+    if (watch !== null && root.clearTimeout) root.clearTimeout(watch);
+    watch = null;
+    lateGone();
+    bootLineGone();
+    if (el && el.className) el.className = el.className.replace(/(^|\s)is-booting(?=\s|$)/g, '');
+  }
+
+  function mathLate() {
+    var doc = root.document, page, el, l, p, b;
+    watch = null;
+    if (root.math || started || B.failed || late) return;
+    page = doc && doc.querySelector && doc.querySelector('.page');
+    if (!page) return;
+    l = lang();
+    late = doc.createElement('section');
+    late.className = 'panel boot-msg';
+    late.id = 'no-math';
+    late.setAttribute('role', 'alert');
+    late.setAttribute('lang', l);
+    p = doc.createElement('p');
+    p.textContent = WORDS.math[l];
+    b = doc.createElement('button');
+    b.setAttribute('type', 'button');
+    b.className = 'btn btn--primary';
+    b.textContent = WORDS.again[l];
+    b.onclick = function () { root.location.reload(); };
+    late.appendChild(p);
+    late.appendChild(b);
+    el = bootLine();
+    if (el) el.hidden = true;
+    page.appendChild(late);
+  }
+  function lateGone() {
+    var el = bootLine();
+    if (late && late.parentNode) late.parentNode.removeChild(late);
+    late = null;
+    if (el) el.hidden = false;
   }
 
   function bootLine() { var doc = root.document; return doc && doc.getElementById ? doc.getElementById('boot-line') : null; }
@@ -4207,25 +4257,27 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
     } catch (e) { fail('load'); return; }
     all = root.Promise.all(jobs);
     all.then(null, function () { fail('load'); });
+    if (WORDS && WORDS.mathWaitMs > 0 && !root.math) watch = root.setTimeout(mathLate, WORDS.mathWaitMs);
   }
 
   function add(name, fn) { if (mods) mods.push([name, fn]); }
 
   function run(fn) {
-    try { fn(); } catch (e) { root.setTimeout(function () { throw e; }, 0); }
+    try { fn(); return true; } catch (e) { root.setTimeout(function () { throw e; }, 0); return false; }
   }
 
   function start() {
     if (started || B.failed) return;
     started = true;
+    lateGone();
     (all || root.Promise.resolve([])).then(function (vals) {
-      var list = mods, i;
+      var list = mods, i, app = true;
       if (B.failed) return;
       for (i = 0; i < names.length; i++) root[names[i]] = vals[i];
       mods = null;
-      for (i = 0; i < list.length; i++) run(list[i][1]);
+      for (i = 0; i < list.length; i++) app = run(list[i][1]);
+      if (!app) { fail('load'); return; }
       B.ready = true;
-      bootLineGone();
     }, function () {  });
   }
 
@@ -38161,6 +38213,7 @@ StepCheckBoot.add("look-config.js", (function () {
   'use strict';
 
   return {
+    boot: { mathWaitMs: 15000 },
     celebrate: { on: true, solveMs: 600, skillMs: 1400 },
     sound: {
       on: true,
@@ -39064,10 +39117,11 @@ StepCheckBoot.add("app.js", (function () {
   }
 
   function serverJson(prompt, opts) {
-    var image = opts.images ? fileToBase64(opts.images) : Promise.resolve(null);
+    var image = opts.images ? fileToBase64(opts.images) : Promise.resolve(null), head = { 'content-type': 'application/json' };
+    if (Classes.code) head['x-class-code'] = Classes.code;
     return image.then(function (img) {
       return window.fetch('/api/coach', {
-        method: 'POST', headers: { 'content-type': 'application/json' },
+        method: 'POST', headers: head,
         body: JSON.stringify({ task: opts.task, prompt: prompt, image: img || undefined }), signal: opts.signal
       }).then(function (res) {
         return res.json().then(null, function () { return {}; }).then(function (body) {
@@ -51037,6 +51091,7 @@ StepCheckBoot.add("app.js", (function () {
 
   function noMath() {
     var page = document.querySelector('.page'), words, kids, off, box, i;
+    bootShown();
     lang = startLang();
     words = (T && (T[lang] || T.en)) || {};
     document.documentElement.lang = T ? lang : 'en';
@@ -52794,8 +52849,11 @@ StepCheckBoot.add("app.js", (function () {
     if ($('speak-none')) $('speak-none').hidden = true;
   }
 
+  function bootShown() { var B = window.StepCheckBoot; if (B && B.shown) B.shown(); }
+
   function boot() {
     if (!window.math || !S || !D || !T) { noMath(); return; }
+    bootShown();
     LINK_READ = linkReadNow(window.location.search, window.location.hash);
     Array.prototype.forEach.call(document.querySelectorAll('[data-boot-wait]'), function (el) { el.disabled = false; el.removeAttribute('data-boot-wait'); });
     teacherInit();

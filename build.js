@@ -54,17 +54,34 @@ const skillNames = '(function (root) { var names = {}, pre = {}; (root.StepCheck
   '}(typeof self !== \'undefined\' ? self : this));';
 // The messages of src/boot.js (the two failures and "Loading…"), from src/strings.js (which has not run when they are needed).
 const T = require('./src/strings.js');
-const bootWords = { old: { en: T.en['boot-old'], es: T.es['boot-old'] }, load: { en: T.en['boot-load'], es: T.es['boot-load'] }, wait: { en: T.en['boot-wait'], es: T.es['boot-wait'] } };
+const bootWords = { old: { en: T.en['boot-old'], es: T.es['boot-old'] }, load: { en: T.en['boot-load'], es: T.es['boot-load'] }, wait: { en: T.en['boot-wait'], es: T.es['boot-wait'] },
+  // step Q10: the watchdog's message is the one src/app.js shows when math.js did not load, with its button; how long it
+  // waits is src/look-config.js boot.mathWaitMs
+  math: { en: T.en['no-math'], es: T.es['no-math'] }, again: { en: T.en['no-math-reload'], es: T.es['no-math-reload'] }, mathWaitMs: require('./src/look-config.js').boot.mathWaitMs };
 if (!bootWords.old.en || !bootWords.old.es || !bootWords.load.en || !bootWords.load.es || !bootWords.wait.en || !bootWords.wait.es) throw new Error('boot-old / boot-load / boot-wait missing in src/strings.js');
+if (!bootWords.math.en || !bootWords.math.es || !bootWords.again.en || !bootWords.again.es || !(bootWords.mathWaitMs > 0)) throw new Error('no-math / no-math-reload missing in src/strings.js, or boot.mathWaitMs in src/look-config.js');
 if (!src('boot.js').includes('/*@@BOOT_WORDS@@*/null')) throw new Error('placeholder /*@@BOOT_WORDS@@*/ missing in src/boot.js');
 const bootCode = src('boot.js').replace('/*@@BOOT_WORDS@@*/null', () => JSON.stringify(bootWords));
-// K11: one "Loading…" line in view from the first bytes, before the fonts and the stylesheet: fixed at the bottom edge
-// (it takes no room, so removing it moves nothing), system colors (it keeps its contrast in light, dark and forced colors
-// before the page's tokens exist), both languages until src/boot.js runs and narrows it to the page's language, gone on
-// ready or when a message replaces it. A <noscript> rule in src/shell.html hides it with no JavaScript.
+// The loading frame (K11; step Q10): from the first bytes, before the fonts and the stylesheet, the page is its own desk
+// color with one "Loading…" line in the middle; when the top bar arrives its title joins it, and nothing else of the page
+// shows until src/app.js has decided the first screen (StepCheckBoot.shown() in src/boot.js, or a message that the page
+// cannot start). Before, the empty Practice sheet and its dead tabs flashed for a few seconds and then became the check-up.
+//   the class is-booting on <html> does the hiding. A line of script puts it there, so a page with no JavaScript is as it
+//   was (and the <noscript> rule of src/shell.html takes the line away)
+//   the colors are the tokens --desk and --ink of src/style.css; the values after the comma are those tokens' own, read
+//   from the stylesheet here, for the moment before it has arrived. Forced colors replace both
+//   the line is fixed (it takes no room, so its going moves nothing), in both languages until src/boot.js narrows it
+//   the tools of the top bar keep their room (visibility), so the bar has its height from the start
 const escHtml = (x) => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const bootLine = '<div id="boot-line" role="status" style="position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; margin: 0; padding: .75rem 1rem; ' +
-  'font: 1rem/1.4 system-ui, sans-serif; background: Canvas; color: CanvasText; border-top: .0625rem solid CanvasText;">' +
+const DT = require('./scripts/design-tokens.js');
+const bootColors = (mode) => { const t = DT.theme(DT.load(), mode, 'teal'); if (!DT.isHex(t.desk) || !DT.isHex(t.ink)) throw new Error('the tokens --desk and --ink were not read from src/style.css'); return 'background: var(--desk, ' + t.desk + '); color: var(--ink, ' + t.ink + ');'; };
+const bootLine = '<script>document.documentElement.className += " is-booting";</script>\n<style id="boot-css">\n' +
+  '.is-booting { ' + bootColors('light') + ' }\n@media (prefers-color-scheme: dark) { .is-booting { ' + bootColors('dark') + ' } }\n' +
+  '#boot-line { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 50; display: flex; align-items: center; justify-content: center; gap: .4em; margin: 0; padding: 1rem; font: 1.25rem/1.4 system-ui, sans-serif; }\n' +
+  '#boot-line[hidden] { display: none; }\n' +
+  '.is-booting .page > *:not(.masthead):not(.boot-msg), .is-booting .masthead .views, .is-booting .masthead .lede { display: none !important; }\n' +
+  '.is-booting .masthead .masthead__top { visibility: hidden; }\n</style>\n' +
+  '<div id="boot-line" role="status">' +
   escHtml(bootWords.wait.en) + '<span aria-hidden="true"> · </span><span lang="es">' + escHtml(bootWords.wait.es) + '</span></div>';
 function fill(template, parts) {
   for (const [k, v] of Object.entries(parts)) {
@@ -134,7 +151,7 @@ if (html.split('{{boot-line}}').length !== 2) throw new Error('placeholder {{boo
 html = html.replace('{{boot-line}}', () => bootLine);
 // The one Google Fonts <link> (with its two preconnects) lives in src/shell.html; the other pages get a copy of it in
 // place of their <!--@@FONTS@@--> line, so every page asks for the same faces and weights.
-const fontsTag = (src('shell.html').match(/<link rel="preconnect" href="https:\/\/fonts\.googleapis\.com">\n<link rel="preconnect" href="https:\/\/fonts\.gstatic\.com" crossorigin>\n<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com\/css2\?[^"]+">/) || [])[0];
+const fontsTag = (src('shell.html').match(/<link rel="preconnect" href="https:\/\/fonts\.googleapis\.com">\n<link rel="preconnect" href="https:\/\/fonts\.gstatic\.com" crossorigin>\n<link rel="stylesheet" media="print" onload="this\.media='all'" href="https:\/\/fonts\.googleapis\.com\/css2\?[^"]+">/) || [])[0];
 if (!fontsTag) throw new Error('the Google Fonts <link> lines were not found in shell.html');
 const withFonts = (f) => {
   const t = src(f);

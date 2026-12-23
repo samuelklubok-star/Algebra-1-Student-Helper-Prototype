@@ -578,10 +578,13 @@
   // One request to the AI coach server. Resolves with the JSON object the prompt asked for, or
   // rejects with { code } using the same codes as the sample capability.
   function serverJson(prompt, opts) {
-    var image = opts.images ? fileToBase64(opts.images) : Promise.resolve(null);
+    var image = opts.images ? fileToBase64(opts.images) : Promise.resolve(null), head = { 'content-type': 'application/json' };
+    // in a class: the code goes along in a header, for the server's limit alone (each class of one school address has its own
+    // budget); it is not in the request the coach reads and is never logged (step Q10, docs/privacy/privacy-review.md)
+    if (Classes.code) head['x-class-code'] = Classes.code;
     return image.then(function (img) {
       return window.fetch('/api/coach', {
-        method: 'POST', headers: { 'content-type': 'application/json' },
+        method: 'POST', headers: head,
         body: JSON.stringify({ task: opts.task, prompt: prompt, image: img || undefined }), signal: opts.signal
       }).then(function (res) {
         return res.json().then(null, function () { return {}; }).then(function (body) {
@@ -15161,6 +15164,7 @@
   // language, with one button that loads the page again. t() needs the engine, so the words come from T directly.
   function noMath() {
     var page = document.querySelector('.page'), words, kids, off, box, i;
+    bootShown();   // the message takes the place of the loading frame
     lang = startLang();
     words = (T && (T[lang] || T.en)) || {};
     document.documentElement.lang = T ? lang : 'en';
@@ -17214,8 +17218,14 @@
     if ($('speak-none')) $('speak-none').hidden = true;   // the no-voice line lives in How it works (#how-speak)
   }
 
+  // The loading frame (the title and one "Loading…" line, src/boot.js) goes as the first screen is drawn. The browser
+  // paints nothing until this whole task is over, so the frame is on screen until then; it is taken off first because
+  // the drawing below measures the page and moves the focus, which hidden parts would refuse.
+  function bootShown() { var B = window.StepCheckBoot; if (B && B.shown) B.shown(); }
+
   function boot() {
     if (!window.math || !S || !D || !T) { noMath(); return; }
+    bootShown();
     LINK_READ = linkReadNow(window.location.search, window.location.hash);   // K23: the teacher's link, read once
     // the frame's buttons wait off while the page loads (src/shell.html); from here they work
     Array.prototype.forEach.call(document.querySelectorAll('[data-boot-wait]'), function (el) { el.disabled = false; el.removeAttribute('data-boot-wait'); });
