@@ -2,7 +2,8 @@
  * The teacher page's data (Classroom-ready version 1, K24 / K25 / K26), built once by build.js from the real files.
  * dist/teacher.html no longer carries src/problems.js (its stories' hidden equations, the meaning questions' keys in
  * markup and every worked solution in plain text, one click from the student page); it carries this instead:
- *   problems: { id: [name, topic label, main skill, level, story 0/1, guessable 0/1] }   a name for EVERY problem (a story
+ *   problems: { id: [name, topic label, main skill, level, story 0/1, guessable 0/1, 1 for practice only] }   (practice only,
+ *             step A2, `warmOnly`: arithmetic that counts for no skill; its name says so, and the warm-up link never picks it) a name for EVERY problem (a story
  *             by its title, a meaning question by its question only, a plain problem by its text; a name two problems
  *             share gets the main skill's name, then a number)
  *   answers:  { id: answer }   the engine's own answerText (never a solution's last line); shown only behind "Show answers"
@@ -41,7 +42,7 @@ function build() {
     else if (P && P.ok && P.kind === 'interpret' && S.interpretShow) name = S.interpretShow(p.text, 'en').stem;
     else name = String(p.text || '').replace(/\[[^\]]*\]/g, '').replace(/\s+/g, ' ').trim();
     const guess = !!(P && P.ok && (guessKinds.indexOf(P.kind) >= 0 || guessKinds.indexOf(P.guessAs || '') >= 0));
-    problems[p.id] = [name, topicLabel[p.topic] || '', (p.skills || [])[0] || '', level(p), p.story ? 1 : 0, guess ? 1 : 0];
+    problems[p.id] = [name, topicLabel[p.topic] || '', (p.skills || [])[0] || '', level(p), p.story ? 1 : 0, guess ? 1 : 0].concat(p.warmOnly ? [1] : []);
     (names[name] = names[name] || []).push(p.id);
     if (P && P.ok && P.answerText) answers[p.id] = String(P.answerText);
   });
@@ -54,6 +55,7 @@ function build() {
       bySkill[sk].forEach((id, i) => { problems[id][0] = n + ' · ' + (skills[sk] || sk) + (bySkill[sk].length > 1 ? ' · ' + (i + 1) : ''); });
     });
   });
+  D.problems.forEach((p) => { if (p.warmOnly) problems[p.id][0] += ' (practice only)'; });   // (it counts for no skill: a teacher who picks it sees that)
   const units = unitOrder.map((u) => [u, (T.en['branch-' + u] || u), unitSkills[u], (T.es['branch-' + u] || T.en['branch-' + u] || u)]);
   // the pick path in Spanish too (K24: always in English and Spanish)
   let es = {};

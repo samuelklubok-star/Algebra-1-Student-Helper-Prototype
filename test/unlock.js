@@ -238,6 +238,23 @@ function run(P, knows) {
   ok(so.asked.filter((x) => x === d).length === 1 && U.result(Po, so).passed === (U.result(Po, so).misses <= Po.maxMisses), `confirmPrereq false: ${d} asked once, the older pass mark (${so.asked.join(', ')})`);
 }
 
+// ---------------------------------------------------------------- 5b. never a warm-up (step A2)
+// A warm-up (`warmOnly`) is arithmetic a skill leans on, not its question: never in a pool, also when every check-up item
+// is used and the plan falls back to practice problems
+{
+  const warmIds = new Set(D.problems.filter((p) => p.warmOnly).map((p) => 'problem:' + p.id)), used = {};
+  ITEMS.forEach((it, k) => { used['item:' + it.skill + ':' + k] = true; });
+  const flagless = D.problems.map((p) => (p.warmOnly ? Object.assign({}, p, { warmOnly: undefined }) : p));
+  let bad = 0, would = 0, pools = 0;
+  locked.forEach((id) => [{}, used].forEach((u) => {
+    const Pw = U.plan(cat, fresh, id, { items: ITEMS, problems: D.problems, used: u }), Pf = U.plan(cat, fresh, id, { items: ITEMS, problems: flagless, used: u });
+    Object.keys(Pw.pool).forEach((sk) => { pools++; bad += Pw.pool[sk].filter((q) => warmIds.has(q.key)).length; });
+    Object.keys(Pf.pool).forEach((sk) => { would += Pf.pool[sk].filter((q) => warmIds.has(q.key)).length; });
+  }));
+  ok(warmIds.size > 0 && pools > 100 && bad === 0, `no unlock check holds a warm-up (${bad} in ${pools} pools)`);
+  ok(would > 0, `and without the flag some would (${would}: the check can fail)`);
+}
+
 // ---------------------------------------------------------------- 6. plain ES5, no DOM
 {
   const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'unlock.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');

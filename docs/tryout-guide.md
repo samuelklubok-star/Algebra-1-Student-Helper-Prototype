@@ -73,14 +73,16 @@ skill in **Make a link to one skill** and press **Open it as a student**; in the
 the address and press Enter; turn on the teacher view in "For teachers" at the bottom. That tab has no class code, so
 nothing you do there is counted. Its first problem is on the sheet. Then, in the teacher view:
 
-- the **Print** row: **Print fresh problems of this skill** (six problems), or **Fresh problems with the answer key**;
+- the **Print** row: **Print fresh problems of this skill** (six problems), then **Problems with the answer key**;
 - the **More to print** row: **Print an exit ticket** (three short problems, printed twice on one page to cut in half)
   and **Print a “Find the mistake” sheet** (three or four items), each also with its answer key.
 
-**Print only the version with the answer key.** Each press makes new problems, so a sheet printed without the key
-does not match a key printed after it. The sheet comes first and the key last, on a page of its own (in English): copy
-the sheet's pages for students and keep the key. Print a "Find the mistake" sheet for Day 3 and an exit ticket for
-Day 5. No sheet has a name line, so students write their name by hand if you want it.
+**The answer key is for the sheet you printed last.** Print the sheet for the class, then press the button beside it for
+the same sheet with its key: the same problems, in the same order. (Printing only the version with the key works too.)
+The sheet comes first and the key last, on a page of its own (in English): copy the sheet's pages for students and keep
+the key. **New problems** makes a new sheet, and the key after that is for the new one. Print a "Find the mistake" sheet
+for Day 3 and an exit ticket for Day 5. Each copy of the exit ticket has a line for a name and a date; the other sheets
+have none.
 
 ### 6. Try it on your devices
 

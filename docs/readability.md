@@ -9,30 +9,30 @@ average of each kind of text (weighted by words) to grade 6 or below, in both la
 
 | Kind of text | Language | Texts | Words | Average grade | Over grade 8 |
 | --- | --- | ---: | ---: | ---: | ---: |
-| checker messages | English | 153 | 2406 | 2.1 | 0 |
-| checker messages | Spanish | 153 | 2394 | 2.7 | 0 |
-| glossary | English | 94 | 1203 | 2.7 | 0 |
-| glossary | Spanish | 94 | 1187 | 1.4 | 0 |
+| checker messages | English | 155 | 2448 | 2.1 | 0 |
+| checker messages | Spanish | 155 | 2437 | 2.7 | 0 |
+| glossary | English | 96 | 1232 | 2.6 | 0 |
+| glossary | Spanish | 96 | 1214 | 1.4 | 0 |
 | hints | English | 170 | 2704 | 1.4 | 0 |
 | hints | Spanish | 170 | 2518 | 1.5 | 0 |
 | learn lines | English | 141 | 4253 | 2.1 | 0 |
 | learn lines | Spanish | 141 | 4224 | 2.2 | 0 |
 | moves said another way | English | 30 | 629 | 1.6 | 0 |
 | moves said another way | Spanish | 30 | 615 | 2.3 | 0 |
-| page words | English | 2331 | 16050 | 1.1 | 0 |
-| page words | Spanish | 2331 | 15991 | 1.5 | 0 |
+| page words | English | 2350 | 16251 | 1.1 | 0 |
+| page words | Spanish | 2350 | 16175 | 1.5 | 0 |
 | stories (Regents practice) | English | 422 | 6108 | 1.5 | 0 |
 | stories (Regents practice) | Spanish | 422 | 6069 | 1.6 | 0 |
-| stories (check-up) | English | 120 | 2994 | 1.4 | 0 |
-| stories (check-up) | Spanish | 120 | 2972 | 2.1 | 0 |
-| stories (generated practice) | English | 534 | 13031 | 1.6 | 0 |
-| stories (generated practice) | Spanish | 534 | 13075 | 2.2 | 0 |
+| stories (check-up) | English | 197 | 4659 | 1.4 | 0 |
+| stories (check-up) | Spanish | 197 | 4568 | 2.0 | 0 |
+| stories (generated practice) | English | 617 | 14766 | 1.6 | 0 |
+| stories (generated practice) | Spanish | 617 | 14742 | 2.1 | 0 |
 | stories (hand-written practice) | English | 8 | 239 | 1.6 | 0 |
 | stories (hand-written practice) | Spanish | 8 | 227 | 2.0 | 0 |
 | stories (warm-ups) | English | 24 | 505 | 0.5 | 0 |
 | stories (warm-ups) | Spanish | 24 | 505 | 2.3 | 0 |
-| stories (worked examples) | English | 21 | 301 | 1.4 | 0 |
-| stories (worked examples) | Spanish | 21 | 296 | 2.3 | 0 |
+| stories (worked examples) | English | 44 | 705 | 1.2 | 0 |
+| stories (worked examples) | Spanish | 44 | 678 | 2.0 | 0 |
 
 ## The hardest texts of each kind
 
@@ -47,8 +47,8 @@ The three highest scores among the texts of 8 words or more, for a person to rea
 **checker messages, Spanish**
 
 - 7.6 (`err-graph-line-ineq`): Describe cada borde, como «línea discontinua y = mx + b, sombreado arriba» o «línea continua …, sombreado abajo».
+- 5.2 (`cl-fin-sequence`): Todas las líneas están bien hasta ahora. Ahora escribe tu respuesta con una palabra: aritmética, geométrica o ninguna.
 - 5.1 (`problem-graph-config`): Esta página no puede revisar problemas de gráficas.
-- 4.9 (`err-func-phrase`): Escribe cómo cambia la gráfica, como “arriba 3”, “izquierda 2” o “estirada por 2”.
 
 **glossary, English**
 
@@ -58,9 +58,9 @@ The three highest scores among the texts of 8 words or more, for a person to rea
 
 **glossary, Spanish**
 
+- 4.4 (`association meaning`): Dos cosas tienen una asociación cuando saber una ayuda a adivinar la otra.
 - 4.3 (`linear meaning`): Lineal quiere decir que cambia la misma cantidad en cada paso, por eso su gráfica es una línea recta.
 - 3.7 (`function meaning`): Una función es una regla que da exactamente una salida para cada entrada.
-- 3.3 (`expression meaning`): Una expresión es una frase de matemáticas con números, letras y signos como más y menos, sin signo igual.
 
 **hints, English**
 
@@ -124,21 +124,21 @@ The three highest scores among the texts of 8 words or more, for a person to rea
 
 **stories (check-up), English**
 
+- 5.7 (`func-avg-rate 464`): A hiker is 2 miles from camp after 2 hours and 10 miles from camp after 6 hours. On average, how many miles per hour does the hiker go in between?
+- 5.7 (`seq-identify-type 560`): A candle is 29 cm tall after 1 hour, 26 cm after 2 hours, 23 cm after 3 hours and 20 cm after 4 hours. If the pattern goes on, how tall is it after 6 hours?
 - 4.9 (`linf-model 516`): A tank holds 200 liters and drains 8 liters a minute, so it holds 200 − 8t liters after t minutes. How much is left after 8 minutes?
-- 4.6 (`seq-arith-write 570`): A sequence is 9, 16, 23, 30, … Write a formula for the nth term, starting from 9 + (n − 1)(7), and simplify it.
-- 4.6 (`seq-arith-write 571`): A sequence is 37, 34, 31, 28, … Write a formula for the nth term, starting from 37 + (n − 1)(−3), and simplify it.
 
 **stories (check-up), Spanish**
 
-- 4.4 (`seq-arith-write 574`): Jo tiene $25 después de la semana 1 y agrega $6 cada semana. Escribe una fórmula para la cantidad después de la semana n, empezando por 25 + (n − 1)(6), y simplifícala.
-- 4.4 (`sys-create-ineq 816`): Un autobús lleva 47 estudiantes y una camioneta lleva 14 estudiantes. Sea x el número de autobuses y sea y el número de camionetas. La escuela necesita asientos para al menos 340 estudiantes. Escribe una desigualdad para los asientos.
-- 4.2 (`seq-arith-write 572`): La primera fila de un teatro tiene 19 asientos y cada fila tiene 2 más que la fila de delante. Escribe una fórmula para los asientos de la fila n, empezando por 19 + (n − 1)(2), y simplifícala.
+- 4.4 (`seq-arith-write 577`): Jo tiene $25 después de la semana 1 y agrega $6 cada semana. Escribe una fórmula para la cantidad después de la semana n, empezando por 25 + (n − 1)(6), y simplifícala.
+- 4.4 (`sys-create-ineq 807`): Un autobús lleva 47 estudiantes y una camioneta lleva 14 estudiantes. Sea x el número de autobuses y sea y el número de camionetas. La escuela necesita asientos para al menos 340 estudiantes. Escribe una desigualdad para los asientos.
+- 4.2 (`func-avg-rate 464`): Una excursionista está a 2 millas del campamento después de 2 horas y a 10 millas después de 6 horas. En promedio, ¿cuántas millas por hora avanza entre esos dos momentos?
 
 **stories (generated practice), English**
 
+- 5.7 (`pool-func-avg-rate-11`): A hiker is 1 mile from camp after 2 hours and 5 miles from camp after 4 hours. On average, how many miles per hour does the hiker go in between?
+- 5.7 (`pool-seq-identify-type-18`): A candle is 39 cm tall after 1 hour, 36 cm after 2 hours, 33 cm after 3 hours and 30 cm after 4 hours. If the pattern goes on, how tall is it after 6 hours?
 - 5.1 (`pool-stat-two-way-table-4`): A table shows 40 students. In the pizza column are 17 ninth graders and 8 tenth graders. Find the marginal relative frequency of pizza: the column total out of 40, in lowest terms.
-- 5.0 (`pool-found-combine-like-terms-4`): One order costs 3s + 7 dollars and another costs 4s + 2 dollars, where s is the price of a sandwich. Write the total cost as simply as you can.
-- 4.9 (`pool-exp-graph-4`): A car is worth 16 thousand dollars, and its value is cut in half every 3 years, so y = 16(1/2)^x after x periods of 3 years. Graph y by its key points.
 
 **stories (generated practice), Spanish**
 
@@ -174,7 +174,7 @@ The three highest scores among the texts of 8 words or more, for a person to rea
 
 - 3.3 (`lin-interpret-solution 2`): A phone has 120 minutes of battery and uses 15 an hour. For how many hours (h) does it keep at least 30 minutes?
 - 3.0 (`lin-create-equation 2`): A rectangle is k wide and 4 more than that long, and its perimeter is 26. Find k.
-- 2.7 (`lin-ineq-create 2`): A tank holds 50 gallons and loses 3 gallons a day. For how many days (d) does it keep at least 20 gallons?
+- 2.8 (`pool stat-two-way-table 2`): A store sells 57 red hats, 113 blue hats, 79 red scarves and 151 blue scarves. What part of everything it sells is red, as a decimal?
 
 **stories (worked examples), Spanish**
 

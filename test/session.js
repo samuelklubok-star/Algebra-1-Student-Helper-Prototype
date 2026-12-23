@@ -901,6 +901,23 @@ const realMs = Date.now() - t0;
   ok(!/\b(practice|review|interleave)\s*[:=]\s*\d/.test(src), 'session.js holds no session number of its own');
 }
 
+// ---------------------------------------------------------------- never a warm-up (step A2)
+// a warm-up (`warmOnly`) counts toward nothing, so a session never plans one: not to practice, not mixed in, not last
+{
+  const cat2 = PG.catalog(SKILLS, D.problems, D.typedSkillIds), warm = new Set(D.problems.filter((p) => p.warmOnly).map((p) => p.id));
+  const flagless = D.problems.map((p) => (p.warmOnly ? Object.assign({}, p, { warmOnly: undefined }) : p));
+  const targets = [...new Set(D.problems.filter((p) => p.warmOnly).map((p) => p.skills[0]))], over = SKILLS.filter((s) => s.prerequisites.some((q) => targets.includes(q))).map((s) => s.id);
+  let bad = 0, would = 0, plans = 0;
+  targets.concat(over).forEach((target) => { for (let seed = 1; seed <= 6; seed++) [D.problems, flagless].forEach((problems, k) => {
+    const g = SS.gather({ target, cat: cat2, problems, isDone: (id) => targets.includes(id) && id !== target, solved: [], seen: [], guessable: (t) => DG.guessable(t), hasAttempts: true, reviewDue: 0, example: true, seed });
+    const p = SS.plan(g), keys = (p.practice || []).concat(p.mixed || []).map((x) => x.key).concat(p.exit ? p.exit.key : []), n = keys.filter((x) => warm.has(x)).length + g.practiceProblems.filter((x) => warm.has(x.key)).length;
+    if (k) would += n; else { plans++; bad += n; ok(p.ok && p.practice.length === R.practice && !!p.exit, `${target}: a whole session without its warm-ups (${p.practice && p.practice.length} problems)`); }
+  }); });
+  ok(warm.size > 0 && plans > 100 && bad === 0, `no session plan holds a warm-up (${bad} in ${plans} plans)`);
+  ok(would > 0, `and without the flag some would (${would}: the check can fail)`);
+  ok(SS.plan({ target: targets[0], practiceProblems: [{ key: 'w', warmOnly: true }], seed: 1 }).ok === false, 'plan: a warm-up handed to it is left out');
+}
+
 // ---------------------------------------------------------------- the report
 console.log('"Today\'s session": a plan for every skill that can be finished now (' + CAN.length + ' skills, the real bank and pool, ' + D.problems.length + ' problems)');
 REPORT.forEach((row, i) => {

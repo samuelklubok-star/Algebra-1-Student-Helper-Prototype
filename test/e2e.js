@@ -1433,10 +1433,10 @@ async function ownChecks(browser) {
     ok('own: the offer under "You solved it" keeps the counts and "See your skills"', offer2.includes('Match 2 · Close 1 · Different 1 · Not sure 1') && offer2.includes('See your skills'), offer2);
     await page.click('#ho-show');
     const card = await page.evaluate(() => { const li = document.querySelector('#ho-card li[data-skill="lin-combine-first"]'); return { row: li ? li.textContent : '', all: document.getElementById('ho-card').textContent }; });
-    ok('own: the teacher card row says "Named it: matched / close / different / not sure" and the different pick', card.row.includes('named it: matched 1 / close 0 / different 1 / not sure 0') && card.row.includes('picked “' + SK('found-one-step-equation') + '” where the checker saw “Combine like terms”'), card.row);
+    ok('own: the teacher card row says "Named it: matched / close / different / not sure" and the different pick', card.row.includes('Named it: matched 1 / close 0 / different 1 / not sure 0') && card.row.includes('Picked: “' + SK('found-one-step-equation') + '” where the checker saw “Combine like terms”'), card.row);
     // the student's counts are the card's rows added up (one act counts once on both)
     const sum = [0, 0, 0, 0];
-    (card.all.match(/named it: matched \d+ \/ close \d+ \/ different \d+ \/ not sure \d+/g) || []).forEach((m) => m.match(/\d+/g).forEach((n, i) => { sum[i] += Number(n); }));
+    (card.all.match(/Named it: matched \d+ \/ close \d+ \/ different \d+ \/ not sure \d+/g) || []).forEach((m) => m.match(/\d+/g).forEach((n, i) => { sum[i] += Number(n); }));
     ok('own: the student\'s counts agree with the teacher card (its rows added up: match 2, close 1, different 1, not sure 1)', sum.join() === '2,1,1,1', sum.join() + ' ' + card.all);
     ok('own: the teacher card holds ids and labels only, never the problem or the lines', !card.all.includes('3x') && !card.all.includes('8x') && !card.all.includes('= 20'), card.all);
     // "Back to my work" from the bar lands on the offer; naming the same problem again counts nothing new
@@ -2082,6 +2082,38 @@ async function quickChecks(browser) {
     await page.click('#qc-region-go');
     const rs = await qcScreen(page);
     ok('quick: "Check this region": the same cards along that region\'s chain, under its name', rs.kind === 'card' && QC_CFG.spine.number.includes(rs.skill) && (await text(page, '.qc-region')) === 'Quick check: Numbers and roots', JSON.stringify(rs));
+    // (step A2) a region whose first skill is asked in words: the card's example and the question are the sentence a student
+    // reads, in the page's language, and the arithmetic behind it is nowhere on the page, for a screen reader neither
+    for (const L of [{ q: '', word: 'story', vp: null }, { q: '?lang=es', word: 'storyEs', vp: { width: 320, height: 800 } }]) {
+      const W = await newPage(browser, { mode: 'quick', query: L.q, viewport: L.vp }), wp = W.page;
+      for (const [u, want] of [['sequences', 'seq-identify-type'], ['linear-functions', 'linf-slope-points']]) {
+        await treeOpen(wp, QC_CFG.spine[u][0]);
+        await wp.click('#qc-region-go');
+        let met = null;
+        for (let i = 0; i < 12 && !met; i++) {
+          const sc = await qcScreen(wp);
+          if (sc.kind === 'card') {
+            const k = await wp.evaluate(() => (document.getElementById('qc-sample') || { dataset: {} }).dataset.key || ''), it = QC_ITEMS[Number((/:(\d+)$/.exec(k) || [])[1])];
+            const sample = it && it.ask ? { said: (await text(wp, '#qc-sample')) === it[L.word], hidden: await wp.evaluate((t) => document.getElementById('tree-diag').innerHTML.indexOf(t) >= 0, it.text.replace(/^\w+ /, '')) } : null;
+            await wp.click(i === 0 || sc.skill === want ? '#qc-can' : '#qc-not-sure');   // (the first card is the easy one; not sure on another skill is a step down the chain)
+            const q = await qcScreen(wp);
+            if (q.kind !== 'question') continue;   // (the first card is the easy one: "I can do this" goes on to the next card)
+            const qi = QC_ITEMS[Number((/:(\d+)$/.exec(q.key || '') || [])[1])];
+            if (qi && qi.ask) met = { skill: q.skill, sample, said: (await text(wp, '#qc-problem')) === qi[L.word], hidden: await wp.evaluate((t) => document.getElementById('tree-diag').innerHTML.indexOf(t) >= 0, qi.text.replace(/^\w+ /, '')), words: qi[L.word], wide: await wp.evaluate(() => document.documentElement.scrollWidth > window.innerWidth) };
+            await qcRight(wp);
+          } else if (sc.kind === 'question') await qcRight(wp);
+          else if (sc.kind === 'anyway') await wp.click('#qc-skip');
+          else if (sc.kind === 'end') await wp.click('#qc-next');
+          else break;
+        }
+        ok('quick' + (L.q ? ', Spanish at 320 px' : '') + ': the ' + u + ' region check asks ' + (met && met.skill) + ' in words ("' + (met && met.words) + '"), its example too, and never shows the arithmetic behind them',
+          !!met && met.said && !met.hidden && !met.wide && (!met.sample || (met.sample.said && !met.sample.hidden)), JSON.stringify(met));
+        if (await wp.$('#qc-stop')) await wp.click('#qc-stop');
+        if (await wp.$('#qc-close')) await wp.click('#qc-close');
+      }
+      ok('quick' + (L.q ? ', Spanish' : '') + ': no page errors (questions in words)', W.errors.length === 0, W.errors.join(' | '));
+      await W.ctx.close();
+    }
     await page.click('#qc-stop');
     await page.click('#qc-resume');
     const rk = await qcScreen(page);
@@ -2282,7 +2314,8 @@ async function handoffShortChecks(browser) {
   v = await cardView(page, '#ho-card');
   ok('short card, 320 px, a check-up and a problem done: five items or fewer on the closed card, "Finished alone: 1. With help: 0." first', !!v && v.items.length <= 5 && v.seen === v.items.length && v.items[0].kind === 'finished' &&
     v.items[0].text === 'Finished alone: 1. With help: 0.' && v.items[v.items.length - 1].kind === 'recheck' && !v.details.open, JSON.stringify(v && { items: v.items, seen: v.seen, d: v.details }));
-  ok('short card: the row for the skill worked on, the check-up row and the line to copy are inside Details', v.rowsIn && v.checkupIn && v.copyIn && !v.copyShown && !v.rowsShown && v.text.includes('alone 1, with help 0') && v.text.includes('try: watch one problem start to finish'), JSON.stringify({ in: [v.rowsIn, v.checkupIn, v.copyIn] }));
+  ok('short card: the row for the skill worked on, the check-up row and the line to copy are inside Details', v.rowsIn && v.checkupIn && v.copyIn && !v.copyShown && !v.rowsShown && v.text.includes('Solved: alone 1, with help 0') && v.text.includes('try: watch one problem start to finish'), JSON.stringify({ in: [v.rowsIn, v.checkupIn, v.copyIn] }));
+  ok('short card: nothing left unfinished: the card says nothing about it', !/not finished/i.test(v.text), v.text.slice(0, 200));
   ok('short card: no exit question yet, so no exit item (the slot is filled by "Today\'s session")', !v.items.some((x) => x.kind === 'exit'));
   await page.screenshot({ path: path.join(SHOTS, 'handoff-short-320.png'), fullPage: false });
   // open Details by keyboard (Space this time), then the same slip twice on typed problems: the card redraws, Details stays open
@@ -2301,6 +2334,19 @@ async function handoffShortChecks(browser) {
     foc2.text.startsWith('Needs you most: ' + SK('lin-distribute') + ' Why: ') && foc2.text.includes('a prerequisite gap (a foundation skill)') && foc2.text.includes(' Try: '), JSON.stringify(foc2));
   ok('short card, 320 px, every item that can show today: still five or fewer, in order, and Details stayed open through the redraws', v.items.length <= 5 && v.items.map((x) => x.kind).join() === 'finished,focus,repeats,recheck' && v.details.open && v.copyShown &&
     v.pageW <= v.winW && v.right <= v.winW, JSON.stringify({ kinds: v.items.map((x) => x.kind), d: v.details, pageW: v.pageW, right: v.right }));
+  // Step Q15: two problems checked and left: the card's first words, over the totals (still one item, so five at most)
+  const fin = v.items[0];
+  ok('short card, 320 px: "Started, not finished: n" with its mistake comes first, over "Finished alone", in the first item', fin.kind === 'finished' && fin.text === 'Started, not finished: 2. Came up most: ' + capLabel + '. Finished alone: 1. With help: 0.', JSON.stringify(fin));
+  {
+    const CCN = require('../src/cardcode.js'), back = CCN.decode(v.code.code || '');
+    ok('short card: its card code carries the same: 2 not finished, the mistake\'s id, and nothing else new', back.ok && JSON.stringify(back.card.unfinished) === JSON.stringify({ n: 2, mistake: 'distribute-negative' }), JSON.stringify(back));
+    // Details: each skill's facts are short labelled lines, one under the other (they were one long line with semicolons)
+    const R = await page.evaluate(() => Array.from(document.querySelectorAll('#ho-card .ho-rows > li')).map((li) => { const ls = Array.from(li.querySelectorAll('.ho-row__words > .ho-line')); return { id: li.dataset.skill, labels: ls.map((l) => l.querySelector('strong').textContent), words: ls.map((l) => l.textContent), tops: ls.map((l) => Math.round(l.getBoundingClientRect().top)), rest: Array.from(li.querySelector('.ho-row__words').childNodes).filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim() }; }));
+    const dr = R.find((r) => r.id === 'lin-distribute');
+    ok('short card, Details: every row is short lines, each with its bold label, one under the other', R.length >= 2 && R.every((r) => r.labels.length >= 2 && r.labels[0] === 'Solved:' && r.labels.every((l) => /^[A-Z][a-z, ]+:$/.test(l)) && r.rest === '' && r.tops.every((t, i) => i === 0 || t > r.tops[i - 1])), JSON.stringify(R));
+    ok('short card, Details: the row of the skill the two problems are for says so: "Started, not finished: 2", its slip, the help, one move', !!dr && dr.words.includes('Started, not finished: 2') && dr.words.includes('Came up: ' + capLabel + ' (2; fixed with no help asked 0)') && dr.labels.includes('Help used:') && dr.labels[dr.labels.length - 1] === 'Try:', JSON.stringify(dr));
+  }
+  await page.screenshot({ path: path.join(SHOTS, 'handoff-unfinished-320.png'), fullPage: false });
   ok('short card: the card has none of the typed problems or lines', !/[=]|−3x|−4x|\d{4}-\d{2}-\d{2}/.test(v.text), v.text.slice(0, 300));
   // a row's button (under Details) still opens the skill on the tree; back on Practice the card is as it was
   await page.click('#ho-card .ho-go');
@@ -2309,10 +2355,29 @@ async function handoffShortChecks(browser) {
   // the tutor view keeps every row open: no Details, no short list
   await teacherSwitch(page, '#tree-tutor', true);
   const tut = await page.evaluate(() => { const c = document.getElementById('ho-card-tutor'); return c ? { details: !!c.querySelector('details'), short: !!c.querySelector('.ho-short'), rows: c.querySelectorAll('.ho-rows li').length, shown: Array.from(c.querySelectorAll('.ho-rows li, .ho-copy, .ho-totals, .ho-recheck')).every((e) => e.getBoundingClientRect().height > 0 && e.checkVisibility()), copy: !!c.querySelector('.ho-copy'), text: c.textContent } : null; });
-  ok('short card: the tutor view keeps the full card: every row, the check-up row and the line to copy open, no Details', !!tut && !tut.details && !tut.short && tut.rows >= 2 && tut.shown && tut.copy && tut.text.includes('Finished alone: 1. With help: 0.') && tut.text.includes('Starting at:'), JSON.stringify(tut).slice(0, 400));
+  ok('short card: the tutor view keeps the full card: every row, the check-up row and the line to copy open, no Details', !!tut && !tut.details && !tut.short && tut.rows >= 2 && tut.shown && tut.copy && tut.text.includes('For your teacherStarted, not finished: 2. Came up most: ' + capLabel + '.Finished alone: 1. With help: 0.') && tut.text.includes('Starting at:'), JSON.stringify(tut).slice(0, 400));
   await teacherSwitch(page, '#tree-tutor', false);
   await page.click('#view-tab-practice');
   // Close, then open again: Details starts closed each time
+  await page.click('#ho-close');
+  await page.click('#ho-show');
+  v = await cardView(page, '#ho-card');
+  // Step Q15 (teacher-app-12): on a phone every disclosure is a 44 px tap target with a mark, the card's and the teacher
+  // view's and the tree tab's
+  await page.setViewportSize({ width: 390, height: 844 });
+  const folds = await summariesOf(page);
+  await teacherSwitch(page, '#teacher-toggle', true);
+  await page.waitForSelector('#teacher .kv');
+  const foldsTv = await summariesOf(page);
+  await teacherSwitch(page, '#teacher-toggle', false);
+  await page.click('#view-tab-tree');
+  await teacherSwitch(page, '#tree-tutor', true);
+  await page.waitForSelector('#tutor-more > summary');
+  const foldsTree = await summariesOf(page);
+  await teacherSwitch(page, '#tree-tutor', false);
+  await page.click('#view-tab-practice');
+  ok('short card (390 px): every disclosure of the page (the card open, the teacher view, the tree tab) is at least 44 px tall and has its mark', summariesOk(folds, 3) && folds.some((x) => x.words === 'Details') && summariesOk(foldsTv, 3) && summariesOk(foldsTree, 2), JSON.stringify([folds, foldsTv, foldsTree].map((l) => l.filter((x) => x.h < 44 || !x.mark).concat([l.length]))));
+  await page.setViewportSize({ width: 320, height: 720 });
   await page.click('#ho-close');
   await page.click('#ho-show');
   v = await cardView(page, '#ho-card');
@@ -4375,9 +4440,10 @@ async function usedChecks(browser) {
     await usOffer({ p: 'Solve 2x + y = 4 for y', lines: LIT_Y }, { p: 'Solve 2x + y = 4 for x', lines: LIT_X }, '"… for y" then "… for x"', true);
     await usOffer({ p: 'Factor 6x + 9', lines: ['3(2x + 3)'] }, { p: 'Simplify 6x + 9', lines: ['6x + 9'] }, '"Factor 6x + 9" then "Simplify 6x + 9"', true);
     // pool-exp-evaluate-2 is "Simplify 900(0.9)²" and the story pool-exp-evaluate-4 evaluates 900(0.9)^t for t = 2
-    // (review finding 2-15 regenerated exp-evaluate; the pair before was -5 and the story -1)
+    // (review finding 2-15 regenerated exp-evaluate; the pair before was -5 and the story -1). Since step A2 the first is a
+    // warm-up, on which naming the skills is not offered (the win checks), so the same problem is typed in here
     const EV2 = PDATA.problems.find((p) => p.id === 'pool-exp-evaluate-2').solution;
-    await usOffer({ bank: ['number', 'pool-exp-evaluate-2'], lines: EV2 }, { bank: ['word', 'pool-exp-evaluate-4'], lines: EV2 }, 'bank pool-exp-evaluate-2, then the story pool-exp-evaluate-4 with the same numbers', true);
+    await usOffer({ p: 'Simplify 900(0.9)²', lines: EV2 }, { bank: ['word', 'pool-exp-evaluate-4'], lines: EV2 }, '"Simplify 900(0.9)²", then the story pool-exp-evaluate-4 with the same numbers', true);
     const EV = ['60(1.5)³', '60(3.375)', '202.5'];
     await usOffer({ p: 'Evaluate 60(1.5)^x for x = 3', lines: EV }, { p: 'Evaluate 60(1.5)^t for t = 3', lines: EV }, 'evaluated for x, then for t', true);
     await usOffer({ p: OWN_PROBLEM, lines: OWN_LINES }, { p: '3*x + 5*x + 4 = 20', lines: OWN_LINES }, '"3*x + 5*x + 4 = 20" is the same problem', false);
@@ -5337,7 +5403,8 @@ async function reviewChecks(browser) {
 
   // ---- H. one skill due: "1 question"; "Read the question aloud" reads only what the card shows; a math word's example is held back when it would give the question away
   {
-    const SP = require('../src/speak.js'), GLN = require('../src/glossary.js'), ONE = 'linf-slope-points';
+    // (a skill whose own question is a plain "Simplify" one; it was linf-slope-points until step A2, which asks for a slope in words)
+    const SP = require('../src/speak.js'), GLN = require('../src/glossary.js'), ONE = 'found-order-of-operations';
     const { page, ctx, errors } = await newPage(browser, { speech: true, init: speakMock('mixed') });
     await loadCode(page, codeFor(OLD, [ONE]));
     await page.waitForSelector('#rv-box');
@@ -8991,14 +9058,14 @@ async function fixes2026Words(browser) {
       if (!(await page.$('#unl-offer'))) continue;
       await page.click('#unl-offer');
       for (let n = 0; n < 8 && await page.$('#unl-answer'); n++) {
-        const q = await page.$eval('#unl-problem', (e) => e.textContent), ph = await page.$eval('#unl-answer', (e) => e.placeholder);
+        const q = await page.$eval('#unl-problem', (e) => e.textContent), k0 = await page.$eval('#unl-problem', (e) => e.dataset.key), ph = await page.$eval('#unl-answer', (e) => e.placeholder);
         await page.fill('#unl-answer', '%%%');
         await page.press('#unl-answer', 'Enter');
         const note = await text(page, '#unl-note');
         seen.push({ q, ph, note });
         await page.fill('#unl-answer', /^Solve/.test(q) ? 'x = 999' : '9999');
         await page.press('#unl-answer', 'Enter');
-        if (await page.$('#unl-answer') && (await page.$eval('#unl-problem', (e) => e.textContent)) === q) await page.click('#unl-skip').catch(() => {});
+        if (await page.$('#unl-answer') && (await page.$eval('#unl-problem', (e) => e.dataset.key)) === k0) await page.click('#unl-skip').catch(() => {});
       }
       if (await page.$('#unl-close')) await page.click('#unl-close');
     }
@@ -10872,7 +10939,7 @@ async function fixes2026Teachers(browser) {
     ok('1d-7: a stuck student (her own slip, nothing finished) has "Show your teacher"', !!b);
     if (b) await b.click();
     card = await page.evaluate(() => { const c = document.getElementById('ho-card'); return c ? { text: c.textContent, rows: c.querySelectorAll('.ho-rows li').length, items: c.querySelectorAll('.ho-short > li').length, w: document.documentElement.scrollWidth } : null; });
-    ok('1d-7: her card has her row, five items or fewer, and fits 320 px', !!card && card.rows >= 1 && card.items <= 5 && card.w <= 320 && /lines flagged/.test(card.text), JSON.stringify(card).slice(0, 400));
+    ok('1d-7: her card has her row, five items or fewer, and fits 320 px', !!card && card.rows >= 1 && card.items <= 5 && card.w <= 320 && /Lines flagged: [1-9]/.test(card.text) && /Started, not finished: 1\. Came up/.test(card.text), JSON.stringify(card).slice(0, 400));
     ok('1d-7: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
@@ -13773,6 +13840,7 @@ async function feel13Checks(browser) {
 // "Read a card code" in the teacher view or on the teacher page (/teacher), the card is drawn with the student page's own
 // renderer: the same items, word for word. A typo, a swap, a save code, letters a code never has and an empty box each get
 // one kind line. Keyboard only, 320 px, Spanish (the card stays English), dark; nothing stored, nothing sent by a read.
+const D_LABEL = (D, id) => { const l = D.mistakeById(id).label; return l.charAt(0).toUpperCase() + l.slice(1); };   // a mistake's words as the card writes them
 async function cardCodeChecks(browser) {
   const PDATA = require('../src/problems.js'), CCN = require('../src/cardcode.js'), SCODE = require('../src/savecode.js');
   const STR_EN = require('../src/strings.js').en, STR_ES = require('../src/strings.js').es;
@@ -13821,6 +13889,9 @@ async function cardCodeChecks(browser) {
     ok('card code: under 20 characters for this card (a problem alone, one flagged skill, one mistake twice, skills to recheck): ' + (madeCode || '').replace(/-/g, '').length, !!madeCode && madeCode.replace(/-/g, '').length < 20);
     ok('card code: it reads back (in Node) to a card with these items: finished, the flagged skill, the mistake twice, recheck', back.ok && madeItems.map((x) => x.kind).join() === 'finished,focus,repeats,recheck' && back.card.focus.id === 'lin-distribute' &&
       back.card.repeats[0].id === 'distribute-negative' && back.card.totals.alone === 1, JSON.stringify({ back, madeItems }));
+    // Step Q15: the two problems checked and left are the first words of the card, and in its code
+    ok('card code: "Started, not finished: 2" with its mistake is the card\'s first line and in the code (a count and a catalog id)', back.ok && JSON.stringify(back.card.unfinished) === JSON.stringify({ n: 2, mistake: 'distribute-negative' }) &&
+      madeItems[0].text === 'Started, not finished: 2. Came up most: Sign error with a negative and parentheses. Finished alone: 1. With help: 0.', JSON.stringify({ u: back.card && back.card.unfinished, first: madeItems[0] }));
     // copying the code (review): a triple-click copies the label and the code (the screen reader's spelled copy is not
     // selectable), and a double-click on the last group selects that group alone (a space before the spelled copy)
     await page.click('#ho-card-code .ho-code__g >> nth=0', { clickCount: 3 });
@@ -13895,6 +13966,34 @@ async function cardCodeChecks(browser) {
     await page.click('#tv-cc-read');
     await page.screenshot({ path: path.join(SHOTS, 'cardcode-teacher-view.png'), fullPage: true });
     ok('card code (student page): nothing sent, nothing stored but the teacher toggle, no page errors', sent.length === 0 && await stored(page) && errors.length === 0, sent.concat(errors).join(' | '));
+    await ctx.close();
+  }
+
+  // ---- A2. the quality audit's visit (finding teacher-app-1): two problems finished alone, a third flagged twice and
+  // left. The card and its code said "Finished alone: 2. With help: 0." and 9WRM-C, the same as for a student with no
+  // trouble. Finishing the third problem takes the line away again
+  {
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 390, height: 844 } });
+    const open = async (id) => { if (!(await page.$('.problem-btn[data-id="' + id + '"]'))) await page.click('#tab-linear'); await page.click('.problem-btn[data-id="' + id + '"]'); };
+    for (const id of ['lin-1', 'lin-2']) { await open(id); await typeLines(page, PDATA.problems.find((p) => p.id === id).solution); }
+    await page.click('#ho-show');
+    await page.waitForSelector('#ho-card .ho-code');
+    const before = { code: (await studentCard(page)).code, items: await items(page, '#ho-card') };
+    ok('card code: two problems finished alone and nothing left: the card and its code are what they were before Step Q15 (9WRM-C)', before.code === '9WRM-C' && before.items[0].text === 'Finished alone: 2. With help: 0.' && before.items.length === 2, JSON.stringify(before));
+    const L3 = PDATA.problems.find((p) => p.id === 'lin-3');
+    await open('lin-3');
+    ok('card code: a problem only opened, never checked, is not "started"', (await studentCard(page)).code === '9WRM-C');
+    await typeLines(page, [L3.sample[0]]);
+    await page.click('#btn-check');
+    const stuck = { code: (await studentCard(page)).code, items: await items(page, '#ho-card') }, back = CCN.decode(stuck.code);
+    ok('card code: a third problem flagged and left: its line comes first, with its mistake, and the code is another one', stuck.code !== '9WRM-C' && stuck.items.length === 2 && back.ok && back.card.unfinished && back.card.unfinished.n === 1 &&
+      stuck.items[0].text === 'Started, not finished: 1. Came up: ' + D_LABEL(PDATA, back.card.unfinished.mistake) + '. Finished alone: 2. With help: 0.', JSON.stringify({ stuck, back }));
+    await page.screenshot({ path: path.join(SHOTS, 'cardcode-unfinished-390.png'), fullPage: false });
+    for (let i = 0; i < L3.solution.length; i++) { if (!(await page.$('#line-' + i))) await page.click('#btn-add'); await page.fill('#line-' + i, L3.solution[i]); }
+    await page.click('#btn-check');
+    const done = { code: (await studentCard(page)).code, items: await items(page, '#ho-card') };
+    ok('card code: the third problem finished: nothing is left, so the line goes', done.items[0].text.indexOf('Started, not finished') < 0 && /^Finished alone: 3\. With help: 0\.$/.test(done.items[0].text) && CCN.decode(done.code).card.unfinished === null, JSON.stringify(done));
+    ok('card code (a problem left): nothing stored, no page errors', await stored(page) && errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
 
@@ -13977,14 +14076,14 @@ async function cardCodeChecks(browser) {
     ok('long card code: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
-  // the closed card of review finding 12-17 (two typed problems with the same slip) with a 34-character code, the longest
+  // the closed card of review finding 12-17 (two typed problems with the same slip) with a 37-character code, the longest
   // seen: from its top to Close it still fits a 320 x 568 phone (the privacy note shares its row with Close there)
   {
     const { page, ctx, errors } = await newPage(browser, { viewport: { width: 320, height: 568 } });
     const longest = CCN.encode({ totals: { alone: 9, helped: 9, answerOnly: 3 }, exit: { id: 'lin-two-step', ok: true },
       focus: { id: 'lin-distribute', source: 'flagged', flags: ['same-mistake', 'prerequisite-gap'], move: 'balance-objects', n: 4, gaps: SCODE.lists[1].filter((id) => /^found-/.test(id)).slice(0, 2) },
       repeats: [{ id: 'sign-slip', n: 4, alone: 2 }, { id: 'distribute-negative', n: 3, alone: 1 }, { id: 'arithmetic', n: 2, alone: 0 }], times: 2, repeatsMore: 2,
-      recheck: SCODE.lists[1].filter((id) => /^lin-/.test(id)).slice(0, 3), credited: [], recheckMore: 12 });
+      recheck: SCODE.lists[1].filter((id) => /^lin-/.test(id)).slice(0, 3), credited: [], recheckMore: 12, unfinished: { n: 4, mistake: 'distribute-negative' } });
     await page.evaluate((code) => { window.StepCheckCardCode.encode = function () { return code; }; }, longest);
     for (const [prob, line] of [['Solve −3(x − 5) = 9', '−3x − 15 = 9'], ['Solve −4(x − 2) = 12', '−4x − 8 = 12']]) { await customProblem(page, prob); await typeLines(page, [line]); }
     await page.click('#ho-show');
@@ -14661,11 +14760,28 @@ async function printChecks(browser) {
     await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
     ok('print: after printing the page is itself again', !(await page.evaluate(() => document.documentElement.classList.contains('is-printing'))));
     await page.emulateMedia({ media: 'screen' });
+    const first = v.ids;
     await page.click('#prn-skill-key');
     v = await sheetOf(page);
+    // Step Q15: the key is for the sheet just printed, whatever paper the class already has
+    ok('print, teacher view: "with the answer key" prints the key for the sheet just printed: the same problems in the same order', v.ids.join() === first.join() && v.key.map((k) => k.id).join() === first.join(), JSON.stringify({ first, now: v.ids, key: v.key.map((k) => k.id) }));
     ok('print, teacher view: "with the answer key" adds the key, one answer per problem in its order, in English', v.printed === 2 && v.key.length === v.ids.length && v.key.length > 0 &&
       v.key.every((k, i) => k.id === v.ids[i] && k.text.trim().length > 0 && k.text.indexOf(k.id) < 0) && await page.$eval('.print-key', (e) => e.getAttribute('lang') === 'en' && e.querySelector('h1').textContent === 'Answer key'), JSON.stringify(v.key.slice(0, 3)));
     ok('print: one sheet in the page at a time', await page.evaluate(() => document.querySelectorAll('.print-sheet').length === 1));
+    // a plain press again: the same sheet (one more copy for the class); "New problems" is its own button, and the key
+    // that follows is the new sheet's
+    await page.click('#prn-skill');
+    v = await sheetOf(page);
+    ok('print, teacher view: the plain button again prints the same sheet, with no key', v.printed === 3 && v.ids.join() === first.join() && v.key.length === 0, JSON.stringify({ first, now: v.ids }));
+    ok('print, teacher view: "New problems" is a button of its own, named for its sheet, and one line says which sheet the key is for', await page.evaluate(() => { const b = document.getElementById('prn-skill-new'), n = document.getElementById('prn-note'); return !!b && b.tagName === 'BUTTON' && b.textContent === 'New problems' && b.getAttribute('aria-label') === 'New problems of this skill' && b.getBoundingClientRect().height >= 44 && !!n && /The answer key is for the sheet you printed last/.test(n.textContent); }));
+    await page.click('#prn-skill-new');
+    v = await sheetOf(page);
+    const fresh = v.ids;
+    ok('print, teacher view: "New problems" prints a new sheet: not the last one\'s problems while others are left, no key', v.printed === 4 && fresh.length === CFG.skillProblems && fresh.join() !== first.join() && fresh.slice(0, 3).every((id) => first.indexOf(id) < 0) && v.key.length === 0, JSON.stringify({ first, fresh }));
+    await page.click('#prn-skill-key');
+    v = await sheetOf(page);
+    ok('print, teacher view: the key after "New problems" is for the new sheet', v.ids.join() === fresh.join() && v.key.map((k) => k.id).join() === fresh.join(), JSON.stringify({ fresh, key: v.key.map((k) => k.id) }));
+    await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
     const stored = await page.evaluate(() => ({ local: Object.keys(localStorage), session: sessionStorage.length }));
     ok('print, teacher view: nothing stored but the teacher-view switch (rule 4), no page errors', errors.length === 0 && stored.session === 0 && stored.local.every((k) => k === 'stepcheck-teacher'), errors.join(' | ') + JSON.stringify(stored));
     await ctx.close();
@@ -14685,6 +14801,7 @@ async function printChecks(browser) {
       await btn.click();
       const v = await sheetOf(page);
       const recheck = await page.evaluate(() => (document.querySelector('#ho-card-qc .ho-recheck, #ho-card-qc .ho-recheck-short') || {}).textContent || '');
+      ok('print, card (' + c.lang + '): no "Name ____" on the recheck sheet (the exit ticket alone has it), and no "New problems" with the teacher view off', await page.evaluate(() => !document.querySelector('#print-sheet .print-name') && !document.getElementById('ho-card-qc-print-new')));
       ok('print, card (' + c.lang + '): the recheck sheet: its title in the page\'s language, perSkill problems for each skill, no key', !!v && v.printed === 1 && v.lang === c.lang && v.title === STR[c.lang]['pr-recheck-title'] && v.key.length === 0 &&
         v.groups.length >= 1 && v.groups.length <= CFG.maxSkills && v.ids.length <= CFG.perSkill * v.groups.length, JSON.stringify(v && { t: v.title, g: v.groups, ids: v.ids }) + ' / ' + recheck);
     }
@@ -14733,6 +14850,17 @@ async function printMoreChecks(browser) {
     await page.emulateMedia({ media: 'screen' });
     return out;
   };
+  // the exit ticket's line for a name and a date (Step Q15), measured on Letter: per copy its words, how long each blank
+  // is and how much room there is over it, in inches; whatever else on the sheet has one; and that it is paper only
+  const nameLine = async (page) => {
+    await page.setViewportSize({ width: 739, height: 980 });
+    await page.emulateMedia({ media: 'print' });
+    const r = await page.evaluate(() => ({ copies: Array.from(document.querySelectorAll('#print-sheet .print-copy')).map((c) => { const n = c.querySelector('.print-name'); if (!n) return null; const top = c.getBoundingClientRect().top; return { words: n.textContent.replace(/\s+/g, ' ').trim(), blanks: Array.from(n.querySelectorAll('.print-blank')).map((b) => { const q = b.getBoundingClientRect(); return { long: +(q.width / 96).toFixed(2), room: +((q.bottom - top) / 96).toFixed(2), ruled: getComputedStyle(b).borderBottomStyle === 'solid' }; }), sameRow: Math.abs(n.getBoundingClientRect().bottom - c.querySelector('h1').getBoundingClientRect().bottom) < 12 }; }),
+      inputs: document.querySelectorAll('#print-sheet input, #print-sheet textarea, #print-sheet [contenteditable]').length, all: document.querySelectorAll('#print-sheet .print-name').length }));
+    await page.emulateMedia({ media: 'screen' });
+    return r;
+  };
+  const nameOk = (r, words) => r.inputs === 0 && r.all === 2 && r.copies.length === 2 && r.copies.every((c) => c && c.words === words && c.sameRow && c.blanks.length === 2 && c.blanks.every((b) => b.ruled && b.room >= 0.3) && c.blanks[0].long >= 2 && c.blanks[1].long >= 1);
   const fitsPaper = (fit) => fit.every((f) => f.copies.length === 2 && f.copies.every((c) => c.h <= 4.7 * 96 + 1 && !c.over && c.work.length && c.work.every((x) => x >= 48) && c.nums.every((n) => /counter\(exit-q\)/.test(n))));
   const sheetOf = (page) => page.evaluate(() => {
     const s = document.getElementById('print-sheet');
@@ -14775,7 +14903,9 @@ async function printMoreChecks(browser) {
     const cardRows = await page.$$eval('#ho-card .ho-rows li', (ls) => ls.map((l) => l.dataset.skill));
     const rows = ['lin-vars-both-sides', 'lin-distribute'].concat(cardRows.filter((x) => x !== 'lin-vars-both-sides' && x !== 'lin-distribute'));
     ok('print more: the card\'s rows hold both problems\' skills', cardRows.indexOf('lin-vars-both-sides') >= 0 && cardRows.indexOf('lin-distribute') >= 0, JSON.stringify(cardRows));
-    ok('print more, teacher view: "More to print" has the exit ticket and the Find the mistake sheet, each with its key', await page.evaluate(() => ['prn-exit', 'prn-exit-key', 'prn-find', 'prn-find-key'].every((id) => !!document.getElementById(id))));
+    ok('print more, teacher view: "More to print" has the exit ticket and the Find the mistake sheet, each with its key and its own "New problems"', await page.evaluate(() => ['prn-exit', 'prn-exit-key', 'prn-find', 'prn-find-key'].every((id) => !!document.getElementById(id)) &&
+      [['prn-exit-new', 'New problems for the exit ticket'], ['prn-find-new', 'New problems for the “Find the mistake” sheet']].every((x) => { const b = document.getElementById(x[0]); return !!b && b.textContent === 'New problems' && b.getAttribute('aria-label') === x[1]; }) &&
+      document.querySelectorAll('#prn-note').length === 1));
     const onWords = await page.evaluate(() => { const e = document.getElementById('prn-on'); return e ? e.textContent.trim() : ''; });
     ok('print more, teacher view: after the buttons, the skills the sheets are on, in English (the card\'s first skills, not only the open problem\'s)', /^(On|Exit ticket on): /.test(onWords) && onWords.includes(SKN['lin-vars-both-sides']) && onWords.includes(SKN['lin-distribute']), onWords);
     // the exit ticket
@@ -14800,8 +14930,9 @@ async function printMoreChecks(browser) {
     const bg = await page.evaluate(() => [getComputedStyle(document.documentElement).backgroundImage + getComputedStyle(document.documentElement).backgroundColor, getComputedStyle(document.body).backgroundImage + getComputedStyle(document.body).backgroundColor]);
     ok('print media: only the ticket prints, and no desk color under it (with "Background graphics" ticked: white)', others.length === 0 && bg.every((b) => b === 'nonergb(255, 255, 255)'), JSON.stringify({ others, bg }));
     // (measured before the PDF: printing one fires afterprint, which takes the sheet away; section D prints on A4)
-    const fit = await paperFit(page);
+    const fit = await paperFit(page), nm = await nameLine(page);
     await page.setViewportSize({ width: 1280, height: 900 });
+    ok('print more, exit ticket: "Name ____ Date ____" on each copy, on the title\'s row, with room to write on it; ruled lines on paper, nothing to type in', nameOk(nm, STR.en['pr-name'] + ' ' + STR.en['pr-date']), JSON.stringify(nm));
     ok('print more, exit ticket at the printable width of Letter and A4: each copy in its half, nothing cut off, every problem\'s room to write at least 0.5 in, the problems numbered', fitsPaper(fit), JSON.stringify(fit));
     await page.emulateMedia({ media: 'print' });
     ok('print more, exit ticket: both copies on one page (a PDF of the sheet on Letter, the default margins)', (await pdfPages(page)) === 1);
@@ -14810,6 +14941,7 @@ async function printMoreChecks(browser) {
     ok('print more: after printing the page is itself again', !(await page.evaluate(() => document.documentElement.classList.contains('is-printing'))));
     await page.click('#prn-exit-key');
     v = await sheetOf(page);
+    ok('print more, exit ticket with the key: the key for the ticket just printed, the same problems in the same order (Step Q15)', !!v && v.copies.every((c) => c.ids.join() === ids.join()) && v.key.rows.map((k) => k.id).join() === ids.join(), JSON.stringify({ printed: ids, now: v && v.copies.map((c) => c.ids), key: v && v.key && v.key.rows.map((k) => k.id) }));
     ok('print more, exit ticket with the key: its first line names the ticket\'s skills in English', !!v && v.key && v.key.skills === keySkills(v.copies[0].ids), JSON.stringify(v && v.key && v.key.skills) + ' / ' + keySkills(v ? v.copies[0].ids : []));
     ok('print more, exit ticket with the key: one answer per problem in its order, in English', !!v && v.key && v.key.lang === 'en' && v.key.title === 'Exit ticket: answer key' &&
       v.key.rows.length === v.copies[0].ids.length && v.key.rows.every((k, i) => k.id === v.copies[0].ids[i] && sq(k.text) === sq(byId[k.id].solution[byId[k.id].solution.length - 1])), JSON.stringify(v && v.key));
@@ -14844,6 +14976,8 @@ async function printMoreChecks(browser) {
     await page.click('#prn-find-key');
     await page.emulateMedia({ media: 'print' });
     v = await sheetOf(page);
+    ok('print more, Find the mistake key: for the sheet just printed, its items and the letters of its choices the same (Step Q15)', !!v && v.items.map((x) => x.id).join() === items.map((x) => x.id).join() && JSON.stringify(v.items.map((x) => x.choices)) === JSON.stringify(items.map((x) => x.choices)) && v.key.rows.map((k) => k.id).join() === items.map((x) => x.id).join(), JSON.stringify({ printed: items.map((x) => x.id), now: v && v.items.map((x) => x.id) }));
+    ok('print more, Find the mistake sheet: no name line (the exit ticket alone has it)', await page.evaluate(() => !document.querySelector('#print-sheet .print-name')));
     const findPages = await pdfPages(page);
     await page.emulateMedia({ media: 'screen' });
     const kbad = [];
@@ -14863,7 +14997,7 @@ async function printMoreChecks(browser) {
     await page.evaluate(() => { document.querySelector('#ho-card details.ho-details').open = true; });
     ok('print more, the card with the teacher view on: the exit ticket and the sheet under Details, with no answers; their keys only in the teacher view\'s row (one place)', await page.evaluate(() =>
       ['ho-card-print-exit', 'ho-card-print-find'].every((id) => { const b = document.getElementById(id); return b && !!b.closest('details.ho-details'); }) &&
-      !document.getElementById('ho-card-print-exit-key') && !document.getElementById('ho-card-print-find-key') && !!document.getElementById('prn-exit-key') && !!document.getElementById('prn-find-key') &&
+      !document.getElementById('ho-card-print-exit-key') && !document.getElementById('ho-card-print-find-key') && !document.getElementById('ho-card-print-exit-new') && !document.getElementById('ho-card-print-find-new') && !!document.getElementById('prn-exit-key') && !!document.getElementById('prn-find-key') &&
       document.getElementById('ho-card-print-find').textContent === 'Print a “Find the mistake” sheet (no answers)'));
     ok('print more: one sheet in the page at a time', await page.evaluate(() => document.querySelectorAll('.print-sheet').length === 1));
     // a "Find the mistake" round shown on screen: its problem is on no later ticket or worksheet (four prints of each)
@@ -14876,7 +15010,7 @@ async function printMoreChecks(browser) {
     const onPaper = [], pairs = [];
     for (let k = 0; k < 4; k++) {
       const pair = [];
-      for (const b of ['#prn-exit', '#prn-find']) {
+      for (const b of ['#prn-exit-new', '#prn-find-new']) {   // ("New problems": a plain press prints the last sheet again since Step Q15)
         await page.click(b);
         const w = await sheetOf(page);
         const got = w.kind === 'exit' ? w.copies[0].ids : w.items.map((x) => x.id);
@@ -14908,6 +15042,9 @@ async function printMoreChecks(browser) {
     let v = await sheetOf(page);
     ok('print more, card (es): the exit ticket in Spanish, two copies, fresh problems of the skill, no key', !!v && v.kind === 'exit' && v.lang === 'es' && v.copies.length === 2 && v.copies.every((c) => c.title === STR.es['pr-exit-title'] && c.note === STR.es['pr-note']) &&
       v.copies[0].ids.length === PRC.exit.problems && v.copies[0].ids.every((id) => id !== 'lin-3' && byId[id].skills[0] === 'lin-distribute') && v.key === null, JSON.stringify(v && v.copies[0]));
+    const nmEs = await nameLine(page);
+    await page.setViewportSize({ width: 320, height: 720 });
+    ok('print more, card (es): "Nombre ____ Fecha ____" on each copy of the ticket', nameOk(nmEs, STR.es['pr-name'] + ' ' + STR.es['pr-date']) && STR.es['pr-name'] === 'Nombre' && STR.es['pr-date'] === 'Fecha', JSON.stringify(nmEs));
     await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
     await page.click('#ho-card-print-find');
     v = await sheetOf(page);
@@ -14972,11 +15109,11 @@ async function printMoreChecks(browser) {
     await printOne('#prn-exit');
     await printOne('#prn-find');
     await printOne('#prn-skill');   // the teacher view's "Print fresh problems of this skill" (build step 6): fresh and printed ones first
-    for (let k = 0; k < 5; k++) await printOne('#prn-exit');
-    for (let k = 0; k < 2; k++) await printOne('#prn-find');
+    for (let k = 0; k < 5; k++) await printOne('#prn-exit-new');
+    for (let k = 0; k < 2; k++) await printOne('#prn-find-new');
     const onWarm = sheets.filter((x) => x.ids.some((id) => warmIds.indexOf(id) >= 0 || id === 'pool-lin-vars-both-sides-5'));
     ok('print more, fresh: after a warm-up whose answers were shown, none of its problems (nor the open one) is on any of ' + sheets.length + ' sheets (tickets, worksheets, the skill\'s sheet)',
-      sheets.length >= 10 && sheets.filter((x) => x.sel === '#prn-exit').length === 6 && sheets.some((x) => x.sel === '#prn-find') && sheets.some((x) => x.sel === '#prn-skill') && onWarm.length === 0, JSON.stringify(onWarm.length ? onWarm : sheets.map((x) => x.sel)));
+      sheets.length >= 10 && sheets.filter((x) => /^#prn-exit/.test(x.sel)).length === 6 && new Set(sheets.filter((x) => /^#prn-exit/.test(x.sel)).map((x) => x.ids.join())).size > 1 && sheets.some((x) => x.sel === '#prn-find') && sheets.some((x) => x.sel === '#prn-skill') && onWarm.length === 0, JSON.stringify(onWarm.length ? onWarm : sheets.map((x) => x.sel)));
     ok('print more, fresh: the first worksheet shares no problem with the first ticket', sheets[1].sel !== '#prn-find' || sheets[1].ids.every((id) => sheets[0].ids.indexOf(id) < 0), JSON.stringify(sheets.slice(0, 2)));
     ok('print more, fresh: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
@@ -14988,11 +15125,12 @@ async function printMoreChecks(browser) {
     await page.waitForSelector('#tab-link');
     await teacherSwitch(page, '#teacher-toggle', true);
     await page.waitForSelector('#prn-exit');
-    const fits = [], pages = [], stories = [];
+    const fits = [], pages = [], stories = [], drawn = [];
     for (let k = 0; k < 3; k++) {
-      await page.click('#prn-exit');
+      await page.click(k ? '#prn-exit-new' : '#prn-exit');
       const v = await sheetOf(page);
       stories.push(v && v.copies[0].ids.every((id) => !!byId[id].story));
+      drawn.push(v && v.copies[0].ids.join());
       fits.push(await paperFit(page));
       await page.setViewportSize({ width: 1280, height: 900 });
       await page.emulateMedia({ media: 'print' });
@@ -15001,7 +15139,7 @@ async function printMoreChecks(browser) {
       await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
     }
     ok('print more, ' + c.lang + ' stories (' + byId[c.id].skills[0] + '): three tickets of stories, each copy in its half at Letter and A4 width, every room to write at least 0.5 in, one page each (' + c.format + ' PDF)',
-      stories.every(Boolean) && fits.every(fitsPaper) && pages.every((n) => n === 1), JSON.stringify({ stories, pages, fits: fits.map((f) => f.map((x) => x.copies.map((y) => y.h + (y.over ? ' cut off' : '') + ':' + y.work.join('/')))) }));
+      stories.every(Boolean) && new Set(drawn).size === 3 && fits.every(fitsPaper) && pages.every((n) => n === 1), JSON.stringify({ stories, pages, fits: fits.map((f) => f.map((x) => x.copies.map((y) => y.h + (y.over ? ' cut off' : '') + ':' + y.work.join('/')))) }));
     ok('print more, ' + c.lang + ' stories: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
@@ -15600,6 +15738,12 @@ async function teacherAppChecks(browser) {
         return { href: a.href, words: a.textContent, inBox: box.contains(a), open: box.open, last: box.lastElementChild.id, n: document.querySelectorAll('a[href="teacher"], a[href="/teacher"]').length, old: !!document.getElementById('class-teacher-link') }; });
       ok('student page on the class server: one quiet link to the Teacher app, the last thing in the closed "For teachers" box (no link on the page itself, K10)',
         ft.href === base + '/teacher' && ft.words === STR.en['ft-teacher-app'] && ft.inBox && !ft.open && ft.last === 'ft-teacher-app' && ft.n === 1 && !ft.old, JSON.stringify(ft));
+      // Step Q15 (teacher-app-12): the link is in the page's own ink, 44 px tall (it was the browser's plain blue, 20 px)
+      const lk = await sp.evaluate(() => { document.getElementById('for-teachers').open = true; const a = document.querySelector('#ft-teacher-app a'), probe = document.createElement('span'); probe.style.color = 'var(--go-ink)'; a.parentNode.appendChild(probe);
+        const r = { color: getComputedStyle(a).color, ink: getComputedStyle(probe).color, browser: 'rgb(0, 0, 238)', h: a.getBoundingClientRect().height, line: getComputedStyle(a).textDecorationLine }; probe.remove(); return r; });
+      const lkC = await contrast(sp, '#ft-teacher-app a');
+      ok('student page: the Teacher app link is in the page\'s ink (' + lk.color + '), underlined, 44 px tall, readable (4.5:1)', lk.color === lk.ink && lk.color !== lk.browser && lk.h >= 44 && /underline/.test(lk.line) && lkC >= 4.5, JSON.stringify({ lk, lkC }));
+      await sp.evaluate(() => { document.getElementById('for-teachers').open = false; });
       ok('student page: no class bar until a student joins (at home the app works with no code)', await sp.$eval('#class-bar', (e) => e.hidden));
       await sp.click('#class-toggle');
       const en = await text(sp, '#class-msg');
@@ -15623,6 +15767,18 @@ async function teacherAppChecks(browser) {
     fs.rmSync(dir, { recursive: true, force: true });
   }
 }
+
+// Step Q15 (finding teacher-app-12): every disclosure ("Details", "Show answers", "Earlier help", ...) a finger can reach is
+// at least 44 px tall and has a mark. Opens every <details> on the page first, so the ones inside are measured too
+const summariesOf = (page) => page.evaluate(() => {
+  for (let i = 0; i < 4; i++) document.querySelectorAll('details:not([open])').forEach((d) => { if (d.getClientRects().length) d.open = true; });
+  return Array.from(document.querySelectorAll('summary')).filter((s) => s.getClientRects().length && s.getBoundingClientRect().width > 1).map((s) => {
+    const b = getComputedStyle(s, '::before'), l = getComputedStyle(s);
+    return { words: s.textContent.replace(/\s+/g, ' ').trim().slice(0, 40), h: Math.round(s.getBoundingClientRect().height * 10) / 10,
+      mark: l.display === 'list-item' || (b.content !== 'none' && b.content !== 'normal' && (/[^\s"/]/.test(b.content) || parseFloat(b.borderRightWidth) >= 2 || parseFloat(b.borderLeftWidth) >= 2)) || !!s.querySelector('svg, .ico') || s.classList.contains('btn') };   // ("More" on the sheet is drawn as a button)
+  });
+});
+const summariesOk = (list, atLeast) => list.length >= atLeast && list.every((x) => x.h >= 44 && x.mark);
 
 // The Teacher app after its design review (step R9): each fix of the review, in the order of its list. A class with a
 // day's practice (one problem with a mistake that came up three times, one finished problem with no "how" word) and days
@@ -15823,6 +15979,58 @@ async function teacherReviewChecks(browser) {
       const hd = await p.evaluate(() => window.__p);
       ok('review 12, print: the browser\'s own header and footer (the title and the address) hold no class code or key', hd.title.indexOf(W.code) < 0 && hd.href.indexOf(W.code) < 0 && hd.href.indexOf('#') < 0, JSON.stringify(hd));
       await T.ctx.close();
+    }
+    // Step Q15 (teacher-app-9 and 12): a full dashboard on paper and on a phone
+    {
+      const F = await makeClass(), { spawnSync } = require('child_process');
+      const ms = ['distribute-negative', 'move-term-sign', 'distribute-partial', 'sign-slip', 'arithmetic', 'combine-unlike', 'inequality-flip', 'factoring', 'zero-product', 'other'];
+      const probs = ['lin-2', 'lin-1', 'quad-6', 'lin-3', 'expr-1', 'expr-2', 'sys-1', 'ineq-1', 'lin-4', 'lin-5', 'quad-1', 'quad-2', 'lin-6', 'lin-7'];
+      for (let i = 0; i < probs.length; i++) { await post(F, { problem: probs[i], outcome: 'unfinished', mistakes: [ms[i % ms.length], ms[(i + 3) % ms.length]] }, 1 + (i === 0 ? 11 : 0)); await post(F, { problem: probs[i], outcome: 'finished', mistakes: [ms[i % ms.length]], path: ['alone', 'help', 'clean'][i % 3] }); }
+      server.classes.flush();
+      const T = await dash(F, { viewport: { width: 1366, height: 768 } }), p = T.page;
+      const bars = () => p.evaluate(() => Array.from(document.querySelectorAll('#t-mistakes tbody tr')).map((r) => { const v = r.querySelector('.t-bar-value'), b = r.querySelector('.t-bar'), q = v.getBoundingClientRect(), w = b.getBoundingClientRect(); const g = document.createRange(); g.selectNodeContents(v);
+        return { n: Number(v.textContent), right: Math.round(g.getBoundingClientRect().right), first: q.right <= w.left, bar: Math.round(w.width), fill: getComputedStyle(b).backgroundColor, kept: getComputedStyle(b).printColorAdjust }; }));
+      const straight = (list) => list.length >= 8 && list.some((x) => x.n >= 10) && list.some((x) => x.n < 10) && new Set(list.map((x) => x.right)).size === 1 && list.every((x) => x.first && x.bar >= 2) && list.every((x, i) => !i || x.bar <= list[i - 1].bar);
+      const screen = await bars();
+      ok('Q15, dashboard: the count of each mistake is in its own right-aligned column, before its bar (it moved with the end of the bar)', straight(screen), JSON.stringify(screen));
+      await p.emulateMedia({ media: 'print' });
+      const paper = await bars();
+      ok('Q15, dashboard on paper: the same column, and the bars print with their fill', straight(paper) && paper.every((x) => x.kept === 'exact' && !/rgba\(0, 0, 0, 0\)|transparent/.test(x.fill)), JSON.stringify(paper));
+      const rules = await p.evaluate(() => Array.from(document.querySelectorAll('#t-data h2, #t-data .t-sub, .t-plan h2, .t-plan h3, .t-table thead')).filter((e) => e.getClientRects().length && getComputedStyle(e).position !== 'absolute').map((e) => [e.tagName + ' ' + e.textContent.slice(0, 30), getComputedStyle(e).breakAfter]));
+      ok('Q15, dashboard on paper: every heading, its small line and every table head ask to stay with what follows', rules.length >= 8 && rules.every((r) => r[1] === 'avoid'), JSON.stringify(rules));
+      // as it prints on Letter: the same dashboard pushed down the page a little at a time (as a longer list would), so
+      // every heading comes past the end of a page. No heading may be left alone there, nor one row of the Problems table
+      const heads = [['Mistakes that came up most', 'Mistake type'], ['Problems students started', 'Mistake that came up most'], ['How students finished', 'First try, no mistake'], ['Plan the next class', 'What to reteach tomorrow'], ['What to reteach tomorrow', 'Ask:']];
+      const file = path.join(dir, 'dash.pdf'), apart = [];
+      let runs = 0, tool = true, texts = '', most = 0;
+      for (let pad = 0; pad <= 720 && tool; pad += 40) {
+        await p.evaluate((h) => { let d = document.getElementById('q15-pad'); if (!d) { d = document.createElement('div'); d.id = 'q15-pad'; const s = document.getElementById('t-mistakes').closest('.panel'); s.parentNode.insertBefore(d, s.nextSibling); } d.style.height = h + 'px'; d.style.marginTop = '0'; }, pad);
+        await p.pdf({ path: file, format: 'Letter', margin: { top: '0.4in', bottom: '0.4in', left: '0.4in', right: '0.4in' } });
+        const r = spawnSync('pdftotext', ['-layout', file, '-'], { encoding: 'utf8' });
+        if (r.error || r.status !== 0) { tool = false; break; }
+        const pages = r.stdout.split('\f'); texts += r.stdout; runs++; most = Math.max(most, pages.filter((t) => t.trim()).length);
+        heads.forEach(([h, next]) => { const k = pages.findIndex((t) => t.includes(h)); if (k < 0 || !pages[k].slice(pages[k].indexOf(h) + h.length).includes(next)) apart.push([pad, h, k + 1]); });
+        const rows = pages.map((t) => { const a = t.indexOf('Mistake that came up most'); return a < 0 ? -1 : (t.slice(a).split('How students finished')[0].match(/^.*\S\s{2,}\d+\s{2,}\d+\b.*$/gm) || []).length; });
+        if (rows.some((n) => n === 1)) apart.push([pad, 'one row alone', rows]);
+      }
+      if (!tool) console.log('Q15: pdftotext is not installed, so where the pages of the printed dashboard end is checked through its rules only');
+      else ok('Q15, dashboard as a Letter PDF, ' + runs + ' lengths: no heading is left at the end of a page without what it names, and no row of a table is alone on a page', runs >= 19 && most >= 2 && apart.length === 0, JSON.stringify(apart));
+      if (tool) ok('Q15, dashboard as a Letter PDF: the class code and the key are nowhere on it', texts.indexOf(F.code) < 0 && texts.indexOf(F.key) < 0 && /Class totals/.test(texts));
+      await p.evaluate(() => document.getElementById('q15-pad') && document.getElementById('q15-pad').remove());
+      await p.emulateMedia({ media: 'screen' });
+      await T.ctx.close();
+      // a phone: "Show answers" has the page's disclosure mark, and every disclosure is a 44 px tap target
+      for (const c of [{ tag: '390 px', viewport: { width: 390, height: 844 } }, { tag: '390 px, dark', viewport: { width: 390, height: 844 }, dark: true }]) {
+        const P = await dash(F, c), q = P.page;
+        await q.click('#t-unit-linear-equations');
+        await q.click('#t-skill-lin-distribute');
+        await q.waitForSelector('#t-answers');
+        const a = await q.evaluate(() => { const s = document.querySelector('#t-answers > summary'), b = getComputedStyle(s, '::before'), o = getComputedStyle(document.querySelector('#t-how > summary'), '::before'); const f = (x) => [x.content, x.borderLeftWidth, x.borderLeftStyle, x.borderTopWidth, x.transform].join(); return { mine: f(b), other: f(o), drawn: parseFloat(b.borderLeftWidth) > 4, open: s.parentNode.open }; });
+        ok('Q15 (' + c.tag + '): "Show answers" starts closed with the same drawn triangle as the other folds of the page', a.drawn && a.mine === a.other && !a.open, JSON.stringify(a));
+        const all = await summariesOf(q);
+        ok('Q15 (' + c.tag + '): every disclosure of the dashboard is at least 44 px tall and has its mark; no sideways scroll with all of them open', summariesOk(all, 5) && all.some((x) => x.words === 'Show answers') && (await q.evaluate(() => document.documentElement.scrollWidth <= innerWidth)), JSON.stringify(all));
+        await P.ctx.close();
+      }
     }
     // 8 in other widths: a smaller laptop, large text, a tall skill list: never a tall card beside a short one
     for (const c of [{ tag: '1024 px', viewport: { width: 1024, height: 768 } }, { tag: '1366 px, Extra large text', xl: true }, { tag: '1280 px, letters 8% wider', viewport: { width: 1280, height: 720 }, css: WIDE }]) {
@@ -20510,6 +20718,11 @@ async function feel44Checks(browser) {
     p = await ph();
     ok(tag + ': a data problem says "' + L['placeholder-data'] + '"', p === L['placeholder-data'], p);
     if (phone) { const fw = await fits(); ok(tag + ': that grey text is no wider than the equation example it replaces', fw === true, String(fw)); }
+    // (step A2) a question answered with a word: never "First, like 7x = 28"
+    await customProblem(page, 'Is the sequence 6, 12, 24, 48, … arithmetic or geometric?');
+    p = await ph();
+    ok(tag + ': a question answered with a word says "' + L['placeholder-data-word'] + '"', p === L['placeholder-data-word'], p);
+    await customProblem(page, 'Find the range of 4, 8, 9, 15.');
     await page.fill('#line-0', 'range = 15 − 4');
     await press('#btn-add');
     await page.fill('#line-1', 'range = 12');
@@ -22762,6 +22975,7 @@ let browser;
   if (process.env.E2E_ONLY === 'controls') { await controlsChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'ladder') { await ladderChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'win') { await winChecks(browser); await finish(); return; }
+  if (process.env.E2E_ONLY === 'es-lines') { await esLinesChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'trail') { await trailChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'shipped') { await shippedChecks(browser); await finish(); return; }
   // E2E_ONLY=frame runs the one frame of the other ways to practice alone ("Trail", step R8)
@@ -26742,7 +26956,7 @@ let browser;
       await page.click('#diag-start');
       ok('check-up: question 1, focus on the answer box, labelled, with the problem', await page.evaluate(() => document.activeElement.id === 'diag-answer' &&
         document.getElementById('diag-count').textContent === 'Question 1 of up to 17' && document.activeElement.getAttribute('aria-label') === 'Your final answer' &&
-        document.getElementById('diag-problem').textContent.length > 5));
+        (document.getElementById('diag-story') || document.getElementById('diag-problem')).textContent.length > 5));
       await page.fill('#diag-answer', '%%%');
       await page.press('#diag-answer', 'Enter');
       ok('check-up: an answer it can\'t read: a kind note, the same question', (await text(page, '#tree-diag')).includes('I can’t read that yet.') &&   // (review: the example fits the question's shape, so only the first sentence is fixed)
@@ -27341,10 +27555,10 @@ let browser;
       let c = await cardInfo(page, '#ho-card');
       ok('hand-off: Enter opens the card right there: an English region "For your teacher" with a Close button, focus on its heading', c && c.role === 'region' && c.lang === 'en' && c.aria === 'For your teacher' && c.close && c.focusTitle &&
         await page.evaluate(() => document.getElementById('ho-show').getAttribute('aria-expanded') === 'true' && document.getElementById('ho-card').closest('#session') !== null), JSON.stringify(c).slice(0, 400));
-      // the full page keeps main's card; its rows are in version 1's words (K09: a clean row gets no default move, "try:" only with a move)
-      ok('hand-off: "Finished alone: 1. With help: 0." and one row for the node, "alone 1, with help 0", no flag and no default move (K09), nothing to recheck yet', c && c.text.includes('Finished alone: 1. With help: 0.') && c.rows.length === 1 &&
-        c.rows[0].skill === 'lin-distribute' && c.rows[0].text.includes(NAME('lin-distribute')) && c.rows[0].text.includes('alone 1, with help 0') &&
-        !c.rows[0].text.includes('try:') && c.rows[0].flags === '' && c.text.includes('Recheck on paper another day: none yet.'), JSON.stringify(c).slice(0, 600));
+      // the full page keeps main's card; its rows are in version 1's words (K09: a clean row gets no default move, "Try:" only with a move), a short labelled line each (Step Q15)
+      ok('hand-off: "Finished alone: 1. With help: 0." and one row for the node, "Solved: alone 1, with help 0", no flag and no default move (K09), nothing to recheck yet', c && c.text.includes('Finished alone: 1. With help: 0.') && c.rows.length === 1 &&
+        c.rows[0].skill === 'lin-distribute' && c.rows[0].text.includes(NAME('lin-distribute')) && c.rows[0].text.includes('Solved: alone 1, with help 0') &&
+        !/try:/i.test(c.rows[0].text) && c.rows[0].flags === '' && c.text.includes('Recheck on paper another day: none yet.'), JSON.stringify(c).slice(0, 600));
       // close by keyboard: focus back on the button
       await page.focus('#ho-close');
       await page.keyboard.press('Enter');
@@ -27361,8 +27575,8 @@ let browser;
       c = await cardInfo(page, '#ho-card');
       const r2 = c && c.rows.find((r) => r.skill === 'lin-vars-both-sides');
       // K09: one slip fixed with no help asked is no gap (two or more are), so no row is flagged
-      ok('hand-off: a flagged line fixed alone: the node worked lists "came up: <label> (1; fixed with no help asked 1)", no flag for one slip (K09)', !!r2 && r2.text.includes('alone 1, with help 0') &&
-        r2.text.includes('came up: ' + PDATA.mistakeById('move-term-sign').label + ' (1; fixed with no help asked 1)') && r2.flags === '', JSON.stringify(r2));
+      ok('hand-off: a flagged line fixed alone: the node worked lists "Came up: <label> (1; fixed with no help asked 1)", no flag for one slip (K09)', !!r2 && r2.text.includes('alone 1, with help 0') &&
+        r2.text.includes('Came up: ' + D_LABEL(PDATA, 'move-term-sign') + ' (1; fixed with no help asked 1)') && r2.flags === '', JSON.stringify(r2));
       ok('hand-off: "Finished alone: 2." and no row flagged yet (K09)', c && c.text.includes('Finished alone: 2. With help: 0.') && c.rows.every((r) => !r.flags), JSON.stringify(c && c.rows.map((r) => r.skill + ':' + r.flags)));
       ok('hand-off: the card has none of the typed problem or work, no dates and no student lines', c && !/1234|9999|8700|8765|\d{4}-\d{2}-\d{2}|[=]/.test(c.text) && !c.text.includes('2x − 7'), c && c.text.slice(0, 400));
       // the row's button opens the node on the tree (reuses the tree's own pick)
@@ -27398,11 +27612,11 @@ let browser;
       const r3 = c && c.rows.find((r) => r.skill === 'lin-distribute');
       // K09: rapid hints are a plain fact under Details, never a flag on the card; the gap is the same foundation slip twice or more
       ok('hand-off: lin-distribute: the slip three times, help up to hint 4 of 5, flags same-mistake and the gap (no rapid-hints on the card), the mistake\'s own move first', !!r3 &&
-        r3.text.includes('came up: ' + PDATA.mistakeById('distribute-negative').label + ' (3; fixed with no help asked 0)') && r3.text.includes('hints up to 4 of 5') && r3.flags === 'same-mistake prerequisite-gap' &&
-        r3.text.includes('the same mistake 3 times') && r3.text.includes('the same foundation slip came up more than once') && !r3.text.includes('rapid hint clicks') && r3.text.includes('try: draw the area model together, then watch one problem'), JSON.stringify(r3));
+        r3.text.includes('Came up: ' + D_LABEL(PDATA, 'distribute-negative') + ' (3; fixed with no help asked 0)') && r3.text.includes('hints up to 4 of 5') && r3.flags === 'same-mistake prerequisite-gap' &&
+        r3.text.includes('the same mistake 3 times') && r3.text.includes('the same foundation slip came up more than once') && !r3.text.includes('rapid hint clicks') && r3.text.includes('Try: draw the area model together, then watch one problem'), JSON.stringify(r3));
       // (review fix c) the slip's home skill, never worked on, gets no row of its own; the row worked on prints its flagged lines
-      ok('hand-off: no row for the slip\'s home skill (found-distribute-negative, reached only by a stumble); the row worked on says "lines flagged n"', c && !c.rows.some((r) => r.skill === 'found-distribute-negative') &&
-        /lines flagged [1-9]\d*/.test(r3 ? r3.text : '') && c.rows.every((r) => !/alone 0, with help 0; no hints asked/.test(r.text) || /lines flagged|came up/.test(r.text)), JSON.stringify(c && c.rows.map((r) => r.skill + ': ' + r.text.slice(0, 120))));
+      ok('hand-off: no row for the slip\'s home skill (found-distribute-negative, reached only by a stumble); the row worked on says "Lines flagged: n"', c && !c.rows.some((r) => r.skill === 'found-distribute-negative') &&
+        /Lines flagged: [1-9]\d*/.test(r3 ? r3.text : '') && c.rows.every((r) => !/alone 0, with help 0 Help used: none/.test(r.text) || /Lines flagged|Came up/.test(r.text)), JSON.stringify(c && c.rows.map((r) => r.skill + ': ' + r.text.slice(0, 120))));
       await page.click('#ho-close');
       // the tutor view: the same card and the node marker
       await page.click('#view-tab-tree');
@@ -27523,8 +27737,8 @@ let browser;
       const row = await page.evaluate(() => { const li = document.querySelector('#ho-card-tutor .ho-rows li[data-skill="lin-distribute"]'); return li ? { flags: li.dataset.flags, text: li.textContent } : null; });
       // K09: hint speed is a plain fact in the row's words ("next hint asked within 5 seconds: n times"), never a flag on the card
       // (Teacher notes keep the full card: its row carries every flag, the hint speed in K09's words)
-      if (!waitAfter) ok('hand-off fixes (d): a slow coach (6 s a hint) and a student who asks the moment each hint lands: rapid-hints in Teacher notes, "next hint asked within 5 seconds"', !!row && row.flags.split(' ').includes('rapid-hints') && /next hint asked within 5 seconds: [1-9]/.test(row.text) && row.text.includes('hints up to 4 of 5'), JSON.stringify(row));
-      else ok('hand-off fixes (d): the same student waiting 5.5 s after each hint lands: no "next hint asked within" fact', !!row && !row.flags.split(' ').includes('rapid-hints') && !/next hint asked within/.test(row.text) && row.text.includes('hints up to 4 of 5'), JSON.stringify(row));
+      if (!waitAfter) ok('hand-off fixes (d): a slow coach (6 s a hint) and a student who asks the moment each hint lands: rapid-hints in Teacher notes, "Next hint asked within 5 seconds: n times"', !!row && row.flags.split(' ').includes('rapid-hints') && /Next hint asked within 5 seconds: [1-9]/.test(row.text) && row.text.includes('hints up to 4 of 5'), JSON.stringify(row));
+      else ok('hand-off fixes (d): the same student waiting 5.5 s after each hint lands: no "next hint asked within" fact', !!row && !row.flags.split(' ').includes('rapid-hints') && !/next hint asked within/i.test(row.text) && row.text.includes('hints up to 4 of 5'), JSON.stringify(row));
       ok('hand-off fixes (d): no page errors (' + waitAfter + ' ms)', errors.length === 0, errors.join(' | '));
       await ctx.close();
     }
@@ -28227,7 +28441,7 @@ let browser;
       // the teacher card picks the flag up by itself
       await teacherSwitch(page, '#tree-tutor', true);
       const row = await page.evaluate((x) => { const li = document.querySelector('#ho-card-tutor .ho-rows li[data-skill="' + x + '"]'); return li ? { flags: li.dataset.flags, words: li.querySelector('.ho-row__words').textContent } : null; }, SK);
-      ok('guard: the teacher card\'s row says stuck and the prerequisite-first move', row && /\bstuck\b/.test(row.flags) && row.words.includes('flag: stuck (many tries, no solve alone)') && row.words.includes('try: go one skill down the tree: practice the prerequisite first'), JSON.stringify(row));
+      ok('guard: the teacher card\'s row says stuck and the prerequisite-first move', row && /\bstuck\b/.test(row.flags) && row.words.includes('Flag: stuck (many tries, no solve alone)') && row.words.includes('Try: go one skill down the tree: practice the prerequisite first'), JSON.stringify(row));
       await teacherSwitch(page, '#tree-tutor', false);
       // no lockout: the skill still opens from the tree, and the coach box leads with the warm-up before hint 1
       await practiceFromTree(page, SK);
@@ -29013,6 +29227,7 @@ let browser;
   await controlsChecks(browser);   // "Trail", step R2: the button looks, Check's fixed look, states, headings, the calm sample
   await ladderChecks(browser);   // "Trail", step R4: one help ladder per moment
   await winChecks(browser);   // "Trail", step R5: the solved band, a finished skill's block, the numbers that add up
+  await esLinesChecks(browser);   // step A2: an answer in words is in Spanish wherever the page writes the line
   await trailChecks(browser);   // "Trail", step R6: the check-up's trail and cards, the session's bar and its one column
   await frameChecks(browser);   // "Trail", step R8: the one frame of the other ways to practice and the asking steps
   await feel49Checks(browser);   // feel review 4.9 (the tree tab's folds): ran only by name until step R5
@@ -31092,6 +31307,91 @@ async function shippedChecks(browser) {
 // added, the ledger's rows add up to its total, and each is compared here with the XP the tree tab shows, in English
 // and Spanish. Reduced motion; forced colors; 320 px with letters 8% wider. The session's closing screen. E2E_ONLY=win
 // runs these checks alone.
+// ------------------------------------------------ step A2: an answer in words is in Spanish wherever the page writes the line
+// "median = 13", "geometric" and "through (−7, 0) and (−7, 3)" are the bank's own lines. The Spanish page writes them in
+// Spanish (src/examples.js esLine) in the sample work, a worked example, a Quick review's worked lines and "Find the
+// mistake", and reads them the same way. E2E_ONLY=es-lines
+async function esLinesChecks(browser) {
+  const PDATA = require('../src/problems.js'), RVN = require('../src/review.js'), FND = require('../src/find.js'), EXN = require('../src/examples.js'), STR = require('../src/strings.js'), SCODE = require('../src/savecode.js');
+  const byId = Object.fromEntries(PDATA.problems.map((p) => [p.id, p])), textOf = (p) => p.target || p.text;
+  const WORDS = { none: STR.es['warm-ans-none'], all: STR.es['warm-ans-all'], noneReal: STR.es['sol-ans-none-real'] }, es = (l, p) => EXN.esLine(l, textOf(p), WORDS);
+  const EN = /\b(?:median|mean|mode|range|through|and|arithmetic|geometric|neither|the|is|answer|line)\b/i;
+  // the letters alone: the page draws a power raised and a minus long
+  const plain = (x) => String(x).replace(/[\s^()]/g, '').replace(/[-−]/g, '−');
+  const { page, ctx, errors } = await newPage(browser, { query: '?lang=es', viewport: { width: 390, height: 844 } });
+  const openBank = async (id) => {
+    const p = byId[id], tab = p.story ? 'word' : p.topic;
+    if (await page.evaluate(() => document.getElementById('view-practice').hidden)) await page.click('#view-tab-practice');
+    await page.click('#tab-' + tab);
+    if (!(await page.$('.problem-btn[data-id="' + id + '"]'))) await page.click('#more-practice');
+    await page.click('.problem-btn[data-id="' + id + '"]');
+  };
+  for (const id of ['pool-seq-identify-type-10', 'pool-stat-mean-median-20', 'pool-linf-horizontal-vertical-10']) {
+    const p = byId[id], want = p.sample.map((l) => es(l, p));
+    await openBank(id);
+    await page.click('#btn-example');
+    await page.waitForSelector('.exm-steps li');
+    const v = await page.evaluate(() => ({ problem: document.getElementById('problem-line').innerText, lines: Array.from(document.querySelectorAll('.exm-steps .exm-line')).map((e) => e.innerText) }));
+    ok('es lines, ' + id + ': the problem and every line of its worked example have no English word', !EN.test(v.problem) && v.lines.length > 0 && !v.lines.some((l) => EN.test(l)), JSON.stringify(v));
+    await page.click('#btn-example').catch(() => {});
+    await moreClick(page, '#btn-sample');
+    const got = await page.evaluate(() => Array.from(document.querySelectorAll('#lines input[id^="line-"]')).map((e) => e.value));
+    ok('es lines, ' + id + ': the sample work on the sheet is in Spanish (' + want.join(' / ') + ')', got.join('\n') === want.join('\n') && want.join() !== p.sample.join(), JSON.stringify(got));
+    await page.click('#btn-check');
+    const fb = await page.evaluate(() => document.getElementById('feedback').innerText);
+    ok('es lines, ' + id + ': the checker reads it as the same sample: line ' + (p.plant + 1) + ' is the one to look at', fb.includes(STR.es['look-t'].replace('{n}', p.plant + 1)), fb.slice(0, 160));
+  }
+  // a review and a round of "Find the mistake" on skills whose answers are words
+  const DONE = ['stat-mean-median', 'stat-dot-plot-histogram', 'stat-std-dev'], day = '2026-01-05';
+  const codeOf = (done) => SCODE.encode({ day, done, fresh: Object.fromEntries(done.map((id) => [id, day])), xp: 0, streak: 0, freezes: 0, abilities: [], solved: 3, quests: 0 });
+  await page.click('#view-tab-tree');
+  await page.fill('#save-input', codeOf(DONE));
+  await page.press('#save-input', 'Enter');
+  await page.click('#rv-start');
+  let read = 0, inWords = 0;
+  const left = [];
+  for (let i = 0; i < 6 && await page.$('#rv-answer'); i++) {
+    const p = byId[await page.$eval('#rv-title', (e) => e.dataset.key)];
+    await page.fill('#rv-answer', reviewMiss(RVN, p));
+    await page.press('#rv-answer', 'Enter');
+    if (await page.$('#rv-worked')) {
+      const got = await page.$$eval('#rv-worked .rv-worked__line', (l) => l.map((e) => e.innerText)), bank = RVN.worked(p).map((w) => w.line);
+      got.forEach((l, k) => { read++; if (es(bank[k], p) !== bank[k]) inWords++; if (EN.test(l) || plain(l) !== plain(es(bank[k], p))) left.push(p.id + ': ' + l); });
+    }
+    await page.click('#rv-next');
+  }
+  ok('es lines, Quick review: the worked lines are in Spanish (' + read + ' read, ' + inWords + ' with an answer in words)', read > 3 && inWords > 1 && !left.length, left.join('; '));
+  ok('es lines: no page errors', errors.length === 0, errors.join(' | '));
+  await ctx.close();
+  // the one item whose slip is an answer in words: "media = 155/5 = 31", then "mediana = 4"
+  const F = await newPage(browser, { query: '?lang=es', viewport: { width: 390, height: 844 } }), fp = F.page, it = FND.item(byId['pool-stat-mean-median-20'], { es: STR.es.mistakes });
+  await fp.click('#view-tab-tree');
+  await fp.fill('#save-input', codeOf(['stat-mean-median']));
+  await fp.press('#save-input', 'Enter');
+  await fp.waitForSelector('#save-note');
+  await fp.click('#view-tab-practice');
+  await fp.click('#tab-find');
+  await fp.waitForSelector('#find[data-phase="list"][data-ready="true"]');
+  await fp.click('.find-skill[data-skill="stat-mean-median"]');
+  await fp.waitForSelector('#find[data-phase="spot"]');
+  const want = it.lines.map((l) => es(l, byId[it.id])), n = it.slip + 1;
+  const fd = await fp.evaluate(() => ({ lines: Array.from(document.querySelectorAll('#find-lines .find-line__text')).map((e) => e.innerText), labels: Array.from(document.querySelectorAll('#find-lines button')).map((e) => e.getAttribute('aria-label')) }));
+  ok('es lines, Find the mistake: each line, and what a screen reader hears for it, is in Spanish (' + want.join(' / ') + ')', fd.lines.join('\n') === want.join('\n') && !fd.lines.concat(fd.labels).some((l) => EN.test(l)) && fd.labels.every((l, k) => l.includes(want[k])), JSON.stringify(fd));
+  await fp.click('#find-line-' + n);
+  await fp.waitForSelector('#find[data-phase="label"]');
+  await fp.click('.find-choice[data-id="' + it.mistake + '"]');
+  await fp.waitForSelector('#find[data-phase="say"]');
+  await fp.fill('#find-words', 'primero se ordena la lista');
+  await fp.click('#find-say-go');
+  await fp.waitForSelector('#find[data-phase="fix"]');
+  const tryFix = async (line) => { if (line !== null) await fp.fill('#find-fix', line); await fp.press('#find-fix', 'Enter'); await fp.waitForFunction(() => !!document.getElementById('find-msg')); return fp.evaluate(() => ({ box: (document.getElementById('find-fix') || {}).value, key: document.getElementById('find-msg').dataset.key, phase: document.getElementById('find').dataset.phase, side: Array.from(document.querySelectorAll('#find-side .find-side__line')).map((e) => e.innerText) })); };
+  const box = await fp.inputValue('#find-fix'), a = await tryFix(null), b = await tryFix(want[0]), c = await tryFix('mediana = 35');
+  ok('es lines, Find the mistake: the fix box starts with the line in Spanish; the same line, or line 1 said again, is not a fix', box === want[it.slip] && a.key === 'find-fix-change' && b.key === 'find-fix-same' && b.phase === 'fix', JSON.stringify([box, a, b]));
+  ok('es lines, Find the mistake: the line written right finishes it, with both lines side by side in Spanish', c.phase === 'after' && c.side.join() === want[it.slip] + ',mediana = 35', JSON.stringify(c));
+  ok('es lines, Find the mistake: no page errors', F.errors.length === 0, F.errors.join(' | '));
+  await F.ctx.close();
+}
+
 async function winChecks(browser) {
   const STR = require('../src/strings.js'), ENG = require('../src/engine.js'), CFG = require('../src/tree-config.js'), PDATA = require('../src/problems.js');
   const byId = Object.fromEntries(PDATA.problems.map((p) => [p.id, p]));
@@ -31266,6 +31566,142 @@ async function winChecks(browser) {
       v.chipXp === XP.solvedWithHelp && v.chipXp > 0 && v.xpLine === fill(lang, 'game-xp-help', { n: XP.solvedWithHelp }) && v.total === null && x1 - x0 === XP.solvedWithHelp + XP.attempt && !!v.next && v.next.after === 'band', JSON.stringify(v));
     ok('win (' + lang + '), with help: the pips never stand with a bare "0 of 3": their caption says why this solve does not count and that the next ones can: "' + (v.pips && v.pips.words) + '"',
       !!v.pips && v.pips.n === 0 && v.pips.on === 0 && v.pips.why === 'help' && v.pips.words === STR[lang]['band-why-help'] && !/\b0\b/.test(v.pips.words) && v.own <= 2 && errors.length === 0, JSON.stringify(v.pips) + errors.join('|'));
+    await ctx.close();
+  }
+  // ---- C1b. a warm-up (step A2, `warmOnly`): plain arithmetic a skill leans on, "Simplify 14 − 5" under "arithmetic or
+  // geometric". It is solved and earns its XP like any other, and the pips' caption says in one kind line that it does not
+  // count for the skill yet, and nothing else on the card says it again; the skill's own question, solved next, is the
+  // first that counts. EN on a laptop, ES on a phone
+  for (const c of [{ lang: 'en', vp: { width: 1366, height: 768 } }, { lang: 'es', vp: { width: 390, height: 844 }, touch: true }]) {
+    const { page, ctx, errors } = await newPage(browser, { viewport: c.vp, query: c.lang === 'es' ? '?lang=es' : '', touch: !!c.touch });
+    const WARM = PDATA.problems.find((p) => p.warmOnly && !p.story && p.skills[0] === 'seq-identify-type'), OWN = PDATA.problems.find((p) => !p.warmOnly && p.story && p.pool && p.skills[0] === 'seq-identify-type' && !/geometric\?/.test(p.story));
+    const openPool = async (p) => {
+      await page.evaluate((t) => { for (let q = document.getElementById('tab-' + t); q; q = q.parentElement) if (q.tagName === 'DETAILS' && !q.open) q.open = true; }, p.story ? 'word' : p.topic);
+      await page.click('#tab-' + (p.story ? 'word' : p.topic));
+      if (!(await page.$('.problem-btn[data-id="' + p.id + '"]:visible'))) await page.click('#more-practice');
+      await page.click('.problem-btn[data-id="' + p.id + '"]');
+    };
+    const work = async (p) => { for (let i = 0; i < p.solution.length; i++) { if (!(await page.$('#line-' + i))) await page.click('#btn-add'); await page.fill('#line-' + i, p.solution[i]); } await page.click('#btn-check'); await page.waitForSelector('#feedback-body > .solved-band'); await settle(page); };
+    const says = STR[c.lang]['band-why-warm'], tag = 'win (' + c.lang + ', ' + c.vp.width + ' px), a warm-up: ';
+    const x0 = await hudXp(page);
+    await openPool(WARM); await work(WARM);
+    const v = await band(page);
+    ok(tag + '"' + WARM.text + '" solved alone: the caption beside the pips says why it does not count ("' + (v.pips && v.pips.words) + '"), none of the ' + (v.pips && v.pips.need) + ' pips is on',
+      !!v.pips && v.pips.why === 'warm' && v.pips.words === says && v.pips.n === 0 && v.pips.on === 0 && v.own <= 2 && v.block === null && !v.wide, JSON.stringify(v.pips));
+    const once = await page.evaluate((w) => ({ card: document.getElementById('feedback').innerText.split(w).length - 1, strip: (document.getElementById('tree-strip') || {}).innerText || '', naming: !!document.querySelector('#us-wait, [data-fk="nm-open"]') }), says);
+    ok(tag + 'the card says it once, "What you just practiced" has no count for it, and naming its skills is not offered', once.card === 1 && !/\b[0-9] (of|de) [0-9]\b/.test(once.strip) && !once.naming, JSON.stringify(once));
+    const x1 = await hudXp(page);
+    ok(tag + 'the solve earns what any solve does: +' + XP.solvedAlone + ' for it and +' + XP.attempt + ' for the first Check (' + x0 + ' to ' + x1 + ')', v.chipXp === XP.solvedAlone && x1 - x0 === XP.solvedAlone + XP.attempt, JSON.stringify([x0, x1, v.chipXp]));
+    await openPool(OWN); await work(OWN);
+    const w = await band(page);
+    ok(tag + 'then the skill\'s own question ("' + OWN.story.slice(0, 60) + '…"): it counts, and it is the first that does (' + (w.pips && w.pips.n) + ' of ' + (w.pips && w.pips.need) + ': "' + (w.pips && w.pips.words) + '")',
+      !!w.pips && w.pips.n === 1 && w.pips.on === 1 && w.pips.why === null && w.pips.words !== says, JSON.stringify(w.pips));
+    // the note after a story's hidden arithmetic (`[uses …]`, for the checker alone) is on no screen, the teacher view's row included
+    await teacherSwitch(page, '#teacher-toggle', true);
+    const row = await page.evaluate(() => { const b = document.body.cloneNode(true); b.querySelectorAll('script').forEach((x) => x.remove()); const h = b.innerHTML; return { uses: /\[\s*uses/i.test(h), row: /Equation \(hidden from the student\)/.test(h) }; });
+    ok(tag + 'the teacher view shows the story\'s hidden arithmetic without the checker\'s own note', /\[uses /.test(OWN.target) && row.row && !row.uses && errors.length === 0, JSON.stringify(row) + errors.join('|'));
+    await ctx.close();
+  }
+  // ---- C1c. the same on the Skill tree tab (step R7): two warm-ups of an open skill solved alone. Its drawer lists what is
+  // left with nothing ticked ("Solve 3 on your own: 0 of 3"), its card has no pip and no "Working on it", its region has as
+  // many skills done as before, and today's quest ("Solve 2 problems with no hints: …") stands at 0; the skill's own
+  // question, solved next, is the first that moves the three of them
+  for (const c of [{ lang: 'en', vp: { width: 1366, height: 768 } }, { lang: 'es', vp: { width: 390, height: 844 }, touch: true }]) {
+    const { page, ctx, errors } = await newPage(browser, { viewport: c.vp, query: c.lang === 'es' ? '?lang=es' : '', touch: !!c.touch });
+    const ID = 'stat-mean-median', MAP = require('../data/skills.json'), day = await page.evaluate(() => { const d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); });
+    const need = [], under = (id) => MAP.find((k) => k.id === id).prerequisites.forEach((x) => { if (!need.includes(x)) { need.push(x); under(x); } });
+    under(ID);
+    const code = require('../src/savecode.js').encode({ day, done: need, fresh: Object.fromEntries(need.map((id) => [id, day])), xp: 40, streak: 0, freezes: 0, abilities: [], solved: 3, quests: 0 });
+    await page.click('#view-tab-tree'); await page.fill('#save-input', code); await page.press('#save-input', 'Enter'); await page.waitForSelector('#save-note');
+    const mine = PDATA.problems.filter((p) => p.pool && p.skills[0] === ID), WARM = mine.filter((p) => p.warmOnly && !p.story).slice(0, 2), OWN = mine.find((p) => !p.warmOnly && !p.story);
+    const solve = async (p) => {
+      await page.click('#view-tab-practice');
+      await page.evaluate((t) => { for (let q = document.getElementById('tab-' + t); q; q = q.parentElement) if (q.tagName === 'DETAILS' && !q.open) q.open = true; }, p.topic);
+      await page.click('#tab-' + p.topic);
+      if (!(await page.$('.problem-btn[data-id="' + p.id + '"]:visible'))) await page.click('#more-practice');
+      await page.click('.problem-btn[data-id="' + p.id + '"]');
+      for (let i = 0; i < p.solution.length; i++) { if (!(await page.$('#line-' + i))) await page.click('#btn-add'); await page.fill('#line-' + i, p.solution[i]); }
+      await page.click('#btn-check'); await page.waitForSelector('#feedback-body > .solved-band'); await settle(page);
+    };
+    const tree = async () => {
+      await page.click('#view-tab-tree');
+      await page.evaluate((id) => { location.hash = '#branch-' + id; }, MAP.find((k) => k.id === ID).unit);   // (its region first: the same hash twice would not open the drawer again)
+      await settle(page);
+      await page.evaluate((id) => { location.hash = '#skill-' + id; }, ID);
+      await page.waitForSelector('#tree-details [data-todo="own"]');
+      return page.evaluate((id) => {
+        const d = document.getElementById('tree-details'), words = (e) => (e ? e.textContent.replace(/\s+/g, ' ').trim() : null), n = document.querySelector('#tree-explorer .te-node[data-id="' + id + '"] .tree-node');
+        return { todo: Array.from(d.querySelectorAll('.tree-check')).map((e) => e.dataset.todo + ':' + e.dataset.done).join(' '), own: words(d.querySelector('[data-todo="own"]')), kind: words(d.querySelector('.tree-status__kind')), status: n.dataset.status, card: words(n),
+          pips: document.querySelectorAll('#tree-explorer .te-node[data-id="' + id + '"] .te-dot.is-on').length, quest: words(document.querySelector('.you-quest__count')), questFor: words(document.querySelector('#tree-quest .quest-list li')) };
+      }, ID);
+    };
+    const tag = 'win (' + c.lang + ', ' + c.vp.width + ' px), warm-ups on the tree tab: ', say = (k, o) => fill(c.lang, k, o), name = c.lang === 'es' ? require('../data/skills-es.json')[ID].name : MAP.find((k) => k.id === ID).name;
+    await solve(WARM[0]); await tree();   // (the quest names the skill worked on, from here)
+    await solve(WARM[1]);
+    const a = await tree();
+    ok(tag + '"' + WARM.map((p) => p.text).join('" and "') + '" solved alone: the drawer lists what is left with nothing ticked ("' + a.own + '"), and the card has no pip and is still "' + STR[c.lang]['tree-st-open'] + '"',
+      a.todo.length > 0 && !/true/.test(a.todo) && a.own === say('tree-do-own', { n: 0, need: 3 }) && a.kind === null && a.status === 'open' && a.pips === 0 && !/[1-9] (of|de) 3/.test(a.card), JSON.stringify(a));
+    ok(tag + 'today\'s quest is for the skill and stands at 0 ("' + a.quest + '")', !!a.questFor && a.questFor.includes(name) && a.quest === say('quest-count', { n: 0, need: CFG.game.quest.problems }), JSON.stringify([a.quest, a.questFor, name]));
+    await solve(OWN);
+    const b = await tree();
+    ok(tag + 'then the skill\'s own question ("' + OWN.text + '"): the first tick of the count ("' + b.own + '"), one pip, and the quest at 1', b.own === say('tree-do-own', { n: 1, need: 3 }) && b.pips === 1 && b.quest === say('quest-count', { n: 1, need: CFG.game.quest.problems }) && errors.length === 0, JSON.stringify(b) + errors.join('|'));
+    await ctx.close();
+  }
+  // ---- C1d. "arithmetic or geometric?" with a slip on the way ("9 − 2 = 8", step A2): the coach never says "the arithmetic",
+  // which would name an answer (its leak guard refused the older words, so the student got no hint of her own)
+  for (const lang of ['en', 'es']) {
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 1366, height: 768 }, query: lang === 'es' ? '?lang=es' : '' });
+    const q = lang === 'es' ? '¿La sucesión 2, 9, 16, 23, … es aritmética o geométrica?' : 'Is the sequence 2, 9, 16, 23, … arithmetic or geometric?';
+    await customProblem(page, q);
+    await page.fill('#line-0', '9 − 2 = 8');
+    await page.click('#btn-check');
+    await page.waitForSelector('#lines .row.is-wrong');
+    await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]'); await page.waitForSelector('[data-fk="hint-1"]');
+    const heard = () => page.evaluate(() => document.getElementById('feedback').innerText.replace(/\s+/g, ' ')), ANSWERS = /arithmetic|geometric|aritm[eé]tic|geom[eé]tric/i, line = lang === 'es' ? 'la línea 1' : 'line 1';
+    const said = await heard();
+    ok('win (' + lang + '), arithmetic or geometric, a slip in the work: the slip is "' + STR[lang]['mt-arithmetic-seq'] + '", hint 1 is there, and the coach names neither answer',
+      said.includes(STR[lang]['mt-arithmetic-seq']) && said.includes('?') && !ANSWERS.test(said) && errors.length === 0, said.slice(0, 400) + errors.join('|'));
+    await customProblem(page, q.replace('2, 9, 16, 23', '3, 10, 17, 24'));   // another list: a second try keeps the first slip's hints
+    await page.fill('#line-0', lang === 'es' ? 'ninguna' : 'neither');
+    await page.click('#btn-check');
+    await page.waitForSelector('#lines .row.is-wrong');
+    await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]'); await page.waitForSelector('[data-fk="hint-1"]');
+    const next = await heard(), want = STR[lang]['kh-seq-other-q'].replace('{n}', line);
+    ok('win (' + lang + '), arithmetic or geometric, "neither" when it is one of them: hint 1 asks about the list ("' + want + '")', next.includes(want), next.slice(0, 500));
+    await page.fill('#line-0', '10 − 3 = 7'); await page.click('#btn-add'); await page.fill('#line-1', lang === 'es' ? 'aritmética' : 'arithmetic');
+    await page.click('#btn-check'); await page.waitForSelector('#feedback-body > .solved-band');
+    ok('win (' + lang + '), arithmetic or geometric: the work, then the word, finishes it', errors.length === 0, errors.join('|'));
+    await ctx.close();
+  }
+  // ---- C1e. what the coach asks fits the line (step A2, after step Q3's new question for a number with the other sign):
+  // "does it come out above or below zero?" only when the number written IS the right one with the other sign, never for
+  // −15 − 2 written as −13 (both are below zero), and never about a lone sign ("you wrote −": 4 + 5 written as −9 keeps
+  // the other question, because the whole line would show the digits of the answer). And on a question that is answered
+  // with a number, the slip in the setup is "the numbers the question needs": there is no equation to match
+  for (const lang of ['en', 'es']) {
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 1366, height: 768 }, query: lang === 'es' ? '?lang=es' : '' });
+    const L = STR[lang], CAT = lang === 'es' ? L.mistakes['sign-slip'][1] : PDATA.mistakeById('sign-slip').question;
+    const start = (tpl) => String(tpl).split('{')[0].trim(), mid = (tpl) => String(tpl).split('}').pop().trim();
+    const hint1 = async () => { await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]'); await page.waitForSelector('[data-fk="hint-1"]'); return text(page, '[data-fk="hint-1"]'); };
+    for (const [prob, lines, asks] of [['Simplify −15 − 2', ['−13'], false], ['Simplify (−5)² − 4(1)(−7)', ['25 − 28'], false], ['Simplify 25 − 112', ['87'], true], ['Simplify 4 + 5', ['−9'], false]]) {
+      await customProblem(page, prob);
+      await page.fill('#line-0', lines[0]);
+      await page.click('#btn-check');
+      await page.waitForSelector('#lines .row.is-wrong');
+      const h1 = await hint1(), zero = h1.includes(mid(L['kh-number-sign-q']));
+      ok('win (' + lang + '), "' + prob + '" written as ' + lines[0] + ': hint 1 ' + (asks ? 'asks about the ' + lines[0] + ' and zero' : 'keeps the question about the signs, not "above or below zero"'),
+        zero === asks && (asks ? h1.includes(lines[0]) : h1.includes(start(CAT))) && !/(wrote|escribiste) [−-](?!\d)/.test(h1), h1);
+    }
+    const TW = PDATA.problems.find((p) => p.pool && p.skills[0] === 'stat-two-way-table' && !p.warmOnly && p.mistake === 'word-setup' && p.plant === 0);
+    await page.evaluate(() => { for (let q = document.getElementById('tab-word'); q; q = q.parentElement) if (q.tagName === 'DETAILS' && !q.open) q.open = true; });
+    await page.click('#tab-word');
+    if (!(await page.$('.problem-btn[data-id="' + TW.id + '"]:visible'))) await page.click('#more-practice');
+    await page.click('.problem-btn[data-id="' + TW.id + '"]');
+    await page.fill('#line-0', TW.sample[0]);
+    await page.click('#btn-check');
+    await page.waitForSelector('#lines .row.is-wrong');
+    const v = await text(page, '#feedback-body .verdict p');
+    ok('win (' + lang + '), a question answered with a number ("' + TW.sample[0] + '"): the slip is "' + L['mt-word-setup-number'] + '", never an equation to match', v.includes(L['mt-word-setup-number']) && !v.includes(L['mt-word-setup']) && errors.length === 0, v + errors.join('|'));
     await ctx.close();
   }
   // ---- C2. "Today's session": line 1 done for her. The caption says so; ONE Next in the window (the band's; the

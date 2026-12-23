@@ -249,8 +249,9 @@ let all = s0;
     const p = probById[pid];
     // a meaning question (Part 4, item 14): picked right the first time, then the meaning in the student's words
     const inQ = S.analyzeProblem(p.target || p.text).kind === 'interpret';
-    all = real(all, { type: 'attempt', key: pid, skills: p.skills });
-    all = real(all, Object.assign({ type: 'solved', key: pid, skills: p.skills, help: [], firstMove: moveOf(pid) }, inQ ? { interpret: { firstTry: true, words: true } } : {}));
+    // (a warm-up's own flag goes along, as on the page: step A2)
+    all = real(all, { type: 'attempt', key: pid, skills: p.skills, warmOnly: p.warmOnly });
+    all = real(all, Object.assign({ type: 'solved', key: pid, skills: p.skills, help: [], firstMove: moveOf(pid), warmOnly: p.warmOnly }, inQ ? { interpret: { firstTry: true, words: true } } : {}));
     solvedKeys.add(pid); walk.solves++;
   };
   // a problem in between: never one of the target skill; a done skill's first (review), else an open skill's; a first
@@ -271,7 +272,8 @@ let all = s0;
     for (const id of todo) {
       if (st(all, id) === 'done') continue;
       const v = P.view(cat, all, id, DAY);
-      const left = cat.byId[id].problems.filter((pid) => !solvedKeys.has(pid) && moveOf(pid));
+      // the problems that count first, as the page serves them; the warm-ups after them
+      const left = cat.byId[id].problems.filter((pid) => !solvedKeys.has(pid) && moveOf(pid)).sort((x, y) => (probById[x].warmOnly ? 1 : 0) - (probById[y].warmOnly ? 1 : 0));
       if (!left.length) continue;
       // the next problem of the skill: one whose first move differs from the move just before when one does
       const pid = (v.varied < v.needVaried && left.find((x) => moveOf(x) !== all.lastMove)) || left[0];
@@ -358,6 +360,34 @@ order.forEach((id, i) => {
   ok(st(three, sk) !== 'done' && P.view(cat, three, sk, DAY).clean === 0, 'flipping the answer on three problems never finishes the skill');
 }
 function fill0(r) { return Object.assign({ attempts: [] }, r || {}); }
+// ------------------------------------------------------------------ 4g. warm-up problems (step A2)
+// A problem that is arithmetic a skill leans on, not the skill's own question, carries `warmOnly` (data/problems-pool.json)
+// and the page sends the flag with its events: a solve of one counts toward nothing, for its skill and for the skills of
+// its steps, and the catalog never lets one help a skill to be finished
+{
+  const warm = D.problems.filter((p) => p.warmOnly), w1 = warm[0], sk = w1 && w1.skills[0];
+  ok(warm.length > 0 && warm.every((p) => cat.byId[p.skills[0]].warm[p.id] === true && cat.byId[p.skills[0]].problems.includes(p.id)), `the catalog knows the ${warm.length} warm-ups and still lists them as practice`);
+  ok(can.every((id) => cat.byId[id].problems.filter((pid) => !cat.byId[id].warm[pid]).length >= 3), 'every skill has at least 3 problems that count');
+  const go = (state, ev) => P.step(cat, state, Object.assign({ key: w1.id, skills: w1.skills, today: DAY }, ev));
+  let x = go(P.init(), { type: 'attempt', warmOnly: true });
+  x = go(x, { type: 'solved', help: [], used: ['found-integer-add-sub'], warmOnly: true });
+  const v = P.view(cat, x, sk, DAY);
+  ok(v.clean === 0 && v.helped === 0 && v.varied === 0 && v.spaced === 0 && v.attempts === 0 && P.view(cat, x, 'found-integer-add-sub', DAY).clean === 0, `a warm-up solved alone leaves "on your own" where it was (${v.clean})`);
+  const y = go(go(P.init(), { type: 'attempt' }), { type: 'solved', help: [] });
+  ok(P.view(cat, y, sk, DAY).clean === 1, 'the same events with no flag count, as for every other problem (the check can fail)');
+  ok(x.lastMove === null && x.recent.length === 1, 'the order of tries is kept (a warm-up is a problem in between for other skills)');
+  ok(P.view(cat, go(x, { type: 'explained', words: 9, warmOnly: true }), sk, DAY).explained === false, 'a step explained after a warm-up is not the skill\'s explanation');
+  ok(P.view(cat, go(P.init(), { type: 'flagged', warmOnly: true }), sk, DAY).flagged === 1, 'a line flagged on a warm-up is still seen ("working on it")');
+  let many = P.init();
+  for (let i = 0; i < 12; i++) many = P.step(cat, P.step(cat, many, { type: 'attempt', key: 'w' + i, skills: [sk], warmOnly: true }), { type: 'solved', key: 'w' + i, skills: [sk], help: [], today: DAY, warmOnly: true });
+  ok(P.view(cat, many, sk, DAY).stuck === false && P.view(cat, many, sk, DAY).clean === 0, 'twelve warm-ups in a row never call the skill stuck, and never finish it');
+  // the catalog: a skill whose problems are warm-ups only can't be finished
+  const mini = [{ id: 'a', unit: 'foundations', prerequisites: [] }], ps = (n, w) => Array.from({ length: n }, (_, i) => ({ id: 'p' + i, skills: ['a'], warmOnly: i < w ? true : undefined }));
+  ok(P.catalog(mini, ps(3, 0), []).byId.a.canFinish && !P.catalog(mini, ps(3, 1), []).byId.a.canFinish && P.catalog(mini, ps(4, 1), []).byId.a.canFinish, 'canFinish counts only the problems that count');
+  // the order the page serves: the ones that count first
+  const byP = Object.fromEntries(D.problems.map((p) => [p.id, p])), ord = P.skillOrder(cat, sk, byP), first = ord.findIndex((id) => byP[id].warmOnly);
+  ok(first > 0 && ord.slice(first).every((id) => byP[id].warmOnly), `a skill's problems are served with the warm-ups last (${first} of ${ord.length} come before them)`);
+}
 console.log(`Reachability walk (real rule, real bank problems): ${walk.order.length} of ${can.length} skills done in ${walk.solves} problems solved (${walk.fillers} of them in between, for spacing or a different first move)`);
 // random events never break the rules
 let seed = 7;
@@ -578,11 +608,27 @@ ok(Object.keys(sx).sort().join() === 'lastMove,lastPrev,recent,skills' && Object
   ok(SC && SC.repeatMistake.times === 2 && SC.repeatMistake.show === 3 && SC.repeatMistake.skip.join() === 'other' && SC.recheck.show === 3, 'the short card\'s numbers live in the handoff config (twice or more, 3 mistakes named, 3 skills named)');
   // an empty visit: the two items that always show
   let K = ho(P.init(), {}).short;
-  ok(Object.keys(K).sort().join() === 'exit,focus,items,recheck,recheckMore,repeats,repeatsMore,totals', `short: these keys only (${Object.keys(K)})`);
+  ok(Object.keys(K).sort().join() === 'exit,focus,items,recheck,recheckMore,repeats,repeatsMore,totals,unfinished', `short: these keys only (${Object.keys(K)})`);
   ok(K.items === 2 && K.totals.alone === 0 && K.totals.helped === 0 && K.exit === null && K.focus === null && K.repeats.length === 0 && K.recheck.length === 0 && K.repeatsMore === 0 && K.recheckMore === 0, `an empty visit: finished and recheck only (${JSON.stringify(K)})`);
   // item 1: the totals, the same numbers as the card's own
   K = ho(tw, {}).short;
   ok(K.totals.alone === 1 && K.totals.helped === 1 && K.items === 2 && K.focus === null, `item 1: finished alone 1, with help 1; a visit with no flag and no check-up names no skill (${JSON.stringify(K)})`);
+  // item 1, its first line (Step Q15): "Started, not finished: n" with the mistake that came up on the most of them
+  const UF = (list, o) => ho(tw, { unfinished: list }, o).short;
+  ok(SC.unfinished && SC.unfinished.show === true && SC.unfinished.last.join() === 'other', 'the unfinished line\'s switch and its last-resort list live in handoff.short');
+  ok(K.unfinished === null && UF([]).unfinished === null && UF('x').unfinished === null && UF([null]).unfinished === null, 'nothing unfinished: no line');
+  K = UF([{ skill: LIN, mistakes: ['distribute-negative', 'arithmetic'] }]);
+  ok(JSON.stringify(K.unfinished) === JSON.stringify({ n: 1, mistake: 'distribute-negative' }) && K.items === 2 && K.totals.alone === 1 && K.totals.helped === 1, `one problem not finished: its mistake that came up most, still two items, the totals as they were (${JSON.stringify(K)})`);
+  ok(JSON.stringify(UF([{ skill: LIN, mistakes: [] }, { skill: LIN }]).unfinished) === JSON.stringify({ n: 2, mistake: null }), 'two not finished with no slip on them: the count alone');
+  ok(UF([{ skill: LIN, mistakes: ['sign-slip', 'arithmetic'] }, { skill: LIN, mistakes: ['arithmetic'] }, { skill: FOUND, mistakes: [] }]).unfinished.mistake === 'arithmetic', 'the mistake on the most of the unfinished problems');
+  ok(UF([{ skill: LIN, mistakes: ['sign-slip'] }, { skill: LIN, mistakes: ['arithmetic', 'combine-sign'] }]).unfinished.mistake === 'arithmetic', 'a tie: the one of the problem worked on last, the one that came up most on it');
+  ok(UF([{ skill: LIN, mistakes: ['other'] }, { skill: LIN, mistakes: ['other'] }, { skill: LIN, mistakes: ['sign-slip'] }]).unfinished.mistake === 'sign-slip' && UF([{ skill: LIN, mistakes: ['other'] }]).unfinished.mistake === 'other', 'a slip the checker could not name is said only when no other came up');
+  ok(UF([{ skill: LIN, mistakes: ['sign-slip'] }], { config: { short: { unfinished: { show: false } } } }).unfinished === null, 'config: the line can be left off');
+  {
+    const two = ho(solve(P.init(), [LIN], 'p'), { unfinished: [{ skill: LIN, mistakes: ['sign-slip'], text: 'Solve 2x = 6', line: '2x = 5' }, { skill: LIN, mistakes: [] }, { skill: FOUND, mistakes: [] }] });
+    ok(rowOf(two, LIN).unfinished === 2 && !('unfinished' in rowOf(ho(tw, {}), LIN)) && two.short.unfinished.n === 3, `a row counts its own skill's unfinished problems, only when there is one (${JSON.stringify(rowOf(two, LIN))})`);
+    ok(!/Solve|2x/.test(JSON.stringify(two)), 'no problem text or work comes through');
+  }
   // item 2: the exit question's slot. Nothing sets it yet; "Today's session" passes extra.exit
   ok(ho(tw, {}).short.exit === null, 'item 2: no exit question, no item');
   K = ho(tw, { exit: { id: LIN, ok: true, sure: 'no', text: 'Solve 2x = 6' } }).short;
@@ -636,8 +682,9 @@ ok(Object.keys(sx).sort().join() === 'lastMove,lastPrev,recent,skills' && Object
   // every feature at once: five items, never more; ids, counts and codes only; pure
   const allX = Object.assign({ checkup: CU, exit: { id: LIN, ok: false }, warmups: [{ skill: LIN, mistake: 'distribute-partial', cleared: false }] }, came(3, 1), { rapid: { [LIN]: 3 } });
   const fullState = solve(many, [LIN], 'p9', [{ kind: 'hint-5', asked: true }]);
+  allX.unfinished = [{ skill: LIN, mistakes: ['distribute-negative'] }];
   K = ho(fullState, allX);
-  ok(K.short.items === 5 && K.short.exit && K.short.focus && K.short.repeats.length === 1 && K.short.recheck.length === 3, `every feature used: five items, never more (${JSON.stringify(K.short)})`);
+  ok(K.short.unfinished.n === 1 && K.short.items === 5 && K.short.exit && K.short.focus && K.short.repeats.length === 1 && K.short.recheck.length === 3, `every feature used: five items, never more (${JSON.stringify(K.short)})`);
   ok(!/Solve|Simplify|[=]|\d{4}-\d{2}-\d{2}/.test(JSON.stringify(K.short)), 'the short card holds no problem text, work or dates');
   ok(JSON.stringify(ho(fullState, allX)) === JSON.stringify(K) && K.rows.length >= 1 && K.checkup.starting.length === 1 && K.checkup.starting[0].id === 'found-unit-rate', 'the short card is computed beside the rows and the check-up row, which stay as they were');
 }

@@ -6,7 +6,7 @@
  *    pool of questions per skill (check-up items from opts.items, skipping the keys in opts.used so a retake gets new
  *    ones; a skill with none left falls back to its practice problems in opts.problems), and the numbers from the
  *    `unlock` section of src/tree-config.js (opts.config overrides them). A question a guess can answer (a kind in the
- *    check-up's `guessKinds`, like a two-word classification) is never in a pool; P.ready is false when the target has
+ *    check-up's `guessKinds`, like a two-word classification) is never in a pool, nor a warm-up (`warmOnly`, step A2); P.ready is false when the target has
  *    no question left, and available(cat, state, id, opts) says whether the page may offer the check at all.
  *  - init() -> an empty record; next(P, state) -> the skill to ask about next, or null when the check is over;
  *    question(P, state, id) -> the question for it (a key, the text, a story); answer(P, state, id, right) -> the next
@@ -73,7 +73,7 @@
       var sk = P.chain[i], list = (items[sk] || []).filter(function (x) { return !used[x.key]; }), c = cat.byId[sk];
       for (j = 0; j < c.problems.length; j++) {
         var p = byProblem[c.problems[j]];
-        if (p && p.text && !p.story && !used['problem:' + p.id] && fair(p.text)) list.push({ key: 'problem:' + p.id, text: p.text, textEs: p.textEs || null, story: null, storyEs: null });
+        if (p && p.text && !p.story && !p.warmOnly && !used['problem:' + p.id] && fair(p.text)) list.push({ key: 'problem:' + p.id, text: p.text, textEs: p.textEs || null, story: null, storyEs: null });
       }
       if (!list.length) list = (items[sk] || []).slice();
       P.pool[sk] = list;

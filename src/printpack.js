@@ -22,6 +22,13 @@
  *     seed, kindOf, prereqs, findOpts (passed to F.pick, e.g. { es } so the Spanish labels pass the leak guard too) }.
  *     The item itself (its lines, the slip and the corrected line, for the teacher's key only) is F.pick's; the page
  *     gets it again with F.item(problem).
+ *
+ * Step Q15, a sheet printed again (the answer key is for the sheet the class has):
+ *   again(last, now) -> true: print the last sheet of its kind again; false: draw a new one. last: { ids, asked, on, seen }
+ *     (its problems, the skills it was asked for, the skills on it, and which of its problems the student had seen by
+ *     then), or null. now: { skills, avoid, key }. With the key: whenever the skills the sheet is on are still among the
+ *     skills asked for, so the key fits the paper even after the student worked on. Without it: the same skills, and none
+ *     of its problems seen since (a plain sheet is always of fresh problems).
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -58,7 +65,7 @@
 
   // a problem fits on paper: it has a worked solution and its kind needs nothing on screen (opts.kindOf reads the kind)
   function printable(p, opts, c) {
-    if (!p || !p.solution || !p.solution.length) return false;
+    if (!p || !p.solution || !p.solution.length || p.warmOnly) return false;   // (never a warm-up on paper, step A2: it is not the skill's own question)
     var kind = opts && opts.kindOf ? opts.kindOf(p) : null;
     return !kind || c.skipKinds.indexOf(kind) < 0;
   }
@@ -182,6 +189,19 @@
     return out;
   }
 
-  return { pick: pick, answer: answer, exitPick: exitPick, findPick: findPick, fitsHalf: function (p, config) { return fitsHalf(p, cfg(config).exit); },
+  function again(last, now) {
+    if (!last || !now) return false;
+    var skills = uniq(now.skills), asked = uniq(last.asked), avoid = now.avoid || {}, seen = last.seen || {};
+    var among = function (list) { return function (id) { return list.indexOf(id) >= 0; }; };
+    if (!asked.length) return false;
+    if (now.key) {
+      var on = uniq(last.on).filter(among(asked));   // (a "Find the mistake" item can be of a skill under the ones asked for)
+      return (on.length ? on : asked).every(among(skills));
+    }
+    return skills.length === asked.length && asked.every(among(skills)) &&
+      (last.ids || []).every(function (id) { return !(own(avoid, id) && avoid[id]) || !!(own(seen, id) && seen[id]); });
+  }
+
+  return { pick: pick, answer: answer, again: again, exitPick: exitPick, findPick: findPick, fitsHalf: function (p, config) { return fitsHalf(p, cfg(config).exit); },
     printable: function (p, opts, config) { return printable(p, opts, cfg(config)); }, defaults: DEFAULTS };
 });

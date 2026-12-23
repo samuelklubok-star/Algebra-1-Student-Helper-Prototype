@@ -3,6 +3,9 @@
  * the shape. The engine checks every line of a quadratic equation (factoring, the zero product rule, square roots,
  * completing the square, the quadratic formula with numbers); the discriminant, the axis of symmetry and the vertex are
  * stories with a numeric target. Original problems only.
+ * `warmOnly: true` (step A2): the problem is arithmetic a skill leans on, or its story hands over the procedure, so it is
+ * a warm-up that counts toward nothing and writes no check-up item; the skill's own questions are
+ * scripts/content-templates-a2.js.
  */
 'use strict';
 const H = require('./content-templates.js').helpers;
@@ -467,54 +470,54 @@ T['quad-formula-irrational'] = [
 
 const discText = (a, b, c) => `(${n(b)})² ${M} 4(${a})(${n(c)})`;
 T['quad-discriminant'] = [
-  { name: 'discriminant', level: 1, topic: 'word', word: true, moves: ['substitute', 'power', 'simplify-number'], make(r) {
+  { name: 'discriminant', level: 1, warmOnly: true, topic: 'word', word: true, moves: ['substitute', 'power', 'simplify-number'], make(r) {
     const a = ri(r, 1, 3), b = nz(r, -7, 7), c = nz(r, -6, 6), D = b * b - 4 * a * c;
     return numStory('How many real solutions', 'Cuántas soluciones reales', `For ${poly(a, b, c)} = 0, find the discriminant b² ${M} 4ac. Its sign tells how many real solutions there are.`, `Para ${poly(a, b, c)} = 0, halla el discriminante b² ${M} 4ac. Su signo dice cuántas soluciones reales hay.`, `Simplify ${discText(a, b, c)}`, [`${b * b} ${M} ${n(4 * a * c)}`.replace(M + ' ' + M, '+ '), n(D)], [`${n(-b * b)} ${M} ${n(4 * a * c)}`.replace(M + ' ' + M, '+ '), n(-b * b - 4 * a * c)], 'negative-square');
   } },
-  { name: 'discriminant, c negative', level: 2, topic: 'word', word: true, moves: ['substitute', 'power', 'simplify-number'], make(r) {
+  { name: 'discriminant, c negative', level: 2, warmOnly: true, topic: 'word', word: true, moves: ['substitute', 'power', 'simplify-number'], make(r) {
     const a = ri(r, 1, 3), b = nz(r, -7, 7), c = -ri(r, 1, 6), D = b * b - 4 * a * c;
     return numStory('A discriminant with a minus', 'Un discriminante con un menos', `For ${poly(a, b, c)} = 0, find the discriminant b² ${M} 4ac. Then say how many real solutions the equation has.`, `Para ${poly(a, b, c)} = 0, halla el discriminante b² ${M} 4ac. Luego di cuántas soluciones reales tiene la ecuación.`, `Simplify ${discText(a, b, c)}`, [`${b * b} + ${-4 * a * c}`, n(D)], [`${b * b} ${M} ${-4 * a * c}`, n(b * b + 4 * a * c)], 'discriminant-sign');
   } },
-  { name: 'no real solutions', level: 3, topic: 'word', word: true, moves: ['substitute', 'power', 'simplify-number'], make(r) {
+  { name: 'no real solutions', level: 3, warmOnly: true, topic: 'word', word: true, moves: ['substitute', 'power', 'simplify-number'], make(r) {
     const a = ri(r, 1, 3), b = nz(r, -4, 4), c = ri(r, 2, 6), D = b * b - 4 * a * c; if (D >= 0) return null;
     return numStory('Below zero', 'Por debajo de cero', `For ${poly(a, b, c)} = 0, find the discriminant b² ${M} 4ac. What does its sign tell you about the real solutions?`, `Para ${poly(a, b, c)} = 0, halla el discriminante b² ${M} 4ac. ¿Qué te dice su signo sobre las soluciones reales?`, `Simplify ${discText(a, b, c)}`, [`${b * b} ${M} ${4 * a * c}`, n(D)], [`${b * b} ${M} ${4 * a * c}`, n(-D)], 'sign-slip');
   } },
-  { name: 'discriminant plain', level: 1, topic: 'number', moves: ['substitute', 'power', 'simplify-number'], steps: ['power', 'simplify-number'], make(r) {
+  { name: 'discriminant plain', level: 1, warmOnly: true, topic: 'number', moves: ['substitute', 'power', 'simplify-number'], steps: ['power', 'simplify-number'], make(r) {
     const a = ri(r, 1, 3), b = nz(r, -7, 7), c = nz(r, -6, 6), D = b * b - 4 * a * c;
     return { text: `Simplify ${discText(a, b, c)}`, solution: [`${b * b} ${M} ${n(4 * a * c)}`.replace(M + ' ' + M, '+ '), n(D)], sample: [`${n(-b * b)} ${M} ${n(4 * a * c)}`.replace(M + ' ' + M, '+ '), n(-b * b - 4 * a * c)], mistake: 'negative-square' };
   } },
-  { name: 'discriminant plain 2', level: 2, topic: 'number', moves: ['substitute', 'power', 'simplify-number'], steps: ['power', 'simplify-number'], make(r) {
+  { name: 'discriminant plain 2', level: 2, warmOnly: true, topic: 'number', moves: ['substitute', 'power', 'simplify-number'], steps: ['power', 'simplify-number'], make(r) {
     const a = ri(r, 2, 4), b = nz(r, -8, 8), c = -ri(r, 1, 6), D = b * b - 4 * a * c;
     return { text: `Simplify ${discText(a, b, c)}`, solution: [`${b * b} + ${-4 * a * c}`, n(D)], sample: [`${b * b} ${M} ${-4 * a * c}`, n(b * b + 4 * a * c)], mistake: 'discriminant-sign' };
   } },
-  { name: 'discriminant plain 3', level: 3, topic: 'number', moves: ['substitute', 'power', 'simplify-number'], steps: ['power', 'simplify-number'], make(r) {
+  { name: 'discriminant plain 3', level: 3, warmOnly: true, topic: 'number', moves: ['substitute', 'power', 'simplify-number'], steps: ['power', 'simplify-number'], make(r) {
     const a = ri(r, 2, 4), b = nz(r, -5, 5), c = ri(r, 3, 7), D = b * b - 4 * a * c; if (D >= 0) return null;
     return { text: `Simplify ${discText(a, b, c)}`, solution: [`${b * b} ${M} ${4 * a * c}`, n(D)], sample: [`${b * b} ${M} ${4 * a * c}`, n(-D)], mistake: 'sign-slip' };
   } }
 ];
 
 T['quad-axis-vertex'] = [
-  { name: 'axis', level: 1, topic: 'word', word: true, moves: ['substitute', 'simplify-number'], make(r) {
+  { name: 'axis', level: 1, warmOnly: true, topic: 'word', word: true, moves: ['substitute', 'simplify-number'], make(r) {
     const a = 1, h = nz(r, -5, 5), b = -2 * a * h, c = ri(r, -9, 9);
     return numStory('The axis of symmetry', 'El eje de simetría', `For y = ${poly(a, b, c)}, find the axis of symmetry: the x value ${M}b/(2a).`, `Para y = ${poly(a, b, c)}, halla el eje de simetría: el valor de x ${M}b/(2a).`, `Simplify ${M}(${n(b)})/(2 · ${a})`, [`${n(-b)}/${2 * a}`, n(h)], [`${n(b)}/${2 * a}`, n(-h)], 'sign-slip');
   } },
-  { name: 'axis with a', level: 2, topic: 'word', word: true, moves: ['substitute', 'simplify-number'], make(r) {
+  { name: 'axis with a', level: 2, warmOnly: true, topic: 'word', word: true, moves: ['substitute', 'simplify-number'], make(r) {
     const a = ri(r, 2, 3), h = nz(r, -4, 4), b = -2 * a * h, c = ri(r, -9, 9);
     return numStory('The axis with a coefficient', 'El eje con un coeficiente', `For y = ${poly(a, b, c)}, find the axis of symmetry: the x value ${M}b/(2a).`, `Para y = ${poly(a, b, c)}, halla el eje de simetría: el valor de x ${M}b/(2a).`, `Simplify ${M}(${n(b)})/(2 · ${a})`, [`${n(-b)}/${2 * a}`, n(h)], [`${n(-b)}/${a}`, n(2 * h)], 'arithmetic');
   } },
-  { name: 'vertex y', level: 3, topic: 'word', word: true, moves: ['substitute', 'power', 'simplify-number'], make(r) {
+  { name: 'vertex y', level: 3, warmOnly: true, topic: 'word', word: true, moves: ['substitute', 'power', 'simplify-number'], make(r) {
     const h = nz(r, -4, 4), b = -2 * h, c = ri(r, -6, 9), k = h * h + b * h + c;
     return numStory('The vertex', 'El vértice', `The axis of y = ${poly(1, b, c)} is x = ${n(h)}. Find the y value of the vertex by putting x = ${n(h)} into the function.`, `El eje de y = ${poly(1, b, c)} es x = ${n(h)}. Halla el valor de y del vértice poniendo x = ${n(h)} en la función.`, `Evaluate ${poly(1, b, c)} for x = ${n(h)}`, [`(${n(h)})² ${b >= 0 ? '+ ' + b : M + ' ' + (-b)}(${n(h)}) ${c >= 0 ? '+ ' + c : M + ' ' + (-c)}`, `${h * h} ${b * h >= 0 ? '+ ' + b * h : M + ' ' + (-b * h)} ${c >= 0 ? '+ ' + c : M + ' ' + (-c)}`, n(k)], [`(${n(h)})² ${b >= 0 ? '+ ' + b : M + ' ' + (-b)}(${n(h)}) ${c >= 0 ? '+ ' + c : M + ' ' + (-c)}`, `${n(-h * h)} ${b * h >= 0 ? '+ ' + b * h : M + ' ' + (-b * h)} ${c >= 0 ? '+ ' + c : M + ' ' + (-c)}`, n(k - 2 * h * h)], 'negative-square');
   } },
-  { name: 'axis plain', level: 1, topic: 'number', moves: ['substitute', 'simplify-number'], make(r) {
+  { name: 'axis plain', level: 1, warmOnly: true, topic: 'number', moves: ['substitute', 'simplify-number'], make(r) {
     const a = ri(r, 1, 3), h = nz(r, -5, 5), b = -2 * a * h;
     return { text: `Simplify ${M}(${n(b)})/(2 · ${a})`, solution: [`${n(-b)}/${2 * a}`, n(h)], sample: [`${n(b)}/${2 * a}`, n(-h)], mistake: 'sign-slip' };
   } },
-  { name: 'axis plain, fraction', level: 2, topic: 'number', moves: ['substitute', 'simplify-number'], make(r) {
+  { name: 'axis plain, fraction', level: 2, warmOnly: true, topic: 'number', moves: ['substitute', 'simplify-number'], make(r) {
     const a = ri(r, 2, 4), b = nz(r, -7, 7); if (b % (2 * a) === 0) return null;
     return { text: `Simplify ${M}(${n(b)})/(2 · ${a})`, solution: [`${n(-b)}/${2 * a}`, fr(-b, 2 * a)], sample: [`${n(-b)}/${a}`, fr(-b, a)], mistake: 'arithmetic' };
   } },
-  { name: 'vertex y plain', level: 3, topic: 'expression', moves: ['substitute', 'power', 'simplify-number'], make(r) {
+  { name: 'vertex y plain', level: 3, warmOnly: true, topic: 'expression', moves: ['substitute', 'power', 'simplify-number'], make(r) {
     const h = nz(r, -4, 4), b = -2 * h, c = ri(r, -6, 9), k = h * h + b * h + c;
     return { text: `Evaluate ${poly(1, b, c)} for x = ${n(h)}`, solution: [`(${n(h)})² ${b >= 0 ? '+ ' + b : M + ' ' + (-b)}(${n(h)}) ${c >= 0 ? '+ ' + c : M + ' ' + (-c)}`, `${h * h} ${b * h >= 0 ? '+ ' + b * h : M + ' ' + (-b * h)} ${c >= 0 ? '+ ' + c : M + ' ' + (-c)}`, n(k)], sample: [`(${n(h)})² ${b >= 0 ? '+ ' + b : M + ' ' + (-b)}(${n(h)}) ${c >= 0 ? '+ ' + c : M + ' ' + (-c)}`, `${n(-h * h)} ${b * h >= 0 ? '+ ' + b * h : M + ' ' + (-b * h)} ${c >= 0 ? '+ ' + c : M + ' ' + (-c)}`, n(k - 2 * h * h)], mistake: 'negative-square' };
   } }

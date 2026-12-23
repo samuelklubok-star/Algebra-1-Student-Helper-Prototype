@@ -1,7 +1,8 @@
 /*
  * Algebra Step Checker: progress on the skill tree for one visit (T2).
  *  - catalog(skills, problems, typedIds, opts): what the rules need from the map, once: each skill's prerequisites,
- *    its built-in practice problems (main skill first) and whether it can be finished now. A skill that can't is
+ *    its built-in practice problems (main skill first; `warm` names the warm-ups among them, problems marked warmOnly,
+ *    which count toward nothing) and whether it can be finished now. A skill that can't is
  *    "coming soon" and never blocks the skills after it: they need only what is under it.
  *  - init(): an empty record. step(cat, state, ev, opts) -> the next record (the one given is never changed). Events:
  *      { type: 'solved', key, skills, used, help: [{ kind, asked }], today, mixed, firstMove, interpret, guess, answerOnly }
@@ -14,6 +15,12 @@
  *                                                                        (Part 4, item 14): its skill counts it only when both
  *                                                                        guess: { firstTry } on a problem a guess can answer
  *                                                                        (Part 4 review, `guess`): counts only when firstTry
+ *                                                                        warmOnly: true on a warm-up problem (step A2: its
+ *                                                                        text is arithmetic, not the skill's own question;
+ *                                                                        the problem's flag, which this module never sees):
+ *                                                                        a solve, a try and an explanation after it count
+ *                                                                        toward nothing (the order of tries and a flagged
+ *                                                                        line are kept)
  *      { type: 'used', key, used, help, mixed, firstMove, prevMove, interpret, guess }
  *                                                                        the step skills of a problem solved earlier (credit 'used'),
  *                                                                        sent late because the page held them while naming the
@@ -90,14 +97,14 @@
     var R = rules(opts), cat = { ids: [], byId: {} }, i;
     for (i = 0; i < skills.length; i++) {
       cat.ids.push(skills[i].id);
-      cat.byId[skills[i].id] = { id: skills[i].id, unit: skills[i].unit || '', prerequisites: (skills[i].prerequisites || []).slice(), main: [], also: [] };
+      cat.byId[skills[i].id] = { id: skills[i].id, unit: skills[i].unit || '', prerequisites: (skills[i].prerequisites || []).slice(), main: [], also: [], warm: {} };
     }
     for (i = 0; i < (problems || []).length; i++) {
       var p = problems[i], sk = p.skills || [];
-      for (var j = 0; j < sk.length; j++) if (cat.byId[sk[j]]) cat.byId[sk[j]][j ? 'also' : 'main'].push(p.id);
+      for (var j = 0; j < sk.length; j++) if (cat.byId[sk[j]]) { cat.byId[sk[j]][j ? 'also' : 'main'].push(p.id); if (p.warmOnly === true) cat.byId[sk[j]].warm[p.id] = true; }
     }
     for (i = 0; i < cat.ids.length; i++) {
-      var c = cat.byId[cat.ids[i]], n = c.main.length + c.also.length;
+      var c = cat.byId[cat.ids[i]], n = c.main.length + c.also.length - Object.keys(c.warm).length;   // a warm-up never helps a skill to be finished
       c.problems = c.main.concat(c.also);
       c.typed = has(typedIds || [], c.id);
       c.canFinish = n >= R.canFinish.problems || (c.typed && n >= R.canFinish.withTyped);
@@ -226,12 +233,13 @@
   function step(cat, state, ev, opts) {
     var R = rules(opts), next = copy(state || init()), i;
     if (!ev || !ev.type) return next;
-    var ids = credited(R, cat, ev), evKey = String(ev.key || ''), late = ev.type === 'used';
+    var ids = credited(R, cat, ev), evKey = String(ev.key || ''), late = ev.type === 'used', warm = ev.warmOnly === true;
     // the problems tried, in order, and each skill's attempts (item 4a: the spacing rule and the guard); a 'used' event
     // adds its step skills to the problem's own sitting (it is not a new try)
     if ((ev.type === 'attempt' || ev.type === 'flagged' || ev.type === 'solved' || late) && evKey) {
       if (late) noteTriedLate(next, evKey, ids); else noteTried(next, evKey, ids);
-      for (i = 0; i < ids.length; i++) { var ar = fill(rec(next, ids[i])); if (!has(ar.attempts, evKey)) ar.attempts.push(evKey); }
+      // a warm-up's tries never feed the guard: a solve of one could not clear it (step A2)
+      for (i = 0; i < ids.length && !warm; i++) { var ar = fill(rec(next, ids[i])); if (!has(ar.attempts, evKey)) ar.attempts.push(evKey); }
     }
     if (ev.type === 'solved' || (late && ids.length)) {
       var helped = (ev.help || []).some(function (h) { return countsAsHelp(R, h); });
@@ -244,7 +252,8 @@
       // a problem a guess can answer (Part 4 review): only a solve whose first check that picked was right counts; a later
       // right answer counts toward nothing (not clean, not help, the guard and the counts untouched), for every skill
       var guessOff = !!(R.guess && R.guess.firstTry !== false && ev.guess && ev.guess.firstTry !== true);
-      for (i = 0; i < ids.length && !guessOff; i++) {
+      // (a warm-up problem, step A2, counts the same way: toward nothing)
+      for (i = 0; i < ids.length && !guessOff && !warm; i++) {
         var r = fill(rec(next, ids[i])), key = evKey;
         if (!key) continue;
         // a meaning question (Part 4, item 14): only a first pick that was the key, with the student's own words after
@@ -287,7 +296,7 @@
       if (ev.kind === 'hint-5' && ev.asked && evKey) for (i = 0; i < ids.length; i++) { var fr = fill(rec(next, ids[i])); if (!has(fr.fulls, evKey)) fr.fulls.push(evKey); }
     } else if (ev.type === 'explained') {
       var words = typeof ev.words === 'number' ? ev.words : 0;
-      if (words >= R.done.explanation.minWords) for (i = 0; i < ids.length; i++) rec(next, ids[i]).explained = true;
+      if (words >= R.done.explanation.minWords && !warm) for (i = 0; i < ids.length; i++) rec(next, ids[i]).explained = true;
     } else if (ev.type === 'named' && cat.byId[ev.id] && has(NAMED, ev.result)) {
       // naming the skills (Part B): a step (or the whole problem) named on the tree, compared with what the checker saw.
       // The first naming of a step counts (key and step: the same step named again after the feedback is not on the
@@ -333,7 +342,7 @@
       }
     }
     settle(R, cat, next, ev.today);
-    for (i = 0; i < ids.length; i++) guard(R, rec(next, ids[i]));
+    for (i = 0; i < ids.length && !warm; i++) guard(R, rec(next, ids[i]));
     if (ev.id && next.skills[ev.id]) guard(R, next.skills[ev.id]);
     return next;
   }
@@ -422,6 +431,9 @@
   //     recheck: [skillId]                                        skills to put on "Recheck on paper another day" whatever their
   //              record says ("Today's session": its target skill, first seen in the app today or not); ids in the
   //              catalog only, each once, in front of the skills done today
+  //     unfinished: [{ skill, mistakes: [ids] }]                  the problems checked this visit and not finished, in the order
+  //              the student came to them: the problem's main skill and the mistakes that came up on it, most often first
+  //              (Step Q15; shortCard below; a row counts the ones of its skill as `unfinished`, only when there is one)
   //   A row: { id, alone, helped, flagged, mistakes: [{ id, n, alone }], deepest (0..rungs: the deepest hint rung asked),
   //   fulls (full solutions shown), flags: [codes], suggest: code, and on a node named this visit (Part B) named: { match,
   //   close, different, notsure, score, pairs: [{ picked, move, seen }] } }. Flags: 'stuck' (the record's stuck mark, set by the
@@ -522,6 +534,9 @@
       // "answer only" (build step 2): of the problems finished alone, how many had only the answer line (only when some did)
       var aoN = r && r.answerOnly instanceof Array ? r.answerOnly.filter(function (key) { return has(r.clean, key); }).length : 0;
       if (aoN) rows[rows.length - 1].answerOnly = aoN;
+      // Step Q15: problems of this skill started and not finished (only when there is one)
+      var ufN = (X.unfinished instanceof Array ? X.unfinished : []).filter(function (u) { return u && u.skill === id; }).length;
+      if (ufN) rows[rows.length - 1].unfinished = ufN;
       // naming the skills (Part B): "Named it: matched / close / different / not sure", and each different pick as ids
       // (the skill picked, the move and skill the checker saw); only on a node named this visit
       if (r && r.named) rows[rows.length - 1].named = { match: r.named.match, close: r.named.close, different: r.named.different, notsure: r.named.notsure, score: namedScore(r.named), pairs: copy(r.named.pairs) };
@@ -538,13 +553,17 @@
     for (i = 0; i < rows.length; i++) if ((has(rows[i].flags, 'same-mistake') || has(rows[i].flags, 'unnamed-repeat')) && !has(asked, rows[i].id)) asked.push(rows[i].id);
     if (asked.length) recheck = asked.concat(recheck.filter(function (x) { return !has(asked, x); }));
     var checkup = checkupRow(cat, state, X.checkup, H, recheck);
-    return { rows: rows, recheck: recheck, totals: totals, checkup: checkup, short: shortCard(cat, H, rows, recheck, totals, checkup, X.exit) };
+    return { rows: rows, recheck: recheck, totals: totals, checkup: checkup, short: shortCard(cat, H, rows, recheck, totals, checkup, X.exit, X.unfinished) };
   }
   // The closed card (Reviewer 5, point B: "the hand-off card stays short"): the at most five items a teacher reads first,
   // as plain data. The page puts everything else (the rows, the full check-up row, the line to copy) under "Details".
-  //   short: { totals, exit, focus, repeats, repeatsMore, recheck, recheckMore, items }
+  //   short: { totals, unfinished, exit, focus, repeats, repeatsMore, recheck, recheckMore, items }
   //   1 totals   { alone, helped, answerOnly }: problems finished alone and with help (always shown); answerOnly: of
   //              the alone ones, those whose only line was the answer (build step 2)
+  //     unfinished  null, or { n, mistake }: how many problems were started and not finished (extra.unfinished), and the
+  //              mistake that came up on the most of them (null when none came up). It is the first line of item 1, over
+  //              the totals, so the card keeps to five items (Step Q15). On a tie, the one of the problem worked on last;
+  //              an id in short.unfinished.last ("other") only when no other mistake came up.
   //   2 exit     the exit question's result, or null. "Today's session" (src/session.js teacherSummary().exit) passes
   //              extra.exit = { id: the session's target skill, ok: true | false, as first checked } and it comes back
   //              here as { id, ok }; anything else (no id in the catalog, no true / false) is null.
@@ -555,7 +574,28 @@
   //              together, most often first, at most .show of them (repeatsMore counts the rest; an id in .skip never)
   //   5 recheck  the first short.recheck.show ids of `recheck` (recheckMore counts the rest; always shown, "none yet")
   //   items      how many of the five the closed card shows: totals and recheck always, the others when they hold something
-  function shortCard(cat, H, rows, recheck, totals, checkup, exit) {
+  function unfinishedOf(list, U) {
+    var on = {}, order = [], last = U.last instanceof Array ? U.last : [], best = null, n = 0, i;
+    if (U.show === false || !(list instanceof Array)) return null;
+    for (i = 0; i < list.length; i++) {
+      if (!list[i]) continue;
+      n++;
+      (list[i].mistakes instanceof Array ? list[i].mistakes : []).forEach(function (id, k) {
+        if (typeof id !== 'string') return;
+        if (!on[id]) { on[id] = { id: id, n: 0 }; order.push(id); }
+        on[id].n++; on[id].at = i; on[id].place = k;   // the last problem it came up on, and its place there (0: most often)
+      });
+    }
+    if (!n) return null;
+    order.forEach(function (id) {
+      var a = on[id];
+      if (!best) { best = a; return; }
+      var la = has(last, a.id), lb = has(last, best.id);
+      if (la !== lb ? lb : a.n !== best.n ? a.n > best.n : a.at !== best.at ? a.at > best.at : a.place < best.place) best = a;
+    });
+    return { n: n, mistake: best ? best.id : null };
+  }
+  function shortCard(cat, H, rows, recheck, totals, checkup, exit, unfinished) {
     var S = H.short || {}, RM = S.repeatMistake || {}, RC = S.recheck || {}, skip = RM.skip instanceof Array ? RM.skip : [];
     var cap = function (list, n) { return typeof n === 'number' && n >= 0 ? list.slice(0, n) : list.slice(); };
     var focus = null, byId = {}, order = [], repeats = [], i, j;
@@ -581,7 +621,7 @@
     repeats = repeats.sort(function (a, b) { return (b.item.n - a.item.n) || (a.idx - b.idx); }).map(function (x) { return x.item; });
     var shownRepeats = cap(repeats, RM.show), shownRecheck = cap(recheck, RC.show);
     var ex = exit && typeof exit.id === 'string' && cat.byId[exit.id] && typeof exit.ok === 'boolean' ? { id: exit.id, ok: exit.ok } : null;
-    return { totals: { alone: totals.alone, helped: totals.helped, answerOnly: totals.answerOnly || 0 }, exit: ex, focus: focus,
+    return { totals: { alone: totals.alone, helped: totals.helped, answerOnly: totals.answerOnly || 0 }, unfinished: unfinishedOf(unfinished, S.unfinished || {}), exit: ex, focus: focus,
       repeats: shownRepeats, repeatsMore: repeats.length - shownRepeats.length,
       recheck: shownRecheck, recheckMore: recheck.length - shownRecheck.length,
       items: 2 + (ex ? 1 : 0) + (focus ? 1 : 0) + (shownRepeats.length ? 1 : 0) };
@@ -624,15 +664,15 @@
   }
 
   // K08: one order for a skill's problems, used by "Next problem", "Practice this skill" and the core picker. The problems
-  // whose MAIN skill is `id`, by level, then plain before story within a level, then list order. byId: problem id ->
+  // whose MAIN skill is `id`, the ones that count first (a warm-up, `warmOnly`, last: step A2), then by level, then plain before story within a level, then list order. byId: problem id ->
   // problem (the page's bank and pool). problemLevel: the problem's `level`, else 1 / 2 / 3 by its solution's length.
   function problemLevel(p) { if (!p) return 3; if (p.level) return p.level; var n = (p.solution || []).length; return n <= 1 ? 1 : n === 2 ? 2 : 3; }
   function skillOrder(cat, id, byId) {
     var c = cat && cat.byId && cat.byId[id];
     if (!c) return [];
     var rows = [];
-    for (var i = 0; i < c.main.length; i++) { var p = byId[c.main[i]]; if (p) rows.push({ id: p.id, lv: problemLevel(p), story: p.story ? 1 : 0, at: i }); }
-    rows.sort(function (a, b) { return a.lv - b.lv || a.story - b.story || a.at - b.at; });
+    for (var i = 0; i < c.main.length; i++) { var p = byId[c.main[i]]; if (p) rows.push({ id: p.id, warm: p.warmOnly ? 1 : 0, lv: problemLevel(p), story: p.story ? 1 : 0, at: i }); }
+    rows.sort(function (a, b) { return a.warm - b.warm || a.lv - b.lv || a.story - b.story || a.at - b.at; });
     var out = [];
     for (i = 0; i < rows.length; i++) out.push(rows[i].id);
     return out;

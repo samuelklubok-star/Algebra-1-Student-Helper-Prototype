@@ -427,6 +427,14 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .look-box__note { color: var(--ink-2); }
 /* answers tried with no work (build step 2): one kind line over the feedback, with its icon */
 /* school mode (build step 4): one quiet line under the header */
+/* the print buttons (the card and the teacher view): a row that wraps with room between two buttons; in the teacher view
+   each sheet's three buttons are a row of their own */
+.print-btns { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.print-rows { display: flex; flex-direction: column; gap: var(--space-2); }
+.print-rows > p { margin: 0; }
+.print-rows > .print-btns + .print-btns { margin-top: var(--space-2); }   /* one sheet's buttons from the next sheet's, also where they stack on a phone */
+.kv .print-rows { margin-bottom: var(--space-3); }   /* "Print" from "More to print": as far as one sheet's row from the next */
+.ho-details > .print-btns, .ho-card > .print-btns { margin-block: var(--space-4) var(--space-2); }
 .print-sheet { display: none; }
 @media print {
   html.is-printing body > *:not(.print-sheet) { display: none !important; }
@@ -448,7 +456,14 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
      long story never cuts off the last problem's room. A copy that needs more grows (and moves the second copy to a page
      of its own) rather than hide anything. The numbers are drawn by a counter: a flex box has no list marker. */
   .print-exit .print-copy { min-height: 4.7in; display: flex; flex-direction: column; break-inside: avoid; }
-  .print-exit h1 { font-size: 14pt; }
+  .print-exit h1 { font-size: 14pt; margin: 0; }
+  /* "Name ____  Date ____" on each copy (Step Q15): on the title's own row, so it takes none of the room to write; the
+     row is tall enough to write a name on */
+  .print-exit .print-head { display: flex; align-items: flex-end; justify-content: space-between; gap: .3in; min-height: .36in; margin-bottom: 4pt; }
+  .print-exit .print-head h1 { flex: none; }
+  .print-exit .print-name { flex: 0 1 5in; display: flex; align-items: flex-end; gap: .08in; min-width: 0; white-space: nowrap; }
+  .print-exit .print-name .print-blank { flex: 1 1 auto; min-width: 1in; border-bottom: 1px solid CanvasText; }
+  .print-exit .print-name .print-blank--date { flex: 0 0 1.2in; }
   .print-exit .print-copy > ol { flex: 1 1 auto; display: flex; flex-direction: column; margin: 0; padding-left: 0; list-style: none; counter-reset: exit-q; }
   .print-exit .print-copy > ol > li { flex: 1 1 0; display: flex; flex-direction: column; counter-increment: exit-q; }
   .print-exit .print-q { padding-left: 1.6em; text-indent: -1.6em; }
@@ -698,7 +713,10 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .foot details[open] { padding-bottom: var(--space-4); }
 .foot details[open] summary { margin-bottom: var(--space-1); }
 .foot details p + p { margin-top: var(--space-2); }
-.teacher-link { align-self: flex-start; color: var(--go); font-weight: 700; text-underline-offset: .2em; }
+.teacher-link { align-self: flex-start; color: var(--go-ink); font-weight: 700; text-underline-offset: .2em; }
+/* the Teacher app's link is an <a> in that line: the page's ink for a link, never the browser's blue, and as tall as the
+   other controls of "For teachers" (Step Q15) */
+.teacher-link a { display: inline-flex; align-items: center; min-height: 44px; color: var(--go-ink); }
 .teacher-toggle { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; font-weight: 700; color: var(--ink); cursor: pointer; align-self: flex-start; }
 .teacher-toggle input { width: 1.25rem; height: 1.25rem; accent-color: var(--go); }
 .for-teachers .teacher-toggle, .for-teachers .teacher-link { display: flex; margin-top: var(--space-1); }
@@ -1254,13 +1272,15 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .ho-card { flex: 1 1 100%; margin-top: var(--space-2); border: 1px solid var(--rule-strong); border-radius: var(--radius); padding: var(--space-4) var(--space-5); color: var(--ink); background: var(--sheet); box-shadow: var(--shadow-1); font-size: var(--t-xs); display: flex; flex-direction: column; gap: var(--space-2); }
 .ho-card h3, .ho-card__title { font-size: var(--t-md); font-weight: 700; margin: 0; }
 .ho-card p { margin: 0; }
-.ho-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.ho-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-4); }
 .ho-rows li { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); align-items: baseline; }
 .ho-rows .tree-go { width: auto; max-width: 100%; flex-wrap: nowrap; }   /* the arrow stays with the skill's name on a phone */
 .ho-rows .tree-go > :not(.tree-go__arrow) { min-width: 0; }
 /* the same 44 px tap target as the page's other controls (review finding 12-18; .tree-go is 36 px in the tree's drawer) */
 .ho-show, .ho-rows .tree-go { min-height: 44px; }
-.ho-row__words { flex: 1 1 14rem; min-width: 0; overflow-wrap: anywhere; }
+/* a row's facts under its skill's name: short lines with bold labels, as on the closed card (Step Q15) */
+.ho-row__words { flex: 1 1 100%; min-width: 0; overflow-wrap: anywhere; }
+.ho-row__words .ho-line { display: block; text-wrap: pretty; }
 .ho-rows li[data-flags]:not([data-flags=""]) .tree-go { border-left: 4px solid var(--go); }
 /* the short card (behind "Show your teacher"): at most five items, then "Details", a native <details> that starts closed */
 .ho-short { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .35rem; }
@@ -1279,7 +1299,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
   .ho-card.ho-card--short > #ho-close { grid-column: 2; align-self: center; }
 }
 .ho-details { border-top: 1px solid var(--rule); }
-.ho-details > summary { min-height: 44px; box-sizing: border-box; padding: .65rem 0; cursor: pointer; font-weight: 700; color: var(--ink); }
+.ho-details > summary, .tutor-more > summary { min-height: 44px; box-sizing: border-box; padding: .65rem 0; cursor: pointer; font-weight: 700; color: var(--ink); }
 .ho-details > * + * { margin-top: .45rem; }
 .ho-details h4 { font-size: var(--t-xs); margin-bottom: 0; color: var(--ink-2); }
 .ho-details .ho-copy, .ho-details p { overflow-wrap: anywhere; }

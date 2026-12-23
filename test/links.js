@@ -55,6 +55,7 @@ let skillsWith = 0;
 skills.forEach((s) => {
   const r = L.resolve({ kind: 'skill', values: [s.id] }, data, config);
   if (r.ids.length) skillsWith++;
+  ok(r.ids.every((id) => !byId[id] || !byId[id].warmOnly), s.id + ': no warm-up in a link to the skill (step A2)', r.ids);
   ok(r.ids.length >= 1 && r.ids.length <= config.maxProblems && r.ids.every((id) => byId[id] && byId[id].skills[0] === s.id) && new Set(r.ids).size === r.ids.length,
     'skill ' + s.id + ': 1 to maxProblems of its own problems, each once', r.ids);
   const hand = r.ids.filter((id) => !byId[id].pool), firstPool = r.ids.findIndex((id) => byId[id].pool);
