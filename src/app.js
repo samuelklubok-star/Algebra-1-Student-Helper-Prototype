@@ -2207,8 +2207,10 @@
     all('button:not(.gl-term):not(.row-del), input, textarea, summary, .row' + (card ? ', .find-line, .choice, .mode-note, .path-stage' : '')).forEach(function (e) {
       if (skip(e)) return;
       var r = card && e.matches('.btn--quiet, .find-line') ? words(e) : e.getBoundingClientRect();   // (no frame of its own: only its words can be cut)
-      // (over a pinned Check a quiet button's whole place counts: half of it under the strip is half a place to press)
-      if (near(r) && r.height < 170) boxes.push([r.top, card && foot && e.matches('.btn--quiet') ? e.getBoundingClientRect().bottom : r.bottom, e.classList.contains('row') || e.tagName === 'DIV' ? 2 : 3, edge(e), over(e)]);
+      // (over a pinned Check a quiet button's whole place counts, its empty edge over the words too: half of it under the
+      // strip is half a place to press. The sixth number is where that place starts)
+      var whole = card && foot && e.matches('.btn--quiet') ? e.getBoundingClientRect() : r;
+      if (near(r) && r.height < 170) boxes.push([r.top, whole.bottom, e.classList.contains('row') || e.tagName === 'DIV' ? 2 : 3, edge(e), over(e), whole.top]);
     });
     if (card) all('.mode__title, .mode__name').forEach(function (e) { var r = e.getBoundingClientRect(); if (!skip(e) && near(r)) boxes.push([r.top, r.bottom, 1, edge(e), over(e)]); });   // (a title, or its label, of two lines is one thing)
     // what stands over the card: the top bar, the session's strip (as wide as the page), the picker on a phone
@@ -2233,7 +2235,7 @@
     (must || []).forEach(function (e) { if (e && e.getClientRects().length) { var r = e.getBoundingClientRect(); if (r.top >= lo - 1 && r.bottom <= hi + 1) keep.push([r.top, r.bottom]); } });
     var cuts = function (dy) {
       var n = 0;
-      for (i = 0; i < boxes.length; i++) { var a = boxes[i][0] - dy, b = boxes[i][1] - dy, c = boxes[i][3]; if (((lo || card) && a < c - 1 && b > c + (card ? .25 : 1) && !(boxes[i][4] && rowAt - dy < top + .5)) || ((foot || card) && a < hi - .25 && b > hi + 1)) n += boxes[i][2]; }   // (a button's top edge alone, one pixel over the bar, is a cut too)
+      for (i = 0; i < boxes.length; i++) { var a = boxes[i][0] - dy, b = boxes[i][1] - dy, c = boxes[i][3]; if (((lo || card) && a < c - 1 && b > c + (card ? .25 : 1) && !(boxes[i][4] && rowAt - dy < top + .5)) || ((foot || card) && (boxes[i].length > 5 ? boxes[i][5] - dy : a) < hi - .25 && b > hi + 1)) n += boxes[i][2]; }   // (a button's top edge alone, one pixel over the bar, is a cut too)
       return n;
     };
     var low = card && !foot ? -6 : 1, fits = function (dy) { return keep.every(function (k) { return k[0] - dy >= lo - 1 && k[1] - dy <= hi + low; }); };
@@ -10948,6 +10950,8 @@
     }
     modeLand(a[a.length - 1] || null, z[z.length - 1] || null, o);
   }
+  // `clean`: a new card is on the page (a way opened, a new round, the list again), so nothing of it is left cut in two even
+  // when the landing itself moves nothing: the page can stand where the last card left it, half a button under its edge.
   function modeLand(from, to, opts) {
     var card = from || modeCard(), end = to && to.getClientRects().length ? to : null, o = opts || {};
     modeTurn();
@@ -11004,7 +11008,7 @@
     if (!card) return;
     try { seen = !!(at && panel && panel.contains(at) && at.matches(':focus-visible')); } catch (e) { seen = false; }
     if (seen) return;
-    modeLand(card, modeMain(), { lead: true, top: !!panel && !panel.hidden && panel.getBoundingClientRect().bottom <= card.getBoundingClientRect().top + 1 });
+    modeLand(card, modeMain(), { lead: true, clean: true, top: !!panel && !panel.hidden && panel.getBoundingClientRect().bottom <= card.getBoundingClientRect().top + 1 });
   }
 
   // ---------------------------------------------------------------- "Which move comes first?" (Algebra 1 plan, part 2, item 2)
@@ -11476,7 +11480,7 @@
     if (!el) return;
     el.focus({ preventScroll: true });
     var v = fmView();
-    if (!v) { modeLand(null, modeMain(), { lead: true }); return; }
+    if (!v) { modeLand(null, modeMain(), { lead: true, clean: true }); return; }
     fmLand(v, el);
   }
   // The line a step is about, what is asked and the button that answers it are in the window together, with the line
@@ -11529,7 +11533,7 @@
     renderAll();
     var go = $(started ? 'find-title' : 'find-list-title');
     if (go) { pfReveal(go); go.focus({ preventScroll: true }); }
-    modeLand(null, document.querySelector('#find > .mode__acts'), { lead: true, top: true });
+    modeLand(null, document.querySelector('#find > .mode__acts'), { lead: true, top: true, clean: true });
     if (started) pathStatus(t('find-intro') + ' ' + t('find-step-1'));
   }
   function fmTap(k) {
