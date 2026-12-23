@@ -424,14 +424,18 @@ async function newIdFlows(open) {
     o = await open({ w: 1366, h: 900, full, query: '?unit=no-such-unit' }); p = o.page;
     ok((await p.evaluate(() => !!document.getElementById('unit-none'))) === full, tag + ': the unknown unit line ' + (full ? 'shows' : 'stays away') + ' (pacing)');
     // the steps box of "Check my work" in "My own problem" (check-work)
+    // (step R8, changed on purpose: the box waits behind "I already have my steps on paper", so it is opened first; without
+    // check-work the button is not there either)
     const own = await p.evaluate(async () => {
       const wait = (ms) => new Promise((res) => setTimeout(res, ms));
       if (document.getElementById('core-pick-btn')) { document.getElementById('core-pick-btn').click(); await wait(200); const w = document.getElementById('pick-own'); if (w) { (w.querySelector('button') || w).click(); await wait(300); } }
       else { const b = document.getElementById('tab-custom'); if (b) { b.click(); await wait(300); } }
-      return { box: !!document.getElementById('custom-problem'), work: !!document.getElementById('own-work') };
+      const more = document.getElementById('own-steps'), closed = !document.getElementById('own-work');
+      if (more) { more.click(); await wait(200); }
+      return { box: !!document.getElementById('custom-problem'), work: closed && !!document.getElementById('own-work'), more: !!more };
     });
     ok(own.box, tag + ': "My own problem" opens', own);
-    ok(own.work === full, tag + ': the steps box of "Check my work" ' + (full ? 'is' : 'is not') + ' in "My own problem" (check-work)', own);
+    ok(own.work === full && own.more === full, tag + ': the steps box of "Check my work" ' + (full ? 'is' : 'is not') + ' in "My own problem" (check-work)', own);
     ok(o.errors.length === 0, tag + ': no page errors (unit, own problem)', o.errors);
     await o.ctx.close();
   }
@@ -454,6 +458,8 @@ async function newIdFlows(open) {
   const own2 = await p.evaluate(async () => {
     const wait = (ms) => new Promise((res) => setTimeout(res, ms));
     if (document.getElementById('core-pick-btn')) { document.getElementById('core-pick-btn').click(); await wait(200); const w = document.getElementById('pick-own'); if (w) { (w.querySelector('button') || w).click(); await wait(300); } }
+    const more = document.getElementById('own-steps');
+    if (more) { more.click(); await wait(200); }
     return { box: !!document.getElementById('custom-problem'), work: !!document.getElementById('own-work') };
   });
   ok(own2.box && own2.work, 'core with check-work kept: the steps box is in "My own problem"', own2);

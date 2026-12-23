@@ -27774,6 +27774,7 @@ let browser;
   {
     const PDATA = require('../src/problems.js');
     const WDATA = require('../data/which-move.json');
+    const STR = require('../src/strings.js');
     const NAME = (id) => SKILL_NAME[id].replace(/\s*\[enrichment\]$/, '');
     const solOf = (id) => PDATA.problems.find((p) => p.id === id).solution;
     async function typeLines(page, lines) {
