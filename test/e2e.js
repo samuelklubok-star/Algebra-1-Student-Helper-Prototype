@@ -30730,13 +30730,16 @@ async function frameChecks(browser) {
     ok(N + ': the controls of one row share one middle line, on the sheet too ("+ Add a line" with "Math keys" and "More", "Check my work" with "What\'s next?" and "See an example")', steps.length === 0, J(steps.map((x) => [x.what, x.uneven])));
     const side = stops.filter((x) => x.side > 0);
     ok(N + ': no scroll sideways at any stop', side.length === 0, J(side.map((x) => [x.what, x.side])));
-    const named = stops.filter((x) => (x.name || x.kicker) !== x.label || (x.kicker === null && x.heads !== 1));
+    // (changed on purpose, step R8's review: with your own problem in use the form is folded away, so the label stands right
+    // over the problem itself, with no title between them)
+    const own = ['own: in use', 'own: a slip'], named = stops.filter((x) => (x.name || x.kicker) !== x.label || (x.kicker === null && x.heads !== (own.includes(x.what) ? 0 : 1)));
     ok(N + ': a small label says which way it is at every stop, over one title', named.length === 0, J(named.map((x) => [x.what, x.name, x.label, x.heads])));
     ok(N + ': the session\'s start button is outlined at every stop', stops.every((x) => x.start !== true), J(stops.filter((x) => x.start === true).map((x) => x.what)));
     // ---- one look for a choice set aside, one for the right one
     const T = Object.keys(tried), G = Object.keys(right), one = (o) => new Set(Object.keys(o).map((k) => o[k] && o[k].look)).size === 1;
     ok(N + ': a choice that was tried looks the same in ' + T.join(', ') + ', and says "' + S['choice-tried'] + '"', T.length === 4 && one(tried) && T.every((k) => tried[k].say === S['choice-tried']), J(tried));
-    ok(N + ': so does the right one in ' + G.join(', ') + ', with its tick and "' + S['choice-yes'] + '"', G.length === 4 && one(right) && G.every((k) => right[k].say === S['choice-yes']), J(right));
+    // (the asking step's was shown after two other picks: it is not the student's own, so it says "Answer", not "Yes")
+    ok(N + ': so does the right one in ' + G.join(', ') + ', with its tick and "' + S['choice-yes'] + '" ("' + S['warm-answer-tag'] + '" where the page showed it)', G.length === 4 && one(right) && G.every((k) => right[k].say === S[k === 'asking' ? 'warm-answer-tag' : 'choice-yes']), J(right));
     ok(N + ': no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }

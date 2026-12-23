@@ -2711,7 +2711,7 @@ a { color: var(--go-ink); }
 .page--app .mode__head--links > .mode__title { grid-row: 2; grid-column: 1 / -1; }
 .page--app .mode__links { grid-row: 1; grid-column: 2; display: flex; flex-wrap: wrap; justify-content: flex-end; column-gap: var(--space-5); margin-block: -.75rem; }
 .page--app .mode__links > .btn { min-height: 44px; margin: 0; padding-inline: 0; font-size: var(--t-sm); }
-@media (max-width: 47.99rem) { .page--app .mode__head--links[data-links="2"] > .mode__links { grid-row: 3; grid-column: 1 / -1; justify-content: flex-start; margin-block: -.375rem -.75rem; } }
+@media (max-width: 47.99rem) { .page--app .mode__head--links[data-links="under"] > .mode__links { grid-row: 3; grid-column: 1 / -1; justify-content: flex-start; margin-block: -.375rem -.75rem; } }
 #view-practice:has(> #work.is-solved:not([hidden])) > #topic-body .mode__skip { display: none; }
 .page--app .mode__step { margin: 0; font-family: var(--font-heading); font-size: var(--t-lg); font-weight: 700; line-height: 1.25; letter-spacing: -.01em; color: var(--ink); text-wrap: pretty; overflow-wrap: break-word; }
 .page--app .mode__q { margin: 0; font-size: var(--t-md); font-weight: 700; line-height: 1.35; color: var(--ink); max-width: 40rem; text-wrap: pretty; }
@@ -2924,7 +2924,7 @@ a { color: var(--go-ink); }
 .page--app .rg-end__skill { flex-wrap: nowrap; }
 .page--app .rg-end__skill > :last-child { min-width: 0; }
 @media (min-height: 30rem) { .page--app #regents[data-phase="end"] #rg-nav { position: sticky; bottom: 0; z-index: 4; margin: 0 calc(-1 * var(--end-edge)) calc(-1 * var(--space-5)) calc(-1 * var(--text-edge)); padding: var(--space-3) var(--end-edge) var(--space-4) var(--text-edge); background: var(--sheet); border-top: 1px solid var(--rule); border-radius: 0 0 var(--radius-lg) var(--radius-lg); } }
-@media (max-width: 39.99rem) and (min-height: 30rem) { .page--app #regents[data-phase="end"] #rg-nav { margin-bottom: calc(-1 * var(--space-4)); border-radius: 0; } .page--app #regents[data-phase="end"] #rg-nav > .btn--primary { flex: 1 1 auto; } }
+@media (max-width: 39.99rem) and (min-height: 30rem) { .page--app #regents[data-phase="end"] #rg-nav { margin-bottom: calc(-1 * var(--space-4)); border-radius: 0; } .page--app #regents[data-phase="end"] #rg-nav { flex-wrap: nowrap; } .page--app #regents[data-phase="end"] #rg-nav > .btn { min-width: 0; white-space: normal; } .page--app #regents[data-phase="end"] #rg-nav > .btn--primary { flex: 1 1 auto; } }
 @media (forced-colors: active) { .page--app .rg-credit, .page--app .rg-end__lines { border: 1px solid CanvasText; } .page--app .rg-credit[data-level="full"] { border-color: Highlight; } .page--app .rg-credit .rg-credit__icon { color: CanvasText; } }
 .page--app .own-form { display: flex; flex-direction: column; gap: inherit; }
 .page--app .own-form[hidden] { display: none; }
@@ -40312,7 +40312,7 @@ StepCheckBoot.add("app.js", (function () {
     return true;
   }
 
-  function landClean(must, card, bar) {
+  function landClean(must, card, bar, again) {
     var work = $('work'), stage = $('ss-stage'), hosts = card ? [].concat(card) : [work && !work.hidden && work.getClientRects().length ? work : stage && !stage.hidden ? stage : null];
     hosts = hosts.filter(function (e) { return !!e && e.getClientRects().length > 0; });
     if (!hosts.length || !window.scrollBy || !document.createRange) return;
@@ -40330,7 +40330,7 @@ StepCheckBoot.add("app.js", (function () {
     all('button:not(.gl-term):not(.row-del), input, textarea, summary, .row' + (card ? ', .find-line, .choice, .mode-note, .path-stage' : '')).forEach(function (e) {
       if (skip(e)) return;
       var r = card && e.matches('.btn--quiet, .find-line') ? words(e) : e.getBoundingClientRect();
-      if (near(r) && r.height < 170) boxes.push([r.top, r.bottom, e.classList.contains('row') || e.tagName === 'DIV' ? 2 : 3, edge(e)]);
+      if (near(r) && r.height < 170) boxes.push([r.top, card && foot && e.matches('.btn--quiet') ? e.getBoundingClientRect().bottom : r.bottom, e.classList.contains('row') || e.tagName === 'DIV' ? 2 : 3, edge(e)]);
     });
     if (card) all('.mode__title').forEach(function (e) { var r = e.getBoundingClientRect(); if (!skip(e) && near(r)) boxes.push([r.top, r.bottom, 1, edge(e)]); });
     if (card) Array.prototype.forEach.call(document.querySelectorAll('.masthead, #ss-box button, #ss-box p, #ss-box li, #pick-panel button, #pick-panel summary'), function (e) {
@@ -40360,7 +40360,10 @@ StepCheckBoot.add("app.js", (function () {
     for (d = 1; least && d <= far; d++) {
       [d, -d].forEach(function (dy) { if (dy <= most && dy >= -y && fits(dy)) { var c = cuts(dy); if (c < least) { least = c; best = dy; } } });
     }
-    if (best) { window.scrollBy(0, best); pinSoon(); }
+    if (!best) return;
+    window.scrollBy(0, best);
+    pinSoon();
+    if (card && !bar && !again && work) { var was = foot > 0; pinSync(); if (work.classList.contains('is-pinned') && !was) landClean(must, card, bar, true); }
   }
 
   var MARGIN = { ro: null, frame: 0, w: 0 };
@@ -44040,7 +44043,7 @@ StepCheckBoot.add("app.js", (function () {
     if (!pathReady() || !st) return;
     var v = Fd.view(st), box = h('div', { class: 'mode path', role: 'tabpanel', 'aria-labelledby': 'tab-path' });
     body.appendChild(box);
-    box.appendChild(modeHead({ name: t('tab-path'), title: v.mixed ? sayOne(v.name) : t('fd-level', { n: v.level + 1, k: v.levels, name: sayOne(v.name) }), id: 'path-level',
+    box.appendChild(modeHead({ name: t('tab-path'), title: v.mixed ? sayOne(v.name) : t('fd-level', { n: v.level + 1, k: v.levels, name: sayOne(v.name) }), id: 'path-level', under: lang === 'es',
       links: v.worked ? null : [h('button', { type: 'button', class: 'btn btn--quiet mode__skip', id: 'path-next', onclick: pathNext }, t('mode-skip'))] }));
     var strip = h('ol', { class: 'path-strip', 'aria-label': t('fd-progress') });
     v.stages.forEach(function (sg) {
@@ -47091,7 +47094,7 @@ StepCheckBoot.add("app.js", (function () {
   function modeHead(o) {
     var title = h(o.tag || 'h3', { class: 'mode__title' + (o.cls ? ' ' + o.cls : ''), id: o.id, tabindex: '-1' }, o.title), name = h('p', { class: 'mode__name', id: o.nameId || null }, o.name);
     var links = o.links && o.links.length ? h('div', { class: 'mode__links' }, o.links) : null;
-    return h('div', { class: 'mode__head' + (links ? ' mode__head--links' : ''), 'data-links': links ? String(o.links.length) : null }, name, o.side ? h('div', { class: 'mode__bar' + (o.barCls ? ' ' + o.barCls : '') }, title, o.side) : title, links);
+    return h('div', { class: 'mode__head' + (links ? ' mode__head--links' : ''), 'data-links': links ? (o.links.length > 1 || o.under ? 'under' : 'beside') : null }, name, o.side ? h('div', { class: 'mode__bar' + (o.barCls ? ' ' + o.barCls : '') }, title, o.side) : title, links);
   }
   function modeChoice(o) {
     var tag = o.tag || 'button', at = { class: 'choice' + (o.cls ? ' ' + o.cls : '') + (o.state ? ' is-' + o.state : ''), id: o.id || null, 'aria-disabled': tag === 'button' && o.off ? 'true' : null, onclick: o.onclick || null };
@@ -47567,7 +47570,11 @@ StepCheckBoot.add("app.js", (function () {
   function fmLand(v, el) {
     var msg = $('find-msg'), step = $('find-step'), acts = document.querySelector('#find > .mode__acts'), top = [$('find-title'), $('find-problem')], n = v.slip;
     if (v.phase === 'spot') { modeLandFit(top.concat([step, el]), [acts, msg || el]); return; }
-    if (v.phase === 'after' || v.phase === 'done') { modeLandFit([msg && step && (msg.compareDocumentPosition(step) & 4) ? msg : null, step], [acts, modeMain(), $('find-side')], { clean: true }); return; }
+    if (v.phase === 'after' || v.phase === 'done') {
+      var side = $('find-side');
+      modeLandFit([msg && step && (msg.compareDocumentPosition(step) & 4) ? msg : step], [acts, modeMain()], { clean: true, next: [[[step], [acts, modeMain()]], [[side, side && side.lastElementChild, $('find-next-note')], [modeMain()]]] });
+      return;
+    }
     var main = v.phase === 'label' ? $('find-choices') : modeMain(), near = [$('find-line-' + (n - 1)), $('find-line-' + n)], said = msg && step && (msg.compareDocumentPosition(step) & 4) ? msg : null;
     modeLandFit(v.phase === 'say' ? top : top.concat(near), v.phase === 'say' ? [acts, main] : [acts], { clean: true, next: [[near, [acts, main]], [[said, step, $('find-hint'), $('find-fix')], [main]]] });
   }

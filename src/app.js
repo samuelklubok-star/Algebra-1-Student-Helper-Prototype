@@ -2035,7 +2035,7 @@
   // `card`, `bar`: another card than the sheet (or several: a way's card and the sheet joined under it), whose words the
   // window's own top and bottom must not cut either, and the row stuck at its foot (step R8: the other ways to practice,
   // the end of a Regents set)
-  function landClean(must, card, bar) {
+  function landClean(must, card, bar, again) {
     var work = $('work'), stage = $('ss-stage'), hosts = card ? [].concat(card) : [work && !work.hidden && work.getClientRects().length ? work : stage && !stage.hidden ? stage : null];
     hosts = hosts.filter(function (e) { return !!e && e.getClientRects().length > 0; });
     if (!hosts.length || !window.scrollBy || !document.createRange) return;
@@ -2054,7 +2054,8 @@
     all('button:not(.gl-term):not(.row-del), input, textarea, summary, .row' + (card ? ', .find-line, .choice, .mode-note, .path-stage' : '')).forEach(function (e) {
       if (skip(e)) return;
       var r = card && e.matches('.btn--quiet, .find-line') ? words(e) : e.getBoundingClientRect();   // (no frame of its own: only its words can be cut)
-      if (near(r) && r.height < 170) boxes.push([r.top, r.bottom, e.classList.contains('row') || e.tagName === 'DIV' ? 2 : 3, edge(e)]);
+      // (over a pinned Check a quiet button's whole place counts: half of it under the strip is half a place to press)
+      if (near(r) && r.height < 170) boxes.push([r.top, card && foot && e.matches('.btn--quiet') ? e.getBoundingClientRect().bottom : r.bottom, e.classList.contains('row') || e.tagName === 'DIV' ? 2 : 3, edge(e)]);
     });
     if (card) all('.mode__title').forEach(function (e) { var r = e.getBoundingClientRect(); if (!skip(e) && near(r)) boxes.push([r.top, r.bottom, 1, edge(e)]); });   // (a title of two lines is one thing)
     // what stands over the card: the top bar, the session's strip (as wide as the page), the picker on a phone
@@ -2087,7 +2088,11 @@
     for (d = 1; least && d <= far; d++) {
       [d, -d].forEach(function (dy) { if (dy <= most && dy >= -y && fits(dy)) { var c = cuts(dy); if (c < least) { least = c; best = dy; } } });
     }
-    if (best) { window.scrollBy(0, best); pinSoon(); }
+    if (!best) return;
+    window.scrollBy(0, best);
+    pinSoon();
+    // moved up, Check can be stuck to the window's bottom where it was not: once more, clear of its strip
+    if (card && !bar && !again && work) { var was = foot > 0; pinSync(); if (work.classList.contains('is-pinned') && !was) landClean(must, card, bar, true); }
   }
 
   // "Marked Work" (December 2026): when the sheet has room for its lines and a margin (src/style.css: the container
@@ -6598,7 +6603,7 @@
     body.appendChild(box);
     // while a problem is on the sheet: a small "Skip this problem" beside the way's name, away once it is solved (the way on
     // is then the green band's "Next problem", the only one)
-    box.appendChild(modeHead({ name: t('tab-path'), title: v.mixed ? sayOne(v.name) : t('fd-level', { n: v.level + 1, k: v.levels, name: sayOne(v.name) }), id: 'path-level',
+    box.appendChild(modeHead({ name: t('tab-path'), title: v.mixed ? sayOne(v.name) : t('fd-level', { n: v.level + 1, k: v.levels, name: sayOne(v.name) }), id: 'path-level', under: lang === 'es',
       links: v.worked ? null : [h('button', { type: 'button', class: 'btn btn--quiet mode__skip', id: 'path-next', onclick: pathNext }, t('mode-skip'))] }));
     var strip = h('ol', { class: 'path-strip', 'aria-label': t('fd-progress') });
     v.stages.forEach(function (sg) {
@@ -10395,9 +10400,10 @@
   // o: { name, nameId, title (words or nodes), id, tag (h3), cls, side }
   function modeHead(o) {
     var title = h(o.tag || 'h3', { class: 'mode__title' + (o.cls ? ' ' + o.cls : ''), id: o.id, tabindex: '-1' }, o.title), name = h('p', { class: 'mode__name', id: o.nameId || null }, o.name);
-    // o.links: small quiet ways out, at the end of the name's row (after the title in the page's order)
+    // o.links: small quiet ways out, at the end of the name's row (after the title in the page's order); on a phone two of
+    // them, or one beside a long name (o.under), stand on a row of their own under the title
     var links = o.links && o.links.length ? h('div', { class: 'mode__links' }, o.links) : null;
-    return h('div', { class: 'mode__head' + (links ? ' mode__head--links' : ''), 'data-links': links ? String(o.links.length) : null }, name, o.side ? h('div', { class: 'mode__bar' + (o.barCls ? ' ' + o.barCls : '') }, title, o.side) : title, links);
+    return h('div', { class: 'mode__head' + (links ? ' mode__head--links' : ''), 'data-links': links ? (o.links.length > 1 || o.under ? 'under' : 'beside') : null }, name, o.side ? h('div', { class: 'mode__bar' + (o.barCls ? ' ' + o.barCls : '') }, title, o.side) : title, links);
   }
   // One of a list of choices, in every way to practice. state: '' (open), 'tried' (set aside, calm: a dashed edge, a quiet
   // fill, the ring with a bar and "Not this one"), 'right' (green, the tick and its words) or 'picked' (chosen, nothing
@@ -10989,7 +10995,13 @@
   function fmLand(v, el) {
     var msg = $('find-msg'), step = $('find-step'), acts = document.querySelector('#find > .mode__acts'), top = [$('find-title'), $('find-problem')], n = v.slip;
     if (v.phase === 'spot') { modeLandFit(top.concat([step, el]), [acts, msg || el]); return; }
-    if (v.phase === 'after' || v.phase === 'done') { modeLandFit([msg && step && (msg.compareDocumentPosition(step) & 4) ? msg : null, step], [acts, modeMain(), $('find-side')], { clean: true }); return; }
+    // the end of the round: from what is said about it to the way on; where that is too tall, from the two lines, or the fixed
+    // one, down to the button
+    if (v.phase === 'after' || v.phase === 'done') {
+      var side = $('find-side');
+      modeLandFit([msg && step && (msg.compareDocumentPosition(step) & 4) ? msg : step], [acts, modeMain()], { clean: true, next: [[[step], [acts, modeMain()]], [[side, side && side.lastElementChild, $('find-next-note')], [modeMain()]]] });
+      return;
+    }
     // the line, the step, its box and all its buttons; with the problem over them where it fits (in the "own words" step it
     // counts more than "Stop for now"); in a short window the step with its main button at least
     var main = v.phase === 'label' ? $('find-choices') : modeMain(), near = [$('find-line-' + (n - 1)), $('find-line-' + n)], said = msg && step && (msg.compareDocumentPosition(step) & 4) ? msg : null;
