@@ -112,6 +112,11 @@ and on the check-up's last screen). The card is short, at most five lines:
 **Details** (closed at first) has one row per skill touched, the check-up's results ("Answered right" and
 "Credited from a right answer"), and one line to copy onto a group sheet.
 
+**Two names for each skill.** Your card and the tutor view use a skill's full name ("Solve a linear equation with variables
+on both sides"). Your students read a short one ("Equations with x on both sides"). When a student opens a skill on the
+tree, both names are there, so you can tell that you are talking about the same skill. The whole list, in English and
+Spanish, is the first table of `docs/skill-map-review.md`. The short names are drafts, and we would like you to correct them.
+
 **Reading a card without walking over.** Under those lines the card shows one more: **Card code: 5D5S-02GG-80ZB-D**
 (about 13 to 19 letters and numbers for a typical card). The student can read it out, hold it up, write it down or copy
 it into the class chat. Type or paste it into **Read a card code** in the Teacher app (`/teacher`: on your class

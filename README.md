@@ -153,7 +153,13 @@ help and then solved earns 12 XP, the same as a clean solve and never more. The 
 loaded its solves count fully and only this visit's helped solves are weighted. A skill that opens gets a short
 animation (none with reduced motion, no sound). Solo only; everything is in `src/tree-config.js`.
 
-**In Spanish (T6)** the whole tab is in Spanish: every skill's name and description (`data/skills-es.json`), the branches, nicknames, abilities, the check-up, the save code and the game words. Only the tutor view and the map review for teachers stay English, like the teacher view. Nothing is saved: progress lasts for the visit.
+**Short skill names (step Q16).** Students read a short name for every skill, like "Equations with x on both sides", on
+the tree's cards and in every sentence, button and list that names a skill. When a student opens a skill, its long name
+stands under the short one ("Full name: Solve a linear equation with variables on both sides"), and everything for
+teachers keeps the long name. All 141 pairs, in English and Spanish, are the first table of `docs/skill-map-review.md`.
+They are drafts: no teacher has read them yet. `tree.shortNames: false` in `src/tree-config.js` brings the long names back.
+
+**In Spanish (T6)** the whole tab is in Spanish: every skill's names and description (`data/skills-es.json`), the branches, nicknames, abilities, the check-up, the save code and the game words. Only the tutor view and the map review for teachers stay English, like the teacher view. Nothing is saved: progress lasts for the visit.
 
 **Algebra 1 plan, Part 2 (the tree as the spine).** A **teacher hand-off card** behind **Show your teacher** in the
 session summary (and always in the Tutor view): one English row per tree node touched this visit (solved alone and
@@ -322,7 +328,7 @@ typed lines ──────────────────────�
 | `test/real/` | Real-work test set: anonymized student work with a teacher's marking, and a runner that reports how often the engine agrees (`REPORT.md`). |
 | `.github/` | Copilot instructions, Copilot setup steps, CI. |
 | `data/skills.json` | Skill map: 141 small skills (21 grade 6-8 foundations, 118 Algebra I, 2 enrichment) tagged with NY Next Generation standards, prerequisites, common and planned mistakes, and how well the engine can check each one. `data/skill-engine-notes.json` holds per-skill engine findings. See "Skill map" below. |
-| `scripts/` | `check-skills.js` validates the skill map, the problems' skill tags and that the review docs are up to date (part of `npm test`); `skill-map-review.js` writes `docs/skill-map-review.md` (teacher review table) and `docs/skill-map-engine-notes.md`. |
+| `scripts/` | `check-skills.js` validates the skill map, the problems' skill tags and that the review docs are up to date (part of `npm test`); `skill-map-review.js` writes `docs/skill-map-review.md` (the short student names and the teacher review table) and `docs/skill-map-engine-notes.md`. |
 | `docs/like-terms-pilot.md` | The V5 like-terms pilot for the owner's review: each problem, its answer and solution, the planted mistake, and each likely mistake with what the engine calls it, its first hint and its picture card. Written by `node scripts/pilot-review.js`; `npm test` fails while it is out of date. |
 | `docs/regents-practice.md` | "Regents practice" for a teacher: what it is, each NYSED document used and for what, how credit is worked out with two worked examples, the error type of each of the 73 mistakes (16 rows to confirm), the pass line from six conversion charts, the questions by part and category, the clusters with no question yet, and what to check by hand. `npm test` fails when its numbers and the data disagree. |
 | `scripts/coach-eval.js`, `scripts/coach-eval-score.js`, `scripts/coach-eval-slips.json`, `scripts/coach-eval-mock.json` | The AI coach quality check (six improvements, Part 4): the command the owner runs with a key, its scorer (seven checks on one hint), the 60 hand-written slips it sends, and 105 made-up replies for the tests and the dry run. See "Checking the AI coach". |

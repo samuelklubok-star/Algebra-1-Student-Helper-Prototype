@@ -906,6 +906,15 @@ problem: finished or not finished yet. Nothing says that it was a warm-up.
 **What it shows the teacher:** the new problems in the same lists and counts. In the teacher's own problem list a
 warm-up's name ends in "(practice only)".
 
+## Short names for the skills (step Q16, December 2026)
+
+Every skill has a short name for students beside its long one. Both are words in the page, the same for every student.
+
+**What stays in memory, for the visit only:** nothing new. **What is sent:** nothing new. The save code, the card code and
+the class totals hold skill numbers, ids and counts as before, never a name, so older codes still load.
+
+**What it shows the teacher:** the long names, as before.
+
 ## Risks and what was done about them
 
 | Risk | What the prototype does | What is left |
