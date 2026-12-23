@@ -425,7 +425,7 @@ add({ name: 'practice-next', focus: '[data-fk="nx-level-3"]', screen: 'Practice 
     for (let i = 0; i < 3 && !(await page.$('[data-fk="nx-level-3"]')); i++) { await page.click('[data-fk="nx-more"]'); await page.waitForTimeout(250); }
     await page.waitForSelector('[data-fk="nx-level-3"] .next-pic svg', { timeout: 5000 });
   } });
-add({ name: 'practice-solved', focus: '#feedback-body .solved-band', screen: 'Practice tab', state: 'a finished problem: the solved band with "Next problem" under it, then "What you just practiced"',
+add({ name: 'practice-solved', landed: true, focus: '#feedback-body .solved-band', screen: 'Practice tab', state: 'a finished problem: the solved band with "Next problem" under it, then "What you just practiced"',
   how: 'NO_OPEN_CHECKUP; Clear (under More), lin-1\'s solution typed, #btn-check', run: async (page) => { await solveSample(page); await page.waitForTimeout(600); } });
 add({ name: 'word-problem', focus: '#ask-pick-title', screen: 'Practice tab', state: 'word-4 (the longest story) with the asking steps: own words typed, "What is it asking?" choices showing',
   how: 'NO_OPEN_CHECKUP + NO_OPEN_ONLY; #tab-word, .problem-btn[data-id=word-4]; #ask-words filled, Enter', opts: { allOpen: true },
@@ -459,13 +459,13 @@ add({ name: 'session-closing', focus: '#ss-close-title', screen: 'Practice tab, 
   opts: { noAsking: true }, run: async (page) => { await page.click('#ss-start'); await page.waitForSelector('#ss-line'); await sessionToEnd(page, 90000); } });
 
 // step R5: a problem solved inside the session (the band, the session's own Next under it)
-add({ name: 'session-solved', focus: '#feedback-body .solved-band', screen: 'Practice tab, "Today\'s session"', state: 'a problem solved inside today\'s session: the solved band with the session\'s Next under it',
+add({ name: 'session-solved', landed: true, focus: '#feedback-body .solved-band', screen: 'Practice tab, "Today\'s session"', state: 'a problem solved inside today\'s session: the solved band with the session\'s Next under it',
   how: 'as session-closing, stopped at the first solved problem (.solved-band with #ss-next-fb)', opts: { noAsking: true },
   run: async (page) => { await page.click('#ss-start'); await page.waitForSelector('#ss-line'); await sessionToEnd(page, 90000, '#feedback-body .solved-band'); await page.waitForTimeout(600); } });
 // step R5: a finished skill's own block. The picture uses a done rule of one solve (the real rule needs three, a mixed
 // one and a later one: no first visit ever sees this block), so one typed problem finishes its skill.
 const ONE_SOLVE_DONE = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckTreeConfig"); let c; Object.defineProperty(window, "StepCheckTreeConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.progress) { v.progress.done.problems = 1; v.progress.done.explanation.need = false; v.progress.done.varied.need = 0; v.progress.done.spaced.need = 0; } if (prev && prev.set) prev.set(v); else c = v; } }); })();';
-add({ name: 'skill-done', focus: '#skill-block', screen: 'Practice tab', state: 'a finished skill: its own block under the solved band (the Done stamp, "New skill open" buttons, the ledger, the save code with Copy)',
+add({ name: 'skill-done', landed: true, focus: '#skill-block', screen: 'Practice tab', state: 'a finished skill: its own block under the solved band (the Done stamp, "New skill open" buttons, the ledger, the save code with Copy)',
   how: 'NO_OPEN_CHECKUP; a done rule of ONE solve for the picture (progress.done.problems = 1, no explanation, mixed or later solve); "My own problem": "Simplify −5 + 7", the line "2", #btn-check', opts: { init: ONE_SOLVE_DONE },
   run: async (page, lk) => {
     await openDetails(page, 'pick-fold'); await openDetails(page, 'mode-fold'); await page.click('#tab-custom');
@@ -546,6 +546,9 @@ async function shoot(browser, sc, lk, outDir) {
   if (P) {
     try {
       await P.page.waitForTimeout(200);
+      // the window exactly as the page left it after the scenario's last press (no scroll by this script): where a
+      // student lands. The --view shot below is centred by this script, so it cannot show that.
+      if (sc.landed) { const lfile = file.replace(/\.png$/, '--landed.png'); await P.page.screenshot({ path: path.join(outDir, lfile), animations: 'disabled' }); row.landed = lfile; }
       if (TOP) { await P.page.evaluate(() => window.scrollTo(0, 0)); await P.page.waitForTimeout(100); await P.page.screenshot({ path: path.join(outDir, file.replace(/\.png$/, '--top.png')), animations: 'disabled' }); }
       await P.page.screenshot({ path: path.join(outDir, file), fullPage: true, animations: 'disabled' });
       // and one window's worth around the state the scenario is about, when that sits further down a long page
@@ -575,7 +578,7 @@ function indexMd(rows, started, ms, ran) {
     'A "view" shot is one window (not the full page) scrolled to the state the scenario is about.', ''];
   out.push('| File | Window shot | Scenario | Screen | Width | Theme | Lang | State shown | How it got there | Result |');
   out.push('|---|---|---|---|---|---|---|---|---|---|');
-  for (const r of rows) out.push('| ' + (r.file ? '[' + r.file + '](' + r.file + ')' : '(none)') + ' | ' + (r.view ? '[view](' + r.view + ')' : '') + ' | ' + esc(r.scenario) + ' | ' + esc(r.screen) + ' | ' + r.width + ' | ' + r.theme + ' | ' + r.lang + ' | ' + esc(r.state) + ' | ' + esc(r.how) + ' | ' + (r.ok ? 'ok' : '**FAILED**') + (r.note ? ': ' + esc(r.note) : '') + ' |');
+  for (const r of rows) out.push('| ' + (r.file ? '[' + r.file + '](' + r.file + ')' : '(none)') + ' | ' + (r.view ? '[view](' + r.view + ')' : '') + (r.landed ? ' [as landed](' + r.landed + ')' : '') + ' | ' + esc(r.scenario) + ' | ' + esc(r.screen) + ' | ' + r.width + ' | ' + r.theme + ' | ' + r.lang + ' | ' + esc(r.state) + ' | ' + esc(r.how) + ' | ' + (r.ok ? 'ok' : '**FAILED**') + (r.note ? ': ' + esc(r.note) : '') + ' |');
   if (failed.length) { out.push('', '## Failed steps', ''); failed.forEach((r) => out.push('- `' + r.scenario + '` ' + r.width + ' ' + r.theme + ' ' + r.lang + ': ' + esc(r.note))); }
   return out.join('\n') + '\n';
 }
