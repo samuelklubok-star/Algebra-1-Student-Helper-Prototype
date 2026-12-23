@@ -195,16 +195,26 @@ this one describes the layout at more length, file by file. If they disagree, th
   (`earlierWords`). The meter is `.ladder-row` (words, then `.ladder`). Hint 4's sentence is cut around the move's name
   from `t('guided')` itself (`guidedParts`, `guidedLine`). `helpCountsDue` shows `#help-counts` once; never change what
   counts there (`progress.done.help`). The coach's visual hint and an example's picture are laid out for their box
-  (`vzSceneAt`, `exPicWidth`, `pmRedraw`). Step R5 (`docs/design-system.md`, "Solved,
-  finished and closing"): on the full page (`bandOn()`) finished work is a band (`solvedBand`: the verdict
-  `.solved-band`, the XP chip `.xp-chip` inside D2's own sentence, `ownPips`), and the one filled Next is moved
-  directly under it (`.band-next`; the core page keeps `checkRowNext`'s check-row place). `xpWords(Gn)` is the one
-  place the XP sentences are made. A finished skill's block is `skillBlock` (`#skill-block`, also `.tree-note`: the
-  heading `.tree-note__done`, `#save-line` right under it with `#sb-copy`, `.skill-block__open` buttons, `#ledger`).
-  The ledger's rows are `gameSolved`'s `parts`, recorded as each XP is earned (`earn`), plus `pre`: NEVER show an XP
-  number that is not what `tree.meta.xp` grew by (`E2E_ONLY=win` compares them with `#hud-xp`). The session's
-  closing screen (`.ss-close__head`, the sentence of `SS.closing()` right under it, `#ss-close-progress` with the
-  skill's pips, `#ss-code` as a card named `save-title`) shows no XP or streak number. Two more things are
+  (`vzSceneAt`, `exPicWidth`, `pmRedraw`). Steps R5 and R5b (`docs/design-system.md`, "Solved,
+  finished and closing"): on the full page (`bandOn()`) finished work is a band right under the lines (`solvedBand`:
+  the verdict `.solved-band`; `.band-meta` with the XP chip `.xp-chip` beside its label, made by `xpChipLine` from
+  D2's own sentence, and the streak's line `#band-streak`; `bandPips`: "n of 3 for this skill", or, when the solve did
+  not count, `state.treeNote.whyNot` (`given`, `help`, `guess`) as one kind sentence, `band-why-*`). The one filled
+  Next is moved directly under it (`.band-next`; the core page keeps `checkRowNext`'s check-row place), and while it
+  is there the session bar draws no `#ss-next`. `sheetOrder(solved)` moves `.sheet-tools`, `.check-row`,
+  `#next-offer` and `#help-panel` after `#feedback` in `#work` while the work is solved and back when it is not: the
+  card itself is never moved. `nextWinFocus` / `solvedLanding` hold where the page lands; on a phone `pinReach` sets
+  `--pin-reach` on `.band-next` so its sticky button can stay at the window's bottom (`#work.is-pinned`, `pinSync`).
+  `xpWords(Gn)` is the one place the XP sentences are made. A finished skill's block is `skillBlock` (`#skill-block`,
+  also `.tree-note`; between the band and Next): `.skill-block__head` (the stamp, the heading `.tree-note__done`,
+  `#skill-xp`), `.skill-block__open` buttons, `#ledger` (its last row `#ledger-total`), and last the save code's box
+  (`saveBoxEl`: `#save-line.save-box`, `#save-line-code`, `#sb-copy`; `codeGroups` keeps each group whole; the core
+  page keeps the one-line `saveLineEl`). The ledger's rows are `gameSolved`'s `parts`, recorded as each XP is earned
+  (`earn`), plus `pre`: NEVER show an XP number that is not what `tree.meta.xp` grew by (`E2E_ONLY=win` compares them
+  with `#hud-xp`). `foundRefit` lays "See what you found" out for the column it gets. The session's closing screen
+  (`.ss-close__head`, the sentence of `SS.closing()` right under it, `#ss-close-progress` with the skill's pips,
+  `#ss-code` as a card named `ss-save-title` or `save-title`, `#ss-close` before `#ss-teacher`; `practicedMap`'s
+  `role` draws the skill green with a tick or pink with the pin) shows no XP or streak number. Two more things are
   measured, never guessed: `headPlace` puts "Read the problem
   aloud" at the end of the head's row or under the problem (`#work.speak-under`), and `pinSync` says whether the
   phone's pinned button is really stuck to the window's bottom (`#work.is-pinned`: only then is the strip behind it

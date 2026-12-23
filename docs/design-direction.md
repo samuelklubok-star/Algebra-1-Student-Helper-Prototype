@@ -168,6 +168,11 @@ solve's XP as a chip, the skill's pips) with the one filled Next directly under 
 session's closing screen shows the skill's pips and keeps the save code in a card. `docs/design-system.md`, "Solved,
 finished and closing", has the rules.
 
+Step R5b, after a review of R5's screens: after a solve the band follows the work directly and Next is in the window
+(the line tools and the help doors move under the end note); a solve that did not count says why beside its pips; a
+finished skill's block is the bigger of the two cards, with Next under it; one Next in a session; one look for a save
+code; the closing screen's filled button first and inside the first window.
+
 ## What the mockup did not test, and each step must
 
 Spanish; Extra large text; forced colors; reduced motion; 320 px, 768 px and 400% zoom; the keyboard walk and the focus
