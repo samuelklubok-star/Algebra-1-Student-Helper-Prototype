@@ -1366,7 +1366,7 @@ async function ownChecks(browser) {
     // step 2 opens on the region the student last picked from (Ground work), not on Equations, where the checker's skill is
     ok('own naming: step 2 opens on the region the student last picked from (Ground work), never the one the checker expects', (await ownShown(page)) === '#branch-foundations' && (await text(page, '#nm-bar-title')) === 'Step 2 of 3 · From line 1 to line 2');
     const used = await page.evaluate(() => { const b = document.querySelector('#tree-explorer .tree-node[data-id="found-one-step-equation"]'); return { chip: (b.querySelector('.te-tag--used') || {}).textContent, again: Array.from(document.querySelectorAll('#tree-name .nm-again__btn')).map((x) => x.getAttribute('aria-label')) }; });
-    ok('own naming: skills already picked carry "Used again" on the tree and as a one-tap row in the bar', used.chip === 'Used again' && used.again.length === 1 && used.again[0] === 'Use ' + SK('found-one-step-equation') + ' again for line 2', JSON.stringify(used));
+    ok('own naming: skills already picked carry "Used again" on the tree and as a one-tap row in the bar', used.chip === 'Used again' && used.again.length === 1 && used.again[0] === 'Use “' + SK('found-one-step-equation') + '” again for line 2', JSON.stringify(used));
     await ownPick(page, 'lin-combine-first');
     await page.click('#nm-add');
     const addF = await page.evaluate(() => { const a = document.activeElement, r = a.getBoundingClientRect(); return { id: a.id, text: a.textContent, w: r.width, h: r.height, sr: a.classList.contains('sr-only') }; });
@@ -4101,7 +4101,7 @@ async function usedChecks(browser) {
     await ownSolve(page);
     let c = await usedCard(page);
     ok('used: with naming offered, the card lights only the main skill (starred) and says to name the skills first', c.role === 'status' && c.live === 0 && c.maps.length === 1 && c.maps[0].lit.join() === 'lin-combine-first' && c.maps[0].used.length === 0 &&
-      c.maps[0].aria === 'Map of Equations and inequalities. ' + SK('lin-combine-first') + ' is lit.' && c.wait.includes('Name the skills to see which ones this problem used.') && c.line === '' && c.regions.length === 0 && c.offer, JSON.stringify(c));
+      c.maps[0].aria === 'Map of Equations and inequalities. “' + SK('lin-combine-first') + '” is lit.' && c.wait.includes('Name the skills to see which ones this problem used.') && c.line === '' && c.regions.length === 0 && c.offer, JSON.stringify(c));
     ok('used: "Show the skills it used" is a labeled button whose description says it ends naming with no naming XP; "Open it on your tree" stays', c.show && c.show.text === 'Show the skills it used' && c.show.desc === 'You will see them now, in place of naming them.' && c.show.h >= 44 && c.go === 'Open it on your tree', JSON.stringify(c.show));
     ok('used: the card\'s words never name the other used skill before the naming', !c.text.includes(SK('found-one-step-equation')), c.text);
     await usedShot(page, 'used-naming-offered-before-1280-light');
@@ -4126,7 +4126,7 @@ async function usedChecks(browser) {
     c = await usedCard(page);
     ok('used: after "Check my skills" the card lights every skill the problem used: the main one starred and "(main)", the other a diamond', c.line === 'This problem used: ' + SK('lin-combine-first') + ' (main), ' + SK('found-one-step-equation') + '.' &&
       c.btns.map((b) => b.id + ':' + b.main + ':' + b.icon).join() === 'lin-combine-first:true:star,found-one-step-equation:false:diamond' && c.wait === '' && !c.show, JSON.stringify(c));
-    ok('used: each skill name is a labeled button that opens it on the tree', c.btns[0].label === 'Open ' + SK('lin-combine-first') + ' (main) on your tree' && c.btns[1].label === 'Open ' + SK('found-one-step-equation') + ' on your tree' && c.btns.every((b) => b.h >= 24), JSON.stringify(c.btns));
+    ok('used: each skill name is a labeled button that opens it on the tree', c.btns[0].label === 'Open “' + SK('lin-combine-first') + ' (main)” on your tree' && c.btns[1].label === 'Open “' + SK('found-one-step-equation') + '” on your tree' && c.btns.every((b) => b.h >= 24), JSON.stringify(c.btns));
     ok('used: two regions: the main skill\'s map, and a small map of Ground work with the one-step equation as a diamond; each picture\'s label lists its lit skills', c.maps.length === 2 && c.regions.join() === 'foundations' &&
       c.maps[0].lit.join() === 'lin-combine-first' && c.maps[1].used.join() === 'found-one-step-equation:polygon' && c.maps[1].lit.length === 0 && c.maps.every((m) => m.role === 'img') &&
       c.maps[1].aria === 'Map of ' + require('../src/strings.js').en['branch-foundations'] + '. Lit: ' + SK('found-one-step-equation') + '.' && c.text.includes('Also used in:'), JSON.stringify(c.maps));
@@ -4680,7 +4680,7 @@ async function usedChecks(browser) {
     await stripFold(page); await page.click('#us-show');
     c = await usedCard(page);
     if (mode.name === 'es') {
-      ok('used (es): the line, the labels and the tree tag in Spanish', c.line === 'Este problema usó: ' + ES('lin-combine-first') + ' (principal), ' + ES('found-one-step-equation') + '.' && c.btns[1].label === 'Abrir ' + ES('found-one-step-equation') + ' en tu árbol' &&
+      ok('used (es): the line, the labels and the tree tag in Spanish', c.line === 'Este problema usó: ' + ES('lin-combine-first') + ' (principal), ' + ES('found-one-step-equation') + '.' && c.btns[1].label === 'Abrir «' + ES('found-one-step-equation') + '» en tu árbol' &&
         c.maps[1].aria === 'Mapa de ' + (require('../src/strings.js').es['branch-foundations']) + '. Habilidades iluminadas: ' + ES('found-one-step-equation') + '.' && c.text.includes('También se usó en:'), JSON.stringify(c));
       await treeShow(page, 'found-one-step-equation');
       ok('used (es): "Recién usada" on the tree', (await page.$eval('#tree-explorer .tree-node[data-id="found-one-step-equation"] .tree-node__justused', (e) => e.textContent + (e.querySelector('.ico[aria-hidden="true"] svg.icon--diamond') ? '|diamond' : ''))) === ' Recién usada|diamond');
@@ -26623,7 +26623,7 @@ let browser;
         await typeLines(page, prob('lin-1').solution);
         let st = await strip(page);
         ok('on your tree: a bank problem solved alone shows one strip (role="status") with the skill and "1 of 3 solved on your own"', st.n === 1 && st.role === 'status' &&
-          st.text === NAME('lin-distribute') + ': 1 of 3 solved on your own.' && st.btn === 'Open it on your tree' && st.aria === 'Open ' + NAME('lin-distribute') + ' on your tree', JSON.stringify(st));
+          st.text === NAME('lin-distribute') + ': 1 of 3 solved on your own.' && st.btn === 'Open it on your tree' && st.aria === 'Open “' + NAME('lin-distribute') + '” on your tree', JSON.stringify(st));
         ok('on your tree: the strip sits outside the feedback box, so it is read once', await page.evaluate(() => !document.getElementById('feedback-body').contains(document.getElementById('tree-strip'))));
         const note = await page.evaluate(() => { const n = document.querySelector('#feedback-body .tree-note'); return n ? { text: n.textContent, btn: !!n.querySelector('button') } : null; });
         // (steps R5 and R5b, on purpose: the XP is the solved band's chip and the streak's line sits beside it, each said
@@ -26633,7 +26633,7 @@ let browser;
           note === null && inBand.chip === '+10 XP' && /^Streak started/.test(inBand.streak || '') && !/problems with no hints|See it on the tree/.test(await text(page, '#feedback-body')) && (await text(page, '#feedback-body')).split('Streak started').length === 2, JSON.stringify([note, inBand]));
         const eqCount = require('../data/skills.json').filter((x) => x.unit === 'linear-equations').length;
         ok('what you just practiced: "What you just practiced", a mini-map of the region (a picture with its words) with the skill lit, and the region\'s name',
-          st.title === 'What you just practiced' && st.mapRole === 'img' && st.map === 'Map of Equations and inequalities. ' + NAME('lin-distribute') + ' is lit.' && st.lit.join() === 'lin-distribute' &&
+          st.title === 'What you just practiced' && st.mapRole === 'img' && st.map === 'Map of Equations and inequalities. “' + NAME('lin-distribute') + '” is lit.' && st.lit.join() === 'lin-distribute' &&
           st.dots === eqCount && st.where.includes('Equations and inequalities'), JSON.stringify(st));
         // the link by keyboard: the tree tab, the node selected, in view and focused
         await page.focus('.tree-strip__go');
@@ -27390,7 +27390,7 @@ let browser;
         await page.evaluate(() => document.getElementById('ho-show').getAttribute('aria-expanded') === 'true' && document.getElementById('ho-card').closest('#session') !== null), JSON.stringify(c).slice(0, 400));
       // the full page keeps main's card; its rows are in version 1's words (K09: a clean row gets no default move, "try:" only with a move)
       ok('hand-off: "Finished alone: 1. With help: 0." and one row for the node, "alone 1, with help 0", no flag and no default move (K09), nothing to recheck yet', c && c.text.includes('Finished alone: 1. With help: 0.') && c.rows.length === 1 &&
-        c.rows[0].skill === 'lin-distribute' && c.rows[0].text.includes(NAME('lin-distribute')) && c.rows[0].text.includes('alone 1, with help 0') &&
+        c.rows[0].skill === 'lin-distribute' && c.rows[0].text.includes(LONG('lin-distribute')) && c.rows[0].text.includes('alone 1, with help 0') &&
         !c.rows[0].text.includes('try:') && c.rows[0].flags === '' && c.text.includes('Recheck on paper another day: none yet.'), JSON.stringify(c).slice(0, 600));
       // close by keyboard: focus back on the button
       await page.focus('#ho-close');
