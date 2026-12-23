@@ -526,6 +526,7 @@ every control on the main screens and fails on one that does not, and holds the 
 | **Secondary** | `.btn--ghost` | `--sheet` with a 2 px `--go` edge and `--go-ink` words, a pill | a real action that is not the next one: "See an example", "What's next?", "I'd like a hint" |
 | **Quiet link** | `.btn--quiet` | `--go-ink` words with a 2 px underline at rest, no edge | a small action: "Clear", "+ Add a line", "Not today", "Stop for now" |
 | **Choice** | the group's own class (`.find-choice`, `.rg-choice`, `.ask__choice`, `.ss-sure__btn`, `.dp-opt__face`, `.tab`, `.problem-btn`) | a box with a 1 px `--rule-strong` edge | one of several to pick from |
+| | the check-up card's three answers (`.qc-choice`) | the same box, larger: a 2 px edge and a hard `--edge` under it, a mark on a `--go-soft` disc, the words over a quiet line, a chevron; all three drawn the same | "I can do this", "Not sure", "New to me" |
 | **Disclosure** | `summary`, `.keys-show` | `--go-ink` bold words and a triangle that turns | opens more of the page in place |
 
 - **One selected style** for a choice: a 2 px `--go` edge on the `--go-soft` fill, bold, with its tick where the group
@@ -558,8 +559,8 @@ every control on the main screens and fails on one that does not, and holds the 
   with a quick check") the tab's other filled buttons are outlined until the drawer closes (`treeLook`). "Try the
   launch" (missions) and "Regents practice" are always outlined.
 - **The first screen is the quick check-up** (the owner's decision of December 20, 2026): its first card on the Skill
-  tree tab, "I can do this" the one filled button until step R6 makes its three answers equal, no skip and no tabs
-  until its done screen, whose filled button is "Start today's session".
+  tree tab, three equal answers and no filled button, no skip and no tabs until its done screen, whose filled button
+  is "Start today's session" ("The check-up, the first run and the session", below).
 - The browser tests check the rule (`twoFilled` in `test/e2e.js`): at 1280 px and 390 px, through the main states of
   both tabs, the page is scrolled from top to bottom and no stop shows two filled buttons in the window.
 - **"Read … aloud"** is the speaker and its words ("Read the problem aloud"), a quiet link at the start of its card's
@@ -732,13 +733,67 @@ Rules of the coach's ladder:
 - Green is the only celebration color; nothing here moves under reduced motion; a mistake never gets a sound or a
   mark; a solve's celebration shows once per finished work and a skill's once per visit (unchanged).
 
+### The check-up, the first run and the session (step R6)
+
+**One column.** While the check-up or a session has the page there is one centred column, 46rem wide
+(`#tree-diag.qc--run`, `.page.is-session`, set by `src/app.js`), the same for every card and every step, and the page's
+footer keeps to it. On a phone the session's bar, the lesson, the sheet, the review and the closing screen run edge to
+edge with their words 16 px from the screen's edge, as on the practice sheet; the check-up's card stands in the desk
+with its edge at 16 px. The step's heading in the bar, the lesson's words and the closing screen's start at one left
+edge. In a session the sheet is laid out as on a tablet: the coach's card is directly under the line it is about, "You
+are here" under the sheet. The Quick review by itself has the same column.
+
+**The trail** is the one progress component. Three forms, one language (what was walked is solid, the way ahead is
+dashed, a pink pin is where she is, a flag is the end), always for the eye only, always with words beside it:
+
+| Where | Drawn as | Words |
+|---|---|---|
+| The check-up (`qcDots`, `QC_TRAIL`) | a scene with hills and a sun; the pin walks along the path and reaches the flag on the done screen. No number, count, minutes or verdict | "Just getting started." / "You're partway through." / "Almost done.", for a screen reader |
+| A session (`ssLine`, `.trail`) | a stop for each step; Practice has a stop for each problem, so the pin walks from problem to problem; a walked stop is a green disc with a tick | the heading: "Practice: Problem 2 of 4" |
+| A Regents set (`#rg-trail`) | a stop for each question; the walked ones in the go violet, never green: nothing says how a question went | "Question 2 of 9" |
+
+It stays in view: the session's bar and the check-up's trail stick to the window's top (in a window at least 30rem and
+40rem tall), and so does a multiple-choice Regents question's row. `--stick-top` on `<html>` (`stickSync`) is what
+covers the top, so the browser's own scrolling stops under it; `topCover()` and `footCover()` say the same to the
+page's own arithmetic.
+
+**The check-up's card** (`renderQuick`): the trail, then one card. Left, the skill's sentence at reading size as support
+and the example, large, in a quiet box that takes the room the answers leave. Right, "Can you do this?" as the heading
+and three equal answers; on a phone, or with large text, the right side goes under the left. No answer is filled or
+tinted apart from the others, so none looks like the right one. A figure is laid out for its column, at most 40% of the
+window's height (about a quarter on a phone), never shrunk, so its numbers stay readable (`qcFigs`, `givenScenes`
+`maxHeight`). A question is the same card with its answer under it, or beside its figure. The first card adds the
+check-up's name as a small label over one welcome line, "No grades here. You just find your first skill." under the
+answers, and "Been here before?" with "I have a save code" under the card. **Landing** (`qcLand`): the trail and every
+answer inside the window when they fit, else the trail's top, else just far enough down for the first answer.
+
+**The session's bar** (`ssHeadRun`, `#ss-bar`): one row: the step's heading, the trail, "Stop for now". Narrow, the
+heading says the count alone and the button shows "Stop" (its name stays whole); narrower than one row (320 px, or
+large text on a phone) the trail takes a row of its own. The lesson and the closing screen name their stops where there
+is room. What a step has to say about its problem (line 1 is done for you, a problem from another skill, the last
+question's two lines, a change of pace) is at the top of the sheet (`#ss-notes`). Check my work stays in the window: a
+phone pins the button, a wider screen the whole check row. After a slip the flagged line, its note with the hint button
+and Check are between the bar and the pinned Check (`noteBetween`), the line before still beside it when it fits, and
+the page holds the line's place itself while the note grows (`overflow-anchor: none`). A new step lands with its card
+right under the bar (`ssLand`). "Card for your teacher" waits for the closing screen.
+
+**The lesson** (`ssDrawLearn`): "The idea" and "An example" are headings over their parts. When the idea talks about a
+picture the skill has (`IDEA_WORDS`, `data/skill-visuals.json`: the number line, the balance) that picture is drawn:
+in the example when it draws the example, else beside the idea, of another worked example's line that gives nothing
+away about any problem of the session (`ssIdeaPicture`, the same leak guard as every picture). A one-line example has no
+"Get lost?" note. The way on sticks to the bottom of the window.
+
+`test/e2e.js` `E2E_ONLY=trail` walks all of it at 1366x768 and 390x844 and holds it at 320 px with letters 8% wider at
+every text size.
+
 ### Surfaces: the sheet, asides and notes (no cards)
 
 - **The sheet** is white (`--sheet`) on the lavender desk, with an `--edge` border, 22 px corners and `--shadow-1`;
   on a phone it runs edge to edge with an edge line above and below. Practice's composition is "The practice sheet"
   above.
   Find the mistake's lines, the check-up's card, a session step with no sheet, the Quick review, Regents practice and
-  the skill tree's chart are sheets too.
+  the skill tree's chart are sheets too. On a phone Find the mistake and Regents practice start their words at the same
+  16 px (step R6; their frame on a wide screen waits for step R8).
 - **Asides** inside a sheet (the worked example, "How sure are you?", the lost-line panel, the drawer's state, the
   unlock check, a picture card's frame): no fill, a 1 to 3 px rule on the left (`--rule-strong`, the go violet, the
   amber of "look again", the green or the pink, by meaning).
@@ -771,7 +826,7 @@ Small original drawings are part of Trail: the trail scene on the check-up, the 
 most one per screen; never a face, a character, a digit or a word; never inside the sheet; `aria-hidden`; colors from
 the picture-only tokens (`--sun`, `--hill-1` to `--hill-3`, `--sky`) and `--here` for a pin or a flag, never the amber
 of "look again" and never the student's pen. They are placed in steps R5 (the solved and finished moments), R6 (the
-check-up, the first run, the session) and R7 (the tree); until then the `.art-slot` places stay as they are, and the
+check-up's trail, the one drawing of its screens, its done screen too) and R7 (the tree); the `.art-slot` places stay as they are, and the
 five older pieces of `src/look-art.js` take `--sun` and `--go` where they took the highlighter and the pen. The
 pictures drawn from the student's own line (`src/pictures.js`, `src/visuals.js`) are not decoration: they show the
 math, with "?" where a value would be worked out.
@@ -782,15 +837,15 @@ math, with "?" where a value would be worked out.
 never gets two drawings: go on → `next`; go back → `back`; add → `plus`; stop for now → `pause`; follows → `check`;
 look again → `look`; read aloud → `read-aloud` (reading → `stop`); a hint → `hint`; an example → `example`; "What's
 next?" → `compass`; "Math keys" → `keys`; pick from a list → `list`; Display → `settings`; "I can do this" → `check`;
-"Not sure" → `question`; "New to me" → `sparkle`; locked → `lock`; you are here → `pin`. A control with no role in the
+"Not sure" → `wave`; "New to me" → `sprout`; a save code → `key`; the end of a trail → `flag`; locked → `lock`; you are here → `pin`. A control with no role in the
 table has no icon (Check my work, a plain choice). **"Look again" is a mark, not a search glass:** the glass with its
 dot in white on an amber disc (`--mark`), in the line's gutter and beside the verdict, always with its words and the
 wavy underline.
 
 One rounded line set (`src/look-icons.js`): a 24 px grid, a 2 px stroke with round caps and joins, `stroke="currentColor"`,
 no fill unless the shape needs one. Besides the header's and the sheet's icons, the tree tab and the screens around it
-use: `next` (start, go on, check an answer), `back`, `pause` ("Stop for now"), `check`, `question` ("Not sure"),
-`sparkle` ("New to me"), `current` and `pending` (the step she is on and the steps to come, the "How sure" pick),
+use: `next` (start, go on, check an answer), `back`, `pause` ("Stop for now"), `check`, `question` ("Not sure yet"),
+`wave` ("Not sure"), `sprout` ("New to me"), `chevron` (an answer that goes on when pressed), `key` (a save code), `flag` (the end of a trail), `current` and `pending` (the "How sure" pick),
 `refresh`, `lock` / `unlock` / `practice` (a skill locked, open, working on it), `pin` ("Your starting point"), `map`
 (check a region), `target` (today's quest), `rocket` (missions), `star` (XP, the next skill, a goal), `flame` (the
 streak), `snow` (freeze days), `toolbox`, `scale` and `swap` (two tools), `practice` (Regents practice, a teacher's

@@ -406,7 +406,7 @@ this one describes the layout at more length, file by file. If they disagree, th
   in `src/tree-config.js` (true; false brings back the older start): on the full page (core off; the core page, version 1,
   opens as it did) a fresh load opens on the quick check-up's first card on the Skill tree tab, in focus mode, with no
   history entry (`showView`'s `noHistory`), the focus on one heading `#qc-open-title` (h3: `qc-title` and `qc-open-why`,
-  "Let’s find a good place to start. There are no grades here."; the card's own heading is an h4 under it). No skip:
+  "Welcome! Let’s find where you start."; the card's own heading is an h4 under it, "Can you do this?" an h5). No skip:
   while it runs (`qcOpenHolds`) the tabs are away (`.page.is-opening`), `showView('practice')` returns, and it has no
   "Stop for now"; its done screen is the usual one ("Your starting point: …", "Start today's session"). The first card's
   foot is "I have a save code" (`qcOpenFoot`, `OPEN.code`): the tree's save box logic, now `saveLoadBox` (the tree's box
@@ -417,8 +417,9 @@ this one describes the layout at more length, file by file. If they disagree, th
   `?teacher=1` and a tree hash link do not. `OPEN` (state null / 'open' / 'code' / 'finished') is memory only: never
   again this visit, again after a reload. Quick mode only (`qcMode() === 'quick'`). `qcOpenInit` runs in `boot` after
   `openTreeLink`; it builds the quick plan on load (about half a second of the page's start on this machine).
-  (2) The check-up does not feel like a standardized test: no count or minutes (`qcDots`: five dots, `aria-hidden`, one
-  quiet `qc-dots-` line for a screen reader; `#qc-count` keeps the id and a `data-card` for the checks), "Try this one"
+  (2) The check-up does not feel like a standardized test: no count or minutes (`qcDots`: step R6's trail, a pin walking
+  toward a flag, `aria-hidden`, with no word or number in it, and one quiet `qc-dots-` line for a screen reader;
+  `#qc-count` keeps the id, with `data-at` and `data-card` for the checks), "Try this one"
   (`qc-turn`), `qc-prompt` and the box "Your answer" (`qc-answer-aria`; the full check-up and the unlock check keep their
   `diag-` words), `qc-optional-note` and `qc-region-offer` without minutes, and no asking steps or proof
   (`src/steps-config.js` `asking.where: ['word']`, `asking.proof.on: false`; word problems keep theirs).
@@ -438,6 +439,22 @@ this one describes the layout at more length, file by file. If they disagree, th
   `test/asking.js` checks the asking rules on the older switches and the shipped ones; `test/diagnostic.js` lists the quick
   start's false credit with noise (2.1%, the proof off) with the known misses. `docs/privacy/privacy-review.md` has its
   paragraph; `docs/screen-reader-checklist.md` starts with flow 0.
+  "Trail", step R6 (`docs/design-system.md`, "The check-up, the first run and the session"): while the check-up or a
+  session has the page there is one centred column of 46rem (`#tree-diag.qc--run`; `.page.is-session`, toggled by
+  `ssRender`), and on a phone a session's words start 16 px from the edge, as the sheet's do. The trail is the ONE
+  progress component: `qcDots` / `QC_TRAIL` (the check-up's scene, never a number), `ssLine` with `trailMark` (a session:
+  a stop per practice problem, the pin on the one she is at) and `#rg-trail` (a Regents set: no colour or word on how a
+  question went). The card's three answers (`qcChoice`) are drawn the same, none filled: never tint or fill one of them,
+  and never add a number, a count, minutes or a verdict to a check-up screen. `qcFigs` lays a figure out for its column
+  (`givenScenes`' `maxHeight`: 40% of the window, about a quarter on a phone); `qcLand`, `ssLand`, `noteBetween` and
+  `solvedLanding` decide where the page lands with `topCover()` (the bar or the trail at the window's top) and
+  `footCover()` (the pinned Check): use those in any new landing, and `stickSync()` (`--stick-top`, the root's
+  `scroll-padding-top`) after drawing something that sticks. The session's bar is one row (`ssHeadRun`, `#ss-bar`: the
+  heading, the trail, "Stop for now"); what a step says about its problem goes in `#ss-notes` at the top of the sheet,
+  never in the bar. "Card for your teacher" is not on the page while a session runs (`hoSessionPart`): it is on the
+  closing screen, and back under the work once the session is stopped. The lesson draws the picture its idea names
+  (`ssIdeaModel`, `IDEA_WORDS`; in the example, else `ssIdeaPicture` beside the idea), always through the leak guard
+  against every problem of the session. `E2E_ONLY=trail` runs its checks.
 - `src/unlock.js` – the unlock check for a locked skill (small steps, part 2, section 6): `plan(cat, state, id, {items, used,
   problems})` (the target, then its prerequisites not done, nearest first; questions from the check-up item pool, the keys
   asked skipped on a retake), `next()`, `question()`, `answer()`, `stop()`, `result()` (passed when every target question
@@ -2080,7 +2097,7 @@ npm run check        # build + engine tests + browser tests
                      # (first: npx playwright install --with-deps chromium)
 npm run test:e2e                               # build + browser tests only (about 15 minutes)
 E2E_ONLY=find node test/e2e.js                 # one browser section alone, after a build. The names: aria, both,
-                     # asking, cardcode, classes, explorer, find, lost, gloss, handoff, natural, own, pacing, quick, regents, review, school, links, links-plus, print, print-more, reteach, brief, regents-day, save-line, learn, small, selfhost, guess, keep, regents-link, measure, session, size, speak, used, win,
+                     # asking, cardcode, classes, explorer, find, lost, gloss, handoff, natural, own, pacing, quick, regents, review, school, links, links-plus, print, print-more, reteach, brief, regents-day, save-line, learn, small, selfhost, guess, keep, regents-link, measure, session, size, speak, trail, used, win,
                      # usedcredit, fixes and fixes-…, look-…, feel-1-1 to feel-1-5, feel-2-1 to feel-2-5, feel-3-1
                      # to feel-3-4, feel-4-1 to feel-4-15, dec-1, dec-3, dec-6, dec-7, dec-9 (the E2E_ONLY === lines near the end of
                      # test/e2e.js are the list)

@@ -102,7 +102,7 @@
       parabola: { samples: 48, span: 3 },
       dataPlot: { maxValues: 40, maxTicks: 25 },
       contrast: { autoShowPerVisit: 2, positiveOnly: true, minFrame: 230, gap: 16, examples: {} },
-      plotExample: { maxPoints: 3, maxCoord: 9, minSpan: 4, cell: 44, maxHeight: 280 },
+      plotExample: { maxPoints: 3, maxCoord: 9, minSpan: 7, cell: 44, maxHeight: 266 },
       twoTables: { rows: 3 }, timesChain: { maxSteps: 4, steps: 3 }, fractionStrips: { maxParts: 12 }, percentBar: { maxTimes: 3 }, numberCards: { maxCards: 12 },
       found: { on: true, kinds: ['balance', 'cross', 'roots', 'median'], span: 8, maxSquares: 24, maxHeight: 240 },
       // the same as src/pictures-config.js (it wins): with no config, every plot that could show the value asked waits

@@ -173,6 +173,20 @@ Step R5b, after a review of R5's screens: after a solve the band follows the wor
 finished skill's block is the bigger of the two cards, with Next under it; one Next in a session; one look for a save
 code; the closing screen's filled button first and inside the first window.
 
+Step R6 gave the check-up, the first run and the session one frame: a centred column of 46rem, one left edge from step
+to step, and 16 px on a phone. The first card is the mockup's (the trail with its pin and flag, the example large, "Can
+you do this?" over three equal answers, a line that says there are no grades, the save code under it), and every answer
+is inside the first window at 1366x768 and 390x844, a graph card's too. One progress component, the trail, serves the
+check-up (no numbers), the session's one-row bar (a stop for each problem) and Regents practice, and stays in view. The
+lesson names "The idea" and "An example" and draws the picture its idea talks about; the plotting grid has its numbers
+and axis names. `docs/design-system.md`, "The check-up, the first run and the session", has the rules.
+
+Where it leaves the mockup, on purpose: the three answers share one tint (the mockup's green, amber and violet discs would
+make "I can do this" look like the right answer, and amber is only for "look again"); the column is 46rem, not the
+mockup's 64rem, so the check-up and the session have one width; the session's bar shows its stops' names only on the
+lesson and the closing screen, where they fit; a session's sheet has the coach's card under the line, not in a right
+column.
+
 ## What the mockup did not test, and each step must
 
 Spanish; Extra large text; forced colors; reduced motion; 320 px, 768 px and 400% zoom; the keyboard walk and the focus

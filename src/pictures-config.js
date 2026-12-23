@@ -259,7 +259,7 @@
       tableGraph: { maxPoints: 6, rows: 4, minSpan: 4 },   // points a line may name; rows of a rule's blank table; the grid's smallest span
       // feel review 2.4: a plotting worked example's points on a grid (most points, the largest coordinate, the grid's
       // smallest span, the widest square and the tallest grid in px)
-      plotExample: { maxPoints: 3, maxCoord: 9, minSpan: 4, cell: 44, maxHeight: 280 },
+      plotExample: { maxPoints: 3, maxCoord: 9, minSpan: 7, cell: 44, maxHeight: 266 },
       parabola: { samples: 48, span: 3 },              // points on the curve; how far past the vertex the sketch reaches
       dataPlot: { maxValues: 40, maxTicks: 25 },       // most values and most tick marks on the dot plot
       // the December 2026 review, proposal 2.5: the pictures for the units that had none (src/visuals.js)

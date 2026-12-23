@@ -1074,16 +1074,14 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .qc-region { margin: 0; }
 .qc-offer { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: var(--space-2) 0 var(--space-3); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4); border: 1px solid var(--rule); border-radius: var(--radius); background: var(--go-soft); }
 .qc-offer__text { margin: 0; font-size: var(--t-xs); display: flex; align-items: center; gap: var(--space-2); }
-.qc-offer__icon, .qc-start-point__icon { display: inline-grid; flex: none; color: var(--go); }
-.qc-offer__icon svg, .qc-start-point__icon svg { width: 1.15rem; height: 1.15rem; }
+.qc-offer__icon { display: inline-grid; flex: none; color: var(--go); }
+.qc-offer__icon svg { width: 1.15rem; height: 1.15rem; }
 /* class pacing (ideas step 5): "Your class is on {unit}." in another region's header, and the one line when the unit
    can't be the pick now; words only, never a lock (not .ss-pace: that is the session's "change of pace" box) */
 .te-pace { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-1) 0 var(--space-2); }
 .te-pace__icon { display: inline-grid; flex: none; color: var(--ink-3); }
 .te-pace__icon svg { width: 1.05rem; height: 1.05rem; }
 .unit-pace { margin: 0 0 var(--space-2); }
-/* "Your starting point": a sunny note with a map pin */
-.qc-start-point { display: flex; align-items: center; gap: var(--space-2); font-weight: 700; background: var(--mark-soft); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); }
 /* a done screen's heading with its one small drawing beside it (the check-up, the session, Regents practice) */
 .look-done { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-width: 0; }
 .look-done > :first-child { flex: 1 1 auto; min-width: 0; }
@@ -1094,11 +1092,10 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .tree-node__start { color: var(--on-go); background: var(--go); }
 .tree-node__mark svg { width: .9rem; height: .9rem; }
 @media (forced-colors: active) {
-  .qc-offer, .diag, .qc-start-point { border-color: CanvasText; }
+  .qc-offer, .diag { border-color: CanvasText; }
   .tree-node--start { outline: 3px solid Highlight; }
   .tree-node__start { forced-color-adjust: none; color: HighlightText; background: Highlight; }
   .qc-btn { border: 1px solid ButtonText; }
-  .qc-start-point { border: 1px solid CanvasText; }
   .qc-others summary::before { border-color: CanvasText; }
 }
 /* the save code (T4): the code on a dashed ticket in the math face (a 0 and an O, a 1 and an I can't be mixed up) */
@@ -1854,7 +1851,6 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .ss-sure__icon svg { width: 1.15rem; height: 1.15rem; }
 .ss-sure__verdict[data-ok="true"] .ss-sure__icon { color: var(--ok); }
 .ss-fb { margin-top: var(--space-3); }
-.qc-start-point { font-weight: 700; }
 .ss-tutor { margin: var(--space-1) 0 var(--space-2) var(--space-4); padding: 0; }
 @media (max-width: 30rem) { .ss .btn--primary, .ss-sure .btn--primary { width: auto; } }
 @media (forced-colors: active) {
@@ -2590,7 +2586,6 @@ body:has(> .page--app) { background: var(--desk); }
 .page--app #tree-diag.diag { background: var(--sheet); border: 1px solid var(--rule); border-radius: 0; box-shadow: none; padding: var(--space-5) var(--space-6) var(--space-6); max-width: 46rem; }
 .page--app .diag.unl { background: none; border: 0; border-left: 2px solid var(--go); border-radius: 0; box-shadow: none; padding: var(--space-1) 0 var(--space-1) var(--space-4); }
 .page--app .diag h3, .page--app .diag h4 { font-weight: 700; }
-.page--app .qc-start-point { background: none; border-left: 3px solid var(--here); border-radius: 0; padding: var(--space-1) 0 var(--space-1) var(--space-3); font-family: var(--font-heading); font-weight: 700; font-size: var(--t-lg); }
 .page--app .qc-offer { background: none; border: 0; border-block: 1px solid var(--rule); border-radius: 0; padding-inline: 0; }
 .page--app .qc-link { text-decoration-color: var(--rule-strong); }
 .page--app .diag-answer { border-radius: var(--radius); font-size: var(--t-lg); }
@@ -2739,7 +2734,6 @@ body:has(> .page--app) { background: var(--desk); }
 /* a phone: the check-up's card is the page's own paper, edge to edge */
 @media (max-width: 39.99rem) {
   .page--app #tree-diag.diag { border-inline: 0; margin-inline: -16px; padding: var(--space-4) 16px var(--space-5); max-width: none; }
-  .page--app #tree-diag .qc-start-point { overflow-wrap: anywhere; }
 }
 @media (forced-colors: active) { .page--app .pm-demo.is-on, .page--app .btn.pm-demo.is-on:hover:not([disabled]), .page--app .btn.pm-demo.is-on:active:not([disabled]) { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; filter: none; } .page--app .pm-demo.is-on:focus-visible { outline-color: CanvasText; } }
 @media (max-width: 30rem) { .page--app .hud-main { grid-template-columns: minmax(0, 1fr); } }
@@ -3434,7 +3428,8 @@ a { color: var(--go-ink); }
 /* what stays at the window's top (the session's bar, the check-up's trail) is as tall as src/app.js stickSync says: a line
    or a control the browser scrolls to stops under it */
 :root { scroll-padding-top: var(--stick-top, 0px); }
-.page--app:is(.is-opening, .is-session:has(> #main > #view-practice:not([hidden]))) > .foot { width: 100%; max-width: min(46rem, calc(100% - 32px)); margin-inline: auto; }
+.page--app:is(.is-opening, .is-session:has(> #main > #view-practice:not([hidden]))) > .foot { width: 100%; max-width: 46rem; margin-inline: auto; }
+@media (min-width: 40rem) { .page--app:is(.is-opening, .is-session:has(> #main > #view-practice:not([hidden]))) > .foot { max-width: min(46rem, calc(100% - 32px)); } }
 
 /* ---- one progress component: the trail. A pin where she is, what was walked behind it, the end as a flag */
 .page--app .trail { display: flex; align-items: center; list-style: none; margin: 0; padding: 0; font-size: var(--t-xs); }
@@ -3502,11 +3497,12 @@ a { color: var(--go-ink); }
 .page--app .qc-card--two { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); }
 .page--app :is(.qc-card__l, .qc-card__r, .qc-card--one) { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-3); min-width: 0; padding: var(--space-5) var(--space-6); }
 .page--app .qc-card--one { align-items: flex-start; }
+.page--app .qc-card--one > .qc-choices { align-self: stretch; }
 .page--app .qc-card--two > .qc-card__l { border-inline-end: 2px dashed var(--rule); }
 .page--app .qc-card--q:not(.qc-card--two) > .qc-card__r { padding-top: 0; }
 /* the skill's sentence is support for the example (it is still the card's name for a screen reader and the focus) */
 .page--app .qc--run .qc-head { font-size: var(--t-lg); line-height: 1.25; }
-.page--app .qc--run .qc-head--support { font-family: var(--font-body); font-size: var(--t-md); font-weight: 400; line-height: 1.45; letter-spacing: 0; text-wrap: pretty; }
+.page--app #main .qc--run .qc-head--support { font-family: var(--font-body); font-size: var(--t-md); font-weight: 400; line-height: 1.45; letter-spacing: 0; text-wrap: pretty; }
 .page--app .qc-support { font-size: var(--t-md); color: var(--ink); }
 /* the example, large: its box takes the room the answers leave */
 .page--app .qc-sample { flex: 1 1 auto; display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; padding: var(--space-3) var(--space-4) var(--space-4); background: var(--sheet-2); border: 1px solid var(--edge); border-radius: var(--radius); }
@@ -3533,7 +3529,9 @@ a { color: var(--go-ink); }
 /* the question: its answer */
 .page--app .qc--run .diag-answer { max-width: 28rem; min-height: 3rem; }
 .page--app .qc--run .qc-choices:not(:has(> .qc-choice)) { gap: var(--space-2) var(--space-3); align-items: center; }
-/* the done screen */
+/* the done screen: the starting point as "You are here" says a place: its label with a pin, then the skill, large */
+.page--app .qc-start-point { display: flex; flex-direction: column; gap: var(--space-1); }
+.page--app .qc-start-point__skill { font-size: var(--t-xl); line-height: 1.2; overflow-wrap: break-word; text-wrap: balance; }
 .page--app .qc-card--done > .qc-foot { gap: var(--space-2) var(--space-3); }
 .page--app #main #tree-diag.qc--run:has(> .qc-card--done) { margin-block-end: var(--gap-2); }
 /* under the card: "Go back"; on the first card "Been here before?" and the save code */
@@ -3588,6 +3586,7 @@ a { color: var(--go-ink); }
   .page--app .ss-bar:is([data-step="learn"]:not(:has(.trail__stop:nth-child(5))), [data-step="done"]) .ss-line__name { position: static; width: auto; height: auto; margin: 0 0 0 var(--space-1); overflow: visible; clip: auto; font-weight: 700; }
   .page--app .ss-bar[data-step="learn"]:not(:has(.trail__stop:nth-child(5))) .trail__group > :first-child { width: 1.375rem; height: 1.375rem; }
   .page--app .ss-bar[data-step="learn"]:not(:has(.trail__stop:nth-child(5))) .trail__group > :not(:first-child), .page--app .ss-bar[data-step="done"] > .ss-bar__name { display: none; }
+  .page--app .ss-bar:is([data-step="learn"]:not(:has(.trail__stop:nth-child(5))), [data-step="done"]) .trail__stop + .trail__stop { margin-inline-start: var(--space-2); }
   .page--app .ss-bar[data-step="done"] > .trail { margin-inline: 0; flex: 1 1 auto; }
   .page--app .ss-bar[data-step="done"] .trail__stop + .trail__stop, .page--app .ss-bar[data-step="done"] .trail__stop + .trail__stop::before { flex: 1 1 auto; }
   .page--app .ss-bar[data-step="done"] { padding-inline-end: var(--space-6); }

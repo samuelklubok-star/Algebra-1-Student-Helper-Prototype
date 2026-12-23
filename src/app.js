@@ -8615,7 +8615,12 @@
     // "Your starting point: {skill}" (#qc-start-point, inside it), and the skills already known are one line under it.
     var ssLead = ssPrimaryNow() === 'session' ? ssTarget() : null;
     if (ssLead) {
-      clear(title).appendChild(h('span', { class: 'qc-start-point', id: 'qc-start-point', 'data-skill': ssLead, text: t('qc-start-here', { skill: skillName(ssLead) }) }));
+      // step R6: the label with its pin over the skill's name, large, as on the "You are here" card (one sentence for a
+      // screen reader: "Your starting point: Add and subtract integers")
+      var spName = skillName(ssLead), spWords = t('qc-start-here', { skill: spName }), spCut = spWords.lastIndexOf(spName), spLabel = spCut > 0 ? spWords.slice(0, spCut) : '';
+      clear(title).appendChild(h('span', { class: 'qc-start-point', id: 'qc-start-point', 'data-skill': ssLead },
+        spLabel ? h('span', { class: 'qc-start-point__label here__kicker' }, iconAs('pin', 'here__icon'), h('span', null, spLabel.replace(/:?\s*$/, ''), h('span', { class: 'sr-only', text: /:?\s*$/.exec(spLabel)[0] }))) : null,
+        h('span', { class: 'qc-start-point__skill', text: spLabel ? spName : spWords })));
       if (n) countLine = h('p', { class: 'qc-done-count', id: 'qc-done-count', text: n > 1 ? t('qc-done-some', { n: n }) : t('qc-done-one') });
     }
     // the check-up is done: the pin stands at the flag (step R6: the trail is the screen's one drawing), the card under it

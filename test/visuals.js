@@ -1350,10 +1350,24 @@ let exPics = 0, exArea = 0, exTape = 0, exPlot = 0;
     for (let x = -C.maxCoord; x <= C.maxCoord; x++) for (let y = -C.maxCoord; y <= C.maxCoord; y++) [288, 520].forEach((w) => {
       const sc = V.plotExample({ line: '(' + x + ', ' + y + ')', problem: 'Plot' }, { width: w });
       if (!sc.ok) { bad.push(x + ',' + y + ' refused'); return; }
-      sc.shapes.filter((s) => s.type === 'text').forEach((s) => { if (s.x - 24 < 0 || s.x + 24 > sc.width || s.y < 0 || s.y > sc.height) bad.push(x + ',' + y + '@' + w + ': ' + s.text + ' at ' + s.x + ',' + s.y); });
-      if (sc.height > C.maxHeight + 2 * 8 + 1) bad.push(x + ',' + y + '@' + w + ': ' + sc.height + ' tall');
+      // (step R6: the arrows' words get the room of the longest, "izquierda 9"; the grid's own numbers and the axes'
+      // names are one or two characters. The picture is the grid and one row of numbers under it.)
+      sc.shapes.filter((s) => s.type === 'text').forEach((s) => { const room = /vz-step__label/.test(s.cls) ? 39 : /vz-point__label/.test(s.cls) ? 24 : 4 * String(s.text).length; if (s.x - room < 0 || s.x + room > sc.width || s.y < 0 || s.y > sc.height) bad.push(x + ',' + y + '@' + w + ': ' + s.text + ' at ' + s.x + ',' + s.y); });
+      if (sc.height > C.maxHeight + 2 * 8 + 16 + 1) bad.push(x + ',' + y + '@' + w + ': ' + sc.height + ' tall');
     });
     ok(bad.length === 0, 'plotExample: every point up to the limit draws with its labels inside the picture (' + bad.slice(0, 5).join(' | ') + ')');
+    // step R6 (first-run-7): the grid reads as a grid: a number at each line along the left and the bottom, outside the
+    // frame, and the axes named x and y; the numbers are the grid's, in order, never a word of the picture
+    const nums = one.shapes.filter((s) => s.type === 'text' && /vz-tick__label/.test(s.cls)), names = one.shapes.filter((s) => s.type === 'text' && /vz-axis__name/.test(s.cls)), frame = one.shapes.filter((s) => s.type === 'line');
+    const left = Math.min.apply(null, frame.map((s) => Math.min(s.x1, s.x2))), low = Math.max.apply(null, frame.map((s) => Math.max(s.y1, s.y2)));
+    const across = nums.filter((s) => s.y > low), up = nums.filter((s) => s.x < left), val = (s) => Number(String(s.text).replace('−', '-'));
+    ok(across.length + up.length === nums.length && across.length >= C.minSpan && up.length >= C.minSpan && across.map(val).every((n, i, l) => i === 0 || n === l[i - 1] + 1) && up.map(val).every((n, i, l) => i === 0 || n === l[i - 1] + 1) && across.map(val).includes(2) && up.map(val).includes(-6),
+      'plotExample: a number at every line, along the left and under the grid (' + across.map((s) => s.text).join(' ') + ' / ' + up.map((s) => s.text).join(' ') + ')');
+    ok(names.map((s) => s.text).sort().join('') === 'xy', 'plotExample: the axes are named x and y');
+    ok(!/−5|−4/.test(V.words(one, say('en'))), 'plotExample: the grid\'s numbers are not words of the picture (a screen reader hears the moves)');
+    // the arrows' words never cross the grid's edge
+    const step = one.shapes.filter((s) => s.type === 'text' && /vz-step__label/.test(s.cls)), right = Math.max.apply(null, frame.map((s) => Math.max(s.x1, s.x2)));
+    ok(step.every((s) => s.x + 26 <= right), 'plotExample: "down 6" is inside the grid, not over its edge');
   }
   // every worked example (hand-written and pool) of every skill, as the card picks its picture
   EXM.skillsWithExamples().forEach((skill) => {

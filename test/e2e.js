@@ -7569,8 +7569,10 @@ async function regentsChecks(browser) {
       // a Regents set: one pick, then stop
       await page.click('#view-tab-tree'); await page.click('#rg-start'); await page.waitForSelector('#rg-title');
       await page.click('#rg-choices [data-choice="0"]'); await page.click('#rg-stop'); await page.waitForSelector('#rg-back'); await page.click('#rg-back');
-      // today's session, started
-      await page.click('#view-tab-tree'); await page.click('#ss-start-tree'); await page.waitForSelector('#ho-show', { state: 'visible' });
+      // today's session, started, then stopped for now (step R6: while a session runs the card waits for its end)
+      await page.click('#view-tab-tree'); await page.click('#ss-start-tree'); await page.waitForSelector('#ss-stop');
+      ok('regents: while a session runs, "' + STR.en['ho-show'] + '" is not on the page', !(await page.$('#ho-show')));
+      await page.click('#ss-stop'); await page.waitForSelector('#ho-show', { state: 'visible' });
       await page.click('#ho-show'); await page.waitForSelector('#ho-card');
       const card = await page.evaluate(() => {
         const c = document.getElementById('ho-card'), vis = (x) => { const r = x.getBoundingClientRect(); return r.width > 0 && r.height > 0 && x.checkVisibility(); }, det = c.querySelector('details.ho-details');
