@@ -10019,7 +10019,9 @@ async function fixes2026A11y(browser) {
   // part of the screen under the sheet: the focus was hidden. And Escape there did nothing (only an Escape inside the
   // explorer closed the drawer). Now a control reached by Tab is scrolled to above the sheet, and Escape anywhere on the
   // tree tab closes the drawer. A phone (360 px) and a laptop at 200 % zoom (640 px).
-  for (const vp of [{ width: 360, height: 740 }, { width: 640, height: 400 }]) {
+  // (changed on purpose in step Q11: under 600 px tall the drawer covers the whole window and Tab stays inside it, so nothing
+  // is reached under it: the 640 x 400 window has its own check after these, and the sheet is checked at 640 x 640)
+  for (const vp of [{ width: 360, height: 740 }, { width: 640, height: 640 }]) {
     const { page, ctx, errors } = await newPage(browser, { viewport: vp, query: '#skill-lin-two-step' });
     await page.waitForSelector('#te-panel:not([hidden]) .te-goal');
     await page.focus('#te-panel .te-goal');
@@ -10051,6 +10053,24 @@ async function fixes2026A11y(browser) {
     const padOk = pad === 'auto' || pad === '0px' || (vp.width < 640 && Math.abs(parseFloat(pad) - 5 * (await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize)))) < 0.5);
     ok('a11y 10-14 (' + vp.width + ' px): on the Practice tab the page has no scroll padding from the drawer (on a phone only the 5rem of the pinned Check)', padOk, pad);
     ok('a11y 10-14 (' + vp.width + ' px): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // 10-14 at 200 % zoom (640 x 400, step Q11): no control under the drawer is ever reached, and Escape closes it
+  {
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 640, height: 400 }, query: '#skill-lin-two-step' });
+    await page.waitForSelector('#te-panel:not([hidden]) .te-goal');
+    await page.focus('#te-panel .te-goal');
+    const stops = [];
+    for (let k = 0; k < 6; k++) {
+      await page.keyboard.press('Tab');
+      await page.waitForTimeout(60);
+      stops.push(await page.evaluate(() => { const a = document.activeElement, r = a.getBoundingClientRect(); return { el: a.id || a.className.slice(0, 30), inPanel: document.getElementById('te-panel').contains(a), seen: r.top >= 0 && r.bottom <= innerHeight + 1 }; }));
+    }
+    ok('a11y 10-14 (640 x 400): Tab after "Set as goal" stays in the drawer, every control in the window', stops.every((x) => x.inPanel && x.seen), JSON.stringify(stops));
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(100);
+    ok('a11y 10-14 (640 x 400): Escape closes the drawer', await page.evaluate(() => document.getElementById('te-panel').hidden));
+    ok('a11y 10-14 (640 x 400): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
   // 10-14 follow-up: on a laptop (1280 px) the drawer is a side panel that hides nothing, so Escape in a control of the
@@ -10642,11 +10662,13 @@ async function fixes2026Look(browser) {
   }
   // fix 1a-13: the skill drawer's title bar is as wide as the drawer (no sideways scroll inside it, its edges whole) and
   // sits flush with the drawer's top edge, before and after the drawer is scrolled
+  // (changed on purpose in step Q11: in a window under 600 px tall and 1000 px wide the drawer covers all of it and only its
+  // Close row stays at the top, so there that row is the bar that is measured)
   for (const o of [{ vp: { width: 320, height: 568 } }, { vp: { width: 360, height: 740 }, dark: true }, { vp: { width: 360, height: 740 }, forced: true }, { vp: { width: 568, height: 320 } }, { vp: { width: 740, height: 360 } }, { vp: { width: 768, height: 1024 } }, { vp: { width: 1280, height: 800 } }]) {
     const { page, ctx, errors } = await newPage(browser, { mock: true, viewport: o.vp, dark: o.dark, forced: o.forced });
     await treeOpen(page, 'found-integer-add-sub');
     const read = () => page.evaluate(() => {
-      const p = document.getElementById('te-panel'), top = p.querySelector('.te-panel__top'), pr = p.getBoundingClientRect(), tr = top.getBoundingClientRect(), cs = getComputedStyle(p);
+      const p = document.getElementById('te-panel'), top = p.querySelector(innerHeight < 600 && innerWidth < 1000 ? '.te-panel__close' : '.te-panel__top'), pr = p.getBoundingClientRect(), tr = top.getBoundingClientRect(), cs = getComputedStyle(p);
       const inner = { left: pr.left + parseFloat(cs.borderLeftWidth), right: pr.right - parseFloat(cs.borderRightWidth), top: pr.top + parseFloat(cs.borderTopWidth) };
       return { scrollW: p.scrollWidth, clientW: p.clientWidth, left: Math.round(tr.left - inner.left), right: Math.round(inner.right - tr.right), top: Math.round(tr.top - inner.top), scrolled: p.scrollTop, canScroll: p.scrollHeight > p.clientHeight + 40, sideways: document.documentElement.scrollWidth > innerWidth };
     });
@@ -21536,7 +21558,9 @@ async function feel410Checks(browser) {
     await ctx.close();
   }
   // C. a phone: Spanish at 390 px (the taller sheet), then 320 px dark, and 320 px forced colors in Spanish
-  for (const o of [{ vp: { width: 390, height: 740 }, es: true }, { vp: { width: 320, height: 568 }, dark: true }, { vp: { width: 320, height: 568 }, forced: true, es: true }]) {
+  // (changed on purpose in step Q11: 640 px tall, not 568: under 600 px the drawer is no sheet, it covers the window, which
+  // E2E_ONLY=access checks)
+  for (const o of [{ vp: { width: 390, height: 740 }, es: true }, { vp: { width: 320, height: 640 }, dark: true }, { vp: { width: 320, height: 640 }, forced: true, es: true }]) {
     const sent = [];
     const L = o.es ? 'es' : 'en', name = 'feel-4-10 (' + o.vp.width + ' px' + (o.es ? ', Spanish' : '') + (o.dark ? ', dark' : '') + (o.forced ? ', forced colors' : '') + ')';
     const { page, ctx, errors } = await newPage(browser, { viewport: o.vp, dark: o.dark, forced: o.forced, query: o.es ? '?lang=es' : '' });

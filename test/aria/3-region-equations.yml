@@ -4,7 +4,7 @@
   - region "Find a skill":
     - text: Find a skill
     - searchbox "Find a skill"
-    - text: Type part of a skill name. Press Enter to go to the first one, or the down arrow to pick one.
+    - text: Type a topic in your own words. Press Enter to go to the first one, or the down arrow to pick one.
   - heading "Equations and inequalities" [level=3]
   - paragraph: 15 skills. Start at the top and work your way down. Arrow keys move between skills.
   - navigation "Regions":
