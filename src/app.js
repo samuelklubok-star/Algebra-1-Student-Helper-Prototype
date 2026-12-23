@@ -996,7 +996,7 @@
           // the pills are drawn again: a pick by keyboard keeps its place on the picked pill (unless the topic moved the focus on)
           var a = document.activeElement;
           if (!a || a === document.body) focusEl($('tab-' + tp.id));
-          if (pfIsMode(tp.id)) modeOpened();   // "Trail", step R8: its card comes into the window
+          if (pfIsMode(tp.id)) { if (pfOn() && PF.made && pfWork()) $('pick-fold').open = false; modeOpened(); }   // "Trail", step R8: its card comes into the window (step Q12: also for the way that was on already)
         }
       }, topicLabel(tp)));
     });
@@ -1025,7 +1025,8 @@
   // the other ways to practice keeps it open (its list or its screen is inside). Memory only: nothing is stored.
   // userTopic: the student pressed a pill or another way to practice; from then on the session's card coming back (a
   // teacher link's card waits only while its set is the topic) never folds away what she just opened
-  var PF = { made: false, topic: null, key: null, sess: false, declined: false, picked: false, keepOpen: false, pick: false, userTopic: false };
+  // way (step Q12): which start of a way to practice the picker was folded for (pfWay)
+  var PF = { made: false, topic: null, key: null, sess: false, declined: false, picked: false, keepOpen: false, pick: false, userTopic: false, way: null };
   function pfOn() { var c = window.StepCheckLookConfig; return !!(c && c.practice && c.practice.fold) && featureOn('topic-pills'); }
   function pfIsMode(id) { return id === 'custom' || id === 'find' || id === 'which' || id === 'path'; }
   function pfMake() {
@@ -1044,6 +1045,32 @@
     var note = h('p', { class: 'pick-fold__note', id: 'pick-fold-note', text: t('pk-note') });
     panel.insertBefore(note, fold.nextSibling);
     fold.addEventListener('toggle', function () { note.hidden = fold.open; });
+    // step Q12: "Pick something else" brings the whole picker back with one press, the other ways to practice too, and all
+    // of it into the window; the focus stays on the line, with the pills right after it
+    fold.firstChild.addEventListener('click', function () {
+      if (fold.open || !pfIsMode(state.topic)) return;
+      modes.open = true;
+      setTimeout(function () { if (fold.open && pfIsMode(state.topic)) modeLand(panel, fold.lastElementChild, { lead: true }); }, 0);
+    });
+  }
+  // ---- while a way to practice is on (step Q12): its card is what the student sees, and the picker is one quiet line,
+  // "Pick something else" (over the card; on a wide page in the right column). It folds when a way opens and at each new
+  // round or problem of it (pfWay), and stays as the student leaves it in between. It never folds while that way has nothing
+  // to work on (pfWork): "Find the mistake" with no skill to offer yet, "Which move comes first?" waiting for the tree.
+  function pfWay() { return state.topic + '|' + problemKey() + '|' + (state.topic === 'find' && FMS.st ? FMS.n : ''); }
+  function pfWork() {
+    if (state.topic === 'find') return !!FMS.st || (findReady() && MAP.some(function (sk) { return fmOffered(sk.id) && FMS.has[sk.id] !== false; }));
+    if (state.topic === 'which') return whichUnlocked() || !WM.unlocked(tree.prog, tree.cat);   // (locked, each kind still to solve has a button that opens one)
+    return true;
+  }
+  function pfLine() { var f = $('pick-fold'), p = $('pick-panel'); return !!(PF.made && f && !f.open && pfOn() && pfIsMode(state.topic) && !p.hidden && f.getClientRects().length); }
+  // "Find the mistake" looked through its skills and none has a round yet: the picker comes back, and the card stays where
+  // it is in the window
+  function pfBack() {
+    if (!pfLine() || pfWork()) return;
+    var c = modeCard(), y = c ? c.getBoundingClientRect().top : 0;
+    $('pick-fold').open = $('mode-fold').open = true;
+    if (c && window.scrollBy) window.scrollBy(0, Math.round(c.getBoundingClientRect().top - y));
   }
   // today's session's card offers the session (not while it runs: then the whole panel is away)
   function pfSessionCard() { var b = $('ss-box'); return !!(b && !b.hidden && b.getAttribute('data-mode') === 'session'); }
@@ -1053,14 +1080,15 @@
     if (PF.topic === null) {   // the page's first drawing
       fold.open = !sess || topic === 'link';   // a teacher link: its set is the way in
       modes.open = mode;
-    } else {
+    } else if (!mode) {
       if (PF.sess && !sess && !PF.picked) fold.open = true;   // the session's card went away ("Not today") with nothing picked
-      if (!PF.sess && sess && !PF.picked && topic !== 'link' && !PF.userTopic && !mode) fold.open = false;   // the session's card came (it is drawn after the pills); a teacher link's set, and what the student opened herself, stay in sight
+      if (!PF.sess && sess && !PF.picked && topic !== 'link' && !PF.userTopic) fold.open = false;   // the session's card came (it is drawn after the pills); a teacher link's set, and what the student opened herself, stay in sight
       if (SSN && SSN.declined && !PF.declined && !PF.picked) fold.open = true;   // "Not today": she picks herself
-      if (topic !== PF.topic && mode) { fold.open = true; modes.open = true; }   // another way to practice: its screen is inside
-      else if (PF.keepOpen) fold.open = true;   // a pill: its list is inside
-      else if ((PF.pick || key !== PF.key) && !mode) { fold.open = false; PF.picked = true; }   // a problem was opened on the sheet (or picked again)
+      if (PF.keepOpen) fold.open = true;   // a pill: its list is inside
+      else if (PF.pick || key !== PF.key) { fold.open = false; PF.picked = true; }   // a problem was opened on the sheet (or picked again)
     }
+    if (mode && pfWay() !== PF.way) fold.open = modes.open = !pfWork();   // step Q12: a way to practice, a round or a problem of it starts
+    PF.way = mode ? pfWay() : null;
     PF.keepOpen = false; PF.pick = false; PF.topic = topic; PF.key = key; PF.sess = sess; PF.declined = !!(SSN && SSN.declined);
     pfSum();
     $('mode-fold-sum').textContent = t('pk-modes');
@@ -1073,7 +1101,7 @@
     var sum = $('pick-fold-sum'), box = $('ss-box');
     if (!sum || !PF.made) return;
     // (with the calm sample off there is no opening card: the strip is there from the start, and nothing is "another" yet)
-    var words = pfSessionCard() && !PF.picked && (box.getAttribute('data-form') !== 'strip' || !calmOn()) ? t('pk-first') : t('pk-again');
+    var words = pfIsMode(state.topic) ? t('pk-else') : pfSessionCard() && !PF.picked && (box.getAttribute('data-form') !== 'strip' || !calmOn()) ? t('pk-first') : t('pk-again');
     if (sum.textContent !== words) sum.textContent = words;
   }
   // a pill the page puts the focus on is shown first (its folds open)
@@ -8434,7 +8462,7 @@
     var isAfter = !!(fb.compareDocumentPosition(row) & 4);   // 4: the check row follows the card
     if (!!solved === isAfter) return;
     var a = document.activeElement, had = a && (tools.contains(a) || row.contains(a) || (help && help.contains(a))) ? a : null;
-    if (solved) [tools, row, offer, help].forEach(function (n) { if (n && n.parentNode === work) work.appendChild(n); });
+    if (solved) [tools, row, offer, help, $('rg-after')].forEach(function (n) { if (n && n.parentNode === work) work.appendChild(n); });
     else {
       work.insertBefore(tools, grid && grid.parentNode === work ? grid : fb);
       [row, offer, help].forEach(function (n) { if (n && n.parentNode === work) work.insertBefore(n, fb); });
@@ -8592,6 +8620,7 @@
     state.custom = ''; ownReset();
     state.customLike = ex ? { skill: skillName(id), example: ex.target || ex.text } : null;
     renderTopicBody();
+    if (!coreOn()) { ownLand(); return; }   // (step Q12: on its card, the picker folded over it)
     $('pick-title').scrollIntoView({ block: 'start' });
     if ($('custom-problem')) { pfReveal($('custom-problem')); $('custom-problem').focus(); }
   }
@@ -11001,14 +11030,30 @@
   }
   // the filled button of the card on screen (outlined for now or not), else its row of actions
   function modeMain() { var c = modeCard(); return c ? c.querySelector('.mode__acts .btn--primary, .mode__acts [data-look-out], .own-row .btn, .which-need__go') || c.querySelector('.mode__acts') : null; }
-  // A way to practice was opened from its pill, or from the tree: its card comes into the window, to the top when the
-  // picker is over it. A keyboard press keeps the pill, which has the focus, in sight instead: Tab goes on into the card.
+  // A way to practice was opened from its pill, or from the tree: its card comes to the top of the window. The pill is
+  // folded away with the picker (step Q12), so the focus goes to the card's title, however the pill was pressed: Tab goes on
+  // into the card. While the picker stays open (nothing to work on) a keyboard press keeps the pill in sight instead.
   function modeOpened() {
-    var at = document.activeElement, card = modeCard(), panel = $('pick-panel'), seen = false;
+    var at = document.activeElement, card = modeCard(), panel = $('pick-panel'), title = card ? card.querySelector('.mode__title') : null, seen = false;
     if (!card) return;
-    try { seen = !!(at && panel && panel.contains(at) && at.matches(':focus-visible')); } catch (e) { seen = false; }
-    if (seen) return;
-    modeLand(card, modeMain(), { lead: true, clean: true, top: !!panel && !panel.hidden && panel.getBoundingClientRect().bottom <= card.getBoundingClientRect().top + 1 });
+    if (pfLine()) { if (title && !card.contains(at)) title.focus({ preventScroll: true }); }
+    else {
+      try { seen = !!(at && panel && panel.contains(at) && at.matches(':focus-visible')); } catch (e) { seen = false; }
+      if (seen) return;
+    }
+    wayLand(modeMain());
+  }
+  // Where a way to practice starts: its card at the top of the window, down to `to` (its filled button). Where the picker's
+  // line stands over the card (a phone) and there is room for both, the line is over it in the window.
+  function wayLand(to, top) {
+    var card = modeCard(), panel = $('pick-panel'), over = !!card && !!panel && !panel.hidden && panel.getBoundingClientRect().bottom <= card.getBoundingClientRect().top + 1, line = over && pfLine(), from = card;
+    if (!card) return;
+    if (line) {
+      checkLook();
+      var r = modeRoom(panel), end = to && to.getClientRects().length ? to.getBoundingClientRect().bottom : 0;
+      if (end - panel.getBoundingClientRect().top <= r.hi - r.lo) from = panel;
+    }
+    modeLand(from, to, { lead: true, clean: true, top: top || over || pfLine() });
   }
 
   // ---------------------------------------------------------------- "Which move comes first?" (Algebra 1 plan, part 2, item 2)
@@ -11142,7 +11187,7 @@
     showView('practice');
     ssLeft();   // (selectTopic skips it, and draws nothing, when the topic is already this one)
     if (state.topic === 'which') renderAll(); else selectTopic('which');
-    if ($('tab-which')) { pfReveal($('tab-which')); $('tab-which').focus({ preventScroll: true }); }
+    if ($('tab-which') && !pfLine()) { pfReveal($('tab-which')); $('tab-which').focus({ preventScroll: true }); }
     modeOpened();
   }
   // the contract with the mastery item (part 2, item 3): a mixed solve carries mixed: true and the first move picked
@@ -11533,7 +11578,7 @@
     renderAll();
     var go = $(started ? 'find-title' : 'find-list-title');
     if (go) { pfReveal(go); go.focus({ preventScroll: true }); }
-    modeLand(null, document.querySelector('#find > .mode__acts'), { lead: true, top: true, clean: true });
+    wayLand(document.querySelector('#find > .mode__acts'), true);
     if (started) pathStatus(t('find-intro') + ' ' + t('find-step-1'));
   }
   function fmTap(k) {
@@ -11699,6 +11744,7 @@
       list.hidden = !shown;
       if (!shown) box.appendChild(modeActs(h('button', { type: 'button', class: 'btn btn--primary', id: 'find-pick-problem', onclick: fmPickProblem }, t('find-pick-btn'))));
       box.setAttribute('data-ready', 'true');
+      if (!shown) pfBack();   // step Q12: nothing to work on here yet: the picker is back
     }
     turn();
   }
@@ -14966,6 +15012,7 @@
     RGS.n++;
     RGS.set = set; RGS.flow = RG.init(set);
     RGS.lines = {}; RGS.best = {}; RGS.pick = {}; RGS.msg = null; RGS.preview = null; RGS.handed = {};
+    RGS.sheetOpen = null;   // (step Q12) the formula sheet is as the student leaves it while this set goes on
     if (RGS.day && featureOn('regents-day')) RGS.daySets[RGS.n] = true;
     rgChanged();
     rgOpen();
@@ -15193,7 +15240,8 @@
     var M = RGS.msg && RGS.msg.id === item.id && !state.stale && state.result && !rgDay() ? RGS.msg : null;
     var m = M ? RG.message(M.credit) : null, words = m ? t(m.key, m.params) : '', teach = M && words ? rgTeacherWords(M.credit) : '';
     // (the question by its place in the set, never by its id: nothing on the page names an item)
-    var day = rgDay(), at = lang + '|' + RGS.n + '|' + v.index + '|' + (day ? 'day' : ''), sig = [at, words, teach, v.last ? 1 : 0].join('|');
+    var C = M ? M.credit : $('work').classList.contains('is-solved') ? RGS.best[item.id] : null, all = !!C && C.key === 'full';   // (a solved question opened again has no message yet: its best check says it)
+    var day = rgDay(), at = lang + '|' + RGS.n + '|' + v.index + '|' + (day ? 'day' : ''), sig = [at, words, teach, v.last ? 1 : 0, all ? 1 : 0].join('|');
     box.hidden = false;
     if (box.getAttribute('data-sig') === sig && box.firstChild) { rgAfterSheet(box); rgWayPlace(); return; }
     var fresh = box.getAttribute('data-at') !== at || !$('rg-credit') || !$('rg-nav-work');
@@ -15218,16 +15266,21 @@
       clear(nav);
       nav.setAttribute('data-last', v.last ? '1' : '0');
       if (day) nav.appendChild(h('button', { type: 'button', class: 'btn btn--primary', id: 'rg-hand-in', onclick: rgDayHandIn }, t(v.last ? 'rg-day-hand-in-last' : 'rg-day-hand-in')));
-      else nav.appendChild(h('button', { type: 'button', class: 'btn btn--primary', id: 'rg-next', onclick: rgNext }, t(v.last ? 'rg-finish' : 'rg-next')));
+      else nav.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'rg-next', onclick: rgNext }, t(v.last ? 'rg-finish' : 'rg-next')));
       nav.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', id: 'rg-stop', onclick: rgStop }, t('rg-stop')));
     }
+    // (step Q12) "Next question" is outlined until the work would earn all its credits: before that there is more to earn
+    // here, and Check my work is the way to it. The same node, so the focus stays
+    var nx = $('rg-next'), was = !!nx && (nx.classList.contains('btn--primary') || nx.hasAttribute('data-look-out'));
+    if (nx && was !== all) { nx.removeAttribute('data-look-out'); nx.classList.toggle('btn--primary', all); nx.classList.toggle('btn--ghost', !all); }
     rgAfterSheet(box);
     rgWayPlace();
   }
   // Where the credit box and the row of buttons (#rg-way) stand ("Trail", step R8). After a solve the order is the practice
   // sheet's (step R5): the band, then what the work would earn and the filled "Next question", then the rest of the end
   // note. "Like the real day": in Check my work's place, so "Hand in this question" stays in the window as Check does.
-  // Else, and before the end note is drawn again (`home`), first in #rg-after. The same nodes, moved; the focus stays.
+  // Else, and before the end note is drawn again (`home`), first in #rg-after: under Check my work at every width (step
+  // Q12: it was in the coach's card, on a phone over the line tools and Check). The same nodes, moved; the focus stays.
   function rgWayPlace(home) {
     var way = $('rg-way'), box = $('rg-after'), body = $('feedback-body'), a = document.activeElement, had = way && a && way.contains(a) ? a : null;
     if (!way || !box || !body) return;
@@ -15238,7 +15291,8 @@
     if (had) { try { had.focus({ preventScroll: true }); } catch (e) { /* as it is */ } }
   }
   // a shown-work question's formula sheet: last in #rg-after, under the work and the buttons, so the problem line comes
-  // first on screen (drawn again only when it opens, closes or changes language; the credit above is left alone)
+  // first on screen, and as wide as the work (step Q12: it was in the coach's card, 406 px wide). Drawn again only when it
+  // opens, closes or changes language; the credit above is left alone
   function rgAfterSheet(box) {
     var slot = $('rg-after-sheet'), open = rgSheetOpenNow(), sig = lang + '|' + (open ? 1 : 0);
     if (!slot) { slot = h('div', { id: 'rg-after-sheet' }); box.appendChild(slot); }
@@ -15271,7 +15325,7 @@
 
   // ---- the formula sheet: our own layout of NYSED's reference sheet (data/regents-reference.json), a real list under
   // headings; each formula also has its words for a screen reader. level: the heading level of its title.
-  function rgSheetOpenNow() { return RGS.sheetOpen == null ? (rgDay() || window.innerWidth >= (rgCfg().sheetClosedBelowPx || 0)) : RGS.sheetOpen; }   // open from the start on the real day
+  function rgSheetOpenNow() { return RGS.sheetOpen == null ? rgDay() || !!rgCfg().sheetStartsOpen : RGS.sheetOpen; }   // closed at every width; open from the start on the real day
   function rgSheet(pre, level) {
     var es = lang === 'es', R = RGREF;
     var box = h('section', { class: 'rg-ref', id: pre + '-sheet', 'aria-labelledby': pre + '-sheet-title' }, h('h' + level, { class: 'rg-ref__title', id: pre + '-sheet-title', text: t('rg-sheet-title') }));
@@ -15290,7 +15344,15 @@
       h('span', { text: (es && R.source.linkLabelEs ? R.source.linkLabelEs : R.source.linkLabel) + '.' })));
     return box;
   }
-  function rgItemSheetToggle() { RGS.sheetOpen = !rgSheetOpenNow(); rgRender(); var b = $('rg-item-toggle'); if (b) b.focus(); }
+  // opened, the sheet starts at the top of the window under its button (it is longer than the window); closed again, the
+  // question is back in the window with the button
+  function rgItemSheetToggle() {
+    RGS.sheetOpen = !rgSheetOpenNow(); rgRender();
+    var b = $('rg-item-toggle');
+    if (!b) return;
+    b.focus({ preventScroll: true });
+    if (RGS.sheetOpen) modeLandFit([b], [$('rg-item-sheet')]); else modeLandFit([$('regents'), $('problem-line'), $('lines')], [b]);
+  }
   function rgSheetBox(pre, level, open, toggle) {
     if (!RGREF || !RGREF.groups) return null;
     var wrap = h('div', { class: 'rg-sheet', id: pre + '-box' });
