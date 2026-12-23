@@ -48,12 +48,27 @@
   // A question a guess can answer (Part 3 review): a problem kind in `guessKinds` (a choice between a few words, like
   // "rational or irrational") is never a check-up or unlock-check question, since a coin flip would mark skills done.
   // The kind is the math engine's (StepCheck.analyzeProblem); a kind added later opts in by joining the config list.
-  var kindMemo = {};   // problem text -> the engine's kind (the same text always reads the same way)
-  function kindOf(text) {
+  // Step Q10: every check-up item and bank problem carries its kind (`kind`, worked out by the engine when the content is
+  // generated: scripts/content-gen.js, with engineKind below), so the opening plan doesn't run the engine over more than
+  // a thousand questions while the student waits. A text with no stored kind (a typed problem, older data) asks the
+  // engine as before. test/content.js and test/build.js compare every stored kind with the engine's answer.
+  var kindMemo = {};   // problem text -> its kind (the same text always reads the same way)
+  function engineKind(text) {
     // a problem the engine marks as a choice between a few words (guessAs, Part 4 item 13: an association question
     // alone, 'data-association') goes by that name instead of its kind
-    if (!own(kindMemo, text)) { var Pk = ENGINE && ENGINE.analyzeProblem ? ENGINE.analyzeProblem(text) : null; kindMemo[text] = Pk ? Pk.guessAs || Pk.kind || '' : ''; }
+    var Pk = ENGINE && ENGINE.analyzeProblem ? ENGINE.analyzeProblem(text) : null;
+    return Pk ? Pk.guessAs || Pk.kind || '' : '';
+  }
+  function kindOf(text) {
+    if (!own(kindMemo, text)) kindMemo[text] = engineKind(text);
     return kindMemo[text];
+  }
+  // the stored kinds of a list of problems or items, by the text the engine checks (a word problem's hidden target)
+  function remember(list) {
+    (list || []).forEach(function (x) {
+      var text = x && (x.target || x.text);
+      if (text && typeof x.kind === 'string' && x.kind && !own(kindMemo, text)) kindMemo[text] = x.kind;
+    });
   }
   function guessTest(kinds) {
     return function (text) { return !!(kinds && kinds.length && text) && has(kinds, kindOf(text)); };
@@ -62,6 +77,7 @@
   function plan(cat, problems, opts) {
     var R = merge(CONFIG.diagnostic, (opts && opts.config) || {}), byProblem = {}, i, j;
     for (i = 0; i < (problems || []).length; i++) byProblem[problems[i].id] = problems[i];
+    remember(problems); remember(opts && opts.items);
     var P = { ids: [], item: {}, items: {}, under: {}, over: {}, all: {}, direct: {}, bridge: {}, depth: {}, unit: {},
       maxQuestions: R.maxQuestions, secondsEach: R.secondsEach, credit: merge({ levels: 1, confirm: true, probeUnit: 'foundations' }, R.credit || {}), used: {} };
     var guess = guessTest(R.guessKinds);
@@ -688,6 +704,6 @@
       confirm: confirm, over: next(P, state) === null };
   }
 
-  return { plan: plan, guessable: function (text, kinds) { return guessTest(kinds || CONFIG.diagnostic.guessKinds)(text); }, init: init, next: next, answer: answer, stop: stop, result: result,
+  return { plan: plan, engineKind: engineKind, guessable: function (text, kinds) { return guessTest(kinds || CONFIG.diagnostic.guessKinds)(text); }, init: init, next: next, answer: answer, stop: stop, result: result,
     quick: { plan: quickPlan, init: quickInit, act: quickAct, result: quickResult, minutes: quickMinutes, minutesFor: quickMinutesFor, route: quickRoute }, config: CONFIG.diagnostic };
 }));

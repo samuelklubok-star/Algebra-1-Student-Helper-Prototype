@@ -85,7 +85,7 @@ html:has(.te-page) { scrollbar-gutter: stable; }
 .te-results { display: flex; flex-direction: column; gap: .35rem; }
 .te-results:empty { display: none; }
 .te-results__line { font-size: var(--t-sm); }
-.te-results__list summary { cursor: pointer; font-weight: 700; color: var(--go); width: max-content; max-width: 100%; }
+.te-results__list summary { cursor: pointer; font-weight: 700; color: var(--go); width: max-content; max-width: 100%; min-height: 44px; box-sizing: border-box; padding: .65rem 0; }
 .te-chiplist { list-style: none; margin: .3rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .3rem; }
 .te-plain { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: .25rem; font-size: var(--t-xs); }
 .te-link { display: inline-flex; align-items: center; gap: .3rem; text-align: left; border: 1px solid var(--rule); border-left: 4px solid var(--rc, var(--rule)); background: var(--sheet); border-radius: 8px; padding: .25rem .5rem; font-size: var(--t-xs); cursor: pointer; min-height: 2rem; max-width: 100%; overflow-wrap: anywhere; }

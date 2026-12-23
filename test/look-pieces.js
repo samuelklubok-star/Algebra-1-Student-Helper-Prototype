@@ -340,7 +340,10 @@ function measure(cue, config, volume) {
   const LC = require('../src/look-config.js');
   const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'style.css'), 'utf8');
   const token = (name) => { const m = new RegExp('--' + name + ':\\s*(\\d+)ms').exec(css); return m ? Number(m[1]) : null; };
-  ok(LC.celebrate && LC.celebrate.on === true && LC.sound && LC.sound.on === true, 'look-config: celebrations and sound are on by default');
+  // (changed on purpose, step Q10: sound started on; a classroom is the safer default)
+  ok(LC.celebrate && LC.celebrate.on === true, 'look-config: celebrations are on by default');
+  ok(LC.sound && LC.sound.on === false, 'look-config: sound starts off');
+  ok(LC.boot && LC.boot.mathWaitMs >= 10000 && LC.boot.mathWaitMs <= 20000, 'look-config: the start waits about 15 seconds for math.js before it says so (' + (LC.boot && LC.boot.mathWaitMs) + ')');
   ok(LC.celebrate.solveMs === token('dur-solve') && LC.celebrate.solveMs > 0 && LC.celebrate.solveMs <= 600, 'look-config: solveMs is the --dur-solve token and at most 600 ms (' + LC.celebrate.solveMs + ' / ' + token('dur-solve') + ')');
   ok(LC.celebrate.skillMs === token('dur-skill') && LC.celebrate.skillMs > 0 && LC.celebrate.skillMs <= 1500, 'look-config: skillMs is the --dur-skill token and at most 1500 ms (' + LC.celebrate.skillMs + ' / ' + token('dur-skill') + ')');
   ok(/prefers-reduced-motion: reduce\)\s*\{\s*:root \{ --dur-quick: 0ms; --dur-solve: 0ms; --dur-skill: 0ms; \}/.test(css), 'style.css: every duration is 0 under reduced motion');

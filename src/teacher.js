@@ -473,7 +473,7 @@
       bar.style.width = 'calc((100% - 3rem) * ' + (r.n / most).toFixed(4) + ')';
       body.appendChild(h('tr', { title: r.label + ': ' + r.n + ' of ' + attempts + ' problems started (' + pct(r.n, attempts) + ')' },
         h('th', { scope: 'row', text: r.label }),
-        h('td', { class: 't-bar-cell' }, h('div', { class: 't-bar-track' }, bar, h('span', { class: 't-bar-value', text: String(r.n) })))));
+        h('td', { class: 't-bar-cell' }, h('div', { class: 't-bar-track' }, h('span', { class: 't-bar-value', text: String(r.n) }), bar))));   // the count first: the numbers line up in a column of their own (Step Q15)
     });
     return h('div', { class: 'table-wrap' }, h('table', { class: 't-table', id: 't-mistakes' },
       h('caption', { class: 'sr-only', text: 'Mistake types and the number of problems where each came up, ' + periodName(state.period) }),
@@ -855,7 +855,7 @@
     SP.pacing ? { id: 'unit', label: 'A unit only' } : null,
     { id: 'skill', label: 'One skill' }
   ].filter(Boolean);
-  var lk = { node: null, kind: 'standard', skill: '', standard: '', ids: '', sheet: '', unit: '', cls: '', clsTouched: false, pageCode: '', made: null, error: '', notes: [], tip: false, pendingMake: false };
+  var lk = { node: null, kind: 'standard', skill: '', standard: '', ids: '', sheet: '', unit: '', quiet: false, cls: '', clsTouched: false, pageCode: '', made: null, error: '', notes: [], tip: false, pendingMake: false };
   var lkIds = null;
   function lkHasId(id) {
     if (!lkIds) { lkIds = {}; LM.ids.forEach(function (x) { lkIds[x] = true; }); }
@@ -973,6 +973,11 @@
     cls.value = lk.cls;
     cls.addEventListener('input', function () { lk.cls = cls.value; lk.clsTouched = true; lkStale(); });
     rest.appendChild(lkField('lk-class', 'Class code (optional)', cls, 'With a code, the problems your students finish count in that class’s totals. Leave it empty for no class.'));
+    // sound=off (step Q10): the soft sounds start off for everyone; with this no student who opens the link can turn them on
+    var qt = h('input', { type: 'checkbox', id: 'lk-quiet', checked: lk.quiet, 'aria-describedby': 'lk-quiet-note' });
+    qt.addEventListener('change', function () { lk.quiet = qt.checked; lkStale(); });
+    rest.appendChild(h('div', { class: 't-field' }, h('p', { class: 'mk-check' }, qt, ' ', h('label', { for: 'lk-quiet', text: 'Keep sound off' })),
+      h('p', { class: 'field-note', id: 'lk-quiet-note', text: 'Students can’t turn sound on with this link.' })));
     rest.appendChild(h('div', { class: 'check-row' }, h('button', { type: 'button', class: 'btn btn--ghost', id: 'lk-make', onclick: lkMake }, 'Make the link')));
     sec.appendChild(h('div', { class: 'lk-cols' }, what, rest));
     var out = h('div', { class: 'lk-out', id: 'lk-out' });
@@ -1001,7 +1006,7 @@
   }
   function lkMake() {
     var un = lkUnit(lk.unit), unitOnly = !!un && lkUnitOnly();
-    var o = { kind: lkUnitOnly() ? 'skill' : lk.kind, values: [], cls: lk.cls, unit: un ? un.id : '' }, notes = [], error = '', list = null, summary = '', tip = false;
+    var o = { kind: lkUnitOnly() ? 'skill' : lk.kind, values: [], cls: lk.cls, unit: un ? un.id : '', sound: lk.quiet ? 'off' : '' }, notes = [], error = '', list = null, summary = '', tip = false;
     if (String(lk.cls || '').trim() && !LKS.classCode(lk.cls)) error = 'A class code has 6 letters and numbers, like K7M2QX. Check it, or leave the box empty.';
     if (lkUnitOnly() && !un) error = error || 'Pick a unit first.';
     else if (unitOnly) summary = 'This link opens no problems. It sets the unit: students’ suggested practice follows “' + un.name + '”.';
@@ -1034,6 +1039,7 @@
     if (un && !unitOnly && summary) summary += ' Students’ suggested practice follows the unit “' + un.name + '”.';
     // only a student who opens this link follows the unit, not one who joins with the code or the join link at the top
     if (un && summary) summary += $('student-link') ? ' Share this link in place of the join link at the top: only students who open it follow the unit.' : ' Only students who open this link follow the unit.';
+    if (lk.quiet && summary) summary += ' Sound stays off.';
     var q = error ? '' : LKS.write(o, LCFG);
     if (!error && !q) error = 'There is nothing for this link to open yet.';
     lk.error = error; lk.notes = notes; lk.tip = tip;

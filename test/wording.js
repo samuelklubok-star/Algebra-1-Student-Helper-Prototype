@@ -45,9 +45,10 @@ const BANNED_ES = /\b(prueba|examen|nota|calificación|puntaje)\b/i, BANNED_QC =
 // (ideas step 8: the Learn lines of "Today's session", data/learn.json, below)
 // (step-asking: "What is it asking?", ask-, its choices, hints and Find lines too)
 // (qc-open-, qc-dots-, qc-prompt, qc-answer-aria and qc-turn: the check-up's words of December 20, 2026, "not like a standardized test")
+// (step Q1: own-note-, gd-unwritten and incomplete-next: the way on from a typed story, points on the grid and a right line)
 // (lost-: "I get lost here", the panel under a worked example's line, December 21, 2026; its second sentence for each move,
 // data/moves.json plain / plainEs, below)
-const NEW_KEYS = /^(en|es):(?:(?:find|speak|gl|rv|ss|rg|cm|pk|tw|set|hp|mk|ao|cw|link|pr|ask|qc-open|qc-dots|lost)-|how-speak$|save-line$|qc-prompt$|qc-answer-aria$|qc-turn$|glossary |regents |learn )/;
+const NEW_KEYS = /^(en|es):(?:(?:find|speak|gl|rv|ss|rg|cm|pk|tw|set|hp|mk|ao|cw|link|pr|ask|qc-open|qc-dots|lost)-|how-speak$|save-line$|qc-prompt$|qc-answer-aria$|qc-turn$|own-note-|gd-unwritten|incomplete-next$|glossary |regents |learn )/;
 let newStrings = 0;
 const CONTENT = /^(story|example .* story|warm-up .* story|check-up .* story|meaning question|problem |example pool .* choice|check-up item .* choice)/;
 // "this line" is fine where the words sit on that line (a picture's note, the line's own hint); pointing at another

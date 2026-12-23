@@ -316,9 +316,9 @@ typed lines ──────────────────────�
 | `src/steps.js`, `src/steps-config.js` | "What's next?" (the next move from the last correct line) and the config file for the small-steps features. Since Part 1 of the six improvements it also holds the `find` section (Find the mistake: tries, when it is offered, the hand-checked lists), the `speech` section (Read aloud: speed, the wait for voices, which voices to prefer) and the `glossary` section (dotted words per block, when an example is held back); since Part 2 the `session` section (Today's session: how many review, practice and mixed problems, their levels, the last question's rules). |
 | `src/clicked.js` | The "did it click" record of one visit for the teacher view (V4): kinds of problem, help, the why question, quick checks and skill ids; never problem text or work. |
 | `src/pictures-dev.html`, `src/pictures-dev.js` | The hidden dev page `dist/pictures-dev.html` for reviewing the pictures: type an expression or pick a test expression and see every picture with its text description (`?lang=es` for Spanish labels). No page links to it and the server doesn't serve it. |
-| `build.js` | Builds `dist/algebra-step-checker.html` (Claude Artifact), `dist/standalone.html` (any web host), `dist/teacher.html` (the teacher page) and `dist/pictures-dev.html` (the hidden dev page for the pictures). The student page is built for a slow phone connection (see [`docs/page-size.md`](docs/page-size.md)): its data is packed (gzip, as base64 text) and unpacked by the browser, its code goes in without comments, and it starts when the data is ready. |
+| `build.js` | Builds `dist/algebra-step-checker.html` (Claude Artifact), `dist/standalone.html` (any web host), `dist/teacher.html` (the teacher page) and `dist/pictures-dev.html` (the hidden dev page for the pictures). The student page is built for a slow phone connection (see [`docs/page-size.md`](docs/page-size.md)): its data is packed (gzip, as base64 text) and unpacked by the browser, its code goes in without comments, and it starts when the data is ready. Until its first screen is drawn it shows only its title and "Loading…"; the web fonts never hold it up, and if math.js has not come after 15 seconds it says so. |
 | `src/boot.js`, `scripts/page-data.js`, `scripts/strip-comments.js` | The start of the student page (unpacks the data with the browser's `DecompressionStream`, then runs the modules in their usual order; a plain message in English or Spanish for a browser too old), the one list of the page's data pieces, and the comment stripper that only keeps a result V8 confirms is the same program. |
-| `scripts/size-report.js`, `scripts/load-time.js` | What the built page is made of (every module and data piece, raw and gzipped), and how long a cold load takes on a slow phone connection (Playwright, the network at 1.6 Mbps with 563 ms of delay, the processor slowed 4 times). |
+| `scripts/size-report.js`, `scripts/load-time.js` | What the built page is made of (every module and data piece, raw and gzipped), and how long a cold load takes on a slow phone connection (Playwright, the network at 1.6 Mbps with 563 ms of delay, the processor slowed 4 times): until the first words, until the first screen can be used, and the longest single piece of work. |
 | `test/` | Engine tests (`run.js`, `cases.js`, `terms-check.js`, `REPORT.md`), coach server and class totals tests with the Anthropic API mocked (`server.js`), pictures tests (`pictures.js`), explore mode tests with scripted students (`explore.js`), the practice path and the "did it click" record (`fading.js`, `clicked.js`), Find the mistake, reading math as words and the glossary (`find.js`, `speak.js`, `glossary.js`), the Quick review and Today's session (`review.js`, `session.js`), the size budget (`size.js` with `size-budget.json`: `npm test` fails when `dist/standalone.html` grows more than 50 KB past the recorded size) and Playwright browser tests (`e2e.js`), with the recorded screen-reader snapshots in `aria/`. |
 | `test/real/` | Real-work test set: anonymized student work with a teacher's marking, and a runner that reports how often the engine agrees (`REPORT.md`). |
 | `.github/` | Copilot instructions, Copilot setup steps, CI. |
@@ -327,7 +327,7 @@ typed lines ──────────────────────�
 | `docs/like-terms-pilot.md` | The V5 like-terms pilot for the owner's review: each problem, its answer and solution, the planted mistake, and each likely mistake with what the engine calls it, its first hint and its picture card. Written by `node scripts/pilot-review.js`; `npm test` fails while it is out of date. |
 | `docs/regents-practice.md` | "Regents practice" for a teacher: what it is, each NYSED document used and for what, how credit is worked out with two worked examples, the error type of each of the 73 mistakes (16 rows to confirm), the pass line from six conversion charts, the questions by part and category, the clusters with no question yet, and what to check by hand. `npm test` fails when its numbers and the data disagree. |
 | `scripts/coach-eval.js`, `scripts/coach-eval-score.js`, `scripts/coach-eval-slips.json`, `scripts/coach-eval-mock.json` | The AI coach quality check (six improvements, Part 4): the command the owner runs with a key, its scorer (seven checks on one hint), the 60 hand-written slips it sends, and 105 made-up replies for the tests and the dry run. See "Checking the AI coach". |
-| `test/aria/` | 22 recorded snapshots of what the page gives a screen reader on 8 screens. The browser tests compare the page with them. See "Screen readers". |
+| `test/aria/` | 28 recorded snapshots of what the page gives a screen reader on 8 screens. The browser tests compare the page with them. See "Screen readers". |
 | `docs/page-size.md` | The page's size and speed for the owner: what the page is made of, the sizes and load times before and after Part 4 of the six improvements, the two targets (neither met), and what each next step would cost. |
 | `data/learn.json`, `docs/learn-review.md` | The Learn lines of "Today's session" (ideas step 8): 2 or 3 short lines per skill in English and Spanish, and the page that lists them all for a teacher to skim (written by `node scripts/learn-review.js`; `npm test` fails while it is out of date). |
 | `docs/screen-reader-checklist.md` | A script of about 35 minutes a person runs with NVDA and VoiceOver, with what each step should announce. Nobody has run it yet. |
@@ -350,7 +350,7 @@ npm test             # math engine: the step cases (1,573 today, see test/REPORT
                      #   and the pictures and explore mode tests
                      #   and the coach server tests (Anthropic API mocked, no key needed)
 npm run serve        # the page plus the AI coach on http://127.0.0.1:3000 (see "AI coach server")
-npm run check        # build + engine tests + browser tests (needs: npx playwright install chromium; about 15 min)
+npm run check        # build + every Node test file + every browser check, several at a time (needs: npx playwright install chromium; about 30 min)
 npm run test:e2e     # build + browser tests only
 E2E_ONLY=find node test/e2e.js   # one browser section alone (seconds to a few minutes; build first)
 ```
@@ -395,6 +395,7 @@ The live numbers are in [`test/REPORT.md`](test/REPORT.md), which `npm test` rew
 - Find the mistake (`test/find.js`): 510 items in 90 skills out of 1,450 practice problems, each checked again without the module (first flagged line = the planted line, the planted mistake named, three real and different choices), 510 corrected lines accepted and 510 planted lines not accepted by the engine, 2,550 scripted and 600 random rounds, 142,710 texts shown before the fix through the leak guard in English and Spanish: 442,831 checks
 - Read aloud (`test/speak.js`): 164 English and 152 Spanish table cases of math read as words, every spelling the engine reads and every key of the math keyboard, 22,047 texts of the app read in their language (never thrown, empty or with a raw symbol left), 20,000 random strings, and the voice choice (never a voice that is not on the device): 178,020 checks
 - Math words you can tap (`test/glossary.js`): 48 words, `mark()` over every text students read, every practice problem against every word's example (the leak guard, look-alikes, examples that state the answer), the wording rules on every meaning and example in both languages: 377,887 checks
+- Page speed, December 23, 2026 (step Q10; `scripts/load-time.js`, on a machine that was also doing other work; details in [`docs/page-size.md`](docs/page-size.md)): on a slow phone connection the check-up's first card can be used after 9.7 s from `server/index.js` (13.2 s before this step, measured in the same sitting), 7.7 s of it the download; the longest time the page can't answer a tap while it starts went from 5.0 s to 1.6 s.
 - Page size and speed, November 13, 2026 (`test/size.js`, `test/build.js`, `scripts/load-time.js`; details in [`docs/page-size.md`](docs/page-size.md)): `dist/standalone.html` went from 4,633.7 KB to 2,694.7 KB raw and from 1,113.0 KB to 889.7 KB gzipped; the target of 1,800 KB is not met by 895 KB. On a slow phone connection Check is usable after 6.6 s from `server/index.js` (25.8 s before this step; the median of five cold loads each, measured on a quiet machine); the target of 3 s is not met by 3.6 s. `test/build.js`: 237 checks (the packed data against the files, the order of the modules, the start script, the comment stripper). After the November 2026 review fixes the page was 2,804.7 KB raw and 920.2 KB gzipped; with the friendly look it was 2,888.9 KB raw and 941.3 KB gzipped; the December 2026 feel review's proposals up to 3.1 bring it to 2,940.5 KB raw and 955.2 KB gzipped, so the target of 1,800 KB is not met by 1,141 KB (load times not measured again)
 - Quick review (`test/review.js`): 122 of the 141 skills can be reviewed (993 of 1,450 practice problems can be a question; 16 skills have only questions a guess could answer and 3 only one-line solutions), the picks on hand-made and random records (oldest first, the later-day slot, units mixed, never two from a skill), every question's final answer finished by the engine and every worked line checked, 12 scripted and 300 random students, the save code round trip: 77,888 checks
 - Today's session (`test/session.js`): the plan for every one of the 141 skills from the real bank (all 141 get a full session at the start of a visit), every skip rule, the "line 1 done" problem checked by the engine, the mixed problem right before the last question, the last question decided on its first Check, 564 sessions played through and 17,838 random events: 104,977 checks
@@ -439,7 +440,7 @@ These cases were written alongside the engine, so they show it does what it was 
 
 ## Publish and share
 
-- **As a Claude Artifact** (current prototype): publish `dist/algebra-step-checker.html` with the `sample` capability. Viewers sign in with their own Claude account, approve the page once, and their usage pays for the AI coach. Good for demos and teacher feedback; not for real students.
+- **As a Claude Artifact** (current prototype): put the outer HTML around `dist/algebra-step-checker.html` with `node scripts/live-page.js <file>`, check that file on a phone-sized window, and publish it with the `sample` capability (the steps are in `docs/handoff.md`, "How the live page is published"). Viewers sign in with their own Claude account, approve the page once, and their usage pays for the AI coach. Good for demos and teacher feedback; not for real students.
 - **As a website without AI**: host `dist/standalone.html` (for example on GitHub Pages). It runs with built-in hints only.
 - **With the AI coach server**: run `server/index.js` with your own Anthropic API key. It serves the page and the coach, so students don't need Claude accounts. See below.
 
@@ -481,7 +482,8 @@ To check that it really is using your key, ask for a hint and look at the server
 | `COACH_MODEL_DEFAULT` | `claude-sonnet-5-5` | Model for worked examples and reading photos (Sonnet 5.5: much cheaper per request than Opus; set `claude-opus-5-5` here for the strongest model). Requests to it use Anthropic's server-side refusal fallback (`fallbacks: "default"`), so a request a safety check declines is retried on another model instead of failing. |
 | `COACH_TIMEOUT_MS` | `10000` | Time limit for hints and explanations (10 seconds). |
 | `COACH_SLOW_TIMEOUT_MS` | `30000` | Time limit for worked examples and photos (30 seconds). |
-| `COACH_RATE_LIMIT`, `COACH_RATE_WINDOW_MS` | `30`, `300000` | Each address may make 30 coach requests per 5 minutes. |
+| `COACH_RATE_LIMIT`, `COACH_RATE_WINDOW_MS` | `30`, `300000` | Each class at an address may make 30 coach requests per 5 minutes; pages in no class share one count per address. Raise it for a whole class behind one address ([`docs/hosting.md`](docs/hosting.md)). |
+| `COACH_ADDRESS_LIMIT` | 5 × `COACH_RATE_LIMIT` (150) | Coach requests per address in the same 5 minutes, all its classes together. |
 | `PORT`, `HOST` | `3000`, `127.0.0.1` | Where the server listens. `127.0.0.1` means only this computer; use `0.0.0.0` to reach it from other devices on your network. |
 | `COACH_TRUST_PROXY` | (off) | Set to `1` only behind a proxy you run, so the rate limit uses the real client address from `X-Forwarded-For`. The server reads the last entry, so the proxy must set or append the client's address itself (nginx: `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;` or `$remote_addr`). |
 | `CLASSES` | (on) | Set to `off` to turn off class codes and the Teacher app (`/teacher`). |
@@ -650,11 +652,11 @@ link. Nothing about it is stored or sent.
 page's card (`dist/standalone.html`, the one `/` serves) makes no code, so the teacher page leaves out **Read a card
 code** while it links to the core page. The card behind **Show your teacher** on the full page ends with one line,
 "Card code: 5D5S-02GG-80ZB-D" (4 characters for an empty card, 13 to 19 for a typical one). Type it into **Read a card
-code** on the teacher page (`/teacher`) or in the teacher view, and the same five lines appear on your screen, drawn by
+code** on the teacher page (`/teacher`) or in the teacher view, and the same card (at most five items) appears on your screen, drawn by
 the same code the student page uses. Any case, spaces and dashes are fine, and so is a line copied with its "Card code:"
 label; one mistyped character or two swapped ones are caught, and a save code typed there by mistake is named as one (a
-card code typed into the student's save box is named too). On a class dashboard the box sits right under the totals. The code holds only what the five lines show (skill
-and mistake ids and counts: no name, problem, work, answer or date) and is read in your browser; nothing is stored or
+card code typed into the student's save box is named too). On a class dashboard the box sits right under the totals. The code holds only what those lines show (skill
+and mistake ids and counts, "Started, not finished: n" with its mistake among them: no name, problem, work, answer or date) and is read in your browser; nothing is stored or
 sent (`src/cardcode.js`, [`docs/for-teachers.md`](docs/for-teachers.md)).
 
 **Print pack: fresh problems on paper.** These buttons print a sheet with the browser's own print (or save it as a PDF):
@@ -668,9 +670,11 @@ sent (`src/cardcode.js`, [`docs/for-teachers.md`](docs/for-teachers.md)).
   each a student's work with a slip, its lines numbered, then "Which line has the slip? What happened? Write the line it
   should be." with three choices and room to write. Only problems the app offers in "Find the mistake" are used, with
   the same fair choices.
-- In the teacher view, the **Print** row: six fresh problems of the open problem's skill, with or without the answer
-  key; and the **More to print** row: the exit ticket and the "Find the mistake" sheet, with or without the key, and
-  under them the skills each sheet is on. A key is printed only from the teacher view, in English, on a page of its own:
+- In the teacher view, the **Print** row: six fresh problems of the open problem's skill; and the **More to print** row:
+  the exit ticket and the "Find the mistake" sheet, and under them the skills each sheet is on. Each sheet has three
+  buttons: print it, print the same sheet with its answer key, and **New problems**. The key is always for the sheet just
+  printed; only "New problems" (or a problem of the sheet opened on screen since) makes another sheet. A key is printed
+  only from the teacher view, in English, on a page of its own:
   first the skills the sheet covers, then the answers (for the worksheet: the slip's line, the letter with the words the
   sheet shows for it, and the line it should be). The link maker on `/teacher` says how to get there for one skill.
 
@@ -680,8 +684,8 @@ on a sheet in this visit comes back only when no other is left, so an exit ticke
 other share no problem while the skills have others. Graphs, meaning questions and sorting questions need the screen and are never printed, on
 any sheet (so 109 of the 141 skills can be printed; 108 have an exit ticket and 96 a "Find the mistake" sheet). The
 student sheets are in English or Spanish, like the page, and print dark ink on white paper even when the screen is
-dark. Nothing about the student is on a sheet (there is no name line: students write their name on it by hand if the
-teacher wants), and nothing is stored or sent.
+dark. Nothing about the student is on a sheet. Each copy of the exit ticket has a blank "Name ____  Date ____" to fill in
+by hand (on paper only: the app never asks for a name); the other sheets have none. Nothing is stored or sent.
 
 **Helping with a line: a brief for the adult.** With the teacher view on, a flagged line gets a short brief for the
 adult sitting next to the student (a tutor, a parent, the teacher): what happened, where to look in the student's own

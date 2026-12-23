@@ -6,7 +6,7 @@ switch, the Learn lines of "Today's session", a link from a teacher and the save
 35 minutes. Written for a teacher or a tester who has never used a screen reader.*
 
 **A person has to run this.** A screen reader is the program a blind student uses: it reads the page aloud and is
-driven from the keyboard or by touch. The project has automated checks for it (`test/aria/`, 25 recorded "snapshots"
+driven from the keyboard or by touch. The project has automated checks for it (`test/aria/`, 28 recorded "snapshots"
 of 8 key screens), but those only prove that each button, box and heading has the right **name**, the right **kind**
 (button, heading, list) and the right **order**. They cannot hear. Only a person can say whether the page makes sense
 by ear, whether anything is read twice or not at all, and whether you can always tell where you are.
@@ -119,7 +119,8 @@ Snapshots: `1-type-a-problem.yml`, `1-sheet-flagged-line.yml`, `1-feedback.yml`.
 
 ### Flow 2: the hint ladder (2 minutes)
 
-Snapshots: `2-hint-1.yml`, `2-hint-2.yml`, and for the finished work at the end of this flow `1-solved.yml`.
+Snapshots: `2-hint-1.yml`, `2-hint-2.yml`, for step 2.7 `1-so-far.yml`, and for the finished work at the end of this flow
+`1-solved.yml`.
 
 | # | Do | You should hear | OK? | Notes |
 |---|---|---|---|---|
@@ -129,9 +130,10 @@ Snapshots: `2-hint-1.yml`, `2-hint-2.yml`, and for the finished work at the end 
 | 2.4 | Press **I’m still stuck**. | **Hint 2**, then **In line 1, one side lost a term; the other did not. Put the like terms on that side together instead.** Then the button **Show me a similar example**. | ☐ | |
 | 2.5 | Listen to both hints again. | Each hint names the line by its number (**line 1**). Neither hint says the answer (`8x`, `x = 2`). | ☐ | |
 | 2.6 | Change Step 1 to `8x + 4 = 20` and do not press Check yet. Move to Step 2 and back to Step 1. | **Step 1** … **Not checked yet**: the old **Take another look at line 1** is gone, because the line has changed. In **Feedback**: **You changed your work**, **Press Check my work when you’re ready.**, then **Help from your last check** and the picture and hints you had open, with no hint button. They are not read by themselves again. | ☐ | |
+| 2.7 | Press **Delete step 3**, then **Delete step 2**, so that only Step 1 is left. Press **Check my work**. | You land in a new, empty text box, **Step 2**. The feedback is read by itself: **So far, so good**, then **Line 1 checks out. Write your next step on line 2.** | ☐ | |
 
-Now fix the rest of the work, so the next flows have something to build on: with Step 1 now `8x + 4 = 20`, change
-Step 2 to `8x = 16` and Step 3 to `x = 2`, and press **Check my work**. You should hear **Every step checks out**,
+Now finish the work, so the next flows have something to build on: type `8x = 16` in Step 2, press Enter, type
+`x = 2` in Step 3, and press **Check my work**. You should hear **Every step checks out**,
 then **Solved with help**, the XP it earned and that using help never costs XP, then how many problems of this skill
 you have solved on your own, and you are on the button **Next problem**, which comes right after those words.
 
@@ -170,8 +172,8 @@ Snapshots: `4-check-up-card.yml`, `4-check-up-question.yml`.
 |---|---|---|---|---|
 | 4.1 | Still on the Skill tree tab, find **Quick check-up** and press **Find where I start** (its description says it is a few quick cards). | You land on the card's heading, a sentence about one skill, like **Add and subtract positive and negative numbers, like −7 + 3 or 5 − (−2).** Before it: **Just getting started.** (in words; never a count). | ☐ | |
 | 4.2 | Read the card. | **For example**, one example problem, then the heading **Can you do this?** and three buttons in a group of that name: **I can do this** (with **You’ll try one.** or **Good. Next card.**), **Not sure** (**That’s okay.**), **New to me** (**Good to know.**). Then **Stop for now**. The picture over the card is not read; the two short lines over it are (**Quick check-up**, **Take your time.**). | ☐ | |
-| 4.3 | Press **I can do this** on each card until a card says **Try this one** (it comes within a few cards). | The heading **Try this one**, a problem, the button **Read the question aloud** (when this device has a voice), **Type just the answer.**, a text box named **Your answer**, a group **Insert a math symbol**, and the buttons **Next**, **Not sure yet**, **Go back**, **Stop for now**. There is no "In your own words" box and nothing asks for a written step. | ☐ | |
-| 4.4 | Move into the box **Your answer**. | The box's name, and with it the problem and the sentence about working on paper (so you do not have to go back to find the problem). | ☐ | |
+| 4.3 | Press **I can do this** on each card until a card says **Try this one** (it comes within a few cards). | You land in a text box named **Your answer**, and with its name you hear the screen in order: the heading **Try this one**, the problem, **Type just the answer.** Over the box is the button **Read the question aloud** (when this device has a voice); after it a group **Insert a math symbol**, and the buttons **Next**, **Not sure yet**, **Go back**, **Stop for now**. There is no "In your own words" box and nothing asks for a written step. | ☐ | |
+| 4.4 | Type one digit, without moving first. | The digit, in the box **Your answer**: you were in it already. If you missed the problem, leave the box and come back to it, and it is read again. | ☐ | |
 | 4.5 | Type an answer and press **Next**. If another **Try this one** or **One more like this** screen comes (now or later; it has no **New to me** button), press **Not sure yet**. On every other card press **New to me**. When it asks **Want to try one anyway?** press **Skip**, and when it says **Thanks. On to the next one.** press **Next**. | You land on each new card's heading; the line before it says how far along you are in words (**You’re partway through.** …), never a number. Nothing ever says "wrong", "test" or "score". | ☐ | |
 | 4.6 | At the end, read the screen. | A heading that says your tree is ready, **Your starting point:** and a skill's name, then **Start today’s session**, **Card for your teacher**, **See my tree**. | ☐ | |
 
@@ -231,9 +233,9 @@ Snapshots: `8-hand-off-card.yml`, `8-hand-off-card-details.yml`.
 | # | Do | You should hear | OK? | Notes |
 |---|---|---|---|---|
 | 8.1 | Press **Back to practice**. On the Practice tab, go to the end of the page and press **Card for your teacher**. | You land on the heading **For your teacher**. | ☐ | |
-| 8.2 | Read the card. | A short list, five items or fewer. It starts with **Finished alone: … With help: …** and ends with **Recheck on paper another day: …**. In between there can be **Needs you most: …** and **Came up twice or more: …**. Skills are named by their names. No problem, no line of work and no date is on the card. After the list, **Card code: …** with its letters and numbers read one by one. | ☐ | |
+| 8.2 | Read the card. | A short list, five items or fewer. With a problem checked and not finished it starts with **Started, not finished: …** and the mistake that came up, then **Finished alone: … With help: …** in the same item; else it starts with **Finished alone: … With help: …**. It ends with **Recheck on paper another day: …**. In between there can be **Needs you most: …** and **Came up twice or more: …**. Skills are named by their names. No problem, no line of work and no date is on the card. After the list, **Card code: …** with its letters and numbers read one by one. | ☐ | |
 | 8.3 | Move to **Details**. | It says that it is closed ("collapsed"). | ☐ | |
-| 8.4 | Press **Details** and read on. | The heading **Each skill worked on** and one row for each skill (a button with the skill's name, then its counts in words), one line each for today's session and the Regents set, the whole list of skills to recheck, then three buttons: **Print a recheck sheet (no answers)**, **Print an exit ticket (no answers)** and **Print a “Find the mistake” sheet (no answers)**. Then the heading **Check-up**, **Starting at:** (said once), and **To copy onto a group sheet:** with one line under it. | ☐ | |
+| 8.4 | Press **Details** and read on. | The heading **Each skill worked on** and one row for each skill (a button with the skill's name, then short lines, each with its label first: **Solved:**, **Started, not finished:**, **Lines flagged:**, **Came up:**, **Help used:**, **Flag:**, **Try:**; only the ones that have something to say), one line each for today's session and the Regents set, the whole list of skills to recheck, then three buttons: **Print a recheck sheet (no answers)**, **Print an exit ticket (no answers)** and **Print a “Find the mistake” sheet (no answers)**. Then the heading **Check-up**, **Starting at:** (said once), and **To copy onto a group sheet:** with one line under it. | ☐ | |
 | 8.5 | Press **Print an exit ticket (no answers)**. | The browser's print window opens with a sheet of short problems. Close it without printing (Esc, or Cancel). You are back on the same button, and the sheet itself is never read out on the page. Write down what the print window let you hear. | ☐ | |
 | 8.6 | Read to the end of the card. | **This visit only; nothing here is stored or sent.**, then **Close**. | ☐ | |
 

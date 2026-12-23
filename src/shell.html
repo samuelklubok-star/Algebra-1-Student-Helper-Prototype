@@ -4,7 +4,7 @@
 <noscript><style>#boot-line { display: none; }</style></noscript>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&display=swap">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&display=swap">
 <style>
 /*@@CSS@@*/
 /*@@PICTURES_CSS@@*/
@@ -102,6 +102,8 @@
       <p class="field-note speak-none" id="speak-none" hidden></p>
     </div>
     <p class="example-note" id="example-note" hidden></p>
+    <!-- step Q1: "Next problem" left a kind of problem with none open for the path's next skill: one line says so -->
+    <p class="example-note" id="went-note" hidden></p>
     <div class="which-pick" id="which-pick" role="group" aria-labelledby="which-pick-title" hidden></div>
     <!-- step-asking: "In your own words", "What is it asking?" and then "Find: …" over the sheet of a word problem
          (src/app.js, the "What is it asking?" section); while the first two show, #work.is-asking keeps the sheet away -->

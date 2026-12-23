@@ -14,6 +14,8 @@
  *  - step A2: no problem that is arithmetic only counts for a skill arithmetic is not the skill of (a list of the skills
  *    it is on, written here, so a later template cannot bring the hole back); the twelve skills that had it ask their own
  *    question in the check-up, without the procedure in it, and each has at least 3 problems that count;
+ *  - step Q10: every stored kind (`kind` on each check-up item and pool problem, data/bank-kinds.json for the hand-written
+ *    problems) is what the engine says today, so a stored kind can never put a guessable question in the check-up;
  *  - the generator is deterministic: running it again changes nothing (the committed files are up to date);
  *  - the check-up planner uses the items and skips the ones already used; the pipeline doc exists.
  */
@@ -383,9 +385,33 @@ console.log(`  units: ${unitSkills.length} skills, ${complete} complete, ${[...d
   ok(fr1.length && unlike(fr1[0].target || fr1[0].text), 'found-fraction-add-sub: the first easy problem has unlike bottoms');
 }
 
+// ---------------------------------------------------------------- the stored kinds (step Q10)
+// The opening check-up plans from the kind stored on each item and problem instead of running the engine over all of them.
+// Each one is asked of the engine again here (not of src/diagnostic.js, whose memo could answer for it): a kind that no
+// longer fits its text fails, and so does a guessable question stored under another kind.
+{
+  const BK = require('../data/bank-kinds.json').kinds, GUESS = require('../src/tree-config.js').diagnostic.guessKinds;
+  const engine = (text) => { const P = S.analyzeProblem(text); return P.guessAs || P.kind || ''; };
+  const off = [], hidden = [];
+  const one = (where, q) => {
+    const k = engine(q.target || q.text);
+    if (typeof q.kind !== 'string' || !q.kind || q.kind !== k) off.push(`${where}: stored ${q.kind}, the engine says ${k}`);
+    if (GUESS.includes(k) && !GUESS.includes(q.kind)) hidden.push(where);
+  };
+  ITEMS.items.forEach((it, i) => one(`item ${it.skill} #${i}`, it));
+  POOL.problems.forEach((p) => one(`pool ${p.id}`, p));
+  D.base.forEach((p) => one(`bank ${p.id}`, { text: p.text, target: p.target, kind: BK[p.id] }));
+  ok(!off.length, `every stored kind is the engine's own (${ITEMS.items.length} items, ${POOL.problems.length} pool problems, ${D.base.length} hand-written; ${off.length} differ: ${off.slice(0, 5).join('; ')}); run node scripts/content-gen.js`);
+  ok(!hidden.length, `no guessable question is stored under a kind the check-up would ask (${hidden.slice(0, 5).join('; ')})`);
+  ok(ITEMS.items.some((it) => GUESS.includes(it.kind)) && ITEMS.items.some((it) => it.kind === 'data-association'), 'the stored kinds name the guessable ones too (a list of kinds that never says so would prove nothing)');
+  ok(Object.keys(BK).sort().join() === D.base.map((p) => p.id).sort().join(), 'data/bank-kinds.json holds the hand-written problems and nothing else');
+  ok(D.problems.every((p) => p.kind === engine(p.target || p.text)), 'src/problems.js puts each kind on its problem');
+  ok(!/\bkind\s*:/.test(fs.readFileSync(path.join(__dirname, '..', 'src', 'problems.js'), 'utf8')), 'no kind is written by hand in src/problems.js');
+}
+
 // ---------------------------------------------------------------- deterministic, documented
 {
-  const files = ['data/problems-pool.json', 'data/diagnostic-items.json', 'data/examples-pool.json', 'docs/content-report.md', 'content/REPORT.md'];
+  const files = ['data/problems-pool.json', 'data/diagnostic-items.json', 'data/bank-kinds.json', 'data/examples-pool.json', 'docs/content-report.md', 'content/REPORT.md'];
   const readAll = () => files.map((f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8')).join('\n');
   const before = readAll();
   execFileSync(process.execPath, [path.join(__dirname, '..', 'scripts', 'content-gen.js')], { stdio: 'ignore' });

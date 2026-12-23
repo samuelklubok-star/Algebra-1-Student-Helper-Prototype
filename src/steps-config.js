@@ -41,6 +41,13 @@
     // Check, under "Help from your last check", until the next Check (the verdict and every line's mark still go at the
     // first key); so do the panels of "What's next?" and "See an example". false: the first key clears them all, as before
     help: { differentAfter: 2, keepAfterEdit: true },
+    // step Q1. `own.storyWords`: a problem typed under "My own problem" that the checker can't read, with at least this many
+    // words and no math in it, is told to be a word problem (src/app.js ownShape). `grid.askAgainMs`: after Check has said
+    // that points on the grid are not on a line yet, a second press this soon is the same press (a double click).
+    // `picker.poolFirst`: a kind of problem with only generated problems open shows this many of them at once.
+    own: { storyWords: 5 },
+    picker: { poolFirst: 4 },
+    grid: { askAgainMs: 600 },
     // the math keyboard: the keys a phone shows first (the rest behind "More keys"); wider than `phoneMaxPx`, every key shows
     // `checkupFirst`: the fewer keys the check-up's final-answer box shows first at every width (the rest behind "More keys")
     keyboard: { phoneMaxPx: 640, first: ['x', 'x²', '−', '(', ')', '/', '≤', '≥'], checkupFirst: ['x', '−', '/'] },
@@ -307,6 +314,8 @@
     //  - finish: when the target skill has no attempts yet, practice problem 1 is a "Finish" problem, line 1 done for
     //    the student from the problem's own solution; only a problem whose solution has at least `minLines` lines
     //    (and whose line 1 the math engine calls right and not finished) can be one.
+    //  - plainFirst (step Q1): the practice problems without a story come before the ones with one, and a new skill's
+    //    "Finish" problem is a plain one when the skill has one (a story asks for its equation first). false: by level only.
     //  - exit, "One more on your own": the question is decided on its first Check.
     //      ask: 'once' = Check is never switched off; a first press with no "How sure are you?" pick asks once and
     //        checks nothing; the next press checks anyway. 'required' = no check until she picks; 'optional' = never asks.
@@ -415,6 +424,7 @@
       targetStatuses: ['open', 'working'],
       levels: { practice: [1, 2, 2, 3], exit: 2, mixed: 2 },
       finish: { minLines: 2 },
+      plainFirst: true,
       exit: { ask: 'once', unfinishedTries: 1, guessable: 'last',
         hide: ['hint', 'example', 'whats-next', 'whats-next-idle', 'explore', 'picture-cards', 'coach', 'find'],
         keep: ['glossary', 'read-aloud'] },
