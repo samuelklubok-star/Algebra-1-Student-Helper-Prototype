@@ -18292,7 +18292,9 @@ async function askingChecks(browser) {
         if (it.lines <= 1) { await page.fill('#qc-answer', it.answer); await page.press('#qc-answer', 'Enter'); } else await page.click('#qc-notsure-yet');
         continue;
       }
-      two = { sc, it, B: AS.build({ text: it.text, where: 'checkup' }) };
+      // (changed on purpose, step Q9: the "Plot …" questions carry their own words now, and the page builds the pick from
+      // those too, src/app.js askQc; the order of the three choices comes from them)
+      two = { sc, it, B: AS.build({ text: it.text, story: it.story || null, storyEs: it.storyEs || null, where: 'checkup' }) };
     }
     ok('asking, check-up: the walk reaches a question that keeps the two steps (not an expression or one equation or inequality)', !!two && two.B.ok && !['expr', 'statement'].includes(ENG.analyzeProblem(two.it.text).kind), two ? two.it.text : '');
     if (two) {
