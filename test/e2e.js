@@ -12363,7 +12363,7 @@ async function fixes2026Code(browser) {
       const v = await p2.evaluate(() => ({ practice: !document.getElementById('view-practice').hidden, done: !!document.getElementById('qc-done') }));
       await teacherSwitch(p2, '#teacher-toggle', true);
       const tv = await text(p2, '#teacher');
-      ok('fix 14a-10: another starting point from the done screen ("' + others[0] + '"): the Practice tab with a problem of that skill', v.practice && !v.done && (tv.includes(others[0]) || tv.includes(SKILL_NAME[others[0]])), JSON.stringify(v) + ' ' + tv.slice(0, 400));
+      ok('fix 14a-10: another starting point from the done screen ("' + others[0] + '"): the Practice tab with a problem of that skill', v.practice && !v.done && (tv.includes(others[0]) || tv.includes(LONG(others[0]))), JSON.stringify(v) + ' ' + tv.slice(0, 400));
     } else ok('fix 14a-10: the done screen lists other starting points to drive', false, 'none listed');
     ok('fix 14a-10: no page errors (check-up)', errors.length === 0 && P2.errors.length === 0, errors.concat(P2.errors).join(' | '));
     await P2.ctx.close();
