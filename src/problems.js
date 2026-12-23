@@ -8,11 +8,12 @@
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
-    var pool = null;
+    var pool = null, kinds = null;
     try { pool = require('../data/problems-pool.json'); } catch (e) { pool = null; }   // the pool is optional (scripts/content-gen.js writes it)
-    module.exports = factory(pool);
-  } else root.StepCheckData = factory(root.StepCheckProblemPool || null);
-}(typeof self !== 'undefined' ? self : this, function (pool) {
+    try { kinds = require('../data/bank-kinds.json').kinds; } catch (e2) { kinds = null; }   // so are the stored kinds (step Q10, the same script)
+    module.exports = factory(pool, kinds);
+  } else root.StepCheckData = factory(root.StepCheckProblemPool || null, root.StepCheckBankKinds || null);
+}(typeof self !== 'undefined' ? self : this, function (pool, kinds) {
   'use strict';
 
   var topics = [
@@ -340,8 +341,13 @@
   // the hand-written bank above; the generated pool (small steps part 1, section 5: data/problems-pool.json, written and
   // verified by scripts/content-gen.js) comes after it, each problem marked pool: true. The page keeps the pool behind
   // "More practice" in the topic lists; the skill tree, the check-up and the practice sets use it like any problem.
-  var base = problems.slice();
-  ((pool && pool.problems) || []).forEach(function (p) { if (!problems.some(function (q) { return q.id === p.id; })) problems.push(p); });
+  // `kind` (step Q10): the kind of problem as the math engine reads it, worked out when the page is built, so the check-up
+  // can plan without running the engine over the whole bank (src/diagnostic.js). The pool's problems carry their own; the
+  // hand-written ones get theirs here from data/bank-kinds.json. Never write one by hand: node scripts/content-gen.js
+  // writes them all, and test/content.js asks the engine about every one. A problem without one works as before.
+  var base = problems.slice(), have = {};
+  base.forEach(function (p) { have[p.id] = true; if (kinds && typeof kinds[p.id] === 'string') p.kind = kinds[p.id]; });
+  ((pool && pool.problems) || []).forEach(function (p) { if (have[p.id] !== true) { have[p.id] = true; problems.push(p); } });
 
   // Common Algebra 1 mistakes. {n} = the wrong line, {p} = the line before it.
   // question = hint 1 (a guiding question), nudge = hint 2 (points at the spot).

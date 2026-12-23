@@ -119,6 +119,16 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
       try { got = JSON.parse(zlib.gunzipSync(Buffer.from(blobs[v.name] || '', 'base64')).toString('utf8')); } catch (e) { got = 'error: ' + e.message; }
       ok(same(got, v.value), f + ': ' + v.name + ' unpacks (Node\'s own gunzip) to the data of ' + v.file);
     });
+    // step Q10: the kinds the opening check-up plans from are in the page, one for each check-up item and bank problem,
+    // and each is what the engine says about that very text (the page itself never asks the engine for them)
+    {
+      const EN = require('../src/engine.js'), DP = require('../src/problems.js'), un = (n) => { try { return PD.unpack(blobs[n]); } catch (e) { return null; } };
+      const say = (text) => { const Pk = EN.analyzeProblem(text); return Pk.guessAs || Pk.kind || ''; };
+      const it2 = (un('StepCheckDiagnosticItems') || { items: [] }).items, po2 = (un('StepCheckProblemPool') || { problems: [] }).problems, bk2 = un('StepCheckBankKinds') || {};
+      const offKinds = it2.concat(po2).filter((q) => !q.kind || q.kind !== say(q.target || q.text)).map((q) => (q.id || q.skill) + ': ' + q.kind)
+        .concat(DP.base.filter((p) => !bk2[p.id] || bk2[p.id] !== say(p.target || p.text)).map((p) => p.id + ': ' + bk2[p.id]));
+      ok(it2.length > 1000 && po2.length > 1000 && DP.base.length >= 60 && offKinds.length === 0, f + ': every check-up item and bank problem carries its kind, the engine\'s own', [it2.length, po2.length, DP.base.length, offKinds.length, offKinds.slice(0, 4)]);
+    }
     // nothing twice: no data global is also written as plain text, and a few long pieces of the data are not in the page
     ok(!/root\.StepCheck(ProblemPool|DiagnosticItems|SkillMap|SkillMapEs|Moves|Warmups|SkillVisuals|ExamplesData|ExamplesPool|GlossaryData|WhichItems|RegentsItems|RegentsReference) = [\[{]/.test(html), f + ': no data piece is also in the page as plain text');
     const pool = byName.StepCheckProblemPool, longTexts = [];

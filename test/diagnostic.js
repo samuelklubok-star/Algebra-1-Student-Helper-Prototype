@@ -18,6 +18,8 @@
  *    rest under the root, a missed probe leaves it undecided; never two levels down without a probe; with
  *    credit.confirm false the older whole-closure rule returns;
  *  - with src/progress.js: the known skills become done ('diagnostic') and the skills over them open;
+ *  - step Q10: a plan from the stored kinds asks the engine nothing and is the plan the engine's own kinds give; an item
+ *    with no stored kind is asked of the engine, so nothing guessable slips in;
  *  - ES5, no DOM, storage, network or clock.
  */
 'use strict';
@@ -39,6 +41,35 @@ const ITEMS = require('../data/diagnostic-items.json').items;
 const STEPS_CFG = require('../src/steps-config.js');
 const planI = G.plan(cat, D.problems, { items: ITEMS });   // the page's plan: the check-up items first
 const byId = Object.fromEntries(D.problems.map((p) => [p.id, p]));
+
+// ------------------------------------------------------------------ 0. the stored kinds (step Q10)
+// The opening check-up plans while a student waits, so the kinds are stored with the questions (scripts/content-gen.js;
+// test/content.js compares each with the engine). A fresh copy of the module each time: its memo starts empty.
+{
+  const file = require.resolve('../src/diagnostic.js'), mine = require.cache[file], real = S.analyzeProblem;
+  const run = (problems, items) => {
+    delete require.cache[file];
+    const G2 = require('../src/diagnostic.js'), asked = [];
+    S.analyzeProblem = function (text) { asked.push(text); return real.apply(this, arguments); };
+    let full, quick;
+    try { full = G2.plan(cat, problems, { items }); quick = G2.quick.plan(cat, problems, { items }); } finally { S.analyzeProblem = real; }
+    return { asked, out: JSON.stringify([full, quick]), G2 };
+  };
+  const bare = (list) => list.map((x) => { const o = Object.assign({}, x); delete o.kind; return o; });
+  const stored = run(D.problems, ITEMS), none = run(bare(D.problems), bare(ITEMS));
+  ok(stored.asked.length === 0, `with the stored kinds the plans ask the engine nothing (${stored.asked.length} questions read)`);
+  ok(none.asked.length > 1000, `without them every question is read by the engine, as before (${none.asked.length})`);
+  ok(stored.out === none.out && stored.out.length > 10000, 'the full and the quick plan are the same with the stored kinds and without them');
+  // one guessable item with no kind, or an empty one, among stored ones: the engine is asked and it is still never planned
+  const gi = ITEMS.findIndex((it) => CFG.diagnostic.guessKinds.includes(it.kind)), g = ITEMS[gi];
+  if (ok(gi >= 0, 'a check-up item is stored under a guessable kind')) [undefined, '', 7].forEach((k) => {
+    const list = ITEMS.slice(); list[gi] = Object.assign({}, g, { kind: k });
+    const r = run(D.problems, list);
+    ok(r.asked.length === 1 && r.asked[0] === (g.target || g.text) && r.out === stored.out, `an item whose stored kind is ${JSON.stringify(k)} is asked of the engine, and only that one`);
+  });
+  if (gi >= 0) ok(stored.G2.guessable(g.text) === true && stored.G2.engineKind('Solve 2x + 3 = 11') === 'statement', 'guessable() reads the same kinds; engineKind() asks the engine');
+  require.cache[file] = mine;
+}
 
 // ------------------------------------------------------------------ 1. the plan
 // (111 before step A2: eight skills whose only plain problems are warm-ups, "Simplify 14 − 5", are asked from the item pool
