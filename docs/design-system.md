@@ -777,8 +777,12 @@ covers the top, so the browser's own scrolling stops under it; `topCover()` and 
 page's own arithmetic.
 
 **The check-up's card** (`renderQuick`): two lines, the trail, then one card. The two lines are there on every screen (the
-check-up's name as a small label, and under it the first card's welcome, "Thanks. On to the next one.", or "Take your
-time."), so the card never moves up or down. Left, the skill's sentence at reading size as support
+check-up's name as a small label, and under it the first card's welcome, a short line on what came before, or "Take your
+time."), so the card never moves up or down. The line (`qcLine`, step Q9) never says how an answer went: "Got it. Next
+one." after a typed answer, "Got it. This one helps find your start." on a question with no card before it, and on a new
+topic the topic's name in the label's place with "Got it. We try a little of each topic." It is one line at 320 px too.
+An answer that can't be read gets the amber field: a 2 px `--mark` edge with `aria-invalid`, and the note as a field
+error; typing clears the edge. Left, the skill's sentence at reading size as support
 and the example, large, in a quiet box that hugs it. Right, "Can you do this?" as the heading
 and three equal answers; on a phone, or with large text, the right side goes under the left. No answer is filled or
 tinted apart from the others, so none looks like the right one. A figure is laid out for its column, at most 40% of the
@@ -886,7 +890,9 @@ app`, in rem), so larger text gets fewer columns.
   word), **from the first solve that counts the same pips and "1 of 3 on your own" as Practice's card**, at most one
   flag and one mark. Open skills stand out: a solid violet edge and an arrow in a violet disc (never a padlock); done is
   green with a tick; locked is grey and dashed; a locked skill one step away is dashed violet and says "1 skill to go";
-  where the student is, pink. The check-up's other starting points are open skills with a violet tag.
+  where the student is, pink. The check-up's other starting points are open skills with a violet tag; a skill the
+  check-up asked and the student missed says "Worth practicing" with a sprout (`.tree-node__gap`, step Q9), in the quiet
+  ink, never amber: it is not a mistake to look at.
 - **A region** is one column on a phone, two from 36rem, three from 75rem (where they stay wide enough with the drawer
   beside them), and **the columns stay when the drawer opens**. A region where nothing can be practiced yet says what
   opens it, with a link to a skill to work on now ("Opens after 4 skills. Start with: ...").

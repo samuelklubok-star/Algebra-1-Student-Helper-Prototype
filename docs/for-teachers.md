@@ -79,13 +79,15 @@ which the Teacher app does not carry (anyone can open it).
 - Since December 20, 2026 the page opens on the quick check-up, and a student cannot skip it: it comes before any
   practice. One card per skill with **I can do this**, **Not sure** and **New to me**; "I can do this" asks one typed
   question (at most 6 questions and 10 cards). It shows no count, no timer and no grade, and never says right or wrong
-  to the student; **Not sure** and **New to me** end it quickly. A returning student presses **I have a save code** on
+  to the student; **New to me** on two topics in a row ends it. A returning student presses **I have a save code** on
   its first card instead. A link of yours that picks problems (one skill, a standard, problems from the app, your own
   worksheet) opens those problems with no check-up; a link that only names the unit does not skip it.
 - After it, practice follows the tree, level by level: "Pick a problem" lists only problems of skills that are open on
   the student's tree, and **Start today's session** (on both tabs) begins at the starting point. **Run the quick
   check-up again** (under the session on Practice and on the Skill tree tab) only adds done skills.
-- At the end of the check-up the student sees "Your starting point: …" and a big **Start today's session** button.
+- At the end of the check-up the student sees "Your starting point: …" and a big **Start today's session** button. A
+  basic skill they were asked and missed can be named there too ("Also worth practicing: …"); the tree marks it "Worth
+  practicing".
 - Ask the student to press **Show your teacher** on that screen before they start (see "The card for you" below).
 
 ## During class
@@ -117,8 +119,8 @@ and on the check-up's last screen). The card is short and shows only what there 
   right answer on a harder skill; the student was not asked it.
 
 **Details** (closed at first) has one block per skill touched, in short lines ("Solved:", "Came up:", "Help used:",
-"Try:"), the check-up's results ("Answered right" and "Credited from a right answer"), and one line to copy onto a group
-sheet.
+"Try:"), the check-up's results ("Answered right", "Asked and missed" and "Credited from a right answer"), and one line to copy
+onto a group sheet.
 
 **Reading a card without walking over.** Under those lines the card shows one more: **Card code: 5D5S-02GG-80ZB-D**
 (about 13 to 19 letters and numbers for a typical card). The student can read it out, hold it up, write it down or copy

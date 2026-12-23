@@ -933,6 +933,19 @@ count for an address and a class is in memory only and is dropped when its 5 min
 
 **What it shows the teacher:** nothing new. The link maker has one more box, "Keep sound off".
 
+## Gaps the check-up found (step Q9, December 2026)
+
+The check-up now says which skills it asked and the student missed, when they are not the starting point.
+
+**What stays in memory, for the visit only:** those skill ids, in one list (at most as many as the check-up asked, so six).
+A save code that is loaded empties it. No answer and no words the student typed are kept.
+
+**What is sent or stored:** nothing. The save code, the class totals and the card's code are as before.
+
+**What it shows:** the student sees at most two of them by name on the check-up's last screen ("Also worth practicing:
+…") and a mark, "Worth practicing", on the skill tree. The teacher's card, on the student's own screen, lists them in the
+check-up's row ("Asked and missed: …") and in the line to copy onto a group sheet. There is still no score and no count.
+
 ## Risks and what was done about them
 
 | Risk | What the prototype does | What is left |

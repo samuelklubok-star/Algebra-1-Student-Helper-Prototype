@@ -442,15 +442,15 @@ this one describes the layout at more length, file by file. If they disagree, th
   `entry`, `perBranch`): an easy warm-up card, then the entry about the middle; "I can do this" opens one typed question
   (`StepCheck.check`: finished = right); a first miss asks a second item at the same level, a second miss marks only that
   skill "not yet" and steps down once; "Not sure" / "New to me" step down a card; at the bottom "Want to try one
-  anyway?" (Yes / Skip). Credit in quick mode: the skill asked; the level below only after a second right answer
+  anyway?" (Yes / Skip) after "Not sure" (step Q9, below). Credit in quick mode: the skill asked; the level below only after a second right answer
   confirms it (higher in the chain, a gate question or a probe). A gate question (no card) asks about the prerequisite
   that keeps a Start here skill locked, unless a Start here from an earlier region sits under it. `result()` gives what
   to mark done and `startHere` (never locked; a locked skill missed or rated moves to the nearest open skill under it
   that is not done: not under a done skill first, then its own branch, then fewest links, `diagnostic.quick.start`
   `{ rule: 'near', sameBranch: true }`, `'low'` the older lowest-on-the-route rule, the owner's decision 7 of December
-  2026; the list lowest first; the done screen's `#qc-why` names the skill a moved start leads to, `qc-why-under`). At most 6 questions and 10 cards; region checks
+  2026; the list lowest first; the done screen's `#qc-why` names the region a moved start leads to, `qc-why-under`). At most 6 questions and 10 cards; region checks
   (`diagnostic.region`) run the same rules on one region's chain. `src/app.js` (`renderQuick`, `qc…`) shows the cards in
-  `#tree-diag`, the shared line "Thanks. On to the next one." (`qc-end`, feel review 1.4) at every region's end, the done screen ("Your
+  `#tree-diag`, the shared line `qc-end` ("Got it. We try a little of each topic.", under the topic's name) at every region's end, the done screen ("Your
   starting point: {skill}", then one sentence on why, `#qc-why` over "Start today's session" since the six improvements' Part 2, "Show your teacher" before
   any problem, Keep going), `tree.startHere` (memory only, at most 3 shown, on the tree
   and first on the path via `game.path`'s fifth argument, "You are here" follows it; emptied by a save code), the region
@@ -459,6 +459,19 @@ this one describes the layout at more length, file by file. If they disagree, th
   skill's drawer). The hand-off card's check-up row is `src/progress.js`
   `handoff().checkup`. `test/quick-sim.js` holds the simulation (settings A to E); `scripts/quick-checkup-sim.js` prints
   their tables; `test/diagnostic.js` checks the bars (the misses it allows are listed in it and in the PR).
+  Step Q9 (asks less, places better, shows gaps):
+  (1) "New to me" at the bottom of a chain ends the region with nothing more asked, and two of them in a row end the check-up (`quick.endAfterNew` 2: the easiest skill every region left needs is new too; 0 is off; "Not sure" and Skip never end it);
+  (2) "Want to try one anyway?" comes after "Not sure" only, and not again after one Skip (`quick.anyway` `'until-skip'`);
+  (3) a skill asked and missed is never credited from another answer (`qInfer`);
+  (4) with nothing left to start on under what was asked, `result().above` is the open skill one step over the highest one answered right in the chain walked furthest (reason `above`: the starting point only, never marked done, never "Needs you most" on the teacher's card);
+  (5) `result().missed` is every skill asked and missed that is not a starting point (gate and probe questions too): the done screen names at most `quick.maxMissed` open ones of `quick.missedUnit` (`#qc-also`), the tree marks each open one (`.tree-node__gap`, `qcGaps`, `tree.qcMissed`, memory only), the hand-off card's check-up row lists them all (`handoff().checkup.missed`);
+  (6) the line over the card is `qcLine` (a new topic with its name, a gate or probe question, after a typed answer, else "Take your time."), never a verdict;
+  (7) `quick.along` is the pin's place (what is answered, not what is shown).
+  An answer that can't be read gets the amber field (`aria-invalid`, `.field-error`); a question of whole numbers has a
+  whole number in its box (`answerLike.int`), an inequality all four signs in its first keys (`keyboard.checkupIneq`,
+  by `StepCheckSteps.answerKind`). The accuracy bars were not lowered, and without "Want to try one anyway?" a student
+  who says too little of themselves would start 1.7 levels too low instead of 1.0, so that question stays. Tested by
+  `test/diagnostic.js` and `E2E_ONLY=quick` (`quickQ9`).
 - The opening check-up and practice on open skills (branch `step-open-checkup`; the owner's decisions of December 20,
   2026, which reverse the November 2026 rule that the check-up is optional and never the way in). (1) `diagnostic.openOnLoad`
   in `src/tree-config.js` (true; false brings back the older start): on the full page (core off; the core page, version 1,
@@ -2244,7 +2257,7 @@ this one describes the layout at more length, file by file. If they disagree, th
     (a problem, a session step, a Regents question, a check-up card or question; on the opening sample only after the
     student wrote and pressed Check: `topWrote`, `topChecked`), hiding the eyebrow, the lede and the AI pill (`TOP`).
   - Skill tree (4.8 to 4.11). Check-up focus mode (`qcFocusSet`, `.tree-panel.is-qc-focus`; not on the done screen,
-    while naming or in the full check-up); its final-answer keys are `keyboard.checkupFirst` (x, −, /) then More keys
+    while naming or in the full check-up); its final-answer keys are `keyboard.checkupFirst` (x, −, /; on an inequality `checkupIneq` too) then More keys
     (`mathKeys`' `o.first`); "Go back" is a text link (`.qc-link`). The world map first: `#ss-tree` is the tab's only
     session button (`ss-quest-go` / `ss-path-go` are gone), no "My own problem" on the tree, the legend in
     `#tree-legend-box` ("What the marks mean") and the missions and toolbox in `#tree-more` ("My rocket and tools"),

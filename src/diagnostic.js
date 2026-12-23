@@ -651,7 +651,7 @@
   function quickAlong(Q, st) {
     var k = st.screen && st.screen.kind, q = (st.questions || 0) - (k === 'question' ? 1 : 0), c = (st.cards || 0) - (k === 'card' ? 1 : 0);
     if (k === 'done') return 1;
-    var most = Math.max(c / (Q.maxCards || 1), q / (Q.maxQuestions || 1), Math.max(0, st.bi) / (Q.order.length || 1)), all = (c + q) / ((Q.maxCards + Q.maxQuestions) || 1);
+    var most = Math.max(c / Q.maxCards, q / Q.maxQuestions, Math.max(0, st.bi) / Q.order.length), all = (c + q) / (Q.maxCards + Q.maxQuestions);
     return Math.max(0, Math.min(1, 0.7 * most + 0.3 * all));
   }
   function quickRoute(Q, id) {

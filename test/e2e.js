@@ -1876,7 +1876,8 @@ async function qcScreen(page) {
     const cnt = document.getElementById('qc-count');
     // n: the card's place (data-card: since December 20, 2026 the page says no count; since step R6 a pin walks a trail)
     return { kind, skill: hd ? hd.dataset.skill : null, qkind: hd ? hd.dataset.kind || null : null, key: pr ? pr.dataset.key : null, n: cnt ? Number(cnt.dataset.card) : null,
-      focus: document.activeElement ? document.activeElement.id : null, end: (document.getElementById('qc-end-note') || {}).textContent || '' /* a region's end, the line over the next card (step R6's review: the check-up's name is over it, as on every card) */, text: el ? el.innerText.replace(/\s+/g, ' ').trim() : '' };
+      focus: document.activeElement ? document.activeElement.id : null, end: (document.getElementById('qc-end-note') || {}).textContent || '' /* a region's end, the line over the next card (step R6's review: the check-up's name is over it, as on every card) */,
+      line: (document.getElementById('qc-end-note') || { dataset: {} }).dataset.line || null, topic: (document.getElementById('qc-topic') || {}).textContent || null, desc: hd ? hd.getAttribute('aria-describedby') : null, text: el ? el.innerText.replace(/\s+/g, ' ').trim() : '' };
   });
 }
 const qcAnswerOf = (key) => { const m = /^item:[^:]+:(\d+)$/.exec(key || ''); return m ? QC_ITEMS[Number(m[1])].answer : null; };
@@ -1902,7 +1903,7 @@ async function qcOpen(page) {
 }
 const QC_END = require('../src/strings.js').en['qc-end'];
 // ------------------------------------------------ feel 1.4. Check-up words that don't sound like a miss
-// The line at a region's end is neutral ("Thanks. On to the next one.") on every path; a second question on the same
+// The line at a region's end is neutral ("Got it. We try a little of each topic.", step Q9) on every path; a second question on the same
 // skill says "One more like this"; the done screen says in one sentence why the starting point is that skill (the
 // primary button is described by it). Keyboard only, Spanish at 320 px, nothing stored or sent.
 // E2E_ONLY=feel-1-4 runs these checks alone.
@@ -1918,9 +1919,10 @@ async function feel14Checks(browser) {
     await page.click('#view-tab-tree');
     await page.waitForSelector('#qc-start');
     await page.focus('#qc-start'); await page.keyboard.press('Enter');
-    // "New to me" on card 1, then Skip: the region's end line, by keyboard
-    await page.waitForSelector('#qc-new');
-    await page.focus('#qc-new'); await page.keyboard.press('Enter');
+    // "Not sure" on card 1, then Skip: the region's end line, by keyboard (step Q9, changed on purpose: "New to me" no
+    // longer brings "Want to try one anyway?")
+    await page.waitForSelector('#qc-not-sure');
+    await page.focus('#qc-not-sure'); await page.keyboard.press('Enter');
     await page.waitForSelector('#qc-skip');
     await page.focus('#qc-skip'); await page.keyboard.press('Enter');
     // (second pass of the redesign: the region's end line is said on the next card, whose heading takes the focus and
@@ -1928,7 +1930,8 @@ async function feel14Checks(browser) {
     const sc = await qcScreen(page);
     const head = (await page.$('#qc-end-note')) ? await text(page, '#qc-end-note') : '';
     const desc = await page.evaluate(() => document.getElementById('qc-head').getAttribute('aria-describedby'));
-    ok(tag + 'the region\'s end line is the neutral one, on the next card, its heading with the focus and the line as its description', sc.kind !== 'end' && head === S['qc-end'] && sc.focus === 'qc-head' && desc === 'qc-end-note', JSON.stringify([sc.kind, head, sc.focus, desc]));
+    // (step Q9, changed on purpose: the topic's name is over the line, and the heading names both)
+    ok(tag + 'the region\'s end line is the neutral one, on the next card, its heading with the focus and the topic\'s name and the line as its description', sc.kind !== 'end' && head === S['qc-end'] && sc.focus === 'qc-head' && desc === 'qc-topic qc-end-note', JSON.stringify([sc.kind, head, sc.focus, desc]));
     ok(tag + 'the end line never says "together" or sounds like a miss', !/together|juntos|work on this|practicar esta/i.test(head) && !/wrong|incorrect|failed|not right/i.test(sc.text), head);
     ok(tag + 'no "Next" to press for the end line', !(await page.$('#qc-next')));
     // back to card 1: "I can do this" twice, then a miss: "One more like this" on the same skill
@@ -2000,11 +2003,12 @@ async function dec7Checks(browser) {
         const missed = qs.filter((x) => /^lin-ineq-/.test(x.skill)).map((x) => x.skill);
         ok(tag + 'the reported case: both inequality questions asked twice, six questions, no gate question', missed.join() === 'lin-ineq-compound,lin-ineq-compound,lin-ineq-flip,lin-ineq-flip' && qs.length === QC_CFG.maxQuestions && !qs.some((x) => x.qkind === 'gate'), JSON.stringify(qs.map((x) => [x.skill, x.qkind])));
         ok(tag + 'the starting point is two-step equations, the nearest open skill under the inequality missed, never plotting points', d.skill === 'lin-two-step' && d.point.includes(fill(lang, 'qc-start-here', { skill: NM('lin-two-step') })) && !d.point.includes(NM('found-plot-points')), JSON.stringify(d));
-        ok(tag + 'the sentence under it says which skill it leads to: "' + fill(lang, 'qc-why-under', { skill: NM('lin-ineq-flip') }) + '"', d.why === fill(lang, 'qc-why-under', { skill: NM('lin-ineq-flip') }) && d.from === 'lin-ineq-flip', JSON.stringify(d));
+        // (step Q9, changed on purpose: the region it leads to, a few words, not the other skill's long name)
+        ok(tag + 'the sentence under it says which region it leads to: "' + fill(lang, 'qc-why-under', { region: S['branch-linear-equations'].replace(/ \([^)]*\)$/, '') }) + '"', d.why === fill(lang, 'qc-why-under', { region: S['branch-linear-equations'].replace(/ \([^)]*\)$/, '') }) && d.from === 'lin-ineq-flip', JSON.stringify(d));
       } else {
         ok(tag + 'two-step equations right, then the gate questions on the number line graph and plotting points', qs.some((x) => x.skill === 'lin-two-step') && qs.filter((x) => x.qkind === 'gate').map((x) => x.skill).join() === 'found-inequality-graph,found-plot-points', JSON.stringify(qs.map((x) => [x.skill, x.qkind])));
         ok(tag + 'plotting points is the nearest open skill here, so the starting point stays there', d.skill === 'found-plot-points' && d.point.includes(fill(lang, 'qc-start-here', { skill: NM('found-plot-points') })), JSON.stringify(d));
-        ok(tag + 'and the sentence says why: "' + fill(lang, 'qc-why-under', { skill: NM('lin-ineq-two-step') }) + '"', d.why === fill(lang, 'qc-why-under', { skill: NM('lin-ineq-two-step') }) && d.from === 'lin-ineq-two-step', JSON.stringify(d));
+        ok(tag + 'and the sentence says why: "' + fill(lang, 'qc-why-under', { region: S['branch-linear-equations'].replace(/ \([^)]*\)$/, '') }) + '"', d.why === fill(lang, 'qc-why-under', { region: S['branch-linear-equations'].replace(/ \([^)]*\)$/, '') }) && d.from === 'lin-ineq-two-step', JSON.stringify(d));
       }
       ok(tag + 'the start button is described by the sentence, and the screen gives no verdict', d.desc === 'qc-why' && !/\b(wrong|incorrect|failed|missed|not right|incorrect[oa]s?|fallaste|equivocad[oa])\b/i.test(d.text), JSON.stringify([d.desc, d.text]));
       if (es) ok(tag + 'fits 320 px with no sideways scroll', d.right <= 320 && d.pointRight <= 320 && d.noScroll, JSON.stringify(d));
@@ -2015,7 +2019,93 @@ async function dec7Checks(browser) {
     }
   }
   // the words: one sentence in both languages, never a verdict
-  ok('dec-7: the new sentence is in both languages, one sentence, never "wrong"', ['en', 'es'].every((l) => typeof STRF[l]['qc-why-under'] === 'string' && STRF[l]['qc-why-under'].includes('{skill}') && !/wrong|incorrect|failed|missed/i.test(STRF[l]['qc-why-under']) && (STRF[l]['qc-why-under'].match(/[.!?](\s|$)/g) || []).length === 1));
+  ok('dec-7: the new sentence is in both languages, one sentence, never "wrong"', ['en', 'es'].every((l) => typeof STRF[l]['qc-why-under'] === 'string' && STRF[l]['qc-why-under'].includes('{region}') && !STRF[l]['qc-why-under'].includes('{skill}') && !/wrong|incorrect|failed|missed/i.test(STRF[l]['qc-why-under']) && (STRF[l]['qc-why-under'].match(/[.!?](\s|$)/g) || []).length === 1));
+}
+// ------------------------------------------------ step Q9: the check-up asks less, places better, and shows gaps
+// One line over the card says what came before it, never a verdict: the topic's name and "We try a little of each topic."
+// on a new topic, "This one helps find your start." on a gate question, "Next one." after a typed answer. Two topics "New
+// to me" end it, with no question asked. A whole-number question's box shows a whole number, an inequality's first keys
+// hold all four signs, an answer that can't be read gets the amber field (aria-invalid). Every answer right starts one
+// step up; a skill asked and missed is named beside the starting point, on the tree, in its drawer and on the teacher's
+// card. English at the page's size, Spanish at 320 px; nothing stored or sent. Part of E2E_ONLY=quick.
+async function quickQ9(browser) {
+  const STRF = require('../src/strings.js'), ENG = require('../src/engine.js'), SC = require('../src/steps-config.js');
+  const quiet = (u) => /^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) || /^(data|blob):/.test(u);
+  const fill = (lg, key, params) => ENG.fillMessage(STRF[lg][key], params);
+  const NMQ = (lg, id) => (lg === 'es' && ES_SKILLS[id] ? ES_SKILLS[id].name : SKILL_NAME[id]).replace(/\s*\[enrichment\]\s*$/, '');
+  const VERDICT = /\b(wrong|incorrect|failed|missed|not right|correct|incorrect[oa]s?|fallaste|equivocad[oa])\b/i;
+  const box = (page) => page.evaluate(() => { const a = document.getElementById('qc-answer'), n = document.getElementById('qc-note'), c = a && getComputedStyle(a), amber = document.createElement('i'); amber.style.color = 'var(--mark)'; document.body.appendChild(amber); const am = getComputedStyle(amber).color; amber.remove();
+    return a ? { ph: a.placeholder, invalid: a.getAttribute('aria-invalid'), desc: a.getAttribute('aria-describedby') || '', border: c.borderTopColor, amber: am, note: n ? n.textContent : null, noteCls: n ? n.className : null, noteRole: n ? n.getAttribute('role') : null,
+      problem: document.getElementById('qc-problem').textContent, keys: Array.from(document.querySelectorAll('#qc-keys .key:not(.keys-toggle)')).filter((k) => k.checkVisibility()).map((k) => k.textContent) } : null; });
+  const doneOf = (page) => page.evaluate(() => { const g = (id) => document.getElementById(id), w = g('qc-why'), a = g('qc-also'), r = document.documentElement; return { skill: g('qc-start-point') ? g('qc-start-point').dataset.skill : null, why: w ? w.textContent : null, kind: w ? w.dataset.why : null, also: a ? a.textContent : null, alsoIds: a ? a.dataset.skills : null,
+    under: !!(a && w && (w.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_FOLLOWING) && (a.compareDocumentPosition(g('qc-go')) & Node.DOCUMENT_POSITION_FOLLOWING)), text: g('tree-diag').innerText, side: r.scrollWidth > r.clientWidth, right: a ? a.getBoundingClientRect().right : 0 }; });
+  for (const lang of ['en', 'es']) {
+    const S = STRF[lang], es = lang === 'es', opts = { mode: 'quick', query: es ? '?lang=es' : '', viewport: es ? { width: 320, height: 800 } : null }, tag = 'quick Q9 (' + lang + (es ? ', 320 px' : '') + '): ';
+    const start = async (o) => { const W = await newPage(browser, Object.assign({}, opts, o || {})); W.sent = []; W.page.on('request', (r) => { if (!quiet(r.url())) W.sent.push(r.method() + ' ' + r.url()); }); await qcOpen(W.page); await W.page.click('#qc-start'); return W; };
+    const over = async (W, what) => { const st = await W.page.evaluate(() => { const o = []; try { for (let i = 0; i < localStorage.length; i++) o.push(localStorage.key(i)); } catch (e) { /* none */ } let ss = 0; try { ss = sessionStorage.length; } catch (e) { /* none */ } return { local: o, ss }; });
+      ok(tag + what + ': nothing stored or sent, no page errors', W.sent.length === 0 && st.ss === 0 && st.local.every((k) => k === 'stepcheck-teacher') && W.errors.length === 0, JSON.stringify([W.sent, st, W.errors])); await W.ctx.close(); };
+    // ---- A. everything is new to her: two presses, no question, no "Want to try one anyway?"
+    {
+      const W = await start(), page = W.page;
+      const seen = await qcDrive(page, (x) => (x.kind === 'card' ? 'new' : null), 12), d = await doneOf(page);
+      ok(tag + '"New to me" on two topics in a row ends the check-up: two cards, no question, nothing asked "anyway"', seen.map((x) => x.kind).join() === 'card,card,done', seen.map((x) => x.kind).join());
+      ok(tag + 'the second card says the topic\'s name and why it changed ("' + S['qc-end'] + '"), and its heading names both', seen[1].topic === S['branch-linear-equations'].replace(/ \([^)]*\)$/, '') && seen[1].line === 'qc-end' && seen[1].desc === 'qc-topic qc-end-note', JSON.stringify([seen[1].topic, seen[1].line, seen[1].desc]));
+      ok(tag + 'the starting point is the easiest card, and no other skill is named as worth practicing', d.skill === QC_CFG.spine.foundations[0] && d.also === null && d.kind === 'answers', JSON.stringify(d));
+      await over(W, 'everything new');
+    }
+    // ---- B. the lines over the card, the box's example, the first keys, the answer that can't be read; every answer right
+    {
+      const W = await start(), page = W.page, lines = [], boxes = [];
+      let bad = null, fixed = null;
+      for (let i = 0; i < 30; i++) {
+        const sc = await qcScreen(page);
+        lines.push(sc);
+        if (sc.kind === 'done' || sc.kind === 'none') break;
+        if (sc.kind === 'card') { await page.click('#qc-can'); continue; }
+        const b = await box(page); boxes.push(Object.assign({ skill: sc.skill, q: sc.qkind }, b));
+        if (!bad) {
+          await page.fill('#qc-answer', '= 4 ((('); await page.press('#qc-answer', 'Enter'); bad = await box(page);
+          bad.focus = await page.evaluate(() => document.activeElement.id); bad.line = (await qcScreen(page)).line;
+          await page.keyboard.type('x'); fixed = await box(page);
+        }
+        await qcRight(page);
+      }
+      const d = await doneOf(page), qs = lines.filter((x) => x.kind === 'question');
+      ok(tag + 'an answer the checker can\'t read: the box is marked (aria-invalid, an amber border) and described by the note, which is the amber field error; the focus stays, and typing clears the mark',
+        bad.invalid === 'true' && bad.border === bad.amber && bad.desc.split(' ').includes('qc-note') && /field-error/.test(bad.noteCls) && bad.noteRole === 'status' && bad.focus === 'qc-answer' && fixed.invalid === null && !VERDICT.test(bad.note), JSON.stringify([bad, fixed]));
+      const gate = lines.filter((x) => x.qkind === 'gate' || x.qkind === 'probe'), turn = lines.filter((x) => x.topic);
+      ok(tag + 'a question with no card before it says "' + S['qc-helps'] + '"; a new topic says its name and "' + S['qc-end'] + '"; a card answered with a tap says neither', gate.length >= 1 && gate.every((x) => x.line === 'qc-helps' && x.end === S['qc-helps'] && x.desc === 'qc-end-note') && turn.length >= 1 && turn.every((x) => x.line === 'qc-end' && x.end === S['qc-end']) && lines[1].line === null && lines[1].text.includes(S['qc-calm']), JSON.stringify(lines.map((x) => [x.kind, x.qkind, x.line, x.topic])));
+      const ints = boxes.filter((b) => b.skill === 'found-integer-add-sub'), ineq = boxes.filter((b) => /[<>≤≥]/.test(b.problem)), rest = boxes.filter((b) => !/[<>≤≥]/.test(b.problem));
+      ok(tag + 'a question of whole numbers shows a whole number in its box, never "2.75"', ints.length >= 1 && ints.every((b) => b.ph === (es ? 'Como ' : 'Like ') + SC.answerLike.int), JSON.stringify(ints));
+      ok(tag + 'an inequality question has <, >, ≤ and ≥ in its first keys (all four, so none points at the answer); any other question has the first keys alone', ineq.length >= 1 && ineq.every((b) => b.keys.join() === SC.keyboard.checkupFirst.concat(SC.keyboard.checkupIneq).join()) && rest.every((b) => b.keys.join() === SC.keyboard.checkupFirst.join()), JSON.stringify(boxes.map((b) => [b.problem, b.keys.join(' ')])));
+      ok(tag + 'no question asks her to plot anything: it takes a typed answer', boxes.every((b) => !/^\s*(plot|ubica)\b/i.test(b.problem)) && boxes.some((b) => b.skill === 'found-plot-points' && /\(x, y\)/.test(b.problem)), JSON.stringify(boxes.map((b) => b.problem)));
+      const known = await page.evaluate((id) => { const e = document.querySelector('.tree-node[data-id="' + id + '"]'); return e ? e.dataset.status : null; }, d.skill);
+      ok(tag + 'every answer right: at most six questions, and the start is one step up ("' + S['qc-why-above'] + '"), an open skill that is not marked done', qs.length <= QC_CFG.maxQuestions && d.kind === 'above' && d.why === S['qc-why-above'] && d.skill !== QC_CFG.spine.foundations[0] && known !== 'done' && known !== 'locked' && d.also === null && !d.side && !VERDICT.test(lines.map((x) => x.text).join(' ')), JSON.stringify([d, known, qs.length]));
+      await page.click('#qc-teacher');
+      const card = await page.evaluate(() => { const c = document.getElementById('ho-card-qc'); return { starting: (c.querySelector('.ho-starting') || {}).textContent || '', focus: !!c.querySelector('[data-item="focus"]'), missed: !!c.querySelector('.ho-missed') }; });
+      ok(tag + 'the teacher\'s card: the start says it is one step up from right answers, it is not "Needs you most", and nothing was missed', card.starting.includes('one step up') && !card.focus && !card.missed, JSON.stringify(card));
+      await over(W, 'every answer right');
+    }
+    // ---- C. she says "I can do this" everywhere and misses integers: the start is higher, and the gap is named
+    {
+      const GAP = 'found-integer-add-sub', W = await start(), page = W.page;
+      const seen = await qcDrive(page, (x) => (x.kind === 'card' ? 'can' : x.kind === 'question' ? (x.skill === GAP ? 'miss' : 'right') : 'next'), 40), d = await doneOf(page);
+      const again = seen.filter((x) => x.kind === 'question' && x.qkind === 'retry');
+      if (again.length) ok(tag + 'after a typed answer the next screen of the same topic says "' + S['qc-got-it'] + '"', again.every((x) => x.line === 'qc-got-it'), JSON.stringify(again.map((x) => x.line)));
+      ok(tag + 'integers were asked and missed; the starting point is another skill, and the done screen names the gap once, under the reason', seen.some((x) => x.kind === 'question' && x.skill === GAP) && d.skill !== GAP && d.also === fill(lang, 'qc-also', { skills: NMQ(lang, GAP) }) && d.alsoIds === GAP && d.under && !d.side && (!es || d.right <= 320), JSON.stringify(d));
+      ok(tag + 'the done screen gives no verdict and no count of misses', !VERDICT.test(d.text), d.text);
+      await page.click('#qc-teacher');
+      const ho = await page.evaluate(() => { const c = document.getElementById('ho-card-qc'), m = c.querySelector('.ho-missed'); return { missed: m ? m.textContent : null, skills: m ? m.dataset.skills || null : null, copy: (c.querySelector('.ho-copy') || {}).textContent || '' }; });
+      ok(tag + 'the teacher\'s card names it on the check-up\'s row and in the line to copy (English)', !!ho.missed && ho.missed.includes(NMQ('en', GAP)) && ho.copy.includes(NMQ('en', GAP)), JSON.stringify(ho));
+      await page.click('#qc-close');
+      await treeShow(page, GAP);
+      const node = await page.evaluate((id) => { const e = document.querySelector('.tree-node[data-id="' + id + '"]'), m = e && e.querySelector('.tree-node__gap'); return { status: e ? e.dataset.status : null, mark: m ? m.textContent.trim() : null, icon: !!(m && m.querySelector('svg')), label: e ? e.getAttribute('aria-label') : '', others: document.querySelectorAll('.tree-node__gap').length }; }, GAP);
+      ok(tag + 'the tree marks it in words and an icon ("' + S['qc-gap-tag'] + '"), in its name for a screen reader too, on that skill alone, and never as done', node.mark === S['qc-gap-tag'] && node.icon && node.label.includes(S['qc-gap-tag']) && node.others === 1 && node.status !== 'done', JSON.stringify(node));
+      await treeOpen(page, GAP);
+      ok(tag + 'its drawer says it too', await page.evaluate((w) => { const m = document.querySelector('#te-panel [data-mark="gap"]'); return !!m && m.textContent.includes(w) && m.getClientRects().length > 0; }, S['qc-gap-tag']));
+      await over(W, 'a gap under Ground work');
+    }
+  }
 }
 async function quickChecks(browser) {
   const F = QC_CFG.spine.foundations;
@@ -2067,10 +2157,15 @@ async function quickChecks(browser) {
     const { page, ctx, errors } = await newPage(browser, { mode: 'quick' });
     await qcOpen(page);
     await page.click('#qc-start');
-    // "New to me" on card 1 (the bottom of its chain): "Want to try one anyway?", then Skip: the region ends with the line
+    // "New to me" on card 1 (the bottom of its chain) ends the topic with nothing more asked (step Q9, changed on purpose:
+    // it used to bring "Want to try one anyway?"); "Not sure" there still brings that question
     await page.click('#qc-new');
     let sc = await qcScreen(page);
-    ok('quick: "New to me" on card 1: "Want to try one anyway?" with Yes and Skip', sc.kind === 'anyway' && sc.text.includes('Want to try one anyway?') && sc.focus === 'qc-head', JSON.stringify(sc));
+    ok('quick: "New to me" on card 1: no "Want to try one anyway?", the next topic\'s first card', sc.kind === 'card' && sc.skill === QC_CFG.entry['linear-equations'] && sc.line === 'qc-end' && sc.focus === 'qc-head', JSON.stringify(sc));
+    await page.click('#qc-back');
+    await page.click('#qc-not-sure');
+    sc = await qcScreen(page);
+    ok('quick: "Not sure" on card 1: "Want to try one anyway?" with Yes and Skip', sc.kind === 'anyway' && sc.text.includes('Want to try one anyway?') && sc.focus === 'qc-head', JSON.stringify(sc));
     await page.click('#qc-yes');
     ok('quick: Yes: the question', (await qcScreen(page)).kind === 'question');
     await page.click('#qc-back');
@@ -2081,7 +2176,7 @@ async function quickChecks(browser) {
     // (second pass of the redesign: a region's end has no screen of its own; its line is said on the next card, which
     // takes the focus and names the line as its heading's description: about five presses fewer)
     const endDesc = await page.evaluate(() => { const hd = document.getElementById('qc-head'); return hd ? hd.getAttribute('aria-describedby') : null; });
-    ok('quick: Skip: the next card opens with the shared line, no screen of its own', sc.kind !== 'end' && (sc.end === QC_END) && sc.focus === 'qc-head' && endDesc === 'qc-end-note' && !(await page.$('#qc-next')), JSON.stringify([sc, endDesc]));
+    ok('quick: Skip: the next card opens with the shared line, no screen of its own', sc.kind !== 'end' && (sc.end === QC_END) && sc.focus === 'qc-head' && endDesc === 'qc-topic qc-end-note' /* (step Q9: the topic's name, then the line) */ && !(await page.$('#qc-next')), JSON.stringify([sc, endDesc]));
     await page.click('#qc-back'); await page.click('#qc-back');
     sc = await qcScreen(page);
     ok('quick: Go back twice: card 1 again, with no Go back on it', sc.kind === 'card' && sc.skill === F[0] && !(await page.$('#qc-back')), JSON.stringify(sc));
@@ -2104,7 +2199,7 @@ async function quickChecks(browser) {
     // (the last region's end goes straight to the done screen: nothing to carry the line)
     const endMiss = rest.find((x) => (x.end === QC_END));
     ok('quick: the region ends after misses with no screen of its own: the same line on the next card, or the done screen', !rest.some((x) => x.kind === 'end') && (!!endMiss || rest[rest.length - 1].kind === 'done'), JSON.stringify(rest.map((x) => x.kind)));
-    ok('quick: the line is the same after "New to me" and after misses (nothing revealed)', (endNew === QC_END) && (!endMiss || (endMiss.end === QC_END)), (endMiss ? endMiss.text : 'done') + ' / ' + endNew);
+    ok('quick: the line is the same after "Not sure" and after misses (nothing revealed)', (endNew === QC_END) && (!endMiss || (endMiss.end === QC_END)), (endMiss ? endMiss.text : 'done') + ' / ' + endNew);
     ok('quick: no page errors (paths)', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
@@ -2140,6 +2235,7 @@ async function quickChecks(browser) {
     ok('quick: no page errors (not sure, stop)', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  await quickQ9(browser);
   // ---- the done screens (n = 0 and n ≥ 1), "Show your teacher" before any problem, Start here on the tree and the path
   {
     const { page, ctx, errors } = await newPage(browser, { mode: 'quick' });
@@ -9214,7 +9310,8 @@ async function fixes2026Words(browser) {
     const ex = (ph) => ph === 'Your final answer' ? null : ph.replace(/^Like /, '');
     const fits = (x) => {
       const e = ex(x.ph);
-      if (/^Simplify [^a-z]*$/.test(x.q)) return e === require('../src/steps-config.js').answerLike.num;
+      // (step Q9, changed on purpose: whole numbers alone get a whole number)
+      if (/^Simplify [^a-z]*$/.test(x.q)) return e === require('../src/steps-config.js').answerLike[/^Simplify [\d ()+·×÷²³−]+\.?$/.test(x.q) ? 'int' : 'num'];
       if (/^Factor /.test(x.q)) return /\(/.test(e || '');
       if (/^Solve [^<>≤≥]*=[^<>≤≥]*$/.test(x.q) && !/system/.test(x.q)) return /^[a-z] = /.test(e || '');
       return x.ph !== 'Like x = 5' || /^Solve .*=/.test(x.q);
@@ -11840,7 +11937,7 @@ async function fixes2026Students(browser) {
     await page.click('#qc-start');
     const figs = (sel) => page.evaluate((s) => { const el = document.querySelector(s); if (!el) return null; const svgs = el.querySelectorAll('.diag-graph svg[role="img"]'); return { n: svgs.length, label: svgs[0] ? svgs[0].getAttribute('aria-label') : '', text: (el.querySelector('#qc-sample, #qc-problem, #unl-problem') || {}).textContent || '' }; }, sel);
     let card = null, question = null;
-    await qcDrive(page, (sc) => sc.kind === 'card' && sc.skill === 'linf-slope-graph' ? null : sc.kind === 'card' ? 'new' : sc.kind === 'anyway' ? 'skip' : sc.kind === 'end' ? 'next' : sc.kind === 'question' ? 'notyet' : null);
+    await qcDrive(page, (sc) => sc.kind === 'card' && sc.skill === 'linf-slope-graph' ? null : sc.kind === 'card' ? 'not-sure' /* (step Q9: "New to me" on two topics ends it) */ : sc.kind === 'anyway' ? 'skip' : sc.kind === 'end' ? 'next' : sc.kind === 'question' ? 'notyet' : null);
     if ((await qcScreen(page)).skill === 'linf-slope-graph') { card = await figs('.qc-sample'); await page.click('#qc-can'); question = await figs('#tree-diag'); }
     ok('fix 4b-9: the quick check-up\'s Lines and graphs card ("The graph shows the line through …") draws that graph under its example, labeled in words',
       !!card && /The graph shows the line/.test(card.text) && card.n === 1 && /\(0, 4\)/.test(card.label), JSON.stringify(card));
@@ -12921,8 +13018,9 @@ async function ariaChecks(browser) {
     // step 4.5: after the first answer the check-up can show another "Your turn" screen, which has no "New to me" button
     {
       const E = STR.en, cell = doCell('4.5');
-      ok('aria, the checklist, step 4.5: it says what to press on a second "Your turn" screen ("' + E['diag-skip'] + '"), then "New to me", "Skip" and "Next"',
-        inOrder(cell, [E['qc-turn'], E['diag-skip'], E['qc-new'], E['qc-anyway'], E['qc-skip'], E['qc-end']]), cell);
+      // (step Q9, changed on purpose: "Want to try one anyway?" comes after "Not sure" alone, and there is no "Next" for a topic's end)
+      ok('aria, the checklist, step 4.5: it says what to press on a second "Your turn" screen ("' + E['diag-skip'] + '"), then "Not sure" and "Skip", and the lines a person hears',
+        inOrder(cell, [E['qc-turn'], E['diag-skip'], E['qc-not-sure'], E['qc-anyway'], E['qc-skip'], E['qc-got-it'], E['qc-end']]), cell);
       const { page, ctx, errors } = await fresh();
       await page.click('#view-tab-tree');
       await page.click('#qc-start');
@@ -12930,7 +13028,7 @@ async function ariaChecks(browser) {
       // the sheet's own rules: "I can do this" until the first "Your turn" (4.3), one typed answer (4.5), then as written
       const seen = await qcDrive(page, (x) => {
         if (x.kind === 'question') { if (!answered) { answered = 1; return 'miss'; } again++; return 'notyet'; }
-        return x.kind === 'card' ? (answered ? 'new' : 'can') : x.kind === 'anyway' ? 'skip' : x.kind === 'end' ? 'next' : null;
+        return x.kind === 'card' ? (answered ? 'not-sure' : 'can') : x.kind === 'anyway' ? 'skip' : x.kind === 'end' ? 'next' : null;
       }, 80);
       const last = seen[seen.length - 1], doneText = await text(page, '#tree-diag');
       ok('aria, the checklist, step 4.5: followed as written (' + seen.length + ' screens, ' + again + ' more "Your turn" answered "' + E['diag-skip'] + '") it ends on the screen of step 4.6',
@@ -31055,12 +31153,15 @@ async function shippedChecks(browser) {
     const N = 'trail (the answers\' place, ' + lang + ', ' + vp.width + ' px)', S = STR[lang], all = [];
     const { page, ctx } = await newPage(browser, Object.assign({}, SHIPPED, first(lang), { viewport: vp }));
     await page.waitForSelector('#qc-can');
-    // "I can do this" on every card, "Not sure yet" on every question; then a second walk of "New to me"
+    // "I can do this" on every card, "Not sure yet" on every question; then a second walk of "Not sure" (step Q9, changed on
+    // purpose: "New to me" ends it after two cards and never brings "Want to try one anyway?"; Yes the first time it asks, as
+    // it is not asked again after a Skip)
     const promises = [];
+    let anyways = 0;
     for (let i = 0; i < 30; i++) { await settle(page); const v = await look(page); all.push(v); if (v.kind === 'done') break; await page.click(v.kind === 'card' ? '#qc-can' : v.kind === 'question' ? '#qc-notsure-yet' : '#qc-skip'); if (v.kind === 'card') { await settle(page); promises.push([v.sub, (await look(page)).kind]); } }
     const two = await newPage(browser, Object.assign({}, SHIPPED, first(lang), { viewport: vp }));
     await two.page.waitForSelector('#qc-can');
-    for (let i = 0; i < 30; i++) { await settle(two.page); const v = await look(two.page); v.boxes = await two.page.evaluate(() => { const b = document.querySelector('.qc-sample'), l = b && b.lastElementChild; return b ? Math.round(b.getBoundingClientRect().bottom - l.getBoundingClientRect().bottom) : 0; }); v.last = await two.page.evaluate(() => { const a = document.querySelectorAll('.qc-choice'); return a.length ? Math.round(a[a.length - 1].getBoundingClientRect().bottom) : 0; }); all.push(v); if (v.kind === 'done') break; await two.page.click(v.kind === 'card' ? '#qc-new' : v.kind === 'question' ? '#qc-notsure-yet' : '#qc-skip'); }
+    for (let i = 0; i < 30; i++) { await settle(two.page); const v = await look(two.page); v.boxes = await two.page.evaluate(() => { const b = document.querySelector('.qc-sample'), l = b && b.lastElementChild; return b ? Math.round(b.getBoundingClientRect().bottom - l.getBoundingClientRect().bottom) : 0; }); v.last = await two.page.evaluate(() => { const a = document.querySelectorAll('.qc-choice'); return a.length ? Math.round(a[a.length - 1].getBoundingClientRect().bottom) : 0; }); all.push(v); if (v.kind === 'done') break; await two.page.click(v.kind === 'card' ? '#qc-not-sure' : v.kind === 'question' ? '#qc-notsure-yet' : anyways++ ? '#qc-skip' : '#qc-yes'); }
     const cards = all.filter((v) => v.kind === 'card' && !v.fig), any = all.filter((v) => v.kind === 'anyway' && !v.fig);
     ok(N + ': the three answers are at the same place on each of the ' + cards.length + ' cards with no graph', cards.length >= 6 && cards.every((v) => v.y === 0 && v.tops.join() === cards[0].tops.join()), JSON.stringify(cards.map((v) => [v.tops, v.y])));
     const want = vp.width < 640 ? cards[0].tops.slice(1) : cards[0].tops.slice(0, 2);
@@ -31084,7 +31185,7 @@ async function shippedChecks(browser) {
     const whole = [];
     for (let i = 0; i < 12 && !(await page.$('#qc-done')); i++) {
       whole.push(...await page.evaluate(() => Array.from(document.querySelectorAll('#tree-diag .math-run')).filter((e) => e.getClientRects().length).map((e) => { const r = document.createRange(); r.selectNodeContents(e); const tops = new Set(Array.from(r.getClientRects()).map((q) => Math.round(q.top))); const b = e.closest('p, h3, h4'), w = document.createElement('span'); w.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap'; w.textContent = e.textContent; b.appendChild(w); const need = w.getBoundingClientRect().width; w.remove(); return { t: e.textContent, lines: tops.size, fits: need <= b.clientWidth }; })));
-      await page.click((await page.$('#qc-new')) ? '#qc-new' : (await page.$('#qc-notsure-yet')) ? '#qc-notsure-yet' : '#qc-skip'); await settle(page);
+      await page.click((await page.$('#qc-not-sure')) ? '#qc-not-sure' /* (step Q9: every topic's card) */ : (await page.$('#qc-notsure-yet')) ? '#qc-notsure-yet' : '#qc-skip'); await settle(page);
     }
     ok('trail (check-up, ' + lang + ', Extra large, 390 px): an expression or equation that fits on a line is never broken (' + whole.length + ' of them)', whole.length >= 6 && whole.every((x) => x.lines === 1 || !x.fits), JSON.stringify(whole.filter((x) => x.lines > 1)));
     // on to the first problem's sheet: it opens from its top, the problem and the line to write in one view

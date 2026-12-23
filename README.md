@@ -126,8 +126,10 @@ a teacher's link, "My own problem" and "Check my work" are as before.
 new student's way in was **Start today's session**, and the check-up an outlined button, **Check what I already know
 (optional)**, under the session on Practice and in its card on the Skill tree tab (both stay as the way to run it again). One card per screen names a skill in one sentence with a sample problem
 and three buttons, **I can do this**, **Not sure** and **New to me**; "I can do this" opens one question (at most 6
-questions and 10 cards). Every region ends with the same line, "Got it. We'll work on this one together.", so nothing
-is given away. The done screen marks the skills found as done, names the skill to begin with ("Your starting point:
+questions and 10 cards), and **New to me** on two topics in a row ends it. Every topic ends with the same line, "Got it.
+We try a little of each topic.", so nothing is given away. A student who gets everything right starts one step above it;
+a skill asked and missed that is not the starting point is named beside it ("Also worth practicing: …"), marked on the
+tree and listed on the teacher's card (step Q9). The done screen marks the skills found as done, names the skill to begin with ("Your starting point:
 …") over one big **Start today's session** button (at most 3 starting points are marked on the tree, each labeled
 "Your starting point"; the first is "Next on your path"), plus **Show your teacher**, whose card gets a check-up row
 and one line to copy onto a group sheet. A region check (a quiet offer in a region's header, or "Check this region" in
