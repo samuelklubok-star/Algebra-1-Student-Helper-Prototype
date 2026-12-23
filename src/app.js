@@ -1211,6 +1211,7 @@
     state.look = null; state.lookSpan = null; state.after = {}; state.edited = false; state.warm = null;
     state.next = null; state.copied = {}; state.example = null;
     state.strip = null;   // the "What you just practiced" card goes with the work (Clear, a new problem)
+    MORE.key = null;      // and the box it sits in starts closed (step Q2)
     state.grid = null;    // the grid's marks go with the work too (Part 4, item 15b)
     state.went = null;    // and the line that said where Next went (step Q1)
     nextIdleArm();
@@ -5099,9 +5100,9 @@
     var body = $('feedback-body'), band = bandOn() && body ? body.querySelector(':scope > .solved-band') : null;
     var b = waits ? null : $('next-win') || (band ? body.querySelector(':scope > .band-next #ss-next-fb, :scope > .band-next #ss-finish') : null);
     if (!band || !window.scrollBy) { if (b && b.id === 'next-win') b.focus(); return; }
-    // the focus goes to Next without the browser's own scroll (in a session: when the pressed Check went away with the solve)
-    var a = document.activeElement, lost = !a || a === document.body || !a.getClientRects().length;
-    if (b && (b.id === 'next-win' || lost)) { try { b.focus({ preventScroll: true }); } catch (e) { b.focus(); } }
+    // the focus goes to the one filled Next (in a session its Next, or "Finish today's session"), without the browser's
+    // own scroll: after a press of Check and after Ctrl+Enter from a line alike (step Q2)
+    if (b) { try { b.focus({ preventScroll: true }); } catch (e) { b.focus(); } }
     solvedLanding(band, b);
   }
   // Where the page lands after the Check that solves (step R5), by its own arithmetic, never the browser's scroll
@@ -5198,7 +5199,7 @@
   // (pmKeepWhileEditing), and a hint request on the same line changes only the coach box's tail (pmUpdateCoach).
   // Focus stays on the control it was on (data-fk, as the explore panel does), when that control is still there.
   function renderFeedback() {
-    var body = $('feedback-body'), help = helpHost(), active = document.activeElement, fk = active && (body.contains(active) || help.contains(active)) ? active.getAttribute('data-fk') : null;
+    var body = $('feedback-body'), help = helpHost(), moreIn = $('more-body'), active = document.activeElement, fk = active && (body.contains(active) || help.contains(active) || (moreIn && moreIn.contains(active))) ? active.getAttribute('data-fk') : null;
     renderFeedbackBox(body);
     if (help !== body) clear(help);
     picFold(body);
@@ -5215,11 +5216,12 @@
     renderExamplePanel(help);
     nextQuiet();
     renderStrip();
+    var more = moreRender();   // step Q2: "More for this problem"
     hereRender();
     rgAfterRender();   // "Regents practice": "How this would earn credit", "Next question", "Stop for now"
     doorRender();      // core mode (K18): the door's label and the counter follow the ladder
     if (fk && !body.contains(document.activeElement) && !help.contains(document.activeElement)) {
-      var land = body.querySelector('[data-fk="' + fk.replace(/"/g, '') + '"]') || help.querySelector('[data-fk="' + fk.replace(/"/g, '') + '"]');
+      var fkq = '[data-fk="' + fk.replace(/"/g, '') + '"]', land = body.querySelector(fkq) || help.querySelector(fkq) || (more && more.querySelector(fkq));
       if (land) land.focus();
     }
     $('work').classList.toggle('is-quiet', quietStart() || quietReady());   // nothing to say yet: no empty card (src/style.css)
@@ -5237,6 +5239,10 @@
     for (i = 0; i < old.length; i++) row.removeChild(old[i]);
     for (i = 0; i < body.children.length; i++) if (body.children[i].classList.contains('verdict--ok')) solved = true;
     work.classList.toggle('is-solved', solved);
+    // step Q2: finished and unedited work has no use for the line tools and the check row (src/style.css #work.is-finished);
+    // the first change of a line brings them back. Not in "Regents practice", whose piece for the teacher may still need
+    // a line of its own.
+    work.classList.toggle('is-finished', solved && bandOn() && !rgOn());
     if (bandOn()) sheetOrder(solved);
     if (!solved) return;
     // step R5 (the full page): the finished work is a band at the top of the end note, and the one filled Next sits
@@ -5248,10 +5254,15 @@
     if (nx && body.querySelector('.cl-why input[name="cl-why"]:not([disabled])')) nx = null;
     if (nx) {
       nx.classList.add('check-row__next');
-      // Next lands where the pointer just pressed Check: the second click of a double click on Check is not a press of Next
-      nx.addEventListener('click', function (e) { if (e.detail >= 2) { e.stopPropagation(); e.preventDefault(); } }, true);
+      nextGuard(nx);
       row.insertBefore(nx, check);
     }
+  }
+  // Next lands where the pointer just pressed Check, with the focus: the second click of a double click on Check is not a
+  // press of Next, nor is an Enter still held down (step Q2: the solve would be gone before it was seen)
+  function nextGuard(nx) {
+    nx.addEventListener('click', function (e) { if (e.detail >= 2) { e.stopPropagation(); e.preventDefault(); } }, true);
+    nx.addEventListener('keydown', function (e) { if (e.repeat && e.key === 'Enter') e.preventDefault(); });
   }
   // where the focus goes when it would go to Check: Check itself, or the button in its place while the work is solved
   function checkOrNext() {
@@ -5355,12 +5366,13 @@
         inWordsBox(body, r);   // a meaning question: the meaning in the student's own words (Part 4, item 14)
         if (waits) nextWinBox(body);
         treeNoteBox(body);
-        nmOfferBox(body, r);   // "Which skills did you use?" (Part B)
+        // step Q2: on the full page naming the skills and explaining a step are in "More for this problem" (moreRender)
+        if (!bandOn()) nmOfferBox(body, r);   // "Which skills did you use?" (Part B)
         pmConfirm(body);
         // the why question after a problem done on one's own (V4), then the "own words" box. The picture helper has
         // its own why question, "own words" box and "Try another problem" at its end: one of each on the page
         // (a meaning question has its own words box above, kept on the page: never the explanation box the AI coach reads)
-        if (!explorePanelEnds() && r.problem.kind !== 'interpret') { ckWhyBox(body); if (featureOn('explain')) renderExplain(body, r); }
+        if (!explorePanelEnds() && r.problem.kind !== 'interpret') { ckWhyBox(body); if (!bandOn() && featureOn('explain')) renderExplain(body, r); }
         ssFeedbackNext(body);   // "Today's session": its Next, right under the feedback
         break;
       }
@@ -8187,7 +8199,6 @@
     });
     return p;
   }
-  var stripMore = null;   // the card's fold: { key, open } for the finished problem it shows (memory only)
   function renderStrip() {
     var el = $('tree-strip');
     if (!el) return;
@@ -8197,30 +8208,26 @@
     // the "This problem used" line: every lit skill, or after a reveal even the main skill alone (so a one-skill problem's
     // line can come and go while the lit skills stay the same); the sig holds everything the card is drawn from
     var line = !!words && !hidden && (lit.length > 1 || (stripFresh(Sp) && nmShownNow()));
-    var sig = words ? lang + '|' + Sp.skill + '|' + words + '|' + named.join(',') + '|' + (hidden ? 'wait' : lit.join(',')) + '|' + (line ? 'line' : '') + '|' + (usCfg().maxRegions || 0) : '';
+    // step Q2: a one-line solve doesn't offer the naming, so the note and the button that go with it are not there; its
+    // step's credit waits all the same (usHold), and longer work of the same problem offers the naming as before
+    var short = hidden && !moreLong(state.result);
+    var sig = words ? lang + '|' + Sp.skill + '|' + words + '|' + named.join(',') + '|' + (hidden ? 'wait' : lit.join(',')) + '|' + (line ? 'line' : '') + '|' + (usCfg().maxRegions || 0) + '|' + (short ? 'short' : '') : '';
     if ((el.getAttribute('data-sig') || '') === sig) return;
-    var oldFold = $('tree-strip-more'), oldOpen = !!(oldFold && oldFold.open);   // the fold as it is now (its toggle event may not have run yet)
     clear(el);
     el.removeAttribute('style');
     if (!sig) { el.removeAttribute('data-sig'); return; }
     el.setAttribute('data-sig', sig);
     var skill = Sp.skill, mm = practicedMap(skill, named, lit);
     if (mm) el.setAttribute('style', mm.style);
-    // one line (feel review 4.2): the title, the strip's words and "Open it on your tree"; the maps, the used skills, the
-    // naming's note and "Show the skills it used" fold under "More about this problem", a native <details> that starts
-    // closed for each finished problem (stripMore, memory only) and stays open through the card's redraws
-    var foldKey = Sp.key + '|' + skill;
-    if (!stripMore || stripMore.key !== foldKey) stripMore = { key: foldKey, open: false };
-    else if (oldFold) stripMore.open = oldOpen;
+    // first its line (feel review 4.2): the title, the strip's words and "Open it on your tree"; then the maps, the used
+    // skills, the naming's note and "Show the skills it used". Step Q2: the whole card is in "More for this problem"
+    // (moreRender), so its own fold ("More about this problem") went
     // the title takes focus when there is nothing more fitting (tabindex -1: never a Tab stop)
     el.appendChild(h('div', { class: 'tree-strip__line' },
       h('p', { class: 'tree-strip__head' }, h('span', { class: 'eyebrow tree-strip__title', id: 'tree-strip-title', tabindex: '-1', text: t('tx-practiced') }), ' ',
         h('span', { class: 'tree-strip__text', text: words })),
       h('button', { type: 'button', class: 'btn btn--ghost tree-strip__go', 'aria-label': t('strip-go-aria', { skill: skillName(skill) }),
         onclick: function () { selectSkill(skill, true); } }, t('strip-go'))));
-    var fold = h('details', { class: 'tree-strip__more', id: 'tree-strip-more' }, h('summary', { text: t('strip-more') }));
-    if (stripMore.open) fold.open = true;
-    fold.addEventListener('toggle', function () { if (stripMore && stripMore.key === foldKey) stripMore.open = fold.open; });
     var row = h('div', { class: 'tree-strip__row' });
     if (mm) {
       var pic = h('div', { class: 'tree-strip__pic' }, mm.svg, h('p', { class: 'tree-strip__where' }, h('span', { class: 'tree-strip__icon', 'aria-hidden': 'true' }, icon('tree')), h('span', { text: branchName(mm.unit) })));
@@ -8242,16 +8249,65 @@
       row.appendChild(pic);
     }
     var col = h('div', { class: 'tree-strip__col' });
-    if (hidden) {
+    if (hidden && !short) {
       // naming the skills is offered for this problem: the main skill only, until the student names them or asks
       col.appendChild(h('p', { class: 'us-wait', id: 'us-wait' }, h('span', { class: 'us-wait__icon', 'aria-hidden': 'true' }, icon('tree')), ' ', t('us-wait')));
       col.appendChild(h('button', { type: 'button', class: 'btn btn--ghost us-show', id: 'us-show', 'aria-describedby': 'us-show-note', onclick: usReveal }, t('us-show')));
       col.appendChild(h('p', { class: 'field-note us-show-note', id: 'us-show-note', text: t('us-show-note') }));
-    } else if (line) col.appendChild(usLine(Sp, lit));   // after a reveal, even the main skill alone
+    } else if (!hidden && line) col.appendChild(usLine(Sp, lit));   // after a reveal, even the main skill alone
     // naming the skills (Part B): the skills matched on this problem light up here too
     if (named.length) col.appendChild(h('p', { class: 'tree-strip__named', id: 'tree-strip-named' }, iconAs('star', 'tree-strip__icon'), ' ', t('nm-strip', { skills: named.map(skillName).join(', ') })));
     if (col.firstChild) row.appendChild(col);
-    if (row.firstChild) { fold.appendChild(row); el.appendChild(fold); }
+    if (row.firstChild) el.appendChild(row);
+  }
+  // ---------------------------------------------------------------- step Q2: "More for this problem"
+  // A finished problem (the full page) is the band, one filled Next, and under it this one closed box: "Which skills did
+  // you use?", "Explain one step in your own words" and "What you just practiced". A native <details>, closed for each
+  // newly finished work and open as long as the student has it open (MORE, memory only). A one-line solve offers neither
+  // naming nor explaining (more.minLines in src/steps-config.js); the credit of its steps waits as before (usHold).
+  // One exception, the owner's rule until the done rule changes: when explaining a step is the only thing the problem's
+  // skill still lacks, the box opens by itself with one line that says so, on a one-line solve too, and what is asked
+  // for comes first. While the work is edited, flagged or not finished the box is away.
+  var MORE = { key: null, open: false, need: false };
+  function solvedNow() { var r = state.result; return !!r && !!r.ok && r.state === 'complete' && !state.stale; }
+  function moreLong(r) { return nmLineIdx(r).length >= (((NXC || {}).more || {}).minLines || 1); }
+  // explaining a step is the last thing left for the problem's skill (the tree note's old rule: ideas step 9 review)
+  function explainLeft() {
+    var N = state.treeNote, v = N && N.view;
+    if (!progReady() || !N || N.key !== problemKey() || !v || v.status === 'soon' || v.status === 'done' || v.status === 'refresh' || N.done.indexOf(N.skill) >= 0) return false;
+    var left = TE && TE.leftToDo ? TE.leftToDo(v) : ['explain'];
+    return v.clean >= v.need && !!v.needExplanation && !v.explained && left.length === 1 && left[0] === 'explain';
+  }
+  // the page has its box for explaining this work (not where the picture helper's end or a meaning question has its own)
+  function explainHere(r) { return bandOn() && featureOn('explain') && !explorePanelEnds() && r.problem.kind !== 'interpret' && okSteps(r).length > 0; }
+  // draws the box; gives its body back (renderFeedback keeps the focus on the same control in it)
+  function moreRender() {
+    var box = $('more-fold'), body = $('more-body'), line = $('more-need'), r = state.result;
+    if (!box || !body) return null;
+    body.setAttribute('aria-live', feedbackLiveValue());
+    clear(body);
+    var on = bandOn() && solvedNow(), need = on && explainHere(r) && explainLeft();
+    line.hidden = !need;
+    line.textContent = need ? t('more-need') : '';
+    if (on) {
+      if (need) renderExplain(body, r);
+      if (moreLong(r)) {
+        nmOfferBox(body, r);
+        if (!need && explainHere(r)) renderExplain(body, r);
+      }
+    }
+    var show = on && (!!body.firstChild || !!$('tree-strip').firstChild), key = problemKey();
+    if (!show) { box.hidden = true; if (!on) { MORE.open = box.open = false; MORE.need = false; } return body; }
+    if (MORE.key !== key) { MORE.key = key; MORE.open = false; MORE.need = false; }
+    else if (!box.hidden) MORE.open = box.open;   // (as it is now: its toggle event may not have run yet)
+    if (need && !MORE.need) MORE.open = true;
+    MORE.need = need;
+    box.hidden = false;
+    if (box.open !== MORE.open) box.open = MORE.open;
+    box.classList.toggle('more-fold--need', need);
+    var nx = $('feedback-body').querySelector('.band-next .btn--primary');
+    if (nx && need) nx.setAttribute('aria-describedby', 'more-need');   // heard with Next, which has the focus
+    return body;
   }
   // true when the explanation finished a skill (its "You finished …!" moment, celebrateSkills)
   function progressExplained(text) {
@@ -8362,7 +8418,7 @@
     if (blk) { if (at.nextSibling !== blk) body.insertBefore(blk, at.nextSibling); at = blk; }
     var way = waits ? null : nx || end;
     if (way && at.nextSibling !== way) body.insertBefore(way, at.nextSibling);
-    if (nx) nx.classList.add('band-next');
+    if (nx) { nx.classList.add('band-next'); nextGuard(nx); }
     foundRefit(body);
   }
   // A finished skill's own block, the bigger of the two moments: a filled head with the Done stamp, "You finished …!"
@@ -8420,8 +8476,9 @@
     if (!v || v.status === 'soon') { /* nothing to count yet */ }
     else if (N.done.indexOf(N.skill) < 0 && v.status !== 'done' && v.status !== 'refresh') {
       // asked only when explaining is the last thing left (ideas step 9 review: with a mixed or a later solve still to
-      // come, "To finish …, explain one step" promised a finish the explanation could not give)
-      var left = TE && TE.leftToDo ? TE.leftToDo(v) : ['explain'], explain = v.clean >= v.need && v.needExplanation && !v.explained && left.length === 1 && left[0] === 'explain';
+      // come, "To finish …, explain one step" promised a finish the explanation could not give). Step Q2: where the box
+      // for it opens by itself, its own line says it ("One more thing to finish this skill."), once
+      var explain = explainLeft() && !(state.result && state.result.ok && explainHere(state.result));
       // the explain line names the skill, so "finish" never reads as "Finish today's session" beside it (review 1.2)
       if (!card) lines.push(t('tree-fb-progress', { skill: skillName(N.skill), n: Math.min(v.clean, v.need), need: v.need }) + (explain ? ' ' + t('tree-fb-explain', { skill: skillName(N.skill) }) : ''));
       else if (explain) lines.push(t('tree-fb-explain', { skill: skillName(N.skill) }));
@@ -12210,7 +12267,7 @@
       return;
     }
     runCheck();
-    if (ssExitSolved()) { var lv = $('ss-exit-verdict'); if (lv) lv.focus({ preventScroll: true }); return; }   // (solvedLanding has placed the page)
+    if (ssExitSolved()) return;   // (step Q2: the focus is on "Finish today's session", under the verdict: nextWinFocus)
     ssFocus('ss-exit-verdict');
     landClean([$('ss-exit-verdict'), $('ss-finish')]);
   }
@@ -14147,7 +14204,8 @@
     if (bar) { clear(bar); bar.hidden = true; }
     showView('practice');
     renderFeedback();
-    var b = $('nm-open');
+    var b = $('nm-open'), mf = $('more-fold');
+    if (b && mf) mf.open = MORE.open = true;   // (the button she pressed is in "More for this problem")
     if (b) { b.focus(); b.scrollIntoView({ block: 'center' }); }
   }
   // the student's own terms when a step put like terms together ("3x and 5x"), read exactly with StepCheck.terms; null

@@ -36,6 +36,9 @@
     // K01: Enter and "+ Add a line" give an empty line. `copyLine`: "Copy line n" under the sheet's More copies the line the
     // student was last in (into the empty line under it, or into a new line), fully selected; false takes the item away.
     sheet: { copyLine: true },
+    // step Q2: "More for this problem", the closed box under a finished problem's Next (src/app.js moreRender). Naming the
+    // skills and explaining a step are in it from `minLines` lines of finished work up: a one-line solve offers neither.
+    more: { minLines: 2 },
     // K18: "Try a different problem" shows after this many flagged Checks on the same spot (and at every ladder's end)
     // Step Q7: `keepAfterEdit`: the hints and the picture on screen stay, read only, while the work is edited after a
     // Check, under "Help from your last check", until the next Check (the verdict and every line's mark still go at the
