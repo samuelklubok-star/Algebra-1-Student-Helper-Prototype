@@ -1952,7 +1952,7 @@
   // that line's top in #work; --work-min keeps the paper long enough for the whole note. Without the margin the note is
   // in the page's flow under the lines and nothing is set. Only custom properties change, never the order of the page.
   // The writes wait for the next frame and are skipped when nothing changed, so the size observer never feeds itself.
-  var MARGIN = { ro: null, frame: 0 };
+  var MARGIN = { ro: null, frame: 0, w: 0 };
   function marginWide() {
     var work = $('work');
     if (!work || !window.getComputedStyle) return false;
@@ -1970,6 +1970,22 @@
   function marginSet(work, name, value) {
     if (value == null) { if (work.style.getPropertyValue(name) !== '') work.style.removeProperty(name); return; }
     if (work.style.getPropertyValue(name) !== value) work.style.setProperty(name, value);
+  }
+  // The room under its line that the note gets on a narrow page (--note-h), as tall as the note. The note grows downward
+  // from the same top and what is under it moves down. The browser's scroll anchoring did the opposite: with something
+  // under the note as its anchor it scrolled the page by the note's growth, so the note jumped up by as much (a math
+  // word's card opened inside a hint left the screen with its word). So it is off for this one change while the student
+  // is in the note: the note is on the screen, and the focus is in it or nowhere (a press that draws the note again
+  // drops the focus for a moment). Otherwise the browser holds the place as it always did: the focus is somewhere else
+  // (a line under the note being typed), the note is above the window (the student reads the lines under it), or the
+  // page's width changed (a turned phone, where what is over the note changes too).
+  function marginRoom(work, fb) {
+    var px = Math.ceil(fb.offsetHeight) + 'px', was = work.style.getPropertyValue('--note-h'), w = work.clientWidth, a = document.activeElement, body = document.body;
+    var hold = !!was && was !== px && w === MARGIN.w && fb.getBoundingClientRect().top + parseFloat(was) > 0 && (!a || a === body || fb.contains(a));
+    MARGIN.w = w;
+    if (hold) body.style.overflowAnchor = 'none';
+    marginSet(work, '--note-h', px);
+    if (hold) { work.getBoundingClientRect(); body.style.overflowAnchor = ''; }   // (the read lays the page out while it is off)
   }
   // "Trail", step R3: where the coach's card is drawn. The card (#feedback) is the last part of the sheet in the page
   // and no script moves it; this only sets where it is drawn (src/style.css reads the classes and the lengths).
@@ -2005,7 +2021,7 @@
     if (mode === 'under') {
       row.classList.add('has-note');
       marginSet(work, '--flag-y', Math.round(rr.bottom - wr.top - bw) + 'px');
-      marginSet(work, '--note-h', Math.ceil(fb.offsetHeight) + 'px');
+      marginRoom(work, fb);
       marginSet(work, '--conn-y', null);
       if (view) { marginSet(view, '--side-min', null); marginSet(view, '--side-push', null); }
       return;

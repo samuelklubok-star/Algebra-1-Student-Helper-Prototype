@@ -4,7 +4,9 @@
  * For each class code the server keeps only counts, one set per day: how many problems were finished and how
  * many were started but not finished (by problem id), and in how many problems each mistake type came up, and
  * (Classroom-ready version 1, K26, behind its own switch) in how many problems of each id each mistake type came up
- * ("slips": a flat map "problemId mistakeId" -> count, made from the same five fields, never a new field).
+ * ("slips": a flat map "problemId mistakeId" -> count, made from the same five fields, never a new field), and
+ * (trial step 6) how many finished problems were finished each way ("paths": clean, alone, help, shown, answer; from
+ * the message's sixth field, `path`, which only a finished problem may carry).
  * A day is the school's day (K25 / K26: one time-zone setting, CLASS_TZ), still the date only, never a time.
  * There are no names, no accounts, no student work, and nothing that tells one student from another.
  * Days older than 30 are deleted, and a class with no practice for 30 days is deleted with its code.
@@ -29,6 +31,9 @@ const OUTCOMES = ['finished', 'unfinished'];
 // clean (no line flagged, no help), alone (a line flagged and fixed with no help), help (with help the done rule counts),
 // shown (the full worked solution came up), answer (the answer alone on a problem with steps). Counts only.
 const PATHS = ['clean', 'alone', 'help', 'shown', 'answer'];
+// Every kind of count a day holds, and the only keys of a day that are kept when the file is read: record() writes these
+// five and nothing else. A new kind of count goes here, with its own check in the loader.
+const DAY_KEYS = ['finished', 'unfinished', 'mistakes', 'slips', 'paths'];
 const DAY_MS = 24 * 60 * 60 * 1000;
 // trial step 7: the most problem-and-mistake pairs one class keeps for one day (its slips). A real class meets a few
 // hundred; without a cap, anyone with the class code could post every pair (1,352 problems × 85 mistakes) every day and
@@ -53,7 +58,7 @@ function addDays(day, n) { const d = new Date(day + 'T00:00:00Z'); d.setUTCDate(
 const SLIP_KEY = (problem, mistake) => problem + ' ' + mistake;
 function hashKey(key) { return crypto.createHash('sha256').update(String(key)).digest('hex'); }
 
-// One message from a student's page: { code, problem, outcome, was?, mistakes? }. Any other field is refused,
+// One message from a student's page: { code, problem, outcome, was?, mistakes?, path? } (path on a finished problem only). Any other field is refused,
 // so the server can't be sent student work by mistake. Returns an error code, or null when it is fine.
 function validateEvent(body) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return 'bad_request';
@@ -111,7 +116,15 @@ function createClassStore(opts) {
             if (day.slips !== undefined && !(isCounts(day.slips) && Object.keys(day.slips).every((k) => { const p = k.split(' '); return p.length === 2 && PROBLEM_IDS.indexOf(p[0]) >= 0 && MISTAKE_IDS.indexOf(p[1]) >= 0; }))) {
               delete day.slips; log({ classes: 'data file had a damaged slips map; it was dropped' });
             }
-            for (const k of Object.keys(day)) if (['finished', 'unfinished', 'mistakes', 'slips'].indexOf(k) < 0) delete day[k];   // a key the store does not know is never kept
+            // trial step 6: the paths map (how finished problems were finished), when there, is held to what record()
+            // writes: whole counts, zero or more, under the five words of PATHS. Anything else drops the map with one
+            // log line (never the day's other counts), as for slips. It is kept from one start of the server to the
+            // next: until the fix step of December 2026 it was not on the list below, so every restart deleted every
+            // day's paths.
+            if (day.paths !== undefined && !(isCounts(day.paths) && Object.keys(day.paths).every((k) => PATHS.indexOf(k) >= 0 && Number.isInteger(day.paths[k]) && day.paths[k] >= 0))) {
+              delete day.paths; log({ classes: 'data file had a damaged paths map; it was dropped' });
+            }
+            for (const k of Object.keys(day)) if (DAY_KEYS.indexOf(k) < 0) delete day[k];   // a key the store does not know is never kept
           }
           if (dropped) log({ classes: 'data file had ' + dropped + ' damaged day(s); they were dropped' });
           data.classes[code] = c;

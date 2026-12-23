@@ -3411,6 +3411,19 @@ function glossConfig(patch) {
   // (chained to an override set before it, as NO_ASKING is: replacing it would turn the asking steps back on)
   return '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckStepsConfig"); let c; Object.defineProperty(window, "StepCheckStepsConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.glossary) Object.assign(v.glossary, ' + JSON.stringify(patch) + '); if (prev && prev.set) prev.set(v); else c = v; } }); })();';
 }
+// The coach's note under its line on a narrow page: wait until the room for it (--note-h) fits it and neither that nor
+// the page's scroll position has changed for three frames (a state the page reaches, never a length of time).
+const noteSettled = (page) => page.evaluate(() => new Promise((res) => {
+  const w = document.getElementById('work'), f = document.getElementById('feedback');
+  let last = null, same = 0;
+  const tick = () => {
+    const room = w.style.getPropertyValue('--note-h'), fits = !w.classList.contains('note-under') || parseFloat(room) === Math.ceil(f.offsetHeight), now = room + ' ' + window.scrollY + ' ' + document.documentElement.scrollHeight;
+    same = fits && now === last ? same + 1 : 0;
+    last = now;
+    if (same >= 3) res(); else requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}));
 async function glossChecks(browser) {
   const GLO = require('../src/glossary.js'), STR = require('../src/strings.js'), ENG = require('../src/engine.js'), PDATA = require('../src/problems.js'), SP = require('../src/speak.js');
   const CFG = require('../src/steps-config.js').glossary, WORDS = require('../data/glossary.json').terms;
@@ -3849,11 +3862,91 @@ async function glossChecks(browser) {
         await page.mouse.click(first.x, first.y);
         const opened = await page.evaluate(() => { const b = document.querySelector('.gl-term[aria-expanded="true"]'); return b ? b.textContent : null; });
         ok('gloss, Spanish, 320 px: a tap in the middle of the first word’s letters opens that word’s own card', opened === first.text && !!(await card(page)), first.text + ' -> ' + opened);
+        // The card opened inside the note, so the note grew by the card's height. Once the room under the line has caught
+        // up, the word and its card are still on the screen (before the fix the page then jumped up by the card's height:
+        // the word, the card's title and its meaning were above the top of the screen).
+        const after = await page.evaluate(() => new Promise((res) => {
+          const w = document.getElementById('work'), f = document.getElementById('feedback');
+          const tick = () => (parseFloat(w.style.getPropertyValue('--note-h')) === Math.ceil(f.offsetHeight) ? requestAnimationFrame(() => requestAnimationFrame(done)) : requestAnimationFrame(tick));
+          const done = () => {
+            const b = document.querySelector('.gl-term[aria-expanded="true"]'), p = document.getElementById('gl-pop');
+            if (!b || !p) { res(null); return; }
+            const wr = b.querySelector('.gl-term__w').getClientRects()[0], pr = p.getBoundingClientRect();
+            res({ wordTop: Math.round(wr.top), wordBottom: Math.round(wr.bottom), cardTop: Math.round(pr.top), cardBottom: Math.round(pr.bottom), winH: window.innerHeight, focusInCard: p === document.activeElement || p.contains(document.activeElement) });
+          };
+          requestAnimationFrame(tick);
+        }));
+        ok('gloss, Spanish, 320 px: once the room under the line has caught up with the open card, the word and its whole card are still inside the window',
+          !!after && after.wordTop >= 0 && after.wordBottom <= after.winH && after.cardTop >= 0 && after.cardBottom <= after.winH && after.cardTop >= after.wordBottom - 14 && after.focusInCard, JSON.stringify(after));
         await page.keyboard.press('Escape');
+      }
+      // The note stays where it is when it grows (the fix step, December 2026). On a phone the note is drawn under its
+      // line, out of the flow, and the line's margin makes the room for it (--note-h), a frame or two after the note's
+      // height changes. The lines under the note move when that room changes. With one of them as the browser's scroll
+      // anchor, the browser scrolled the page by the note's growth to hold that line still, so the note jumped up by
+      // as much: a tap made in that frame or two landed on the word one line down (the check before this one failed
+      // about one run in five for that reason: the 160 px above grow the note by one line), and a word's card, which
+      // opens inside the note, left the screen with its word (marginRoom in src/app.js holds the note since). Here the
+      // note grows by 40 px under the hint; once the room has caught up (a state the page reaches, not a wait), the
+      // word has not moved and the page has not scrolled.
+      {
+        const still = await page.evaluate(() => new Promise((res) => {
+          const b = document.querySelector('#feedback-body .hint .gl-term'), hint = b.closest('.hint'), w = document.getElementById('work'), f = document.getElementById('feedback');
+          const room = () => parseFloat(w.style.getPropertyValue('--note-h'));
+          // the room fits the note, and two more frames have passed (whatever the browser does after that layout is done)
+          const settled = (then) => { const tick = () => (room() === Math.ceil(f.offsetHeight) ? requestAnimationFrame(() => requestAnimationFrame(then)) : requestAnimationFrame(tick)); requestAnimationFrame(tick); };
+          const top = () => Math.round(b.querySelector('.gl-term__w').getClientRects()[0].top * 10) / 10;
+          const inWindow = (el) => { const q = el.getBoundingClientRect(); return q.height > 0 && q.bottom > 0 && q.top < window.innerHeight; };
+          // (scrolled away and back first: the browser keeps the anchor it picked until the page scrolls, and it picks again
+          // here, where a line under the note is the first whole thing on screen, as it was when the student got here)
+          window.scrollTo(0, 0);
+          settled(() => { b.scrollIntoView({ block: 'center' }); settled(() => {
+            const y0 = top(), s0 = window.scrollY, r0 = room();
+            // something that moves with the room is on screen: a line after the note's line, or the tools under the lines
+            const below = Array.from(document.querySelectorAll('#lines .row.has-note ~ *, #lines ~ :not(#feedback)')).some(inWindow);
+            hint.style.paddingBottom = '40px';
+            settled(() => {
+              const out = { under: w.classList.contains('note-under'), below, grew: room() - r0, moved: Math.round((top() - y0) * 10) / 10, scrolled: window.scrollY - s0 };
+              hint.style.paddingBottom = '';
+              settled(() => res(Object.assign(out, { back: room() - r0, movedBack: Math.round((top() - y0) * 10) / 10 })));
+            });
+          }); });
+        }));
+        ok('gloss, Spanish, 320 px: the note under the line grows by 40 px while lines under it are on screen; when the room for it has caught up, the dotted word is where it was and the page has not scrolled (and the same when it shrinks again)',
+          still.under && still.below && still.grew === 40 && still.moved === 0 && still.scrolled === 0 && still.back === 0 && still.movedBack === 0, JSON.stringify(still));
       }
       ok('gloss, Spanish, 320 px: the hint’s Spanish words are marked, at most ' + CFG.perBlock + ' a block, all inside the screen', ws.filter((w) => /hint-text/.test(w.where)).length >= 1 && fine(ws, CFG.perBlock) && ws.every((w) => w.left >= 0 && w.right <= 320) && await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), JSON.stringify(ws));
     }
     ok('gloss, Spanish, 320 px, ' + mode.name + ': nothing stored, nothing sent, no page errors', await stored(page) && sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
+    await ctx.close();
+  }
+  // ---- F. a dotted word of a hint, tapped on a phone and on a tablet held upright, near the top of the window and lower:
+  // the word stays where it was tapped, and its whole card is in the window once the note's room has caught up. (On these
+  // taller windows "You are here", under the sheet, is on screen too: it was one more thing the browser could hold still
+  // in place of the note, and the word left the screen: up to 218 px above it on the phone, 191 px on the tablet.)
+  for (const c of [{ name: 'a phone, 390 x 844', w: 390, h: 844, q: '' }, { name: 'a phone, 390 x 844, Spanish', w: 390, h: 844, q: '?lang=es' }, { name: 'a tablet, 800 x 1100', w: 800, h: 1100, q: '' }]) {
+    const { page, ctx, errors } = await newPage(browser, { query: c.q, viewport: { width: c.w, height: c.h }, reduced: true, touch: true });
+    await page.waitForSelector(LINE);
+    await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]');
+    await page.waitForSelector('[data-fk="hint-1"] .gl-term');
+    await noteSettled(page);
+    const got = [];
+    for (const y of [90, 200]) {
+      await page.evaluate((yy) => window.scrollBy(0, document.querySelector('#feedback-body .hint .gl-term .gl-term__w').getClientRects()[0].top - yy), y);
+      await noteSettled(page);
+      const at = () => page.evaluate(() => { const b = document.querySelector('#feedback-body .hint .gl-term'), r = b.querySelector('.gl-term__w').getClientRects()[0], q = document.getElementById('gl-pop'), k = q && q.getBoundingClientRect(), hr = document.getElementById('here').getBoundingClientRect(); return { x: r.left + r.width / 2, mid: r.top + r.height / 2, top: Math.round(r.top), open: b.getAttribute('aria-expanded') === 'true', card: k ? [Math.round(k.top), Math.round(k.bottom)] : null, under: document.getElementById('work').classList.contains('note-under'), here: hr.height > 0 && hr.top < window.innerHeight }; });
+      const a = await at();
+      await page.touchscreen.tap(a.x, a.mid);
+      await page.waitForSelector('#gl-pop');
+      await noteSettled(page);
+      const b = await at();
+      await page.keyboard.press('Escape');
+      await noteSettled(page);
+      const z = await at();
+      got.push({ asked: y, before: a.top, here: a.here, under: a.under, open: b.open, after: b.top, card: b.card, closed: z.top });
+    }
+    ok('gloss, a dotted word of a hint tapped on ' + c.name + ': the word stays where it was tapped, its whole card is inside the window under it, and closing the card moves nothing',
+      got.length === 2 && got.every((g) => g.under && g.open && g.after === g.before && g.closed === g.before && g.card && g.card[0] >= g.after && g.card[1] <= c.h) && got.some((g) => g.here) && errors.length === 0, JSON.stringify(got) + errors.join(' | '));
     await ctx.close();
   }
   // every word of the glossary has a card in both languages (the page's own data, as built)
@@ -14243,10 +14336,11 @@ async function measureChecks(browser) {
   const os = require('os');
   const { createServer } = require('../server/index.js');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stepcheck-e2e-measure-'));
-  const server = createServer({
+  const serverOpts = {
     client: null, log: () => {}, page: path.join(ROOT, 'dist', 'standalone.html'), teacherPage: path.join(ROOT, 'dist', 'teacher.html'),
     classes: { file: path.join(dir, 'classes.json'), max: 50, createLimit: { max: 20, windowMs: 3600000 }, eventLimit: { max: 500, windowMs: 300000 } }
-  });
+  };
+  let server = createServer(serverOpts);
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const base = 'http://127.0.0.1:' + server.address().port;
   const made = await (await fetch(base + '/api/class', { method: 'POST' })).json();
@@ -14296,6 +14390,30 @@ async function measureChecks(browser) {
   ok('measure: "Download these totals (CSV)" saves the view\'s numbers, the paths too, with no class code or key in it', /^view,kind,name,count\r\n/.test(csv) && /how finished,A slip\, fixed alone,1|how finished,"A slip, fixed alone",1/.test(csv) && /finished,/.test(csv) && csv.indexOf(made.code) < 0 && csv.indexOf(made.key) < 0 && /^class-totals-[a-z0-9-]+\.csv$/.test(dl.suggestedFilename()), csv.slice(0, 400) + ' ' + dl.suggestedFilename());
   ok('measure: the dashboard has no page errors', T1.errors.length === 0, T1.errors.join(' | '));
   await T1.ctx.close();
+  // The server restarts (a new deploy, a host that moved it): the same file, a new server on the same address. How the
+  // problems were finished is still on the dashboard and in its CSV. (The fix step, December 2026: the server kept four
+  // kinds of count when it read its file and dropped this one, so after a restart the panel was gone and the CSV had no
+  // "how finished" rows.)
+  {
+    const port = server.address().port;
+    await new Promise((r) => server.close(r));
+    server = createServer(serverOpts);
+    await new Promise((r) => server.listen(port, '127.0.0.1', r));
+    const T2 = await serverPage(browser, base + '/teacher#c=' + made.code + '&k=' + encodeURIComponent(made.key));
+    const tp2 = T2.page;
+    await tp2.waitForSelector('#period-7');
+    await tp2.click('#period-7');
+    await tp2.waitForSelector('#period-7[aria-pressed="true"]');
+    await tp2.waitForSelector('#btn-csv');
+    const v2 = await tp2.evaluate(() => ({ items: Array.from(document.querySelectorAll('#t-paths-list li')).map((li) => li.dataset.path + ':' + li.querySelector('.t-paths__n').textContent), share: (document.getElementById('t-paths-share') || {}).textContent || null }));
+    ok('measure, restart: after the server restarts on the same file, the dashboard still says how finished problems were finished, with the same share of slips fixed alone', v2.items.join() === v.items.join() && v2.items.length === 5 && v2.share === v.share, JSON.stringify(v2));
+    const [dl2] = await Promise.all([tp2.waitForEvent('download'), tp2.click('#btn-csv')]);
+    const csv2 = fs.readFileSync(await dl2.path(), 'utf8');
+    const how = (c) => c.split('\r\n').filter((l) => /,how finished,/.test(l)).join(' | ');
+    ok('measure, restart: the CSV saved after the restart has the same "how finished" rows as the one saved before it, and every other row', how(csv2) === how(csv) && how(csv2).split(' | ').length === 4 && csv2 === csv, how(csv2) + ' // ' + how(csv));
+    ok('measure, restart: the dashboard has no page errors', T2.errors.length === 0, T2.errors.join(' | '));
+    await T2.ctx.close();
+  }
   await new Promise((r) => server.close(r));
 }
 
@@ -28976,6 +29094,49 @@ async function marginChecks(browser) {
     const a = await page.evaluate(() => { const $ = (id) => document.getElementById(id); return { h: Math.round($('ss-box').getBoundingClientRect().height), start: $('ss-start').className, check: $('btn-check').className, cls: $('work').className, here: !$('here').hidden, sum: $('pick-fold-sum').textContent }; });
     ok('margin, after the first Check (' + sz.w + ' px' + (sz.anchor ? ', scroll anchoring off' : '') + '): the session\'s box is the one-row strip (at most ' + (sz.w >= 1000 ? 72 : 120) + ' px tall) with Start outlined, Check my work is the filled button, the note is ' + (sz.w >= 1000 ? 'beside' : 'under') + ' its line, and "You are here" with "Pick another problem" shows',
       a.h <= (sz.w >= 1000 ? 72 : 120) && !/btn--primary/.test(a.start) && /btn--primary/.test(a.check) && new RegExp(sz.w >= 1000 ? 'note-side' : 'note-under').test(a.cls) && a.here && a.sum === 'Pick another problem' && errors.length === 0, JSON.stringify(a) + errors.join('|'));
+    await ctx.close();
+  }
+  // (h) a phone: what keeps its place on screen when the note under its line changes its height (marginRoom, the fix
+  // step of December 2026). A new hint: the page does not scroll, the note grows downward. A line under the note, being
+  // typed (the note then moves away): that line. The lines read with the note above the window: those lines.
+  for (const c of [{ w: 320, h: 640 }, { w: 390, h: 844 }]) {
+    const N = 'margin, a phone, ' + c.w + ' x ' + c.h;
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: c.w, height: c.h }, reduced: true, init: ERRS });
+    await page.waitForSelector('#work.note-under');
+    const top = (sel) => page.evaluate((q) => { const e = document.querySelector(q); return e ? Math.round(e.getBoundingClientRect().top) : null; }, sel), sy = () => page.evaluate(() => Math.round(window.scrollY));
+    const room = () => page.evaluate(() => parseFloat(document.getElementById('work').style.getPropertyValue('--note-h')) || 0);
+    const got = [];
+    for (const [n, sel] of [[1, '[data-fk="pm-hint"], [data-fk="look-hint"]'], [2, '[data-fk="still-stuck"]']]) {
+      await page.$eval(sel, (b) => b.scrollIntoView({ block: 'center' }));
+      await noteSettled(page);
+      const s0 = await sy(), r0 = await room();
+      await page.click(sel);
+      await page.waitForSelector('[data-fk="hint-' + n + '"]');
+      await noteSettled(page);
+      got.push({ hint: n, grew: (await room()) - r0, scrolled: (await sy()) - s0, top: await top('[data-fk="hint-' + n + '"]'), focus: await page.evaluate(() => document.activeElement.getAttribute('data-fk')) });
+    }
+    ok(N + ': hint 1 and hint 2 land with the page where it was (no scroll), each on screen with the focus', got.every((g) => g.grew !== 0 && g.scrolled === 0 && g.top >= 0 && g.top < c.h && g.focus === 'hint-' + g.hint), JSON.stringify(got));
+    // the note above the window, a line under it at the top: the note grows (as a picture that arrives late would make it)
+    await page.$eval('#line-2', (e) => e.scrollIntoView({ block: 'start' }));
+    await noteSettled(page);
+    const l0 = await top('#line-2'), n0 = await page.evaluate(() => Math.round(document.getElementById('feedback').getBoundingClientRect().bottom)), r1 = await room();
+    await page.evaluate(() => { const d = document.createElement('div'); d.id = 'zz-grow'; d.style.height = '200px'; document.getElementById('feedback-body').appendChild(d); });
+    await noteSettled(page);
+    const l1 = await top('#line-2'), r2 = await room();
+    await page.evaluate(() => document.getElementById('zz-grow').remove());
+    await noteSettled(page);
+    ok(N + ': with the note above the window, the line read at the top stays there while the note grows by 200 px and shrinks again', n0 <= 0 && r2 - r1 >= 200 && Math.abs(l1 - l0) <= 1 && Math.abs((await top('#line-2')) - l0) <= 1, JSON.stringify([n0, r2 - r1, l0, l1, await top('#line-2')]));
+    // a line under the note, tapped and typed in: the note goes under the check row, the line stays under the finger
+    await page.$eval('#line-1', (e) => e.scrollIntoView({ block: 'center' }));
+    await page.click('#line-1');
+    await noteSettled(page);
+    const t0 = await top('#line-1'), s1 = await sy();
+    await page.keyboard.press('End'); await page.keyboard.type('1');
+    await page.waitForFunction(() => !document.getElementById('work').classList.contains('note-under'));
+    await noteSettled(page);
+    const t1 = await top('#line-1'), s2 = await sy();
+    ok(N + ': a line under the note stays where it is on screen (2 px) at the first letter typed in it, though the note over it moves away', Math.abs(t1 - t0) <= 2 && s1 - s2 > 100, JSON.stringify([t0, t1, s1, s2]));
+    ok(N + ': no page error, no window error', errors.length === 0 && (await page.evaluate(() => window.__winErrors.length)) === 0, errors.join(' | '));
     await ctx.close();
   }
 }

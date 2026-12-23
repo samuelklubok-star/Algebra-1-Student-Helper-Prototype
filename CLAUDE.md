@@ -178,7 +178,12 @@ this one describes the layout at more length, file by file. If they disagree, th
   never moved by script) and `src/app.js` `marginPlace()` only says where it is drawn: `#work.note-side` (the right
   column, level with its line: `--flag-y`; `--side-push` on `#view-practice` moves the right column's cards under it
   when the line is beside them; `--side-min` keeps the page as tall as the card; `.note-elbow` / `--conn-y` at the
-  opening), `#work.note-under` (a narrow page: directly under its line, the row `.has-note` keeps `--note-h` of room),
+  opening), `#work.note-under` (a narrow page: directly under its line, the row `.has-note` keeps `--note-h` of room;
+  that room follows the card's height a frame or two late, and `marginRoom()` turns the browser's scroll anchoring off
+  for that one change while the student is in the card: with something under the card as the anchor the page scrolled by
+  the card's growth and the card jumped up by as much, so a math word's card left the screen. It stays on when the focus
+  is elsewhere (a line under the card being typed keeps its place), when the card is above the window and when the width
+  changed; `E2E_ONLY=gloss` and `E2E_ONLY=margin` check each),
   or neither (after the check row: finished work, a message, the opening on a narrow page). Long help ("What's next?",
   "See an example") is drawn into `#help-panel` (`helpHost()`; the core page keeps it in the feedback box). A press
   that changes what is above the pressed control holds that control's place itself (`ssFormSync`, `gdHold`), never
@@ -770,6 +775,10 @@ this one describes the layout at more length, file by file. If they disagree, th
   (`readsGzip`: "gzip;q=0" refuses it) and plain to any other; the page is the same after unzipping.
 - `server/classes.js` – class totals for the teacher dashboard: counts per class code
   per day in one JSON file, deleted after 30 days, dashboard key stored as a hash.
+  A day holds five kinds of count and no other key (`DAY_KEYS`: `finished`, `unfinished`, `mistakes`, `slips`,
+  `paths`): the loader keeps exactly these, and checks `slips` and `paths` against the known ids and words (a damaged
+  map is dropped alone, with one log line; until the fix step of December 2026 `paths` was not kept, so a restart
+  lost it). A new kind of count goes in `DAY_KEYS` with its own check, and `test/server.js` restarts a store on it.
   Messages with any field beyond `code, problem, outcome, was, mistakes, path` are refused. Trial step 6: `path` (with
   `finished` only, one of `PATHS`: `clean`, `alone`, `help`, `shown`, `answer`; `attemptPath` in `src/app.js` from the
   attempt's help and slips, the tree's own `solveHelp`) is counted per day (`day.paths`) and summed in each period's
