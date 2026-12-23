@@ -433,7 +433,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .print-rows { display: flex; flex-direction: column; gap: var(--space-2); }
 .print-rows > p { margin: 0; }
 .print-rows > .print-btns + .print-btns { margin-top: var(--space-2); }   /* one sheet's buttons from the next sheet's, also where they stack on a phone */
-.kv .print-rows { margin-bottom: var(--space-1); }
+.kv .print-rows { margin-bottom: var(--space-3); }   /* "Print" from "More to print": as far as one sheet's row from the next */
 .ho-details > .print-btns, .ho-card > .print-btns { margin-block: var(--space-4) var(--space-2); }
 .print-sheet { display: none; }
 @media print {
