@@ -12897,10 +12897,14 @@
   function nmTap(id) { if (tree.x) tree.x.select(id); }
   // the drawer while picking: the skill's name, region and description, a short example of the skill (never this
   // problem; src/examples.js pick through the leak guard) and the button that uses it
-  function nmDetails(el, id) {
+  function nmDetails(el, id, o) {
     var n = treeIndex()[id], sk = nmMapBy()[id];
     if (!n || !sk || !NM) return;
-    el.appendChild(h('h3', { id: 'te-panel-title', tabindex: '-1', text: skillName(id) }));
+    // step R7's review: the title bar holds the skill's name and the one button here too, so the button never waits under
+    // the example, below the drawer's edge
+    var title = h('h3', { id: 'te-panel-title', tabindex: '-1', text: skillName(id) });
+    var head = o && o.close ? h('div', { class: 'te-panel__top tree-head' }, h('div', { class: 'tree-head__name' }, title, o.close)) : null;
+    el.appendChild(head || title);
     el.appendChild(h('p', { class: 'tree-details__branch', text: branchName(n.unit) + (n.bonus ? ' · ' + t('tree-bonus-note') : '') }));
     if (sk.studentDescription) el.appendChild(h('p', { class: 'nm-desc', text: skillDescription(sk) }));
     var ex = nmExample(id);
@@ -12908,13 +12912,13 @@
     var st = nmStep(), inList = nmCurrent().indexOf(id) >= 0, actions = h('div', { class: 'coach-actions nm-drawer-actions' });
     if (NM.phase === 'done') return;
     if (inList) {
-      el.appendChild(h('p', { class: 'nm-inlist', role: 'note' }, iconAs('check', 'nm-inlist__icon'), ' ', t('nm-in-list')));
+      (head ? actions : el).appendChild(h('p', { class: 'nm-inlist', role: 'note' }, iconAs('check', 'nm-inlist__icon'), ' ', t('nm-in-list')));
       actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'nm-remove-it', onclick: function () { nmRemove(id, true); } }, t('nm-remove-it')));
     } else {
       actions.appendChild(h('button', { type: 'button', class: 'btn btn--primary', id: 'nm-use', 'data-id': id, onclick: function () { nmUse(id); } },
         st ? t('nm-use', { n: st.to }) : t('nm-use-whole')));
     }
-    el.appendChild(actions);
+    (head || el).appendChild(actions);
   }
   function nmExample(id) {
     if (!EXM || !NM) return null;

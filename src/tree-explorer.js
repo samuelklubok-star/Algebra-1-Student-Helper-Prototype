@@ -781,7 +781,7 @@
   // It returns { model, state, render, show(hash), select(id), focusSkill(id), pick(p), setModel(M) }. pick(p) opens the
   // tree as a skill picker for a later caller: p = { onPick(id), used: [ids], usedText, picked: [ids] }; a tap on a skill
   // calls onPick instead of opening the drawer, and a skill in `used` carries a chip with usedText; pick(null) ends it.
-  // p.details(el, id), when given, fills the drawer of a skill shown while picking (Part B: the skill's description, a
+  // p.details(el, id, { close }), when given, fills the drawer of a skill shown while picking (Part B: the skill's description, a
   // short example and "Use this skill for line n") in place of opts.details and the goal box.
   function mount(doc, data, opts) {
     opts = opts || {};
@@ -1430,7 +1430,7 @@
       // a region where nothing can be practiced yet says what opens it, with a way to the nearest skill the student can
       // work on now (step R7, after review: a wall of locks with no way in)
       var way = student && S && regionState(M, S, u, st.showSoon).state === 'locked' ? wayIn(M, S, u) : null;
-      if (way) headBox.appendChild(h('p', { 'class': 'te-way', 'data-left': way.n }, [lineIcon('unlock', ''), h('span', { text: way.n === 1 ? W('tx-way-in') : W('tx-way-in-many', { n: way.n }) }), ' ',
+      if (way) headBox.appendChild(h('p', { 'class': 'te-way', 'data-left': way.n }, [lineIcon('unlock', ''), h('span', { 'class': 'te-way__t', text: way.n === 1 ? W('tx-way-in') : W('tx-way-in-many', { n: way.n }) }), ' ',
         h('button', { type: 'button', 'class': 'btn btn--quiet te-way__go', 'data-key': 'way-in', 'data-id': way.id, on: { click: function () { st.opener = 'skill-' + way.id; go('#skill-' + way.id); } } }, [skillName(way.id)])]));
       // step N: the page's quiet line in the region's header (the region check's offer), never a pop-up
       var rnote = student && opts.regionNote ? opts.regionNote(u) : null;
@@ -1769,8 +1769,9 @@
         if (det.contains(closeBtn)) return;
         els.panel.insertBefore(h('div', { 'class': 'te-panel__top' }, [h('span', { 'class': 'te-panel__where', style: regionStyle(M.skills[id].unit) }, [icon(M.skills[id].unit, 'te-icon--sm'), regionName(M.skills[id].unit)]), closeBtn]), body);
       };
-      // a skill picker (Part B) fills the drawer itself (pick.details): its own panel, and no goal box
-      if (st.pick && typeof st.pick.details === 'function') { bar(); st.pick.details(det, id); return; }
+      // a skill picker (Part B) fills the drawer itself (pick.details): its own panel, which may take the Close button into
+      // its title bar the same way, and no goal box
+      if (st.pick && typeof st.pick.details === 'function') { st.pick.details(det, id, { close: closeBtn }); bar(); return; }
       if (opts.details) opts.details(det, id, { close: closeBtn });
       bar();
       var goalOn = st.light && st.light.kind === 'goal' && st.light.id === id;

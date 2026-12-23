@@ -1335,6 +1335,13 @@ async function ownChecks(browser) {
     await ownTap(page, 'found-one-step-equation');
     const dr = await page.evaluate(() => { const d = document.getElementById('tree-details'); return { text: d.textContent, title: (d.querySelector('#te-panel-title') || {}).textContent, ex: (d.querySelector('.nm-mini .ex-problem') || {}).textContent || '', btn: (document.getElementById('nm-use') || {}).textContent, goal: !!document.querySelector('#te-panel .te-goal'), practice: !!d.querySelector('.tree-practice') }; });
     ok('own naming: the drawer shows the skill, its description, a short example and "Use this skill for line 1"', dr.title === SK('found-one-step-equation') && dr.text.includes('A short example') && dr.ex && !dr.ex.includes('3x + 5x') && dr.btn === 'Use this skill for line 1' && !dr.goal && !dr.practice, JSON.stringify(dr));
+    // step R7's review: the drawer's bar holds the name and the button here too, so the button never waits under the example
+    const drBar = await page.evaluate(() => {
+      const pn = document.getElementById('te-panel').getBoundingClientRect(), inside = (e) => { const r = e && e.getBoundingClientRect(); return !!r && r.top >= Math.max(0, pn.top) - 1 && r.bottom <= Math.min(window.innerHeight, pn.bottom) + 1; };
+      const t = document.getElementById('te-panel-title'), u = document.getElementById('nm-use');
+      return { title: inside(t), use: inside(u), bar: !!t.closest('.tree-head') && t.closest('.tree-head') === u.closest('.tree-head'), bars: document.querySelectorAll('#te-panel .te-panel__top').length, close: document.querySelectorAll('#te-panel [data-key="panel-close"]').length, filled: Array.from(document.querySelectorAll('#view-tree .btn--primary')).filter((b) => b.getClientRects().length).map((b) => b.id) };
+    });
+    ok('own naming: the drawer\'s name and "Use this skill for line 1" are in its bar, inside the window as it opens, with one Close and the one filled button', drBar.title && drBar.use && drBar.bar && drBar.bars === 1 && drBar.close === 1 && drBar.filled.join() === 'nm-use', JSON.stringify(drBar));
     await ownShot(page, 'own-naming-drawer-1280-light-en');
     await page.click('#nm-use');
     await page.waitForSelector('#tree-name .nm-chip[data-id="found-one-step-equation"]');

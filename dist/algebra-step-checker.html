@@ -3651,6 +3651,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 }
 .te-way { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-2); margin: 0; font-size: var(--t-sm); font-weight: 700; color: var(--ink); }
 .te-way .te-ico { width: 1.25rem; height: 1.25rem; color: var(--go-ink); }
+.te-way__t { flex: 0 1 auto; max-width: calc(100% - 1.25rem - var(--space-2)); }
 .te-student .te-way__go { min-height: 44px; padding: 0; text-align: start; }
 .te-student .te-boss { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); max-width: none; margin: 0 0 var(--space-4); padding: var(--space-2) var(--space-4); border: 1px solid var(--edge); border-radius: var(--radius); background: var(--sheet-2); font-size: var(--t-xs); }
 .te-rocket { flex: none; width: 1.1rem; height: 1.1rem; vertical-align: -.2em; overflow: visible; }
@@ -24635,7 +24636,7 @@ StepCheckBoot.add("tree-explorer.js", (function () {
           h('p', { 'class': 'te-note', text: plural(R.skills.length, 'skill') + ' in ' + plural(R.rows.length, 'row') + ', climbing from the bottom up. Lines join skills in this branch; a chip names a skill it needs from another branch (tap it to go there). Arrow keys move between skills.' + (hidden ? ' ' + plural(hidden, 'coming-soon skill') + ' hidden.' : '') })]));
       }
       var way = student && S && regionState(M, S, u, st.showSoon).state === 'locked' ? wayIn(M, S, u) : null;
-      if (way) headBox.appendChild(h('p', { 'class': 'te-way', 'data-left': way.n }, [lineIcon('unlock', ''), h('span', { text: way.n === 1 ? W('tx-way-in') : W('tx-way-in-many', { n: way.n }) }), ' ',
+      if (way) headBox.appendChild(h('p', { 'class': 'te-way', 'data-left': way.n }, [lineIcon('unlock', ''), h('span', { 'class': 'te-way__t', text: way.n === 1 ? W('tx-way-in') : W('tx-way-in-many', { n: way.n }) }), ' ',
         h('button', { type: 'button', 'class': 'btn btn--quiet te-way__go', 'data-key': 'way-in', 'data-id': way.id, on: { click: function () { st.opener = 'skill-' + way.id; go('#skill-' + way.id); } } }, [skillName(way.id)])]));
       var rnote = student && opts.regionNote ? opts.regionNote(u) : null;
       if (rnote) headBox.appendChild(rnote);
@@ -24923,7 +24924,7 @@ StepCheckBoot.add("tree-explorer.js", (function () {
         if (det.contains(closeBtn)) return;
         els.panel.insertBefore(h('div', { 'class': 'te-panel__top' }, [h('span', { 'class': 'te-panel__where', style: regionStyle(M.skills[id].unit) }, [icon(M.skills[id].unit, 'te-icon--sm'), regionName(M.skills[id].unit)]), closeBtn]), body);
       };
-      if (st.pick && typeof st.pick.details === 'function') { bar(); st.pick.details(det, id); return; }
+      if (st.pick && typeof st.pick.details === 'function') { st.pick.details(det, id, { close: closeBtn }); bar(); return; }
       if (opts.details) opts.details(det, id, { close: closeBtn });
       bar();
       var goalOn = st.light && st.light.kind === 'goal' && st.light.id === id;
@@ -48551,10 +48552,12 @@ StepCheckBoot.add("app.js", (function () {
   function nmCurrent() { return NM.phase === 'step' ? NM.picks[NM.at].slice() : NM.phase === 'whole' ? nmWholeList() : []; }
   function nmStep() { return NM && NM.phase === 'step' ? NM.steps[NM.at] : null; }
   function nmTap(id) { if (tree.x) tree.x.select(id); }
-  function nmDetails(el, id) {
+  function nmDetails(el, id, o) {
     var n = treeIndex()[id], sk = nmMapBy()[id];
     if (!n || !sk || !NM) return;
-    el.appendChild(h('h3', { id: 'te-panel-title', tabindex: '-1', text: skillName(id) }));
+    var title = h('h3', { id: 'te-panel-title', tabindex: '-1', text: skillName(id) });
+    var head = o && o.close ? h('div', { class: 'te-panel__top tree-head' }, h('div', { class: 'tree-head__name' }, title, o.close)) : null;
+    el.appendChild(head || title);
     el.appendChild(h('p', { class: 'tree-details__branch', text: branchName(n.unit) + (n.bonus ? ' · ' + t('tree-bonus-note') : '') }));
     if (sk.studentDescription) el.appendChild(h('p', { class: 'nm-desc', text: skillDescription(sk) }));
     var ex = nmExample(id);
@@ -48562,13 +48565,13 @@ StepCheckBoot.add("app.js", (function () {
     var st = nmStep(), inList = nmCurrent().indexOf(id) >= 0, actions = h('div', { class: 'coach-actions nm-drawer-actions' });
     if (NM.phase === 'done') return;
     if (inList) {
-      el.appendChild(h('p', { class: 'nm-inlist', role: 'note' }, iconAs('check', 'nm-inlist__icon'), ' ', t('nm-in-list')));
+      (head ? actions : el).appendChild(h('p', { class: 'nm-inlist', role: 'note' }, iconAs('check', 'nm-inlist__icon'), ' ', t('nm-in-list')));
       actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'nm-remove-it', onclick: function () { nmRemove(id, true); } }, t('nm-remove-it')));
     } else {
       actions.appendChild(h('button', { type: 'button', class: 'btn btn--primary', id: 'nm-use', 'data-id': id, onclick: function () { nmUse(id); } },
         st ? t('nm-use', { n: st.to }) : t('nm-use-whole')));
     }
-    el.appendChild(actions);
+    (head || el).appendChild(actions);
   }
   function nmExample(id) {
     if (!EXM || !NM) return null;
