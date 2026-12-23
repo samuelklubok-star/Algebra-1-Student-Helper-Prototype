@@ -3148,6 +3148,7 @@ a { color: var(--go-ink); }
 .gd-label-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .gd-label-row select { font: inherit; padding: 4px 6px; border: 1px solid var(--rule); border-radius: 6px; background: var(--sheet); color: var(--ink); max-width: 100%; }
 .gd-status { min-height: 1.3em; margin: 4px 0 0; color: var(--ink-2); font-size: var(--t-xs); }
+.gd-status--ask { color: var(--ink); font-size: var(--t-sm); font-weight: 600; }
 .gd-plot { fill: var(--sheet); stroke: var(--ink-3); stroke-width: 1; }
 .gd-gridline { stroke: var(--ink-3); stroke-width: .7; opacity: .45; }
 .gd-axis, .gd-tickmark { stroke: var(--ink); stroke-width: 1.6; }
@@ -17771,6 +17772,9 @@ html { scrollbar-gutter: stable; }
     // practice follows the skill tree (December 20, 2026): problems of skills not open yet are left out of the lists
     'pk-waiting': 'More problems here open as you finish skills on your skill tree.',
     'pk-waiting-none': 'These problems open as you finish skills on your skill tree.',
+    // step Q1: "Next problem" left a kind of problem that is not open yet for the skill the path has next: one line under the
+    // problem says so; pk-went-on: the same after the last problem of a skill
+    'pk-went': 'Problems like that one open later on your path. Next up: {skill}.', 'pk-went-on': 'Next up: {skill}.',
     // the Practice / Skill tree tabs and the skill tree (T1); skill names and descriptions stay English until T6
     'aria-views': 'Sections', 'view-practice': 'Practice', 'view-tree': 'Skill tree',
     'tree-title': 'Your skill tree',
@@ -18213,7 +18217,7 @@ html { scrollbar-gutter: stable; }
     'method-complete-square': 'by completing the square', 'system-label': 'the system:', 'system-and': ' and ',
     'sr-ok': 'This step checks out', 'sr-side': 'Side work, set apart from your steps', 'sr-wrong': 'This step needs another look',
     'sr-unreadable': 'This line could not be read', 'sr-unchecked': 'Not checked yet',
-    'placeholder-first': 'First step, like 7x = 28', 'placeholder-word': 'An equation with {v}', 'placeholder-next': 'Next step',
+    'placeholder-first': 'First step, like 7x = 28', 'placeholder-word': 'The story as math, with {v}', 'placeholder-next': 'Next step',
     'placeholder-ineq': 'First step, like 4x < 24', 'placeholder-expr': 'First step, like 4x + 3', 'placeholder-num': 'First step, like 8 − 3', 'placeholder-factor': 'First step, like 3(x + 2)',
     'placeholder-word-num': 'Math for the story', 'placeholder-word-expr': 'An expression with {v}',
     // line 1's grey text on a problem whose lines are not equations (the December 2026 review, 4.4): words only
@@ -18309,6 +18313,7 @@ html { scrollbar-gutter: stable; }
     'why-follow': 'Line {n} doesn’t follow from {p}.', 'why-excluded': 'Line {n} includes a number that doesn’t work in the original problem.', 'why-undefined': 'Line {n} has a side that doesn’t work out to a number, like a division by 0.', 'wrong-t': 'Line {n} needs another look', 'wrong-end': ' Fix that line, then check again.',
     'unread-t': 'I can’t read line {n} yet', 'unread-default': 'Check for a typo.', 'unread-end': ' Then check again.',
     'incomplete-t': 'So far, so good', 'incomplete-default': 'Every step is correct so far. Keep going.',
+    'incomplete-next': 'Line {n} checks out. Write your next step on line {m}.',   // step Q1: the page has put the empty line {m} there
     'done-t': 'Every step checks out', 'done-sys-one': 'You found both {a} and {b}, so you solved it.',
     'done-sys-special': 'You named the system’s kind of answer, so you solved it.',
     'done-factor': 'It’s factored, and that finishes it.', 'done-simplify': 'It’s fully simplified, and that finishes it.',
@@ -19342,6 +19347,9 @@ html { scrollbar-gutter: stable; }
     'own-ex-2': 'Simplify 2(x + 4) − x',
     'own-ex-3': 'Factor x^2 + 5x + 6',
     'own-ex-use': 'Use this form',
+    // step Q1: under the three forms, for a story typed in and for "find x: …" / "what is …" (src/app.js ownNote)
+    'own-note-story': 'That looks like a word problem. Write the equation from the story, then type it here.',
+    'own-note-verb': 'Start with Solve, Simplify or Factor.',
     'own-or': 'or',
     'own-photo': 'Take or upload a photo of your problem',
     'own-photo-read': 'Read my problem',
@@ -19495,6 +19503,9 @@ html { scrollbar-gutter: stable; }
     'gd-lab-endpoint': 'Endpoint', 'gd-lab-open': 'Open dot', 'gd-lab-closed': 'Closed dot', 'gd-lab-axis': 'Axis of symmetry', 'gd-lab-asymptote': 'Asymptote',
     'gd-wrote': 'Line {n} written: {line}.', 'gd-need-empty': 'Place a point on the grid first.', 'gd-need-two': 'Place two points for the line first.',
     'gd-cleared': 'The grid is clear.', 'gd-cleared-line': 'The number line is clear.', 'gd-need-empty-line': 'Place a point on the number line first.',
+    // step Q1: Check pressed with points on the grid that no line has yet ({btn}: the button's own words)
+    'gd-unwritten': 'You put {n} points on the grid. Press {btn} to add them.', 'gd-unwritten-1': 'You put 1 point on the grid. Press {btn} to add it.',
+    'gd-unwritten-line': 'You put {n} points on the number line. Press {btn} to add them.', 'gd-unwritten-line-1': 'You put 1 point on the number line. Press {btn} to add it.',
     'gd-grid': 'A grid with x from {xmin} to {xmax} and y from {ymin} to {ymax}.', 'gd-grid-step': 'One square is {xs} across and {ys} up.',
     'gd-numline': 'A number line from {xmin} to {xmax}.', 'gd-numline-step': 'One mark is {xs}.',
     'gd-grid-plain': 'A grid for your graph.', 'gd-numline-plain': 'A number line for your graph.',
@@ -19592,6 +19603,7 @@ html { scrollbar-gutter: stable; }
     'pk-note': 'Ecuaciones, problemas verbales, gráficas y más, o un problema tuyo.',
     'pk-waiting': 'Más problemas de aquí se abren cuando terminas habilidades en tu árbol.',
     'pk-waiting-none': 'Estos problemas se abren cuando terminas habilidades en tu árbol.',
+    'pk-went': 'Los problemas como ese se abren más adelante en tu camino. Ahora sigue: {skill}.', 'pk-went-on': 'Ahora sigue: {skill}.',
     'aria-views': 'Secciones', 'view-practice': 'Práctica', 'view-tree': 'Árbol de habilidades',
     'tree-title': 'Tu árbol de habilidades',
     'tree-intro': 'Cada región del mapa es una parte de Álgebra 1. Abre una región y avanza habilidad por habilidad, de arriba hacia abajo.',
@@ -20008,7 +20020,7 @@ html { scrollbar-gutter: stable; }
     'method-complete-square': 'completando el cuadrado', 'system-label': 'el sistema:', 'system-and': ', ',
     'sr-ok': 'Este paso está bien', 'sr-side': 'Cálculo aparte, separado de tus pasos', 'sr-wrong': 'Este paso necesita otra mirada',
     'sr-unreadable': 'No se pudo leer esta línea', 'sr-unchecked': 'Todavía sin revisar',
-    'placeholder-first': 'Primero, como 7x = 28', 'placeholder-word': 'Una ecuación con {v}', 'placeholder-next': 'Siguiente paso',
+    'placeholder-first': 'Primero, como 7x = 28', 'placeholder-word': 'La historia en matemáticas, con {v}', 'placeholder-next': 'Siguiente paso',
     'placeholder-ineq': 'Primero, como 4x < 24', 'placeholder-expr': 'Primero, como 4x + 3', 'placeholder-num': 'Primero, como 8 − 3', 'placeholder-factor': 'Primero, como 3(x + 2)',
     'placeholder-word-num': 'Cálculo de la historia', 'placeholder-word-expr': 'Una expresión con {v}',
     'placeholder-point': 'Un punto, como (x, y)', 'placeholder-number-line': 'Un número a marcar',
@@ -20096,6 +20108,7 @@ html { scrollbar-gutter: stable; }
     'why-follow': 'La línea {n} no sale de {p}.', 'why-excluded': 'La línea {n} incluye un número que no funciona en el problema original.', 'why-undefined': 'La línea {n} tiene un lado que no da un número, como una división entre 0.', 'wrong-t': 'La línea {n} necesita otra mirada', 'wrong-end': ' Arregla esa línea y revisa otra vez.',
     'unread-t': 'Todavía no puedo leer la línea {n}', 'unread-default': 'Busca un error al escribir.', 'unread-end': ' Luego revisa otra vez.',
     'incomplete-t': 'Hasta ahora, todo bien', 'incomplete-default': 'Todos los pasos están bien hasta ahora. Sigue adelante.',
+    'incomplete-next': 'La línea {n} está bien. Escribe tu siguiente paso en la línea {m}.',
     'done-t': 'Todos los pasos están bien', 'done-sys-one': 'Encontraste {a} y {b}, así que lo resolviste.',
     'done-sys-special': 'Dijiste qué tipo de respuesta tiene el sistema, así que lo resolviste.',
     'done-factor': 'Está factorizado, y con eso terminaste.', 'done-simplify': 'Está simplificado del todo, y con eso terminaste.',
@@ -21203,6 +21216,8 @@ html { scrollbar-gutter: stable; }
     'own-ex-2': 'Simplifica 2(x + 4) − x',
     'own-ex-3': 'Factoriza x^2 + 5x + 6',
     'own-ex-use': 'Usar esta forma',
+    'own-note-story': 'Eso parece un problema verbal. Escribe la ecuación de la historia y ponla aquí.',
+    'own-note-verb': 'Empieza con Resuelve, Simplifica o Factoriza.',
     'own-or': 'o',
     'own-photo': 'Toma o sube una foto de tu problema',
     'own-photo-read': 'Leer mi problema',
@@ -21464,6 +21479,8 @@ html { scrollbar-gutter: stable; }
     'gd-lab-endpoint': 'Extremo', 'gd-lab-open': 'Punto abierto', 'gd-lab-closed': 'Punto cerrado', 'gd-lab-axis': 'Eje de simetría', 'gd-lab-asymptote': 'Asíntota',
     'gd-wrote': 'Línea {n} escrita: {line}.', 'gd-need-empty': 'Primero pon un punto en la cuadrícula.', 'gd-need-two': 'Primero pon dos puntos para la línea.',
     'gd-cleared': 'La cuadrícula está vacía.', 'gd-cleared-line': 'La recta numérica está vacía.', 'gd-need-empty-line': 'Primero pon un punto en la recta numérica.',
+    'gd-unwritten': 'Pusiste {n} puntos en la cuadrícula. Presiona {btn} para agregarlos.', 'gd-unwritten-1': 'Pusiste 1 punto en la cuadrícula. Presiona {btn} para agregarlo.',
+    'gd-unwritten-line': 'Pusiste {n} puntos en la recta numérica. Presiona {btn} para agregarlos.', 'gd-unwritten-line-1': 'Pusiste 1 punto en la recta numérica. Presiona {btn} para agregarlo.',
     'gd-grid': 'Una cuadrícula con x de {xmin} a {xmax} e y de {ymin} a {ymax}.', 'gd-grid-step': 'Un cuadro mide {xs} de ancho y {ys} de alto.',
     'gd-numline': 'Una recta numérica de {xmin} a {xmax}.', 'gd-numline-step': 'Cada marca vale {xs}.',
     'gd-grid-plain': 'Una cuadrícula para tu gráfica.', 'gd-numline-plain': 'Una recta numérica para tu gráfica.',

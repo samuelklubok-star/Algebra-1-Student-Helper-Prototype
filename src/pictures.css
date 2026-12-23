@@ -256,6 +256,7 @@
 .gd-label-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .gd-label-row select { font: inherit; padding: 4px 6px; border: 1px solid var(--rule); border-radius: 6px; background: var(--sheet); color: var(--ink); max-width: 100%; }
 .gd-status { min-height: 1.3em; margin: 4px 0 0; color: var(--ink-2); font-size: var(--t-xs); }
+.gd-status--ask { color: var(--ink); font-size: var(--t-sm); font-weight: 600; }   /* step Q1: Check pressed with points no line has yet */
 .gd-plot { fill: var(--sheet); stroke: var(--ink-3); stroke-width: 1; }
 .gd-gridline { stroke: var(--ink-3); stroke-width: .7; opacity: .45; }
 .gd-axis, .gd-tickmark { stroke: var(--ink); stroke-width: 1.6; }

@@ -38,6 +38,13 @@
     sheet: { copyLine: true },
     // K18: "Try a different problem" shows after this many flagged Checks on the same spot (and at every ladder's end)
     help: { differentAfter: 2 },
+    // step Q1. `own.storyWords`: a problem typed under "My own problem" that the checker can't read, with at least this many
+    // words and no math in it, is told to be a word problem (src/app.js ownShape). `grid.askAgainMs`: after Check has said
+    // that points on the grid are not on a line yet, a second press this soon is the same press (a double click).
+    // `picker.poolFirst`: a kind of problem with only generated problems open shows this many of them at once.
+    own: { storyWords: 5 },
+    picker: { poolFirst: 4 },
+    grid: { askAgainMs: 600 },
     // the math keyboard: the keys a phone shows first (the rest behind "More keys"); wider than `phoneMaxPx`, every key shows
     // `checkupFirst`: the fewer keys the check-up's final-answer box shows first at every width (the rest behind "More keys")
     keyboard: { phoneMaxPx: 640, first: ['x', 'x²', '−', '(', ')', '/', '≤', '≥'], checkupFirst: ['x', '−', '/'] },

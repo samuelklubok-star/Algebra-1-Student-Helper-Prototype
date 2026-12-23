@@ -1934,14 +1934,43 @@
     (fns || []).forEach(function (Fn) { (Fn.named || []).forEach(function (p) { if (!out.some(function (q) { return q.x === p.x && q.y === p.y; })) out.push({ x: p.x, y: p.y }); }); });
     return out;
   }
+  // A table a problem gives in its words ("Plot the points in the table x: 1, −1, −3; y: 4, 4, −2.", "A table shows
+  // x = 3, y = 4 and x = 6, y = 16"), read from the words alone (step Q1): { heads, rows }, every number as it is written
+  // in the problem, never worked out; null when the words name no table, or its rows are not of one length. The words are
+  // the English ones (the numbers are the same in every language). A two-way table told in sentences is not one of these.
+  var TT_NUM = '[\u2212\u2013-]?\\s*\\d+(?:\\.\\d+)?(?:\\/\\d+)?';
+  function tableIn(text) {
+    var s = String(text == null ? '' : text), heads = [], rows = [], m, re;
+    if (!/\btable\b/i.test(s)) return null;
+    var val = function (v) { return String(v).replace(/\s+/g, '').replace(/^[\u2013-]/, MINUS); };
+    re = new RegExp('(?:^|[^A-Za-z0-9])([a-z](?:\\s*\\(\\s*[a-z]\\s*\\))?)\\s*:\\s*(' + TT_NUM + '(?:\\s*,\\s*' + TT_NUM + ')+)', 'g');
+    while ((m = re.exec(s))) { heads.push(m[1].replace(/\s+/g, '')); rows.push(m[2].split(',').map(val)); }
+    if (!rows.length) {
+      re = new RegExp('(?:^|[^A-Za-z0-9])([a-z])\\s*=\\s*(' + TT_NUM + ')\\s*,\\s*([a-z])\\s*=\\s*(' + TT_NUM + ')', 'g');
+      while ((m = re.exec(s))) {
+        if (!heads.length) { heads = [m[1], m[3]]; rows = [[], []]; }
+        if (m[1] !== heads[0] || m[3] !== heads[1]) return null;
+        rows[0].push(val(m[2])); rows[1].push(val(m[4]));
+      }
+    }
+    if (rows.length < 2 || rows[0].length < 2 || rows.some(function (r) { return r.length !== rows[0].length; })) return null;
+    return { heads: heads, rows: rows };
+  }
+  // ... and its picture: the same table givenTable draws, with the names and the numbers as the problem writes them
+  function textTable(T, opts) {
+    var cfg = configOf(opts);
+    if (!T || !T.rows || T.rows.length < 2) return refuse('givenTable', 'shape');
+    var W = Math.max(cfg.minWidth, Math.min(gcfg(opts).maxWidth || cfg.visuals.maxWidth, opts && opts.width ? Math.floor(opts.width) : cfg.width));
+    return givenTable({ heads: T.heads, rows: T.rows }, W, T.heads.map(function (n, i) { return n + ': ' + T.rows[i].join(', '); }).join('; '));
+  }
   function givenTable(tb, W, words) {
-    var cols = tb.xs.length + 1, rows = tb.names.length + 1, cw = Math.min(56, Math.floor((W - 2 * PAD) / cols)), rh = 26, shapes = [], labels = [], x0 = PAD, y0 = PAD, r, c;
+    if (!tb.rows) tb = { heads: ['x'].concat(tb.names.map(function (n) { return n + '(x)'; })), rows: [tb.xs.map(fmt)].concat(tb.names.map(function (n) { return tb.cols[n].map(fmt); })) };
+    var cols = tb.rows[0].length + 1, rows = tb.rows.length, cw = Math.min(56, Math.floor((W - 2 * PAD) / cols)), rh = 26, shapes = [], labels = [], x0 = PAD, y0 = PAD, r, c;
     shapes.push(rect(x0, y0, cw * cols, rh * rows, 'vz-table'));
     shapes.push(rect(x0, y0, cw, rh * rows, 'vz-table__head'));
     for (r = 1; r < rows; r++) shapes.push(line(x0, y0 + r * rh, x0 + cw * cols, y0 + r * rh, 'vz-table__rule'));
     for (c = 1; c < cols; c++) shapes.push(line(x0 + c * cw, y0, x0 + c * cw, y0 + rh * rows, 'vz-table__rule'));
-    var cells = [['x'].concat(tb.xs.map(fmt))];
-    tb.names.forEach(function (n) { cells.push([n + '(x)'].concat(tb.cols[n].map(fmt))); });
+    var cells = tb.rows.map(function (row, i) { return [tb.heads[i]].concat(row); });
     cells.forEach(function (row, ri) { row.forEach(function (v, ci) { labels.push(v); shapes.push(text(x0 + ci * cw + cw / 2, y0 + ri * rh + rh / 2, v, ci === 0 ? 'vz-table__h' : 'vz-table__cell')); }); });
     if (words) labels.push(words);
     return { ok: true, model: 'givenTable', width: Math.max(cw * cols + 2 * PAD, 120), height: rh * rows + 2 * PAD, shapes: shapes, text: words ? [{ key: 'gd-given-table', params: { what: words } }] : [{ key: 'gd-given-plain' }], labels: labels, ticks: [] };
@@ -2439,6 +2468,7 @@
     gridMove: gridMove,
     gridSnap: gridSnap,
     gridToggle: gridToggle,
+    tableIn: tableIn, textTable: textTable,   // step Q1: a table given in a problem's words
     gridLine: gridLine,
     gridScene: gridScene,
     gridTyped: gridTyped,
