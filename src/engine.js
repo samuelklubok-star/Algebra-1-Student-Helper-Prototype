@@ -3868,6 +3868,62 @@
     return out;
   }
 
+  // Step Q3 (help-1). Two lines that are each one equation or inequality in one letter, side by side as polynomials:
+  // { a, b, pa, pb } (the two chains and their sides' coefficients), or null when either line is something else (a
+  // special answer, a compound inequality, a system's line, a side that is no polynomial, several letters: a formula's
+  // letters all take one value in evalAt, so its sides can't be told apart here).
+  function sidePairs(prev, W) {
+    if (!prev || !W || prev.kind !== 'statement' || W.kind !== 'statement' || prev.special || W.special) return null;
+    if (prev.parts.length !== 1 || W.parts.length !== 1) return null;
+    var a = prev.parts[0], b = W.parts[0];
+    if (a.sides.length !== 2 || b.sides.length !== 2 || a.ops.length !== 1 || b.ops.length !== 1) return null;
+    if (unionVars(a.sides.concat(b.sides)).length !== 1) return null;
+    var pa = a.sides.map(exprPoly), pb = b.sides.map(exprPoly);
+    if (!pa[0] || !pa[1] || !pb[0] || !pb[1]) return null;
+    return { a: a, b: b, pa: pa, pb: pb };
+  }
+  function samePoly(u, v) {
+    for (var q = 0; q < Math.max(u.length, v.length); q++) if (!near(u[q] || 0, v[q] || 0, 1e-9)) return false;
+    return true;
+  }
+  // One whole side of the line is worth what a side of the line before is worth (the same side, or the other one when
+  // the sides of an equation were swapped): no term was added to it or taken from it, so no term changed sides.
+  function sideKept(prev, W) {
+    var Q = sidePairs(prev, W);
+    if (!Q) return false;
+    var eq = Q.a.ops[0] === '=' && Q.b.ops[0] === '=';
+    for (var i = 0; i < 2; i++) for (var j = 0; j < 2; j++) {
+      if (i !== j && !eq) continue;
+      if (samePoly(Q.pa[i], Q.pb[j])) return true;
+    }
+    return false;
+  }
+  // The plain numbers of one side put together to another total (4x − 4 − 2x − 6 = 0 as 2x − 2 = 0): the same symbol
+  // between the sides, one side as it was, and on the other side every letter term still adds up to what the line
+  // before has while the plain numbers do not. That side of the line before is written with no parentheses and with
+  // two or more plain-number terms, so there was something to put together: one number copied with another sign
+  // (3 = −5 + b as 3 = 5 + b), a product worked out (−4(4) as 16) and a slip in opening parentheses are not this slip,
+  // and neither is a side that lost its numbers altogether (3x + 5 + 4 = 20 as 3x = 20: dropped, not totaled).
+  // The sides of an equation may be swapped. True or false; nothing about the right total is kept.
+  function numbersCombined(prev, W) {
+    var Q = sidePairs(prev, W);
+    if (!Q || Q.a.ops[0] !== Q.b.ops[0]) return false;
+    var eq = Q.a.ops[0] === '=';
+    for (var i = 0; i < 2; i++) for (var j = 0; j < 2; j++) {
+      if (i !== j && !eq) continue;
+      if (!samePoly(Q.pa[1 - i], Q.pb[1 - j])) continue;                       // the other side as it was
+      var mine = Q.pa[i], theirs = Q.pb[j], letters = true;
+      for (var q = 1; q < Math.max(mine.length, theirs.length); q++) if (!near(mine[q] || 0, theirs[q] || 0, 1e-9)) letters = false;
+      if (!letters || near(mine[0] || 0, theirs[0] || 0, 1e-9)) continue;       // the letter terms add up, the numbers do not
+      if (near(theirs[0] || 0, 0, 1e-9)) continue;                              // no number left: they were dropped, not totaled
+      var T = ltTerms(Q.a.sides[i]);
+      if (!T || T.sides.length !== 1 || T.sides[0].groups.length) continue;     // as written: no parentheses on that side
+      var numbers = T.sides[0].terms.filter(function (tm) { return !tm.variable && tm.power === 0; }).length;
+      if (numbers >= 2) return true;
+    }
+    return false;
+  }
+
   function mistakeRules(P, prev, W, facts) {
     var rules = [];
     var add = function (r) { if (rules.indexOf(r) < 0) rules.push(r); };
@@ -3961,6 +4017,19 @@
       if (written) { if (exact.indexOf(c.rule) < 0) exact.push(c.rule); } else add(c.rule);
     });
     exact.forEach(function (r) { var k = rules.indexOf(r); if (k >= 0) rules.splice(k, 1); rules.push(r); });
+    // Step Q3 (help-1): one side's plain numbers put together to another total, read from the two lines as written
+    // (numbersCombined). The other side is as it was, so no term changed sides: move-term-sign fits such a line only
+    // by its solutions (−4 moved over unchanged also gives x = 1 for 2x − 2 = 0) and is taken out. The new rule goes
+    // behind a rule that is the student's line as written (3x + 5 + 4 = 20 as 3x + 5 = 20 stays a term taken off one
+    // side) and ahead of the rules that only share the line's solutions.
+    var cn = false;
+    try { cn = numbersCombined(prev, W); } catch (ec) { cn = false; }
+    if (cn) {
+      var km = rules.indexOf('move-term-sign');
+      if (km >= 0) rules.splice(km, 1);
+      var kept = exact.filter(function (r) { return r !== 'move-term-sign' && rules.indexOf(r) >= 0; }).length;
+      rules.splice(rules.length - kept, 0, 'combine-numbers');
+    }
     // a compound inequality, half by half: a flip goes first (a line with no solutions can match a divided-part
     // candidate by chance); the other slips only when no whole-line candidate named one
     try {
@@ -4141,6 +4210,11 @@
     try {
       mistakeRules(P, prev, W, d.facts).forEach(function (r) { if (d.tags.indexOf(r) < 0) d.tags.unshift(r); });
     } catch (e) { /* best effort */ }
+    // Step Q3: one whole side of the line is as it was in the line before, so no term changed sides (the page gives
+    // move-term-sign no name then: that tag fits such a line only by its solutions). A yes or no, nothing else.
+    var sk = false;
+    try { sk = sideKept(prev, W); } catch (e13) { sk = false; }
+    if (sk) d.facts.sideKept = true;
     var nr = [];
     try { nr = negRootRules(P, prev, W); } catch (e3) { nr = []; }
     try {

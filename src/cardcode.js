@@ -75,7 +75,9 @@
     'correlation-as-cause', 'early-values-only', 'coordinates-swapped', 'boundary-dashed-solid', 'shaded-wrong-side', 'interval-uses-y',
     'compare-wrong-feature', 'other',
     // the merge with the Simplify review's version 1 (K06): its three new mistake types
-    'divided-other-order', 'power-skipped-coefficient', 'zero-power-is-zero'];
+    'divided-other-order', 'power-skipped-coefficient', 'zero-power-is-zero',
+    // Step Q3: the plain numbers of one side put together to another total
+    'combine-numbers'];
   // the flags in src/progress.js handoff()'s order (a row's flags come back in it), and the suggested moves (the values of
   // handoff.moves in src/tree-config.js). A new flag starts a new version (one bit each); a new move goes at the end of
   // MOVES (4 bits hold 15), with its words in WORDS.moves

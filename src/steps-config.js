@@ -46,6 +46,16 @@
     // `exampleMaxSteps` steps; a student's own words are cut at `ownWordsMaxChars` before they are sent, and the AI's
     // feedback on them at `feedbackMaxChars`; a problem read from a photo is cut at `photoProblemMaxChars`, and at most
     // `photoMaxLines` lines of one photo of work go on the sheet (the status says when there were more).
+    // Step Q3 (student-persona-6): hint 4, "the move to make" (src/app.js builtInHint). A move in `nameOnly` has a
+    // description that only says its name again ("Add or subtract signed numbers. Add or subtract numbers that may be
+    // negative."), so the hint names the move and stops. `fromLine`: on a number-only line of two numbers, one added to
+    // or taken from the other, the hint adds one sentence built from that line as written ("Start at 22 on a number
+    // line and move 62 to the left.", src/steps.js numberStep), never where it lands.
+    guided: { nameOnly: ['add-signed', 'multiply-signed'], fromLine: true },
+    // Step Q3 (help-1): the move a slip is about, when it is one move of its home skill and not any of them. The
+    // worked example for that slip (the hint ladder's rung 3) must show this move: a plain-numbers slip on a
+    // distributing problem gets an example that puts like terms together, not one that only distributes and undoes.
+    slipMoves: { 'combine-numbers': ['combine-like-terms'] },
     ai: { hintMaxChars: 600, exampleMaxSteps: 6, ownWordsMaxChars: 300, feedbackMaxChars: 400, photoProblemMaxChars: 300, photoMaxLines: 30 },
     // the example in the answer box of the check-up, the unlock check and the "Quick review" ("Like x = 2.5"), ONE per
     // question shape ({v} is the question's letter). It is chosen by the shape alone, never by the answer, so it can
@@ -168,7 +178,9 @@
       listBatch: 8,
       offer: { statuses: ['working', 'done', 'refresh'], solves: 1 },
       skipKinds: ['classify', 'data-association', 'interpret', 'graph-choose', 'graph-compare'],
-      notChoices: ['other', 'arithmetic', 'one-side-only', 'word-setup', 'extra-solution', 'non-viable-answer'],
+      // (Step Q3: combine-numbers, "Got a different total for the plain numbers on one side", is a wide label too: it
+      // would fit a planted arithmetic or sign slip's line, so it is never one of the other choices)
+      notChoices: ['other', 'arithmetic', 'one-side-only', 'word-setup', 'extra-solution', 'non-viable-answer', 'combine-numbers'],
       confusable: {
         both: [
           // "Lost or changed a negative sign" and the slips that are a sign coming out the other way

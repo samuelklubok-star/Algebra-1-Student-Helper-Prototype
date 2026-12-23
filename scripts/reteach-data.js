@@ -51,6 +51,8 @@ const ASK = {
   'divided-other-order': 'To get the letter alone, which number do you divide by? Which number goes on the bottom?',
   'power-skipped-coefficient': 'When the power is outside the parentheses, which parts inside does it reach?',
   'zero-power-is-zero': 'What do you get when you divide a number by itself? What does that say about a zero power?',
+  // Step Q3: the plain numbers of one side put together to another total
+  'combine-numbers': 'Find the numbers with no letter on one side. What do they add up to, each with its sign?',
 };
 
 // The board's name for a type the student page has no `mt-` words for (the same kind of short phrase). Empty since the

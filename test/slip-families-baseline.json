@@ -94,5 +94,13 @@
   "negative squared without parentheses": {
     "named": 40,
     "wrongName": 0
+  },
+  "plain numbers, one sign flipped (ax - b - c = d -> ax + (c-b) = d)": {
+    "named": 39,
+    "wrongName": 1
+  },
+  "plain numbers after combining x terms (ax - b - cx - e = 0 -> (a-c)x - (e-b) = 0)": {
+    "named": 40,
+    "wrongName": 0
   }
 }
