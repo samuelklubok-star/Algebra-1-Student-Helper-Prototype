@@ -906,6 +906,19 @@ problem: finished or not finished yet. Nothing says that it was a warm-up.
 **What it shows the teacher:** the new problems in the same lists and counts. In the teacher's own problem list a
 warm-up's name ends in "(practice only)".
 
+## No dead ends in the first ten minutes (step Q1, December 2026)
+
+Next, Check, the check-up's answer box and "My own problem" now always show the way on.
+
+**What stays in memory, for the visit only:** which skill "Next problem" went to (one skill id, for the line under the
+problem; gone with the next problem), and which points on the grid the page has already asked about, so it asks once. A
+reload clears both. What a student types into "My own problem" is read on the page to choose one of two fixed notes; it is
+not kept anywhere new.
+
+**What is sent:** nothing new. When Check only points at "Write this line", nothing is checked, so no class total is sent.
+
+**What it shows the teacher:** nothing new.
+
 ## Risks and what was done about them
 
 | Risk | What the prototype does | What is left |
