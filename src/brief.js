@@ -72,6 +72,16 @@
     return out;
   }
 
+  // onSheet(x, t): the piece t is written in the line x as math of its own: "8x + 4 = 20" is in no "18x + 4 = 20" and
+  // "x = 2" in no "8x = 24" (step Q7: a line the student is changing often holds the right one with a character more).
+  function onSheet(x, t) {
+    var i = x.indexOf(t);
+    for (; i >= 0; i = x.indexOf(t, i + 1)) {
+      if (!/[0-9.a-z]/.test(x.charAt(i - 1)) && !/[0-9.]/.test(x.charAt(i + t.length))) return true;
+    }
+    return false;
+  }
+
   // tellsFix(S, text, problem, before, flagged, opts): the first piece of math in the text that the engine accepts in
   // place of the flagged line (the corrected line), else null. Pieces that are the problem or a line already on the
   // sheet are skipped (saying a line the student wrote gives nothing away).
@@ -79,7 +89,7 @@
     var pieces = mathPieces(text), i, r;
     for (i = 0; i < pieces.length; i++) {
       var c = pieces[i], t = tight(S, c);
-      if (seen.some(function (x) { return x.indexOf(t) >= 0; })) continue;
+      if (seen.some(function (x) { return onSheet(x, t); })) continue;
       try { r = S.check(problem, before.concat([c]), opts); } catch (e) { r = null; }
       if (r && r.ok && r.lines && r.lines[flagged] && r.lines[flagged].status === 'ok') return c;
     }

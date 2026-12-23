@@ -53,7 +53,8 @@ sentences. The text hints wait behind **I'd like a hint**; after that the five-r
 coach is told what the picture already said. A picture never shows the corrected line, a kind's total or the answer:
 the student's own group is only ever drawn as written, **Show me the flip** shows the move on a different group with
 other numbers that the math engine has checked, and only after the fixed line is checked does the student's own group
-open as a "Yes". The card stays while the line is edited. Expressions only; everything works by keyboard and in
+open as a "Yes". The card and the hints already open stay while the line is edited, under **Help from your last
+check**, until the next Check. Expressions only; everything works by keyboard and in
 Spanish; the teacher view shows which pictures came up; nothing is saved or sent.
 
 **The skill tree (new, T1).** A second tab next to **Practice**: **Skill tree**. It shows all 141 skills of the skill

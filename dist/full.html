@@ -28867,11 +28867,19 @@ StepCheckBoot.add("brief.js", (function () {
     return out;
   }
 
+  function onSheet(x, t) {
+    var i = x.indexOf(t);
+    for (; i >= 0; i = x.indexOf(t, i + 1)) {
+      if (!/[0-9.a-z]/.test(x.charAt(i - 1)) && !/[0-9.]/.test(x.charAt(i + t.length))) return true;
+    }
+    return false;
+  }
+
   function tellsFix(S, text, problem, before, seen, flagged, opts) {
     var pieces = mathPieces(text), i, r;
     for (i = 0; i < pieces.length; i++) {
       var c = pieces[i], t = tight(S, c);
-      if (seen.some(function (x) { return x.indexOf(t) >= 0; })) continue;
+      if (seen.some(function (x) { return onSheet(x, t); })) continue;
       try { r = S.check(problem, before.concat([c]), opts); } catch (e) { r = null; }
       if (r && r.ok && r.lines && r.lines[flagged] && r.lines[flagged].status === 'ok') return c;
     }

@@ -621,6 +621,37 @@ this one describes the layout at more length, file by file. If they disagree, th
   `es.mistakes` and an `mt-` phrase in both languages, and `find.notChoices` when its label is wide. Tested by
   `test/run.js`, `test/visuals.js`, `test/examples.js`, `test/steps.js`, `test/brief.js`, `test/slip-families.js`
   (two more families) and `E2E_ONLY=fixes-slips` (the "Step Q3" block).
+- Step Q7, help opens where the student can see it and survives an edit (`docs/quality-audit.md` practice-laptop-2,
+  help-4, practice-phone-4, accessibility-2, accessibility-5, practice-laptop-8, help-9, robustness-7,
+  states-feedback-11). The full page only; the core page (`coreOn()`) keeps what it did.
+  (1) Kept help (`help.keepAfterEdit` in `src/steps-config.js`, default true; false is the clearing of before): the first
+  edit after a check withdraws the verdict and every line mark, as it always did, and what the coach had shown stays,
+  read only, under "Help from your last check" (`help-from-last`) until the next Check. `helpStays()` says what may
+  stay, `helpKeepWhileEditing` arranges the box without making the hints again (so nothing is read twice), and
+  `helpKeptSync` asks again at every edit. No ladder, no hint button, no flip, no thinking row in it. A hint stays only
+  while its words are still no line's answer: `src/brief.js` `fixEdited(S, text, r, lines, opts)` is `fixIn` for the
+  sheet as it is now, at the first line that changed (a hint that quoted line 1 goes once line 1 is changed or taken
+  away, and comes back with it). `onSheet` in `tellsFix` reads a quote as math of its own ("8x + 4 = 20" is not in
+  "18x + 4 = 20"). Hint 5 is put away at the first key (`help-put-away`) and is back with the next Check; a picture
+  stays while the line it was drawn from is as it was (`pictureStays`). A kept hint records nothing: no help event, no
+  class message, no new `hints_already_given`. The session's hide list (`ssHides`) wins over it. `state.noteAt` is the
+  line the note stays beside.
+  (2) In view: `exampleLand` / `panelInView` put a help panel's top at 16 px when it does not fit; `picFold` makes the
+  coach's picture one line (`.pic-fold`, a button) while an example or "What's next?" is open or an example rung is in
+  the ladder; `pmLand` runs `hintBesideLines` after every hint, and hints 3 and 4 start with `hintQuote` (the line before
+  and the flagged line) when the two lines cannot share the window with the hint; `noteFit` / `checkPlace` do the sums
+  with the pinned Check in them. An `is-after` row says `note-after` ("look here next"). "See an example" and "What's
+  next?" open on edited work too ("What's next?" goes when the line it starts from is changed: `nextStays`).
+  (3) Keyboard: Ctrl+Enter or Cmd+Enter in a line is Check (`onLineKey`; the tip `check-hint-key` shows from 40rem up);
+  after a Check of the student's own that flags a line the focus is on the "Line n" button in the note's heading
+  (`slipFocus`); `.row-del` has `tabindex="-1"` and keeps its name, and the keyboard way to take a line away is
+  Backspace in an empty line, said once in `#how-keys`. The check row is sticky from 40rem up while the sheet is taller
+  than the window (not in a session, which has its own rule).
+  (4) The AI example is drawn by `exampleCard`, like every other one; `slipStep` marks the step whose move is the slip's
+  ("Look at this step", `ex-here`) and the picture, if any, is of the line that step starts from.
+  (5) `AI.json` gives every coach request a time limit of the page's own (`ai.waitMs`, by task; `aiTimed`); past it the
+  caller gets `{ code: 'timeout' }`, the fallback that was there. Stop still answers at once.
+  Tested by `E2E_ONLY=inview`, `test/brief.js` (the "Q7" checks) and `test/examples.js`.
 - Keeping progress (trial step 4, `src/app.js` near the save code): "Have a save code?" on the Practice tab (`#pr-save`,
   `prSaveRender`, `prSaveLoad` through the tree box's `loadCode`; a closed `details` above "Pick a problem", until a code
   is loaded (it stays through the visit, so a Check moves nothing above line 1); the `prs-sum` key and the save box's words) and the
@@ -2290,7 +2321,7 @@ npm run check        # build + engine tests + browser tests
                      # (first: npx playwright install --with-deps chromium)
 npm run test:e2e                               # build + browser tests only (about 15 minutes)
 E2E_ONLY=find node test/e2e.js                 # one browser section alone, after a build. The names: aria, both,
-                     # asking, cardcode, es-lines, classes, explorer, find, lost, gloss, handoff, natural, own, pacing, quick, regents, review, school, links, links-plus, print, print-more, reteach, brief, regents-day, save-line, learn, small, selfhost, guess, keep, regents-link, measure, session, shipped, size, speak, teacher-app, teacher-look, trail, used, win,
+                     # asking, cardcode, es-lines, classes, explorer, find, lost, gloss, handoff, inview, natural, own, pacing, quick, regents, review, school, links, links-plus, print, print-more, reteach, brief, regents-day, save-line, learn, small, selfhost, guess, keep, regents-link, measure, session, shipped, size, speak, teacher-app, teacher-look, trail, used, win,
                      # usedcredit, tree-trail, tree-review, fixes and fixes-…, look-…, feel-1-1 to feel-1-5, feel-2-1 to feel-2-5, feel-3-1
                      # to feel-3-4, feel-4-1 to feel-4-15, dec-1, dec-3, dec-6, dec-7, dec-9 (the E2E_ONLY === lines near the end of
                      # test/e2e.js are the list)

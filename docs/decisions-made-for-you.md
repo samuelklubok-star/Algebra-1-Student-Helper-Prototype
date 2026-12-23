@@ -280,3 +280,17 @@ Decided in the brief, for the steps still to come (each takes effect when its st
 - **A2 after the merge with Q3 and R7, a warm-up is no step of today's quest.** The quest says "Solve 2 problems with no hints: {skill}", and a warm-up does not ask the skill. The session's own count left warm-ups out already.
 - **A2 after the merge, hint 1 asks "Does it come out above zero or below zero?" only when the number written is the right one with the other sign.** That is what Q3 decided; the page also asked it for −15 − 2 written as −13, where both are below zero, and sometimes about a lone "−". 33 of 71 such lines in the problem bank now keep the question about the signs.
 - **A2 after the merge, on a question answered with a number the slip in the setup is called "the numbers the question needs" ("los números que necesita la pregunta").** It said "matching the equation to the story", and a two-way table or a slope from two points has no equation. Older story problems of this kind say it too.
+- **Q7, the hints and the picture stay on screen while the student changes the work, and only the mark goes.** The old rule cleared everything at the first key. One switch brings it back: `help.keepAfterEdit` in `src/steps-config.js`.
+- **Q7, kept help is for reading only.** The buttons for the next hint, the flip and the balance are gone until the next Check: a new hint would be about a line that is not there any more.
+- **Q7, the full solution is put away at the first key, with one line that says so.** Hints 1 to 4 stay. Copying the solution line by line would not be the student's own work. The next Check with the same slip brings it back.
+- **Q7, a kept hint goes when it would say the answer.** A hint can quote a line that was right. If the student changes or deletes that line, the quote would be its answer, so the hint is hidden until the line is back or the next Check.
+- **Q7, a kept picture goes when the line it was drawn from changes.** It would be a picture of something that is not on the page.
+- **Q7, the box does not say that a changed line is right now.** Only Check says so. The words are the same whether the change was good or not.
+- **Q7, "See an example" and "What's next?" work on changed work too.** Before, a press did nothing at all. "What's next?" closes when the line it starts from is changed.
+- **Q7, the time limits for the AI coach on the page: 10 seconds for a hint, 20 for a comment on an explanation, 30 for an example or a photo.** They are the server's own limits, with room for the explanation. After that the built-in help shows.
+- **Q7, "Ctrl+Enter checks your work" is not shown on a phone.** A phone's keyboard has no such key. The help text still names it.
+- **Q7, hints 3 and 4 repeat the two lines only when those do not fit on the screen with the hint.** Hints 1 and 2 are short and always fit.
+- **Q7, the coach's picture folds to one line from the example hint on.** The example has a picture of its own, and two pictures pushed the lines off the screen. One press opens it.
+- **Q7, an example has a picture only when one of its steps makes the same move as the slip.** The picture is of the line that step starts from. Without such a step it showed a move the student did not ask about.
+- **Q7, a later line that does not follow says "look here next" ("mira aquí después").** A second "look again" made it look like two slips.
+- **Q7, the core page (switched off today) keeps its old way of clearing.** Its hints are built differently, and no student sees it now.

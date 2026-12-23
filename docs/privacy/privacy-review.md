@@ -883,6 +883,19 @@ as every other type, with no new field. A hint the page refuses is not sent anyw
 **What it shows the teacher:** the new name in the same places as every other mistake type, and one more reason in the
 guard log ("it wrote out a line that works in place of line n").
 
+## Help that stays on screen (step Q7, December 2026)
+
+The hints and the picture a student has open stay on screen while they change their work, until the next Check. The
+"See an example" and "What's next?" panels open where they can be seen, and a request to the AI coach has a time limit.
+
+**What stays in memory, for the visit only:** nothing new. The hints were already kept in the page until the next Check
+or the next problem; they were only taken off the screen at the first key. The page now also remembers which line the
+note stood beside. All of it goes with Clear, another problem or a reload.
+
+**What is sent:** nothing new. A hint that stays is not asked for again and is not counted again in the class totals. The
+check that a kept hint does not say the answer to a changed line runs in the page. A coach request that takes longer
+than the limit is dropped, and the built-in hint shows.
+
 ## The check-up, the first run and the session screens (step R6, December 2026)
 
 New layout and drawings only. The trail, the pin's place on it, the stops of a session or a Regents set and the picture
