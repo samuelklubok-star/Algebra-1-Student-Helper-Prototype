@@ -326,7 +326,7 @@ typed lines ──────────────────────�
 | `docs/like-terms-pilot.md` | The V5 like-terms pilot for the owner's review: each problem, its answer and solution, the planted mistake, and each likely mistake with what the engine calls it, its first hint and its picture card. Written by `node scripts/pilot-review.js`; `npm test` fails while it is out of date. |
 | `docs/regents-practice.md` | "Regents practice" for a teacher: what it is, each NYSED document used and for what, how credit is worked out with two worked examples, the error type of each of the 73 mistakes (16 rows to confirm), the pass line from six conversion charts, the questions by part and category, the clusters with no question yet, and what to check by hand. `npm test` fails when its numbers and the data disagree. |
 | `scripts/coach-eval.js`, `scripts/coach-eval-score.js`, `scripts/coach-eval-slips.json`, `scripts/coach-eval-mock.json` | The AI coach quality check (six improvements, Part 4): the command the owner runs with a key, its scorer (seven checks on one hint), the 60 hand-written slips it sends, and 105 made-up replies for the tests and the dry run. See "Checking the AI coach". |
-| `test/aria/` | 22 recorded snapshots of what the page gives a screen reader on 8 screens. The browser tests compare the page with them. See "Screen readers". |
+| `test/aria/` | 28 recorded snapshots of what the page gives a screen reader on 8 screens. The browser tests compare the page with them. See "Screen readers". |
 | `docs/page-size.md` | The page's size and speed for the owner: what the page is made of, the sizes and load times before and after Part 4 of the six improvements, the two targets (neither met), and what each next step would cost. |
 | `data/learn.json`, `docs/learn-review.md` | The Learn lines of "Today's session" (ideas step 8): 2 or 3 short lines per skill in English and Spanish, and the page that lists them all for a teacher to skim (written by `node scripts/learn-review.js`; `npm test` fails while it is out of date). |
 | `docs/screen-reader-checklist.md` | A script of about 35 minutes a person runs with NVDA and VoiceOver, with what each step should announce. Nobody has run it yet. |
@@ -439,7 +439,7 @@ These cases were written alongside the engine, so they show it does what it was 
 
 ## Publish and share
 
-- **As a Claude Artifact** (current prototype): publish `dist/algebra-step-checker.html` with the `sample` capability. Viewers sign in with their own Claude account, approve the page once, and their usage pays for the AI coach. Good for demos and teacher feedback; not for real students.
+- **As a Claude Artifact** (current prototype): put the outer HTML around `dist/algebra-step-checker.html` with `node scripts/live-page.js <file>`, check that file on a phone-sized window, and publish it with the `sample` capability (the steps are in `docs/handoff.md`, "How the live page is published"). Viewers sign in with their own Claude account, approve the page once, and their usage pays for the AI coach. Good for demos and teacher feedback; not for real students.
 - **As a website without AI**: host `dist/standalone.html` (for example on GitHub Pages). It runs with built-in hints only.
 - **With the AI coach server**: run `server/index.js` with your own Anthropic API key. It serves the page and the coach, so students don't need Claude accounts. See below.
 

@@ -483,9 +483,9 @@ this one describes the layout at more length, file by file. If they disagree, th
   (`src/steps-config.js` `asking.where: ['word']`, `asking.proof.on: false`; word problems keep theirs).
   (3) `progress.practiceOpenOnly` (true; false brings back the older picker): on the full page practice comes only from
   skills open on the tree (`skillOpenNow`: open, working, done, refresh; `problemOpen` by the main skill): `topicList`
-  (non-link) filters, `openTopics` drops a kind with none open (the one on screen keeps its pill), `#pk-waiting`
-  (`pk-waiting`, `pk-waiting-none`) says more open later, `walkList` never walks a locked skill and `nextProblem` falls
-  back to the picker, `practiceSkill` on a locked skill selects it on the tree, `fmOffered`, `whichOffered` /
+  (non-link) filters, `openTopics` drops a kind with none open (the picker then opens on another kind, step Q1 below),
+  `#pk-waiting` (`pk-waiting`, `pk-waiting-none`) says more open later, `walkList` never walks a locked skill and
+  `nextProblem` goes to the path (step Q1), `practiceSkill` on a locked skill selects it on the tree, `fmOffered`, `whichOffered` /
   `whichUnlocked` (`whichClosedSkill`, `wm-locked-tree`), `pathOffered` / `pathLevelsOpen` (the path's levels when it
   starts), `exploreEligible` and the Regents set's items (`rgPreview`, so "Mix in every topic" never pulls a locked skill)
   follow it; `pickerFresh` draws the picker again when the open skills change (Practice's tab, a skill finished). A
@@ -523,6 +523,38 @@ this one describes the layout at more length, file by file. If they disagree, th
   (`givenGraph`, the engine's `named` points and `graph.window.named`) numbers every line and marks only points the
   problem's words name; `numberLine`'s `lesson`. The session's and the check-up's walk is checked and photographed with NO
   opt-out: `E2E_ONLY=shipped` (part of `trail`), `checkup-…` / `session-…` of `scripts/design-shots.js`.
+- Step Q1, no dead ends in the first ten minutes (`docs/quality-audit.md` states-feedback-1, first-run-3, first-run-10,
+  states-feedback-6, other-modes-3, other-modes-9, student-persona-12; all in `src/app.js` unless said). Rules: Next
+  always goes somewhere, Check never writes a line for the student, and the focus is where the next key press belongs.
+  (1) Next: with no open problem of its kind left (the opening sample), or every problem of the skill done,
+  `nextProblem` calls `pathOpen(key)`: `pathNext1()` (the skill `youNow()` names, then `gamePath()`, then any open one;
+  its problem from `skillProblem(id, {plain, skip})`, which `practiceSkill` uses too: a plain problem before a story
+  while the skill has no solve yet), opened by `coreOpen(id, { went })`. `state.went` is the one line `#went-note` under
+  the problem (`pk-went`, `pk-went-on`), part of line 1's description, gone with the next new work. `pickTopic()` is the
+  kind of problem the PICKER shows, never the one on the sheet (`state.topic`): use it for anything drawn in the picker;
+  `selectProblem(id, topic)` moves the sheet. A kind with only pool problems open shows its first `picker.poolFirst`.
+  (2) The grid: `gdAsk()` runs before anything else in `runCheck`: points no line has yet get `gd-unwritten…` in the
+  grid's status, as the description of "Write this line", which takes the focus; nothing is checked and no try is counted.
+  With lines on the sheet it is said once for the same points (`grid.askAgainMs` guards the double click). A table told in
+  words is drawn: `tableIn(text)` and `textTable(T, opts)` in `src/visuals.js` (the numbers as the problem writes them),
+  `gdTable` on Practice, `gdGivenFigs` in the check-up.
+  (3) A check-up question's focus is in `#qc-answer`, whose description is the whole screen in order (`qc-end-note`,
+  `qc-head`, `qc-problem`, `qc-prompt`): put a new line of that screen in it too. Cards keep the focus on their heading.
+  (4) After the student's own Check with every line right and more to do, `nextLineFor(r)` puts the empty next line there
+  (not on the core page, and not while the picture helper is open), `nextLineFocus(i)` gives it the focus with the card in
+  the same window, and `nextLineWords(r)` says `incomplete-next`, or `incomplete-line` and what the engine says is missing. An empty line is no change to the work:
+  `lastWritten()` is the line everything else goes by (`marginRow`). The page's own check of a line done for the student
+  (`state.pageCheck`: Like terms practice, a Finish problem) keeps its card under the line to write and the engine's
+  words. On a session's last question `ssExitCheck` adds the
+  line too when the work is right and not finished; the focus stays on the note that says so and nothing is marked.
+  (5) `ownNote(P, text)`: `ownShape` tells a story (`own.storyWords` words, no math) and "find x: …" from a slip in the
+  math; only the first two get the fixed notes `own-note-story` / `own-note-verb`. (6) `placeholder-word` says "The story
+  as math, with {v}"; on a phone (`narrowSheet`) `placeholder-word-short`, so the letter is never cut off.
+  (7) `session.plainFirst` (`src/steps-config.js`): `src/session.js` `plan()` asks a skill's plain problems before its stories, the Finish problem too when a plain one is long enough. Tested by `test/session.js`,
+  `test/visuals.js` and `test/e2e.js` (`E2E_ONLY=dead-ends`, `open-only`, `quick`, `own`, and the walk with no opt-out in `trail`).
+- `scripts/live-page.js` – the page to publish at the live link: `dist/algebra-step-checker.html` with the outer HTML around
+  it (`wrap()`), written to a file outside the repository. Node only; it publishes nothing. The steps are in
+  `docs/handoff.md`, "How the live page is published". Tested by `test/build.js`.
 - `src/unlock.js` – the unlock check for a locked skill (small steps, part 2, section 6): `plan(cat, state, id, {items, used,
   problems})` (the target, then its prerequisites not done, nearest first; questions from the check-up item pool, the keys
   asked skipped on a retake), `next()`, `question()`, `answer()`, `stop()`, `result()` (passed when every target question
@@ -1943,7 +1975,7 @@ this one describes the layout at more length, file by file. If they disagree, th
   the same solves inside and outside a session giving the same save code, XP, teacher rows and five-field class
   messages, Spanish, 320 px, dark, forced colors, nothing stored or sent).
 - `test/aria/`, screen readers (six improvements, Part 4, item 7b; `test/e2e.js` section 4ac, `E2E_ONLY=aria`, about 15
-  seconds): 27 YAML files (step R5 added `1-solved`, the solved band, and `6-session-closing`; step R6 the notes at the top of a session's sheet, `6-session-practice-note` and `6-session-one-more-notes`; step R7 added `3-you-are-here`, the strip over the map, and recorded flow 3 again), one per snapshot, named for its flow (1 type a problem and check it, 2 the hint ladder, 3 the
+  seconds): 28 YAML files (step Q1 added `1-so-far`, the empty next line after "So far, so good"; step R5 added `1-solved`, the solved band, and `6-session-closing`; step R6 the notes at the top of a session's sheet, `6-session-practice-note` and `6-session-one-more-notes`; step R7 added `3-you-are-here`, the strip over the map, and recorded flow 3 again), one per snapshot, named for its flow (1 type a problem and check it, 2 the hint ladder, 3 the
   tree's world map and one region, 4 a quick check-up card and its question, 5 "Find the mistake", 6 "Today's
   session", 7 a Regents-format question, 8 the teacher's card). Each is `locator.ariaSnapshot()` of the smallest region
   that holds the flow (plain Playwright; no `@playwright/test`), on a page with a fixed run of random numbers and a
@@ -2336,7 +2368,7 @@ npm run check        # build + every Node test file + every browser check, in pa
                      # (first: npx playwright install --with-deps chromium)
 npm run test:e2e                               # build + browser tests only (about 15 minutes)
 E2E_ONLY=find node test/e2e.js                 # one browser section alone, after a build. The names: aria, both,
-                     # asking, cardcode, es-lines, classes, explorer, find, lost, gloss, handoff, natural, own, pacing, quick, regents, review, school, links, links-plus, print, print-more, reteach, brief, regents-day, save-line, learn, small, selfhost, guess, keep, regents-link, measure, session, shipped, size, speak, teacher-app, teacher-look, trail, used, win,
+                     # asking, cardcode, es-lines, classes, explorer, find, lost, gloss, handoff, natural, own, pacing, quick, regents, review, school, links, links-plus, dead-ends, print, print-more, reteach, brief, regents-day, save-line, learn, small, selfhost, guess, keep, regents-link, measure, session, shipped, size, speak, teacher-app, teacher-look, trail, used, win,
                      # usedcredit, tree-trail, tree-review, fixes and fixes-…, look-…, feel-1-1 to feel-1-5, feel-2-1 to feel-2-5, feel-3-1
                      # to feel-3-4, feel-4-1 to feel-4-15, dec-1, dec-3, dec-6, dec-7, dec-9 (the E2E_ONLY === lines near the end of
                      # test/e2e.js are the list)

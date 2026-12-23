@@ -788,6 +788,9 @@ the card just answered with two equal answers in the place of the three. The qui
 one." only where a question follows; a warm-up card says "Good. Next card." The first card adds "No grades here. You just
 find your first skill." by the answers, and "Been here before?" with "I have a save code" under the card.
 
+**A question's focus is in its answer box** (step Q1), so what a student types lands there; a card's focus is on its
+heading. On a phone the box may bring up the on-screen keyboard: the problem and the box are at the top of the screen, above it.
+
 **One press answers one card.** The answers are at one place from card to card (on a phone the card is as tall as the
 window leaves, `qcHold`, with the answers at its bottom), so a double click would answer the next card too: for
 `diagnostic.quick.pressGuardMs` (400 ms) after a screen changes its buttons take no pointer (`.is-fresh`) and a key held
@@ -813,6 +816,12 @@ the page holds the line's place itself while the note grows (`overflow-anchor: n
 line of work or a line of words cut by the bar or by the pinned Check (`landClean`: up to 90 px, the least that clears
 both edges). A new step lands with its card
 right under the bar (`ssLand`). "Card for your teacher" waits for the closing screen.
+
+**"So far, so good" and the next line** (step Q1). After a Check with every line right and more to do, the empty next line
+is there with the focus in it, and the card beside the last checked line says both numbers ("Line 1 checks out. Write your
+next step on line 2."). The two are in one window (`nextLineFocus`). Points on the grid that no line has yet are asked
+about the same way: the grid's own status line says how many, and "Write this line" has the focus ring, after a mouse
+press too. A table the problem tells in words is drawn over the sheet as a table.
 
 **What the coach does not say yet.** A problem whose line 1 is done for the student has no card ("So far, so good") until
 a Check of their own (`quietStart`): the note at the top and the line's "Done for you" are enough. A card has a place only

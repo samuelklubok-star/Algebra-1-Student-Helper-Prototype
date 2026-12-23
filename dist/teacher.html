@@ -995,12 +995,16 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
   .te-st-refresh .te-skill { outline: 3px dashed Highlight; outline-offset: 3px; box-shadow: none; }
   .tree-legend__icon, .tree-strip { border-color: CanvasText; }
 }
+@media (max-width: 21rem) {
+  .row .line-input::placeholder { font-size: var(--t-sup); }
+}
 @media (max-width: 30rem) {
   :root { --gutter: 3rem; }
   .panel { --panel-pad: 1rem; }
   .problem-line { font-size: var(--t-lg); }
   .line-input { font-size: var(--t-md); padding-inline: .6rem; }
   .line-input::placeholder { font-size: var(--t-rel-sm); }
+  .line-input:placeholder-shown { text-overflow: ellipsis; }
   .btn--primary { width: 100%; }
   .explore { padding: .75rem; }
   .explore .btn--primary { width: auto; }
@@ -3348,6 +3352,9 @@ a { color: var(--go-ink); }
     next: { levels: 4, menuSize: 4, idleSeconds: 45 },
     sheet: { copyLine: true },
     help: { differentAfter: 2 },
+    own: { storyWords: 5 },
+    picker: { poolFirst: 4 },
+    grid: { askAgainMs: 600 },
     keyboard: { phoneMaxPx: 640, first: ['x', 'x²', '−', '(', ')', '/', '≤', '≥'], checkupFirst: ['x', '−', '/'] },
     guided: { nameOnly: ['add-signed', 'multiply-signed'], fromLine: true },
     slipMoves: { 'combine-numbers': ['combine-like-terms'] },
@@ -3484,6 +3491,7 @@ a { color: var(--go-ink); }
       targetStatuses: ['open', 'working'],
       levels: { practice: [1, 2, 2, 3], exit: 2, mixed: 2 },
       finish: { minLines: 2 },
+      plainFirst: true,
       exit: { ask: 'once', unfinishedTries: 1, guessable: 'last',
         hide: ['hint', 'example', 'whats-next', 'whats-next-idle', 'explore', 'picture-cards', 'coach', 'find'],
         keep: ['glossary', 'read-aloud'] },

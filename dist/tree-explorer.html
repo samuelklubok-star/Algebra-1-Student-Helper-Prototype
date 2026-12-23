@@ -995,12 +995,16 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
   .te-st-refresh .te-skill { outline: 3px dashed Highlight; outline-offset: 3px; box-shadow: none; }
   .tree-legend__icon, .tree-strip { border-color: CanvasText; }
 }
+@media (max-width: 21rem) {
+  .row .line-input::placeholder { font-size: var(--t-sup); }
+}
 @media (max-width: 30rem) {
   :root { --gutter: 3rem; }
   .panel { --panel-pad: 1rem; }
   .problem-line { font-size: var(--t-lg); }
   .line-input { font-size: var(--t-md); padding-inline: .6rem; }
   .line-input::placeholder { font-size: var(--t-rel-sm); }
+  .line-input:placeholder-shown { text-overflow: ellipsis; }
   .btn--primary { width: 100%; }
   .explore { padding: .75rem; }
   .explore .btn--primary { width: auto; }

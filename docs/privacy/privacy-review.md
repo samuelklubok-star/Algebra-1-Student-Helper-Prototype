@@ -933,6 +933,19 @@ count for an address and a class is in memory only and is dropped when its 5 min
 
 **What it shows the teacher:** nothing new. The link maker has one more box, "Keep sound off".
 
+## No dead ends in the first ten minutes (step Q1, December 2026)
+
+Next, Check, the check-up's answer box and "My own problem" now always show the way on.
+
+**What stays in memory, for the visit only:** which skill "Next problem" went to (one skill id, for the line under the
+problem; gone with the next problem), and which points on the grid the page has already asked about, so it asks once. A
+reload clears both. What a student types into "My own problem" is read on the page to choose one of two fixed notes; it is
+not kept anywhere new.
+
+**What is sent:** nothing new. When Check only points at "Write this line", nothing is checked, so no class total is sent.
+
+**What it shows the teacher:** nothing new.
+
 ## Risks and what was done about them
 
 | Risk | What the prototype does | What is left |
