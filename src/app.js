@@ -5917,7 +5917,7 @@
     if (!row) {
       row = h('p', { class: 'pic-fold', 'aria-live': 'off' }, h('button', { type: 'button', class: 'pic-fold__btn', 'data-fk': 'pic-fold', onclick: function () { H.picOpen = !H.picOpen; picFold(body); marginPlace(); } }));
     }
-    var btn = row.firstChild, n = H.picture ? H.picture.prevIndex : (H.visual.lineNo || 0) - 1, words = n >= 0 ? t('pic-fold', { n: n + 1 }) : t('pic-fold-problem');
+    var btn = row.firstChild, n = H.picture ? H.picture.prevIndex : (H.visual.lineNo || 0) - 1, words = n >= 0 ? t('fold-picture', { n: n + 1 }) : t('fold-picture-problem');
     if (btn.textContent !== words) btn.textContent = words;
     btn.setAttribute('aria-expanded', H.picOpen ? 'true' : 'false');
     if (row.parentNode !== fig) fig.insertBefore(row, inner);

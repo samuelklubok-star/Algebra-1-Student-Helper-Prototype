@@ -61,7 +61,7 @@
     'photo-alt': 'Your photo', 'photo-privacy': 'Use practice work only. Leave names and personal details out of the photo.',
     'btn-check': 'Check my work', 'check-hint': 'Press Enter for a new line.', 'check-hint-key': 'Ctrl+Enter checks your work.',   // Step Q7
     'how-keys': 'On a keyboard, Enter makes a new line and Ctrl+Enter checks your work. To take a line away, clear it, then press Backspace.',
-    'pic-fold': 'Picture of line {n}', 'pic-fold-problem': 'Picture of the problem', 'quote-problem': 'Problem', 'note-after': 'look here next', 'ex-here': 'Look at this step',
+    'fold-picture': 'Picture of line {n}', 'fold-picture-problem': 'Picture of the problem', 'quote-problem': 'Problem', 'note-after': 'look here next', 'ex-here': 'Look at this step',
     'how-summary': 'How it works',
     'how-1a': 'The math checker decides what’s right.', 'how-1b': 'It compares every line with the problem by exact computation: equations and inequalities must keep the same solutions, and expressions must keep the same value for every x. It runs in your browser and doesn’t use AI.',
     'how-2a': 'AI only helps with words and pictures.', 'how-2b': 'When the AI coach is on, Claude reads photos of handwritten work and writes the hint questions. Every hint is checked before you see it, and a hint that gives away the answer is blocked. AI-written examples are checked step by step by the math checker.',
@@ -2439,7 +2439,7 @@
     'ready-t': 'Un paso por línea', 'ready-b': 'Luego presiona Revisar mi trabajo. Cada línea se lee en orden, desde la línea 1.',
     'check-hint-key': 'Ctrl+Enter revisa tu trabajo.',
     'how-keys': 'Con el teclado, Enter abre una línea nueva y Ctrl+Enter revisa tu trabajo. Para quitar una línea, bórrala y luego presiona Retroceso.',
-    'pic-fold': 'Dibujo de la línea {n}', 'pic-fold-problem': 'Dibujo del problema', 'quote-problem': 'Problema', 'note-after': 'mira aquí después', 'ex-here': 'Mira este paso',
+    'fold-picture': 'Dibujo de la línea {n}', 'fold-picture-problem': 'Dibujo del problema', 'quote-problem': 'Problema', 'note-after': 'mira aquí después', 'ex-here': 'Mira este paso',
     'help-from-last': 'Ayuda de tu última revisión', 'help-put-away': 'La solución completa se guarda mientras escribes.',
     'stale-t': 'Cambiaste tu trabajo', 'stale-b': 'Presiona Revisar mi trabajo cuando quieras.', 'problem-t': 'Revisa el problema',
     'lead': 'Tu trabajo hasta la línea {n} está bien. ',
