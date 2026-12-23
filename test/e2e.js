@@ -17713,9 +17713,13 @@ async function checkWorkChecks(browser) {
     ok('check-work (' + c.lang + '): they are checked at once, line 2 marked and line 1 not', !(await page.$('#row-0.is-wrong')) && !!(await page.$('#row-1 .look-mark')));
     ok('check-work (' + c.lang + '): the focus lands on the line to look at', await page.evaluate(() => document.activeElement && document.activeElement.id) === 'line-1');
     // right work, on a new problem: the steps box comes back with "Is this your problem?", and the focus lands on the verdict
+    // (step R8, on purpose: the box waits behind "I already have my steps on paper" there; it is open from the start only for
+    // a student who came with "Check work I already did")
     ok('check-work (' + c.lang + '): while the problem is worked on the sheet, the steps box is away', !(await page.$('#own-work')));
     await page.fill('#custom-problem', 'Solve 3x + 4 = 19');
-    await page.click('#own-use'); await page.waitForSelector('#own-box[data-stage="confirm"] #own-work');
+    await page.click('#own-use'); await page.waitForSelector('#own-box[data-stage="confirm"] #own-steps');
+    await page.click('#own-steps'); await page.waitForSelector('#own-box[data-stage="confirm"] #own-work');
+    ok('check-work (' + c.lang + '): "I already have my steps on paper" opens the steps box, ready to type', await page.evaluate(() => document.activeElement && document.activeElement.id) === 'own-work');
     await page.fill('#own-work', '3x = 15\nx = 5 is the answer');
     await page.click('#own-use');
     await page.waitForSelector('#feedback-body .verdict .cele');
