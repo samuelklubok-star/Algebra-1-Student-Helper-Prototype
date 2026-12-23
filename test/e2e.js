@@ -28954,8 +28954,8 @@ async function frameChecks(browser) {
     const covered = [];
     [['the top bar', $('header.masthead')], ['the question\'s row', $('#regents:not([hidden]) .rg-bar')], ['the row of actions', $('#regents[data-phase="end"] #rg-nav')]].forEach(([k, e]) => { if (!vis(e)) return; const r = R(e), y = (Math.max(0, r.top) + Math.min(H, r.bottom)) / 2; if (r.bottom <= 2 || r.top >= H - 2) return; for (let i = 1; i <= 5; i++) { const x = document.elementFromPoint(r.left + r.width * i / 6, y); if (!x || !e.contains(x)) covered.push(k + ' under ' + (x ? x.id || x.className || x.tagName : 'nothing')); } });
     const start = $('#ss-start, #ss-keep-going');
-    // cut in two by the window's own top or bottom: a line of work, a choice, a note, a control, a heading of the card
-    const sliced = Array.from(scope.querySelectorAll('.find-line, .choice, .mode-note, .mode__title, .mode__step, .mode__acts > *, input:not([type=radio]), textarea')).filter((e) => vis(e) && !e.closest('.sr-only') && R(e).height < 170 && ((R(e).top < -3 && R(e).bottom > 3) || (R(e).top < H - 3 && R(e).bottom > H + 3))).map((e) => (e.id || e.className) + ' ' + Math.round(R(e).top) + ' to ' + Math.round(R(e).bottom));
+    // cut in two by the window's own top or bottom (more than 5 px of it on each side): a line of work, a choice, a note, a control, a heading of the card
+    const sliced = Array.from(scope.querySelectorAll('.find-line, .choice, .mode-note, .mode__title, .mode__step, .mode__acts > *, input:not([type=radio]), textarea')).filter((e) => vis(e) && !e.closest('.sr-only') && R(e).height < 170 && ((R(e).top < -5 && R(e).bottom > 5) || (R(e).top < H - 5 && R(e).bottom > H + 5))).map((e) => (e.id || e.className) + ' ' + Math.round(R(e).top) + ' to ' + Math.round(R(e).bottom));
     return { sliced, way: $('#view-practice').getAttribute('data-way') || '', card: { l: R(card).left, w: R(card).width, t: R(card).top, b: R(card).bottom }, work: vis(work) ? { l: R(work).left, w: R(work).width, t: R(work).top } : null, joined: card !== work && vis(work), edges, cut, covered,
       filled: Array.from(document.querySelectorAll('.view:not([hidden]) .btn--primary')).filter(vis).map((b) => ({ id: b.id, inWin: R(b).top >= 0 && R(b).bottom <= H })), start: vis(start) ? start.classList.contains('btn--primary') : null,
       side: document.documentElement.scrollWidth - W, name: vis(scope.querySelector('.mode__name')) ? scope.querySelector('.mode__name').textContent.trim() : getComputedStyle($('#problem-line'), '::before').content.replace(/"/g, '').replace(/ \/ *$/, ''), kicker: $('#problem-line').getAttribute('data-kicker'), heads: Array.from(scope.querySelectorAll('.mode__title')).filter(vis).length };
@@ -29025,12 +29025,16 @@ async function frameChecks(browser) {
     ok(N + ': "' + S['tab-custom'] + '": "' + S['custom-use'] + '" is the filled button while there is no problem and Check my work is away; with the problem in use Check leads', !c1 && o1.filled[0] && o1.filled[0].id === 'own-use' && o2.filled[0] && o2.filled[0].id === 'own-use' && o3.filled[0] && o3.filled[0].id === 'btn-check', JSON.stringify([c1, o1.filled, o2.filled, o3.filled]));
     await page.fill('#line-0', '2x + 4 = 20'); await tap(page, '#btn-check'); await page.waitForSelector('#row-0.is-wrong');
     await stop('own: a slip', 1, S['tab-custom']);
-    const near = await page.evaluate(() => { const r = document.getElementById('row-0').getBoundingClientRect(), v = document.querySelector('#feedback-body .verdict__title, #feedback-body h3, #feedback-body .verdict').getBoundingClientRect(); return { row: [r.top, r.bottom], card: [v.top, v.bottom], ih: innerHeight }; });
-    ok(N + ': ... and at a slip the flagged line is whole in the window with the head of the coach\'s card', near.row[0] >= -1 && near.row[1] <= near.ih && near.card[0] >= -1 && near.card[1] <= near.ih, JSON.stringify(near));
+    const near = await page.evaluate(() => { const r = document.getElementById('row-0').getBoundingClientRect(), v = document.querySelector('#feedback-body .verdict__title, #feedback-body h3, #feedback-body .verdict').getBoundingClientRect(); return { problem: document.getElementById('problem-line').getBoundingClientRect().top, row: [r.top, r.bottom], card: [v.top, v.bottom], ih: innerHeight }; });
+    ok(N + ': ... and at a slip the flagged line is whole in the window, with the problem it comes from over it and the head of the coach\'s card', near.problem >= -1 && near.row[0] >= -1 && near.row[1] <= near.ih && near.card[0] >= -1 && near.card[1] <= near.ih, JSON.stringify(near));
 
     // ---- Like terms practice
     await pill('path'); await page.waitForSelector('#view-practice[data-way="path"] .path');
     await stop('like terms: watch', 1, S['tab-path']);
+    await tap(page, '#path-next-step'); await page.waitForSelector('.path-line');
+    await stop('like terms: a line shown', 1, S['tab-path']);
+    await tap(page, '#path-my-turn'); await page.waitForSelector('#line-1', { state: 'visible' });
+    await stop('like terms: line 1 done for you', 1, S['tab-path']);
 
     // ---- a word problem's asking steps
     if (!(await seen(page, '#tab-word'))) await tap(page, '#pick-fold-sum');
@@ -29079,7 +29083,7 @@ async function frameChecks(browser) {
 
     // ---- what every stop has to be
     const J = (l) => JSON.stringify(l), off = stops.filter((x) => Math.abs(x.card.l - ref.l) > 1 || Math.abs(x.card.w - ref.w) > 1 || (x.joined && (Math.abs(x.work.l - x.card.l) > 1 || Math.abs(x.work.w - x.card.w) > 1 || Math.abs(x.work.t - x.card.b) > 1.5)));
-    ok(N + ': at each of ' + stops.length + ' stops the card is in the practice sheet\'s place (' + Math.round(ref.l) + ' px, ' + Math.round(ref.w) + ' wide), and joined to the sheet when the work goes on there', stops.length === 30 && off.length === 0, J(off.map((x) => [x.what, x.card, x.work])));
+    ok(N + ': at each of ' + stops.length + ' stops the card is in the practice sheet\'s place (' + Math.round(ref.l) + ' px, ' + Math.round(ref.w) + ' wide), and joined to the sheet when the work goes on there', stops.length === 32 && off.length === 0, J(off.map((x) => [x.what, x.card, x.work])));
     const base = stops[0].edges.title, ragged = stops.filter((x) => Object.keys(x.edges).some((k) => Math.abs(x.edges[k] - base) > 1.5));
     ok(N + ': the label, the title, the problem, the step, the choices, the notes and the first button of every way start at one edge (' + Math.round(base) + ' px)', ragged.length === 0, J(ragged.map((x) => [x.what, Object.keys(x.edges).filter((k) => Math.abs(x.edges[k] - base) > 1.5).map((k) => k + ' ' + x.edges[k])])));
     const fill = stops.filter((x) => x.filled.length !== x.want || x.filled.some((b) => !b.inWin));

@@ -610,7 +610,8 @@ async function rgMissed(page) {   // the first choice of a question that is not 
   throw new Error('no miss');
 }
 async function rgSolve(page, upTo, slip) {   // the shown-work question on the sheet, by its own solution (upTo: fewer lines; slip: added to the last)
-  const lines = await page.evaluate(() => { const sq = (x) => String(x || '').replace(/[\s·*−-]/g, ''), txt = sq(document.querySelector('#problem-line').textContent); const it = (window.StepCheckRegentsItems.items || window.StepCheckRegentsItems).find((x) => x.type === 'cr' && [x.story, x.storyEs, x.text, x.textEs].some((w) => w && sq(w) === txt)); return it && it.solution; });
+  const lines = await page.evaluate(() => { const sq = (x) => String(x || '').replace(/[\s·*−-]/g, ''), txt = sq(document.querySelector('#problem-line').textContent); const it = (window.StepCheckRegentsItems.items || window.StepCheckRegentsItems).find((x) => x.type === 'cr' && ([x.story, x.storyEs, x.text, x.textEs].some((w) => w && sq(w) === txt) || (!x.story && x.text.length > 12 && txt.endsWith(sq(x.text.replace(/^\S+\s/, ''))))));   // (in Spanish only the instruction differs)
+    return it && it.solution; });
   if (!lines) throw new Error('no solution for the question on the sheet');
   const use = upTo ? lines.slice(0, upTo) : lines; if (slip) use[use.length - 1] += slip;
   await typeLines(page, use); await check(page); await page.waitForTimeout(400);

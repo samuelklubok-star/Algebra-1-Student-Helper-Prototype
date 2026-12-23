@@ -1942,9 +1942,15 @@
     var row = r && r.ok && r.firstWrong >= 0 ? $('row-' + r.firstWrong) : null;
     if (ih && row && ssHasTab() && bandOn()) { if (!noteBetween(row, end)) row.scrollIntoView({ block: 'start' }); return; }   // (a line and a note too tall for the window: the line first)
     // another way to practice has the sheet ("Trail", step R8): its card is over the sheet, so the line can be far down the
-    // page. The coach's card is put level with its line (or under it) first, then the two come into the window together;
-    // the line leads when they do not fit
-    if (ih && row && $('view-practice').hasAttribute('data-way')) { marginPlace(); modeLand(row, end, { lead: true }); return; }
+    // page. The coach's card is put level with its line (or under it) first, then the two come into the window together,
+    // with the line before (the problem, for line 1) to compare with; when they do not all fit, the lines lead
+    if (ih && row && $('view-practice').hasAttribute('data-way')) {
+      marginPlace();
+      var before = row.previousElementSibling || $('problem-line'), room = ih - footCover() - 20, z = end.getBoundingClientRect().bottom;
+      if (!before || !before.getClientRects().length || (z - row.getBoundingClientRect().top <= room && z - before.getBoundingClientRect().top > room)) before = row;
+      modeLand(before, end, { lead: true });
+      return;
+    }
     if (!ih || (top >= 0 && bottom <= ih)) return;
     if (row && bottom - row.getBoundingClientRect().top <= ih) { row.scrollIntoView({ block: 'start' }); return; }
     if (bottom - top <= ih) end.scrollIntoView({ block: 'end' });
@@ -1969,23 +1975,26 @@
   // session's bar) or bottom (Check my work): the page moves the least it can, up to 90 px, so that both edges fall
   // between things (step R6's review). `must`: the elements in the window now that have to stay in it. A cut control
   // weighs more than a cut line of words when no place is free of both.
-  // `card`, `bar`: another card than the sheet, whose words the window's own top must not cut either, and the row stuck at
-  // its foot (step R8: the other ways to practice, the end of a Regents set)
+  // `card`, `bar`: another card than the sheet (or several: a way's card and the sheet joined under it), whose words the
+  // window's own top and bottom must not cut either, and the row stuck at its foot (step R8: the other ways to practice,
+  // the end of a Regents set)
   function landClean(must, card, bar) {
-    var work = $('work'), stage = $('ss-stage'), host = card || (work && !work.hidden && work.getClientRects().length ? work : stage && !stage.hidden ? stage : null);
-    if (!host || !window.scrollBy || !document.createRange) return;
+    var work = $('work'), stage = $('ss-stage'), hosts = card ? [].concat(card) : [work && !work.hidden && work.getClientRects().length ? work : stage && !stage.hidden ? stage : null];
+    hosts = hosts.filter(function (e) { return !!e && e.getClientRects().length > 0; });
+    if (!hosts.length || !window.scrollBy || !document.createRange) return;
     pinSync();
-    var ih = window.innerHeight || document.documentElement.clientHeight, foot = bar ? Math.ceil(bar.getBoundingClientRect().height) : work && work.classList.contains('is-pinned') ? footCover() : 0, lo = card ? stuck('#regents:not([hidden]) .rg-bar') : topCover(), hi = ih - foot, boxes = [], keep = [], i;
+    var ih = window.innerHeight || document.documentElement.clientHeight, foot = bar ? Math.ceil(bar.getBoundingClientRect().height) : work && work.classList.contains('is-pinned') ? footCover() : 0, lo = card ? Math.max(topCover(), stuck('#regents:not([hidden]) .rg-bar')) : topCover(), hi = ih - foot, boxes = [], keep = [], i;
     var pinned = checkOrNext(), prow = bar ? bar : pinned && foot ? pinned.closest('.check-row') || pinned : null, near = function (r) { return r.height > 1 && r.width > 1 && r.bottom > lo - 100 && r.top < hi + 100; };
     var skip = function (e) { return !e.getClientRects().length || (prow && (prow === e || prow.contains(e))) || !!e.closest('.sr-only, svg'); };
-    Array.prototype.forEach.call(host.querySelectorAll('button:not(.gl-term):not(.row-del), input, textarea, summary, .row' + (card ? ', .find-line, .choice, .mode-note' : '')), function (e) {
+    var all = function (sel) { return hosts.reduce(function (l, e) { return l.concat(Array.prototype.slice.call(e.querySelectorAll(sel))); }, []); };
+    all('button:not(.gl-term):not(.row-del), input, textarea, summary, .row' + (card ? ', .find-line, .choice, .mode-note' : '')).forEach(function (e) {
       if (skip(e)) return;
       var r = e.getBoundingClientRect();
       if (near(r) && r.height < 170) boxes.push([r.top, r.bottom, e.classList.contains('row') || e.tagName === 'DIV' ? 2 : 3]);
     });
     // the words, line by line
     var range = document.createRange();
-    Array.prototype.forEach.call(host.querySelectorAll('#problem-line, #story-line, p, h3, h4, li'), function (e) {
+    all('#problem-line, #story-line, p, h3, h4, li').forEach(function (e) {
       if (skip(e) || e.closest('button') || e.querySelector('p, li')) return;
       range.selectNodeContents(e);
       Array.prototype.forEach.call(range.getClientRects(), function (r) { if (near(r) && r.height < 60) boxes.push([r.top + 2, r.bottom - (card ? 0 : 2), 1]); });   // (no tail of a letter at the window's top)
@@ -1996,7 +2005,7 @@
       for (i = 0; i < boxes.length; i++) { var a = boxes[i][0] - dy, b = boxes[i][1] - dy; if (((lo || card) && a < lo - 1 && b > lo + 1) || ((foot || card) && a < hi - 1 && b > hi + 1)) n += boxes[i][2]; }
       return n;
     };
-    var fits = function (dy) { return keep.every(function (k) { return k[0] - dy >= lo - 1 && k[1] - dy <= hi + (card && !bar ? -6 : 1); }); };
+    var fits = function (dy) { return keep.every(function (k) { return k[0] - dy >= lo - 1 && k[1] - dy <= hi + (card && !foot ? -6 : 1); }); };
     var best = 0, least = cuts(0), y = window.pageYOffset || 0, most = document.documentElement.scrollHeight - ih - y, d;
     for (d = 1; least && d <= 90; d++) {
       [d, -d].forEach(function (dy) { if (dy <= most && dy >= -y && fits(dy)) { var c = cuts(dy); if (c < least) { least = c; best = dy; } } });
@@ -6336,8 +6345,11 @@
     pathFocus(out.focus);
   }
   function pathFocus(target) {
-    if (target === 'next-step') { var b = $('path-next-step') || $('path-my-turn'); if (b) b.focus(); }
-    else if (target === 'my-turn') { var m = $('path-my-turn'); if (m) m.focus(); }
+    var go = target === 'next-step' ? $('path-next-step') || $('path-my-turn') : target === 'my-turn' ? $('path-my-turn') : null;
+    if (go) {   // the worked problem from its first words to its button ("Trail", step R8)
+      go.focus({ preventScroll: true });
+      modeLand($('path-watch-title'), go.closest('.mode__acts'), { clean: true });
+    }
     else if (target === 'sheet') {
       var i = state.lines.length - 1;
       for (var k = 0; k < state.lines.length; k++) if (!state.prefilled[k] && !String(state.lines[k] || '').trim()) { i = k; break; }
@@ -6345,10 +6357,10 @@
       // and continued (review finding 1a-9); a sheet too long for the screen keeps the empty line in view
       var pl = $('problem-line'), ln = $('line-' + i);
       if (pl && ln && pl.getClientRects().length) {
-        pl.scrollIntoView({ block: 'start' });
-        var lr = ln.getBoundingClientRect();
-        if (lr.bottom > window.innerHeight || lr.top < 0) ln.scrollIntoView({ block: 'nearest' });
         focusLine(i, { preventScroll: true });
+        modeLand(pl, $('btn-check') && $('btn-check').getClientRects().length ? $('btn-check') : ln, { lead: true });
+        var lr = ln.getBoundingClientRect();
+        if (lr.bottom > window.innerHeight - footCover() || lr.top < 0) ln.scrollIntoView({ block: 'nearest' });
       } else focusLine(i);
     }
   }
@@ -10061,8 +10073,10 @@
     if (o.top || a < lo) dy = a - lo;
     if (z - dy > hi) dy = fits || !o.lead ? z - hi : a - lo;
     if (Math.abs(dy) > 1) window.scrollBy(0, Math.round(dy));
-    if ($('work') && !$('work').hidden) landClean([from || null, end]);   // (nothing cut in two by the pinned Check)
-    else if (o.clean || Math.abs(dy) > 1) landClean([end], modeCard());   // (nor by the window's top, or a question's pinned row there)
+    // nothing cut in two by the pinned Check, a question's pinned row or the window's own edges
+    var sheet = $('work') && !$('work').hidden && $('work').getClientRects().length ? $('work') : null;
+    if (sheet) landClean([from || null, end], [modeCard(), sheet]);
+    else if (o.clean || Math.abs(dy) > 1) landClean([end], modeCard());
     pinSoon();
   }
   // One press answers one step (the check-up's rule, qcGuard, with its wait: diagnostic.quick.pressGuardMs). A press here
