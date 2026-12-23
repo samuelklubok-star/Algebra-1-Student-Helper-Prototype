@@ -330,3 +330,14 @@ Decided in the brief, for the steps still to come (each takes effect when its st
 - **Q7, a later line that does not follow says "look here next" ("mira aquí después").** A second "look again" made it look like two slips.
 - **Q7, the core page (switched off today) keeps its old way of clearing.** Its hints are built differently, and no student sees it now.
 - **Q7, the Check row stays at the bottom of the window whenever its own place is below it.** The step asked for this while the sheet is taller than the window. A short sheet low on the page has the same problem, so the rule is the same.
+- **Q2, "What you just practiced" is in the same closed box as the naming and the explaining.** It had a fold of its own with nearly the same name ("More about this problem"), and in Spanish the same name. One box is left, "More for this problem".
+- **Q2, a one-line solve offers neither naming nor explaining.** The number is `more.minLines` in `src/steps-config.js`. If explaining is the only thing the skill still lacks, the box opens even then, because without it the skill could not be finished there.
+- **Q2, the credit for the other skills a problem used still waits, whether the box is opened or not.** It lands when the student checks the naming, presses "Show the skills it used", or goes on, as before. Opening the box counts as nothing.
+- **Q2, on finished work the tools are gone, not gray.** The first key in any line brings them back in the space under the lines, so the line being typed does not move.
+- **Q2, the last question's focus is on "Finish today's session", not on the verdict's words.** A screen reader reads the words by themselves when they appear, as after every solve.
+- **Q2, when a reason or a meaning is still to write, the focus goes there first, and to Next once it is given.** On a phone it goes to the box's name, so the keyboard does not cover the verdict.
+- **Q2, that line 1 was done for the student is said once after the solve,** in the sentence beside the pips. The XP line, the kind line and the card gave it three more times.
+- **Q2, on a computer Next is pinned to the bottom of the window when a finished skill's block pushes it below.** A phone already did that. The save code stays above it.
+- **Q2, on a session's last question "How sure are you" and Check my work are pinned together on a computer.** With five lines or more they were under the window.
+- **Q2, the last problem of a teacher's link has no Next, so the focus goes to "That was the last problem from your teacher."**
+- **Q2, "One quick question: why do these go together?" on the like-terms path stays on the screen.** The step names only the naming and the explaining.
