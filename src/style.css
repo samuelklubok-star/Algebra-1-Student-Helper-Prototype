@@ -2897,9 +2897,9 @@ a { color: var(--go-ink); }
 /* step Q12: while a way to practice is on, the picker is one quiet line, "Pick something else", with no card of its own:
    over the way's card, on the words' own edge; on a wide page at the top of the right column. Open, the picker's card is
    back around it and the line is where it was. */
-.page--app #pick-panel[data-wide] #pick-fold > summary { min-height: 44px; padding: 0; border: 0; border-radius: var(--radius); background: none; }
-.page--app #pick-panel[data-wide] #pick-fold > summary:hover { background: none; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .25em; }
-.page--app #pick-panel[data-wide] #pick-fold[open] > summary { margin-bottom: var(--space-1); }
+.page--app #pick-panel[data-wide] .pick-fold > summary { min-height: 44px; padding: 0; border: 0; border-radius: var(--radius); background: none; }
+.page--app #pick-panel[data-wide] .pick-fold > summary:hover { background: none; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .25em; }
+.page--app #pick-panel[data-wide] .pick-fold[open] > summary { margin-bottom: var(--space-1); }
 .page--app #pick-panel[data-wide] { padding-block: 0 var(--space-3); }
 .page--app #pick-panel[data-wide]:has(> #pick-fold:not([open])) { padding-bottom: 0; border-color: transparent; background: none; box-shadow: none; }
 @media (max-width: 39.99rem) { .page--app #pick-panel[data-wide] { margin-inline: -16px; padding-inline: var(--space-4); border-inline: 0; border-radius: 0; box-shadow: none; } }

@@ -2252,9 +2252,9 @@ a { color: var(--go-ink); }
 .page--app #pick-panel .pick-fold[open] > summary { margin-bottom: var(--space-3); }
 .page--app #pick-panel .pick-fold__note { display: none; }
 .page--app #pick-panel .problems { grid-template-columns: minmax(0, 1fr); }
-.page--app #pick-panel[data-wide] #pick-fold > summary { min-height: 44px; padding: 0; border: 0; border-radius: var(--radius); background: none; }
-.page--app #pick-panel[data-wide] #pick-fold > summary:hover { background: none; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .25em; }
-.page--app #pick-panel[data-wide] #pick-fold[open] > summary { margin-bottom: var(--space-1); }
+.page--app #pick-panel[data-wide] .pick-fold > summary { min-height: 44px; padding: 0; border: 0; border-radius: var(--radius); background: none; }
+.page--app #pick-panel[data-wide] .pick-fold > summary:hover { background: none; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .25em; }
+.page--app #pick-panel[data-wide] .pick-fold[open] > summary { margin-bottom: var(--space-1); }
 .page--app #pick-panel[data-wide] { padding-block: 0 var(--space-3); }
 .page--app #pick-panel[data-wide]:has(> #pick-fold:not([open])) { padding-bottom: 0; border-color: transparent; background: none; box-shadow: none; }
 @media (max-width: 39.99rem) { .page--app #pick-panel[data-wide] { margin-inline: -16px; padding-inline: var(--space-4); border-inline: 0; border-radius: 0; box-shadow: none; } }
@@ -40002,9 +40002,8 @@ StepCheckBoot.add("app.js", (function () {
   function pfLine() { var f = $('pick-fold'), p = $('pick-panel'); return !!(PF.made && f && !f.open && pfOn() && pfIsMode(state.topic) && !p.hidden && f.getClientRects().length); }
   function pfBack() {
     if (!pfLine() || pfWork()) return;
-    var c = modeCard(), y = c ? c.getBoundingClientRect().top : 0;
     $('pick-fold').open = $('mode-fold').open = true;
-    if (c && window.scrollBy) window.scrollBy(0, Math.round(c.getBoundingClientRect().top - y));
+    wayLand();
   }
   function pfSessionCard() { var b = $('ss-box'); return !!(b && !b.hidden && b.getAttribute('data-mode') === 'session'); }
   function pfSync() {
@@ -40263,7 +40262,7 @@ StepCheckBoot.add("app.js", (function () {
     O.workOpen = true; O.open = true;
     if (state.topic !== 'custom') selectTopic('custom'); else renderAll();
     var b = $('custom-problem');
-    if (b) { pfReveal(b); b.focus(); }
+    if (b && !coreOn()) ownLand(); else if (b) { pfReveal(b); b.focus(); }
   }
 
   var STATUS = {
@@ -48061,7 +48060,7 @@ StepCheckBoot.add("app.js", (function () {
     wayLand(modeMain());
   }
   function wayLand(to, top) {
-    var card = modeCard(), panel = $('pick-panel'), over = !!card && !!panel && !panel.hidden && panel.getBoundingClientRect().bottom <= card.getBoundingClientRect().top + 1, line = over && pfLine(), from = card;
+    var card = modeCard(), panel = $('pick-panel'), over = !!card && !!panel && !panel.hidden && panel.getBoundingClientRect().bottom <= card.getBoundingClientRect().top + 1, line = over && (pfLine() || (pfOn() && !pfWork())), from = card;
     if (!card) return;
     if (line) {
       checkLook();
@@ -49530,6 +49529,7 @@ StepCheckBoot.add("app.js", (function () {
   function ssForm() {
     var box = $('ss-box'), v = ssView();
     if (!box || box.getAttribute('data-mode') !== 'session' || (v && v.paused) || SSN.declined || rgOn()) return 'strip';
+    if (pfOn() && pfIsMode(state.topic)) return 'strip';
     return openingNow() ? 'card' : 'strip';
   }
   function ssFormSync() {
@@ -50766,7 +50766,8 @@ StepCheckBoot.add("app.js", (function () {
     if (!b) return;
     pfReveal(b);
     b.focus({ preventScroll: true });
-    modeLandFit([document.querySelector('#own-form .mode__head'), $('own-title')], [$('own-use')], { top: !pickBeside() });
+    if (pfLine()) wayLand($('own-use'));
+    else modeLandFit([document.querySelector('#own-form .mode__head'), $('own-title')], [$('own-use')], { top: !pickBeside() });
   }
   function ownRedraw(focusId) {
     if (state.topic !== 'custom') return;

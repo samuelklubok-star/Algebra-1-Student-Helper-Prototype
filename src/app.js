@@ -1064,13 +1064,11 @@
     return true;
   }
   function pfLine() { var f = $('pick-fold'), p = $('pick-panel'); return !!(PF.made && f && !f.open && pfOn() && pfIsMode(state.topic) && !p.hidden && f.getClientRects().length); }
-  // "Find the mistake" looked through its skills and none has a round yet: the picker comes back, and the card stays where
-  // it is in the window
+  // "Find the mistake" looked through its skills and none has a round yet: the picker comes back, over the card
   function pfBack() {
     if (!pfLine() || pfWork()) return;
-    var c = modeCard(), y = c ? c.getBoundingClientRect().top : 0;
     $('pick-fold').open = $('mode-fold').open = true;
-    if (c && window.scrollBy) window.scrollBy(0, Math.round(c.getBoundingClientRect().top - y));
+    wayLand();
   }
   // today's session's card offers the session (not while it runs: then the whole panel is away)
   function pfSessionCard() { var b = $('ss-box'); return !!(b && !b.hidden && b.getAttribute('data-mode') === 'session'); }
@@ -1389,7 +1387,7 @@
     O.workOpen = true; O.open = true;
     if (state.topic !== 'custom') selectTopic('custom'); else renderAll();
     var b = $('custom-problem');
-    if (b) { pfReveal(b); b.focus(); }
+    if (b && !coreOn()) ownLand(); else if (b) { pfReveal(b); b.focus(); }   // (the card is what the student sees, as from any other way in)
   }
 
   // ---------------------------------------------------------------- the sheet
@@ -11044,9 +11042,10 @@
     wayLand(modeMain());
   }
   // Where a way to practice starts: its card at the top of the window, down to `to` (its filled button). Where the picker's
-  // line stands over the card (a phone) and there is room for both, the line is over it in the window.
+  // line stands over the card (a phone) and there is room for both, the line is over it in the window; so is the open
+  // picker over a card with nothing to work on yet.
   function wayLand(to, top) {
-    var card = modeCard(), panel = $('pick-panel'), over = !!card && !!panel && !panel.hidden && panel.getBoundingClientRect().bottom <= card.getBoundingClientRect().top + 1, line = over && pfLine(), from = card;
+    var card = modeCard(), panel = $('pick-panel'), over = !!card && !!panel && !panel.hidden && panel.getBoundingClientRect().bottom <= card.getBoundingClientRect().top + 1, line = over && (pfLine() || (pfOn() && !pfWork())), from = card;
     if (!card) return;
     if (line) {
       checkLook();
@@ -12856,6 +12855,7 @@
   function ssForm() {
     var box = $('ss-box'), v = ssView();
     if (!box || box.getAttribute('data-mode') !== 'session' || (v && v.paused) || SSN.declined || rgOn()) return 'strip';
+    if (pfOn() && pfIsMode(state.topic)) return 'strip';   // (step Q12: a way to practice is open, also one that leaves the sample as it is)
     return openingNow() ? 'card' : 'strip';
   }
   function ssFormSync() {
@@ -14384,7 +14384,8 @@
     if (!b) return;
     pfReveal(b);
     b.focus({ preventScroll: true });
-    modeLandFit([document.querySelector('#own-form .mode__head'), $('own-title')], [$('own-use')], { top: !pickBeside() });
+    if (pfLine()) wayLand($('own-use'));   // (step Q12: as every way to practice lands)
+    else modeLandFit([document.querySelector('#own-form .mode__head'), $('own-title')], [$('own-use')], { top: !pickBeside() });
   }
   // the box drawn again with the focus kept where it was (the AI coach turned off, a photo read)
   function ownRedraw(focusId) {
