@@ -8,6 +8,9 @@
  * "other") belongs to a skill, and no planned mistake reuses a catalog id.
  * Practice problems in src/problems.js: every problem lists 1 to 4 skill ids from the map, main skill first,
  * the main skill isn't "not-yet", and no other skill is already a prerequisite of the main skill.
+ * Short names (step Q16): every skill has a shortName here and in data/skills-es.json, the name a student reads on a
+ * card and in a sentence; checkShortNames() holds them to their rules (length, characters, never two that look alike,
+ * the same math in both languages). The long name stays for the drawer and the teacher.
  * Finally, docs/skill-map-review.md and docs/skill-map-engine-notes.md must match what
  * node scripts/skill-map-review.js would write now, and docs/tree-audit.md what node scripts/tree-audit.js would write.
  * Usage: node scripts/check-skills.js [path/to/skills.json]
@@ -32,6 +35,7 @@ const isStrList = (v) => Array.isArray(v) && v.every(isStr);
 const FIELDS = {
   id: (v) => isStr(v) && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(v),
   name: (v) => isStr(v) && v.trim() !== '',
+  shortName: (v) => isStr(v) && v.trim() !== '',
   unit: (v) => Object.prototype.hasOwnProperty.call(PREFIX, v),
   order: (v) => Number.isInteger(v) && v >= 1,
   standards: isStrList,
@@ -151,6 +155,80 @@ function checkCatalogCoverage(skills) {
   return errors;
 }
 
+/*
+ * The short student names (step Q16; the switch is tree.shortNames in src/tree-config.js). A name goes on a card, into
+ * a list joined by commas or semicolons, after a colon, at the start of a sentence and between quotation marks, so it
+ * holds no punctuation of its own. A little more room in Spanish.
+ */
+const SHORT = { en: 34, es: 40, words: 8 };
+// letters, numbers, spaces, the hyphen of "two-step" and the signs of math: no comma, semicolon, colon, period, question mark, quote or square bracket
+const SHORT_CHARS = /^[A-Za-zÁÉÍÓÚÑáéíóúüñ0-9 ()+−=/|√⁰¹²³⁴⁵⁶⁷⁸⁹-]+$/;
+// the teacher's words a struggling student should not have to know to find a skill (they stay in the long name)
+const TEACHER_WORDS = /\b(monomials?|interpret|identify|determine|justify|classify|evaluate whole|contexts?|real-world|situations?|coefficients? are|rationalize|compound|discriminant|conditional|marginal|explicit|parameters?|properties|property|algebraically|verbal|quantity|one-variable|two-variable|enrichment|monomios?|interpretar|identificar|justificar|clasificar|contexto|situación|racionalizar|compuesta|discriminante|condicionales|explícita|algebraicamente|propiedad)\b/i;
+const NEVER = /\b(wrong|incorrect|failed|tests?|scores?|exam|incorrect[oa]s?|equivocad[oa]s?|prueba|examen|nota|calificación|puntaje)\b/i;
+const plainWord = (w) => w.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/(?:es|s)$/, '');
+const LITTLE = new Set('a an the of in on to with from for is it if as by has and or then what where when which how at e y o el la los las un una de del en con por para que donde cuando cual cuanta como si al es se su'.split(' '));
+// the words that carry the meaning (no little words, no plurals, no accents), and the math as written without spaces
+function nameParts(name) {
+  const words = [], math = [];
+  name.split(' ').forEach((w) => { if (/[^A-Za-zÁÉÍÓÚÑáéíóúüñ-]/.test(w)) math.push(w); else if (w.length > 1 && !LITTLE.has(w.toLowerCase())) words.push(plainWord(w)); });
+  return { words, math: math.join('') };
+}
+function editDistance(a, b) {
+  let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    row = next;
+  }
+  return row[b.length];
+}
+// Two names look alike when no word tells them apart: the words that differ are close in spelling (a letter or two in a
+// short word, three in a long one), and so is the math ("x² + bx + c = 0" and "ax² + bx + c = 0").
+function lookAlike(a, b) {
+  const A = nameParts(a), B = nameParts(b);
+  const only = (x, y) => x.filter((w) => !y.includes(w));
+  const far = (list, other) => list.some((w) => w.length > 1 && other.every((o) => editDistance(w, o) > Math.min(3, Math.max(1, Math.floor(Math.max(w.length, o.length) / 3)))));
+  return !far(only(A.words, B.words), only(B.words, A.words)) && !far(only(B.words, A.words), only(A.words, B.words)) && editDistance(A.math, B.math) < 4;
+}
+const signsOf = (name) => (name.match(/[0-9()+−=/|√⁰¹²³⁴⁵⁶⁷⁸⁹]/g) || []).sort().join('');
+
+// skills: data/skills.json; es: data/skills-es.json. Returns the problems found, one line each.
+function checkShortNames(skills, es) {
+  const errors = [];
+  const list = skills.filter((s) => s && isStr(s.id));
+  ['en', 'es'].forEach((lang) => {
+    const get = (s) => (lang === 'en' ? s.shortName : (es[s.id] || {}).shortName);
+    const long = (s) => String(lang === 'en' ? s.name : (es[s.id] || {}).name || '').replace(/\s*\[enrichment\]$/, '');
+    const seen = new Map();
+    list.forEach((s) => {
+      const n = get(s), where = `${s.id} (${lang})`;
+      if (!isStr(n) || !n.trim()) { errors.push(`${where}: no short name`); return; }
+      if (n !== n.trim() || /  /.test(n)) errors.push(`${where}: the short name "${n}" has extra spaces`);
+      if (n.length > SHORT[lang]) errors.push(`${where}: the short name "${n}" has ${n.length} characters (at most ${SHORT[lang]})`);
+      if (n.split(' ').filter((w) => /[A-Za-zÁÉÍÓÚÑáéíóúüñ]{2}/.test(w)).length > SHORT.words) errors.push(`${where}: the short name "${n}" has more than ${SHORT.words} words`);
+      if (n.length > long(s).length) errors.push(`${where}: the short name "${n}" is longer than the long name`);
+      if (!SHORT_CHARS.test(n)) errors.push(`${where}: the short name "${n}" has punctuation or a sign a name can't hold`);
+      if (!/^[A-ZÁÉÍÓÚÑ]/.test(n) || /[a-záéíóúüñ] [A-ZÁÉÍÓÚÑ][a-záéíóúüñ]/.test(n)) errors.push(`${where}: the short name "${n}" is not in sentence case`);
+      if (NEVER.test(n)) errors.push(`${where}: the short name "${n}" uses a word a student should never read`);
+      if (TEACHER_WORDS.test(n)) errors.push(`${where}: the short name "${n}" uses a teacher's word (${n.match(TEACHER_WORDS)[0]})`);
+      if (/\d+\.[A-Z]|[A-Z]\.\d|[a-z]-[a-z]+-/.test(n)) errors.push(`${where}: the short name "${n}" looks like a standard or an id`);
+      const key = nameParts(n).words.join(' ') + '|' + nameParts(n).math;
+      if (seen.has(key)) errors.push(`${where}: the short name "${n}" is the same as ${seen.get(key)}'s`);
+      seen.set(key, s.id);
+    });
+    list.forEach((a, i) => list.slice(i + 1).forEach((b) => {
+      const x = get(a), y = get(b);
+      if (isStr(x) && isStr(y) && a.unit === b.unit && lookAlike(x, y)) errors.push(`${a.id} and ${b.id} (${lang}): "${x}" and "${y}" look alike`);
+    }));
+  });
+  list.forEach((s) => {
+    const n = es[s.id] && es[s.id].shortName;
+    if (isStr(n) && isStr(s.shortName) && signsOf(n) !== signsOf(s.shortName)) errors.push(`${s.id}: the math of "${n}" differs from "${s.shortName}"`);
+  });
+  return errors;
+}
+
 // Practice problems carry skills: [main skill, then the other skills the correct solution uses], 1 to 4 ids.
 const MAX_PROBLEM_SKILLS = 4;
 function checkProblems(problems, skills) {
@@ -187,6 +265,13 @@ function main() {
     try { notes = JSON.parse(fs.readFileSync(notesFile, 'utf8')); } catch (e) { errors.push(`can't read skill-engine-notes.json: ${e.message}`); }
     Object.keys(notes).forEach((id) => { if (!ids.has(id)) errors.push(`skill-engine-notes.json: "${id}" is not a skill id`); });
   }
+  // The short names in both languages (data/skills-es.json sits beside the map)
+  const esFile = path.join(path.dirname(FILE), 'skills-es.json');
+  if (Array.isArray(skills) && fs.existsSync(esFile)) {
+    let es = {};
+    try { es = JSON.parse(fs.readFileSync(esFile, 'utf8')); } catch (e) { errors.push(`can't read skills-es.json: ${e.message}`); }
+    checkShortNames(skills, es).forEach((e) => errors.push(e));
+  }
   // The generated review documents must match the data (run node scripts/skill-map-review.js after editing it).
   if (!errors.length && FILE === path.resolve(DEFAULT_FILE)) {
     const review = require('./skill-map-review.js');
@@ -217,4 +302,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { check, checkProblems, checkCatalogCoverage };
+module.exports = { check, checkProblems, checkCatalogCoverage, checkShortNames, lookAlike, SHORT };
