@@ -122,22 +122,24 @@ ITEMS.forEach((it, i) => checkOne(it.story ? 'word' : 'checkup', 'item ' + i + '
 // the questions the quick check-up and its region checks can ask (items, and a skill's own bank problems where it has none)
 const SQ = SIM.setup(null), asked = {};
 [SQ.Q].concat(SQ.regions).forEach((Q) => Object.keys(Q.chains).forEach((b) => Q.chains[b].forEach((id) => (Q.items[id] || []).forEach((it) => { asked[it.key] = it; }))));
-let qcOffered = 0, qcSteps = 0, qcPlain = 0, qcTwo = 0, qcPlainProof = 0;
+let qcWords = 0, qcOffered = 0, qcSteps = 0, qcPlain = 0, qcTwo = 0, qcPlainProof = 0;
 const qcKinds = { plain: {}, two: {} };
 Object.keys(asked).forEach((k) => {
-  const it = asked[k], b = A.build({ text: it.text, where: 'checkup' }, C), P = S.analyzeProblem(it.text), plain = A.plainCheckup(P, C, { story: it.story || null });
+  const it = asked[k], b = A.build({ text: it.text, story: it.story || null, storyEs: it.storyEs || null, where: 'checkup' }, C), P = S.analyzeProblem(it.text), plain = A.plainCheckup(P, C, { story: it.story || null });
   if (b.ok) qcOffered++;
   ok(typeof it.lines === 'number' && it.lines >= 1, 'check-up question ' + k + ': it knows how many lines its worked solution has');
   if (it.lines > 1) qcSteps++;
   // a plain question goes straight to the answer box (the proof still asks for a step when it has more lines); every
   // other kind keeps own words and the pick
-  ok(plain === C.checkupPlain.includes(P.kind), 'check-up question ' + k + ': plain exactly when its kind is ' + C.checkupPlain.join(' or ') + ' (' + P.kind + ')');
-  ok(!it.story, 'check-up question ' + k + ': the quick check-up asks no story (a story is never plain)');
+  ok(plain === (C.checkupPlain.includes(P.kind) && !it.story), 'check-up question ' + k + ': plain exactly when its kind is ' + C.checkupPlain.join(' or ') + ' and it is no story (' + P.kind + ')');
+  // since step A2 a skill's own question may be asked in words, only when its item says so (`ask`); it is never plain
+  if (it.story) { const src = ITEMS.find((x) => x.text === it.text && x.story === it.story); qcWords++; ok(!!src && src.ask === true && !plain, 'check-up question ' + k + ': a question in words is one its item marks (ask), and it is not plain'); }
   if (plain) { qcPlain++; if (it.lines > 1) qcPlainProof++; } else if (b.ok) qcTwo++;
   const g = plain ? qcKinds.plain : qcKinds.two;
   g[P.kind] = (g[P.kind] || 0) + 1;
 });
 ok(qcPlain > 0 && qcTwo > 0 && qcPlain + qcTwo <= Object.keys(asked).length, 'the check-up has plain questions and questions with the two steps (' + qcPlain + ' plain, ' + qcTwo + ' with the two steps)');
+ok(qcWords > 0, 'the check-up asks some questions in words (' + qcWords + ')');
 ok(qcTwo < qcOffered, 'fewer check-up questions get the two steps than before (' + qcTwo + ' of ' + qcOffered + ')');
 // the right choice by its position: never always the same place
 const positions = [0, 0, 0];

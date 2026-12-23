@@ -34,7 +34,7 @@ ok(config && config.perSkill >= 1 && config.skillProblems >= config.perSkill && 
 let printableSkills = 0, none = [];
 skills.forEach((s) => {
   const g = PR.pick([s.id], D.problems, { n: config.skillProblems, seed: 7, kindOf }, config);
-  const own = D.problems.filter((p) => p.skills[0] === s.id && config.skipKinds.indexOf(kindOf(p)) < 0);
+  const own = D.problems.filter((p) => p.skills[0] === s.id && !p.warmOnly && config.skipKinds.indexOf(kindOf(p)) < 0);   // (never a warm-up, step A2)
   if (!own.length) { none.push(s.id); ok(g.length === 0, s.id + ': no printable problem, no group', g); return; }
   printableSkills++;
   const ids = g[0].ids;
@@ -101,9 +101,12 @@ const exitFits = (p) => (p.story ? p.story : p.text).length <= EX.maxChars && p.
 let exitSkills = 0, longestEs = 0;
 skills.forEach((s) => {
   const t = PR.exitPick([s.id], D.problems, { seed: 9, kindOf }, config);
-  const fit = D.problems.filter((p) => p.skills[0] === s.id && p.solution && p.solution.length && config.skipKinds.indexOf(kindOf(p)) < 0 && exitFits(p));
+  // (a warm-up, step A2, is never on paper: a ticket asks the skill's own question, so a skill whose questions are tables
+  // in words has fewer that fit)
+  const fit = D.problems.filter((p) => p.skills[0] === s.id && !p.warmOnly && p.solution && p.solution.length && config.skipKinds.indexOf(kindOf(p)) < 0 && exitFits(p));
   ok(t.length === Math.min(EX.problems, fit.length), s.id + ': the exit ticket has min(problems, the skill\'s problems that fit) of them', { got: t.length, fit: fit.length });
   if (t.length) exitSkills++;
+  ok(t.every((x) => !byId[x.id].warmOnly) && (t.length > 0 || !D.problems.some((p) => p.warmOnly && p.skills[0] === s.id)), s.id + ': no warm-up on a ticket, and a skill that has some still gets a ticket', t);
   ok(t.every((x) => x.skill === s.id && byId[x.id] && byId[x.id].skills[0] === s.id && exitFits(byId[x.id]) && config.skipKinds.indexOf(kindOf(byId[x.id])) < 0), s.id + ': each its own, printable, short enough for half a page', t);
   ok(new Set(t.map((x) => x.id)).size === t.length, s.id + ': no problem twice on a ticket');
   t.forEach((x) => { longestEs = Math.max(longestEs, esWords(byId[x.id]).length); });

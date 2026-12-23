@@ -37,8 +37,10 @@ cat.ids.forEach((id) => {
   ok(o.every((pid) => byId[pid] && byId[pid].skills[0] === id), 'skillOrder holds only problems whose main skill is ' + id);
   for (let i = 1; i < o.length; i++) {
     const a = byId[o[i - 1]], b = byId[o[i]];
-    ok(PG.problemLevel(a) <= PG.problemLevel(b), 'levels never go down in ' + id, [o[i - 1], o[i]]);
-    if (PG.problemLevel(a) === PG.problemLevel(b)) ok(!(a.story && !b.story), 'plain before story within a level in ' + id, [o[i - 1], o[i]]);
+    // (the warm-ups, `warmOnly`, step A2: after every problem that counts, easiest first among themselves)
+    ok(!(a.warmOnly && !b.warmOnly), 'a problem that counts never comes after a warm-up in ' + id, [o[i - 1], o[i]]);
+    if (!!a.warmOnly === !!b.warmOnly) ok(PG.problemLevel(a) <= PG.problemLevel(b), 'levels never go down in ' + id, [o[i - 1], o[i]]);
+    if (!!a.warmOnly === !!b.warmOnly && PG.problemLevel(a) === PG.problemLevel(b)) ok(!(a.story && !b.story), 'plain before story within a level in ' + id, [o[i - 1], o[i]]);
   }
   if (o.length && byId[o[0]].story) storyFirst++;
   // Next never leaves the skill: from any problem, the next one is in the same list

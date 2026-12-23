@@ -766,4 +766,4 @@ T['exp-compare-growth'] = [
   } }
 ];
 
-module.exports = { T };
+module.exports = { T, helpers: { mc, mcStory } };

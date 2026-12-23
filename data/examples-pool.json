@@ -1652,57 +1652,69 @@
   "func-avg-rate": [
    {
     "level": "easy",
-    "problem": "Simplify (32 − 2)/(6 − 1)",
+    "problem": "Simplify (97 − 41)/(12 − 5)",
+    "story": "A plant is 41 mm tall on day 5 and 97 mm tall on day 12. How fast does it grow on average?",
+    "storyEs": "Una planta mide 41 mm el día 5 y 97 mm el día 12. ¿Qué tan rápido crece en promedio?",
     "steps": [
      {
-      "line": "30/5",
-      "move": "simplify-number",
-      "why": "Work out one number: a fraction, a product, a sum.",
-      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+      "line": "56/7",
+      "move": "read-table",
+      "why": "It grew 56 mm, and that took 7 days.",
+      "whyEs": "Creció 56 mm, y tardó 7 días."
      },
      {
-      "line": "6",
-      "move": "simplify-number",
-      "why": "Work out one number: a fraction, a product, a sum.",
-      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+      "line": "8",
+      "move": "unit-rate",
+      "why": "Divide to get the change for one day: 8 mm a day.",
+      "whyEs": "Divide para tener el cambio de un día: 8 mm por día."
      }
     ],
     "pool": true
    },
    {
     "level": "typical",
-    "problem": "Simplify (7 − 22)/(5 − 2)",
+    "problem": "Simplify ((7² + 13) − (4² + 13))/(7 − 4)",
+    "story": "Let f(x) = x² + 13. What is the average rate of change of f from x = 4 to x = 7?",
+    "storyEs": "Sea f(x) = x² + 13. ¿Cuál es la tasa de cambio promedio de f de x = 4 a x = 7?",
     "steps": [
      {
-      "line": "−15/3",
-      "move": "simplify-number",
-      "why": "Work out one number: a fraction, a product, a sum.",
-      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+      "line": "(62 − 29)/(7 − 4)",
+      "move": "substitute",
+      "why": "Find both outputs first: f(7) is 62 and f(4) is 29.",
+      "whyEs": "Primero halla las dos salidas: f(7) es 62 y f(4) es 29."
      },
      {
-      "line": "−5",
+      "line": "33/3",
       "move": "simplify-number",
-      "why": "Work out one number: a fraction, a product, a sum.",
-      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+      "why": "The output changes by 33 while the input changes by 3.",
+      "whyEs": "La salida cambia 33 mientras la entrada cambia 3."
+     },
+     {
+      "line": "11",
+      "move": "simplify-number",
+      "why": "On average f goes up by 11 for each step of 1 in x.",
+      "whyEs": "En promedio f sube 11 por cada paso de 1 en x."
      }
     ],
     "pool": true
    },
    {
     "level": "harder",
-    "problem": "Simplify (8 − 5)/(6 − 0)",
+    "problem": "Simplify (19 − 82)/(13 − 6)",
+    "story": "A tank holds 82 gallons at minute 6 and 19 gallons at minute 13. What is the average rate of change?",
+    "storyEs": "Un tanque tiene 82 galones en el minuto 6 y 19 galones en el minuto 13. ¿Cuál es la tasa de cambio promedio?",
     "steps": [
      {
-      "line": "3/6",
-      "move": "substitute",
-      "why": "Put a number or an expression in place of the letter.",
-      "whyEs": "Pon un número o una expresión en lugar de la letra."
+      "line": "−63/7",
+      "move": "read-table",
+      "why": "Later take away earlier, top and bottom: the water went down by 63 in 7 minutes.",
+      "whyEs": "Lo de después menos lo de antes, arriba y abajo: el agua bajó 63 en 7 minutos."
      },
      {
-      "line": "1/2",
+      "line": "−9",
       "move": "simplify-number",
-      "why": "Work out one number: a fraction, a product, a sum.",
-      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+      "why": "The rate is negative because the amount goes down.",
+      "whyEs": "La tasa es negativa porque la cantidad baja."
      }
     ],
     "pool": true
@@ -1770,51 +1782,63 @@
   "linf-slope-points": [
    {
     "level": "easy",
-    "problem": "Simplify (21 − 1)/(5 − 1)",
+    "problem": "Simplify (71 − 17)/(13 − 7)",
+    "story": "A line passes through (7, 17) and (13, 71). What is its slope?",
+    "storyEs": "Una recta pasa por (7, 17) y (13, 71). ¿Cuál es su pendiente?",
     "steps": [
      {
-      "line": "20/4",
+      "line": "54/6",
       "move": "substitute",
-      "why": "Put a number or an expression in place of the letter.",
-      "whyEs": "Pon un número o una expresión en lugar de la letra."
+      "why": "From one point to the other, y goes up 54 while x goes up 6.",
+      "whyEs": "De un punto al otro, y sube 54 mientras x sube 6."
      },
      {
-      "line": "5",
+      "line": "9",
       "move": "simplify-number",
-      "why": "Work out one number: a fraction, a product, a sum.",
-      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+      "why": "Slope is the change in y for each step of 1 in x.",
+      "whyEs": "La pendiente es el cambio en y por cada paso de 1 en x."
      }
     ],
     "pool": true
    },
    {
     "level": "typical",
-    "problem": "Simplify (1 − 7)/(4 − 2)",
+    "problem": "Simplify (43 − 85)/(18 − 12)",
+    "story": "The table of a line shows x: 12, 18, 24 and y: 85, 43, 1. What is its slope?",
+    "storyEs": "La tabla de una recta muestra x: 12, 18, 24 e y: 85, 43, 1. ¿Cuál es su pendiente?",
     "steps": [
      {
-      "line": "−6/2",
-      "move": "simplify-number",
-      "why": "Work out one number: a fraction, a product, a sum.",
-      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+      "line": "−42/6",
+      "move": "read-table",
+      "why": "Look at both rows: y drops by 42 each time x goes up by 6.",
+      "whyEs": "Mira las dos filas: y baja 42 cada vez que x sube 6."
      },
      {
-      "line": "−3",
+      "line": "−7",
       "move": "simplify-number",
-      "why": "Work out one number: a fraction, a product, a sum.",
-      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+      "why": "x moves by 6, not by 1, so divide by 6.",
+      "whyEs": "x avanza 6, no 1, así que divide entre 6."
      }
     ],
     "pool": true
    },
    {
     "level": "harder",
-    "problem": "Simplify (2 − (−3))/(−2 − (−4))",
+    "problem": "Simplify (17 − (−16))/(11 − (−13))",
+    "story": "A line passes through (−13, −16) and (11, 17). What is its slope?",
+    "storyEs": "Una recta pasa por (−13, −16) y (11, 17). ¿Cuál es su pendiente?",
     "steps": [
      {
-      "line": "5/2",
+      "line": "33/24",
       "move": "substitute",
-      "why": "Put a number or an expression in place of the letter.",
-      "whyEs": "Pon un número o una expresión en lugar de la letra."
+      "why": "Taking away a negative adds: 17 + 16 on top, 11 + 13 on the bottom.",
+      "whyEs": "Restar un negativo es sumar: 17 + 16 arriba, 11 + 13 abajo."
+     },
+     {
+      "line": "11/8",
+      "move": "simplify-number",
+      "why": "33 and 24 both divide by 3.",
+      "whyEs": "33 y 24 se dividen los dos entre 3."
      }
     ],
     "pool": true
@@ -1823,57 +1847,61 @@
   "linf-horizontal-vertical": [
    {
     "level": "easy",
-    "problem": "Simplify (6 − 6)/(6 − 2)",
+    "problem": "Graph x = 13.",
     "steps": [
      {
-      "line": "0/4",
-      "move": "simplify-number",
-      "why": "Work out one number: a fraction, a product, a sum.",
-      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+      "line": "(13, 0)",
+      "move": "graph",
+      "why": "Every point on this line has x = 13. This one is on the x-axis.",
+      "whyEs": "Todos los puntos de esta recta tienen x = 13. Este está en el eje x."
      },
      {
-      "line": "0",
-      "move": "simplify-number",
-      "why": "Work out one number: a fraction, a product, a sum.",
-      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+      "line": "through (13, 0) and (13, 11)",
+      "lineEs": "por (13, 0) y (13, 11)",
+      "move": "graph",
+      "why": "Keep x at 13 and change y. The line goes straight up, so its slope is undefined.",
+      "whyEs": "Deja x en 13 y cambia y. La recta va recta hacia arriba, así que su pendiente no está definida."
      }
     ],
     "pool": true
    },
    {
     "level": "typical",
-    "problem": "Simplify (−8 − (−8))/(3 − (−2))",
+    "problem": "Graph y = −14.",
     "steps": [
      {
-      "line": "0/5",
-      "move": "simplify-number",
-      "why": "Work out one number: a fraction, a product, a sum.",
-      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+      "line": "(0, −14)",
+      "move": "graph",
+      "why": "Every point on this line has y = −14. This one is on the y-axis.",
+      "whyEs": "Todos los puntos de esta recta tienen y = −14. Este está en el eje y."
      },
      {
-      "line": "0",
-      "move": "simplify-number",
-      "why": "Work out one number: a fraction, a product, a sum.",
-      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+      "line": "through (0, −14) and (11, −14)",
+      "lineEs": "por (0, −14) y (11, −14)",
+      "move": "graph",
+      "why": "Keep y at −14 and change x. The line is flat, so its slope is 0.",
+      "whyEs": "Deja y en −14 y cambia x. La recta es plana, así que su pendiente es 0."
      }
     ],
     "pool": true
    },
    {
     "level": "harder",
-    "problem": "Simplify (35 − 35)/(7 − 3)",
+    "problem": "Solve k + 6 = −17",
+    "story": "A line with slope 0 passes through (12, −17) and (23, k + 6). What is k?",
+    "storyEs": "Una recta de pendiente 0 pasa por (12, −17) y (23, k + 6). ¿Cuánto vale k?",
     "steps": [
      {
-      "line": "0/4",
-      "move": "simplify-number",
-      "why": "Work out one number: a fraction, a product, a sum.",
-      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+      "line": "k + 6 = −17",
+      "move": "write-equation",
+      "why": "Slope 0 means the line is flat, so both points have the same y.",
+      "whyEs": "Pendiente 0 quiere decir que la recta es plana, así que los dos puntos tienen la misma y."
      },
      {
-      "line": "0",
-      "move": "simplify-number",
-      "why": "Work out one number: a fraction, a product, a sum.",
-      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+      "line": "k = −23",
+      "move": "undo-add-sub",
+      "why": "Take 6 away from both sides to get k alone.",
+      "whyEs": "Resta 6 de los dos lados para dejar k sola."
      }
     ],
     "pool": true
@@ -1882,63 +1910,75 @@
   "linf-point-on-line": [
    {
     "level": "easy",
-    "problem": "Evaluate 5x + 2 for x = 5",
+    "problem": "Evaluate 11x − 17 for x = 12",
+    "story": "The point (12, k) is on the line y = 11x − 17. What is k?",
+    "storyEs": "El punto (12, k) está en la recta y = 11x − 17. ¿Cuánto vale k?",
     "steps": [
      {
-      "line": "5(5) + 2",
+      "line": "11(12) − 17",
       "move": "substitute",
-      "why": "Put a number or an expression in place of the letter.",
-      "whyEs": "Pon un número o una expresión en lugar de la letra."
+      "why": "A point is on the line when its x and y make the equation true. Put in x = 12.",
+      "whyEs": "Un punto está en la recta cuando su x y su y hacen cierta la ecuación. Pon x = 12."
      },
      {
-      "line": "27",
-      "move": "substitute",
-      "why": "Put a number or an expression in place of the letter.",
-      "whyEs": "Pon un número o una expresión en lugar de la letra."
+      "line": "132 − 17",
+      "move": "multiply-signed",
+      "why": "11 times 12 is 132.",
+      "whyEs": "11 por 12 es 132."
+     },
+     {
+      "line": "115",
+      "move": "add-signed",
+      "why": "So the point is (12, 115).",
+      "whyEs": "Entonces el punto es (12, 115)."
      }
     ],
     "pool": true
    },
    {
     "level": "typical",
-    "problem": "Evaluate 5x + 3 for x = −2",
+    "problem": "Solve 11(13) + 12y = 311",
+    "story": "The point (13, y) is on the line 11x + 12y = 311. What is y?",
+    "storyEs": "El punto (13, y) está en la recta 11x + 12y = 311. ¿Cuánto vale y?",
     "steps": [
      {
-      "line": "5(−2) + 3",
-      "move": "substitute",
-      "why": "Put a number or an expression in place of the letter.",
-      "whyEs": "Pon un número o una expresión en lugar de la letra."
+      "line": "143 + 12y = 311",
+      "move": "simplify-number",
+      "why": "The point is on the line, so its x goes in place of x: 11 times 13 is 143.",
+      "whyEs": "El punto está en la recta, así que su x va en lugar de x: 11 por 13 es 143."
      },
      {
-      "line": "−10 + 3",
-      "move": "substitute",
-      "why": "Put a number or an expression in place of the letter.",
-      "whyEs": "Pon un número o una expresión en lugar de la letra."
+      "line": "12y = 168",
+      "move": "undo-add-sub",
+      "why": "Take 143 away from both sides.",
+      "whyEs": "Resta 143 de los dos lados."
      },
      {
-      "line": "−7",
-      "move": "substitute",
-      "why": "Put a number or an expression in place of the letter.",
-      "whyEs": "Pon un número o una expresión en lugar de la letra."
+      "line": "y = 14",
+      "move": "undo-mult-div",
+      "why": "Divide both sides by 12.",
+      "whyEs": "Divide los dos lados entre 12."
      }
     ],
     "pool": true
    },
    {
     "level": "harder",
-    "problem": "Simplify 3(6) + 4(5)",
+    "problem": "Solve 13k + 19 = −124",
+    "story": "The point (13, −124) is on the line y = kx + 19. What is k?",
+    "storyEs": "El punto (13, −124) está en la recta y = kx + 19. ¿Cuánto vale k?",
     "steps": [
      {
-      "line": "18 + 20",
-      "move": "substitute",
-      "why": "Put a number or an expression in place of the letter.",
-      "whyEs": "Pon un número o una expresión en lugar de la letra."
+      "line": "13k = −143",
+      "move": "undo-add-sub",
+      "why": "With x = 13 and y = −124 the line says 13k + 19 = −124. Take 19 away from both sides.",
+      "whyEs": "Con x = 13 y y = −124 la recta dice 13k + 19 = −124. Resta 19 de los dos lados."
      },
      {
-      "line": "38",
-      "move": "simplify-number",
-      "why": "Work out one number: a fraction, a product, a sum.",
-      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+      "line": "k = −11",
+      "move": "undo-mult-div",
+      "why": "Divide both sides by 13.",
+      "whyEs": "Divide los dos lados entre 13."
      }
     ],
     "pool": true
@@ -2148,57 +2188,45 @@
   "exp-interpret-params": [
    {
     "level": "easy",
-    "problem": "Simplify (1.18 − 1) · 100",
+    "problem": "Simplify 1.37 − 1",
+    "story": "A colony has y = 460(1.37)^t ants after t weeks. What is the growth rate each week, as a decimal?",
+    "storyEs": "Una colonia tiene y = 460(1.37)^t hormigas después de t semanas. ¿Cuál es la tasa de crecimiento cada semana, como decimal?",
     "steps": [
      {
-      "line": "0.18 · 100",
-      "move": "percent-decimal",
-      "why": "Divide the percent by 100 before you multiply.",
-      "whyEs": "Divide el porcentaje entre 100 antes de multiplicar."
-     },
-     {
-      "line": "18",
-      "move": "percent-decimal",
-      "why": "Divide the percent by 100 before you multiply.",
-      "whyEs": "Divide el porcentaje entre 100 antes de multiplicar."
+      "line": "0.37",
+      "move": "interpret",
+      "why": "In 1.37 the 1 keeps all the ants. The 0.37 is what is added each week.",
+      "whyEs": "En 1.37 el 1 conserva todas las hormigas. El 0.37 es lo que se suma cada semana."
      }
     ],
     "pool": true
    },
    {
     "level": "typical",
-    "problem": "Simplify (1 − 0.88) · 100",
+    "problem": "Simplify 1 − 0.71",
+    "story": "A drum is worth y = 640(0.71)^t dollars after t years. What part of its value does it lose each year?",
+    "storyEs": "Un tambor vale y = 640(0.71)^t dólares después de t años. ¿Qué parte de su valor pierde cada año?",
     "steps": [
      {
-      "line": "0.12 · 100",
-      "move": "percent-decimal",
-      "why": "Divide the percent by 100 before you multiply.",
-      "whyEs": "Divide el porcentaje entre 100 antes de multiplicar."
-     },
-     {
-      "line": "12",
-      "move": "percent-decimal",
-      "why": "Divide the percent by 100 before you multiply.",
-      "whyEs": "Divide el porcentaje entre 100 antes de multiplicar."
+      "line": "0.29",
+      "move": "interpret",
+      "why": "0.71 of the value stays each year. The rest of the whole, 1, is what it loses.",
+      "whyEs": "Cada año se queda 0.71 del valor. Lo que falta para el total, 1, es lo que pierde."
      }
     ],
     "pool": true
    },
    {
     "level": "harder",
-    "problem": "Simplify 1 + 3/100",
+    "problem": "Simplify 1 − 0.53",
+    "story": "A battery has 870 units of charge and loses 53% each day, so y = 870(b)^t after t days. What is b?",
+    "storyEs": "Una batería tiene 870 unidades de carga y pierde un 53% cada día, así que y = 870(b)^t después de t días. ¿Cuánto vale b?",
     "steps": [
      {
-      "line": "1 + 0.03",
+      "line": "0.47",
       "move": "percent-decimal",
-      "why": "Divide the percent by 100 before you multiply.",
-      "whyEs": "Divide el porcentaje entre 100 antes de multiplicar."
-     },
-     {
-      "line": "1.03",
-      "move": "percent-decimal",
-      "why": "Divide the percent by 100 before you multiply.",
-      "whyEs": "Divide el porcentaje entre 100 antes de multiplicar."
+      "why": "53% is 0.53. The factor is what stays each day, so take 0.53 away from 1.",
+      "whyEs": "53% es 0.53. El factor es lo que se queda cada día, así que resta 0.53 de 1."
      }
     ],
     "pool": true
@@ -2207,69 +2235,69 @@
   "exp-evaluate": [
    {
     "level": "easy",
-    "problem": "Simplify 500(1.2)²",
+    "problem": "Evaluate 70(4)^x for x = 2",
     "steps": [
      {
-      "line": "500(1.44)",
-      "move": "power",
-      "why": "Multiply the base by itself as many times as the exponent says.",
-      "whyEs": "Multiplica la base por sí misma tantas veces como dice el exponente."
+      "line": "70(4)²",
+      "move": "substitute",
+      "why": "Put 2 in place of x.",
+      "whyEs": "Pon 2 en lugar de x."
      },
      {
-      "line": "720",
+      "line": "70(16)",
+      "move": "power",
+      "why": "The power comes first, and it is only on the 4.",
+      "whyEs": "La potencia va primero, y solo es del 4."
+     },
+     {
+      "line": "1120",
       "move": "multiply-signed",
-      "why": "Multiply or divide numbers that may be negative.",
-      "whyEs": "Multiplica o divide números que pueden ser negativos."
+      "why": "Then multiply by the number in front.",
+      "whyEs": "Luego multiplica por el número de delante."
      }
     ],
     "pool": true
    },
    {
     "level": "typical",
-    "problem": "Evaluate 900(0.9)^x for x = 2",
+    "problem": "Evaluate 650(1.4)^t for t = 3",
     "steps": [
      {
-      "line": "900(0.9)²",
+      "line": "650(1.4)³",
       "move": "substitute",
-      "why": "Put a number or an expression in place of the letter.",
-      "whyEs": "Pon un número o una expresión en lugar de la letra."
+      "why": "Put 3 in place of t.",
+      "whyEs": "Pon 3 en lugar de t."
      },
      {
-      "line": "900(0.81)",
+      "line": "650(2.744)",
       "move": "power",
-      "why": "Multiply the base by itself as many times as the exponent says.",
-      "whyEs": "Multiplica la base por sí misma tantas veces como dice el exponente."
+      "why": "Work out the power first: 1.4 · 1.4 · 1.4.",
+      "whyEs": "Primero calcula la potencia: 1.4 · 1.4 · 1.4."
      },
      {
-      "line": "729",
-      "move": "power",
-      "why": "Multiply the base by itself as many times as the exponent says.",
-      "whyEs": "Multiplica la base por sí misma tantas veces como dice el exponente."
+      "line": "1783.6",
+      "move": "multiply-signed",
+      "why": "Then multiply by the starting amount, 650.",
+      "whyEs": "Luego multiplica por la cantidad inicial, 650."
      }
     ],
     "pool": true
    },
    {
     "level": "harder",
-    "problem": "Evaluate 50(2)^t for t = 4",
+    "problem": "Evaluate 730(0.86)^t for t = 4. Round to the nearest hundredth.",
     "steps": [
      {
-      "line": "50(2)⁴",
+      "line": "730(0.86)⁴",
       "move": "substitute",
-      "why": "Put a number or an expression in place of the letter.",
-      "whyEs": "Pon un número o una expresión en lugar de la letra."
+      "why": "Put 4 in place of t.",
+      "whyEs": "Pon 4 en lugar de t."
      },
      {
-      "line": "50(16)",
-      "move": "power",
-      "why": "Multiply the base by itself as many times as the exponent says.",
-      "whyEs": "Multiplica la base por sí misma tantas veces como dice el exponente."
-     },
-     {
-      "line": "800",
-      "move": "power",
-      "why": "Multiply the base by itself as many times as the exponent says.",
-      "whyEs": "Multiplica la base por sí misma tantas veces como dice el exponente."
+      "line": "399.32",
+      "move": "multiply-signed",
+      "why": "Keep every digit until here, then round once to the place the problem asks for.",
+      "whyEs": "Conserva todos los dígitos hasta aquí y luego redondea una sola vez al lugar que pide el problema."
      }
     ],
     "pool": true
@@ -2396,39 +2424,66 @@
   "seq-identify-type": [
    {
     "level": "easy",
-    "problem": "Simplify 9 − 7",
+    "problem": "Is the sequence 14, 23, 32, 41, … arithmetic or geometric?",
     "steps": [
      {
-      "line": "2",
-      "move": "add-signed",
-      "why": "Add or subtract numbers that may be negative.",
-      "whyEs": "Suma o resta números que pueden ser negativos."
+      "line": "23 − 14 = 9, 32 − 23 = 9, 41 − 32 = 9",
+      "move": "compare",
+      "why": "Subtract each term from the next one. The change is 9 every time.",
+      "whyEs": "Resta cada término del siguiente. El cambio es 9 cada vez."
+     },
+     {
+      "line": "arithmetic",
+      "lineEs": "aritmética",
+      "move": "classify",
+      "why": "The same number is added each time, so the sequence is arithmetic.",
+      "whyEs": "Se suma el mismo número cada vez, así que la sucesión es aritmética."
      }
     ],
     "pool": true
    },
    {
     "level": "typical",
-    "problem": "Simplify 20/4",
+    "problem": "Is the sequence 8, 56, 392, … arithmetic or geometric?",
     "steps": [
      {
-      "line": "5",
-      "move": "simplify-number",
-      "why": "Work out one number: a fraction, a product, a sum.",
-      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+      "line": "56 − 8 = 48, 392 − 56 = 336",
+      "move": "compare",
+      "why": "The changes are 48 and then 336, so the same number is not added each time.",
+      "whyEs": "Los cambios son 48 y luego 336, así que no se suma el mismo número cada vez."
+     },
+     {
+      "line": "56/8 = 7, 392/56 = 7",
+      "move": "compare",
+      "why": "Now divide each term by the one before it. The answer is 7 both times.",
+      "whyEs": "Ahora divide cada término entre el anterior. Da 7 las dos veces."
+     },
+     {
+      "line": "geometric",
+      "lineEs": "geométrica",
+      "move": "classify",
+      "why": "Each term is multiplied by the same number, so the sequence is geometric.",
+      "whyEs": "Cada término se multiplica por el mismo número, así que la sucesión es geométrica."
      }
     ],
     "pool": true
    },
    {
     "level": "harder",
-    "problem": "Simplify 8/32",
+    "problem": "Is the sequence 96, 81, 66, 51, … arithmetic or geometric?",
     "steps": [
      {
-      "line": "1/4",
-      "move": "simplify-number",
-      "why": "Work out one number: a fraction, a product, a sum.",
-      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+      "line": "81 − 96 = −15, 66 − 81 = −15, 51 − 66 = −15",
+      "move": "compare",
+      "why": "The terms go down. Subtract each term from the next one: the change is −15 every time.",
+      "whyEs": "Los términos bajan. Resta cada término del siguiente: el cambio es −15 cada vez."
+     },
+     {
+      "line": "arithmetic",
+      "lineEs": "aritmética",
+      "move": "classify",
+      "why": "Going down by the same number is still adding the same number, −15. It is arithmetic.",
+      "whyEs": "Bajar siempre lo mismo también es sumar el mismo número, −15. Es aritmética."
      }
     ],
     "pool": true
@@ -3544,57 +3599,63 @@
   "quad-discriminant": [
    {
     "level": "easy",
-    "problem": "Simplify (−4)² − 4(2)(1)",
+    "problem": "Simplify (13)² − 4(1)(11)",
+    "story": "What is the discriminant of x² + 13x + 11 = 0?",
+    "storyEs": "¿Cuál es el discriminante de x² + 13x + 11 = 0?",
     "steps": [
      {
-      "line": "16 − 8",
+      "line": "169 − 44",
       "move": "power",
-      "why": "Multiply the base by itself as many times as the exponent says.",
-      "whyEs": "Multiplica la base por sí misma tantas veces como dice el exponente."
+      "why": "Read the equation: a is 1, b is 13 and c is 11. Then b² is 169 and 4ac is 44.",
+      "whyEs": "Lee la ecuación: a es 1, b es 13 y c es 11. Entonces b² es 169 y 4ac es 44."
      },
      {
-      "line": "8",
+      "line": "125",
       "move": "simplify-number",
-      "why": "Work out one number: a fraction, a product, a sum.",
-      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+      "why": "125 is more than 0, so the equation has two real solutions.",
+      "whyEs": "125 es mayor que 0, así que la ecuación tiene dos soluciones reales."
      }
     ],
     "pool": true
    },
    {
     "level": "typical",
-    "problem": "Simplify (7)² − 4(3)(−4)",
+    "problem": "Simplify (11)² − 4(6)(−12)",
+    "story": "What is the discriminant of 6x² + 11x − 12 = 0?",
+    "storyEs": "¿Cuál es el discriminante de 6x² + 11x − 12 = 0?",
     "steps": [
      {
-      "line": "49 + 48",
+      "line": "121 + 288",
       "move": "power",
-      "why": "Multiply the base by itself as many times as the exponent says.",
-      "whyEs": "Multiplica la base por sí misma tantas veces como dice el exponente."
+      "why": "c is −12, and its minus sign comes along: −4 · 6 · (−12) is +288.",
+      "whyEs": "c es −12, y su signo menos va con él: −4 · 6 · (−12) es +288."
      },
      {
-      "line": "97",
+      "line": "409",
       "move": "simplify-number",
-      "why": "Work out one number: a fraction, a product, a sum.",
-      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+      "why": "409 is more than 0, so there are two real solutions.",
+      "whyEs": "409 es mayor que 0, así que hay dos soluciones reales."
      }
     ],
     "pool": true
    },
    {
     "level": "harder",
-    "problem": "Simplify (1)² − 4(4)(6)",
+    "problem": "Simplify (−13)² − 4(7)(15)",
+    "story": "What is the discriminant of 7x² − 13x = −15?",
+    "storyEs": "¿Cuál es el discriminante de 7x² − 13x = −15?",
     "steps": [
      {
-      "line": "1 − 96",
+      "line": "169 − 420",
       "move": "power",
-      "why": "Multiply the base by itself as many times as the exponent says.",
-      "whyEs": "Multiplica la base por sí misma tantas veces como dice el exponente."
+      "why": "First make one side 0: 7x² − 13x + 15 = 0. So c is 15, and (−13)² is 169.",
+      "whyEs": "Primero deja un lado en 0: 7x² − 13x + 15 = 0. Entonces c es 15, y (−13)² es 169."
      },
      {
-      "line": "−95",
+      "line": "−251",
       "move": "simplify-number",
-      "why": "Work out one number: a fraction, a product, a sum.",
-      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+      "why": "−251 is less than 0, so there are no real solutions.",
+      "whyEs": "−251 es menor que 0, así que no hay soluciones reales."
      }
     ],
     "pool": true
@@ -3603,57 +3664,71 @@
   "quad-axis-vertex": [
    {
     "level": "easy",
-    "problem": "Simplify −(−8)/(2 · 1)",
+    "problem": "Find the vertex of y = x² − 26x + 180",
     "steps": [
      {
-      "line": "8/2",
+      "line": "x = 13",
       "move": "substitute",
-      "why": "Put a number or an expression in place of the letter.",
-      "whyEs": "Pon un número o una expresión en lugar de la letra."
+      "why": "The vertex sits on the axis x = −b/(2a). Here b is −26 and a is 1, so 26/2.",
+      "whyEs": "El vértice está en el eje x = −b/(2a). Aquí b es −26 y a es 1, así que 26/2."
      },
      {
-      "line": "4",
+      "line": "y = 11",
       "move": "simplify-number",
-      "why": "Work out one number: a fraction, a product, a sum.",
-      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+      "why": "Put 13 back in for x: 169 − 338 + 180.",
+      "whyEs": "Pon 13 en lugar de x: 169 − 338 + 180."
+     },
+     {
+      "line": "(13, 11)",
+      "move": "plot",
+      "why": "The vertex is the point with that x and that y.",
+      "whyEs": "El vértice es el punto con esa x y esa y."
      }
     ],
     "pool": true
    },
    {
     "level": "typical",
-    "problem": "Simplify −(−7)/(2 · 3)",
+    "problem": "Simplify −(−132)/(2 · 6)",
+    "story": "You fold the graph of y = 6x² − 132x + 17 along x = k, and the two halves match. What is k?",
+    "storyEs": "Doblas la gráfica de y = 6x² − 132x + 17 por x = k, y las dos mitades coinciden. ¿Cuánto vale k?",
     "steps": [
      {
-      "line": "7/6",
+      "line": "132/12",
       "move": "substitute",
-      "why": "Put a number or an expression in place of the letter.",
-      "whyEs": "Pon un número o una expresión en lugar de la letra."
+      "why": "The fold is the axis of symmetry, x = −b/(2a), with a = 6 and b = −132.",
+      "whyEs": "El doblez es el eje de simetría, x = −b/(2a), con a = 6 y b = −132."
+     },
+     {
+      "line": "11",
+      "move": "simplify-number",
+      "why": "So the graph folds along x = 11.",
+      "whyEs": "Entonces la gráfica se dobla por x = 11."
      }
     ],
     "pool": true
    },
    {
     "level": "harder",
-    "problem": "Evaluate x² − 6x + 1 for x = 3",
+    "problem": "Find the vertex of y = −5x² − 130x − 832",
     "steps": [
      {
-      "line": "(3)² − 6(3) + 1",
+      "line": "x = −13",
       "move": "substitute",
-      "why": "Put a number or an expression in place of the letter.",
-      "whyEs": "Pon un número o una expresión en lugar de la letra."
+      "why": "−b/(2a) is 130/(−10), so watch both minus signs.",
+      "whyEs": "−b/(2a) es 130/(−10), así que cuida los dos signos menos."
      },
      {
-      "line": "9 − 18 + 1",
-      "move": "power",
-      "why": "Multiply the base by itself as many times as the exponent says.",
-      "whyEs": "Multiplica la base por sí misma tantas veces como dice el exponente."
-     },
-     {
-      "line": "−8",
+      "line": "y = 13",
       "move": "simplify-number",
-      "why": "Work out one number: a fraction, a product, a sum.",
-      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+      "why": "Put −13 in for x: −845 + 1690 − 832.",
+      "whyEs": "Pon −13 en lugar de x: −845 + 1690 − 832."
+     },
+     {
+      "line": "(−13, 13)",
+      "move": "plot",
+      "why": "a is negative, so this is the highest point.",
+      "whyEs": "a es negativa, así que este es el punto más alto."
      }
     ],
     "pool": true
@@ -3757,57 +3832,63 @@
   "stat-mean-median": [
    {
     "level": "easy",
-    "problem": "Simplify (71 + 78 + 98 + 93)/4",
+    "problem": "Find the median of 47, 21, 68, 33, 59.",
     "steps": [
      {
-      "line": "340/4",
+      "line": "21, 33, 47, 59, 68",
       "move": "compute-statistic",
-      "why": "Find a number that describes the data, like the mean.",
-      "whyEs": "Halla un número que describe los datos, como la media."
+      "why": "The median is the middle number, so put the list in order first.",
+      "whyEs": "La mediana es el número del medio, así que primero ordena la lista."
      },
      {
-      "line": "85",
-      "move": "simplify-number",
-      "why": "Work out one number: a fraction, a product, a sum.",
-      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+      "line": "median = 47",
+      "move": "compute-statistic",
+      "why": "Two numbers are below 47 and two are above it.",
+      "whyEs": "Hay dos números antes de 47 y dos después."
      }
     ],
     "pool": true
    },
    {
     "level": "typical",
-    "problem": "Simplify (4 + 8 + 13 + 19 + 1)/5",
+    "problem": "Find the mean of 113, 146, 122, 131.",
     "steps": [
      {
-      "line": "45/5",
+      "line": "113 + 146 + 122 + 131 = 512",
       "move": "compute-statistic",
-      "why": "Find a number that describes the data, like the mean.",
-      "whyEs": "Halla un número que describe los datos, como la media."
+      "why": "The mean shares the total equally, so find the total first.",
+      "whyEs": "La media reparte el total en partes iguales, así que primero halla el total."
      },
      {
-      "line": "9",
-      "move": "simplify-number",
-      "why": "Work out one number: a fraction, a product, a sum.",
-      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+      "line": "mean = 512/4 = 128",
+      "move": "compute-statistic",
+      "why": "There are 4 numbers, so divide the total by 4.",
+      "whyEs": "Hay 4 números, así que divide el total entre 4."
      }
     ],
     "pool": true
    },
    {
     "level": "harder",
-    "problem": "Simplify (21 + 26 + 11 + 32 + 14 + 28)/6",
+    "problem": "Find the mean and the median of 118, 44, 73, 109.",
     "steps": [
      {
-      "line": "132/6",
+      "line": "mean = 344/4 = 86",
       "move": "compute-statistic",
-      "why": "Find a number that describes the data, like the mean.",
-      "whyEs": "Halla un número que describe los datos, como la media."
+      "why": "The numbers add up to 344, and there are 4 of them.",
+      "whyEs": "Los números suman 344, y son 4."
      },
      {
-      "line": "22",
-      "move": "simplify-number",
-      "why": "Work out one number: a fraction, a product, a sum.",
-      "whyEs": "Calcula un número: una fracción, un producto, una suma."
+      "line": "44, 73, 109, 118",
+      "move": "compute-statistic",
+      "why": "For the median, put the list in order.",
+      "whyEs": "Para la mediana, ordena la lista."
+     },
+     {
+      "line": "mean = 86, median = 91",
+      "move": "compute-statistic",
+      "why": "Two numbers are in the middle, 73 and 109. The median is halfway between them.",
+      "whyEs": "Hay dos números en el medio, 73 y 109. La mediana está justo entre los dos."
      }
     ],
     "pool": true
@@ -3816,45 +3897,63 @@
   "stat-two-way-table": [
    {
     "level": "easy",
-    "problem": "Simplify 5/50",
+    "problem": "Simplify 170 − (31 + 47 + 53)",
+    "story": "A two-way table of 170 songs shows 31 old rock songs, 47 new rock songs and 53 old jazz songs. How many are new jazz songs?",
+    "storyEs": "Una tabla de doble entrada de 170 canciones muestra 31 de rock viejo, 47 de rock nuevo y 53 de jazz viejo. ¿Cuántas son de jazz nuevo?",
     "steps": [
      {
-      "line": "1/10",
-      "move": "compute-statistic",
-      "why": "Find a number that describes the data, like the mean.",
-      "whyEs": "Halla un número que describe los datos, como la media."
+      "line": "170 − 131",
+      "move": "read-table",
+      "why": "The four boxes add up to 170. The three we know add up to 131.",
+      "whyEs": "Las cuatro casillas suman 170. Las tres que conocemos suman 131."
+     },
+     {
+      "line": "39",
+      "move": "simplify-number",
+      "why": "What is left is the new jazz songs.",
+      "whyEs": "Lo que falta son las canciones de jazz nuevo."
      }
     ],
     "pool": true
    },
    {
     "level": "typical",
-    "problem": "Simplify (13 + 20)/60",
+    "problem": "Simplify 34/(34 + 51 + 43 + 42)",
+    "story": "A shelter has 34 young dogs, 51 old dogs, 43 young cats and 42 old cats. What fraction of all the animals are young dogs?",
+    "storyEs": "Un refugio tiene 34 perros jóvenes, 51 perros viejos, 43 gatos jóvenes y 42 gatos viejos. ¿Qué fracción de todos los animales son perros jóvenes?",
     "steps": [
      {
-      "line": "33/60",
-      "move": "compute-statistic",
-      "why": "Find a number that describes the data, like the mean.",
-      "whyEs": "Halla un número que describe los datos, como la media."
+      "line": "34/170",
+      "move": "read-table",
+      "why": "\"Of all the animals\" means the whole table, so add the four boxes: 170.",
+      "whyEs": "\"De todos los animales\" es la tabla completa, así que suma las cuatro casillas: 170."
      },
      {
-      "line": "11/20",
+      "line": "1/5",
       "move": "compute-statistic",
-      "why": "Find a number that describes the data, like the mean.",
-      "whyEs": "Halla un número que describe los datos, como la media."
+      "why": "34 goes into 170 five times.",
+      "whyEs": "34 cabe cinco veces en 170."
      }
     ],
     "pool": true
    },
    {
     "level": "harder",
-    "problem": "Simplify 20/50",
+    "problem": "Simplify (57 + 79)/(57 + 113 + 79 + 151)",
+    "story": "A store sells 57 red hats, 113 blue hats, 79 red scarves and 151 blue scarves. What part of everything it sells is red, as a decimal?",
+    "storyEs": "Una tienda vende 57 gorros rojos, 113 gorros azules, 79 bufandas rojas y 151 bufandas azules. ¿Qué parte de todo lo que vende es roja, como decimal?",
     "steps": [
      {
-      "line": "0.4",
+      "line": "136/400",
+      "move": "read-table",
+      "why": "Red is two boxes, 57 and 79. Everything is all four boxes, 400.",
+      "whyEs": "Lo rojo son dos casillas, 57 y 79. Todo son las cuatro casillas, 400."
+     },
+     {
+      "line": "0.34",
       "move": "compute-statistic",
-      "why": "Find a number that describes the data, like the mean.",
-      "whyEs": "Halla un número que describe los datos, como la media."
+      "why": "Divide the part by the whole to get a decimal.",
+      "whyEs": "Divide la parte entre el total para tener un decimal."
      }
     ],
     "pool": true
@@ -3863,39 +3962,69 @@
   "stat-conditional-association": [
    {
     "level": "easy",
-    "problem": "Simplify 6/20",
+    "problem": "Simplify 34/(34 + 51)",
+    "story": "A shelter has 34 young dogs, 51 old dogs, 43 young cats and 42 old cats. What fraction of the dogs are young?",
+    "storyEs": "Un refugio tiene 34 perros jóvenes, 51 perros viejos, 43 gatos jóvenes y 42 gatos viejos. ¿Qué fracción de los perros es joven?",
     "steps": [
      {
-      "line": "3/10",
+      "line": "34/85",
+      "move": "read-table",
+      "why": "\"Of the dogs\" means only the dogs count: 34 + 51 is 85.",
+      "whyEs": "\"De los perros\" quiere decir que solo cuentan los perros: 34 + 51 es 85."
+     },
+     {
+      "line": "2/5",
       "move": "compute-statistic",
-      "why": "Find a number that describes the data, like the mean.",
-      "whyEs": "Halla un número que describe los datos, como la media."
+      "why": "34 and 85 both divide by 17.",
+      "whyEs": "34 y 85 se dividen los dos entre 17."
      }
     ],
     "pool": true
    },
    {
     "level": "typical",
-    "problem": "Simplify 6/36",
+    "problem": "Simplify 57/(57 + 133)",
+    "story": "A store sells 57 red hats, 19 blue hats, 133 red scarves and 31 blue scarves. Of the red things, what part are hats, as a decimal?",
+    "storyEs": "Una tienda vende 57 gorros rojos, 19 gorros azules, 133 bufandas rojas y 31 bufandas azules. De las cosas rojas, ¿qué parte son gorros, como decimal?",
     "steps": [
      {
-      "line": "1/6",
+      "line": "57/190",
+      "move": "read-table",
+      "why": "\"Of the red things\" means only red counts: 57 + 133 is 190.",
+      "whyEs": "\"De las cosas rojas\" quiere decir que solo cuenta lo rojo: 57 + 133 es 190."
+     },
+     {
+      "line": "0.3",
       "move": "compute-statistic",
-      "why": "Find a number that describes the data, like the mean.",
-      "whyEs": "Halla un número que describe los datos, como la media."
+      "why": "Divide the part by that total to get a decimal.",
+      "whyEs": "Divide la parte entre ese total para tener un decimal."
      }
     ],
     "pool": true
    },
    {
     "level": "harder",
-    "problem": "Simplify 4/20",
+    "problem": "Simplify 147/(147 + 63) − 171/(171 + 129)",
+    "story": "147 of 210 day trips and 171 of 300 night trips are on time. By how much is being on time more common in the day?",
+    "storyEs": "147 de 210 viajes de día y 171 de 300 viajes de noche llegan a tiempo. ¿Por cuánto es más común llegar a tiempo de día?",
     "steps": [
      {
-      "line": "0.2",
+      "line": "147/210 − 171/300",
+      "move": "read-table",
+      "why": "The groups have different sizes, so compare parts, not counts.",
+      "whyEs": "Los grupos tienen distinto tamaño, así que compara partes, no cantidades."
+     },
+     {
+      "line": "0.7 − 0.57",
       "move": "compute-statistic",
-      "why": "Find a number that describes the data, like the mean.",
-      "whyEs": "Halla un número que describe los datos, como la media."
+      "why": "Write each part as a decimal.",
+      "whyEs": "Escribe cada parte como decimal."
+     },
+     {
+      "line": "0.13",
+      "move": "simplify-number",
+      "why": "The parts are not the same, so time of day and being on time look linked.",
+      "whyEs": "Las partes no son iguales, así que la hora y llegar a tiempo parecen estar relacionadas."
      }
     ],
     "pool": true

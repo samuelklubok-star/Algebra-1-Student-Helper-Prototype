@@ -141,7 +141,7 @@ this one describes the layout at more length, file by file. If they disagree, th
   and 3x − (2x + 1), 2(x + 4) + 1x and 4(x + 2) − 1x, 12/3·2 and 12·2/3, and (x³)² and (x²)³ are not. Not caught:
   problems the engine can't read are the same only with the same text ("Find x: …"); ½x and 0.5x, a retype padded
   with arithmetic (10 + 10 for 20), and a step's worth of rewriting, read as other problems. Two bank problems block each other only when `sameProblem` says
-  so (none of the 1,351 today, `test/steps.js`). The spent XP keys and `nmCheck`'s refusal are
+  so (none of the 1,450 today, `test/steps.js`). The spent XP keys and `nmCheck`'s refusal are
   defense in depth. A one-skill problem waits too (hiding the note would tell that no other skill was used); after a
   reveal the line always shows, even with the main skill alone, and takes focus (the title, `tabindex="-1"`, is the
   fallback); the redraw is quiet (`liveQuiet`: the card and the feedback box are `aria-live="off"` for a moment), so it is
@@ -614,7 +614,8 @@ this one describes the layout at more length, file by file. If they disagree, th
   (`exampleShape`; `shapeOf` reads `takeMore`, `subNeg`, `negStart` from a number-only line of two numbers; one extra
   example in `data/examples.json` `extra`, shown only for its shape); `steps-config.js` `slipMoves` names the move an
   example for a slip must show. Hint 1 on a number-only sign slip asks about the number written (`numberQuestion`,
-  `kh-number-sign-q`). Hint 4: `guided` ends with the move's name; the sentence after it is the move's description,
+  `kh-number-sign-q`), only when that number is the right one with the other sign (`otherSign`, step A2: −15 − 2 written
+  as −13 keeps the catalog's question), and never quotes a lone sign. Hint 4: `guided` ends with the move's name; the sentence after it is the move's description,
   nothing for a move in `guided.nameOnly`, or on a number-only line of two numbers one sentence built from the line
   (`StepCheckSteps.numberStep`, `guided-from-left` / `guided-from-right`), through the leak guard.
   (5) The AI coach: `aiHint` also asks `src/brief.js` `fixIn` (`aiFix`), and a hint that writes out a line the engine
@@ -736,7 +737,7 @@ this one describes the layout at more length, file by file. If they disagree, th
   line before the slip checks out; two other catalog labels from the main skill's `commonMistakes`, or failing that the
   skills directly under it, that are fair: not mapped from the flagged line's tags, not on the hand-checked
   `find.confusable` lists, not in `find.notChoices`; labels, hint and line numbers pass the leak guard in English and,
-  with `opts.es`, Spanish; a corrected line the engine accepts): 474 items in 85 skills today (`node test/find.js`
+  with `opts.es`, Spanish; a corrected line the engine accepts): 510 items in 90 skills today (`node test/find.js`
   prints the table). `find.loose` may also name one problem by its id. `has()`, `pick()`, `choices()`, `checkFix()` (the
   typed line after the lines before the slip, by `StepCheck.check`; a line that only says an earlier line or the problem
   again, as written or with the sides of its equation swapped, is "same": not a fix and not a try), `fresh()` (a bank problem of the same skill whose worked solution uses the same move),
@@ -1611,7 +1612,7 @@ this one describes the layout at more length, file by file. If they disagree, th
   out), the closing data (one sentence, never a count), the teacher's data and words (the tutor-only line), the quest
   counts, scripted and random students, the `ss-` words in both languages, ES5. Prints the table of full, shortened
   and no sessions per kind of student.
-- `src/glossary.js`, `data/glossary.json` – "Math words you can tap" (six improvements, Part 1, item 2): 46 terms in
+- `src/glossary.js`, `data/glossary.json` – "Math words you can tap" (six improvements, Part 1, item 2): 48 terms in
   English and Spanish, each with the forms that match, a one-sentence meaning and a tiny example ("range" has two
   entries: the data meaning and the function meaning). `mark(text, lang, {data, seen})` cuts one block of text into
   pieces, `{text}` or `{text, term}`, that always join back to the text: whole words only, the longest term first, the
@@ -2100,6 +2101,31 @@ this one describes the layout at more length, file by file. If they disagree, th
   files differ from what it writes. Never edit the pool by hand. A template's `steps` (an array, or a function of the
   candidate) names the move of each solution line, setup line included, for its worked example; without it the
   template's `moves` are spread over the lines in order (a guess past the list).
+  A worked line never pads the work (`test/content.js`: no added 0, no 0 or 1 to multiply by that the question does not
+  hold, no line said twice). A bank line whose answer is words ("median = 13", "geometric") is English data; the page
+  writes it through `mathLine(line, problemText)` / `pageLine` (`src/app.js`), which on the Spanish page gives
+  `src/examples.js` `esLine`'s words, the ones the engine reads the same way (`test/examples.js`, `E2E_ONLY=es-lines`).
+  The skill's own question (step A2; rule 11 of `docs/content-prompts.md`): `scripts/content-templates-a2.js` holds the
+  templates of twelve skills whose older problems were often bare arithmetic ("Simplify 14 − 5" for "arithmetic or
+  geometric"): `seq-identify-type`, `stat-two-way-table`, `stat-conditional-association`, `stat-mean-median`,
+  `func-avg-rate`, `linf-slope-points`, `linf-horizontal-vertical`, `linf-point-on-line`, `exp-interpret-params`,
+  `exp-evaluate`, `quad-discriminant`, `quad-axis-vertex`. They are drawn after every older template, each skill from its
+  own stream (`own: true`), so no older problem's number or text moved. A template that only hands over arithmetic is
+  marked `warmOnly: true` (never by a text pattern): its pool problems carry the flag, it writes no check-up item, and
+  the problem is a warm-up. A warm-up is practice that counts toward nothing: `src/app.js` (`warmUpNow`) sends `warmOnly`
+  on its events, `src/progress.js` then keeps only the flagged check and the order, credits no skill of its steps, and
+  `catalog()` lists it in `warm` and leaves it out of `canFinish`; it is no step of today's quest; the band says why beside its pips (`band-why-warm`)
+  and the strip's line is `strip-warm`; naming its skills is not offered; "Practice this skill", "Next problem" and
+  the teacher's list put it after the problems that count. No plan asks one: the check-up and its quick form, the unlock check, the Quick
+  review, "Today's session", a teacher's link to a skill (`src/links.js`), the teacher's warm-up link (`src/warmup.js`; its
+  name in the teacher's list ends "(practice only)") and the print pack. `practiceOnly: true` keeps a guessable form
+  out of the check-up items; `ask: true` on an item lets the quick check-up ask it in words (`qcWords`, on step R6's cards too: the example, the question and "Want to try one anyway?"; `qcLong` measures those words); a question in words never puts its hidden arithmetic on the page. The
+  engine reads "arithmetic or geometric?" (the classify type `sequence`, `clSequence`; a catch-all slip there has hint words
+  of its own, the `kh-seq-` keys, which never say "arithmetic"; `slipName` gives a slip in the setup of a question answered
+  with a number the name `mt-word-setup-number`, "the numbers the question needs": it has no equation to match) and, on a word problem, more of a
+  student's own side work: values and parts the target names in `[uses …]` markup (`readUses`), "f(4) = 18", and
+  a, b, c read off a quadratic (`storyGivens`). `test/content.js` fails when a problem of numbers alone counts for a skill
+  that is not on its short list, or when one of the twelve has fewer than three problems that count.
 - `data/moves.json` – the moves (small steps, part 1): one name for each kind of change from one line to the next
   (distribute, combine like terms, undo adding or subtracting, ...), English and Spanish, used by hints, menus, examples
   and the tree. Each skill lists its moves (`moves` in `data/skills.json`, written by `scripts/skill-moves.js`). Every
@@ -2284,7 +2310,7 @@ npm run check        # build + engine tests + browser tests
                      # (first: npx playwright install --with-deps chromium)
 npm run test:e2e                               # build + browser tests only (about 15 minutes)
 E2E_ONLY=find node test/e2e.js                 # one browser section alone, after a build. The names: aria, both,
-                     # asking, cardcode, classes, explorer, find, lost, gloss, handoff, natural, own, pacing, quick, regents, review, school, links, links-plus, print, print-more, reteach, brief, regents-day, save-line, learn, small, selfhost, guess, keep, regents-link, measure, session, shipped, size, speak, teacher-app, teacher-look, trail, used, win,
+                     # asking, cardcode, es-lines, classes, explorer, find, lost, gloss, handoff, natural, own, pacing, quick, regents, review, school, links, links-plus, print, print-more, reteach, brief, regents-day, save-line, learn, small, selfhost, guess, keep, regents-link, measure, session, shipped, size, speak, teacher-app, teacher-look, trail, used, win,
                      # usedcredit, tree-trail, tree-review, fixes and fixes-…, look-…, feel-1-1 to feel-1-5, feel-2-1 to feel-2-5, feel-3-1
                      # to feel-3-4, feel-4-1 to feel-4-15, dec-1, dec-3, dec-6, dec-7, dec-9 (the E2E_ONLY === lines near the end of
                      # test/e2e.js are the list)

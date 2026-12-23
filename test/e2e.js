@@ -2082,6 +2082,38 @@ async function quickChecks(browser) {
     await page.click('#qc-region-go');
     const rs = await qcScreen(page);
     ok('quick: "Check this region": the same cards along that region\'s chain, under its name', rs.kind === 'card' && QC_CFG.spine.number.includes(rs.skill) && (await text(page, '.qc-region')) === 'Quick check: Numbers and roots', JSON.stringify(rs));
+    // (step A2) a region whose first skill is asked in words: the card's example and the question are the sentence a student
+    // reads, in the page's language, and the arithmetic behind it is nowhere on the page, for a screen reader neither
+    for (const L of [{ q: '', word: 'story', vp: null }, { q: '?lang=es', word: 'storyEs', vp: { width: 320, height: 800 } }]) {
+      const W = await newPage(browser, { mode: 'quick', query: L.q, viewport: L.vp }), wp = W.page;
+      for (const [u, want] of [['sequences', 'seq-identify-type'], ['linear-functions', 'linf-slope-points']]) {
+        await treeOpen(wp, QC_CFG.spine[u][0]);
+        await wp.click('#qc-region-go');
+        let met = null;
+        for (let i = 0; i < 12 && !met; i++) {
+          const sc = await qcScreen(wp);
+          if (sc.kind === 'card') {
+            const k = await wp.evaluate(() => (document.getElementById('qc-sample') || { dataset: {} }).dataset.key || ''), it = QC_ITEMS[Number((/:(\d+)$/.exec(k) || [])[1])];
+            const sample = it && it.ask ? { said: (await text(wp, '#qc-sample')) === it[L.word], hidden: await wp.evaluate((t) => document.getElementById('tree-diag').innerHTML.indexOf(t) >= 0, it.text.replace(/^\w+ /, '')) } : null;
+            await wp.click(i === 0 || sc.skill === want ? '#qc-can' : '#qc-not-sure');   // (the first card is the easy one; not sure on another skill is a step down the chain)
+            const q = await qcScreen(wp);
+            if (q.kind !== 'question') continue;   // (the first card is the easy one: "I can do this" goes on to the next card)
+            const qi = QC_ITEMS[Number((/:(\d+)$/.exec(q.key || '') || [])[1])];
+            if (qi && qi.ask) met = { skill: q.skill, sample, said: (await text(wp, '#qc-problem')) === qi[L.word], hidden: await wp.evaluate((t) => document.getElementById('tree-diag').innerHTML.indexOf(t) >= 0, qi.text.replace(/^\w+ /, '')), words: qi[L.word], wide: await wp.evaluate(() => document.documentElement.scrollWidth > window.innerWidth) };
+            await qcRight(wp);
+          } else if (sc.kind === 'question') await qcRight(wp);
+          else if (sc.kind === 'anyway') await wp.click('#qc-skip');
+          else if (sc.kind === 'end') await wp.click('#qc-next');
+          else break;
+        }
+        ok('quick' + (L.q ? ', Spanish at 320 px' : '') + ': the ' + u + ' region check asks ' + (met && met.skill) + ' in words ("' + (met && met.words) + '"), its example too, and never shows the arithmetic behind them',
+          !!met && met.said && !met.hidden && !met.wide && (!met.sample || (met.sample.said && !met.sample.hidden)), JSON.stringify(met));
+        if (await wp.$('#qc-stop')) await wp.click('#qc-stop');
+        if (await wp.$('#qc-close')) await wp.click('#qc-close');
+      }
+      ok('quick' + (L.q ? ', Spanish' : '') + ': no page errors (questions in words)', W.errors.length === 0, W.errors.join(' | '));
+      await W.ctx.close();
+    }
     await page.click('#qc-stop');
     await page.click('#qc-resume');
     const rk = await qcScreen(page);
@@ -4408,9 +4440,10 @@ async function usedChecks(browser) {
     await usOffer({ p: 'Solve 2x + y = 4 for y', lines: LIT_Y }, { p: 'Solve 2x + y = 4 for x', lines: LIT_X }, '"… for y" then "… for x"', true);
     await usOffer({ p: 'Factor 6x + 9', lines: ['3(2x + 3)'] }, { p: 'Simplify 6x + 9', lines: ['6x + 9'] }, '"Factor 6x + 9" then "Simplify 6x + 9"', true);
     // pool-exp-evaluate-2 is "Simplify 900(0.9)²" and the story pool-exp-evaluate-4 evaluates 900(0.9)^t for t = 2
-    // (review finding 2-15 regenerated exp-evaluate; the pair before was -5 and the story -1)
+    // (review finding 2-15 regenerated exp-evaluate; the pair before was -5 and the story -1). Since step A2 the first is a
+    // warm-up, on which naming the skills is not offered (the win checks), so the same problem is typed in here
     const EV2 = PDATA.problems.find((p) => p.id === 'pool-exp-evaluate-2').solution;
-    await usOffer({ bank: ['number', 'pool-exp-evaluate-2'], lines: EV2 }, { bank: ['word', 'pool-exp-evaluate-4'], lines: EV2 }, 'bank pool-exp-evaluate-2, then the story pool-exp-evaluate-4 with the same numbers', true);
+    await usOffer({ p: 'Simplify 900(0.9)²', lines: EV2 }, { bank: ['word', 'pool-exp-evaluate-4'], lines: EV2 }, '"Simplify 900(0.9)²", then the story pool-exp-evaluate-4 with the same numbers', true);
     const EV = ['60(1.5)³', '60(3.375)', '202.5'];
     await usOffer({ p: 'Evaluate 60(1.5)^x for x = 3', lines: EV }, { p: 'Evaluate 60(1.5)^t for t = 3', lines: EV }, 'evaluated for x, then for t', true);
     await usOffer({ p: OWN_PROBLEM, lines: OWN_LINES }, { p: '3*x + 5*x + 4 = 20', lines: OWN_LINES }, '"3*x + 5*x + 4 = 20" is the same problem', false);
@@ -5370,7 +5403,8 @@ async function reviewChecks(browser) {
 
   // ---- H. one skill due: "1 question"; "Read the question aloud" reads only what the card shows; a math word's example is held back when it would give the question away
   {
-    const SP = require('../src/speak.js'), GLN = require('../src/glossary.js'), ONE = 'linf-slope-points';
+    // (a skill whose own question is a plain "Simplify" one; it was linf-slope-points until step A2, which asks for a slope in words)
+    const SP = require('../src/speak.js'), GLN = require('../src/glossary.js'), ONE = 'found-order-of-operations';
     const { page, ctx, errors } = await newPage(browser, { speech: true, init: speakMock('mixed') });
     await loadCode(page, codeFor(OLD, [ONE]));
     await page.waitForSelector('#rv-box');
@@ -9024,14 +9058,14 @@ async function fixes2026Words(browser) {
       if (!(await page.$('#unl-offer'))) continue;
       await page.click('#unl-offer');
       for (let n = 0; n < 8 && await page.$('#unl-answer'); n++) {
-        const q = await page.$eval('#unl-problem', (e) => e.textContent), ph = await page.$eval('#unl-answer', (e) => e.placeholder);
+        const q = await page.$eval('#unl-problem', (e) => e.textContent), k0 = await page.$eval('#unl-problem', (e) => e.dataset.key), ph = await page.$eval('#unl-answer', (e) => e.placeholder);
         await page.fill('#unl-answer', '%%%');
         await page.press('#unl-answer', 'Enter');
         const note = await text(page, '#unl-note');
         seen.push({ q, ph, note });
         await page.fill('#unl-answer', /^Solve/.test(q) ? 'x = 999' : '9999');
         await page.press('#unl-answer', 'Enter');
-        if (await page.$('#unl-answer') && (await page.$eval('#unl-problem', (e) => e.textContent)) === q) await page.click('#unl-skip').catch(() => {});
+        if (await page.$('#unl-answer') && (await page.$eval('#unl-problem', (e) => e.dataset.key)) === k0) await page.click('#unl-skip').catch(() => {});
       }
       if (await page.$('#unl-close')) await page.click('#unl-close');
     }
@@ -20684,6 +20718,11 @@ async function feel44Checks(browser) {
     p = await ph();
     ok(tag + ': a data problem says "' + L['placeholder-data'] + '"', p === L['placeholder-data'], p);
     if (phone) { const fw = await fits(); ok(tag + ': that grey text is no wider than the equation example it replaces', fw === true, String(fw)); }
+    // (step A2) a question answered with a word: never "First, like 7x = 28"
+    await customProblem(page, 'Is the sequence 6, 12, 24, 48, … arithmetic or geometric?');
+    p = await ph();
+    ok(tag + ': a question answered with a word says "' + L['placeholder-data-word'] + '"', p === L['placeholder-data-word'], p);
+    await customProblem(page, 'Find the range of 4, 8, 9, 15.');
     await page.fill('#line-0', 'range = 15 − 4');
     await press('#btn-add');
     await page.fill('#line-1', 'range = 12');
@@ -22936,6 +22975,7 @@ let browser;
   if (process.env.E2E_ONLY === 'controls') { await controlsChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'ladder') { await ladderChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'win') { await winChecks(browser); await finish(); return; }
+  if (process.env.E2E_ONLY === 'es-lines') { await esLinesChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'trail') { await trailChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'shipped') { await shippedChecks(browser); await finish(); return; }
 
@@ -26914,7 +26954,7 @@ let browser;
       await page.click('#diag-start');
       ok('check-up: question 1, focus on the answer box, labelled, with the problem', await page.evaluate(() => document.activeElement.id === 'diag-answer' &&
         document.getElementById('diag-count').textContent === 'Question 1 of up to 17' && document.activeElement.getAttribute('aria-label') === 'Your final answer' &&
-        document.getElementById('diag-problem').textContent.length > 5));
+        (document.getElementById('diag-story') || document.getElementById('diag-problem')).textContent.length > 5));
       await page.fill('#diag-answer', '%%%');
       await page.press('#diag-answer', 'Enter');
       ok('check-up: an answer it can\'t read: a kind note, the same question', (await text(page, '#tree-diag')).includes('I can’t read that yet.') &&   // (review: the example fits the question's shape, so only the first sentence is fixed)
@@ -29185,6 +29225,7 @@ let browser;
   await controlsChecks(browser);   // "Trail", step R2: the button looks, Check's fixed look, states, headings, the calm sample
   await ladderChecks(browser);   // "Trail", step R4: one help ladder per moment
   await winChecks(browser);   // "Trail", step R5: the solved band, a finished skill's block, the numbers that add up
+  await esLinesChecks(browser);   // step A2: an answer in words is in Spanish wherever the page writes the line
   await trailChecks(browser);   // "Trail", step R6: the check-up's trail and cards, the session's bar and its one column
   await feel49Checks(browser);   // feel review 4.9 (the tree tab's folds): ran only by name until step R5
   await feel415Checks(browser);   // feel review 4.15 (Spanish check-up words): ran only by name until step R5
@@ -30880,6 +30921,91 @@ async function shippedChecks(browser) {
 // added, the ledger's rows add up to its total, and each is compared here with the XP the tree tab shows, in English
 // and Spanish. Reduced motion; forced colors; 320 px with letters 8% wider. The session's closing screen. E2E_ONLY=win
 // runs these checks alone.
+// ------------------------------------------------ step A2: an answer in words is in Spanish wherever the page writes the line
+// "median = 13", "geometric" and "through (−7, 0) and (−7, 3)" are the bank's own lines. The Spanish page writes them in
+// Spanish (src/examples.js esLine) in the sample work, a worked example, a Quick review's worked lines and "Find the
+// mistake", and reads them the same way. E2E_ONLY=es-lines
+async function esLinesChecks(browser) {
+  const PDATA = require('../src/problems.js'), RVN = require('../src/review.js'), FND = require('../src/find.js'), EXN = require('../src/examples.js'), STR = require('../src/strings.js'), SCODE = require('../src/savecode.js');
+  const byId = Object.fromEntries(PDATA.problems.map((p) => [p.id, p])), textOf = (p) => p.target || p.text;
+  const WORDS = { none: STR.es['warm-ans-none'], all: STR.es['warm-ans-all'], noneReal: STR.es['sol-ans-none-real'] }, es = (l, p) => EXN.esLine(l, textOf(p), WORDS);
+  const EN = /\b(?:median|mean|mode|range|through|and|arithmetic|geometric|neither|the|is|answer|line)\b/i;
+  // the letters alone: the page draws a power raised and a minus long
+  const plain = (x) => String(x).replace(/[\s^()]/g, '').replace(/[-−]/g, '−');
+  const { page, ctx, errors } = await newPage(browser, { query: '?lang=es', viewport: { width: 390, height: 844 } });
+  const openBank = async (id) => {
+    const p = byId[id], tab = p.story ? 'word' : p.topic;
+    if (await page.evaluate(() => document.getElementById('view-practice').hidden)) await page.click('#view-tab-practice');
+    await page.click('#tab-' + tab);
+    if (!(await page.$('.problem-btn[data-id="' + id + '"]'))) await page.click('#more-practice');
+    await page.click('.problem-btn[data-id="' + id + '"]');
+  };
+  for (const id of ['pool-seq-identify-type-10', 'pool-stat-mean-median-20', 'pool-linf-horizontal-vertical-10']) {
+    const p = byId[id], want = p.sample.map((l) => es(l, p));
+    await openBank(id);
+    await page.click('#btn-example');
+    await page.waitForSelector('.exm-steps li');
+    const v = await page.evaluate(() => ({ problem: document.getElementById('problem-line').innerText, lines: Array.from(document.querySelectorAll('.exm-steps .exm-line')).map((e) => e.innerText) }));
+    ok('es lines, ' + id + ': the problem and every line of its worked example have no English word', !EN.test(v.problem) && v.lines.length > 0 && !v.lines.some((l) => EN.test(l)), JSON.stringify(v));
+    await page.click('#btn-example').catch(() => {});
+    await moreClick(page, '#btn-sample');
+    const got = await page.evaluate(() => Array.from(document.querySelectorAll('#lines input[id^="line-"]')).map((e) => e.value));
+    ok('es lines, ' + id + ': the sample work on the sheet is in Spanish (' + want.join(' / ') + ')', got.join('\n') === want.join('\n') && want.join() !== p.sample.join(), JSON.stringify(got));
+    await page.click('#btn-check');
+    const fb = await page.evaluate(() => document.getElementById('feedback').innerText);
+    ok('es lines, ' + id + ': the checker reads it as the same sample: line ' + (p.plant + 1) + ' is the one to look at', fb.includes(STR.es['look-t'].replace('{n}', p.plant + 1)), fb.slice(0, 160));
+  }
+  // a review and a round of "Find the mistake" on skills whose answers are words
+  const DONE = ['stat-mean-median', 'stat-dot-plot-histogram', 'stat-std-dev'], day = '2026-01-05';
+  const codeOf = (done) => SCODE.encode({ day, done, fresh: Object.fromEntries(done.map((id) => [id, day])), xp: 0, streak: 0, freezes: 0, abilities: [], solved: 3, quests: 0 });
+  await page.click('#view-tab-tree');
+  await page.fill('#save-input', codeOf(DONE));
+  await page.press('#save-input', 'Enter');
+  await page.click('#rv-start');
+  let read = 0, inWords = 0;
+  const left = [];
+  for (let i = 0; i < 6 && await page.$('#rv-answer'); i++) {
+    const p = byId[await page.$eval('#rv-title', (e) => e.dataset.key)];
+    await page.fill('#rv-answer', reviewMiss(RVN, p));
+    await page.press('#rv-answer', 'Enter');
+    if (await page.$('#rv-worked')) {
+      const got = await page.$$eval('#rv-worked .rv-worked__line', (l) => l.map((e) => e.innerText)), bank = RVN.worked(p).map((w) => w.line);
+      got.forEach((l, k) => { read++; if (es(bank[k], p) !== bank[k]) inWords++; if (EN.test(l) || plain(l) !== plain(es(bank[k], p))) left.push(p.id + ': ' + l); });
+    }
+    await page.click('#rv-next');
+  }
+  ok('es lines, Quick review: the worked lines are in Spanish (' + read + ' read, ' + inWords + ' with an answer in words)', read > 3 && inWords > 1 && !left.length, left.join('; '));
+  ok('es lines: no page errors', errors.length === 0, errors.join(' | '));
+  await ctx.close();
+  // the one item whose slip is an answer in words: "media = 155/5 = 31", then "mediana = 4"
+  const F = await newPage(browser, { query: '?lang=es', viewport: { width: 390, height: 844 } }), fp = F.page, it = FND.item(byId['pool-stat-mean-median-20'], { es: STR.es.mistakes });
+  await fp.click('#view-tab-tree');
+  await fp.fill('#save-input', codeOf(['stat-mean-median']));
+  await fp.press('#save-input', 'Enter');
+  await fp.waitForSelector('#save-note');
+  await fp.click('#view-tab-practice');
+  await fp.click('#tab-find');
+  await fp.waitForSelector('#find[data-phase="list"][data-ready="true"]');
+  await fp.click('.find-skill[data-skill="stat-mean-median"]');
+  await fp.waitForSelector('#find[data-phase="spot"]');
+  const want = it.lines.map((l) => es(l, byId[it.id])), n = it.slip + 1;
+  const fd = await fp.evaluate(() => ({ lines: Array.from(document.querySelectorAll('#find-lines .find-line__text')).map((e) => e.innerText), labels: Array.from(document.querySelectorAll('#find-lines button')).map((e) => e.getAttribute('aria-label')) }));
+  ok('es lines, Find the mistake: each line, and what a screen reader hears for it, is in Spanish (' + want.join(' / ') + ')', fd.lines.join('\n') === want.join('\n') && !fd.lines.concat(fd.labels).some((l) => EN.test(l)) && fd.labels.every((l, k) => l.includes(want[k])), JSON.stringify(fd));
+  await fp.click('#find-line-' + n);
+  await fp.waitForSelector('#find[data-phase="label"]');
+  await fp.click('.find-choice[data-id="' + it.mistake + '"]');
+  await fp.waitForSelector('#find[data-phase="say"]');
+  await fp.fill('#find-words', 'primero se ordena la lista');
+  await fp.click('#find-say-go');
+  await fp.waitForSelector('#find[data-phase="fix"]');
+  const tryFix = async (line) => { if (line !== null) await fp.fill('#find-fix', line); await fp.press('#find-fix', 'Enter'); await fp.waitForFunction(() => !!document.getElementById('find-msg')); return fp.evaluate(() => ({ box: (document.getElementById('find-fix') || {}).value, key: document.getElementById('find-msg').dataset.key, phase: document.getElementById('find').dataset.phase, side: Array.from(document.querySelectorAll('#find-side .find-side__line')).map((e) => e.innerText) })); };
+  const box = await fp.inputValue('#find-fix'), a = await tryFix(null), b = await tryFix(want[0]), c = await tryFix('mediana = 35');
+  ok('es lines, Find the mistake: the fix box starts with the line in Spanish; the same line, or line 1 said again, is not a fix', box === want[it.slip] && a.key === 'find-fix-change' && b.key === 'find-fix-same' && b.phase === 'fix', JSON.stringify([box, a, b]));
+  ok('es lines, Find the mistake: the line written right finishes it, with both lines side by side in Spanish', c.phase === 'after' && c.side.join() === want[it.slip] + ',mediana = 35', JSON.stringify(c));
+  ok('es lines, Find the mistake: no page errors', F.errors.length === 0, F.errors.join(' | '));
+  await F.ctx.close();
+}
+
 async function winChecks(browser) {
   const STR = require('../src/strings.js'), ENG = require('../src/engine.js'), CFG = require('../src/tree-config.js'), PDATA = require('../src/problems.js');
   const byId = Object.fromEntries(PDATA.problems.map((p) => [p.id, p]));
@@ -31054,6 +31180,142 @@ async function winChecks(browser) {
       v.chipXp === XP.solvedWithHelp && v.chipXp > 0 && v.xpLine === fill(lang, 'game-xp-help', { n: XP.solvedWithHelp }) && v.total === null && x1 - x0 === XP.solvedWithHelp + XP.attempt && !!v.next && v.next.after === 'band', JSON.stringify(v));
     ok('win (' + lang + '), with help: the pips never stand with a bare "0 of 3": their caption says why this solve does not count and that the next ones can: "' + (v.pips && v.pips.words) + '"',
       !!v.pips && v.pips.n === 0 && v.pips.on === 0 && v.pips.why === 'help' && v.pips.words === STR[lang]['band-why-help'] && !/\b0\b/.test(v.pips.words) && v.own <= 2 && errors.length === 0, JSON.stringify(v.pips) + errors.join('|'));
+    await ctx.close();
+  }
+  // ---- C1b. a warm-up (step A2, `warmOnly`): plain arithmetic a skill leans on, "Simplify 14 − 5" under "arithmetic or
+  // geometric". It is solved and earns its XP like any other, and the pips' caption says in one kind line that it does not
+  // count for the skill yet, and nothing else on the card says it again; the skill's own question, solved next, is the
+  // first that counts. EN on a laptop, ES on a phone
+  for (const c of [{ lang: 'en', vp: { width: 1366, height: 768 } }, { lang: 'es', vp: { width: 390, height: 844 }, touch: true }]) {
+    const { page, ctx, errors } = await newPage(browser, { viewport: c.vp, query: c.lang === 'es' ? '?lang=es' : '', touch: !!c.touch });
+    const WARM = PDATA.problems.find((p) => p.warmOnly && !p.story && p.skills[0] === 'seq-identify-type'), OWN = PDATA.problems.find((p) => !p.warmOnly && p.story && p.pool && p.skills[0] === 'seq-identify-type' && !/geometric\?/.test(p.story));
+    const openPool = async (p) => {
+      await page.evaluate((t) => { for (let q = document.getElementById('tab-' + t); q; q = q.parentElement) if (q.tagName === 'DETAILS' && !q.open) q.open = true; }, p.story ? 'word' : p.topic);
+      await page.click('#tab-' + (p.story ? 'word' : p.topic));
+      if (!(await page.$('.problem-btn[data-id="' + p.id + '"]:visible'))) await page.click('#more-practice');
+      await page.click('.problem-btn[data-id="' + p.id + '"]');
+    };
+    const work = async (p) => { for (let i = 0; i < p.solution.length; i++) { if (!(await page.$('#line-' + i))) await page.click('#btn-add'); await page.fill('#line-' + i, p.solution[i]); } await page.click('#btn-check'); await page.waitForSelector('#feedback-body > .solved-band'); await settle(page); };
+    const says = STR[c.lang]['band-why-warm'], tag = 'win (' + c.lang + ', ' + c.vp.width + ' px), a warm-up: ';
+    const x0 = await hudXp(page);
+    await openPool(WARM); await work(WARM);
+    const v = await band(page);
+    ok(tag + '"' + WARM.text + '" solved alone: the caption beside the pips says why it does not count ("' + (v.pips && v.pips.words) + '"), none of the ' + (v.pips && v.pips.need) + ' pips is on',
+      !!v.pips && v.pips.why === 'warm' && v.pips.words === says && v.pips.n === 0 && v.pips.on === 0 && v.own <= 2 && v.block === null && !v.wide, JSON.stringify(v.pips));
+    const once = await page.evaluate((w) => ({ card: document.getElementById('feedback').innerText.split(w).length - 1, strip: (document.getElementById('tree-strip') || {}).innerText || '', naming: !!document.querySelector('#us-wait, [data-fk="nm-open"]') }), says);
+    ok(tag + 'the card says it once, "What you just practiced" has no count for it, and naming its skills is not offered', once.card === 1 && !/\b[0-9] (of|de) [0-9]\b/.test(once.strip) && !once.naming, JSON.stringify(once));
+    const x1 = await hudXp(page);
+    ok(tag + 'the solve earns what any solve does: +' + XP.solvedAlone + ' for it and +' + XP.attempt + ' for the first Check (' + x0 + ' to ' + x1 + ')', v.chipXp === XP.solvedAlone && x1 - x0 === XP.solvedAlone + XP.attempt, JSON.stringify([x0, x1, v.chipXp]));
+    await openPool(OWN); await work(OWN);
+    const w = await band(page);
+    ok(tag + 'then the skill\'s own question ("' + OWN.story.slice(0, 60) + '…"): it counts, and it is the first that does (' + (w.pips && w.pips.n) + ' of ' + (w.pips && w.pips.need) + ': "' + (w.pips && w.pips.words) + '")',
+      !!w.pips && w.pips.n === 1 && w.pips.on === 1 && w.pips.why === null && w.pips.words !== says, JSON.stringify(w.pips));
+    // the note after a story's hidden arithmetic (`[uses …]`, for the checker alone) is on no screen, the teacher view's row included
+    await teacherSwitch(page, '#teacher-toggle', true);
+    const row = await page.evaluate(() => { const b = document.body.cloneNode(true); b.querySelectorAll('script').forEach((x) => x.remove()); const h = b.innerHTML; return { uses: /\[\s*uses/i.test(h), row: /Equation \(hidden from the student\)/.test(h) }; });
+    ok(tag + 'the teacher view shows the story\'s hidden arithmetic without the checker\'s own note', /\[uses /.test(OWN.target) && row.row && !row.uses && errors.length === 0, JSON.stringify(row) + errors.join('|'));
+    await ctx.close();
+  }
+  // ---- C1c. the same on the Skill tree tab (step R7): two warm-ups of an open skill solved alone. Its drawer lists what is
+  // left with nothing ticked ("Solve 3 on your own: 0 of 3"), its card has no pip and no "Working on it", its region has as
+  // many skills done as before, and today's quest ("Solve 2 problems with no hints: …") stands at 0; the skill's own
+  // question, solved next, is the first that moves the three of them
+  for (const c of [{ lang: 'en', vp: { width: 1366, height: 768 } }, { lang: 'es', vp: { width: 390, height: 844 }, touch: true }]) {
+    const { page, ctx, errors } = await newPage(browser, { viewport: c.vp, query: c.lang === 'es' ? '?lang=es' : '', touch: !!c.touch });
+    const ID = 'stat-mean-median', MAP = require('../data/skills.json'), day = await page.evaluate(() => { const d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); });
+    const need = [], under = (id) => MAP.find((k) => k.id === id).prerequisites.forEach((x) => { if (!need.includes(x)) { need.push(x); under(x); } });
+    under(ID);
+    const code = require('../src/savecode.js').encode({ day, done: need, fresh: Object.fromEntries(need.map((id) => [id, day])), xp: 40, streak: 0, freezes: 0, abilities: [], solved: 3, quests: 0 });
+    await page.click('#view-tab-tree'); await page.fill('#save-input', code); await page.press('#save-input', 'Enter'); await page.waitForSelector('#save-note');
+    const mine = PDATA.problems.filter((p) => p.pool && p.skills[0] === ID), WARM = mine.filter((p) => p.warmOnly && !p.story).slice(0, 2), OWN = mine.find((p) => !p.warmOnly && !p.story);
+    const solve = async (p) => {
+      await page.click('#view-tab-practice');
+      await page.evaluate((t) => { for (let q = document.getElementById('tab-' + t); q; q = q.parentElement) if (q.tagName === 'DETAILS' && !q.open) q.open = true; }, p.topic);
+      await page.click('#tab-' + p.topic);
+      if (!(await page.$('.problem-btn[data-id="' + p.id + '"]:visible'))) await page.click('#more-practice');
+      await page.click('.problem-btn[data-id="' + p.id + '"]');
+      for (let i = 0; i < p.solution.length; i++) { if (!(await page.$('#line-' + i))) await page.click('#btn-add'); await page.fill('#line-' + i, p.solution[i]); }
+      await page.click('#btn-check'); await page.waitForSelector('#feedback-body > .solved-band'); await settle(page);
+    };
+    const tree = async () => {
+      await page.click('#view-tab-tree');
+      await page.evaluate((id) => { location.hash = '#branch-' + id; }, MAP.find((k) => k.id === ID).unit);   // (its region first: the same hash twice would not open the drawer again)
+      await settle(page);
+      await page.evaluate((id) => { location.hash = '#skill-' + id; }, ID);
+      await page.waitForSelector('#tree-details [data-todo="own"]');
+      return page.evaluate((id) => {
+        const d = document.getElementById('tree-details'), words = (e) => (e ? e.textContent.replace(/\s+/g, ' ').trim() : null), n = document.querySelector('#tree-explorer .te-node[data-id="' + id + '"] .tree-node');
+        return { todo: Array.from(d.querySelectorAll('.tree-check')).map((e) => e.dataset.todo + ':' + e.dataset.done).join(' '), own: words(d.querySelector('[data-todo="own"]')), kind: words(d.querySelector('.tree-status__kind')), status: n.dataset.status, card: words(n),
+          pips: document.querySelectorAll('#tree-explorer .te-node[data-id="' + id + '"] .te-dot.is-on').length, quest: words(document.querySelector('.you-quest__count')), questFor: words(document.querySelector('#tree-quest .quest-list li')) };
+      }, ID);
+    };
+    const tag = 'win (' + c.lang + ', ' + c.vp.width + ' px), warm-ups on the tree tab: ', say = (k, o) => fill(c.lang, k, o), name = c.lang === 'es' ? require('../data/skills-es.json')[ID].name : MAP.find((k) => k.id === ID).name;
+    await solve(WARM[0]); await tree();   // (the quest names the skill worked on, from here)
+    await solve(WARM[1]);
+    const a = await tree();
+    ok(tag + '"' + WARM.map((p) => p.text).join('" and "') + '" solved alone: the drawer lists what is left with nothing ticked ("' + a.own + '"), and the card has no pip and is still "' + STR[c.lang]['tree-st-open'] + '"',
+      a.todo.length > 0 && !/true/.test(a.todo) && a.own === say('tree-do-own', { n: 0, need: 3 }) && a.kind === null && a.status === 'open' && a.pips === 0 && !/[1-9] (of|de) 3/.test(a.card), JSON.stringify(a));
+    ok(tag + 'today\'s quest is for the skill and stands at 0 ("' + a.quest + '")', !!a.questFor && a.questFor.includes(name) && a.quest === say('quest-count', { n: 0, need: CFG.game.quest.problems }), JSON.stringify([a.quest, a.questFor, name]));
+    await solve(OWN);
+    const b = await tree();
+    ok(tag + 'then the skill\'s own question ("' + OWN.text + '"): the first tick of the count ("' + b.own + '"), one pip, and the quest at 1', b.own === say('tree-do-own', { n: 1, need: 3 }) && b.pips === 1 && b.quest === say('quest-count', { n: 1, need: CFG.game.quest.problems }) && errors.length === 0, JSON.stringify(b) + errors.join('|'));
+    await ctx.close();
+  }
+  // ---- C1d. "arithmetic or geometric?" with a slip on the way ("9 − 2 = 8", step A2): the coach never says "the arithmetic",
+  // which would name an answer (its leak guard refused the older words, so the student got no hint of her own)
+  for (const lang of ['en', 'es']) {
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 1366, height: 768 }, query: lang === 'es' ? '?lang=es' : '' });
+    const q = lang === 'es' ? '¿La sucesión 2, 9, 16, 23, … es aritmética o geométrica?' : 'Is the sequence 2, 9, 16, 23, … arithmetic or geometric?';
+    await customProblem(page, q);
+    await page.fill('#line-0', '9 − 2 = 8');
+    await page.click('#btn-check');
+    await page.waitForSelector('#lines .row.is-wrong');
+    await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]'); await page.waitForSelector('[data-fk="hint-1"]');
+    const heard = () => page.evaluate(() => document.getElementById('feedback').innerText.replace(/\s+/g, ' ')), ANSWERS = /arithmetic|geometric|aritm[eé]tic|geom[eé]tric/i, line = lang === 'es' ? 'la línea 1' : 'line 1';
+    const said = await heard();
+    ok('win (' + lang + '), arithmetic or geometric, a slip in the work: the slip is "' + STR[lang]['mt-arithmetic-seq'] + '", hint 1 is there, and the coach names neither answer',
+      said.includes(STR[lang]['mt-arithmetic-seq']) && said.includes('?') && !ANSWERS.test(said) && errors.length === 0, said.slice(0, 400) + errors.join('|'));
+    await customProblem(page, q.replace('2, 9, 16, 23', '3, 10, 17, 24'));   // another list: a second try keeps the first slip's hints
+    await page.fill('#line-0', lang === 'es' ? 'ninguna' : 'neither');
+    await page.click('#btn-check');
+    await page.waitForSelector('#lines .row.is-wrong');
+    await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]'); await page.waitForSelector('[data-fk="hint-1"]');
+    const next = await heard(), want = STR[lang]['kh-seq-other-q'].replace('{n}', line);
+    ok('win (' + lang + '), arithmetic or geometric, "neither" when it is one of them: hint 1 asks about the list ("' + want + '")', next.includes(want), next.slice(0, 500));
+    await page.fill('#line-0', '10 − 3 = 7'); await page.click('#btn-add'); await page.fill('#line-1', lang === 'es' ? 'aritmética' : 'arithmetic');
+    await page.click('#btn-check'); await page.waitForSelector('#feedback-body > .solved-band');
+    ok('win (' + lang + '), arithmetic or geometric: the work, then the word, finishes it', errors.length === 0, errors.join('|'));
+    await ctx.close();
+  }
+  // ---- C1e. what the coach asks fits the line (step A2, after step Q3's new question for a number with the other sign):
+  // "does it come out above or below zero?" only when the number written IS the right one with the other sign, never for
+  // −15 − 2 written as −13 (both are below zero), and never about a lone sign ("you wrote −": 4 + 5 written as −9 keeps
+  // the other question, because the whole line would show the digits of the answer). And on a question that is answered
+  // with a number, the slip in the setup is "the numbers the question needs": there is no equation to match
+  for (const lang of ['en', 'es']) {
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 1366, height: 768 }, query: lang === 'es' ? '?lang=es' : '' });
+    const L = STR[lang], CAT = lang === 'es' ? L.mistakes['sign-slip'][1] : PDATA.mistakeById('sign-slip').question;
+    const start = (tpl) => String(tpl).split('{')[0].trim(), mid = (tpl) => String(tpl).split('}').pop().trim();
+    const hint1 = async () => { await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]'); await page.waitForSelector('[data-fk="hint-1"]'); return text(page, '[data-fk="hint-1"]'); };
+    for (const [prob, lines, asks] of [['Simplify −15 − 2', ['−13'], false], ['Simplify (−5)² − 4(1)(−7)', ['25 − 28'], false], ['Simplify 25 − 112', ['87'], true], ['Simplify 4 + 5', ['−9'], false]]) {
+      await customProblem(page, prob);
+      await page.fill('#line-0', lines[0]);
+      await page.click('#btn-check');
+      await page.waitForSelector('#lines .row.is-wrong');
+      const h1 = await hint1(), zero = h1.includes(mid(L['kh-number-sign-q']));
+      ok('win (' + lang + '), "' + prob + '" written as ' + lines[0] + ': hint 1 ' + (asks ? 'asks about the ' + lines[0] + ' and zero' : 'keeps the question about the signs, not "above or below zero"'),
+        zero === asks && (asks ? h1.includes(lines[0]) : h1.includes(start(CAT))) && !/(wrote|escribiste) [−-](?!\d)/.test(h1), h1);
+    }
+    const TW = PDATA.problems.find((p) => p.pool && p.skills[0] === 'stat-two-way-table' && !p.warmOnly && p.mistake === 'word-setup' && p.plant === 0);
+    await page.evaluate(() => { for (let q = document.getElementById('tab-word'); q; q = q.parentElement) if (q.tagName === 'DETAILS' && !q.open) q.open = true; });
+    await page.click('#tab-word');
+    if (!(await page.$('.problem-btn[data-id="' + TW.id + '"]:visible'))) await page.click('#more-practice');
+    await page.click('.problem-btn[data-id="' + TW.id + '"]');
+    await page.fill('#line-0', TW.sample[0]);
+    await page.click('#btn-check');
+    await page.waitForSelector('#lines .row.is-wrong');
+    const v = await text(page, '#feedback-body .verdict p');
+    ok('win (' + lang + '), a question answered with a number ("' + TW.sample[0] + '"): the slip is "' + L['mt-word-setup-number'] + '", never an equation to match', v.includes(L['mt-word-setup-number']) && !v.includes(L['mt-word-setup']) && errors.length === 0, v + errors.join('|'));
     await ctx.close();
   }
   // ---- C2. "Today's session": line 1 done for her. The caption says so; ONE Next in the window (the band's; the

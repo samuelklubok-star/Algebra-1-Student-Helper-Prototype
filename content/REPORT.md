@@ -63,19 +63,19 @@ Written by `node scripts/content-gen.js` (seed 20261027); the per-skill tables a
 | `sys-create` | systems | 20 | 0 | 0 |
 | `sys-linquad-solve` | systems | 20 | 0 | 4 |
 | `func-evaluate` | functions | 20 | 0 | 3 |
-| `func-avg-rate` | functions | 20 | 0 | 0 |
+| `func-avg-rate` | functions | 36 | 4 | 0 |
 | `func-piecewise` | functions | 22 | 1 | 0 |
-| `linf-slope-points` | linear-functions | 20 | 6 | 0 |
-| `linf-horizontal-vertical` | linear-functions | 20 | 0 | 0 |
-| `linf-point-on-line` | linear-functions | 20 | 3 | 1 |
+| `linf-slope-points` | linear-functions | 37 | 8 | 0 |
+| `linf-horizontal-vertical` | linear-functions | 37 | 0 | 1 |
+| `linf-point-on-line` | linear-functions | 37 | 6 | 1 |
 | `linf-graph-intercepts` | linear-functions | 20 | 0 | 2 |
 | `linf-write-equation` | linear-functions | 20 | 0 | 2 |
 | `linf-model` | linear-functions | 20 | 0 | 0 |
-| `exp-interpret-params` | exponential | 20 | 1 | 17 |
-| `exp-evaluate` | exponential | 20 | 0 | 7 |
+| `exp-interpret-params` | exponential | 37 | 1 | 18 |
+| `exp-evaluate` | exponential | 30 | 0 | 7 |
 | `exp-write-context` | exponential | 20 | 5 | 5 |
 | `exp-solve-table-graph` | exponential | 20 | 1 | 6 |
-| `seq-identify-type` | sequences | 20 | 4 | 3 |
+| `seq-identify-type` | sequences | 37 | 7 | 3 |
 | `seq-arith-term` | sequences | 20 | 0 | 0 |
 | `seq-arith-write` | sequences | 20 | 0 | 1 |
 | `seq-arith-find-n` | sequences | 20 | 1 | 0 |
@@ -91,12 +91,12 @@ Written by `node scripts/content-gen.js` (seed 20261027); the per-skill tables a
 | `quad-complete-square` | quadratics | 20 | 0 | 2 |
 | `quad-formula-rational` | quadratics | 20 | 1 | 10 |
 | `quad-formula-irrational` | quadratics | 20 | 0 | 3 |
-| `quad-discriminant` | quadratics | 20 | 0 | 1 |
-| `quad-axis-vertex` | quadratics | 20 | 1 | 1 |
+| `quad-discriminant` | quadratics | 37 | 0 | 2 |
+| `quad-axis-vertex` | quadratics | 37 | 1 | 1 |
 | `quad-create-equation` | quadratics | 20 | 0 | 5 |
-| `stat-mean-median` | statistics | 30 | 0 | 0 |
-| `stat-two-way-table` | statistics | 20 | 0 | 3 |
-| `stat-conditional-association` | statistics | 20 | 0 | 0 |
+| `stat-mean-median` | statistics | 42 | 0 | 0 |
+| `stat-two-way-table` | statistics | 37 | 0 | 4 |
+| `stat-conditional-association` | statistics | 37 | 0 | 1 |
 | `stat-regression-line` | statistics | 20 | 0 | 2 |
 | `found-plot-points` | foundations | 20 | 0 | 0 |
 | `found-classify-rational` | foundations | 19 | 0 | 1 |
@@ -158,8 +158,8 @@ Written by `node scripts/content-gen.js` (seed 20261027); the per-skill tables a
 No new mistake id was added in part 2: every planted mistake is a catalog id from part 1 or earlier. Planted, by id:
 
 - `add-across-fractions`: 10
-- `add-vs-multiply`: 51
-- `arithmetic`: 151
+- `add-vs-multiply`: 57
+- `arithmetic`: 154
 - `association-sign`: 13
 - `boundary-dashed-solid`: 7
 - `center-only`: 4
@@ -167,9 +167,9 @@ No new mistake id was added in part 2: every planted mistake is a catalog id fro
 - `compare-wrong-feature`: 5
 - `complete-square-half`: 2
 - `complete-square-unbalanced`: 7
-- `coordinates-swapped`: 18
+- `coordinates-swapped`: 25
 - `correlation-as-cause`: 9
-- `discriminant-sign`: 4
+- `discriminant-sign`: 7
 - `distribute-negative`: 25
 - `distribute-partial`: 61
 - `divide-one-term`: 17
@@ -183,7 +183,7 @@ No new mistake id was added in part 2: every planted mistake is a catalog id fro
 - `fraction-clearing`: 1
 - `fraction-divide-flip`: 9
 - `freq-vs-value`: 2
-- `growth-factor-rate`: 21
+- `growth-factor-rate`: 24
 - `histogram-bin-edge`: 6
 - `inequality-endpoint`: 39
 - `inequality-flip`: 13
@@ -196,32 +196,33 @@ No new mistake id was added in part 2: every planted mistake is a catalog id fro
 - `less-than-order`: 6
 - `like-terms-exponent`: 6
 - `lost-solution`: 13
-- `median-unsorted`: 8
+- `mean-median-mixup`: 2
+- `median-unsorted`: 9
 - `mixed-measures`: 5
-- `move-term-sign`: 65
+- `move-term-sign`: 66
 - `neg-b-dropped`: 8
-- `negative-square`: 13
+- `negative-square`: 14
 - `non-viable-answer`: 11
 - `one-side-only`: 8
-- `order-of-operations`: 25
+- `order-of-operations`: 28
 - `other`: 51
 - `population-sd`: 6
 - `power-skipped-coefficient`: 3
 - `quartile-include-median`: 10
 - `r-sign-strength`: 4
 - `rate-start-swap`: 48
-- `rounding-precision`: 11
+- `rounding-precision`: 12
 - `setup-reversed-order`: 2
 - `setup-wrong-operation`: 13
 - `shaded-wrong-side`: 7
 - `shift-direction`: 8
-- `sign-slip`: 166
-- `slope-flipped`: 10
+- `sign-slip`: 178
+- `slope-flipped`: 12
 - `special-case-mixup`: 17
 - `square-binomial`: 6
 - `substituted-same-equation`: 2
 - `vertex-sign`: 11
-- `word-setup`: 27
+- `word-setup`: 81
 - `zero-product`: 21
 
 ## Step-checking coverage
@@ -372,88 +373,90 @@ No new mistake id was added in part 2: every planted mistake is a catalog id fro
 
 ## A random sample of problems
 
-- **pool-found-evaluate-expression-2** (found-evaluate-expression, level 1): Evaluate 4x + 8 for x = 5
-  - solution: 4(5) + 8 → 20 + 8 → 28
-  - sample with `arithmetic` at line 1: 45 + 8 → 53
-- **pool-func-transform-vertical-10** (func-transform-vertical, level 1): A plant is f(x) = 4x + 9 cm tall after x weeks. A second plant is always 2 cm taller, so its height is g(x) = f(x) + 2. Write g(x). [target: f(x) = 4x + 9 and g(x) = f(x) + 2. Write g(x).]
-  - solution: g(x) = 4x + 9 + 2 → g(x) = 4x + 11
-  - sample with `sign-slip` at line 2: g(x) = 4x + 9 + 2 → g(x) = 4x + 7
-  - Spanish: Una planta mide f(x) = 4x + 9 cm después de x semanas. Una segunda planta siempre mide 2 cm más, así que su altura es g(x) = f(x) + 2. Escribe g(x).
-- **pool-linf-slope-points-9** (linf-slope-points, level 3): A ride of 5 miles costs $11 and a ride of 9 miles costs $17. Find the cost per mile: the change in cost over the change in miles. [target: Simplify (17 − 11)/(9 − 5)]
-  - solution: (17 − 11)/(9 − 5) → 6/4 → 1.5
-  - sample with `arithmetic` at line 2: (17 − 11)/(9 − 5) → 6/9
-  - Spanish: Un viaje de 5 millas cuesta $11 y uno de 9 millas cuesta $17. Halla el costo por milla: el cambio en costo entre el cambio en millas.
-- **pool-found-perfect-square-roots-3** (found-perfect-square-roots, level 1): Simplify √121
-  - solution: 11
-  - sample with `arithmetic` at line 1: 60.5
-- **pool-lin-interpret-solution-4** (lin-interpret-solution, level 2): A taxi costs $12 plus $2 a mile. Let m be the miles. How many miles does $26 buy? Say what the answer means (a distance, not dollars). [target: Solve 12 + 2m = 26]
-  - solution: 12 + 2m = 26 → 2m = 14 → m = 7
-  - sample with `move-term-sign` at line 2: 12 + 2m = 26 → 2m = 38
-  - Spanish: Un taxi cuesta $12 más $2 por milla. Sea m el número de millas. ¿Cuántas millas compran $26? Di qué significa la respuesta (una distancia, no dólares).
-- **pool-quad-factor-gcf-5** (quad-factor-gcf, level 2): Solve 4x² − 4x − 8 = 0
-  - solution: 4(x² − x − 2) = 0 → 4(x + 1)(x − 2) = 0 → x = −1 or x = 2
-  - sample with `extra-solution` at line 3: 4(x² − x − 2) = 0 → 4(x + 1)(x − 2) = 0 → x = 4 or x = −1 or x = 2
-- **pool-expr-interpret-context-5** (expr-interpret-context, level 2): A plant is 56 + 12w centimeters tall after w weeks. What does 56 mean? (A) the height of the plant after a week (B) the centimeters it grows each week (C) the height of the plant at the start (D) the number of weeks it has grown [es] Una planta mide 56 + 12w centímetros después de w semanas. ¿Qué significa 56? (A) la altura de la planta después de una semana (B) los centímetros que crece cada semana (C) la altura de la planta al principio (D) el número de semanas que ha crecido [key C] [skill expr-interpret-context] [tag B rate-start-swap]
-  - solution: C
-  - sample with `rate-start-swap` at line 1: B
-- **pool-expr-square-binomial-7** (expr-square-binomial, level 3): A square has sides of (2x + 5) meters, where x is a number. Write its area with no parentheses. [target: Simplify (2x + 5)²]
-  - solution: (2x + 5)² → (2x + 5)(2x + 5) → 4x² + 20x + 25
-  - sample with `exponent-rules` at line 3: (2x + 5)² → (2x + 5)(2x + 5) → 2x² + 20x + 25
-  - Spanish: Un cuadrado tiene lados de (2x + 5) metros, donde x es un número. Escribe su área sin paréntesis.
-- **pool-func-domain-range-1** (func-domain-range, level 1): A hiker walks for 3 hours. The graph of her height h, in meters, is the segment from (0, 200) to (3, 600), with closed dots at both ends. State the domain and range. [target: The graph of f is the segment from (0, 200) to (3, 600), with closed dots at both ends. State the domain and range.]
-  - solution: domain: 0 ≤ x ≤ 3 → domain: 0 ≤ x ≤ 3; range: 200 ≤ y ≤ 600
-  - sample with `input-output-swap` at line 1: domain: 200 ≤ x ≤ 600
-  - Spanish: Una excursionista camina 3 horas. La gráfica de su altura h, en metros, es el segmento de (0, 200) a (3, 600), con puntos cerrados en los dos extremos. Da el dominio y el rango.
-- **pool-quad-formula-irrational-5** (quad-formula-irrational, level 2): Solve x² − 8x + 13 = 0
-  - solution: x = (8 ± √((−8)² − 4(1)(13)))/(2(1)) → x = (8 ± √12)/2 → x = (8 ± 2√3)/2 → x = 4 ± √3
-  - sample with `divide-one-term` at line 4: x = (8 ± √((−8)² − 4(1)(13)))/(2(1)) → x = (8 ± √12)/2 → x = (8 ± 2√3)/2 → x = 4 ± 2√3
-- **pool-sys-number-of-solutions-3** (sys-number-of-solutions, level 1): Solve the system: y = 4x + 5 and y = 4x + 10
-  - solution: 4x + 5 = 4x + 10 → 5 = 10 → no solution
-  - sample with `special-case-mixup` at line 3: 4x + 5 = 4x + 10 → 5 = 10 → infinitely many solutions
-- **pool-sys-number-of-solutions-9** (sys-number-of-solutions, level 3): Solve the system: 4x + 2y = 5 and 16x + 8y = 20
-  - solution: 16x + 8y = 20 → 0 = 0 → infinitely many solutions
-  - sample with `special-case-mixup` at line 3: 16x + 8y = 20 → 0 = 0 → no solution
-- **pool-expr-exp-rewrite-6** (expr-exp-rewrite, level 2): Simplify (2³)²
-  - solution: 2^6 → 64
-  - sample with `exponent-rules` at line 1: 2^5 → 32
-- **pool-stat-regression-line-8** (stat-regression-line, level 3): Evaluate 50 − 1.5x for x = 12
-  - solution: 50 − 1.5(12) → 50 − 18 → 32
-  - sample with `order-of-operations` at line 2: 50 − 1.5(12) → 48.5(12) → 582
-- **pool-lin-special-cases-7** (lin-special-cases, level 3): Tank A holds 27 liters and tank B holds 48 liters. Both gain 6 liters a minute. Let t be the minutes. When do they hold the same amount? [target: Solve 27 + 6t = 48 + 6t]
-  - solution: 27 + 6t = 48 + 6t → 27 = 48 → no solution
-  - sample with `special-case-mixup` at line 3: 27 + 6t = 48 + 6t → 27 = 48 → all real numbers
-  - Spanish: El tanque A tiene 27 litros y el tanque B tiene 48 litros. Los dos ganan 6 litros por minuto. Sea t el número de minutos. ¿Cuándo tienen la misma cantidad?
-- **pool-func-avg-rate-7** (func-avg-rate, level 3): A function has f(2) = 3 and f(6) = 6. Find the average rate of change from x = 2 to x = 6, in lowest terms. [target: Simplify (6 − 3)/(6 − 2)]
-  - solution: (6 − 3)/(6 − 2) → 3/4
-  - sample with `arithmetic` at line 2: (6 − 3)/(6 − 2) → 4/3
-  - Spanish: Una función tiene f(2) = 3 y f(6) = 6. Halla la tasa de cambio promedio de x = 2 a x = 6, en su forma más simple.
-- **pool-func-domain-context-3** (func-domain-context, level 1): A school orders T-shirts for a club of 70 students. Let c(n) be the cost of n shirts. Which input makes sense? (A) n = 7.5 shirts (B) n = 145 shirts (C) n = 28 shirts (D) n = −28 shirts [es] Una escuela pide camisetas para un club de 70 estudiantes. Sea c(n) el costo de n camisetas. ¿Qué entrada tiene sentido? (A) n = 7.5 camisetas (B) n = 145 camisetas (C) n = 28 camisetas (D) n = −28 camisetas [key C] [skill func-domain-context] [tag A non-viable-answer] [tag B non-viable-answer] [tag D non-viable-answer]
-  - solution: C
-  - sample with `non-viable-answer` at line 1: A
+- **pool-found-evaluate-expression-8** (found-evaluate-expression, level 3): Evaluate x² − 5x when x = −4
+  - solution: (−4)² − 5(−4) → 16 + 20 → 36
+  - sample with `negative-square` at line 2: (−4)² − 5(−4) → −16 + 20 → 4
+- **pool-func-piecewise-graph-1** (func-piecewise-graph, level 1): Parking costs $4 for up to 1 hour and $7 for more than 1 hour, up to 2 hours. Let f(x) be the cost for x hours. Graph the cost by its end points. [target: Graph f(x) = 4 for 0 < x ≤ 1 and f(x) = 7 for 1 < x ≤ 2.]
+  - solution: open dot at (0, 4); closed dot at (1, 4) → open dot at (0, 4); closed dot at (1, 4); open dot at (1, 7); closed dot at (2, 7)
+  - sample with `inequality-endpoint` at line 1: closed dot at (0, 4)
+  - Spanish: Estacionar cuesta $4 por hasta 1 hora y $7 por más de 1 hora, hasta 2 horas. Sea f(x) el costo por x horas. Grafica el costo por sus extremos.
+- **pool-linf-point-on-line-3** (linf-point-on-line, level 1): Evaluate 3x + 6 for x = 6
+  - solution: 3(6) + 6 → 24
+  - sample with `sign-slip` at line 2: 3(6) + 6 → 12
+- **pool-found-perfect-square-roots-8** (found-perfect-square-roots, level 3): Simplify √(4 · 9)
+  - solution: √36 → 6
+  - sample with `arithmetic` at line 1: 4 · 3 → 12
+- **pool-num-unit-conversion-6** (num-unit-conversion, level 2): Simplify 240/60
+  - solution: 4
+  - sample with `arithmetic` at line 1: 14400
+- **pool-quad-factor-gcf-2** (quad-factor-gcf, level 1): Solve 3x² + 6x = 0
+  - solution: 3x(x + 2) = 0 → x = 0 or x = −2
+  - sample with `lost-solution` at line 1: 3x + 6 = 0 → x = −2
+- **pool-found-write-expression-3** (found-write-expression, level 1): Write an expression for 3 subtracted from a number n
+  - solution: n − 3
+  - sample with `less-than-order` at line 1: 3 − n
 - **pool-expr-factor-dos-1** (expr-factor-dos, level 1): A square x inches on a side has a 2-inch square cut out, leaving an area of x² − 4. Write that area as a product of two binomials. [target: Factor x² − 4]
   - solution: x² − 4 → (x + 2)(x − 2)
   - sample with `sign-slip` at line 2: x² − 4 → (x − 2)(x − 2)
   - Spanish: A un cuadrado de x pulgadas de lado se le recorta un cuadrado de 2 pulgadas, y queda un área de x² − 4. Escribe esa área como el producto de dos binomios.
-- **pool-stat-shape-center-1** (stat-shape-center, level 1): Lena's quiz scores out of 10 are 2, 8, 7, 7, 9, 7. Which center describes them best, the mean or the median? [target: The data is 2, 8, 7, 7, 9, 7. Which center is best, the mean or the median?]
-  - solution: median
-  - sample with `other` at line 1: mean
-  - Spanish: Las notas de Lena en sus quizzes, sobre 10, son 2, 8, 7, 7, 9, 7. ¿Qué centro las describe mejor, la media o la mediana?
-- **pool-quad-interpret-context-8** (quad-interpret-context, level 3): A model for a ball's height has zeros t = −2 and t = 5, with t in seconds after it is thrown. When does the ball hit the ground? (A) at −2 and at 5 seconds (B) at −2 seconds after the throw (C) at 3 seconds after the throw (D) at 5 seconds after the throw [es] Un modelo de la altura de una pelota tiene ceros t = −2 y t = 5, con t en segundos después de lanzarla. ¿Cuándo cae la pelota al suelo? (A) a los −2 y a los 5 segundos (B) a los −2 segundos del lanzamiento (C) a los 3 segundos del lanzamiento (D) a los 5 segundos del lanzamiento [key D] [skill quad-interpret-context] [tag A non-viable-answer] [tag B non-viable-answer]
-  - solution: D
-  - sample with `non-viable-answer` at line 1: B
-- **pool-stat-interpret-slope-intercept-8** (stat-interpret-slope-intercept, level 3): A line of best fit for hours studied, x, and test score, y, is y = 4.4x + 55. What does 4.4 mean? (A) each extra hour of study goes with about 55 more points (B) a student who studies 0 hours scores about 4.4 points (C) each extra hour of study goes with about 4.4 more points (D) a typical student studies about 4.4 hours for the test [es] Una recta de mejor ajuste para las horas de estudio, x, y la nota del examen, y, es y = 4.4x + 55. ¿Qué significa 4.4? (A) cada hora más de estudio va con unos 55 puntos más (B) un estudiante que estudia 0 horas saca unos 4.4 puntos (C) cada hora más de estudio va con unos 4.4 puntos más (D) un estudiante típico estudia unas 4.4 horas para el examen [key C] [skill stat-interpret-slope-intercept] [tag B rate-start-swap]
-  - solution: C
-  - sample with `rate-start-swap` at line 1: B
-- **pool-sys-substitution-2** (sys-substitution, level 1): Solve the system: y = 4x + 1 and 2x + 2y = 32
-  - solution: 2x + 2(4x + 1) = 32 → 10x + 2 = 32 → 10x = 30 → x = 3 → y = 4(3) + 1 → y = 13
-  - sample with `distribute-partial` at line 2: 2x + 2(4x + 1) = 32 → 10x + 1 = 32
-- **pool-linf-point-on-line-1** (linf-point-on-line, level 1): Is (1, 0) on the line y = 3x − 1? Find y when x = 1, then compare it with 0. [target: Evaluate 3x − 1 for x = 1]
-  - solution: 3(1) − 1 → 2
-  - sample with `sign-slip` at line 2: 3(1) − 1 → 4
-  - Spanish: ¿Está (1, 0) en la recta y = 3x − 1? Halla y cuando x = 1 y luego compáralo con 0.
-- **pool-found-fraction-mult-div-3** (found-fraction-mult-div, level 1): Simplify (1/5) · (4/5)
-  - solution: 4/25
-  - sample with `arithmetic` at line 1: 1/2
+- **pool-sys-intersect-solve-4** (sys-intersect-solve, level 2): The table shows how many gigabytes two phones have used after x days. x: 0, 1, 2, 3, 4; f(x): 2, 5, 8, 11, 14; g(x): 8, 9, 10, 11, 12. For what x is f(x) = g(x)? [target: The table shows f and g. x: 0, 1, 2, 3, 4; f(x): 2, 5, 8, 11, 14; g(x): 8, 9, 10, 11, 12. For what x is f(x) = g(x)?]
+  - solution: f(3) = 11 → x = 3
+  - sample with `input-output-swap` at line 2: f(3) = 11 → x = 11
+  - Spanish: La tabla muestra cuántos gigabytes han usado dos teléfonos después de x días. x: 0, 1, 2, 3, 4; f(x): 2, 5, 8, 11, 14; g(x): 8, 9, 10, 11, 12. ¿Para qué x es f(x) = g(x)?
+- **pool-quad-formula-irrational-6** (quad-formula-irrational, level 2): Solve 2x² + x − 2 = 0
+  - solution: x = (−1 ± √(1² − 4(2)(−2)))/(2(2)) → x = (−1 ± √17)/4
+  - sample with `divide-one-term` at line 2: x = (−1 ± √(1² − 4(2)(−2)))/(2(2)) → x = (−1 ± √17)/2
+- **pool-func-avg-rate-1** (func-avg-rate, level 1): A function has f(0) = 2 and f(5) = 12. Find the average rate of change from x = 0 to x = 5: the change in f over the change in x. [target: Simplify (12 − 2)/(5 − 0)]
+  - solution: (12 − 2)/(5 − 0) → 10/5 → 2
+  - sample with `sign-slip` at line 2: (12 − 2)/(5 − 0) → −10/5 → −2
+  - Spanish: Una función tiene f(0) = 2 y f(5) = 12. Halla la tasa de cambio promedio de x = 0 a x = 5: el cambio en f entre el cambio en x.
+- **pool-func-avg-rate-4** (func-avg-rate, level 2): A function has g(1) = 30 and g(5) = 10. Find the average rate of change from x = 1 to x = 5: the change in g over the change in x. [target: Simplify (10 − 30)/(5 − 1)]
+  - solution: (10 − 30)/(5 − 1) → −20/4 → −5
+  - sample with `sign-slip` at line 2: (10 − 30)/(5 − 1) → 20/4 → 5
+  - Spanish: Una función tiene g(1) = 30 y g(5) = 10. Halla la tasa de cambio promedio de x = 1 a x = 5: el cambio en g entre el cambio en x.
+- **pool-sys-create-6** (sys-create, level 2): 10 coins, nickels and dimes, are worth 70 cents. Let n be the nickels and d the dimes. Write two equations and solve them. [target: Solve the system: n + d = 10 and 5n + 10d = 70]
+  - solution: n + d = 10 → 5n + 10d = 70 → 5n + 5d = 50 → 5d = 20 → d = 4 → n = 6
+  - sample with `setup-wrong-operation` at line 2: n + d = 10 → 10n + 5d = 70
+  - Spanish: 10 monedas, de 5 y de 10 centavos, valen 70 centavos. Sea n el número de monedas de 5 y d el de monedas de 10. Escribe dos ecuaciones y resuélvelas.
+- **pool-stat-two-way-table-15** (stat-two-way-table, level 2): A two-way table shows 60 members. Each one plays guitar or plays drums, not both. 22 are beginners, and 21 of all the members play guitar. If 12 beginners play guitar, how many advanced members play drums? [target: Simplify (60 − 22) − (21 − 12) [uses 22 − 12; 60 − 21; 39 − 10]]
+  - solution: (60 − 22) − (21 − 12) → 38 − 9 → 29
+  - sample with `word-setup` at line 2: 60 − 22 → 38
+  - Spanish: Una tabla de doble entrada muestra 60 miembros. Cada uno toca guitarra o toca batería, no las dos cosas. 22 son principiantes, y 21 de todos los miembros tocan guitarra. Si 12 principiantes tocan guitarra, ¿cuántos miembros avanzados tocan batería?
+- **pool-lin-create-equation-5** (lin-create-equation, level 2): Three consecutive whole numbers add up to 72. Let n be the smallest. Find n. [target: Solve n + n + 1 + n + 2 = 72]
+  - solution: n + n + 1 + n + 2 = 72 → 3n + 3 = 72 → 3n = 69 → n = 23
+  - sample with `word-setup` at line 1: n + n + n = 72 → 3n = 72 → n = 24
+  - Spanish: Tres números enteros consecutivos suman 72. Sea n el menor. Halla n.
+- **pool-linf-horizontal-vertical-10** (linf-horizontal-vertical, level 1): Graph x = −7.
+  - solution: through (−7, 0) and (−7, 3)
+  - sample with `coordinates-swapped` at line 1: through (0, −7) and (3, −7)
+- **pool-func-is-function-7** (func-is-function, level 3): The office lists pairs (locker number, student ID): (15, 315), (18, 320), (13, 316), (16, 318), (18, 306). Is this relation a function? [target: Is this relation a function? {(15, 315), (18, 320), (13, 316), (16, 318), (18, 306)}]
+  - solution: not a function
+  - sample with `other` at line 1: a function
+  - Spanish: La oficina anota pares (número de casillero, número de estudiante): (15, 315), (18, 320), (13, 316), (16, 318), (18, 306). ¿Esta relación es una función?
+- **pool-expr-exp-rewrite-6** (expr-exp-rewrite, level 2): Simplify (2³)²
+  - solution: 2^6 → 64
+  - sample with `exponent-rules` at line 1: 2^5 → 32
+- **pool-stat-std-dev-5** (stat-std-dev, level 2): Find the sample standard deviation of 11, 7, 19, 13, 10, 6. Round to the nearest hundredth.
+  - solution: mean = 11 → s² = 110/5 → s ≈ 4.69
+  - sample with `rounding-precision` at line 3: mean = 11 → s² = 110/5 → s ≈ 4.7
+- **pool-quad-interpret-context-1** (quad-interpret-context, level 1): A fountain shoots water into the air. The water's height is h(t) = −16t² + 64t + 2 feet after t seconds, and the vertex is (2, 66). What does the vertex tell you? [target: What does the vertex tell you? (A) the water is highest, 66 feet, after 2 seconds (B) the water starts out 66 feet above the ground (C) the water is highest, 2 feet, after 66 seconds (D) the water falls back down after 2 seconds [es] ¿Qué te dice el vértice? (A) el agua está más alta, a 66 pies, a los 2 segundos (B) el agua empieza a 66 pies sobre el suelo (C) el agua está más alta, a 2 pies, a los 66 segundos (D) el agua vuelve a caer a los 2 segundos [key A] [skill quad-interpret-context] [tag C input-output-swap] [tag D intercept-axis-swap]]
+  - solution: A
+  - sample with `input-output-swap` at line 1: C
+  - Spanish: Una fuente lanza agua al aire. La altura del agua es h(t) = −16t² + 64t + 2 pies después de t segundos, y el vértice es (2, 66). ¿Qué te dice el vértice?
+- **pool-stat-interpret-slope-intercept-7** (stat-interpret-slope-intercept, level 3): A dealer looked at used cars of one model. For age in years, x, and price in dollars, y, the line of best fit is y = −1600x + 21000. What does −1600 mean? [target: What does −1600 mean? (A) each extra year goes with about $1600 less in price (B) each extra year goes with about $21000 less in price (C) a new car of this model costs about $1600 (D) each extra year goes with about $1600 more in price [es] ¿Qué significa −1600? (A) cada año más va con unos $1600 menos de precio (B) cada año más va con unos $21000 menos de precio (C) un carro nuevo de este modelo cuesta unos $1600 (D) cada año más va con unos $1600 más de precio [key A] [skill stat-interpret-slope-intercept] [tag C rate-start-swap]]
+  - solution: A
+  - sample with `rate-start-swap` at line 1: C
+  - Spanish: Un vendedor miró carros usados de un modelo. Para la edad en años, x, y el precio en dólares, y, la recta de mejor ajuste es y = −1600x + 21000. ¿Qué significa −1600?
+- **pool-sys-linquad-solve-2** (sys-linquad-solve, level 1): Where do y = x² and y = x + 12 meet? Set the two expressions for y equal and find every x. [target: Solve x² = x + 12]
+  - solution: x² = x + 12 → x² − x − 12 = 0 → (x − 4)(x + 3) = 0 → x = 4 or x = −3
+  - sample with `move-term-sign` at line 2: x² = x + 12 → x² + x + 12 = 0
+  - Spanish: ¿Dónde se cruzan y = x² y y = x + 12? Iguala las dos expresiones de y y halla cada x.
+- **pool-linf-point-on-line-9** (linf-point-on-line, level 3): Simplify 4(2) + 2(1)
+  - solution: 8 + 2 → 10
+  - sample with `arithmetic` at line 1: 4 + 4 → 8
+- **pool-found-fraction-mult-div-6** (found-fraction-mult-div, level 2): Simplify (2/5) ÷ (3/7)
+  - solution: (2/5) · (7/3) → 14/15
+  - sample with `fraction-divide-flip` at line 1: 6/35
 
 ## Every hint text
 
@@ -693,6 +696,12 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - undefined
   - ¿Podría funcionar otro valor de x? ¿Dividiste entre algo con x, o sacaste raíz cuadrada?
   - En {n}, una raíz da dos respuestas: positiva y negativa. Dividir entre algo con x puede perder una solución.
+- `mean-median-mixup` (Mixed up the mean and the median):
+  - Does it ask for the middle value, or the total shared equally?
+  - In {n}, check the word. Median is the middle, and mean is the total over the count.
+  - undefined
+  - ¿Pide el valor del medio, o el total repartido por igual?
+  - En {n}, revisa la palabra. Mediana es el medio, y media es el total entre cuántos hay.
 - `median-unsorted` (Took the middle number without putting the data in order first):
   - Is the list in order from least to greatest? The median is the middle of the ordered list.
   - Write the values from least to greatest before {n}. Then find the middle one.
@@ -1111,15 +1120,16 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - 3(−4)² + 5(−4) (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
   - 48 − 20 (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
   - 28 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
-- **func-avg-rate**, easy: Simplify (32 − 2)/(6 − 1)
-  - 30/5 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
-  - 6 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
-- **func-avg-rate**, typical: Simplify (7 − 22)/(5 − 2)
-  - −15/3 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
-  - −5 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
-- **func-avg-rate**, harder: Simplify (8 − 5)/(6 − 0)
-  - 3/6 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
-  - 1/2 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+- **func-avg-rate**, easy: Simplify (97 − 41)/(12 − 5)
+  - 56/7 (read-table: It grew 56 mm, and that took 7 days. / Creció 56 mm, y tardó 7 días.)
+  - 8 (unit-rate: Divide to get the change for one day: 8 mm a day. / Divide para tener el cambio de un día: 8 mm por día.)
+- **func-avg-rate**, typical: Simplify ((7² + 13) − (4² + 13))/(7 − 4)
+  - (62 − 29)/(7 − 4) (substitute: Find both outputs first: f(7) is 62 and f(4) is 29. / Primero halla las dos salidas: f(7) es 62 y f(4) es 29.)
+  - 33/3 (simplify-number: The output changes by 33 while the input changes by 3. / La salida cambia 33 mientras la entrada cambia 3.)
+  - 11 (simplify-number: On average f goes up by 11 for each step of 1 in x. / En promedio f sube 11 por cada paso de 1 en x.)
+- **func-avg-rate**, harder: Simplify (19 − 82)/(13 − 6)
+  - −63/7 (read-table: Later take away earlier, top and bottom: the water went down by 63 in 7 minutes. / Lo de después menos lo de antes, arriba y abajo: el agua bajó 63 en 7 minutos.)
+  - −9 (simplify-number: The rate is negative because the amount goes down. / La tasa es negativa porque la cantidad baja.)
 - **func-piecewise**, easy: Evaluate 4x − 4 for x = 8
   - 4(8) − 4 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
   - 28 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
@@ -1129,33 +1139,35 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
 - **func-piecewise**, harder: Simplify 5 + (5 − 1)
   - 5 + 4 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
   - 9 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
-- **linf-slope-points**, easy: Simplify (21 − 1)/(5 − 1)
-  - 20/4 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
-  - 5 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
-- **linf-slope-points**, typical: Simplify (1 − 7)/(4 − 2)
-  - −6/2 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
-  - −3 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
-- **linf-slope-points**, harder: Simplify (2 − (−3))/(−2 − (−4))
-  - 5/2 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
-- **linf-horizontal-vertical**, easy: Simplify (6 − 6)/(6 − 2)
-  - 0/4 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
-  - 0 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
-- **linf-horizontal-vertical**, typical: Simplify (−8 − (−8))/(3 − (−2))
-  - 0/5 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
-  - 0 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
-- **linf-horizontal-vertical**, harder: Simplify (35 − 35)/(7 − 3)
-  - 0/4 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
-  - 0 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
-- **linf-point-on-line**, easy: Evaluate 5x + 2 for x = 5
-  - 5(5) + 2 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
-  - 27 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
-- **linf-point-on-line**, typical: Evaluate 5x + 3 for x = −2
-  - 5(−2) + 3 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
-  - −10 + 3 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
-  - −7 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
-- **linf-point-on-line**, harder: Simplify 3(6) + 4(5)
-  - 18 + 20 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
-  - 38 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+- **linf-slope-points**, easy: Simplify (71 − 17)/(13 − 7)
+  - 54/6 (substitute: From one point to the other, y goes up 54 while x goes up 6. / De un punto al otro, y sube 54 mientras x sube 6.)
+  - 9 (simplify-number: Slope is the change in y for each step of 1 in x. / La pendiente es el cambio en y por cada paso de 1 en x.)
+- **linf-slope-points**, typical: Simplify (43 − 85)/(18 − 12)
+  - −42/6 (read-table: Look at both rows: y drops by 42 each time x goes up by 6. / Mira las dos filas: y baja 42 cada vez que x sube 6.)
+  - −7 (simplify-number: x moves by 6, not by 1, so divide by 6. / x avanza 6, no 1, así que divide entre 6.)
+- **linf-slope-points**, harder: Simplify (17 − (−16))/(11 − (−13))
+  - 33/24 (substitute: Taking away a negative adds: 17 + 16 on top, 11 + 13 on the bottom. / Restar un negativo es sumar: 17 + 16 arriba, 11 + 13 abajo.)
+  - 11/8 (simplify-number: 33 and 24 both divide by 3. / 33 y 24 se dividen los dos entre 3.)
+- **linf-horizontal-vertical**, easy: Graph x = 13.
+  - (13, 0) (graph: Every point on this line has x = 13. This one is on the x-axis. / Todos los puntos de esta recta tienen x = 13. Este está en el eje x.)
+  - through (13, 0) and (13, 11) (graph: Keep x at 13 and change y. The line goes straight up, so its slope is undefined. / Deja x en 13 y cambia y. La recta va recta hacia arriba, así que su pendiente no está definida.)
+- **linf-horizontal-vertical**, typical: Graph y = −14.
+  - (0, −14) (graph: Every point on this line has y = −14. This one is on the y-axis. / Todos los puntos de esta recta tienen y = −14. Este está en el eje y.)
+  - through (0, −14) and (11, −14) (graph: Keep y at −14 and change x. The line is flat, so its slope is 0. / Deja y en −14 y cambia x. La recta es plana, así que su pendiente es 0.)
+- **linf-horizontal-vertical**, harder: Solve k + 6 = −17
+  - k + 6 = −17 (write-equation: Slope 0 means the line is flat, so both points have the same y. / Pendiente 0 quiere decir que la recta es plana, así que los dos puntos tienen la misma y.)
+  - k = −23 (undo-add-sub: Take 6 away from both sides to get k alone. / Resta 6 de los dos lados para dejar k sola.)
+- **linf-point-on-line**, easy: Evaluate 11x − 17 for x = 12
+  - 11(12) − 17 (substitute: A point is on the line when its x and y make the equation true. Put in x = 12. / Un punto está en la recta cuando su x y su y hacen cierta la ecuación. Pon x = 12.)
+  - 132 − 17 (multiply-signed: 11 times 12 is 132. / 11 por 12 es 132.)
+  - 115 (add-signed: So the point is (12, 115). / Entonces el punto es (12, 115).)
+- **linf-point-on-line**, typical: Solve 11(13) + 12y = 311
+  - 143 + 12y = 311 (simplify-number: The point is on the line, so its x goes in place of x: 11 times 13 is 143. / El punto está en la recta, así que su x va en lugar de x: 11 por 13 es 143.)
+  - 12y = 168 (undo-add-sub: Take 143 away from both sides. / Resta 143 de los dos lados.)
+  - y = 14 (undo-mult-div: Divide both sides by 12. / Divide los dos lados entre 12.)
+- **linf-point-on-line**, harder: Solve 13k + 19 = −124
+  - 13k = −143 (undo-add-sub: With x = 13 and y = −124 the line says 13k + 19 = −124. Take 19 away from both sides. / Con x = 13 y y = −124 la recta dice 13k + 19 = −124. Resta 19 de los dos lados.)
+  - k = −11 (undo-mult-div: Divide both sides by 13. / Divide los dos lados entre 13.)
 - **linf-graph-intercepts**, easy: Solve 3x + 5(0) = 15
   - 3x = 15 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
   - x = 5 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
@@ -1187,26 +1199,23 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - 100 − 10(6) (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
   - 100 − 60 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
   - 40 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
-- **exp-interpret-params**, easy: Simplify (1.18 − 1) · 100
-  - 0.18 · 100 (percent-decimal: Divide the percent by 100 before you multiply. / Divide el porcentaje entre 100 antes de multiplicar.)
-  - 18 (percent-decimal: Divide the percent by 100 before you multiply. / Divide el porcentaje entre 100 antes de multiplicar.)
-- **exp-interpret-params**, typical: Simplify (1 − 0.88) · 100
-  - 0.12 · 100 (percent-decimal: Divide the percent by 100 before you multiply. / Divide el porcentaje entre 100 antes de multiplicar.)
-  - 12 (percent-decimal: Divide the percent by 100 before you multiply. / Divide el porcentaje entre 100 antes de multiplicar.)
-- **exp-interpret-params**, harder: Simplify 1 + 3/100
-  - 1 + 0.03 (percent-decimal: Divide the percent by 100 before you multiply. / Divide el porcentaje entre 100 antes de multiplicar.)
-  - 1.03 (percent-decimal: Divide the percent by 100 before you multiply. / Divide el porcentaje entre 100 antes de multiplicar.)
-- **exp-evaluate**, easy: Simplify 500(1.2)²
-  - 500(1.44) (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
-  - 720 (multiply-signed: Multiply or divide numbers that may be negative. / Multiplica o divide números que pueden ser negativos.)
-- **exp-evaluate**, typical: Evaluate 900(0.9)^x for x = 2
-  - 900(0.9)² (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
-  - 900(0.81) (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
-  - 729 (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
-- **exp-evaluate**, harder: Evaluate 50(2)^t for t = 4
-  - 50(2)⁴ (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
-  - 50(16) (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
-  - 800 (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
+- **exp-interpret-params**, easy: Simplify 1.37 − 1
+  - 0.37 (interpret: In 1.37 the 1 keeps all the ants. The 0.37 is what is added each week. / En 1.37 el 1 conserva todas las hormigas. El 0.37 es lo que se suma cada semana.)
+- **exp-interpret-params**, typical: Simplify 1 − 0.71
+  - 0.29 (interpret: 0.71 of the value stays each year. The rest of the whole, 1, is what it loses. / Cada año se queda 0.71 del valor. Lo que falta para el total, 1, es lo que pierde.)
+- **exp-interpret-params**, harder: Simplify 1 − 0.53
+  - 0.47 (percent-decimal: 53% is 0.53. The factor is what stays each day, so take 0.53 away from 1. / 53% es 0.53. El factor es lo que se queda cada día, así que resta 0.53 de 1.)
+- **exp-evaluate**, easy: Evaluate 70(4)^x for x = 2
+  - 70(4)² (substitute: Put 2 in place of x. / Pon 2 en lugar de x.)
+  - 70(16) (power: The power comes first, and it is only on the 4. / La potencia va primero, y solo es del 4.)
+  - 1120 (multiply-signed: Then multiply by the number in front. / Luego multiplica por el número de delante.)
+- **exp-evaluate**, typical: Evaluate 650(1.4)^t for t = 3
+  - 650(1.4)³ (substitute: Put 3 in place of t. / Pon 3 en lugar de t.)
+  - 650(2.744) (power: Work out the power first: 1.4 · 1.4 · 1.4. / Primero calcula la potencia: 1.4 · 1.4 · 1.4.)
+  - 1783.6 (multiply-signed: Then multiply by the starting amount, 650. / Luego multiplica por la cantidad inicial, 650.)
+- **exp-evaluate**, harder: Evaluate 730(0.86)^t for t = 4. Round to the nearest hundredth.
+  - 730(0.86)⁴ (substitute: Put 4 in place of t. / Pon 4 en lugar de t.)
+  - 399.32 (multiply-signed: Keep every digit until here, then round once to the place the problem asks for. / Conserva todos los dígitos hasta aquí y luego redondea una sola vez al lugar que pide el problema.)
 - **exp-write-context**, easy: Solve 10(3)^d = 810
   - 3^d = 81 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
   - d = 4 (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
@@ -1225,12 +1234,16 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
 - **exp-solve-table-graph**, harder: Solve 1000(0.5)^h = 62.5
   - 0.5^h = 0.0625 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
   - h = 4 (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
-- **seq-identify-type**, easy: Simplify 9 − 7
-  - 2 (add-signed: Add or subtract numbers that may be negative. / Suma o resta números que pueden ser negativos.)
-- **seq-identify-type**, typical: Simplify 20/4
-  - 5 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
-- **seq-identify-type**, harder: Simplify 8/32
-  - 1/4 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+- **seq-identify-type**, easy: Is the sequence 14, 23, 32, 41, … arithmetic or geometric?
+  - 23 − 14 = 9, 32 − 23 = 9, 41 − 32 = 9 (compare: Subtract each term from the next one. The change is 9 every time. / Resta cada término del siguiente. El cambio es 9 cada vez.)
+  - arithmetic (classify: The same number is added each time, so the sequence is arithmetic. / Se suma el mismo número cada vez, así que la sucesión es aritmética.)
+- **seq-identify-type**, typical: Is the sequence 8, 56, 392, … arithmetic or geometric?
+  - 56 − 8 = 48, 392 − 56 = 336 (compare: The changes are 48 and then 336, so the same number is not added each time. / Los cambios son 48 y luego 336, así que no se suma el mismo número cada vez.)
+  - 56/8 = 7, 392/56 = 7 (compare: Now divide each term by the one before it. The answer is 7 both times. / Ahora divide cada término entre el anterior. Da 7 las dos veces.)
+  - geometric (classify: Each term is multiplied by the same number, so the sequence is geometric. / Cada término se multiplica por el mismo número, así que la sucesión es geométrica.)
+- **seq-identify-type**, harder: Is the sequence 96, 81, 66, 51, … arithmetic or geometric?
+  - 81 − 96 = −15, 66 − 81 = −15, 51 − 66 = −15 (compare: The terms go down. Subtract each term from the next one: the change is −15 every time. / Los términos bajan. Resta cada término del siguiente: el cambio es −15 cada vez.)
+  - arithmetic (classify: Going down by the same number is still adding the same number, −15. It is arithmetic. / Bajar siempre lo mismo también es sumar el mismo número, −15. Es aritmética.)
 - **seq-arith-term**, easy: Evaluate 2 + (n − 1)(7) for n = 14
   - 2 + (14 − 1)(7) (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
   - 2 + 13(7) (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
@@ -1403,24 +1416,26 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - x = (−6 ± √12)/2 (square-root: Find the number that squares to this one. In an equation, keep both signs. / Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos.)
   - x = (−6 ± 2√3)/2 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
   - x = −3 ± √3 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
-- **quad-discriminant**, easy: Simplify (−4)² − 4(2)(1)
-  - 16 − 8 (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
-  - 8 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
-- **quad-discriminant**, typical: Simplify (7)² − 4(3)(−4)
-  - 49 + 48 (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
-  - 97 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
-- **quad-discriminant**, harder: Simplify (1)² − 4(4)(6)
-  - 1 − 96 (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
-  - −95 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
-- **quad-axis-vertex**, easy: Simplify −(−8)/(2 · 1)
-  - 8/2 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
-  - 4 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
-- **quad-axis-vertex**, typical: Simplify −(−7)/(2 · 3)
-  - 7/6 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
-- **quad-axis-vertex**, harder: Evaluate x² − 6x + 1 for x = 3
-  - (3)² − 6(3) + 1 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
-  - 9 − 18 + 1 (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
-  - −8 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+- **quad-discriminant**, easy: Simplify (13)² − 4(1)(11)
+  - 169 − 44 (power: Read the equation: a is 1, b is 13 and c is 11. Then b² is 169 and 4ac is 44. / Lee la ecuación: a es 1, b es 13 y c es 11. Entonces b² es 169 y 4ac es 44.)
+  - 125 (simplify-number: 125 is more than 0, so the equation has two real solutions. / 125 es mayor que 0, así que la ecuación tiene dos soluciones reales.)
+- **quad-discriminant**, typical: Simplify (11)² − 4(6)(−12)
+  - 121 + 288 (power: c is −12, and its minus sign comes along: −4 · 6 · (−12) is +288. / c es −12, y su signo menos va con él: −4 · 6 · (−12) es +288.)
+  - 409 (simplify-number: 409 is more than 0, so there are two real solutions. / 409 es mayor que 0, así que hay dos soluciones reales.)
+- **quad-discriminant**, harder: Simplify (−13)² − 4(7)(15)
+  - 169 − 420 (power: First make one side 0: 7x² − 13x + 15 = 0. So c is 15, and (−13)² is 169. / Primero deja un lado en 0: 7x² − 13x + 15 = 0. Entonces c es 15, y (−13)² es 169.)
+  - −251 (simplify-number: −251 is less than 0, so there are no real solutions. / −251 es menor que 0, así que no hay soluciones reales.)
+- **quad-axis-vertex**, easy: Find the vertex of y = x² − 26x + 180
+  - x = 13 (substitute: The vertex sits on the axis x = −b/(2a). Here b is −26 and a is 1, so 26/2. / El vértice está en el eje x = −b/(2a). Aquí b es −26 y a es 1, así que 26/2.)
+  - y = 11 (simplify-number: Put 13 back in for x: 169 − 338 + 180. / Pon 13 en lugar de x: 169 − 338 + 180.)
+  - (13, 11) (plot: The vertex is the point with that x and that y. / El vértice es el punto con esa x y esa y.)
+- **quad-axis-vertex**, typical: Simplify −(−132)/(2 · 6)
+  - 132/12 (substitute: The fold is the axis of symmetry, x = −b/(2a), with a = 6 and b = −132. / El doblez es el eje de simetría, x = −b/(2a), con a = 6 y b = −132.)
+  - 11 (simplify-number: So the graph folds along x = 11. / Entonces la gráfica se dobla por x = 11.)
+- **quad-axis-vertex**, harder: Find the vertex of y = −5x² − 130x − 832
+  - x = −13 (substitute: −b/(2a) is 130/(−10), so watch both minus signs. / −b/(2a) es 130/(−10), así que cuida los dos signos menos.)
+  - y = 13 (simplify-number: Put −13 in for x: −845 + 1690 − 832. / Pon −13 en lugar de x: −845 + 1690 − 832.)
+  - (−13, 13) (plot: a is negative, so this is the highest point. / a es negativa, así que este es el punto más alto.)
 - **quad-create-equation**, easy: Solve x(x + 4) = 21
   - x² + 4x = 21 (distribute: Multiply the term in front by every term inside the parentheses. / Multiplica el término de afuera por cada término de adentro del paréntesis.)
   - x² + 4x − 21 = 0 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
@@ -1436,28 +1451,35 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - x² + 3x − 54 = 0 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
   - (x + 9)(x − 6) = 0 (factor: Write the expression as a product. / Escribe la expresión como un producto.)
   - x = 6 or x = −9 (zero-product: If a product is 0, one of the factors is 0. Solve each one. / Si un producto es 0, uno de los factores es 0. Resuelve cada uno.)
-- **stat-mean-median**, easy: Simplify (71 + 78 + 98 + 93)/4
-  - 340/4 (compute-statistic: Find a number that describes the data, like the mean. / Halla un número que describe los datos, como la media.)
-  - 85 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
-- **stat-mean-median**, typical: Simplify (4 + 8 + 13 + 19 + 1)/5
-  - 45/5 (compute-statistic: Find a number that describes the data, like the mean. / Halla un número que describe los datos, como la media.)
-  - 9 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
-- **stat-mean-median**, harder: Simplify (21 + 26 + 11 + 32 + 14 + 28)/6
-  - 132/6 (compute-statistic: Find a number that describes the data, like the mean. / Halla un número que describe los datos, como la media.)
-  - 22 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
-- **stat-two-way-table**, easy: Simplify 5/50
-  - 1/10 (compute-statistic: Find a number that describes the data, like the mean. / Halla un número que describe los datos, como la media.)
-- **stat-two-way-table**, typical: Simplify (13 + 20)/60
-  - 33/60 (compute-statistic: Find a number that describes the data, like the mean. / Halla un número que describe los datos, como la media.)
-  - 11/20 (compute-statistic: Find a number that describes the data, like the mean. / Halla un número que describe los datos, como la media.)
-- **stat-two-way-table**, harder: Simplify 20/50
-  - 0.4 (compute-statistic: Find a number that describes the data, like the mean. / Halla un número que describe los datos, como la media.)
-- **stat-conditional-association**, easy: Simplify 6/20
-  - 3/10 (compute-statistic: Find a number that describes the data, like the mean. / Halla un número que describe los datos, como la media.)
-- **stat-conditional-association**, typical: Simplify 6/36
-  - 1/6 (compute-statistic: Find a number that describes the data, like the mean. / Halla un número que describe los datos, como la media.)
-- **stat-conditional-association**, harder: Simplify 4/20
-  - 0.2 (compute-statistic: Find a number that describes the data, like the mean. / Halla un número que describe los datos, como la media.)
+- **stat-mean-median**, easy: Find the median of 47, 21, 68, 33, 59.
+  - 21, 33, 47, 59, 68 (compute-statistic: The median is the middle number, so put the list in order first. / La mediana es el número del medio, así que primero ordena la lista.)
+  - median = 47 (compute-statistic: Two numbers are below 47 and two are above it. / Hay dos números antes de 47 y dos después.)
+- **stat-mean-median**, typical: Find the mean of 113, 146, 122, 131.
+  - 113 + 146 + 122 + 131 = 512 (compute-statistic: The mean shares the total equally, so find the total first. / La media reparte el total en partes iguales, así que primero halla el total.)
+  - mean = 512/4 = 128 (compute-statistic: There are 4 numbers, so divide the total by 4. / Hay 4 números, así que divide el total entre 4.)
+- **stat-mean-median**, harder: Find the mean and the median of 118, 44, 73, 109.
+  - mean = 344/4 = 86 (compute-statistic: The numbers add up to 344, and there are 4 of them. / Los números suman 344, y son 4.)
+  - 44, 73, 109, 118 (compute-statistic: For the median, put the list in order. / Para la mediana, ordena la lista.)
+  - mean = 86, median = 91 (compute-statistic: Two numbers are in the middle, 73 and 109. The median is halfway between them. / Hay dos números en el medio, 73 y 109. La mediana está justo entre los dos.)
+- **stat-two-way-table**, easy: Simplify 170 − (31 + 47 + 53)
+  - 170 − 131 (read-table: The four boxes add up to 170. The three we know add up to 131. / Las cuatro casillas suman 170. Las tres que conocemos suman 131.)
+  - 39 (simplify-number: What is left is the new jazz songs. / Lo que falta son las canciones de jazz nuevo.)
+- **stat-two-way-table**, typical: Simplify 34/(34 + 51 + 43 + 42)
+  - 34/170 (read-table: "Of all the animals" means the whole table, so add the four boxes: 170. / "De todos los animales" es la tabla completa, así que suma las cuatro casillas: 170.)
+  - 1/5 (compute-statistic: 34 goes into 170 five times. / 34 cabe cinco veces en 170.)
+- **stat-two-way-table**, harder: Simplify (57 + 79)/(57 + 113 + 79 + 151)
+  - 136/400 (read-table: Red is two boxes, 57 and 79. Everything is all four boxes, 400. / Lo rojo son dos casillas, 57 y 79. Todo son las cuatro casillas, 400.)
+  - 0.34 (compute-statistic: Divide the part by the whole to get a decimal. / Divide la parte entre el total para tener un decimal.)
+- **stat-conditional-association**, easy: Simplify 34/(34 + 51)
+  - 34/85 (read-table: "Of the dogs" means only the dogs count: 34 + 51 is 85. / "De los perros" quiere decir que solo cuentan los perros: 34 + 51 es 85.)
+  - 2/5 (compute-statistic: 34 and 85 both divide by 17. / 34 y 85 se dividen los dos entre 17.)
+- **stat-conditional-association**, typical: Simplify 57/(57 + 133)
+  - 57/190 (read-table: "Of the red things" means only red counts: 57 + 133 is 190. / "De las cosas rojas" quiere decir que solo cuenta lo rojo: 57 + 133 es 190.)
+  - 0.3 (compute-statistic: Divide the part by that total to get a decimal. / Divide la parte entre ese total para tener un decimal.)
+- **stat-conditional-association**, harder: Simplify 147/(147 + 63) − 171/(171 + 129)
+  - 147/210 − 171/300 (read-table: The groups have different sizes, so compare parts, not counts. / Los grupos tienen distinto tamaño, así que compara partes, no cantidades.)
+  - 0.7 − 0.57 (compute-statistic: Write each part as a decimal. / Escribe cada parte como decimal.)
+  - 0.13 (simplify-number: The parts are not the same, so time of day and being on time look linked. / Las partes no son iguales, así que la hora y llegar a tiempo parecen estar relacionadas.)
 - **stat-regression-line**, easy: Evaluate 3.5x + 4 for x = 6
   - 3.5(6) + 4 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
   - 21 + 4 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)

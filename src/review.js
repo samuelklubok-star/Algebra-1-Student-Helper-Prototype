@@ -181,7 +181,7 @@
     var c = cat.byId[id], ids = c ? c.main : [], levels = R.levels instanceof Array && R.levels.length ? R.levels : [2], list = [], i;
     for (i = 0; i < ids.length; i++) {
       var p = byProblem[ids[i]];
-      if (!p || !isFair(p) || isUsed(p.id)) continue;
+      if (!p || p.warmOnly || !isFair(p) || isUsed(p.id)) continue;   // never a warm-up (step A2): it is not the skill's own question
       var lv = levels.indexOf(typeof p.level === 'number' ? p.level : levels[0]);
       list.push({ p: p, story: p.story ? 1 : 0, short: R.preferLines > 0 && p.solution.length < R.preferLines ? 1 : 0, level: lv < 0 ? levels.length : lv });
     }

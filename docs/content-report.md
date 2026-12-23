@@ -1,8 +1,8 @@
 # Content report: every unit (small steps, section 5)
 
-Written by `node scripts/content-gen.js` (seed 20261027) from `scripts/content-templates.js` (foundations and linear equations, part 1) and `scripts/content-templates-part2*.js` (the other units, part 2), and `scripts/content-templates-part3-ext*.js` / `scripts/content-templates-part4-ext*.js` (the 49 skills filled in Parts 3 and 4: `FILL` in `scripts/content-gen.js`); the pipeline and its rules are `docs/content-prompts.md`. Every problem below was verified by the engine before it was kept: the solution finishes one move per line, and the sample's planted mistake is flagged on exactly that line. "Named" is how often the engine also names the planted mistake type (the hint and the warm-up then match it; otherwise the student gets the general hint for a line that doesn't follow). Part 2's content for the units the engine only partly reads is stories with a hidden numeric target (a slope, a mean, a term, an intercept): the engine checks every line of the arithmetic, and the reasoning that chooses it lives in the story, the hints and the examples.
+Written by `node scripts/content-gen.js` (seed 20261027) from `scripts/content-templates.js` (foundations and linear equations, part 1) and `scripts/content-templates-part2*.js` (the other units, part 2), and `scripts/content-templates-part3-ext*.js` / `scripts/content-templates-part4-ext*.js` (the 49 skills filled in Parts 3 and 4: `FILL` in `scripts/content-gen.js`); the pipeline and its rules are `docs/content-prompts.md`. Every problem below was verified by the engine before it was kept: the solution finishes one move per line, and the sample's planted mistake is flagged on exactly that line. "Named" is how often the engine also names the planted mistake type (the hint and the warm-up then match it; otherwise the student gets the general hint for a line that doesn't follow). Part 2's content for the units the engine only partly reads is stories with a hidden numeric target (a slope, a mean, a term, an intercept): the engine checks every line of the arithmetic, and the first line shows whether the student chose the right arithmetic. Twelve skills have their own templates (`scripts/content-templates-a2.js`, step A2), so that each asks the question it is named for; their older problems that only hand over the arithmetic ("Simplify 14 − 5") stay as warm-ups (`warmOnly`): practice that counts toward nothing and is never asked in a check-up, an unlock check, a review or a session. The "Easy / typical / harder" column says how many of a skill's problems are warm-ups.
 
-**In all:** 1287 practice problems (534 stories), 1134 check-up items and 423 worked examples (120 hand-written, 303 generated) over 141 skills; the engine named the planted mistake in 1087 of 1287 samples. 0 skills got nothing (listed below with the reason).
+**In all:** 1386 practice problems (617 stories), 1135 check-up items and 423 worked examples (120 hand-written, 303 generated) over 141 skills; the engine named the planted mistake in 1177 of 1386 samples. 0 skills got nothing (listed below with the reason).
 
 ## foundations (part 1)
 
@@ -103,7 +103,7 @@ Written by `node scripts/content-gen.js` (seed 20261027) from `scripts/content-t
 | Skill | Engine | Easy / typical / harder | Stories | Items | Examples | Named | Mistake types planted | Step checking |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Evaluate a function at a given input from a rule, table, or graph<br><sub>`func-evaluate`</sub> | partial | 3 / 3 / 3 | 5 | 8 | 3 | 67% | order-of-operations (2), arithmetic (1), sign-slip (3), negative-square (3) | every line is checked against the line before it; the final form is what the engine can judge |
-| Calculate and interpret average rate of change over an interval<br><sub>`func-avg-rate`</sub> | partial | 3 / 3 / 3 | 5 | 8 | 3 | 78% | sign-slip (6), arithmetic (3) | every line is checked against the line before it; the final form is what the engine can judge |
+| Calculate and interpret average rate of change over an interval<br><sub>`func-avg-rate`</sub> | partial | 6 / 6 / 5 (7 of them warm-ups) | 13 | 8 | 3 | 88% | sign-slip (8), arithmetic (3), word-setup (6) | every line is checked against the line before it; the final form is what the engine can judge |
 | Evaluate a piecewise function, including a step function<br><sub>`func-piecewise`</sub> | partial | 3 / 3 / 5 | 9 | 8 | 3 | 18% | inequality-endpoint (9), sign-slip (2) | every line is checked against the line before it; the final form is what the engine can judge |
 | Decide whether a relation is a function<br><sub>`func-is-function`</sub> | checkable | 3 / 3 / 3 | 3 | 8 | 3 | 100% | other (9) | every step |
 | Interpret a function notation statement in context<br><sub>`func-interpret-notation`</sub> | partial | 3 / 3 / 3 | 3 | 8 | 3 | 100% | input-output-swap (9) | every line is checked against the line before it; the final form is what the engine can judge |
@@ -123,9 +123,9 @@ Written by `node scripts/content-gen.js` (seed 20261027) from `scripts/content-t
 
 | Skill | Engine | Easy / typical / harder | Stories | Items | Examples | Named | Mistake types planted | Step checking |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Find the slope (rate of change) from two points or a table<br><sub>`linf-slope-points`</sub> | partial | 3 / 3 / 3 | 7 | 8 | 3 | 78% | arithmetic (3), sign-slip (6) | every line is checked against the line before it; the final form is what the engine can judge |
-| Recognize zero and undefined slope and graph horizontal and vertical lines<br><sub>`linf-horizontal-vertical`</sub> | partial | 3 / 3 / 3 | 3 | 8 | 3 | 67% | arithmetic (6), sign-slip (3) | every line is checked against the line before it; the final form is what the engine can judge |
-| Check whether an ordered pair is a solution of an equation, an inequality, or a system<br><sub>`linf-point-on-line`</sub> | partial | 3 / 3 / 3 | 3 | 8 | 3 | 89% | sign-slip (6), arithmetic (3) | every line is checked against the line before it; the final form is what the engine can judge |
+| Find the slope (rate of change) from two points or a table<br><sub>`linf-slope-points`</sub> | partial | 6 / 6 / 6 (9 of them warm-ups) | 16 | 8 | 3 | 83% | arithmetic (3), sign-slip (7), slope-flipped (2), word-setup (6) | every line is checked against the line before it; the final form is what the engine can judge |
+| Recognize zero and undefined slope and graph horizontal and vertical lines<br><sub>`linf-horizontal-vertical`</sub> | partial | 6 / 6 / 6 (9 of them warm-ups) | 9 | 8 | 3 | 72% | arithmetic (6), sign-slip (3), coordinates-swapped (4), word-setup (5) | every line is checked against the line before it; the final form is what the engine can judge |
+| Check whether an ordered pair is a solution of an equation, an inequality, or a system<br><sub>`linf-point-on-line`</sub> | partial | 6 / 6 / 6 (9 of them warm-ups) | 12 | 8 | 3 | 89% | sign-slip (7), arithmetic (3), coordinates-swapped (3), word-setup (5) | every line is checked against the line before it; the final form is what the engine can judge |
 | Find the intercepts of a line and use them to graph it<br><sub>`linf-graph-intercepts`</sub> | partial | 3 / 3 / 3 | 9 | 8 | 3 | 78% | inverse-operation (3), arithmetic (2), sign-slip (1), move-term-sign (3) | every line is checked against the line before it; the final form is what the engine can judge |
 | Write the equation of a line from its slope and a point, or from two points<br><sub>`linf-write-equation`</sub> | partial | 3 / 3 / 3 | 7 | 8 | 3 | 78% | move-term-sign (6), sign-slip (2), distribute-partial (1) | every line is checked against the line before it; the final form is what the engine can judge |
 | Write and use a linear function to model a situation<br><sub>`linf-model`</sub> | partial | 3 / 3 / 3 | 9 | 8 | 3 | 33% | rate-start-swap (5), add-vs-multiply (1), setup-wrong-operation (2), order-of-operations (1) | every line is checked against the line before it; the final form is what the engine can judge |
@@ -137,8 +137,8 @@ Written by `node scripts/content-gen.js` (seed 20261027) from `scripts/content-t
 
 | Skill | Engine | Easy / typical / harder | Stories | Items | Examples | Named | Mistake types planted | Step checking |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Identify the starting amount, growth or decay factor, and percent rate in a(b)^x<br><sub>`exp-interpret-params`</sub> | partial | 3 / 3 / 3 | 3 | 8 | 3 | 22% | growth-factor-rate (8), arithmetic (1) | every line is checked against the line before it; the final form is what the engine can judge |
-| Evaluate an exponential function or model for a given input<br><sub>`exp-evaluate`</sub> | partial | 3 / 3 / 3 | 3 | 8 | 3 | 56% | add-vs-multiply (4), order-of-operations (5) | every line is checked against the line before it; the final form is what the engine can judge |
+| Identify the starting amount, growth or decay factor, and percent rate in a(b)^x<br><sub>`exp-interpret-params`</sub> | partial | 6 / 6 / 6 (9 of them warm-ups) | 12 | 8 | 3 | 56% | growth-factor-rate (11), arithmetic (1), word-setup (6) | every line is checked against the line before it; the final form is what the engine can judge |
+| Evaluate an exponential function or model for a given input<br><sub>`exp-evaluate`</sub> | partial | 5 / 4 / 4 (2 of them warm-ups) | 4 | 11 | 3 | 69% | add-vs-multiply (4), order-of-operations (8), rounding-precision (1) | every line is checked against the line before it; the final form is what the engine can judge |
 | Write an exponential function from a description<br><sub>`exp-write-context`</sub> | partial | 3 / 3 / 3 (+2 in the bank) | 9 | 8 | 3 | 89% | add-vs-multiply (3), growth-factor-rate (3), rate-start-swap (1), word-setup (2) | every line is checked against the line before it; the final form is what the engine can judge |
 | Solve an exponential equation in context using a table or graph<br><sub>`exp-solve-table-graph`</sub> | partial | 3 / 3 / 3 (+2 in the bank) | 9 | 8 | 3 | 11% | word-setup (6), growth-factor-rate (3) | every line is checked against the line before it; the final form is what the engine can judge |
 | Decide whether a table shows a linear or an exponential function<br><sub>`exp-linear-or-exp-table`</sub> | checkable | 3 / 3 / 3 | 3 | 8 | 3 | 100% | add-vs-multiply (9) | every step |
@@ -151,7 +151,7 @@ Written by `node scripts/content-gen.js` (seed 20261027) from `scripts/content-t
 
 | Skill | Engine | Easy / typical / harder | Stories | Items | Examples | Named | Mistake types planted | Step checking |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Read subscript notation and identify an arithmetic or geometric sequence<br><sub>`seq-identify-type`</sub> | partial | 3 / 3 / 3 | 3 | 8 | 3 | 44% | sign-slip (4), add-vs-multiply (5) | every line is checked against the line before it; the final form is what the engine can judge |
+| Read subscript notation and identify an arithmetic or geometric sequence<br><sub>`seq-identify-type`</sub> | partial | 6 / 6 / 6 (9 of them warm-ups) | 9 | 8 | 3 | 61% | sign-slip (4), add-vs-multiply (11), word-setup (3) | every line is checked against the line before it; the final form is what the engine can judge |
 | Find a term of an arithmetic sequence from its explicit formula<br><sub>`seq-arith-term`</sub> | partial | 3 / 3 / 3 | 3 | 8 | 3 | 89% | arithmetic (3), sign-slip (5), order-of-operations (1) | every line is checked against the line before it; the final form is what the engine can judge |
 | Write an explicit formula for an arithmetic sequence<br><sub>`seq-arith-write`</sub> | partial | 3 / 3 / 3 | 9 | 8 | 3 | 78% | word-setup (3), distribute-negative (2), rate-start-swap (1), distribute-partial (2), combine-unlike (1) | every line is checked against the line before it; the final form is what the engine can judge |
 | Find the term number of a given value in an arithmetic sequence<br><sub>`seq-arith-find-n`</sub> | partial | 3 / 3 / 3 | 9 | 8 | 3 | 67% | word-setup (2), inverse-operation (1), distribute-partial (3), sign-slip (2), move-term-sign (1) | every line is checked against the line before it; the final form is what the engine can judge |
@@ -173,8 +173,8 @@ Written by `node scripts/content-gen.js` (seed 20261027) from `scripts/content-t
 | Solve a quadratic equation by completing the square<br><sub>`quad-complete-square`</sub> | checkable | 3 / 3 / 3 (+1 in the bank) | 3 | 8 | 3 | 100% | complete-square-unbalanced (4), forgot-plus-minus (2), move-term-sign (1), neg-b-dropped (2) | every step |
 | Identify a, b, and c and solve with the quadratic formula when the answers are rational<br><sub>`quad-formula-rational`</sub> | checkable | 3 / 3 / 3 (+1 in the bank) | 3 | 8 | 3 | 89% | neg-b-dropped (3), divide-one-term (2), lost-solution (2), discriminant-sign (1), move-term-sign (1) | every step |
 | Solve with the quadratic formula when the answers are irrational<br><sub>`quad-formula-irrational`</sub> | partial | 3 / 3 / 3 (+2 in the bank) | 3 | 8 | 3 | 78% | neg-b-dropped (3), divide-one-term (5), sign-slip (1) | every line is checked against the line before it; the final form is what the engine can judge |
-| Use the discriminant to find the number of real solutions<br><sub>`quad-discriminant`</sub> | partial | 3 / 3 / 3 | 3 | 8 | 3 | 67% | negative-square (3), discriminant-sign (3), sign-slip (3) | every line is checked against the line before it; the final form is what the engine can judge |
-| Find the axis of symmetry and the vertex from standard form<br><sub>`quad-axis-vertex`</sub> | partial | 3 / 3 / 3 | 3 | 8 | 3 | 100% | sign-slip (3), arithmetic (3), negative-square (3) | every line is checked against the line before it; the final form is what the engine can judge |
+| Use the discriminant to find the number of real solutions<br><sub>`quad-discriminant`</sub> | partial | 6 / 6 / 6 (9 of them warm-ups) | 12 | 8 | 3 | 83% | negative-square (4), discriminant-sign (6), sign-slip (6), word-setup (1), move-term-sign (1) | every line is checked against the line before it; the final form is what the engine can judge |
+| Find the axis of symmetry and the vertex from standard form<br><sub>`quad-axis-vertex`</sub> | partial | 6 / 6 / 6 (9 of them warm-ups) | 9 | 8 | 3 | 100% | sign-slip (8), arithmetic (4), negative-square (3), word-setup (3) | every line is checked against the line before it; the final form is what the engine can judge |
 | Write a quadratic equation or function for a real-world situation<br><sub>`quad-create-equation`</sub> | partial | 3 / 3 / 3 | 9 | 8 | 3 | 78% | word-setup (6), move-term-sign (2), distribute-partial (1) | every line is checked against the line before it; the final form is what the engine can judge |
 | Read the vertex and whether it is a maximum or minimum from vertex form<br><sub>`quad-vertex-form-read`</sub> | checkable | 3 / 3 / 3 | 3 | 8 | 3 | 100% | vertex-sign (7), sign-slip (2) | every step |
 | Rewrite a quadratic function in vertex form by completing the square<br><sub>`quad-vertex-form-convert`</sub> | checkable | 3 / 3 / 3 | 3 | 8 | 3 | 100% | complete-square-unbalanced (3), complete-square-half (2), sign-slip (4) | every step |
@@ -185,9 +185,9 @@ Written by `node scripts/content-gen.js` (seed 20261027) from `scripts/content-t
 
 | Skill | Engine | Easy / typical / harder | Stories | Items | Examples | Named | Mistake types planted | Step checking |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Find the mean and median of a data set<br><sub>`stat-mean-median`</sub> | checkable | 5 / 5 / 5 | 6 | 12 | 3 | 100% | arithmetic (9), median-unsorted (6) | every step |
-| Complete a two-way table and find joint and marginal relative frequencies<br><sub>`stat-two-way-table`</sub> | partial | 3 / 3 / 3 | 3 | 8 | 3 | 100% | arithmetic (9) | every line is checked against the line before it; the final form is what the engine can judge |
-| Find conditional relative frequencies and identify an association<br><sub>`stat-conditional-association`</sub> | partial | 3 / 3 / 3 | 3 | 8 | 3 | 100% | arithmetic (9) | every line is checked against the line before it; the final form is what the engine can judge |
+| Find the mean and median of a data set<br><sub>`stat-mean-median`</sub> | checkable | 7 / 7 / 7 (7 of them warm-ups) | 8 | 10 | 3 | 100% | arithmetic (11), median-unsorted (7), mean-median-mixup (2), word-setup (1) | every step |
+| Complete a two-way table and find joint and marginal relative frequencies<br><sub>`stat-two-way-table`</sub> | partial | 6 / 6 / 6 (9 of them warm-ups) | 12 | 8 | 3 | 100% | arithmetic (9), word-setup (9) | every line is checked against the line before it; the final form is what the engine can judge |
+| Find conditional relative frequencies and identify an association<br><sub>`stat-conditional-association`</sub> | partial | 6 / 6 / 6 (9 of them warm-ups) | 12 | 8 | 3 | 89% | arithmetic (9), word-setup (9) | every line is checked against the line before it; the final form is what the engine can judge |
 | Find a linear regression line with technology and use it to predict<br><sub>`stat-regression-line`</sub> | partial | 3 / 3 / 3 | 3 | 8 | 3 | 33% | rate-start-swap (3), arithmetic (3), order-of-operations (3) | every line is checked against the line before it; the final form is what the engine can judge |
 | Make and read a dot plot or histogram<br><sub>`stat-dot-plot-histogram`</sub> | checkable | 3 / 3 / 3 | 3 | 8 | 3 | 100% | freq-vs-value (2), histogram-bin-edge (6), arithmetic (1) | every step |
 | Find the five-number summary and interquartile range<br><sub>`stat-five-number-iqr`</sub> | checkable | 3 / 3 / 3 | 3 | 8 | 3 | 100% | iqr-vs-range (2), quartile-include-median (5), arithmetic (1), median-unsorted (1) | every step |
@@ -202,30 +202,36 @@ Written by `node scripts/content-gen.js` (seed 20261027) from `scripts/content-t
 
 ## Dropped
 
-Candidates the generator made and threw away because a check failed: 20 (the templates then made another), plus 286 that repeated a problem already in the bank, the examples or the pool. By skill and reason:
+Candidates the generator made and threw away because a check failed: 32 (the templates then made another), plus 291 that repeated a problem already in the bank, the examples or the pool. By skill and reason:
 
 - exp-interpret-params (items) | a "…" word would give the answer away ("…" gives away 2) (1)
 - found-fraction-mult-div | the solution is not finished (incomplete) (1)
+- func-avg-rate (items) | a "…" word would give the answer away ("…" gives away 2) (1)
+- func-avg-rate (items) | the sample is flagged at line 0, not the planted line 1 (2)
+- func-avg-rate | the sample is flagged at line 0, not the planted line 1 (1)
 - func-piecewise (items) | a "…" word would give the answer away ("…" gives away 1) (1)
 - lin-create-equation (items) | the sample is flagged at line 0, not the planted line 4 (1)
 - linf-point-on-line (items) | a "…" word would give the answer away ("…" gives away 2) (1)
 - linf-point-on-line (items) | a "…" word would give the answer away ("…" gives away 3) (1)
 - linf-point-on-line | a "…" word would give the answer away ("…" gives away 1) (1)
+- linf-point-on-line | a "…" word would give the answer away ("…" gives away yes) (3)
 - linf-slope-points (items) | a "…" word would give the answer away ("…" gives away 1) (2)
 - linf-slope-points (items) | a "…" word would give the answer away ("…" gives away 3) (2)
 - linf-slope-points | a "…" word would give the answer away ("…" gives away 1) (2)
+- linf-slope-points | a "…" word would give the answer away ("…" gives away 2) (2)
 - quad-axis-vertex (items) | a "…" word would give the answer away ("…" gives away 3) (1)
 - seq-arith-find-n | the engine names factoring, which the skill does not list (1)
-- seq-identify-type (items) | a "…" word would give the answer away ("…" gives away 2) (2)
-- seq-identify-type (items) | a "…" word would give the answer away ("…" gives away 3) (2)
+- seq-identify-type (items) | a "…" word would give the answer away ("…" gives away 2) (3)
+- seq-identify-type (items) | a "…" word would give the answer away ("…" gives away 3) (3)
+- seq-identify-type | a "…" word would give the answer away ("…" gives away 3) (1)
 - sys-elimination | the sample is flagged at line 0, not the planted line 2 (1)
 
 ## Where step checking works and where only the final answer can be judged
 
 - **Checkable skills** (`engineSupport: checkable`): every line is checked against the line before it, the finished form is recognized, and the underlining, "What's next?" and the warm-ups work on every step.
 - **Partial skills**: every line is still checked for equivalence with the line before it (so a slip is flagged on its line), but the engine judges the finished form more loosely (a number-only problem is finished at one simple number; a fraction is finished when it is in lowest terms; an exponential equation only when the answer is exact) and names fewer mistake types. The planted-mistake naming rate above shows where the hint will be general rather than specific.
-- **Numeric-target stories** (part 2: slopes, averages, terms of sequences, intercepts, percent rates, relative frequencies, predictions): the story asks the question and names the arithmetic; the student writes that arithmetic as the first line and every line after it is checked. Choosing the right arithmetic (which total, which two points, which piece of a function) is not judged by the engine beyond "the first line must equal the target"; a wrong choice is flagged there as a setup slip.
-- **Not-yet skills** that still got problems (`lin-justify-steps`, `lin-interpret-solution`, `seq-identify-type`, `linf-horizontal-vertical`, `linf-point-on-line`, `func-piecewise`, `exp-interpret-params`, `stat-conditional-association`, `stat-two-way-table`, `stat-regression-line`): the lines are ordinary arithmetic or equation steps, so the engine checks them; the classification, the choice or the interpretation lives in the story, the hints and the whys, not in a line the engine can judge.
+- **Numeric-target stories** (part 2: slopes, averages, terms of sequences, intercepts, percent rates, relative frequencies, predictions): the story asks the question; the student writes the arithmetic that answers it as the first line, and every line after it is checked. Choosing that arithmetic (which total, which two points, which piece of a function) is the student's: a wrong choice is flagged on the first line as a setup slip, and the student's own side work (one part of the fraction, a value read from the story) is let through. The twelve skills of step A2 never name the steps in the story; the older stories that do are warm-ups there.
+- **Not-yet skills** that still got problems (`lin-justify-steps`, `lin-interpret-solution`, `func-piecewise`, `stat-regression-line`): the lines are ordinary arithmetic or equation steps, so the engine checks them; the classification, the choice or the interpretation lives in the story, the hints and the whys, not in a line the engine can judge.
 - **Nothing shipped**: see Dropped above.
 
 ## Proposed engine extensions (biggest gaps first)
