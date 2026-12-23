@@ -6167,10 +6167,12 @@ async function sessionChecks(browser) {
         !v.help.example && !v.help.next && v.fb === '', JSON.stringify(v.sure) + JSON.stringify(v.marks));
       ok('session, last question: the focus goes to that line, so a screen reader reads the answer to a Check that does not count; one Tab from it is "Check my work"', v.focus === 'ss-exit-note' &&
         await page.evaluate(() => document.getElementById('ss-exit-note').getAttribute('role') === 'status') && await focusId(page, 'btn-check'), v.focus);
+      // step Q1: "Keep going" has a line to go on with, under the lines typed: empty, unmarked
+      const onSheet = await page.evaluate(() => Array.from(document.querySelectorAll('#lines .line-input')).map((i) => i.value));
+      ok('session, last question (Q1): that Check leaves the next line on the sheet, empty', onSheet.length === allButLast.length + 1 && onSheet[allButLast.length] === '', JSON.stringify(onSheet));
     }
-    // the last line, then the deciding Check
-    await focusBack(page, 'line-' + Math.max(0, allButLast.length - 1));
-    if (allButLast.length) await page.keyboard.press('Enter');
+    // the last line (step Q1: it is there already, no Enter for it), then the deciding Check
+    await focusBack(page, 'line-' + allButLast.length);
     await page.keyboard.press('Control+A');
     await page.keyboard.type(pe.solution[pe.solution.length - 1]);
     await focusId(page, 'btn-check');
@@ -30730,6 +30732,25 @@ async function shippedChecks(browser) {
     return { bad, filled: filled.map((b) => b.id || b.textContent.trim()), side: document.documentElement.scrollWidth - innerWidth, card: vis(document.getElementById('feedback')) ? document.getElementById('feedback-body').textContent.trim() : '', y: Math.round(scrollY) };
   });
   const first = (lang) => ({ query: lang === 'es' ? '?lang=es' : '' });
+  // (changed on purpose in step Q1: a new skill's session starts with a plain problem, session.plainFirst, so the asking
+  // steps come at the session's first story, wherever that is. Here, with that switch off, a story is first again: what
+  // stands over a sheet that waits is checked every time)
+  const STORY_FIRST = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckStepsConfig"); let c; Object.defineProperty(window, "StepCheckStepsConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { v.session.plainFirst = false; if (prev && prev.set) prev.set(v); else c = v; } }); })();';
+  for (const [vp, lang] of [[VPS[0], 'en'], [VPS[1], 'es']]) {
+    const N = 'trail (a story in the session, ' + lang + ', ' + vp.width + 'x' + vp.height + ')', S = STR[lang];
+    const { page, ctx, errors } = await newPage(browser, Object.assign({}, SHIPPED, first(lang), { viewport: vp, init: STORY_FIRST + SHIPPED.init }));
+    await page.waitForSelector('#qc-can');
+    for (let i = 0; i < 30 && !(await page.$('#qc-go')); i++) await page.click((await page.$('#qc-new')) ? '#qc-new' : (await page.$('#qc-notsure-yet')) ? '#qc-notsure-yet' : '#qc-skip');
+    await page.click('#qc-go'); await page.waitForSelector('#ss-learn-go');
+    await page.click('#ss-learn-go'); await page.waitForSelector('#ask-words'); await settle(page); await settle(page);
+    const a1 = await audit(page);
+    ok(N + ': while "' + S['ask-pick-title'] + '" holds the sheet back there is no coach\'s card (it lay over the top bar)', a1.card === '', a1.card);
+    await page.click('#ask-words-skip'); await page.waitForSelector('#ask-pick-title'); await settle(page); await settle(page);
+    const a2 = await audit(page);
+    ok(N + ': "In your own words" has one filled button, the three answers none; nothing is covered or cut', a1.filled.length === 1 && a2.filled.length === 0 && !a1.bad.length && !a2.bad.length && a1.side <= 0 && a2.side <= 0, JSON.stringify([a1, a2]));
+    ok(N + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
   for (const vp of VPS) for (const lang of ['en', 'es']) {
     const N = 'trail (as shipped, ' + lang + ', ' + vp.width + 'x' + vp.height + ')', S = STR[lang];
     const { page, ctx, errors } = await newPage(browser, Object.assign({}, SHIPPED, first(lang), { viewport: vp }));
@@ -30745,14 +30766,10 @@ async function shippedChecks(browser) {
     await stop('the done screen', 1);
     await page.click('#qc-go'); await page.waitForSelector('#ss-learn-go');
     await stop('the lesson', 1);
-    await page.click('#ss-learn-go'); await page.waitForSelector('#ask-words');
-    const a1 = await stop('"In your own words"', 1);
-    ok(N + ': while "' + S['ask-pick-title'] + '" holds the sheet back there is no coach\'s card (it lay over the top bar)', a1.card === '', a1.card);
-    await page.click('#ask-words-skip'); await page.waitForSelector('#ask-pick-title');
-    await stop('"What is it asking?"', 0);
+    await page.click('#ss-learn-go'); await page.waitForSelector('#ss-step-title[data-step="practice"]');
+    ok(N + ': (Q1) the first problem of a new skill is a plain one: its sheet is open, no story and no asking steps before it', await vis('#line-0') && !(await vis('#ask-words')) && !byId[await page.getAttribute('#ss-step-title', 'data-key')].story, await page.getAttribute('#ss-step-title', 'data-key'));
     // (through both questions to the sheet: skip the words, then each answer until it is the one)
     const toSheet = async () => { for (let k = 0; k < 14 && !(await vis('#line-0')); k++) { if (await vis('#ask-words-skip')) await page.click('#ask-words-skip'); else if (await vis('#ask-pick-go')) await page.click('#ask-pick-go'); else { const b = await page.evaluate(() => { const x = Array.from(document.querySelectorAll('[id^="ask-ch-"]')).find((e) => e.getClientRects().length && !e.disabled && e.getAttribute('aria-disabled') !== 'true'); return x ? x.id : null; }); if (b) await page.click('#' + b); } await settle(page); } };
-    await toSheet();
     await page.waitForSelector('#line-1', { state: 'visible' });
     const s1 = await stop('the first problem\'s sheet', 1);
     const tools = await page.evaluate(() => { const b = (q) => { const e = document.querySelector(q); return e && e.getClientRects().length ? e.getBoundingClientRect() : null; }, c = b('#btn-check'), t = [b('#btn-add'), b('#keys-show'), b('#sheet-more > summary, .sheet-more summary, .sheet-more')].filter(Boolean); return { n: t.length, above: t.every((r) => r.bottom <= c.top + 1), inWin: c.bottom <= innerHeight && t.every((r) => r.top >= 0), pill: (document.querySelector('.row-badge--done') || {}).textContent || '', note: document.getElementById('ss-notes').textContent }; });
@@ -30773,7 +30790,8 @@ async function shippedChecks(browser) {
     for (let i = 0; i < 12 && (await page.getAttribute('#ss-step-title', 'data-step')) !== 'exit'; i++) {
       if (await vis('#ss-next-fb')) await page.click('#ss-next-fb'); else { await toSheet(); await moreClick(page, '#ss-next'); }
       await settle(page);
-      await stop('problem ' + (i + 2) + ' as it opens', (await vis('#ask-pick-title')) ? 0 : 1);
+      const o1 = await stop('problem ' + (i + 2) + ' as it opens', (await vis('#ask-pick-title')) ? 0 : 1);
+      if (await vis('#ask-words')) ok(N + ': problem ' + (i + 2) + ' is a story: no coach\'s card while its asking steps hold the sheet back', o1.card === '', o1.card);
     }
     await toSheet();
     const ex = byId[await page.getAttribute('#ss-step-title', 'data-key')], last = ex.solution.length - 1;
