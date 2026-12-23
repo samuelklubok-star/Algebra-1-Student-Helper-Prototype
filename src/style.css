@@ -3665,6 +3665,7 @@ a { color: var(--go-ink); }
 @media (max-width: 39.99rem) {
   .page--app .ss-stage > .ss-acts:has(#ss-learn-go) { margin: 0 -16px calc(-1 * var(--space-4)); padding: var(--space-3) 16px; border-radius: 0; }
   .page--app .ss-stage > .ss-acts:has(#ss-learn-go) #ss-learn-go { flex: 1 1 auto; justify-content: center; }
+  .page--app .ss-stage > .ss-acts:has(#ss-learn-go) #ss-stop { margin-inline-start: calc(-1 * var(--space-3) - 2px); }   /* (on its own row: its icon at the text's edge) */
 }
 /* the closing screen: every box as wide as the column, the skill beside its small map */
 .page--app .ss-stage > .ss-code { max-width: none; }

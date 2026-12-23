@@ -182,7 +182,7 @@
     // the check-up is optional (November 2026): "Today's session" is the way in; the check-up is an outlined button.
     // Since the owner's decision of December 20, 2026 the full page opens on it once a visit (the opening check-up, no
     // skip): its first card says what it is for (qc-open-why, under qc-title in one heading) and offers qc-open-code. The
-    // same day's rule "not like a standardized test": no counts or minutes (soft dots and one quiet qc-dots- line for a
+    // same day's rule "not like a standardized test": no counts or minutes (a pin on a trail and one quiet qc-dots- line for a
     // screen reader), "Try this one" (qc-turn), "Your answer" (qc-answer-aria, qc-prompt)
     'qc-title': 'Quick check-up',
     'qc-open-why': 'Welcome! Let’s find where you start.',

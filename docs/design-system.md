@@ -781,7 +781,7 @@ right under the bar (`ssLand`). "Card for your teacher" waits for the closing sc
 picture the skill has (`IDEA_WORDS`, `data/skill-visuals.json`: the number line, the balance) that picture is drawn:
 in the example when it draws the example, else beside the idea, of another worked example's line that gives nothing
 away about any problem of the session (`ssIdeaPicture`, the same leak guard as every picture). A one-line example has no
-"Get lost?" note. The way on sticks to the bottom of the window.
+"Get lost?" note (its line is still a button). The way on sticks to the bottom of the window.
 
 `test/e2e.js` `E2E_ONLY=trail` walks all of it at 1366x768 and 390x844 and holds it at 320 px with letters 8% wider at
 every text size.

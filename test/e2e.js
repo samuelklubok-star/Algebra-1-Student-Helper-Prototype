@@ -1722,7 +1722,7 @@ async function qcScreen(page) {
     const el = document.getElementById('tree-diag'), hd = document.getElementById('qc-head'), pr = document.getElementById('qc-problem');
     const kind = document.getElementById('qc-done') ? 'done' : document.getElementById('qc-can') ? 'card' : document.getElementById('qc-answer') ? 'question' : document.getElementById('qc-yes') ? 'anyway' : document.getElementById('qc-next') ? 'end' : document.getElementById('qc-start') ? 'intro' : 'none';
     const cnt = document.getElementById('qc-count');
-    // n: the card's place (data-card: since December 20, 2026 the page shows soft dots and says no count)
+    // n: the card's place (data-card: since December 20, 2026 the page says no count; since step R6 a pin walks a trail)
     return { kind, skill: hd ? hd.dataset.skill : null, qkind: hd ? hd.dataset.kind || null : null, key: pr ? pr.dataset.key : null, n: cnt ? Number(cnt.dataset.card) : null,
       focus: document.activeElement ? document.activeElement.id : null, text: el ? el.innerText.replace(/\s+/g, ' ').trim() : '' };
   });
@@ -20549,8 +20549,12 @@ async function saveLineChecks(browser) {
         w = await where(page);
         if (!w) await page.click('#ss-next-fb');
       }
-      ok('save-line, "Today\'s session" at ' + vp.width + '×' + vp.height + ': the practice problem that finishes the skill shows the line inside the window after Check, the verdict on screen (tree note top ' + (w && w.noteTop) + ', line bottom ' + (w && w.bottom) + ' of ' + (w && w.ih) + ')',
-        shown(w) && w.verdictTop >= 0, JSON.stringify({ w, steps }));
+      // (step R6, on purpose: on a phone the session's bar stays at the window's top, 56 px, and the finished skill's block
+      // no longer fits with it. The landing is then the one step R5b gave free practice, above: the verdict and the block's
+      // head over the pinned Next, the save code's box under them in the block. On a laptop it is all in the window.)
+      const phone = vp.width < 640, bar = await page.evaluate(() => { const b = document.getElementById('ss-bar'); return b ? Math.round(b.getBoundingClientRect().bottom) : 0; });
+      ok('save-line, "Today\'s session" at ' + vp.width + '×' + vp.height + ': the practice problem that finishes the skill shows ' + (phone ? 'the verdict under the bar and the block\'s head above the pinned Next (bar bottom ' + bar + ', head bottom ' + (w && w.headBottom) + ', Next top ' + (w && w.focusTop) + '), the line under them in the block' : 'the line inside the window after Check, the verdict on screen (tree note top ' + (w && w.noteTop) + ', line bottom ' + (w && w.bottom) + ' of ' + (w && w.ih) + ')'),
+        (phone ? !!w && w.noteTop >= 0 && w.headBottom <= w.focusTop && w.top >= w.headBottom && w.focusBottom <= w.ih : shown(w)) && w.verdictTop >= bar, JSON.stringify({ w, steps, bar }));
       ok('save-line (I, ' + vp.width + ' px): no page errors', errors.length === 0, errors.join(' | '));
       await ctx.close();
     }
@@ -27306,7 +27310,7 @@ async function dec1Checks(browser) {
 // app starts with the diagnostic"; src/tree-config.js diagnostic.openOnLoad / openSkip). A fresh load of the full page
 // shows the quick check-up's first card on the Skill tree tab, the focus on one heading that names it and says what it
 // is for, no history entry, the header with the language switch; no skip (the tabs are away and Practice waits until its
-// done screen; no "Stop for now"), "I have a save code" on the first card; soft dots, never a count or minutes; the done
+// done screen; no "Stop for now"), "I have a save code" on the first card; a pin on a trail, never a count or minutes; the done
 // screen's "Start today's session"; not again this visit (the tree tab, a language switch), again after a reload; a
 // valid save code (the world map, the loaded line, progress back) and one that does not read; a teacher's link that
 // chooses problems (?set=, ?skill=, ?standard=, ?p=) opens them with no check-up, ?unit= and the page without ?teacher=1
@@ -28130,6 +28134,8 @@ async function trailChecks(browser) {
     ok(N + ': the pin only walks forward, and stands at the flag on the done screen alone', seen.every((v, k) => k === 0 || v.at >= seen[k - 1].at) && last.at === 1 && seen.slice(0, -1).every((v) => v.at < 0.95), seen.map((v) => v.at).join(' '));
     ok(N + ': no count, number of cards, minutes or verdict on any screen', seen.slice(0, -1).every((v) => !/\d+ (of|de) \d+|Card \d|Question \d|minute|correct|wrong|score/i.test(v.words)), JSON.stringify(seen.map((v) => v.words.slice(0, 80))));
     ok(N + ': no answer of a card is filled; a question has one filled button, the done screen one', seen.every((v) => v.kind === 'card' ? v.filled.length === 0 : v.filled.length === 1), JSON.stringify(seen.map((v) => [v.kind, v.filled])));
+    const dn = await page.evaluate(() => { const p = document.getElementById('qc-start-point'), k = p.querySelector('.qc-start-point__skill'), l = p.querySelector('.qc-start-point__label'), q = (e) => e.getBoundingClientRect(); return { words: p.textContent, tag: p.parentNode.tagName, skill: k ? parseFloat(getComputedStyle(k).fontSize) : 0, label: l ? parseFloat(getComputedStyle(l).fontSize) : 0, over: !!l && !!k && q(l).bottom <= q(k).top + 1, spoken: document.getElementById('qc-count').textContent }; });
+    ok(N + ': the done screen: "' + dn.words + '" is one heading, its label (' + dn.label + ' px) over the skill\'s name, large (' + dn.skill + ' px); the trail over it says nothing', /^Your starting point: \S/.test(dn.words) && /^H\d$/.test(dn.tag) && dn.over && dn.skill >= 28 && dn.label <= 15 && dn.spoken === '', JSON.stringify(dn));
     if (run.init) ok(N + ': a figure is no taller than about 40% of the window, its numbers at least 10 px', seen.filter((v) => v.fig).every((v) => v.fig.h <= v.ih * 0.4 + 2 && v.fig.tick >= 10 && v.fig.r <= v.card.r), JSON.stringify(seen.filter((v) => v.fig).map((v) => v.fig)));
     ok(N + ': no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
@@ -28819,6 +28825,7 @@ async function lostChecks(browser) {
     await page.waitForSelector('#ss-learn-go');
     const ll = await linesOf(page, '#ss-stage');
     ok('lost (Today\'s session, Learn): the worked example\'s lines are buttons (' + ll.length + ')', ll.length >= 1 && ll.every((b) => b.tag === 'BUTTON'), JSON.stringify(ll));
+    ok('lost (Learn): "' + STR.en['lost-note'] + '" shows over two lines or more, never over a single line', !!(await page.$('#ss-stage .lost-note')) === (ll.length > 1), ll.length + ' line(s)');
     await press(page, '#ss-stage [data-fk="lost-line-1"]');
     await page.waitForSelector('#ss-stage .lost-panel');
     await press(page, '#ss-stage .lost-panel [data-fk="lost-still"]');

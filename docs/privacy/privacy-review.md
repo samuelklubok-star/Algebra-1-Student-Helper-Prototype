@@ -812,6 +812,14 @@ the Copy button on the Skill tree tab does; the code holds what it always held (
 
 **What it shows the teacher:** nothing new.
 
+## The check-up, the first run and the session screens (step R6, December 2026)
+
+New layout and drawings only. The trail, the pin's place on it, the stops of a session or a Regents set and the picture
+beside a lesson's idea are drawn on the page from what it already keeps in memory for the visit (which card or problem
+comes next, which are finished) and from the app's own worked examples. Nothing new is kept, stored or sent, and a reload
+clears it. "Card for your teacher" shows the same rows as before; it is shown at the end of a session, or once the
+session is stopped, instead of during it.
+
 ## Risks and what was done about them
 
 | Risk | What the prototype does | What is left |

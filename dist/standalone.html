@@ -2918,6 +2918,7 @@ a { color: var(--go-ink); }
 @media (max-width: 39.99rem) {
   .page--app .ss-stage > .ss-acts:has(#ss-learn-go) { margin: 0 -16px calc(-1 * var(--space-4)); padding: var(--space-3) 16px; border-radius: 0; }
   .page--app .ss-stage > .ss-acts:has(#ss-learn-go) #ss-learn-go { flex: 1 1 auto; justify-content: center; }
+  .page--app .ss-stage > .ss-acts:has(#ss-learn-go) #ss-stop { margin-inline-start: calc(-1 * var(--space-3) - 2px); }
 }
 .page--app .ss-stage > .ss-code { max-width: none; }
 .page--app .ss-stage .ss-practiced { column-gap: var(--space-6); }
@@ -39838,8 +39839,8 @@ StepCheckBoot.add("app.js", (function () {
         if (svg) card.appendChild(h('div', { class: 'next-pic' }, svg));
       } catch (e) {  }
     }
-    var lc = lostOn(opts.where) && ex.steps && ex.steps.length > (bandOn() ? 1 : 0) ? lostCtx(ex, opts, sheetP, cardModel) : null;
-    if (lc) card.appendChild(h('p', { class: 'field-note lost-note' }, iconAs('question', 'lost-note__icon'), ' ' + t('lost-note')));
+    var lc = lostOn(opts.where) && ex.steps && ex.steps.length ? lostCtx(ex, opts, sheetP, cardModel) : null;
+    if (lc && (ex.steps.length > 1 || !bandOn())) card.appendChild(h('p', { class: 'field-note lost-note' }, iconAs('question', 'lost-note__icon'), ' ' + t('lost-note')));
     var ol = h('ol', { class: 'exm-steps' });
     (ex.steps || []).forEach(function (st, i) {
       var li = h('li', null);
@@ -44312,13 +44313,10 @@ StepCheckBoot.add("app.js", (function () {
     return svg;
   }
   function qcDots(Gq, atEnd) {
-    var st = Gq.st, Q = Gq.Q, N = 5, sc = st.screen || {};
-    var f = atEnd ? 1 : Math.min(1, Math.max((st.cards || 0) / (Q.maxCards || 1), (st.questions || 0) / (Q.maxQuestions || 1)));
-    var lit = Math.max(1, Math.min(N, Math.ceil(f * N - 1e-9)));
+    var st = Gq.st, Q = Gq.Q, sc = st.screen || {}, f = Math.min(1, Math.max((st.cards || 0) / (Q.maxCards || 1), (st.questions || 0) / (Q.maxQuestions || 1)));
     var along = atEnd ? 1 : 0.08 + 0.8 * f;
-    return h('p', { class: 'diag-count qc-dots qc-scene', id: 'qc-count', 'data-lit': String(lit), 'data-at': String(Math.round(along * 100) / 100), 'data-card': String(sc.kind === 'card' ? sc.n : Math.max(1, st.cards || 0)) },
-      qcTrailSvg('lg', along), qcTrailSvg('ph', along),
-      h('span', { class: 'sr-only', text: t(atEnd || f >= 0.7 ? 'qc-dots-end' : f < 0.34 ? 'qc-dots-start' : 'qc-dots-mid') }));
+    return h('p', { class: 'diag-count qc-dots qc-scene', id: 'qc-count', 'data-at': String(Math.round(along * 100) / 100), 'data-card': String(sc.kind === 'card' ? sc.n : Math.max(1, st.cards || 0)) },
+      qcTrailSvg('lg', along), qcTrailSvg('ph', along), atEnd ? null : h('span', { class: 'sr-only', text: t(f < 0.34 ? 'qc-dots-start' : f < 0.7 ? 'qc-dots-mid' : 'qc-dots-end') }));
   }
   function qcChoice(id, icon, words, sub, fn) {
     return h('button', { type: 'button', class: 'qc-choice', id: id, onclick: fn },

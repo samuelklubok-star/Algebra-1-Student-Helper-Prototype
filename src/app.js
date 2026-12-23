@@ -2930,9 +2930,10 @@
     }
     // "I get lost here" (src/lost.js): each line is a button that opens one small panel under it (opts.where names the
     // place, the `lost` section of src/steps-config.js says which places have it); opts.easier: "Show an easier one"
-    // (step R6: a one-line example has no line to get lost on: its note and its buttons are left out)
-    var lc = lostOn(opts.where) && ex.steps && ex.steps.length > (bandOn() ? 1 : 0) ? lostCtx(ex, opts, sheetP, cardModel) : null;
-    if (lc) card.appendChild(h('p', { class: 'field-note lost-note' }, iconAs('question', 'lost-note__icon'), ' ' + t('lost-note')));
+    // (step R6: a one-line example has no line to pick, so its note, "Press the line where it stops making sense.", is left
+    // out; its line is a button as before)
+    var lc = lostOn(opts.where) && ex.steps && ex.steps.length ? lostCtx(ex, opts, sheetP, cardModel) : null;
+    if (lc && (ex.steps.length > 1 || !bandOn())) card.appendChild(h('p', { class: 'field-note lost-note' }, iconAs('question', 'lost-note__icon'), ' ' + t('lost-note')));
     var ol = h('ol', { class: 'exm-steps' });
     (ex.steps || []).forEach(function (st, i) {
       var li = h('li', null);
