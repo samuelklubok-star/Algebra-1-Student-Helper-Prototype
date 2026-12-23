@@ -143,8 +143,8 @@ itself, about what it adds to the download; "unpacked" is a data piece's size as
 - code: 2971.8 KB in the file in 41 pieces (79.1%), 814.7 KB gzipped piece by piece
 - data: 408.0 KB in the file in 14 pieces (10.9%), 307.6 KB gzipped piece by piece
 - styles: 358.7 KB in the file in 2 pieces (9.5%), 55.7 KB gzipped piece by piece
-- html: 18.9 KB in the file in 1 piece (0.5%), 4.9 KB gzipped piece by piece
-- total: 3689.6 KB raw (3778146 bytes), 1146.2 KB gzipped as one file (1173726 bytes)
+- html: 19.0 KB in the file in 1 piece (0.5%), 4.9 KB gzipped piece by piece
+- total: 3757.8 KB raw (3847984 bytes), 1164.2 KB gzipped as one file (1192111 bytes)
 - not counted in a piece: 364 bytes
 
 Before this step the same four kinds were: code 2,758.3 KB, data 1,721.7 KB, styles 139.9 KB, HTML 13.7 KB.
