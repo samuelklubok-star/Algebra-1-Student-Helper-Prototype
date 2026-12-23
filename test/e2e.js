@@ -2780,7 +2780,7 @@ async function findChecks(browser) {
       await page.waitForSelector('#find[data-phase="list"][data-ready="true"]');
       return { item: x.id, n: x.slip + 1, key: at.key, msg: at.msg, xp: at.xp, status: at.status, listed: ((await view(page)).skills.find((k) => k.id === (sk || SK2)) || {}).text || '' };
     };
-    const num = (s) => Number((/\d+/.exec(s) || [NaN])[0]);
+    const num = (s) => Number((/(\d+) of \d+/.exec(s) || [NaN, NaN])[1]);   // ("Solve 3 on your own: 1 of 3")
     if (pass === 'counts') {
       // a clean round on an item not seen before does count as one solve with no help
       await page.evaluate(() => { window.StepCheckTreeConfig.progress.findCountsAsSolve = true; });
@@ -8675,7 +8675,7 @@ async function fixes2026Words(browser) {
     ok('fix 1a-7: the note under the solved card says what naming shows, with no "naming XP"', /Name the skills to see which ones this problem used\./.test(wait) && note === 'You will see them now, in place of naming them.' && !/XP|ends naming/.test(wait + note), wait + ' | ' + note);
     await treeOpen(page, 'found-integer-add-sub');
     const det = await text(page, '#tree-details');
-    ok('fix 1a-7: the drawer counts solves in plain words', det.includes('0 of 3 solved on your own · 0 solved a new way · 0 solved later in this visit') && !/· \d mixed ·/.test(det), det.slice(0, 400));
+    ok('fix 1a-7: the drawer counts solves in plain words', det.includes('Solve 3 on your own: 0 of 3') && det.includes('Solve one a new way') && det.includes('Solve one later in this visit') && !/· \d mixed ·/.test(det), det.slice(0, 400));
     ok('fix 1a-7: the skill\'s description writes the minus sign as −', det.includes('like −7 + 3 or 5 − (−2)') && !/-7|- \(-2\)/.test(det), det.slice(0, 400));
     ok('fix 1a-7: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
@@ -8843,7 +8843,7 @@ async function fixes2026Words(browser) {
     await r.page.click('[data-key="goal"]');
     await r.page.waitForSelector('.te-goalbox h4');
     const route = await text(r.page, '.te-goalbox h4');
-    ok('fix 9a-13 (' + lang + '): a route of one skill says "1 step"', route === (en ? 'Route to this goal: 1 step, from the bottom up' : 'Camino a esta meta: 1 paso, desde abajo'), route);
+    ok('fix 9a-13 (' + lang + '): a route of one skill says "1 step"', route === (en ? 'Route to this goal: 1 step' : 'Camino a esta meta: 1 paso'), route);   // (step R7's review: the first row is at the top, so no "from the bottom up")
     ok('fix 9a-13 (' + lang + '): no page errors', r.errors.length === 0, r.errors.join(' | '));
     await r.ctx.close();
   }
@@ -12884,9 +12884,9 @@ async function lookSizesChecks(browser) {
       results.counts.join() === 'check,approx,apart,question' && results.xp.join() === 'star' && results.lit.join() === 'star', JSON.stringify({ inList, chip, again, results }));
     ok('look icons: "What you just practiced": the main skill a star, the other a diamond, "named on your own" a star; the small map\'s star is drawn (no <text>)',
       card.used.join() === 'star,diamond' && card.named.join() === 'star' && card.miniText === 0 && card.miniStar >= 1, JSON.stringify(card));
-    ok('look icons: the tree: "named on your own" and "just used" a star and a diamond, the progress dots drawn (no ● ○), the picked skill\'s tags a ring, a down arrow and an up arrow, the goal a star',
+    ok('look icons: the tree: "named on your own" and "just used" a star and a diamond, the progress dots drawn (no ● ○), the picked skill\'s tags a ring, an up arrow to what it needs and a down arrow to what it opens (step R7\'s review: the first row is at the top), the goal a star',
       node.named.join() === 'star' && node.used.join() === 'diamond' && node.drawer.join() === 'star' && node.dots.length >= 1 && node.dots.every((d) => /^\d+:\d+:0$/.test(d) && Number(d.split(':')[0]) > 0) &&
-      node.tags.includes('selected:current') && node.tags.some((x) => x === 'need:down') && node.tags.some((x) => x === 'opens:up') && node.goal.length === 1 && node.goal[0] === 'star', JSON.stringify(node));
+      node.tags.includes('selected:current') && node.tags.some((x) => x === 'need:up') && node.tags.some((x) => x === 'opens:down') && node.goal.length === 1 && node.goal[0] === 'star', JSON.stringify(node));
     ok('look icons: the rocket\'s decorations and stars are drawn shapes, no <text>', !!rocket && rocket.text === 0 && rocket.deco >= 3 && rocket.stars >= 1, JSON.stringify(rocket));
     ok('look icons: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
@@ -17418,9 +17418,9 @@ async function feel49Checks(browser) {
       pageW: document.documentElement.scrollWidth, winW: window.innerWidth };
   });
   const chipFacts = (page) => page.evaluate(() => {
-    const chips = Array.from(document.querySelectorAll('#tree-explorer .te-chip')), list = document.querySelector('.te-node[data-id="lin-distribute"] .te-chips');
+    const chips = Array.from(document.querySelectorAll('#tree-explorer .te-chip')), list = document.querySelector('.te-node[data-id="lin-distribute"] .te-needs');   // (step R7's review: "Needs:" once, then one list of every skill it needs)
     return { n: chips.length, tags: Array.from(new Set(chips.map((c) => c.tagName))), focusable: chips.filter((c) => c.tabIndex >= 0 || c.querySelector('button, a, [tabindex]')).length,
-      text: (document.querySelector('.te-node[data-id="lin-distribute"] .te-chip') || {}).textContent || '', list: list ? list.getAttribute('aria-label') : '' };
+      text: (document.querySelector('.te-node[data-id="lin-distribute"] .te-chip') || {}).textContent || '', list: list ? list.textContent : '' };
   });
 
   // ---- A. English, a phone (390 px), by keyboard
@@ -17455,7 +17455,7 @@ async function feel49Checks(browser) {
     // a climb: the "Needs …" chips are plain text in the card, no tab stop; Tab from a skill leaves the climb
     await treeShow(page, 'lin-distribute');
     const c = await chipFacts(page);
-    ok('feel-4-9: a skill card\'s "Needs …" is plain text (no button, no tab stop) and still names the skill and its region', c.n > 0 && c.tags.join() === 'LI' && c.focusable === 0 && c.text.includes('Needs:') && c.text.includes('Ground work') && c.list === STR.en['tx-chips-aria'], JSON.stringify(c));
+    ok('feel-4-9: a skill card\'s "Needs …" is plain text (no button, no tab stop) and still names the skill and its region', c.n > 0 && c.tags.join() === 'LI' && c.focusable === 0 && c.list.startsWith('Needs:') && c.list.split('Needs:').length === 2 && c.text.includes('Ground work'), JSON.stringify(c));
     await page.focus('.tree-node[data-id="lin-distribute"]');
     await tabKey(page);
     ok('feel-4-9: Tab from a skill goes straight out of the climb (no chip stops)', await page.evaluate(() => !document.activeElement.closest('.te-climb')));
@@ -17485,7 +17485,7 @@ async function feel49Checks(browser) {
     ok('feel-4-9, dark: the summary\'s words are not the fold\'s background', sumInk.ink !== sumInk.bg, JSON.stringify(sumInk));
     await treeShow(page, 'lin-distribute');
     const c = await chipFacts(page);
-    ok('feel-4-9, Spanish: the plain "Necesita: …" text in the card', c.n > 0 && c.tags.join() === 'LI' && c.text.includes('Necesita:') && c.list === STR.es['tx-chips-aria'], JSON.stringify(c));
+    ok('feel-4-9, Spanish: the plain "Necesita: …" text in the card', c.n > 0 && c.tags.join() === 'LI' && c.list.startsWith('Necesita:') && c.list.includes(c.text), JSON.stringify(c));
     ok('feel-4-9 (ES): nothing stored', await stored(page));
     ok('feel-4-9 (ES): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
@@ -17917,7 +17917,7 @@ async function feel11Checks(browser) {
     await treeOpen(page, LOCKED_MAIN);
     const det = await text(page, '#tree-details');
     ok(L.tag + ': a locked skill with work says the work is kept and what opens it, and is still locked',
-      det.includes(W['tree-st-locked'] + '.') && det.includes(W['tree-note-locked-started']) &&
+      /* (step R7's review: the state once, in the drawer's bar) */ (await text(page, '#tree-details .tree-head__status')).trim() === W['tree-st-locked'] && det.includes(W['tree-note-locked-started']) &&
       (await page.$$('#tree-details .tree-status .tree-go')).length > 0 && !(await page.$('#tree-details .tree-practice')) &&
       (await page.$eval('#tree-explorer .tree-node[data-id="' + LOCKED_MAIN + '"]', (b) => b.dataset.status)) === 'locked', det.slice(0, 300));
     await treeOpen(page, UNTOUCHED);
@@ -17950,7 +17950,7 @@ async function feel11Checks(browser) {
       keys.length > 1 && !fb3.includes(W['tree-fb-explain'].split('{skill}')[0]), JSON.stringify({ keys, fb: fb3.slice(0, 300) }));
     // the drawer still has its own notes (unchanged), and naming what is left on the card leaks no answer: words only
     await treeOpen(page, SKILL);
-    ok(L.tag + ': the drawer keeps its "explain one step" note and its button', (await text(page, '#tree-details')).includes(W['tree-explained-no']) && !!(await page.$('#tree-details .tree-practice')));
+    ok(L.tag + ': the drawer keeps its "explain one step" note and its button', (await page.$$eval('#tree-details .tree-check[data-todo="explain"][data-done="false"]', (x) => x.map((e) => e.textContent.trim()).join())) === W['tree-do-explain'] && !!(await page.$('#tree-details .tree-practice')));
     if (L.tag.includes('keyboard')) {
       // by keyboard: the card takes focus and Enter opens its drawer, focus on the title
       await treeShow(page, LOCKED_MAIN);
@@ -20593,7 +20593,8 @@ async function treeReviewChecks(browser) {
 
 // ------------------------------------------------ The feel review, 4.11: the region view for phones
 // A region opens at "You are here" (the skill the states call `here`: a save code's student has no working skill and no
-// starting point, so it is next on the path, the skill with "Next on your path"), focused and in the window; the help
+// starting point, so it is the first on the path; since step R7's review it says "Start here today" there, and "Next on
+// your path" is the skill after it), focused and in the window; the help
 // under the region's name says "Tap" on a touch screen and keeps the arrow keys and Tab with a mouse and keyboard; a
 // locked mission shows at the top of the climb only once game.missionNear skills or fewer are left (the region card on
 // the world map keeps its mission line). Keyboard, Spanish, 320 px, nothing stored or sent.
@@ -20614,9 +20615,9 @@ async function feel411Checks(browser) {
     const b = a && a.closest ? a.closest('.te-skill') : null, r = b ? b.getBoundingClientRect() : null;
     const skills = Array.from(sec.querySelectorAll('.te-climb .te-skill'));
     const note = sec.querySelector('.te-view__head .te-note'), ms = sec.querySelector('.te-mission');
-    return { unit: sec.dataset.unit, focus: b ? b.dataset.id : (a ? a.id || a.tagName : null), next: b ? !!b.closest('.te-node.is-next') : false, depth: b ? Number(b.closest('.te-row').dataset.depth) : null,
+    return { unit: sec.dataset.unit, focus: b ? b.dataset.id : (a ? a.id || a.tagName : null), next: b ? !!b.closest('.te-node.is-here') : false, depth: b ? Number(b.closest('.te-row').dataset.depth) : null,
       inWindow: !!r && r.top >= 0 && r.bottom <= window.innerHeight, tabStops: skills.filter((x) => x.tabIndex === 0).map((x) => x.dataset.id),
-      bottom: skills.length ? skills[skills.length - 1].dataset.id : null, index: b ? skills.indexOf(b) : -1, count: skills.length,
+      first: skills.length ? skills[0].dataset.id : null, index: b ? skills.indexOf(b) : -1, count: skills.length,
       help: note ? note.textContent : '', helpKind: note ? note.dataset.help : null, mission: ms ? ms.textContent : null,
       scrollY: Math.round(window.scrollY), pageW: document.documentElement.scrollWidth, winW: window.innerWidth };
   });
@@ -20645,8 +20646,8 @@ async function feel411Checks(browser) {
     const hu = await hereUnit(page);
     await page.evaluate(() => window.scrollTo(0, 0));
     const v = await openRegion(page, hu, false);
-    console.log('  ' + L.tag + ': "You are here" in ' + hu + ', focused ' + v.focus + ' (' + (v.index + 1) + ' of ' + v.count + ' from the top, row ' + (v.depth + 1) + ' from the bottom), scrollY ' + v.scrollY);
-    ok(L.tag + ': the region with "You are here" opens at its next-on-the-path skill: focused, in the window, the climb\'s one Tab stop', v.unit === hu && v.next && v.inWindow && v.tabStops.length === 1 && v.tabStops[0] === v.focus, JSON.stringify(v));
+    console.log('  ' + L.tag + ': "You are here" in ' + hu + ', focused ' + v.focus + ' (' + (v.index + 1) + ' of ' + v.count + ' from the top, row ' + (v.depth + 1) + '), scrollY ' + v.scrollY);
+    ok(L.tag + ': the region where the student starts opens at that skill: focused, in the window, the climb\'s one Tab stop', v.unit === hu && v.next && v.inWindow && v.tabStops.length === 1 && v.tabStops[0] === v.focus, JSON.stringify(v));
     ok(L.tag + ': on a touch screen the help says to tap, with no arrow keys or Tab', v.helpKind === 'touch' && v.help.includes(W['tx-climb-help-touch']) && !v.help.includes(W['tx-climb-help']) && !/\bTab\b|arrow|flecha/i.test(v.help), v.help);
     ok(L.tag + ': no sideways scroll in the region', v.pageW <= v.winW, v.pageW + ' > ' + v.winW);
     // foundations: NEAR skills left, so its mission shows at the top of the climb
@@ -20660,10 +20661,10 @@ async function feel411Checks(browser) {
     const card = await page.evaluate((u) => { const c = Array.from(document.querySelectorAll('#tree-explorer [data-unit="' + u + '"] [data-mission]')).filter((e) => e.getClientRects().length)[0]; return c ? c.textContent : null; }, far);
     // (second pass of the redesign: a region's mission shows on the world map only once it can be flown, not "Locked")
     ok(L.tag + ': the world map\'s card for that region shows no locked mission', !card, String(card));
-    // "You are here" high in a climb: every skill done but the top two (not bonus) of linear-equations; the region opens
-    // scrolled to that skill, far from the bottom, not at the bottom of its climb as before
+    // the student's skill far down a climb: every skill done but the last two (not bonus) of linear-equations; the region
+    // opens scrolled to that skill, not at the top (since step R7's review the first row is at the top)
     await openRegion(page, 'linear-equations', false);
-    const top = await page.evaluate(() => Array.from(document.querySelectorAll('#tree-explorer .te-climb .te-skill')).filter((b) => !b.classList.contains('tree-node--bonus')).slice(0, 2).map((b) => b.dataset.id));
+    const top = await page.evaluate(() => Array.from(document.querySelectorAll('#tree-explorer .te-climb .te-skill')).filter((b) => !b.classList.contains('tree-node--bonus')).slice(-2).map((b) => b.dataset.id));
     await toMap(page);
     await loadCode(page, codeFor(Object.keys(SKILL_UNIT).filter((id) => top.indexOf(id) < 0)));
     await page.evaluate(() => { location.hash = '#map'; });
@@ -20671,8 +20672,8 @@ async function feel411Checks(browser) {
     const hu2 = await hereUnit(page);
     await page.evaluate(() => window.scrollTo(0, 0));
     const hv = await openRegion(page, hu2, false);
-    console.log('  ' + L.tag + ': high case: "You are here" in ' + hu2 + ', focused ' + hv.focus + ' (row ' + (hv.depth + 1) + ' from the bottom), scrollY ' + hv.scrollY);
-    ok(L.tag + ': "You are here" high in a climb: the region opens scrolled to it (focused, in the window, the one Tab stop), not at the bottom', hu2 === 'linear-equations' && top.indexOf(hv.focus) >= 0 && hv.next && hv.depth > 0 && hv.inWindow &&
+    console.log('  ' + L.tag + ': far down: the student\'s skill in ' + hu2 + ', focused ' + hv.focus + ' (row ' + (hv.depth + 1) + '), scrollY ' + hv.scrollY);
+    ok(L.tag + ': the student\'s skill far down a climb: the region opens scrolled to it (focused, in the window, the one Tab stop), not at the top', hu2 === 'linear-equations' && top.indexOf(hv.focus) >= 0 && hv.next && hv.depth > 0 && hv.inWindow &&
       hv.tabStops.length === 1 && hv.tabStops[0] === hv.focus, JSON.stringify({ top, hv }));
     ok(L.tag + ': nothing stored or sent', await stored(page) && sent.length === 0, sent.join(' | '));
     ok(L.tag + ': no page errors', errors.length === 0, errors.join(' | '));
@@ -20687,15 +20688,15 @@ async function feel411Checks(browser) {
     await page.waitForSelector('#tree-explorer .te-badge--here', { state: 'attached' });
     const hu = await hereUnit(page);
     const v = await openRegion(page, hu, true);
-    ok(L.tag + ': Enter on the "You are here" region opens it at its next-on-the-path skill, focused, in the window, the one Tab stop', v.unit === hu && v.next && v.inWindow && v.tabStops.length === 1 && v.tabStops[0] === v.focus, JSON.stringify(v));
+    ok(L.tag + ': Enter on the region where the student starts opens it at that skill, focused, in the window, the one Tab stop', v.unit === hu && v.next && v.inWindow && v.tabStops.length === 1 && v.tabStops[0] === v.focus, JSON.stringify(v));
     ok(L.tag + ': with a mouse and keyboard the help keeps the arrow keys and Tab', v.helpKind === 'keys' && v.help.includes(W['tx-climb-help']) && !v.help.includes(W['tx-climb-help-touch']), v.help);
-    await page.keyboard.press(v.index > 0 ? 'ArrowUp' : 'ArrowDown');
+    await page.keyboard.press('ArrowDown');
     const w = await region(page);
-    ok(L.tag + ': an arrow key moves on from "You are here"', !!w.focus && w.focus !== v.focus && w.unit === hu, JSON.stringify(w));
-    // a region with no "You are here" still opens at the bottom of its climb, as before
+    ok(L.tag + ': an arrow key moves on from that skill', !!w.focus && w.focus !== v.focus && w.unit === hu, JSON.stringify(w));
+    // a region the student is not in opens at its first skill, which is at the top (step R7's review; it was at the bottom)
     const other = ['linear-equations', 'expressions', 'quadratics'].find((u) => u !== hu && u !== 'foundations');
     const o = await openRegion(page, other, true);
-    ok(L.tag + ': a region without "You are here" opens at the bottom of its climb, as before', o.focus === o.bottom, JSON.stringify(o));
+    ok(L.tag + ': a region the student is not in opens at its first skill, at the top', o.focus === o.first && o.depth === 0, JSON.stringify(o));
     ok(L.tag + ': nothing stored or sent', await stored(page) && sent.length === 0, sent.join(' | '));
     ok(L.tag + ': no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
@@ -24485,7 +24486,7 @@ let browser;
       ok('unlock check: a locked skill whose every question is a guess (rational or irrational) offers no check', (await statusOf(page, 'found-classify-rational')) === 'locked' && !(await page.$('#unl-offer')));
       await treeOpen(page, 'lin-distribute');
       ok('unlock check: a locked skill offers "Unlock with a quick check" under what it needs', (await statusOf(page, 'lin-distribute')) === 'locked' && !!(await page.$('#unl-offer')) &&
-        (await text(page, '#tree-unlock-check')).includes('A few typed questions on this skill and the ones under it.'));
+        (await text(page, '#tree-unlock-check')).includes('A few typed questions on this skill and the ones before it.'));   // (step R7's review: the first row is at the top)
       await page.click('#unl-offer');
       ok('unlock check: question 1 of up to 6, on the target skill, focus on the answer box', await page.evaluate((nm) => document.activeElement.id === 'unl-answer' &&
         document.getElementById('unl-count').textContent === 'Question 1 of up to 6' && document.getElementById('unl-on').textContent.includes(nm), NAME_EN['lin-distribute']));
@@ -24599,20 +24600,18 @@ let browser;
       }
       return out;
     };
-    // R7: picking a skill draws the links among what it needs and what it opens, in its own region, and no other. Every
-    // skill is picked in turn (its hash link), so every link inside a region is seen drawn: a link is lit when the skill
-    // over it is the one picked.
+    // R7: picking a skill draws the links to what it needs and what it opens, in its own region, and no other (after its
+    // design review: the direct ones, as the drawer lists them; it was everything under and over it). Every skill is
+    // picked in turn (its hash link), so every link inside a region is seen drawn: from both of its ends.
     const prereqsOf = Object.fromEntries(MAPJ.map((s) => [s.id, s.prerequisites || []]));
     const opensOf = {};
     MAPJ.forEach((s) => (s.prerequisites || []).forEach((p) => { (opensOf[p] = opensOf[p] || []).push(s.id); }));
-    const walk = (id, of) => { const seen = new Set(), stack = [...(of[id] || [])]; while (stack.length) { const x = stack.pop(); if (!seen.has(x)) { seen.add(x); stack.push(...(of[x] || [])); } } return seen; };
     const pickedLinks = async (page) => {
       const bad = []; const drawn = new Set(); let at = 0;
       for (const s of MAPJ) {
         await page.evaluate((x) => { location.hash = '#skill-' + x; }, s.id);
         await page.waitForFunction((x) => document.getElementById('tree-explorer').getAttribute('data-shown') === '#skill-' + x, s.id);
-        const lit = new Set([s.id, ...walk(s.id, prereqsOf), ...walk(s.id, opensOf)]);
-        const want = MAPJ.flatMap((k) => (k.prerequisites || []).filter((p) => unitOfJ[p] === k.unit && k.unit === s.unit && lit.has(p) && lit.has(k.id)).map((p) => p + '>' + k.id)).sort().join();
+        const want = [].concat((prereqsOf[s.id] || []).filter((p) => unitOfJ[p] === s.unit).map((p) => p + '>' + s.id), (opensOf[s.id] || []).filter((x) => unitOfJ[x] === s.unit).map((x) => s.id + '>' + x)).sort().join();
         const got = (await page.$$eval('#tree-explorer .te-line', (ps) => ps.map((p) => p.dataset.from + '>' + p.dataset.to + (p.classList.contains('is-lit') ? '' : '!')))).sort();
         if (got.join() !== want) bad.push(s.id + ': ' + got.join() + ' / ' + want);
         got.forEach((g) => drawn.add(g)); at++;
@@ -24698,11 +24697,11 @@ let browser;
       ok('skill tree (R7): the map is four labelled tier rows, "Start here" first with Ground work alone in it, and no roads or link counts', map.roads === 0 && map.numbers === 0 &&
         map.tiers.map((x) => x.name).join('|') === 'Start here|First level|Second level|Top level' && map.tiers[0].units.join() === 'foundations' && map.tiers.every((x, i) => i === 0 || x.top > map.tiers[i - 1].top) &&
         map.tiers.reduce((n, x) => n + x.units.length, 0) === 11, JSON.stringify(map.tiers));
-      ok('skill tree (R7): every region card is a real card: an edge, the region\'s glyph, a progress bar, and at most one chip (a new student: "You are here" on Ground work, "Locked" on the regions with nothing open yet)',
-        map.cards.every((c) => /^(solid|dashed) [1-9]/.test(c.edge) && c.glyph && c.bar && c.chips.length <= 1) && map.cards.find((c) => c.unit === 'foundations').chips.join() === 'You are here' &&
+      ok('skill tree (R7): every region card is a real card: an edge, the region\'s glyph, a progress bar, and at most one chip (a new student: "Start here today" on Ground work, "Locked" on the regions with nothing open yet)',
+        map.cards.every((c) => /^(solid|dashed) [1-9]/.test(c.edge) && c.glyph && c.bar && c.chips.length <= 1) && map.cards.find((c) => c.unit === 'foundations').chips.join() === 'Start here today' &&   // (after review: "You are here" waits for something this visit to show it)
         map.cards.filter((c) => c.unit !== 'foundations').every((c) => c.chips.join() === 'Locked' && / Locked\. /.test(c.label)), JSON.stringify(map.cards.map((c) => [c.unit, c.edge, c.chips])));
-      ok('skill tree: a new student\'s rocket ("You are here") sits on Ground work, where the first skills open', await page.evaluate(() =>
-        document.querySelectorAll('#tree-explorer .te-board [data-here]').length === 1 && !!document.querySelector('#tree-explorer .te-board .te-card[data-unit="foundations"] [data-here] .te-rocket')));
+      ok('skill tree: a new student\'s mark ("Start here today", with a star; the rocket is for "You are here") sits on Ground work, where the first skills open', await page.evaluate(() =>
+        document.querySelectorAll('#tree-explorer .te-board [data-here]').length === 1 && !!document.querySelector('#tree-explorer .te-board .te-card[data-unit="foundations"] [data-here] svg:not(.te-rocket)')));
       const aud = await page.evaluate(() => { const r = document.getElementById('tree-explorer'), t = r.textContent; return { tools: r.querySelectorAll('.te-tools, .te-filters, #te-example, .te-notebox, .te-flag, .te-roadlist').length, words: /audit|Audit|Notes|Standards|Problems|example progress|engine/i.test(t) }; });
       ok('skill tree: the student tab never shows the audit pieces (filters, flags, notes, problems, standards, example progress, "Audit mode")', aud.tools === 0 && !aud.words, JSON.stringify(aud));
       const pf = await page.evaluate(pageFacts);
@@ -24731,18 +24730,19 @@ let browser;
       // keyboard in a climb
       await page.evaluate(() => { location.hash = '#branch-linear-equations'; });
       await shownIs(page, '#branch-linear-equations');
+      // (after review: a region lists its first row at the top, so the way on is down; the names say where each one is)
       const bottom = await page.evaluate(() => { const b = document.querySelector('.te-row[data-depth="0"] .tree-node'); b.focus(); return b.dataset.id; });
-      await page.keyboard.press('ArrowUp');
+      await page.keyboard.press('ArrowDown');
       const up = await page.evaluate(() => document.activeElement.dataset.id);
       await page.keyboard.press('ArrowRight');
       const right = await page.evaluate(() => document.activeElement.dataset.id);
-      await page.keyboard.press('ArrowDown');
+      await page.keyboard.press('ArrowUp');
       const down = await page.evaluate(() => document.activeElement.closest('.te-row').dataset.depth);
-      ok('skill tree: arrow keys move focus from skill to skill in a climb (up a row, along it, back down)', bottom && up && right && bottom !== up && up !== right && down === '0' &&
+      ok('skill tree: arrow keys move focus from skill to skill in a climb (down a row, along it, back up)', bottom && up && right && bottom !== up && up !== right && down === '0' &&
         await page.evaluate((ids) => ids.every((id) => !!document.querySelector('.te-row:not([data-depth="0"]) .tree-node[data-id="' + id + '"]')), [up, right]), [bottom, up, right, down].join(' > '));
       await page.keyboard.press('End');
       await page.keyboard.press('Home');
-      ok('skill tree: Home goes back to the first skill at the bottom', await page.evaluate((id) => document.activeElement.dataset.id === id, bottom));
+      ok('skill tree: Home goes back to the first skill, at the top', await page.evaluate((id) => document.activeElement.dataset.id === id, bottom));
       // chips: plain text since review 4.9, so Tab from a skill goes straight out of the climb (no other skill or chip on the way)
       await page.focus('.tree-node[data-id="lin-distribute"]');
       const nChips = await page.$$eval('.te-node[data-id="lin-distribute"] .te-chip', (cs) => cs.length);
@@ -24759,11 +24759,11 @@ let browser;
         await page.evaluate(() => document.activeElement.id === 'te-panel-title' && !document.getElementById('te-panel').hidden), det.slice(0, 300));
       ok('skill tree: the picked skill stands out (aria-current, "Picked" in words) and what it needs and opens is lit, said in words', await page.evaluate(() =>
         document.querySelector('.tree-node[data-id="lin-distribute"]').getAttribute('aria-current') === 'true' && document.querySelector('.tree-node[data-id="lin-distribute"]').textContent.includes('Picked') &&
-        !!document.querySelector('.te-node.is-need .tree-node[data-id="lin-combine-first"]') && !!document.querySelector('.te-node.is-opens') && document.querySelector('.te-lightnote').textContent.includes('what it needs (↓)') &&
+        !!document.querySelector('.te-node.is-need .tree-node[data-id="lin-combine-first"]') && !!document.querySelector('.te-node.is-opens') && /* (after review: the tags say it; the note over the climb is for a goal only) */ document.querySelector('.te-node.is-need .te-tag--need').textContent.trim() === 'Needed first' && document.querySelector('.te-node.is-opens .te-tag--opens').textContent.trim() === 'Opens up' && !document.querySelector('.te-lightnote') &&
         document.querySelectorAll('.te-line.is-lit').length > 0));
       ok('skill tree: a skill\'s chips name what it needs from another region, with the region, as plain text in the card (review 4.9)', await page.evaluate(() => {
-        const c = document.querySelector('.te-node[data-id="lin-distribute"] .te-chip');
-        return !!c && c.tagName === 'LI' && c.textContent.includes('Needs:') && c.textContent.includes('Ground work') && !c.querySelector('button');
+        const c = document.querySelector('.te-node[data-id="lin-distribute"] .te-chip');   // (after review: "Needs:" once, over the list)
+        return !!c && c.tagName === 'LI' && c.closest('.te-needs').textContent.startsWith('Needs:') && c.textContent.includes('Ground work') && !c.querySelector('button');
       }));
       ok('skill tree: the address names the skill (a link to it works)', await page.evaluate(() => location.hash === '#skill-lin-distribute'));
       await page.click('#tree-details .tree-go >> nth=0');
@@ -24786,7 +24786,7 @@ let browser;
       await page.click('[data-key="goal"]');
       const goal = await page.evaluate(() => ({ pressed: document.querySelector('[data-key="goal"]').getAttribute('aria-pressed'), route: document.querySelectorAll('.te-route li').length, head: (document.querySelector('.te-goalbox h4') || {}).textContent,
         steps: Array.from(document.querySelectorAll('.te-tag--route, .te-tag--goal')).map((x) => x.textContent), note: document.querySelector('.te-lightnote').textContent }));
-      ok('skill tree: "Set as goal" lists the route from the bottom up and numbers its steps on the climb', goal.pressed === 'true' && goal.route > 3 && /Route to this goal: \d+ steps/.test(goal.head) && goal.steps.some((x) => /Step \d+/.test(x)) && goal.steps.some((x) => /Goal/.test(x)) && /Your goal:/.test(goal.note), JSON.stringify(goal));
+      ok('skill tree: "Set as goal" lists the route in order and numbers its steps on the climb', goal.pressed === 'true' && goal.route > 3 && /Route to this goal: \d+ steps/.test(goal.head) && goal.steps.some((x) => /Step \d+/.test(x)) && goal.steps.some((x) => /Goal/.test(x)) && /Your goal:/.test(goal.note), JSON.stringify(goal));
       // the map review: every skill of the shown region carries its id and problem count; the panel's words
       ok('skill tree: no map review words until the teacher switch is on', !(await text(page, '#tree-details')).includes('Skill id'));
       await teacherSwitch(page, '#tree-review', true);
@@ -25025,10 +25025,10 @@ let browser;
       ok('skill tree, Spanish: tab, title, map, region names and labels, search in Spanish', es.tab.includes('Árbol de habilidades') && es.title === 'Tu árbol de habilidades' && es.map === 'Mapa del mundo' &&
         es.names.includes('Bases (grados 6–8)') && es.names.includes('Cuadráticas') && /hechas\./.test(es.label) && /Abre esta región\./.test(es.label) && es.search === 'Busca una habilidad', JSON.stringify(es).slice(0, 400));
       await treeShow(page, 'lin-ineq-compound');
-      const climb = await page.evaluate(() => ({ skill: document.querySelector('.tree-node[data-id="lin-distribute"] .tree-node__name').textContent, bonus: document.querySelector('.tree-node[data-id="lin-ineq-compound"]').textContent,
+      const climb = await page.evaluate(() => ({ skill: document.querySelector('.tree-node[data-id="lin-distribute"] .tree-node__name').textContent, needs: document.querySelector('.te-node[data-id="lin-distribute"] .te-needs').textContent, bonus: document.querySelector('.tree-node[data-id="lin-ineq-compound"]').textContent,
         back: document.querySelector('[data-key="nav-map"]').textContent, chip: (document.querySelector('.te-chip') || {}).textContent, status: document.querySelector('.tree-node[data-id="lin-distribute"] .tree-node__status').textContent }));
       ok('skill tree, Spanish: a climb in Spanish: skill names (T6), "Extra", the chips, the states, "Mapa del mundo" (its arrow a line icon since the friendly look)', climb.skill === ES_SKILLS['lin-distribute'].name && climb.bonus.includes('Extra') && climb.back === 'Mapa del mundo' &&
-        /Necesita:/.test(climb.chip) && /Cerrada/.test(climb.status), JSON.stringify(climb));
+        /Bases \(grados 6–8\)/.test(climb.chip) && climb.needs.startsWith('Necesita:') && /Cerrada/.test(climb.status), JSON.stringify(climb));
       await treeOpen(page, 'lin-distribute');
       ok('skill tree, Spanish: the drawer all in Spanish: the skill\'s name and description (T6)', await page.evaluate((w) => {
         const d = document.getElementById('tree-details');
@@ -25130,7 +25130,7 @@ let browser;
         start.legend.join('|') === 'Open|Working on it|Done|Ready for a refresh|Locked', JSON.stringify(start.legend));
       await treeOpen(page, 'lin-distribute');
       const lockedDet = await text(page, '#tree-details');
-      ok('tree progress: a locked skill says what it needs, with no practice button', lockedDet.includes('Locked.') && lockedDet.includes('It opens when these skills are done:') &&
+      ok('tree progress: a locked skill says what it needs, with no practice button', (await text(page, '#tree-details .tree-head__status')).trim() === 'Locked' && lockedDet.includes('It opens when these skills are done:') &&
         lockedDet.includes(NAME('lin-combine-first')) && !(await page.$('#tree-details .tree-practice')), lockedDet.slice(0, 300));
       await treeOpen(page, 'num-classify').catch(() => {});
       // tree to practice: the skill's first problem, by keyboard
@@ -25142,8 +25142,8 @@ let browser;
       await teacherSwitch(page, '#tree-tutor', false);
       await page.focus('.tree-node[data-id="found-combine-like-terms"]');
       await page.keyboard.press('Enter');
-      ok('tree progress: an open skill shows its progress and "Practice this skill"', (await text(page, '#tree-details')).includes('0 of 3 solved on your own · 0 solved a new way · 0 solved later in this visit') &&
-        (await text(page, '#tree-details')).includes('Still to do: explain one step in your own words.') && !!(await page.$('#tree-details .tree-practice')));
+      ok('tree progress: an open skill shows what is left to do and "Practice this skill"', (await page.$$eval('#tree-details .tree-check', (cs) => cs.map((c) => c.textContent.trim() + ' ' + c.dataset.done).join('|'))) ===
+        'Solve 3 on your own: 0 of 3 false|Solve one a new way false|Solve one later in this visit false|Explain one step in your own words false' && !!(await page.$('#tree-details .tree-practice')));
       await page.focus('#tree-details .tree-practice');
       await page.keyboard.press('Enter');
       // the problem that opens: the skill's easiest (with section 5's pool, a generated one comes before expr-13)
@@ -25203,7 +25203,7 @@ let browser;
       ok('tree progress: a flagged line marks the skill "Working on it" (gently, in words)', (await statusOf(page, 'found-distribute')).startsWith('working|') &&
         (await statusOf(page, 'found-distribute')).includes('Working on it'));
       await treeOpen(page, 'found-distribute');
-      ok('tree progress: "working on it" in the details is kind', (await text(page, '#tree-details')).includes('You’re working on this one. Every try helps.'));
+      ok('tree progress: "working on it" in the details is kind', (await text(page, '#tree-details .tree-head__status')).trim() === 'Working on it' && (await text(page, '#tree-details')).includes('Every try helps.'));   // (step R7's review: the state once, in the drawer's bar)
       // the tutor view and the tutor's unlock
       await teacherSwitch(page, '#tree-tutor', true);
       const tut = await text(page, '#tree-tutor-summary');
@@ -25283,7 +25283,7 @@ let browser;
       await page.click('#view-tab-tree');
       ok('tree progress: help asked for marks "Working on it"', (await statusOf(page, 'found-one-step-equation')).startsWith('working|'));
       await treeOpen(page, 'found-one-step-equation');
-      ok('tree progress (AI coach on): "Check my explanation" counts as the explained step, whatever the verdict', (await text(page, '#tree-details')).includes('You explained a step in your own words.'));
+      ok('tree progress (AI coach on): "Check my explanation" counts as the explained step, whatever the verdict', !!(await page.$('#tree-details .tree-check[data-todo="explain"][data-done="true"]')) && (await text(page, '#tree-details .tree-check[data-todo="explain"]')).includes('Explain one step in your own words (done)'));
       ok('tree progress (AI mock): no page errors', errors.length === 0, errors.join(' | '));
       await ctx.close();
     }
@@ -25647,7 +25647,7 @@ let browser;
       // "Regents ready" has a card of its own under the map)
       const hud = await text(page, '#tree-you'), readyCard = await text(page, '#tree-ready');
       // (December 2026 review, 1.5: a new student sees a count in words, never "Regents ready: 0%"; feel15Checks has the rest)
-      ok('game: the strip over the map: where the student is, XP, streak, freeze days, the rocket in words, next on the path; the Regents count in words (no percent) on its own card', hud.includes('You are here') && hud.includes('0 XP') && hud.includes('day streak') && hud.includes('freeze days') &&
+      ok('game: the strip over the map: where to start, XP, streak, freeze days, the rocket in words, next on the path; the Regents count in words (no percent) on its own card', hud.includes('Start here today') && !hud.includes('You are here') && hud.includes('0 XP') && hud.includes('day streak') && hud.includes('freeze days') &&
         readyCard.includes('Each Algebra 1 skill you finish counts toward the Regents.') && !readyCard.includes('Regents ready') && !hud.includes('Regents') && hud.includes('Each skill you finish adds a part to your rocket.') && hud.includes('Next on your path:') &&
         (await page.$eval('#tree-hud .rocket', (s) => s.getAttribute('aria-label'))).includes('Launches: 0 of 6, now at the launch pad.'), hud + ' | ' + readyCard);   // (the presentation review: a short friendly line under the rocket; every count is the picture's label)
       ok('game: a new student has no Regents-ready progress bar yet (it comes back, labelled with its value, from game.readyFrom skills: feel15Checks), and no Regents card to look at', await page.$('#tree-ready [role="progressbar"]') === null && await page.$eval('#tree-ready', (e) => e.hidden));
@@ -25678,7 +25678,7 @@ let browser;
       const pathNow = await page.evaluate(() => { const b = document.getElementById('you-next'), s = document.getElementById('you-skill'); return { here: s.dataset.skill, hereWords: s.textContent, tag: b ? b.tagName : null, next: b ? b.dataset.skill : null, words: document.querySelector('.hud-next').textContent,
           // how many times the eye meets the skill's name in the strip (words kept for a screen reader, 1 px tall and clipped, are not counted)
           times: (() => { let n = 0; const w = document.createTreeWalker(document.getElementById('tree-you'), NodeFilter.SHOW_TEXT); for (let x = w.nextNode(); x; x = w.nextNode()) { const e = x.parentElement, r = e.getBoundingClientRect(); if (x.nodeValue.includes(s.textContent) && e.checkVisibility() && r.height > 2 && !e.closest('.sr-only')) n++; } return n; })() }; });
-      ok('game: the strip names the session\'s skill once ("You are here") and the session box is the one session button (review 4.9: no "Practice this skill"); "Next on your path" is a button for the skill after it', !(await page.$('#ss-path-go')) && !(await page.$('#hud-practice')) && !!(await page.$('#ss-start-tree')) &&
+      ok('game: the strip names the session\'s skill once and the session box is the one session button (review 4.9: no "Practice this skill"); "Next on your path" is a button for the skill after it', !(await page.$('#ss-path-go')) && !(await page.$('#hud-practice')) && !!(await page.$('#ss-start-tree')) &&
         pathNow.here === nextId && pathNow.hereWords === SKILL_NAME[nextId].replace(/\s*\[enrichment\]\s*$/, '') && pathNow.times === 1 && pathNow.tag === 'BUTTON' && !!pathNow.next && pathNow.next !== nextId && pathNow.words.includes(SKILL_NAME[pathNow.next].replace(/\s*\[enrichment\]\s*$/, '')), JSON.stringify(pathNow));
       await page.click('#you-next');
       ok('game (R7): pressing "Next on your path" opens that skill on the map: its region, its drawer, the focus on its name', await page.evaluate((id) => document.getElementById('tree-explorer').getAttribute('data-shown') === '#skill-' + id && document.activeElement.id === 'te-panel-title' && !document.getElementById('te-panel').hidden, pathNow.next));
@@ -25757,7 +25757,7 @@ let browser;
       ok('Spanish (T6): the next skill on the path and the quest name skills in Spanish', Object.values(ES_SKILLS).some((w) => es.hud.includes(w.name)) && Object.values(ES_SKILLS).some((w) => es.q.includes(w.name)));
       ok('rocket, Spanish on a phone: the picture, the map and the next lines in Spanish', await page.evaluate(() => document.querySelector('#tree-hud .rocket').getAttribute('aria-label').startsWith('Tu cohete: 0 de 12 piezas') &&
         document.querySelector('#tree-hud .rocket-map').getAttribute('aria-label') === 'Mapa del viaje: en la plataforma, parada 1 de 7.' && /^Siguiente/.test(document.getElementById('hud-rocket-next').textContent) && /^Siguiente pieza/.test(document.getElementById('hud-rocket-part').textContent)));
-      ok('game, Spanish on a phone: the strip, the Regents card\'s words, the quest and the toolbox in Spanish; no sideways scroll', es.hud.includes('Estás aquí') && es.ready.includes('Cada habilidad de Álgebra 1 que terminas cuenta para el Regents.') && !es.ready.includes('Preparación para el Regents') && es.q.includes('Reto de hoy') && es.tools.includes('Pares cero') && es.w <= 390, JSON.stringify(es).slice(0, 300));
+      ok('game, Spanish on a phone: the strip, the Regents card\'s words, the quest and the toolbox in Spanish; no sideways scroll', es.hud.includes('Empieza aquí hoy') && es.ready.includes('Cada habilidad de Álgebra 1 que terminas cuenta para el Regents.') && !es.ready.includes('Preparación para el Regents') && es.q.includes('Reto de hoy') && es.tools.includes('Pares cero') && es.w <= 390, JSON.stringify(es).slice(0, 300));
       ok('game, Spanish: no page errors', errors.length === 0, errors.join(' | '));
       await ctx.close();
     }
@@ -26851,8 +26851,10 @@ let browser;
     // the node panel's status box as data
     const panel = (page, id) => page.evaluate((x) => {
       const b = document.querySelector('.tree-node[data-id="' + x + '"]'), d = document.getElementById('tree-details');
-      return { status: b.dataset.status, progress: (d.querySelector('.tree-status__progress') || {}).textContent || null, notes: Array.from(d.querySelectorAll('.tree-status__note')).map((p) => p.dataset.need + ': ' + p.textContent),
-        explained: /You explained a step|Explicaste un paso/.test(d.textContent), stays: /This skill stays done|Esta habilidad queda hecha/.test(d.textContent),
+      // (step R7's review: the done rule as things to do; here as data: "own 1 of 3 · varied to do · spaced done · explain to do")
+      const todo = Array.from(d.querySelectorAll('.tree-status__progress .tree-check')).map((c) => c.dataset.todo + ' ' + (c.dataset.todo === 'own' ? (c.textContent.match(/\d+ (?:of|de) \d+/) || [''])[0] : c.dataset.done === 'true' ? 'done' : 'to do'));
+      return { status: b.dataset.status, progress: todo.length ? todo.join(' · ') : null, notes: Array.from(d.querySelectorAll('.tree-status__note')).map((p) => p.dataset.need + ': ' + p.textContent),
+        explained: !!d.querySelector('.tree-check[data-todo="explain"][data-done="true"]'), stays: /This skill stays done|Esta habilidad queda hecha/.test(d.textContent),
         stuck: d.querySelector('.tree-stuck') ? { text: d.querySelector('.tree-stuck p').textContent, links: Array.from(d.querySelectorAll('.tree-stuck .tree-go')).map((l) => l.textContent.trim()) } : null, practice: !!d.querySelector('.tree-practice') };
     }, id);
     const openNode = async (page, id) => { await page.click('#view-tab-tree'); await treeShow(page, id); await treeOpen(page, id); return panel(page, id); };
@@ -26872,7 +26874,7 @@ let browser;
       page.on('request', (r) => { if (!/artifact\.test|fonts\.(googleapis|gstatic)\.com|mathjs/.test(r.url())) sent.push(r.method() + ' ' + r.url()); });
       await unlockSkill(page, SK);
       const p0 = await openNode(page, SK);
-      ok('mastery: an open skill starts at "0 of 3 solved on your own · 0 solved a new way · 0 solved later in this visit" with no note yet', p0.progress === '0 of 3 solved on your own · 0 solved a new way · 0 solved later in this visit' && p0.notes.length === 0 && !p0.stuck, JSON.stringify(p0));
+      ok('mastery: an open skill starts at 0 of 3 on your own, with the new way, the later one and the explained step still to do, and no note yet', p0.progress === 'own 0 of 3 · varied to do · spaced to do · explain to do' && p0.notes.length === 0 && !p0.stuck, JSON.stringify(p0));
       // three typed problems of the skill (each starts by combining like terms, so no solve has a first move unlike the
       // problem before it; the tree's own first problem is a story, which starts with writing the equation), solved alone
       // in a row (so none is later in this visit)
@@ -26890,8 +26892,8 @@ let browser;
       const strip3 = await text(page, '#tree-strip .tree-strip__text');
       ok('mastery: the strip after the third solve alone says "3 of 3 solved on your own", never "done!"', strip3 === NAME(SK) + ': 3 of 3 solved on your own.', strip3);
       const p3 = await openNode(page, SK);
-      ok('mastery: three solves alone in a row with the same first move and the explained step: "3 of 3 solved on your own · 0 solved a new way · 0 solved later in this visit", not done, with both notes (the mixed set named: the skill is in it)',
-        p3.progress === '3 of 3 solved on your own · 0 solved a new way · 0 solved later in this visit' && p3.status !== 'done' && p3.explained && !p3.stays &&
+      ok('mastery: three solves alone in a row with the same first move and the explained step: 3 of 3 on your own and the step ticked, the new way and the later one still to do, not done, with both notes (the mixed set named: the skill is in it)',
+        p3.progress === 'own 3 of 3 · varied to do · spaced to do · explain done' && p3.status !== 'done' && p3.explained && !p3.stays &&
         p3.notes.join('|') === 'varied: One more solve from the mixed set, or starting with a different first move, finishes this.|spaced: One more solve later in this visit, after 2 problems of other skills, finishes this.', JSON.stringify(p3));
       // two problems of another skill (the same first move, so only the spacing changes), then a fourth: "1 later in this visit"
       await unlockSkill(page, 'found-combine-like-terms');
@@ -26900,14 +26902,14 @@ let browser;
       await solveTyped(page, LCF[3][0], LCF[3][1]);
       const p4 = await openNode(page, SK);
       ok('mastery: a fourth solve after two problems of another skill: "1 later in this visit", still not done, one note left',
-        p4.progress === '3 of 3 solved on your own · 0 solved a new way · 1 solved later in this visit' && p4.status !== 'done' && p4.notes.length === 1 && /^varied:/.test(p4.notes[0]), JSON.stringify(p4));
+        p4.progress === 'own 3 of 3 · varied to do · spaced done · explain done' && p4.status !== 'done' && p4.notes.length === 1 && /^varied:/.test(p4.notes[0]), JSON.stringify(p4));
       // a skill the mixed set does not draw from: the varied note names only the first move (fix f)
       await solveTyped(page, 'Simplify 4n + 2n + 1', ['6n + 1']);
       await page.fill('#explain-text', 'I added the n terms');
       await page.click('[data-fk="explain-done"]');
       const pF = await openNode(page, 'found-combine-like-terms');
       ok('mastery: a skill outside the mixed set: "3 of 3 · 0 mixed · 0 later", the varied note names only a different first move, and the spaced note',
-        pF.progress === '3 of 3 solved on your own · 0 solved a new way · 0 solved later in this visit' && pF.status !== 'done' &&
+        pF.progress === 'own 3 of 3 · varied to do · spaced to do · explain done' && pF.status !== 'done' &&
         pF.notes.join('|') === 'varied: One more solve that starts with a different first move than the problem before finishes this.|spaced: One more solve later in this visit, after 2 problems of other skills, finishes this.', JSON.stringify(pF));
       // a mixed-practice solve (item 2's flow): the section opens after one solve of each of its two skills
       await page.click('#view-tab-practice');
@@ -26947,9 +26949,10 @@ let browser;
       page.on('request', (r) => { if (!/artifact\.test|fonts\.(googleapis|gstatic)\.com|mathjs/.test(r.url())) sent.push(r.method() + ' ' + r.url()); });
       // the quest names the first skill on the path (worked out as the page does: GM.path over a new visit's catalog)
       await page.click('#view-tab-tree');
-      // (R7, changed on purpose: the strip names the path's first skill once, as "You are here"; "Next on your path" is the one after it)
-      const quest0 = await text(page, '#tree-quest'), next0 = await text(page, '.hud-next'), here0 = await text(page, '#you-skill'), first0 = pathOnNewVisit([])[0], second0 = pathOnNewVisit([])[1];
-      ok('guard: on a new visit the quest and the strip\'s "You are here" name the first skill on the path, and "Next on your path" the second', !!first0 && first0 !== SK && quest0.includes(NAME(first0)) && here0 === NAME(first0) && next0.includes(NAME(second0)), first0 + ': ' + quest0 + ' | ' + here0 + ' | ' + next0);
+      // (R7, changed on purpose: the strip names the path's first skill once; "Next on your path" is, after review, the skill
+      // that opens when this one is done)
+      const quest0 = await text(page, '#tree-quest'), next0 = await text(page, '.hud-next'), here0 = await text(page, '#you-skill'), first0 = pathOnNewVisit([])[0], second0 = (require('../data/skills.json').find((k) => (k.prerequisites || []).join() === first0) || {}).id;
+      ok('guard: on a new visit the quest and the strip name the first skill on the path, and "Next on your path" the one it opens', !!first0 && first0 !== SK && quest0.includes(NAME(first0)) && here0 === NAME(first0) && next0.includes(NAME(second0)), first0 + ': ' + quest0 + ' | ' + here0 + ' | ' + next0);
       await unlockSkill(page, SK);
       await unlockSkill(page, 'lin-vars-both-sides');
       // eight typed problems of the skill, each checked once with a line that needs another look (the eighth marks it stuck)
@@ -26960,13 +26963,15 @@ let browser;
       await tryTyped(page, EQS[7], '6x = 48');
       const p8 = await openNode(page, SK);
       ok('guard: the eighth try marks it stuck: the smaller-step message with two links (the prerequisite and a sibling), the status unchanged, "Practice this skill" still there',
-        !!p8.stuck && p8.status === 'working' && p8.practice && p8.stuck.text === 'Let’s try a smaller step first. “' + NAME('lin-two-step') + '” is one skill down your tree; “' + NAME('lin-vars-both-sides') + '” is a good one to mix in.' &&
+        !!p8.stuck && p8.status === 'working' && p8.practice && p8.stuck.text === 'Let’s try a smaller step first. “' + NAME('lin-two-step') + '” comes right before this one on your tree; “' + NAME('lin-vars-both-sides') + '” is a good one to mix in.' &&
         p8.stuck.links.length === 2 && p8.stuck.links[0].includes(NAME('lin-two-step')) && p8.stuck.links[1].includes(NAME('lin-vars-both-sides')), JSON.stringify(p8));
       const marks = await page.evaluate(() => Array.from(document.querySelectorAll('.tree-node--suggest')).map((b) => ({ id: b.dataset.id, mark: (b.querySelector('.tree-node__suggest') || {}).textContent, aria: b.getAttribute('aria-label'), outline: getComputedStyle(b).outlineStyle })));
       ok('guard: the prerequisite and the sibling are marked on the tree with an outline, the words "Try this" and their label', marks.length === 2 && marks.map((m) => m.id).sort().join() === 'lin-two-step,lin-vars-both-sides' &&
         marks.every((m) => m.mark === 'Try this' && m.aria.endsWith('A good next step.') && m.outline === 'dashed'), JSON.stringify(marks));
-      const quest8 = await text(page, '#tree-quest'), next8 = await text(page, '.hud-next');
-      ok('guard: the quest and "next on your path" no longer name the stuck skill', !quest8.includes(NAME(SK)) && !next8.includes(NAME(SK)) && next8.includes(NAME('lin-vars-both-sides')), quest8 + ' | ' + next8);
+      // (after review: the strip, the session's button and the quest share one skill, the path's first that is not stuck;
+      // "Next on your path" is what comes after that one)
+      const quest8 = await text(page, '#tree-quest'), next8 = await text(page, '.hud-next'), here8 = await text(page, '#you-skill'), start8 = await page.getAttribute('#ss-tree-note', 'data-skill');
+      ok('guard: the strip, the session, the quest and "next on your path" no longer name the stuck skill', !quest8.includes(NAME(SK)) && !next8.includes(NAME(SK)) && !here8.includes(NAME(SK)) && start8 !== SK && here8 === NAME('lin-vars-both-sides') && start8 === 'lin-vars-both-sides' && quest8.includes(here8), [quest8, next8, here8, start8].join(' | '));
       // the first link opens the prerequisite's node
       await page.click('#tree-details .tree-stuck .tree-go');
       ok('guard: the first link opens the prerequisite on the tree (its panel in the drawer, with focus)', await page.evaluate(() => document.querySelector('.tree-node[aria-current="true"]').dataset.id === 'lin-two-step' && document.activeElement.id === 'te-panel-title' &&
@@ -27021,7 +27026,7 @@ let browser;
       for (const t0 of INTS) await tryTyped(page, t0, '100');
       const es = await openNode(page, 'found-integer-add-sub');
       ok('mastery, Spanish on a phone: the progress line in Spanish and the smaller-step message, one link (no prerequisite under a root skill), no sideways scroll',
-        es.progress === '0 de 3 resueltos por tu cuenta · 0 resueltos de otra manera · 0 resueltos más tarde en esta visita' && !!es.stuck && es.stuck.text === 'Esta cuesta trabajo ahora. Practica «' + ES_SKILLS['found-plot-points'].name + '» por un rato.' && es.stuck.links.length === 1 &&
+        es.progress === 'own 0 de 3 · varied to do · spaced to do · explain to do' && (await text(page, '#tree-details .tree-check')).trim() === 'Resuelve 3 por tu cuenta: 0 de 3' && !!es.stuck && es.stuck.text === 'Esta cuesta trabajo ahora. Practica «' + ES_SKILLS['found-plot-points'].name + '» por un rato.' && es.stuck.links.length === 1 &&
         await page.evaluate(() => document.documentElement.scrollWidth <= 390 && document.querySelector('.tree-node--suggest .tree-node__suggest').textContent === 'Intenta esta'), JSON.stringify(es));
       // stuck, the skill leaves the path: the quest names the first skill on the path without it (worked out as the page does)
       const questEs = await text(page, '#tree-quest'), nextEs = pathOnNewVisit(['found-integer-add-sub'])[0];

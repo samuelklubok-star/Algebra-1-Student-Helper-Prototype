@@ -1671,7 +1671,7 @@
         while (lo < hi) { var mid = Math.ceil((lo + hi) / 2); show(c, mid); if (tall(c)) hi = mid - 1; else lo = mid; }
         if (c.n !== lo) show(c, lo);
       };
-      cards.forEach(function (c) { show(c, c.words.length); });
+      cards.forEach(function (c) { if (c.el.querySelector('.te-cut')) show(c, c.words.length); else c.n = c.words.length; });   // (a card drawn a moment ago has its whole name)
       cards.filter(tall).forEach(cut);
       // two cut names that read the same: both take a line more, until they differ
       for (var again = 0; again < 8; again++) {

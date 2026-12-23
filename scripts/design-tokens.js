@@ -243,7 +243,7 @@ const SOFTS = ['desk', 'sheet', 'sheet-2', 'pen-soft', 'go-soft', 'mark-soft', '
 [['ink', 'desk-2'], ['ink-2', 'desk-2'], ['sheet', 'ink'], ['pen-ink', 'pen'], ['on-go', 'go'], ['on-mark', 'mark'], ['on-celebrate', 'celebrate'], ['on-here', 'here'],
   ['ok', 'sheet'], ['ok', 'sheet-2'], ['ok', 'desk'], ['ok', 'ok-soft'],
   // (the skill tree's cards, step R7: the tick on a done disc and "Done" on its chip, "Locked" on a locked card, a mark's words on a card in progress, done or where the student is)
-  ['on-celebrate', 'ok'], ['neutral', 'sheet-2'], ['ok', 'go-soft'], ['ok', 'here-soft'], ['go-ink', 'ok-soft'], ['go-ink', 'here-soft'],
+  ['on-celebrate', 'ok'], ['neutral', 'sheet-2'], ['ok', 'go-soft'], ['ok', 'here-soft'], ['go-ink', 'ok-soft'], ['go-ink', 'here-soft'], ['here-ink', 'ok-soft'],
   ['warn', 'sheet'], ['warn', 'desk'], ['warn', 'warn-soft'], ['warn', 'mark-soft'], ['neutral', 'sheet'], ['neutral', 'neutral-soft'],
   ['pen', 'sheet'], ['pen', 'sheet-2'], ['pen', 'desk'], ['pen', 'pen-soft'], ['pen', 'mark-soft'], ['pen', 'ok-soft'], ['pen', 'warn-soft'],
   ['go', 'sheet'], ['go', 'desk'], ['go', 'go-soft'], ['go-ink', 'sheet'], ['go-ink', 'sheet-2'], ['go-ink', 'desk'], ['go-ink', 'desk-2'], ['go-ink', 'go-soft'], ['go-ink', 'warn-soft'],

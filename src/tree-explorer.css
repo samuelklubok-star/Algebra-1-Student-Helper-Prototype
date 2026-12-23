@@ -673,7 +673,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 /* where the student is: the pin's pink on the ONE card ("You are here"; "Your starting point" when the check-up said so).
    The check-up's other starting points are open skills with a tag in the go violet */
 .te-student .te-skill.tree-node--start { outline: 0; }
-.te-student .te-node.is-here .te-skill { border: 3px solid var(--here); background: var(--here-soft); outline: 0; padding: calc(var(--space-3) - 1px); }
+.te-student .te-node.is-here .te-skill { border: 3px solid var(--here); background: var(--here-soft); padding: calc(var(--space-3) - 1px); }
 .te-student .te-node.is-here .te-skill__disc { background: var(--here); color: var(--on-here); box-shadow: none; }
 .te-student .te-node.is-here .te-skill__state { color: var(--here-ink); }
 .te-student .te-node.is-here .te-skill:is(.tree-node--justused, .tree-node--named) { box-shadow: none; }   /* (its mark says so in words; one ring on a card) */
@@ -801,7 +801,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 .tree-key__sum::before { content: ''; flex: none; border-left: .4em solid currentColor; border-block: .28em solid transparent; }
 .tree-key[open] > .tree-key__sum::before { transform: rotate(90deg); }
 .tree-key__sum:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-.te-student .tree-status__key, .te-student .tree-status__note { font-size: var(--t-xs); color: var(--ink-2); }
+.te-student .tree-status__key, .te-student .tree-status__note, .te-student .tree-status__kind { font-size: var(--t-xs); color: var(--ink-2); }
 .te-student .tree-go { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; column-gap: var(--space-2); width: 100%; text-align: left; }
 .te-student .tree-go .tree-go__arrow { display: inline-grid; align-self: center; grid-row: 1 / span 2; }
 .te-student .tree-go__st { grid-column: 2; }

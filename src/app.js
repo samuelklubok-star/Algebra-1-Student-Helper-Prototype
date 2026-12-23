@@ -14252,6 +14252,7 @@
         if (v.needExplanation) item('explain', !!v.explained, t('tree-do-explain'));
         stBox.appendChild(todoList);
         if (v.interpret) stBox.appendChild(h('p', { class: 'tree-status__note', text: t('tree-in-rule') }));
+        if (v.status === 'working') stBox.appendChild(h('p', { class: 'tree-status__kind', text: t('tree-note-working') }));   // a kind word after a slip or a hint
         // the varied note names the mixed set only for the skills it draws from (steps-config which.mixedSkills)
         var mixedHere = !!(WMC && (WMC.mixedSkills || []).indexOf(n.id) >= 0);
         // what "a new way" and "later" mean, behind a toggle until the first count is met (the two notes below say it then)

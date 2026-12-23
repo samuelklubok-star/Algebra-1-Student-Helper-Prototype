@@ -57,12 +57,12 @@ open as a "Yes". The card stays while the line is edited. Expressions only; ever
 Spanish; the teacher view shows which pictures came up; nothing is saved or sent.
 
 **The skill tree (new, T1).** A second tab next to **Practice**: **Skill tree**. It shows all 141 skills of the skill
-map as a **world map** (since Part A; the first version drew one big canvas tree): one region card per branch, from
-Ground work (grades 6–8) up to the Regents units ("Equations and inequalities", "Quadratics", ...), each with "n of m
-done", and a rocket that says "You are here" on the region being worked on; on a phone the regions are a list from
-Ground work up. Opening a region shows its climb: the skills in the order they build, a line to each skill it needs in
-the same region and a chip for one in another region. Tapping a skill opens a drawer with what it needs first and what
-it opens up, a button to go to each, and "Set as goal" with its route. Search finds a skill by name, and links like
+map as a **world map** (since Part A; the first version drew one big canvas tree): one region card per branch, in rows
+from Ground work (grades 6–8) down to the Regents units ("Equations and inequalities", "Quadratics", ...), each with "n
+of m done", and "You are here" on the region being worked on ("Start here today" before any work). Opening a region
+shows its skills in the order they build, the first ones at the top. Tapping a skill opens a drawer with what it needs
+first and what it opens up, marks and links those skills on the region, and offers a button to go to each, and "Set as
+goal" with its route. Search finds a skill by name, and links like
 `#skill-…` open one directly. A **map review for teachers** switch (English only) adds each skill's id,
 practice-problem count, standards, what the checker can do, common mistakes and review notes, for reviewing the skill
 map. Switching tabs never loses the work in progress.

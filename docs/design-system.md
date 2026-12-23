@@ -227,6 +227,7 @@ The lowest ratio over the five accents, in light and dark. Text needs 4.5:1; bor
 | text | `--ok` | `--here-soft` | 4.5:1 | 5.04 | 7.68 |
 | text | `--go-ink` | `--ok-soft` | 4.5:1 | 7.56 | 6.51 |
 | text | `--go-ink` | `--here-soft` | 4.5:1 | 7.27 | 7.31 |
+| text | `--here-ink` | `--ok-soft` | 4.5:1 | 6.11 | 6.36 |
 | text | `--warn` | `--sheet` | 4.5:1 | 8.47 | 11.32 |
 | text | `--warn` | `--desk` | 4.5:1 | 6.61 | 14.47 |
 | text | `--warn` | `--warn-soft` | 4.5:1 | 7.88 | 11.64 |
