@@ -4780,6 +4780,7 @@
     else dy = (blk || band).getBoundingClientRect().top - over - pad;
     if (dy) window.scrollBy(0, Math.round(dy));
     if (ssHasTab()) landClean([head || band.querySelector('.verdict__title') || band.firstElementChild, b]);
+    else if ($('view-practice').hasAttribute('data-way')) landClean([head || band.querySelector('.verdict__title') || band.firstElementChild, b], [modeCard(), $('work')]);   // (step R8: the other ways to practice)
     pinSoon();
   }
   function nextProblem() {

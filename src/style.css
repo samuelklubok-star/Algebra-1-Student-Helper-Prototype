@@ -3651,6 +3651,7 @@ a { color: var(--go-ink); }
 .page--app .rg-after[hidden] { display: none; }
 .page--app .rg-way { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
 #work.is-solved #feedback-body > .rg-way { column-span: all; margin-block: var(--space-3); }
+#work.is-solved #feedback-body > .rg-way > .rg-credit { max-width: none; }   /* as wide as the green band over it */
 /* "Like the real day": the row to hand the question in is in Check my work's place, in the window as Check is */
 .page--app .check-row > .rg-way { flex: 1 1 auto; }
 @media (max-width: 39.99rem) and (min-height: 30rem) {

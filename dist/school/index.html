@@ -2862,6 +2862,7 @@ a { color: var(--go-ink); }
 .page--app .rg-after[hidden] { display: none; }
 .page--app .rg-way { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
 #work.is-solved #feedback-body > .rg-way { column-span: all; margin-block: var(--space-3); }
+#work.is-solved #feedback-body > .rg-way > .rg-credit { max-width: none; }
 .page--app .check-row > .rg-way { flex: 1 1 auto; }
 @media (max-width: 39.99rem) and (min-height: 30rem) {
   .page--app #work .check-row > .rg-way, .page--app #work .check-row > .rg-way > .mode__acts { display: contents; }
@@ -41355,6 +41356,7 @@ StepCheckBoot.add("app.js", (function () {
     else dy = (blk || band).getBoundingClientRect().top - over - pad;
     if (dy) window.scrollBy(0, Math.round(dy));
     if (ssHasTab()) landClean([head || band.querySelector('.verdict__title') || band.firstElementChild, b]);
+    else if ($('view-practice').hasAttribute('data-way')) landClean([head || band.querySelector('.verdict__title') || band.firstElementChild, b], [modeCard(), $('work')]);
     pinSoon();
   }
   function nextProblem() {
