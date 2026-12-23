@@ -1826,7 +1826,7 @@
       var k = M.skills[id], S = st.student ? students() : null, R = M.regions[k.unit];
       body.appendChild(h('h2', { id: 'te-panel-title', tabindex: '-1', 'class': 'te-panel__title' }, [skillName(id)]));
       body.appendChild(h('p', { 'class': 'te-panel__where', style: regionStyle(k.unit) }, [icon(k.unit, 'te-icon--sm'), regionName(k.unit), ' · row ' + (k.depth + 1) + ' of ' + R.rows.length + ' · ', h('code', { text: id })]));
-      if (k.shortEn) body.appendChild(h('p', { 'class': 'te-note te-panel__short' }, ['Name on the student’s card: ', h('strong', { lang: langAttr(), text: k.short || k.shortEn })]));   // step Q16
+      if (k.plain !== k.name) body.appendChild(h('p', { 'class': 'te-note te-panel__short' }, ['Name on the student’s card: ', h('strong', { lang: langAttr(), text: k.plain })]));   // step Q16
       body.appendChild(h('p', { 'class': 'te-panel__desc', lang: langAttr(), text: k.desc }));
       var goalOn = st.light && st.light.kind === 'goal' && st.light.id === id;
       body.appendChild(h('div', { 'class': 'te-actions' }, [

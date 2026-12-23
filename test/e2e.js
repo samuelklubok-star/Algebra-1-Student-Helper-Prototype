@@ -10,8 +10,13 @@
  */
 const fs = require('fs');
 const path = require('path');
-const SKILL_NAME = Object.fromEntries(require('../data/skills.json').map((s) => [s.id, s.name]));
-const ES_SKILLS = require('../data/skills-es.json');
+// Two names for each skill (step Q16, changed on purpose): SKILL_NAME and ES_SKILLS[id].name are the short student names,
+// what every card, button and sentence for a student shows; SKILL_LONG and LONG(id) are the long ones, for the teacher
+// view, the teacher's card and the drawer's "Full name" line (ES_SKILLS[id].long in Spanish)
+const SKILL_NAME = Object.fromEntries(require('../data/skills.json').map((s) => [s.id, s.shortName]));
+const SKILL_LONG = Object.fromEntries(require('../data/skills.json').map((s) => [s.id, s.name]));
+const LONG = (id) => SKILL_LONG[id].replace(/\s*\[enrichment\]\s*$/, '');
+const ES_SKILLS = Object.fromEntries(Object.entries(require('../data/skills-es.json')).map(([id, s]) => [id, Object.assign({}, s, { name: s.shortName, long: s.name })]));
 // Use the Playwright that matches the preinstalled Chromium; fall back to a local install elsewhere.
 let chromium;
 try { ({ chromium } = require('/opt/npm-tools/node_modules/playwright')); } catch (e) { ({ chromium } = require('playwright')); }
@@ -1433,7 +1438,7 @@ async function ownChecks(browser) {
     ok('own: the offer under "You solved it" keeps the counts and "See your skills"', offer2.includes('Match 2 · Close 1 · Different 1 · Not sure 1') && offer2.includes('See your skills'), offer2);
     await page.click('#ho-show');
     const card = await page.evaluate(() => { const li = document.querySelector('#ho-card li[data-skill="lin-combine-first"]'); return { row: li ? li.textContent : '', all: document.getElementById('ho-card').textContent }; });
-    ok('own: the teacher card row says "Named it: matched / close / different / not sure" and the different pick', card.row.includes('named it: matched 1 / close 0 / different 1 / not sure 0') && card.row.includes('picked “' + SK('found-one-step-equation') + '” where the checker saw “Combine like terms”'), card.row);
+    ok('own: the teacher card row says "Named it: matched / close / different / not sure" and the different pick', card.row.includes('named it: matched 1 / close 0 / different 1 / not sure 0') && card.row.includes('picked “' + LONG('found-one-step-equation') + '” where the checker saw “Combine like terms”'), card.row);
     // the student's counts are the card's rows added up (one act counts once on both)
     const sum = [0, 0, 0, 0];
     (card.all.match(/named it: matched \d+ \/ close \d+ \/ different \d+ \/ not sure \d+/g) || []).forEach((m) => m.match(/\d+/g).forEach((n, i) => { sum[i] += Number(n); }));
@@ -2277,7 +2282,7 @@ async function handoffShortChecks(browser) {
     // ideas step 6: one line under the items, "Card code: …", its letters one by one for a screen reader; the code reads
     // back (src/cardcode.js in Node) to a card whose items are the ones on screen, word for word
     const CCN = require('../src/cardcode.js'), back = v.code && CCN.decode(v.code.code || '');
-    const words = back && back.ok ? CCN.items(back.card, { name: (id) => SKILL_NAME[id], label: (id) => PDATA.mistakeById(id).label }).map((x) => x.text != null ? x.text : x.lines.map((l) => l[0] + ' ' + l[1]).join(' ')) : null;
+    const words = back && back.ok ? CCN.items(back.card, { name: (id) => SKILL_LONG[id], label: (id) => PDATA.mistakeById(id).label }).map((x) => x.text != null ? x.text : x.lines.map((l) => l[0] + ' ' + l[1]).join(' ')) : null;
     ok('short card: one line "Card code: …" under the items (not in Details), read letter by letter, and the code reads back to the items on the card', !!v.code && v.code.shown && !v.code.inDet && /^[0-9A-HJKMNP-TV-Z]{4}(-[0-9A-HJKMNP-TV-Z]{1,4})*$/.test(v.code.code) &&
       v.code.sr === 'Card code: ' + v.code.code.split('').join(' ') && !!words && JSON.stringify(words) === JSON.stringify(v.items.map((x) => x.text)), JSON.stringify({ code: v.code, words, items: v.items.map((x) => x.text) }));
   }
@@ -2784,7 +2789,7 @@ async function findChecks(browser) {
     await teacherSwitch(page, '#tree-tutor', true);
     const tut = await page.evaluate(() => { const t = document.getElementById('find-tutor-table'); return t ? { head: Array.from(t.querySelectorAll('th')).map((x) => x.textContent), rows: Array.from(t.querySelectorAll('tbody tr')).map((r) => Array.from(r.children).map((x) => x.textContent)),
       line: document.getElementById('find-tutor-line').textContent, card: (document.querySelector('#ho-card-tutor .ho-find') || {}).textContent || null, all: document.getElementById('view-tree').textContent } : null; });
-    const L = (id) => catalogLabelOf(id, 'en'), SK = SKILL_NAME[SKILL];   // the teacher's words keep the catalog label
+    const L = (id) => catalogLabelOf(id, 'en'), SK = SKILL_LONG[SKILL];   // the teacher's words keep the catalog label
     ok('find (tutor): a row per round: the skill, the mistake by its catalog label, spotted or marked for them, fixed or shown', !!tut && tut.rows.length === 3 && tut.head.join('|') === 'Skill|Mistake|Spotted|Picked what happened|Own words|Fixed' &&
       tut.rows[0].join('|') === [SK, L(it.mistake), 'yes, first tap', 'first pick', '3 words', 'yes, with the hint'].join('|') &&
       tut.rows[1][0] === SK && tut.rows[1][2] === 'no, marked for them' && tut.rows[1][3] === 'shown' && tut.rows[1][5] === 'no, shown how' &&
@@ -5123,9 +5128,9 @@ async function reviewChecks(browser) {
       return { rows, clause: cl ? cl.textContent : null, lang: (document.getElementById('tree-tutor-summary') || {}).lang, notes: (document.getElementById('rv-tutor-notes') || {}).textContent || null };
     });
     ok('review, tutor view: a row per skill reviewed (still got it / needs a refresh), the later-day check marked on one, the redo "not yet"; English', tut.rows.length === 3 && tut.rows.map((r) => r.skill).join() === [q1.skill, q2.skill, q3.skill].join() &&
-      tut.rows.map((r) => r.cells[1]).join() === 'still got it,needs a refresh,still got it' && tut.rows.every((r) => r.cells[0] === SK(r.skill)) && tut.rows.filter((r) => /^yes/.test(r.cells[2])).length === RCFG.laterDaySlots &&
+      tut.rows.map((r) => r.cells[1]).join() === 'still got it,needs a refresh,still got it' && tut.rows.every((r) => r.cells[0] === LONG(r.skill)) && tut.rows.filter((r) => /^yes/.test(r.cells[2])).length === RCFG.laterDaySlots &&
       tut.rows[1].cells[3] === 'not yet' && tut.lang === 'en' && tut.notes === null, JSON.stringify(tut));
-    ok('review, teacher card (tutor view, every row open): one clause, "Quick review: still got it: …. Needs a refresh: …."', tut.clause === 'Quick review: still got it: ' + [q1.skill, q3.skill].map(SK).join('; ') + '. Needs a refresh: ' + SK(q2.skill) + '.', tut.clause);
+    ok('review, teacher card (tutor view, every row open): one clause, "Quick review: still got it: …. Needs a refresh: …."', tut.clause === 'Quick review: still got it: ' + [q1.skill, q3.skill].map(LONG).join('; ') + '. Needs a refresh: ' + LONG(q2.skill) + '.', tut.clause);
     await teacherSwitch(page, '#tree-tutor', false);
     // the save code made now carries the new freshness
     codeAfter = await text(page, '#save-code');
@@ -5313,13 +5318,13 @@ async function reviewChecks(browser) {
         clause: cl ? cl.textContent : null, clauseIn: !!cl && det.contains(cl), clauseShown: !!cl && shownEl(cl), pageW: document.documentElement.scrollWidth, winW: window.innerWidth };
     });
     ok('review, teacher card at 320 px after a review (Spanish page): the closed card shows five items or fewer; the one clause is inside Details, in English', hc.items <= 5 && !hc.open && hc.clauseIn && !hc.clauseShown && hc.lang === 'en' && hc.pageW <= hc.winW &&
-      hc.clause === 'Quick review: still got it: ' + SK(s1.skill) + '. Needs a refresh: ' + SK(s2.skill) + '.', JSON.stringify(hc));
+      hc.clause === 'Quick review: still got it: ' + LONG(s1.skill) + '. Needs a refresh: ' + LONG(s2.skill) + '.', JSON.stringify(hc));
     await page.click('#ho-close');
     await page.click('#view-tab-tree');
     await teacherSwitch(page, '#tree-tutor', true);
     const tn = await page.evaluate(() => ({ notes: (document.getElementById('rv-tutor-notes') || {}).textContent || null, rows: Array.from(document.querySelectorAll('#rv-tutor-table tbody tr')).map((tr) => tr.dataset.skill + ':' + tr.dataset.ok + ':' + tr.lastChild.textContent), clause: (document.querySelector('#ho-card-tutor .ho-review') || {}).textContent || null }));
     ok('review, tutor view (English on a Spanish page): "Not today" first, then taken; stopped early; two rows, the redo "not asked"; the card is not called declined', /Not today.+then took it/.test(tn.notes || '') && /Stopped early/.test(tn.notes) && !/declined/i.test(tn.clause || '') &&
-      tn.rows.join() === s1.skill + ':true:—,' + s2.skill + ':false:not asked' && tn.clause === 'Quick review: still got it: ' + SK(s1.skill) + '. Needs a refresh: ' + SK(s2.skill) + '.', JSON.stringify(tn));
+      tn.rows.join() === s1.skill + ':true:—,' + s2.skill + ':false:not asked' && tn.clause === 'Quick review: still got it: ' + LONG(s1.skill) + '. Needs a refresh: ' + LONG(s2.skill) + '.', JSON.stringify(tn));
     ok('review, Spanish, reduced motion: nothing in the card moved, no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
@@ -6180,8 +6185,8 @@ async function sessionChecks(browser) {
     await page.keyboard.press('Enter');
     const card = await cardOf(page, 'ho-card-ss');
     const item = (k) => (card.items.find((x) => x.kind === k) || {}).text || '';
-    ok('session, teacher card: item 2 is the last question\'s result as first checked: "Exit question on ' + SK(TARGET) + ': solved on the first check."', card.items.length <= 5 && card.items[1].kind === 'exit' && item('exit') === 'Exit question on ' + SK(TARGET) + ': solved on the first check.' && card.lang === 'en', JSON.stringify(card.items));
-    ok('session, teacher card: the session\'s skill is on "Recheck on paper another day"', item('recheck').includes('Recheck on paper another day: ') && item('recheck').includes(SK(TARGET)), item('recheck'));
+    ok('session, teacher card: item 2 is the last question\'s result as first checked: "Exit question on ' + LONG(TARGET) + ': solved on the first check."', card.items.length <= 5 && card.items[1].kind === 'exit' && item('exit') === 'Exit question on ' + LONG(TARGET) + ': solved on the first check.' && card.lang === 'en', JSON.stringify(card.items));
+    ok('session, teacher card: the session\'s skill is on "Recheck on paper another day"', item('recheck').includes('Recheck on paper another day: ') && item('recheck').includes(LONG(TARGET)), item('recheck'));
     ok('session, teacher card: under Details (closed), one clause: the skill, the review, practice alone and with help, how sure she felt; no "first seen in the app today" after a save code (the page cannot know about earlier days)', card.open === false && card.sessionIn && !card.sessionShown &&
       /^Today's session on Solve a two-step linear equation: review: still got it 1, needs a refresh 1; practice alone 2, with help 2; before checking the exit question the student felt not very sure\.$/.test(card.session) && !/first seen/.test(card.text), String(card.session));
     ok('session, teacher card: nothing private on it', !/Private|very sure, but/.test(card.text), card.text);
@@ -6193,9 +6198,9 @@ async function sessionChecks(browser) {
     // the tutor view: the full rows
     const tut = await tutorRows(page);
     ok('session, tutor view: the full rows: the target skill (no "first seen in the app today" after a save code), the review by skill, practice alone / with help with "line 1 done by the app", the mixed problem, the last question, how sure', tut.rows.length === 6 &&
-      tut.rows[0] === 'Target skill: ' + SK(TARGET) + '.' && !tut.rows.some((r) => /first seen/.test(r)) && /^Review: still got it 1, needs a refresh 1 \(.+: still got it; .+: needs a refresh\)\.$/.test(tut.rows[1]) && tut.rows[1].includes(SK(rv1.skill) + ': still got it') && tut.rows[1].includes(SK(rv2.skill) + ': needs a refresh') &&
-      tut.rows[2] === 'Practice: alone 2, with help 2 (of 4); problem 1 had line 1 done by the app.' && tut.rows[3] === 'Mixed in from ' + SK(mixedSkill) + ': solved alone.' && tut.rows[4] === 'Exit question: solved on the first check.' && tut.rows[5] === 'Before checking, the student felt: not very sure.', JSON.stringify(tut.rows));
-    ok('session, tutor view: no private line when the last question was solved; the full card carries the clause and the recheck list', tut.priv.length === 0 && /^Today's session on /.test(tut.full) && tut.recheck.includes(SK(TARGET)), JSON.stringify(tut));
+      tut.rows[0] === 'Target skill: ' + LONG(TARGET) + '.' && !tut.rows.some((r) => /first seen/.test(r)) && /^Review: still got it 1, needs a refresh 1 \(.+: still got it; .+: needs a refresh\)\.$/.test(tut.rows[1]) && tut.rows[1].includes(LONG(rv1.skill) + ': still got it') && tut.rows[1].includes(LONG(rv2.skill) + ': needs a refresh') &&
+      tut.rows[2] === 'Practice: alone 2, with help 2 (of 4); problem 1 had line 1 done by the app.' && tut.rows[3] === 'Mixed in from ' + LONG(mixedSkill) + ': solved alone.' && tut.rows[4] === 'Exit question: solved on the first check.' && tut.rows[5] === 'Before checking, the student felt: not very sure.', JSON.stringify(tut.rows));
+    ok('session, tutor view: no private line when the last question was solved; the full card carries the clause and the recheck list', tut.priv.length === 0 && /^Today's session on /.test(tut.full) && tut.recheck.includes(LONG(TARGET)), JSON.stringify(tut));
     ok('session: the quest box says the quest is done', (await text(page, '#tree-quest')).includes(fill('en', 'quest-done', { xp: require('../src/tree-config.js').game.xp.quest })), await text(page, '#tree-quest'));
     ok('session: the XP went up (the review\'s right answer, the solves, the quest); nothing was taken away', Number(await text(page, '#hud-xp')) > xp0);
     ok('session: nothing was sent anywhere, and nothing is stored', sent.length === 0 && clean(await stored(page)), sent.join() + JSON.stringify(await stored(page)));
@@ -6308,13 +6313,13 @@ async function sessionChecks(browser) {
     ok('session, closing after a first Check that was not right: "Today’s last problem needs another look next time." (with "today"), no extra line, nothing about how sure she was', c.sentence === STR.en['ss-close-notyet'] && /Today/.test(c.sentence) && c.exit === 'not-yet' && c.extra === null && !/sure/i.test(c.text), c.text);
     await page.click('#ss-teacher');
     const card = await cardOf(page, 'ho-card-ss');
-    ok('session, teacher card: item 2 stays "not yet on the first check" after the fix; the clause has no "first seen in the app today"; nothing private', card.items[1].kind === 'exit' && card.items[1].text === 'Exit question on ' + SK(TARGET) + ': not yet on the first check.' && card.items.length <= 5 &&
+    ok('session, teacher card: item 2 stays "not yet on the first check" after the fix; the clause has no "first seen in the app today"; nothing private', card.items[1].kind === 'exit' && card.items[1].text === 'Exit question on ' + LONG(TARGET) + ': not yet on the first check.' && card.items.length <= 5 &&
       /^Today's session on Solve a two-step linear equation: practice alone \d, with help \d; before checking the exit question the student felt very sure\.$/.test(card.session) && !/first seen/.test(card.session) && !/Private|very sure, but|fixed the exit/.test(card.text), JSON.stringify(card.items) + card.session);
     await page.click('#ss-close');
     const tut = await tutorRows(page);
     ok('session, tutor view only: "The student fixed the exit question afterwards (the result above is the first check)." and the private line "Private: very sure, but the exit question needs another look."', tut.priv.join() === 'Private: very sure, but the exit question needs another look.' &&
       tut.rows.includes('Exit question: not yet on the first check.') && tut.rows.includes('The student fixed the exit question afterwards (the result above is the first check).') && tut.rows.includes('Before checking, the student felt: very sure.') &&
-      tut.rows[0] === 'Target skill: ' + SK(TARGET) + '.' && tut.rows.some((r) => /^Practice: alone \d, with help \d, left unfinished 1 \(of 4\)\.$/.test(r)) && !tut.rows.some((r) => /^Review/.test(r)), JSON.stringify(tut.rows));
+      tut.rows[0] === 'Target skill: ' + LONG(TARGET) + '.' && tut.rows.some((r) => /^Practice: alone \d, with help \d, left unfinished 1 \(of 4\)\.$/.test(r)) && !tut.rows.some((r) => /^Review/.test(r)), JSON.stringify(tut.rows));
     const everywhere = await page.evaluate(() => { document.getElementById('tree-tutor').click(); return document.body.innerText; });
     ok('session: with the tutor view off, the private line is nowhere on the page', !/Private: very sure|very sure, but/.test(everywhere));
     ok('session, not yet: no page errors', errors.length === 0, errors.join(' | '));
@@ -6514,11 +6519,11 @@ async function sessionChecks(browser) {
     const card = await cardOf(page, 'ho-card-ss');
     ok('session, teacher card at 320 px with the check-up, a session, its last question and a slip that came up twice: the closed card shows five items or fewer, in English, and fits (K09: a slip fixed with no help asked flags nothing, so no "Needs you most")', card.items.length <= 5 && card.items.map((x) => x.kind).join() === 'finished,exit,repeats,recheck' && card.open === false &&
       card.lang === 'en' && card.right <= 320 && card.pageW <= 320 && slips === 2, JSON.stringify(card.items) + ' slips ' + slips + ' ' + slipId);
-    ok('session, teacher card: item 2 and the recheck list name the session\'s skill in English; the session\'s clause waits under Details', card.items[1].text === 'Exit question on ' + SK(goal) + ': solved on the first check.' && (card.items.find((x) => x.kind === 'recheck') || {text: ''}).text.includes(SK(goal)) && card.sessionIn && !card.sessionShown && /^Today's session on /.test(card.session), JSON.stringify(card.items) + card.session);
-    ok('session, teacher card, no save code this visit: the clause says "(first seen in the app today)" for a skill with no try before the session', card.session.startsWith('Today\'s session on ' + SK(goal) + ' (first seen in the app today): '), card.session);
+    ok('session, teacher card: item 2 and the recheck list name the session\'s skill in English; the session\'s clause waits under Details', card.items[1].text === 'Exit question on ' + LONG(goal) + ': solved on the first check.' && (card.items.find((x) => x.kind === 'recheck') || {text: ''}).text.includes(LONG(goal)) && card.sessionIn && !card.sessionShown && /^Today's session on /.test(card.session), JSON.stringify(card.items) + card.session);
+    ok('session, teacher card, no save code this visit: the clause says "(first seen in the app today)" for a skill with no try before the session', card.session.startsWith('Today\'s session on ' + LONG(goal) + ' (first seen in the app today): '), card.session);
     await page.click('#ss-close');
     const tutF = await tutorRows(page);
-    ok('session, tutor view, no save code this visit: "Target skill: … (first seen in the app today)."', tutF.rows[0] === 'Target skill: ' + SK(goal) + ' (first seen in the app today).', JSON.stringify(tutF.rows));
+    ok('session, tutor view, no save code this visit: "Target skill: … (first seen in the app today)."', tutF.rows[0] === 'Target skill: ' + LONG(goal) + ' (first seen in the app today).', JSON.stringify(tutF.rows));
     ok('session, Spanish, 320 px: nothing was sent anywhere, nothing is stored, no page errors', sent.length === 0 && clean(await stored(page)) && errors.length === 0, sent.join() + errors.join(' | '));
     ok('session, Spanish: the mixed problem needs a done skill, and a new student has none yet (so it was left out)', mixedSeen === false);
     await ctx.close();
@@ -6639,7 +6644,7 @@ async function sessionChecks(browser) {
     v = await ss(page);
     ok('session, review: every problem of the last question\'s skill opened while stopped: the question is left out, and "Keep going" goes on to the next step (no new review starts)', v.step !== 'review' && !(await page.$('#rv-answer')) && lineStr(v).startsWith('review:done'), v.step + ' ' + lineStr(v));
     const tut = await tutorRows(page);
-    ok('session, review, tutor view: the review row holds the one question she answered herself, and nothing for the one left out', tut.rows.some((r) => r === 'Review: still got it 1, needs a refresh 0 (' + SK(q1.skill) + ': still got it).'), JSON.stringify(tut.rows));
+    ok('session, review, tutor view: the review row holds the one question she answered herself, and nothing for the one left out', tut.rows.some((r) => r === 'Review: still got it 1, needs a refresh 0 (' + LONG(q1.skill) + ': still got it).'), JSON.stringify(tut.rows));
     ok('session, review and opened problems: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
@@ -7188,10 +7193,10 @@ async function regentsChecks(browser) {
     // -- the tutor view's rows and the entry after a finished set
     const tut = await page.evaluate(() => { const el = document.getElementById('tree-tutor-summary'), sum = el.querySelector('.rg-tutor__sum'), rows = Array.from(el.querySelectorAll('.rg-tutor__table tbody tr')).map((tr) => Array.from(tr.children).map((td) => td.textContent)); return { lang: el.getAttribute('lang'), sum: sum ? sum.textContent : null, rows: rows, clause: (document.getElementById('ho-card-tutor-regents') || {}).textContent || null }; });
     const TS = RGN.teacherSummary(sim);
-    ok('regents tutor view: a row for every question of the set: its part, its skill by name, its kind, its tries and credits, the mistakes named (English only)', tut.lang === 'en' && tut.rows.length === 9 && tut.rows[0][1] === 'I' && tut.rows[0][2] === SK(q1.skills[0]) && /multiple choice, first pick right/.test(tut.rows[0][3]) && tut.rows[0][5] === '2 of 2' &&
+    ok('regents tutor view: a row for every question of the set: its part, its skill by name, its kind, its tries and credits, the mistakes named (English only)', tut.lang === 'en' && tut.rows.length === 9 && tut.rows[0][1] === 'I' && tut.rows[0][2] === LONG(q1.skills[0]) && /multiple choice, first pick right/.test(tut.rows[0][3]) && tut.rows[0][5] === '2 of 2' &&
       /first pick not right/.test(tut.rows[1][3]) && tut.rows[1][4] === '2' && tut.rows[1][5] === '0 of 2' && tut.rows[1][6] === cap(PDATA.mistakeById(q2.choices[w2].mistake).label) && tut.rows[8][1] === 'III' && tut.rows[8][5] === sim.items[8].earned + ' of ' + sim.items[8].of && /shown work/.test(tut.rows[6][3]), JSON.stringify(tut.rows));
     ok('regents tutor view: the set\'s line: tried, credits, the share next to about 35% as a "rough guide from one short set", first picks', !!tut.sum && tut.sum.startsWith('Set 1: 9 of 9 questions tried, finished; ' + TS.credits.earned + ' of ' + TS.credits.of + ' credits (' + TS.share + '%, next to about 35% to pass: rough guide from one short set)') && tut.sum.includes('multiple choice right on the first pick: 4 of 6'), tut.sum);
-    const clause = 'Regents practice, set 1: 9 of 9 questions tried (' + TS.byPart.map((p) => 'Part ' + ROM[p.part] + ': ' + p.tried + ' of ' + p.items + ' tried, ' + p.earned + ' of ' + p.of + ' credits').join('; ') + '); ' + TS.credits.earned + ' of ' + TS.credits.of + ' credits, ' + TS.share + '% next to about 35% to pass (rough guide from one short set); skills behind the missed credits: ' + TS.skills.map((x) => SK(x.id)).join('; ') + '.';
+    const clause = 'Regents practice, set 1: 9 of 9 questions tried (' + TS.byPart.map((p) => 'Part ' + ROM[p.part] + ': ' + p.tried + ' of ' + p.items + ' tried, ' + p.earned + ' of ' + p.of + ' credits').join('; ') + '); ' + TS.credits.earned + ' of ' + TS.credits.of + ' credits, ' + TS.share + '% next to about 35% to pass (rough guide from one short set); skills behind the missed credits: ' + TS.skills.map((x) => LONG(x.id)).join('; ') + '.';
     ok('regents tutor view: the full hand-off card has the one clause: "' + clause.slice(0, 80) + '…"', tut.clause === clause, tut.clause + ' / ' + clause);
     e = await entry(page);
     ok('regents: after a finished set the button offers the next one with its own count, and the switch is back', !!e && /^\d+ questions?$/.test(e.count) && !!e.sw, JSON.stringify(e && e.count));
@@ -12787,7 +12792,7 @@ async function ariaChecks(browser) {
       const E = STR.en, ENG = require('../src/engine.js');
       const spans = (n) => (rowOf(n).split('|')[2] || '').match(/`[^`]+`/g) || [], code = (n) => spans(n).map((x) => x.slice(1, -1));
       const query = code('9.1').filter((x) => /^\?p=/.test(x))[0] || '', answers = code('9.2').concat(code('9.3'), code('9.4')), why = code('9.5')[0] || '';
-      const skill = MAPN.find((s) => s.id === 'found-integer-add-sub').name, five = ENG.fillMessage(E['link-intro'], { n: 5 });
+      const skill = MAPN.find((s) => s.id === 'found-integer-add-sub').shortName, five = ENG.fillMessage(E['link-intro'], { n: 5 });
       const doneW = ENG.fillMessage(E['tree-fb-done'], { skill: skill }), toFinish = ENG.fillMessage(E['tree-fb-explain'], { skill: skill });
       ok('aria, the checklist, flow 9: it gives the address, five lines to type and an explanation, and the page\'s words in the page\'s order',
         !!query && answers.length === 5 && why.length > 10 && inOrder(rowOf('9.1'), [E['tab-link'], five]) && inOrder(rowOf('9.2'), [E['done-t'], E['cele-alone'], E['next-win']]) &&
@@ -13457,7 +13462,7 @@ const AUDIO_MOCK = `(() => {
 async function lookCelebrateChecks(browser) {
   const STR = require('../src/strings.js'), LC = require('../src/look-config.js'), PDATA = require('../src/problems.js'), ENG = require('../src/engine.js');
   const CUES = LC.sound.cues, sol = (id) => PDATA.problems.find((q) => q.id === id).solution;
-  const NAME = (id) => require('../data/skills.json').find((x) => x.id === id).name;
+  const NAME = (id) => require('../data/skills.json').find((x) => x.id === id).shortName;
   // the cues in the order they played, read back from the notes
   const cues = async (page) => {
     const a = await page.evaluate(() => window.__audio ? { made: window.__audio.made, notes: window.__audio.notes.slice() } : { made: 0, notes: [] });
@@ -13983,7 +13988,7 @@ async function cardCodeChecks(browser) {
   const longOk = async (page, sel, tag) => {
     const v = await longView(page, sel);
     const back = CCN.decode(v.code);
-    const words = back.ok ? CCN.items(back.card, { name: (id) => SKILL_NAME[id], label: (id) => PDATA.mistakeById(id).label }).map((x) => x.text != null ? x.text : x.lines.map((l) => l[0] + ' ' + l[1]).join(' ')) : null;
+    const words = back.ok ? CCN.items(back.card, { name: (id) => SKILL_LONG[id], label: (id) => PDATA.mistakeById(id).label }).map((x) => x.text != null ? x.text : x.lines.map((l) => l[0] + ' ' + l[1]).join(' ')) : null;
     ok('long card code (' + tag + ', 320 px): ' + v.code.replace(/-/g, '').length + ' characters, read back to the items on the card, wrapped between its groups of 4 (never inside one), inside the card, no sideways scroll', v.code.replace(/-/g, '').length >= 26 && back.ok &&
       JSON.stringify(words) === JSON.stringify(v.items) && v.whole && v.lines >= 2 && v.lineRight <= v.cardRight && v.right <= v.winW && v.pageW <= v.winW && v.sr === 'Card code: ' + v.code.split('').join(' '), JSON.stringify(v));
     return v;
@@ -16781,13 +16786,13 @@ async function reteachChecks(browser) {
 // (src/game.js path and pace, src/session.js target, src/progress.js). E2E_ONLY=pacing runs these alone.
 async function pacingChecks(browser) {
   const STR = require('../src/strings.js'), GMN = require('../src/game.js'), PGN = require('../src/progress.js'), SSN = require('../src/session.js');
-  const PD = require('../src/problems.js'), SCODE = require('../src/savecode.js'), SK = require('../data/skills.json'), SKES = require('../data/skills-es.json');
+  const PD = require('../src/problems.js'), SCODE = require('../src/savecode.js'), SK = require('../data/skills.json'), SKES = ES_SKILLS;
   const os = require('os'), { createServer } = require('../server/index.js');
   const cat = PGN.catalog(SK, PD.problems, PD.typedSkillIds), w = GMN.weights(SK), byId = Object.fromEntries(SK.map((s) => [s.id, s]));
   const W = (lang, k, p) => { let s = STR[lang][k]; Object.keys(p || {}).forEach((x) => { s = s.split('{' + x + '}').join(p[x]); }); return s; };
   const branch = (lang, u) => STR[lang]['branch-' + u];
   const pname = (lang, u) => branch(lang, u).replace(/\s*\([^)]*\)\s*$/, '');   // the unit in the pacing sentences: no grade band
-  const nameOf = (lang, id) => (lang === 'es' && SKES[id] && SKES[id].name) || byId[id].name;
+  const nameOf = (lang, id) => (lang === 'es' && SKES[id] && SKES[id].name) || SKILL_NAME[id];
   const d = new Date(), DAY = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
   const doneOfUnits = (units) => cat.ids.filter((id) => units.indexOf(cat.byId[id].unit) >= 0);
   // what the page should pick: the session's target with and without the unit (no check-up starting point in these pages)
@@ -17641,7 +17646,7 @@ async function askingChecks(browser) {
     await teacherSwitch(page, '#tree-tutor', true);
     const tut = await page.evaluate(() => { const t = document.getElementById('ask-tutor-table'); return t ? { head: Array.from(t.querySelectorAll('th')).map((x) => x.textContent), rows: Array.from(t.querySelectorAll('tbody tr')).map((r) => Array.from(r.children).map((x) => x.textContent)), line: (document.getElementById('ask-tutor-line') || {}).textContent } : null; });
     ok(tag + 'the tutor view: a row per problem (where, skill, own words typed or skipped, the pick), counts only', !!tut && tut.head.join('|') === 'Where|Skill|Own words|Read the question|Step shown' && tut.rows.length === 2 &&
-      tut.rows[0].join('|') === 'word problem|' + SKILL_NAME['lin-create-equation'] + '|typed|right on the second try|' && tut.rows[1][2] === 'skipped' && tut.rows[1][3] === 'shown after two tries' && tut.line === 'Read the question: 0 of 2 right first time.', JSON.stringify(tut));
+      tut.rows[0].join('|') === 'word problem|' + SKILL_LONG['lin-create-equation'] + '|typed|right on the second try|' && tut.rows[1][2] === 'skipped' && tut.rows[1][3] === 'shown after two tries' && tut.line === 'Read the question: 0 of 2 right first time.', JSON.stringify(tut));
     const teacherText = await page.evaluate(() => (document.getElementById('ho-card') || {}).textContent + ' ' + (document.getElementById('tree-tutor-summary') || {}).textContent);
     ok(tag + 'the teacher text never holds the student\'s own words', teacherText.indexOf(MINE[lang]) < 0);
     await teacherSwitch(page, '#tree-tutor', false);
@@ -17816,7 +17821,7 @@ async function askingChecks(browser) {
       tut.filter((r) => r[3] === 'not asked (a plain question)').length >= 4 && tut.filter((r) => r[2] === 'typed' && r[3] === 'right first time').length === (two ? 1 : 0), JSON.stringify(tut));
     ok('asking, check-up: "Read the question" counts only the questions that had the pick', askLine === (two ? 'Read the question: 1 of 1 right first time.' : ''), askLine);
     await teacherSwitch(page, '#tree-tutor', false);
-    if (n2) ok('asking, check-up: the skill answered with a step is credited (the teacher card\'s check-up row: answered right)', checked.indexOf(SKILL_NAME[n2.skill].replace(/\s*\[[^\]]*\]\s*$/, '')) >= 0, checked);
+    if (n2) ok('asking, check-up: the skill answered with a step is credited (the teacher card\'s check-up row: answered right)', checked.indexOf(SKILL_LONG[n2.skill].replace(/\s*\[[^\]]*\]\s*$/, '')) >= 0, checked);
     // 5. a region check: a question with more lines that keeps the two steps (Lines and graphs: a slope read from a graph)
     // has them first, then the box of a few lines
     await page.evaluate(() => { location.hash = '#branch-linear-functions'; });
@@ -21095,7 +21100,7 @@ async function feel410Checks(browser) {
 // spacing with long names, Spanish, dark, forced colors, reduced motion, keyboard, nothing stored or sent.
 // E2E_ONLY=tree-trail runs these checks alone.
 async function treeTrailChecks(browser) {
-  const STR = require('../src/strings.js'), SCODE = require('../src/savecode.js'), MAPJ = require('../data/skills.json'), SKES = require('../data/skills-es.json');
+  const STR = require('../src/strings.js'), SCODE = require('../src/savecode.js'), MAPJ = require('../data/skills.json'), SKES = ES_SKILLS;
   const UNITS = Array.from(new Set(MAPJ.map((s) => s.unit)));
   const unitOf = Object.fromEntries(MAPJ.map((s) => [s.id, s.unit])), needsOf = Object.fromEntries(MAPJ.map((s) => [s.id, s.prerequisites || []]));
   const plain = (s) => s.replace(/\s*\[enrichment\]\s*$/, '');
@@ -21472,7 +21477,7 @@ async function treeTrailChecks(browser) {
 // strip's right side on one left edge; the way into a locked region; one direction, from the top down.
 // Scroll anchoring is off everywhere. E2E_ONLY=tree-review runs these checks alone.
 async function treeReviewChecks(browser) {
-  const STR = require('../src/strings.js'), SCODE = require('../src/savecode.js'), MAPJ = require('../data/skills.json'), SKES = require('../data/skills-es.json'), LOOKC = require('../src/look-config.js');
+  const STR = require('../src/strings.js'), SCODE = require('../src/savecode.js'), MAPJ = require('../data/skills.json'), SKES = ES_SKILLS, LOOKC = require('../src/look-config.js');
   const PROB = require('../src/problems.js');
   const unitOf = Object.fromEntries(MAPJ.map((s) => [s.id, s.unit])), needsOf = Object.fromEntries(MAPJ.map((s) => [s.id, s.prerequisites || []]));
   const opensOf = Object.fromEntries(MAPJ.map((s) => [s.id, MAPJ.filter((x) => (x.prerequisites || []).includes(s.id)).map((x) => x.id)]));
@@ -22381,7 +22386,7 @@ async function learnChecks(browser) {
 // the explanation back on). E2E_ONLY=save-line runs these checks alone.
 async function saveLineChecks(browser) {
   const STR = require('../src/strings.js'), SCODE = require('../src/savecode.js'), MAPN = require('../data/skills.json'), ENG = require('../src/engine.js');
-  const NAME = (id) => MAPN.find((x) => x.id === id).name;
+  const NAME = (id) => MAPN.find((x) => x.id === id).shortName;
   const ONE = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckTreeConfig"); let c; Object.defineProperty(window, "StepCheckTreeConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.progress) { v.progress.done.problems = 1; v.progress.done.explanation.need = false; v.progress.done.varied.need = 0; v.progress.done.spaced.need = 0; } if (prev && prev.set) prev.set(v); else c = v; } }); })();';
   const CELE_OFF = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckLookConfig"); let c; Object.defineProperty(window, "StepCheckLookConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.celebrate) v.celebrate.on = false; if (prev && prev.set) prev.set(v); else c = v; } }); })();';
   const SK = 'found-integer-add-sub', CODE_RE = /^[0-9A-Z]{4}(-[0-9A-Z]{1,4})+$/;
@@ -23055,7 +23060,7 @@ let browser;
     await customProblem(page, 'Solve 2(x − 1) = 4x + 6');
     await teacherSwitch(page, '#teacher-toggle', true);
     const tvTyped = await text(page, '#teacher');
-    ok('teacher view: a typed problem\'s skills from its shape', tvTyped.includes("Skills (from the problem's shape)") && tvTyped.includes(SKILL_NAME['lin-distribute']) && tvTyped.includes(SKILL_NAME['lin-vars-both-sides']), tvTyped.slice(0, 400));
+    ok('teacher view: a typed problem\'s skills from its shape', tvTyped.includes("Skills (from the problem's shape)") && tvTyped.includes(SKILL_LONG['lin-distribute']) && tvTyped.includes(SKILL_LONG['lin-vars-both-sides']), tvTyped.slice(0, 400));
     await teacherSwitch(page, '#teacher-toggle', false);
     await customProblem(page, 'Solve x³ = 8');
     await teacherSwitch(page, '#teacher-toggle', true);
@@ -25143,7 +25148,7 @@ let browser;
     ok('s1: the slip’s home skill shows the stumble on the tree ("Working on it" when open; the tutor log either way)', /^(working|locked)\|/.test(st), st);
     await teacherSwitch(page, '#tree-tutor', true);
     const tut = await text(page, '#tree-tutor-summary');
-    ok('s1: the tutor view logs the mistake: its type, its skill, 4 tries (three before the warm-up and one after), the warm-up', tut.includes('Mistakes this visit') && tut.includes('Distributed to only part of the parentheses') && tut.includes(SKILL_NAME['found-distribute']) &&
+    ok('s1: the tutor view logs the mistake: its type, its skill, 4 tries (three before the warm-up and one after), the warm-up', tut.includes('Mistakes this visit') && tut.includes('Distributed to only part of the parentheses') && tut.includes(SKILL_LONG['found-distribute']) &&
       /Distributed to only part of the parentheses[^\n]*Distribute a positive number[^\n]*4[^\n]*yes/.test(tut.replace(/\s+/g, ' ')), tut.slice(tut.indexOf('Mistakes this visit'), tut.indexOf('Mistakes this visit') + 300));
     await teacherSwitch(page, '#tree-tutor', false);
     ok('s1: nothing stored but the teacher toggle', await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0));
@@ -25229,7 +25234,7 @@ let browser;
     ok('s1, inverse inside one side: the stumble lands on "combine first" on the tree ("Working on it" when open; the tutor log either way)', /^(working|locked)$/.test(st), st);
     await teacherSwitch(page, '#tree-tutor', true);
     const tut = (await text(page, '#tree-tutor-summary')).replace(/\s+/g, ' ');
-    ok('s1, inverse inside one side: the tutor log reads the new label with its home skill', tut.includes('Took a term away inside one side instead of combining') && tut.includes(SKILL_NAME['lin-combine-first']), tut.slice(tut.indexOf('Mistakes this visit'), tut.indexOf('Mistakes this visit') + 300));
+    ok('s1, inverse inside one side: the tutor log reads the new label with its home skill', tut.includes('Took a term away inside one side instead of combining') && tut.includes(SKILL_LONG['lin-combine-first']), tut.slice(tut.indexOf('Mistakes this visit'), tut.indexOf('Mistakes this visit') + 300));
     await teacherSwitch(page, '#tree-tutor', false);
     ok('s1, inverse inside one side: nothing stored but the teacher toggle', await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0));
     ok('s1, inverse inside one side: no page errors', errors.length === 0, errors.join(' | '));
@@ -26493,7 +26498,7 @@ let browser;
       // the tutor view and the tutor's unlock
       await teacherSwitch(page, '#tree-tutor', true);
       const tut = await text(page, '#tree-tutor-summary');
-      ok('tutor view: the gaps this visit and the skills done', tut.includes('Gaps') && tut.includes(NAME('found-distribute')) && tut.includes('1 flagged') && tut.includes(NAME('found-combine-like-terms')), tut.slice(0, 400));
+      ok('tutor view: the gaps this visit and the skills done', tut.includes('Gaps') && tut.includes(LONG('found-distribute')) && tut.includes('1 flagged') && tut.includes(LONG('found-combine-like-terms')), tut.slice(0, 400));
       ok('tutor view: boxes show clean, helped and flagged counts', (await page.$eval('.tree-node[data-id="found-combine-like-terms"] .tree-node__meta', (m) => m.textContent)).includes('3 clean'));
       await treeOpen(page, 'lin-distribute');
       await page.click('#tree-unlock');
@@ -27528,7 +27533,7 @@ let browser;
       await page.click('#view-tab-practice');
       const sessionLine = await recheckOf(page, '#ho-card');
       ok('hand-off fixes (b): after the check-up the open session card lists the skills it marked done, the same as the tutor card', !!sessionLine && sessionLine !== 'Recheck on paper another day: none yet.' && sessionLine === tutorLine &&
-        !sessionLine.includes(NAME('found-integer-add-sub')) && !sessionLine.includes(NAME('found-integer-mult-div')), sessionLine + ' | ' + tutorLine);
+        !sessionLine.includes(LONG('found-integer-add-sub')) && !sessionLine.includes(LONG('found-integer-mult-div')), sessionLine + ' | ' + tutorLine);
       const cards = await page.evaluate(() => [document.getElementById('ho-card'), document.getElementById('ho-card-tutor')].map((c) => c ? Array.from(c.querySelectorAll('.ho-rows li')).map((li) => li.textContent).join('|') + c.querySelector('.ho-totals').textContent : null));
       ok('hand-off fixes (b): the session card and the tutor card agree row for row', cards[0] !== null && (cards[1] === null || cards[0] === cards[1]), JSON.stringify(cards).slice(0, 300));
       ok('hand-off fixes: no page errors', errors.length === 0, errors.join(' | '));
@@ -31075,7 +31080,7 @@ async function winChecks(browser) {
           pips: document.querySelectorAll('#tree-explorer .te-node[data-id="' + id + '"] .te-dot.is-on').length, quest: words(document.querySelector('.you-quest__count')), questFor: words(document.querySelector('#tree-quest .quest-list li')) };
       }, ID);
     };
-    const tag = 'win (' + c.lang + ', ' + c.vp.width + ' px), warm-ups on the tree tab: ', say = (k, o) => fill(c.lang, k, o), name = c.lang === 'es' ? require('../data/skills-es.json')[ID].name : MAP.find((k) => k.id === ID).name;
+    const tag = 'win (' + c.lang + ', ' + c.vp.width + ' px), warm-ups on the tree tab: ', say = (k, o) => fill(c.lang, k, o), name = c.lang === 'es' ? ES_SKILLS[ID].name : SKILL_NAME[ID];
     await solve(WARM[0]); await tree();   // (the quest names the skill worked on, from here)
     await solve(WARM[1]);
     const a = await tree();
