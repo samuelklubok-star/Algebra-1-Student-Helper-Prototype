@@ -59,7 +59,9 @@
     'btn-sample-undo': 'Bring back my lines', 'sample-undo-note': 'The sample took the place of your lines.', 'btn-add': '+ Add a line',
     'photo-label': 'Take or upload a photo of your work', 'btn-read': 'Read my work', 'btn-stop': 'Stop', 'btn-undo': 'Undo',
     'photo-alt': 'Your photo', 'photo-privacy': 'Use practice work only. Leave names and personal details out of the photo.',
-    'btn-check': 'Check my work', 'check-hint': 'Press Enter for a new line.',
+    'btn-check': 'Check my work', 'check-hint': 'Press Enter for a new line.', 'check-hint-key': 'Ctrl+Enter checks your work.',   // Step Q7
+    'how-keys': 'On a keyboard, Enter makes a new line and Ctrl+Enter checks your work. To take a line away, clear it, then press Backspace.',
+    'fold-picture': 'Picture of line {n}', 'fold-picture-problem': 'Picture of the problem', 'quote-problem': 'Problem', 'note-after': 'look here next', 'ex-here': 'Look at this step',
     'how-summary': 'How it works',
     'how-1a': 'The math checker decides what’s right.', 'how-1b': 'It compares every line with the problem by exact computation: equations and inequalities must keep the same solutions, and expressions must keep the same value for every x. It runs in your browser and doesn’t use AI.',
     'how-2a': 'AI only helps with words and pictures.', 'how-2b': 'When the AI coach is on, Claude reads photos of handwritten work and writes the hint questions. Every hint is checked before you see it, and a hint that gives away the answer is blocked. AI-written examples are checked step by step by the math checker.',
@@ -637,6 +639,7 @@
     'next-problem': 'Try another problem', 'fb-partly': 'Almost there. ', 'fb-not': 'Not quite yet. ',
     'explain-offline': 'Write your reason, then compare it with your class notes.', 'explain-empty': 'Write a sentence first.',
     'ready-t': 'One step per line', 'ready-b': 'Then press Check my work. Each line is read in order, from line 1.',
+    'help-from-last': 'Help from your last check', 'help-put-away': 'The full solution is put away while you write.',   // Step Q7: the help that stays while the work is edited
     'stale-t': 'You changed your work', 'stale-b': 'Press Check my work when you’re ready.', 'problem-t': 'Check the problem',
     'lead': 'Your work through line {n} checks out. ',
     'why-false': 'Line {n} isn’t a true statement.', 'why-dead': 'Line {n} is true, but it can’t help you find a value.',
@@ -671,7 +674,7 @@
     'photo-check-unclear': 'Check that each line matches your paper (some lines say “Hard to read in the photo”). Then press Check my work.',
     'photo-stopped': 'Stopped.', 'photo-back': 'Your typed lines are back.', 'photo-back-sample': 'The sample work is back.',
     'photo-cut': 'Only the first {n} lines of the photo fit on the sheet. Check that each one matches your paper, then add the rest.',
-    'no-math': 'The math checker didn’t load. Check your internet connection and reload the page.',
+    'no-math': 'The math checker didn’t load. Check your internet connection and reload the page, or tell your teacher: the school network may be blocking it.',
     'no-math-reload': 'Load the page again',
 
     // Visual models (src/pictures.js): the kinds of terms, terms in words, the words for each picture (also read
@@ -2432,6 +2435,10 @@
     'next-problem': 'Probar otro problema', 'fb-partly': 'Casi. ', 'fb-not': 'Todavía no. ',
     'explain-offline': 'Escribe tu razón y compárala con tus apuntes de clase.', 'explain-empty': 'Primero escribe una oración.',
     'ready-t': 'Un paso por línea', 'ready-b': 'Luego presiona Revisar mi trabajo. Cada línea se lee en orden, desde la línea 1.',
+    'check-hint-key': 'Ctrl+Enter revisa tu trabajo.',
+    'how-keys': 'Con el teclado, Enter abre una línea nueva y Ctrl+Enter revisa tu trabajo. Para quitar una línea, bórrala y luego presiona Retroceso.',
+    'fold-picture': 'Dibujo de la línea {n}', 'fold-picture-problem': 'Dibujo del problema', 'quote-problem': 'Problema', 'note-after': 'mira aquí después', 'ex-here': 'Mira este paso',
+    'help-from-last': 'Ayuda de tu última revisión', 'help-put-away': 'La solución completa se guarda mientras escribes.',
     'stale-t': 'Cambiaste tu trabajo', 'stale-b': 'Presiona Revisar mi trabajo cuando quieras.', 'problem-t': 'Revisa el problema',
     'lead': 'Tu trabajo hasta la línea {n} está bien. ',
     'why-false': 'La línea {n} no es una afirmación verdadera.', 'why-dead': 'La línea {n} es verdadera, pero no te ayuda a encontrar un valor.',
@@ -2466,7 +2473,7 @@
     'photo-check-unclear': 'Revisa que cada línea sea igual a tu hoja (algunas líneas dicen “Difícil de leer en la foto”). Luego presiona Revisar mi trabajo.',
     'photo-stopped': 'Detenido.', 'photo-back': 'Volvieron tus líneas escritas.', 'photo-back-sample': 'Volvió el trabajo de ejemplo.',
     'photo-cut': 'Solo las primeras {n} líneas de la foto caben en la hoja. Revisa que cada una sea igual a tu hoja y luego agrega las demás.',
-    'no-math': 'El revisor de matemáticas no cargó. Revisa tu conexión a internet y vuelve a cargar la página.',
+    'no-math': 'El revisor de matemáticas no cargó. Revisa tu conexión a internet y vuelve a cargar la página, o dile a tu maestra o maestro: la red de la escuela puede estar bloqueándolo.',
     'no-math-reload': 'Volver a cargar la página',
 
     'pic-kind-1': 'Términos numéricos', 'pic-kind-x': 'Términos con {letter}', 'pic-kind-x2': 'Términos con {letter} al cuadrado',

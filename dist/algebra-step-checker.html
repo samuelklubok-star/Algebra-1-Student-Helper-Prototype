@@ -2013,6 +2013,17 @@ body:has(> .page--app) { background: var(--desk); }
 .page--app .coach { border: 0; border-radius: 0; background: none; box-shadow: none; padding: 0; margin-top: 0; gap: var(--space-3); }
 .page--app .coach::before { content: none; }
 .page--app .coach-label { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.page--app .coach.is-kept > .coach-label { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; white-space: normal; font-family: var(--font-body); font-weight: 700; font-size: var(--t-sm); line-height: 1.4; color: var(--ink-2); }
+.pic-fold { margin: 0; }
+.pic-fold__btn { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; width: 100%; padding: var(--space-2) 0; border: 0; background: none; font: inherit; font-weight: 600; color: var(--go-ink); text-align: start; cursor: pointer; }
+.pic-fold__btn::before { content: ''; flex: none; width: 0; height: 0; border-inline-start: .4em solid currentColor; border-block: .28em solid transparent; }
+.pic-fold__btn[aria-expanded="true"]::before { transform: rotate(90deg); }
+.is-folded > .hint-tag { display: none; }
+@media (forced-colors: active) { .pic-fold__btn::before { border-inline-start-color: CanvasText; } }
+.hint-quote { grid-column: 2; display: flex; flex-direction: column; gap: var(--space-1); padding-inline-start: var(--space-3); border-inline-start: 3px solid var(--rule-strong); }
+.hint-quote p { margin: 0; }
+.ex-here { margin: 0; }
+.page--app .ex-here > .ex-tag { font-weight: 700; color: var(--ink); }
 .page--app .coach > .speak { justify-content: flex-end; margin-bottom: calc(-1 * var(--space-3)); }
 .page--app .hint { position: relative; grid-template-columns: minmax(0, 1fr); gap: var(--space-1) var(--space-2); }
 .page--app .hint > * { grid-column: 1; }
@@ -2918,6 +2929,12 @@ a { color: var(--go-ink); }
   .page--app.is-session #work > .check-row > .check-hint { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
   :root:has(.page--app.is-session #view-practice:not([hidden]) #work:not([hidden])) { scroll-padding-bottom: 5.5rem; }
 }
+@media (min-width: 40rem) and (min-height: 30rem) {
+  .page--app:not(.is-session) #main #view-practice #work:not(.is-warm):not(.is-asking):not(.is-solved):not(.is-opening) > .check-row { position: sticky; bottom: 0; z-index: 6; margin: 0 0 calc(-1 * var(--space-3)); padding: var(--space-3) var(--space-5) var(--space-3) var(--text-edge); background: var(--sheet); border-top: 1px solid var(--pin-edge, transparent); border-end-start-radius: var(--pin-corner, calc(var(--radius-lg) - 1px)); border-end-end-radius: var(--pin-corner, calc(var(--radius-lg) - 1px)); }
+  .page--app:not(.is-session) #work.is-pinned { --pin-edge: var(--rule-strong); --pin-corner: 0px; }
+  :root:has(.page--app:not(.is-session) #view-practice:not([hidden]) #work:not([hidden])) { scroll-padding-bottom: max(6.75rem, var(--pin-foot, 0px)); }
+}
+@media (max-width: 39.99rem) { .check-hint__key { display: none; } }
 .page--app.is-session #work.is-quiet > #feedback { display: none; }
 @media (max-width: 39.99rem) {
   .page--app.is-session #main #view-practice #work.is-exit-open > .check-row > #btn-check { position: static; box-shadow: 0 3px 0 var(--go-edge); }
@@ -4067,7 +4084,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
       <button type="button" class="btn btn--primary" id="btn-check" disabled data-boot-wait data-i18n="btn-check">Check my work</button>
       <button type="button" class="btn btn--ghost" id="btn-next" disabled data-boot-wait data-i18n-aria="nx-aria"><span class="btn__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="1.25em" height="1.25em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon icon--compass"><path d="M3.5 12a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0z"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></span><span data-i18n="nx-btn">What’s next?</span></button>
       <button type="button" class="btn btn--ghost" id="btn-example" disabled data-boot-wait aria-describedby="exm-desc"><span class="btn__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="1.25em" height="1.25em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon icon--example"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5c2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/></svg></span><span data-i18n="exm-btn">See an example</span></button><span id="exm-desc" hidden data-i18n="exm-desc">A worked problem with other numbers, never your own problem.</span>
-      <span class="check-hint" data-i18n="check-hint">Press Enter for a new line.</span>
+      <span class="check-hint"><span data-i18n="check-hint">Press Enter for a new line.</span> <span class="check-hint__key" data-i18n="check-hint-key">Ctrl+Enter checks your work.</span></span>
     </div>
     <p class="next-offer" id="next-offer" role="status" aria-live="polite" hidden></p>
     <div class="help-panel" id="help-panel"></div>
@@ -4126,6 +4143,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
       <summary data-i18n="how-summary">How it works</summary>
       <p><strong data-i18n="how-1a">The math checker decides what&rsquo;s right.</strong> <span data-i18n="how-1b">It compares every line with the problem by exact computation: equations and inequalities must keep the same solutions, and expressions must keep the same value for every x. It runs in your browser and doesn&rsquo;t use AI.</span></p>
       <p><strong data-i18n="how-2a">AI only helps with words and pictures.</strong> <span data-i18n="how-2b">When the AI coach is on, Claude reads photos of handwritten work and writes the hint questions. Every hint is checked before you see it, and a hint that gives away the answer is blocked. AI-written examples are checked step by step by the math checker.</span></p>
+      <p id="how-keys" data-i18n="how-keys">On a keyboard, Enter makes a new line and Ctrl+Enter checks your work. To take a line away, clear it, then press Backspace.</p>
       <p id="how-speak" data-i18n="how-speak">The Read aloud button shows only when this device has its own voice for your language. That way the words stay on this device.</p>
       <p id="how-ai" data-i18n="how-ai-off" hidden>The AI coach is off right now, so the hints come from the checker&rsquo;s own list.</p>
       <p id="how-xp" hidden></p>
@@ -4151,7 +4169,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 <script>
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory;
-  else root.StepCheckBoot = factory(root, {"old":{"en":"This browser is too old for this page. Please open the page in a newer Chrome, Edge, Firefox or Safari.","es":"Este navegador es muy antiguo para esta página. Abre la página en un Chrome, Edge, Firefox o Safari más nuevo."},"load":{"en":"The page did not finish loading. Please load it again.","es":"La página no terminó de cargar. Vuelve a cargarla."},"wait":{"en":"Loading…","es":"Cargando…"},"math":{"en":"The math checker didn’t load. Check your internet connection and reload the page.","es":"El revisor de matemáticas no cargó. Revisa tu conexión a internet y vuelve a cargar la página."},"again":{"en":"Load the page again","es":"Volver a cargar la página"},"mathWaitMs":15000});
+  else root.StepCheckBoot = factory(root, {"old":{"en":"This browser is too old for this page. Please open the page in a newer Chrome, Edge, Firefox or Safari.","es":"Este navegador es muy antiguo para esta página. Abre la página en un Chrome, Edge, Firefox o Safari más nuevo."},"load":{"en":"The page did not finish loading. Please load it again.","es":"La página no terminó de cargar. Vuelve a cargarla."},"wait":{"en":"Loading…","es":"Cargando…"},"math":{"en":"The math checker didn’t load. Check your internet connection and reload the page, or tell your teacher: the school network may be blocking it.","es":"El revisor de matemáticas no cargó. Revisa tu conexión a internet y vuelve a cargar la página, o dile a tu maestra o maestro: la red de la escuela puede estar bloqueándolo."},"again":{"en":"Load the page again","es":"Volver a cargar la página"},"mathWaitMs":15000});
 }(typeof self !== 'undefined' ? self : this, function (root, WORDS) {
   'use strict';
 
@@ -17721,7 +17739,9 @@ StepCheckBoot.add("strings.js", (function () {
     'btn-sample-undo': 'Bring back my lines', 'sample-undo-note': 'The sample took the place of your lines.', 'btn-add': '+ Add a line',
     'photo-label': 'Take or upload a photo of your work', 'btn-read': 'Read my work', 'btn-stop': 'Stop', 'btn-undo': 'Undo',
     'photo-alt': 'Your photo', 'photo-privacy': 'Use practice work only. Leave names and personal details out of the photo.',
-    'btn-check': 'Check my work', 'check-hint': 'Press Enter for a new line.',
+    'btn-check': 'Check my work', 'check-hint': 'Press Enter for a new line.', 'check-hint-key': 'Ctrl+Enter checks your work.',
+    'how-keys': 'On a keyboard, Enter makes a new line and Ctrl+Enter checks your work. To take a line away, clear it, then press Backspace.',
+    'fold-picture': 'Picture of line {n}', 'fold-picture-problem': 'Picture of the problem', 'quote-problem': 'Problem', 'note-after': 'look here next', 'ex-here': 'Look at this step',
     'how-summary': 'How it works',
     'how-1a': 'The math checker decides what’s right.', 'how-1b': 'It compares every line with the problem by exact computation: equations and inequalities must keep the same solutions, and expressions must keep the same value for every x. It runs in your browser and doesn’t use AI.',
     'how-2a': 'AI only helps with words and pictures.', 'how-2b': 'When the AI coach is on, Claude reads photos of handwritten work and writes the hint questions. Every hint is checked before you see it, and a hint that gives away the answer is blocked. AI-written examples are checked step by step by the math checker.',
@@ -18256,6 +18276,7 @@ StepCheckBoot.add("strings.js", (function () {
     'next-problem': 'Try another problem', 'fb-partly': 'Almost there. ', 'fb-not': 'Not quite yet. ',
     'explain-offline': 'Write your reason, then compare it with your class notes.', 'explain-empty': 'Write a sentence first.',
     'ready-t': 'One step per line', 'ready-b': 'Then press Check my work. Each line is read in order, from line 1.',
+    'help-from-last': 'Help from your last check', 'help-put-away': 'The full solution is put away while you write.',
     'stale-t': 'You changed your work', 'stale-b': 'Press Check my work when you’re ready.', 'problem-t': 'Check the problem',
     'lead': 'Your work through line {n} checks out. ',
     'why-false': 'Line {n} isn’t a true statement.', 'why-dead': 'Line {n} is true, but it can’t help you find a value.',
@@ -18290,7 +18311,7 @@ StepCheckBoot.add("strings.js", (function () {
     'photo-check-unclear': 'Check that each line matches your paper (some lines say “Hard to read in the photo”). Then press Check my work.',
     'photo-stopped': 'Stopped.', 'photo-back': 'Your typed lines are back.', 'photo-back-sample': 'The sample work is back.',
     'photo-cut': 'Only the first {n} lines of the photo fit on the sheet. Check that each one matches your paper, then add the rest.',
-    'no-math': 'The math checker didn’t load. Check your internet connection and reload the page.',
+    'no-math': 'The math checker didn’t load. Check your internet connection and reload the page, or tell your teacher: the school network may be blocking it.',
     'no-math-reload': 'Load the page again',
 
     'pic-kind-1': 'Number terms', 'pic-kind-x': '{letter} terms', 'pic-kind-x2': '{letter} squared terms',
@@ -19946,6 +19967,10 @@ StepCheckBoot.add("strings.js", (function () {
     'next-problem': 'Probar otro problema', 'fb-partly': 'Casi. ', 'fb-not': 'Todavía no. ',
     'explain-offline': 'Escribe tu razón y compárala con tus apuntes de clase.', 'explain-empty': 'Primero escribe una oración.',
     'ready-t': 'Un paso por línea', 'ready-b': 'Luego presiona Revisar mi trabajo. Cada línea se lee en orden, desde la línea 1.',
+    'check-hint-key': 'Ctrl+Enter revisa tu trabajo.',
+    'how-keys': 'Con el teclado, Enter abre una línea nueva y Ctrl+Enter revisa tu trabajo. Para quitar una línea, bórrala y luego presiona Retroceso.',
+    'fold-picture': 'Dibujo de la línea {n}', 'fold-picture-problem': 'Dibujo del problema', 'quote-problem': 'Problema', 'note-after': 'mira aquí después', 'ex-here': 'Mira este paso',
+    'help-from-last': 'Ayuda de tu última revisión', 'help-put-away': 'La solución completa se guarda mientras escribes.',
     'stale-t': 'Cambiaste tu trabajo', 'stale-b': 'Presiona Revisar mi trabajo cuando quieras.', 'problem-t': 'Revisa el problema',
     'lead': 'Tu trabajo hasta la línea {n} está bien. ',
     'why-false': 'La línea {n} no es una afirmación verdadera.', 'why-dead': 'La línea {n} es verdadera, pero no te ayuda a encontrar un valor.',
@@ -19980,7 +20005,7 @@ StepCheckBoot.add("strings.js", (function () {
     'photo-check-unclear': 'Revisa que cada línea sea igual a tu hoja (algunas líneas dicen “Difícil de leer en la foto”). Luego presiona Revisar mi trabajo.',
     'photo-stopped': 'Detenido.', 'photo-back': 'Volvieron tus líneas escritas.', 'photo-back-sample': 'Volvió el trabajo de ejemplo.',
     'photo-cut': 'Solo las primeras {n} líneas de la foto caben en la hoja. Revisa que cada una sea igual a tu hoja y luego agrega las demás.',
-    'no-math': 'El revisor de matemáticas no cargó. Revisa tu conexión a internet y vuelve a cargar la página.',
+    'no-math': 'El revisor de matemáticas no cargó. Revisa tu conexión a internet y vuelve a cargar la página, o dile a tu maestra o maestro: la red de la escuela puede estar bloqueándolo.',
     'no-math-reload': 'Volver a cargar la página',
 
     'pic-kind-1': 'Términos numéricos', 'pic-kind-x': 'Términos con {letter}', 'pic-kind-x2': 'Términos con {letter} al cuadrado',
@@ -25874,14 +25899,14 @@ StepCheckBoot.add("steps-config.js", (function () {
     warm: { questions: 3 },
     next: { levels: 4, menuSize: 4, idleSeconds: 45 },
     sheet: { copyLine: true },
-    help: { differentAfter: 2 },
+    help: { differentAfter: 2, keepAfterEdit: true },
     own: { storyWords: 5 },
     picker: { poolFirst: 4 },
     grid: { askAgainMs: 600 },
     keyboard: { phoneMaxPx: 640, first: ['x', 'x²', '−', '(', ')', '/', '≤', '≥'], checkupFirst: ['x', '−', '/'] },
     guided: { nameOnly: ['add-signed', 'multiply-signed'], fromLine: true },
     slipMoves: { 'combine-numbers': ['combine-like-terms'] },
-    ai: { hintMaxChars: 600, exampleMaxSteps: 6, ownWordsMaxChars: 300, feedbackMaxChars: 400, photoProblemMaxChars: 300, photoMaxLines: 30 },
+    ai: { waitMs: { hint: 10000, explain: 20000, example: 30000, transcribe: 30000 }, hintMaxChars: 600, exampleMaxSteps: 6, ownWordsMaxChars: 300, feedbackMaxChars: 400, photoProblemMaxChars: 300, photoMaxLines: 30 },
     answerLike: { eq: '{v} = 2.5', two: '{v} = 0.5, {v} = −1.5', ineq: '{v} > 1.5', compound: '−0.5 < {v} ≤ 2.5', num: '2.75',
       expr: '5{v} − 3', factor: '(2{v} + 1)({v} + 7)', point: '(1.5, −2.5)', system: '{v1} = 1.5, {v2} = 2.5' },
     celebrate: { on: true,
@@ -28978,11 +29003,19 @@ StepCheckBoot.add("brief.js", (function () {
     return out;
   }
 
+  function onSheet(x, t) {
+    var i = x.indexOf(t);
+    for (; i >= 0; i = x.indexOf(t, i + 1)) {
+      if (!/[0-9.a-z]/.test(x.charAt(i - 1)) && !/[0-9.]/.test(x.charAt(i + t.length))) return true;
+    }
+    return false;
+  }
+
   function tellsFix(S, text, problem, before, seen, flagged, opts) {
     var pieces = mathPieces(text), i, r;
     for (i = 0; i < pieces.length; i++) {
       var c = pieces[i], t = tight(S, c);
-      if (seen.some(function (x) { return x.indexOf(t) >= 0; })) continue;
+      if (seen.some(function (x) { return onSheet(x, t); })) continue;
       try { r = S.check(problem, before.concat([c]), opts); } catch (e) { r = null; }
       if (r && r.ok && r.lines && r.lines[flagged] && r.lines[flagged].status === 'ok') return c;
     }
@@ -28995,6 +29028,15 @@ StepCheckBoot.add("brief.js", (function () {
     for (k = 0; k < n; k++) before.push(lineText(S, r.lines[k]));
     r.lines.forEach(function (l) { if (l && l.raw) seen.push(tight(S, l.raw)); });
     return tellsFix(S, text, problem, before, seen, n, opts);
+  }
+
+  function fixEdited(S, text, r, lines, opts) {
+    if (!S || !r || !r.ok || !r.lines || !r.problem || !r.problem.raw || !lines) return null;
+    var problem = r.problem.raw, same = function (a, b) { return String(a == null ? '' : a).replace(/\s+/g, '') === String(b == null ? '' : b).replace(/\s+/g, ''); };
+    var at = 0, seen = [tight(S, problem)];
+    while (at < lines.length && at < r.lines.length && same(lines[at], r.lines[at].raw)) at++;
+    lines.forEach(function (l) { if (l && /\S/.test(l)) seen.push(tight(S, l)); });
+    return tellsFix(S, text, problem, lines.slice(0, at), seen, at, opts);
   }
 
   function make(r, ctx) {
@@ -29064,7 +29106,7 @@ StepCheckBoot.add("brief.js", (function () {
     return rows;
   }
 
-  return { make: make, words: words, mathPieces: mathPieces, tellsFix: tellsFix, fixIn: fixIn, WHERE: WHERE };
+  return { make: make, words: words, mathPieces: mathPieces, tellsFix: tellsFix, fixIn: fixIn, fixEdited: fixEdited, WHERE: WHERE };
 });
 
 }));
@@ -39197,8 +39239,26 @@ StepCheckBoot.add("app.js", (function () {
     usable: function () { return !SCHOOL && this.ready && !this.off && featureOn('ai'); },
     images: function () { return this.usable() && featureOn('photo') && !!(this.limits && this.limits.images); },
     imageMaxBytes: function () { var im = this.limits && this.limits.images; var n = im && (im.maxBytes || im.maxInputBytes); return typeof n === 'number' && n > 0 ? n : null; },
-    json: function (prompt, opts) { if (ssHides('coach') || !featureOn('ai')) return Promise.reject({ code: 'cancelled' }); return this.server ? serverJson(prompt, opts || {}) : this.sample.json(prompt, opts || {}); }
+    json: function (prompt, opts) {
+      var self = this;
+      if (ssHides('coach') || !featureOn('ai')) return Promise.reject({ code: 'cancelled' });
+      return aiTimed(opts || {}, function (o) { return self.server ? serverJson(prompt, o) : self.sample.json(prompt, o); });
+    }
   };
+  function aiTimed(opts, call) {
+    var wait = NXC.ai.waitMs[opts.task] || NXC.ai.waitMs.example, outer = opts.signal, ctl = new AbortController(), o = {}, k;
+    for (k in opts) if (Object.prototype.hasOwnProperty.call(opts, k)) o[k] = opts[k];
+    o.signal = ctl.signal;
+    return new Promise(function (resolve, reject) {
+      var over = false, timer = null;
+      var end = function (fn, x) { if (over) return; over = true; clearTimeout(timer); if (outer) outer.removeEventListener('abort', stop); fn(x); };
+      var stop = function () { end(reject, { code: 'cancelled' }); ctl.abort(); };
+      if (outer && outer.aborted) { stop(); return; }
+      if (outer) outer.addEventListener('abort', stop);
+      timer = setTimeout(function () { end(reject, { code: 'timeout' }); ctl.abort(); }, wait);
+      Promise.resolve().then(function () { return call(o); }).then(function (x) { end(resolve, x); }, function (e) { end(reject, e); });
+    });
+  }
 
   function fileToBase64(file) {
     return new Promise(function (resolve, reject) {
@@ -39699,7 +39759,7 @@ StepCheckBoot.add("app.js", (function () {
     if (sample) noteHelp('sample', !opened);
     state.lines = lines && lines.length ? lines.slice() : [''];
     pmClose();
-    state.result = null; state.stale = false; state.pageCheck = false; state.hint = null; state.hintsWere = null; state.explain = null; state.confirm = null; state.ckWhy = null;
+    state.result = null; state.stale = false; state.noteAt = -1; state.pageCheck = false; state.hint = null; state.hintsWere = null; state.explain = null; state.confirm = null; state.ckWhy = null;
     state.unclear = {}; state.fromModel = {}; state.prefilled = {}; state.sampleShown = !!sample;
     state.calm = !!sample;
     state.opening = !!(sample && opened);
@@ -39891,7 +39951,7 @@ StepCheckBoot.add("app.js", (function () {
       var row = h('li', { class: 'row', id: 'row-' + i },
         h('span', { class: 'gutter' }, h('span', { class: 'num', 'aria-hidden': 'true', text: String(i + 1) }), h('span', { class: 'mark', id: 'mark-' + i })),
         input,
-        h('button', { type: 'button', class: 'row-del', title: t('del-title'), 'aria-label': t('aria-del', { n: i + 1 }), disabled: whichPickerUp() ? 'disabled' : null, onclick: function () { removeLine(i, true); } }, icon('close')));
+        h('button', { type: 'button', class: 'row-del', tabindex: '-1', title: t('del-title'), 'aria-label': t('aria-del', { n: i + 1 }), disabled: whichPickerUp() ? 'disabled' : null, onclick: function () { removeLine(i, true); } }, icon('close')));
       list.appendChild(row);
     });
     applyStatuses();
@@ -39930,7 +39990,7 @@ StepCheckBoot.add("app.js", (function () {
         mark.appendChild(h('span', { class: 'sr-only', text: t('sr-look-after', { n: i + 1 }) }));
         said.push('mark-' + i);
         row.appendChild(lookLine(line.raw, state.after[i]));
-        row.appendChild(h('span', { class: 'row-note', 'aria-hidden': 'true', text: t('note-look') }));
+        row.appendChild(h('span', { class: 'row-note', 'aria-hidden': 'true', text: t('note-after') }));
       } else if (line && STATUS[line.status]) {
         var st = STATUS[line.status];
         row.classList.add(st.cls);
@@ -40062,12 +40122,17 @@ StepCheckBoot.add("app.js", (function () {
     if (state.prefilled[i]) { delete state.prefilled[i]; applyStatuses(); }
     if (state.sampleShown) { state.sampleShown = false; renderProblemLine(); }
     markStale();
+    helpKeptSync();
     exploreSheetEdited();
     gdTypedSync();
   }
 
   function onLineKey(i, input, e) {
-    if (e.key === 'Enter') {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+      e.preventDefault();
+      var chk = $('btn-check');
+      if (!e.repeat && chk && !chk.disabled && chk.getClientRects().length) chk.click();
+    } else if (e.key === 'Enter') {
       e.preventDefault();
       insertLines(i + 1, ['']);
     } else if (e.key === 'Backspace' && input.value === '' && state.lines.length > 1) {
@@ -40097,11 +40162,12 @@ StepCheckBoot.add("app.js", (function () {
     topWrote();
     markStale();
     renderSheet(keepFocusAtEnd ? at + items.length - 1 : at);
+    helpKeptSync();
     exploreSheetEdited();
   }
   function removeLine(i, fromButton) {
     topWrote();
-    if (state.lines.length === 1) { state.lines[0] = ''; state.fromModel = {}; state.prefilled = {}; renderSheet(0); markStale(); exploreSheetEdited(); return; }
+    if (state.lines.length === 1) { state.lines[0] = ''; state.fromModel = {}; state.prefilled = {}; renderSheet(0); markStale(); helpKeptSync(); exploreSheetEdited(); return; }
     state.lines.splice(i, 1);
     remapRemoved(i);
     state.edited = true;
@@ -40123,6 +40189,7 @@ StepCheckBoot.add("app.js", (function () {
     state.fromModel = move(state.fromModel);
     state.prefilled = move(state.prefilled);
     state.copied = move(state.copied);
+    if (state.noteAt >= from) state.noteAt += delta;
   }
   function remapRemoved(i) {
     var move = function (map) {
@@ -40137,6 +40204,7 @@ StepCheckBoot.add("app.js", (function () {
     state.fromModel = move(state.fromModel);
     state.prefilled = move(state.prefilled);
     state.copied = move(state.copied);
+    if (state.noteAt >= i) state.noteAt = Math.max(0, state.noteAt - 1);
   }
   function sideWorkAt(i, src) {
     var r = state.result, ln = r && r.ok && r.lines ? r.lines[i] : null;
@@ -40268,6 +40336,7 @@ StepCheckBoot.add("app.js", (function () {
       if (!aKeep) { if (state.next && !state.example) helpUnfold(); nextClose(); }
     }
     state.result = r; state.stale = false;
+    state.noteAt = r.ok ? r.firstWrong : -1;
     state.pageCheck = !!opts.auto;
     state.feedbackLive = !opts.byModel && !opts.auto && (!r.ok || r.state === 'wrong' || r.state === 'unreadable');
     if (!opts.auto) { if (!opts.byModel) state.session.checks++; countCheck(r); }
@@ -40351,7 +40420,7 @@ StepCheckBoot.add("app.js", (function () {
     nmOnReset();
     if (r.ok && r.state === 'complete' && !opts.auto) reviewSolved();
     if (r.ok && state.explore && state.explore.p) exploreSend({ type: 'sheetChecked', result: r, lines: state.lines.slice() }, { fromCheck: true });
-    if (!opts.auto && !opts.byModel && !opts.fromGrid) { feedbackIntoView(r); nextWinFocus(r); saveLineIntoView(); }
+    if (!opts.auto && !opts.byModel && !opts.fromGrid) { feedbackIntoView(r); slipFocus(r); nextWinFocus(r); saveLineIntoView(); }
     if (nextAt >= 0) nextLineFocus(nextAt);
   }
   function nextLineFor(r) {
@@ -40399,7 +40468,7 @@ StepCheckBoot.add("app.js", (function () {
     H.items = H.items.map(function (it) {
       if (it.source !== 'built-in' && !(aiToo && it.level <= 2)) return it;
       EX_KEEP = it.example && it.example.rich ? it.example.rich.problem : null;
-      try { return builtInHint(it.level); } finally { EX_KEEP = null; }
+      try { var nu = builtInHint(it.level); nu.quote = it.quote; return nu; } finally { EX_KEEP = null; }
     });
   }
   function hintsShown(key) {
@@ -40415,17 +40484,50 @@ StepCheckBoot.add("app.js", (function () {
     var ih = window.innerHeight || document.documentElement.clientHeight, top = start.getBoundingClientRect().top, bottom = end.getBoundingClientRect().bottom;
     var row = r && r.ok && r.firstWrong >= 0 ? $('row-' + r.firstWrong) : null;
     if (ih && row && ssHasTab() && bandOn()) { if (!noteBetween(row, end)) row.scrollIntoView({ block: 'start' }); return; }
+    if (!row && bandOn() && r && r.ok && r.state === 'unreadable') row = $('row-' + r.firstUnreadable);
+    if (ih && row && bandOn()) { if (!noteBetween(row, end) && !noteBetween(row, start)) rowOnTop(row); return; }
     if (!ih || (top >= 0 && bottom <= ih)) return;
     if (row && bottom - row.getBoundingClientRect().top <= ih) { row.scrollIntoView({ block: 'start' }); return; }
     if (bottom - top <= ih) end.scrollIntoView({ block: 'end' });
     else start.scrollIntoView({ block: 'start' });
   }
 
+  function noteFit(a, z) {
+    var ih = window.innerHeight || document.documentElement.clientHeight, lo = topCover() + 4, cover = footCover(), hi = ih - cover - 6;
+    var by = function (h) { return z - a > h - lo ? null : z > h ? z - h : a < lo ? a - lo : 0; }, dy;
+    if (ssHasTab() || !cover) return by(hi);
+    var own = checkPlace();
+    dy = by(ih - 6);
+    if (dy === null || own - dy <= ih) return dy;
+    if (by(hi) !== null) return by(hi);
+    dy = Math.max(dy, own - ih);
+    return a - dy >= lo ? dy : null;
+  }
+  function checkPlace() {
+    var el = pinnedEl(), was, y;
+    if (!el) return 0;
+    was = el.style.position; el.style.position = 'static';
+    y = el.getBoundingClientRect().bottom;
+    el.style.position = was;
+    return y + (parseFloat(getComputedStyle(el).bottom) || 0);
+  }
+  function rowOnTop(row) {
+    var prev = row.previousElementSibling, ih = window.innerHeight || document.documentElement.clientHeight, a = row.getBoundingClientRect(), p = prev ? prev.getBoundingClientRect() : a;
+    var top = prev && a.bottom - p.top <= (ih - topCover() - footCover()) / 2 ? p.top : a.top;
+    if (window.scrollBy) window.scrollBy(0, Math.round(top - topCover() - 4));
+    pinSoon();
+  }
+  function slipFocus(r) {
+    if (!r || !r.ok || r.state !== 'wrong' || !bandOn() || (state.warm && state.warm.key === problemKey())) return;
+    var a = document.activeElement, b = $('feedback-body').querySelector('.verdict [data-fk="go-line"]');
+    if (!b || !(!a || a === document.body || a.id === 'btn-check' || a.classList.contains('line-input') || !a.getClientRects().length)) return;
+    try { b.focus({ preventScroll: true }); } catch (e) { b.focus(); }
+  }
+
   function noteBetween(row, end) {
     stickSync();
-    var ih = window.innerHeight || document.documentElement.clientHeight, lo = topCover() + 4, hi = ih - footCover() - 6, a = row.getBoundingClientRect().top, z = end.getBoundingClientRect().bottom;
-    if (z - a > hi - lo) return false;
-    var dy = z > hi ? z - hi : a < lo ? a - lo : 0;
+    var dy = noteFit(row.getBoundingClientRect().top, end.getBoundingClientRect().bottom);
+    if (dy === null) return false;
     if (dy) window.scrollBy(0, Math.round(dy));
     landClean([row, end]);
     pinSoon();
@@ -40472,9 +40574,9 @@ StepCheckBoot.add("app.js", (function () {
     return !!w && w !== '0px' && w !== '0';
   }
   function marginRow() {
-    var r = state.result;
-    if (!r || !r.ok || state.stale) return null;
-    var k = r.state === 'wrong' ? r.firstWrong : r.state === 'unreadable' ? r.firstUnreadable : r.state === 'incomplete' ? (state.pageCheck ? state.lines.length - 1 : lastWritten()) : -1;
+    var r = state.result, kept = helpKept();
+    if (!r || !r.ok || (state.stale && !kept)) return null;
+    var k = kept ? Math.min(state.noteAt, state.lines.length - 1) : r.state === 'wrong' ? r.firstWrong : r.state === 'unreadable' ? r.firstUnreadable : r.state === 'incomplete' ? (state.pageCheck ? state.lines.length - 1 : lastWritten()) : -1;
     var row = k >= 0 ? $('row-' + k) : null;
     return row && row.getClientRects().length ? row : null;
   }
@@ -40567,13 +40669,15 @@ StepCheckBoot.add("app.js", (function () {
     var work = $('work');
     if (!work || !window.getComputedStyle) return;
     pinReach();
-    var b = work.hidden ? null : checkOrNext(), on = false;
+    var b = work.hidden ? null : checkOrNext(), on = false, foot = '';
     if (b && b.getClientRects().length) {
       var cs = getComputedStyle(b);
       var pb = cs.position === 'sticky' ? b : b.closest('.check-row'), pcs = pb === b ? cs : pb ? getComputedStyle(pb) : null;
-      if (pcs && pcs.position === 'sticky') { var r = pb.getBoundingClientRect(), off = parseFloat(pcs.bottom) || 0; on = Math.abs(r.bottom - ((window.innerHeight || document.documentElement.clientHeight) - off)) <= 1.5; }
+      if (pcs && pcs.position === 'sticky') { var r = pb.getBoundingClientRect(), off = parseFloat(pcs.bottom) || 0; on = Math.abs(r.bottom - ((window.innerHeight || document.documentElement.clientHeight) - off)) <= 1.5; foot = pb === b ? '' : Math.ceil(r.height + 8) + 'px'; }
     }
     if (on !== work.classList.contains('is-pinned')) work.classList.toggle('is-pinned', on);
+    var root = document.documentElement;
+    if (root.style.getPropertyValue('--pin-foot') !== foot) { if (foot) root.style.setProperty('--pin-foot', foot); else root.style.removeProperty('--pin-foot'); }
   }
   function pinReach() {
     var work = $('work'), body = $('feedback-body'), nx = body && bandOn() ? body.querySelector(':scope > .band-next') : null;
@@ -40912,7 +41016,7 @@ StepCheckBoot.add("app.js", (function () {
     if (!text) return;
     nextIdleArm();
     var key = problemKey(), r = S.check(text, linesToCheck(), checkOpts());
-    if (!r.ok) { helpTakeOver('next'); state.next = { key: key, level: 1, plan: { ok: false, reason: 'unknown' } }; liveQuiet(renderFeedback); pmLand('.next'); return; }
+    if (!r.ok) { helpTakeOver('next'); state.next = { key: key, level: 1, plan: { ok: false, reason: 'unknown' } }; liveQuiet(renderFeedback); pmLand('.next'); panelInView('.next'); return; }
     var fromIndex = r.lastOkIndex, fromRaw = fromIndex >= 0 ? lineMath(r.lines[fromIndex]) : null;
     var N = state.next;
     helpTakeOver('next');
@@ -40920,7 +41024,7 @@ StepCheckBoot.add("app.js", (function () {
       if (N.level < NXC.next.levels) { N.level++; N.earlierOpen = false; }
     } else {
       var pl = r.state === 'complete' ? { ok: false, reason: 'finished' } : NX.plan(r.problem, fromRaw, { word: !!wordProblem(), lines: linesToCheck() });
-      N = state.next = { key: key, fromIndex: fromIndex, fromRaw: fromRaw, level: 1, plan: pl, picked: [], right: false, menu: [], example: null, seed: (state.session.checks || 0) + ':' + fromIndex };
+      N = state.next = { key: key, fromIndex: fromIndex, fromRaw: fromRaw, fromLine: fromIndex >= 0 ? r.lines[fromIndex].raw : null, level: 1, plan: pl, picked: [], right: false, menu: [], example: null, seed: (state.session.checks || 0) + ':' + fromIndex };
       if (pl.ok) {
         N.menu = NX.menu(pl, N.seed + '|' + text, NXC.next.menuSize);
         nextLogMove(pl.move);
@@ -40931,6 +41035,7 @@ StepCheckBoot.add("app.js", (function () {
     if (N.plan.ok && N.level > 1) noteHelp('next-' + N.level + (N.level === 4 && !N.example ? '-none' : ''), true);
     liveQuiet(renderFeedback);
     pmLand('.next [data-fk="nx-level-' + N.level + '"]');
+    panelInView('.next [data-fk="nx-level-' + N.level + '"]');
   }
   function nextPick(move) {
     var N = state.next;
@@ -41200,7 +41305,7 @@ StepCheckBoot.add("app.js", (function () {
     nextIdleArm();
     if (ladderOnLine() && exampleOnLadder()) return;
     var key = problemKey(), X = state.example;
-    if (X && X.key === key) { liveQuiet(renderFeedback); pmLand('[data-fk="exm-top"]'); return; }
+    if (X && X.key === key) { liveQuiet(renderFeedback); exampleLand(); return; }
     var pk = exampleFor(exampleSkills()), tpl = null;
     if (!pk && NX) {
       try {
@@ -41213,7 +41318,18 @@ StepCheckBoot.add("app.js", (function () {
     if (pk) { exampleLog(pk.skill); exSeenNote(pk.items[pk.at]); }
     noteHelp(pk || tpl ? 'example' : 'example-none', true);
     liveQuiet(renderFeedback);
-    pmLand('[data-fk="exm-top"]');
+    exampleLand();
+  }
+  function exampleLand() { pmLand('[data-fk="exm-top"]'); panelInView('[data-fk="exm-top"]'); }
+  function panelInView(sel) {
+    var hp = $('help-panel'), el = hp && !hp.hidden && !coreOn() ? hp.querySelector(sel) : null;
+    if (!el || !window.scrollBy) return;
+    stickSync();
+    var ih = window.innerHeight || document.documentElement.clientHeight, lo = topCover(), r = hp.getBoundingClientRect(), e = el.getBoundingClientRect();
+    if (r.top >= lo && r.bottom <= ih) return;
+    var top = Math.min(e.bottom, e.top + 160) - r.top > ih - lo - 32 ? e.top : r.top;
+    window.scrollBy(0, Math.round(top - lo - 16));
+    pinSoon();
   }
   function exampleClose() { if (state.example) { state.example = null; helpUnfold(); liveQuiet(renderFeedback); focusEl($('btn-example')); } }
   function exampleStep(delta) {
@@ -41225,7 +41341,7 @@ StepCheckBoot.add("app.js", (function () {
     X.stepped = true;
     exSeenNote(X.items[at]);
     liveQuiet(renderFeedback);
-    pmLand('[data-fk="exm-top"]');
+    exampleLand();
   }
   function focusEl(el) { if (el && typeof el.focus === 'function') el.focus(); }
   function exPicWidth(opts) {
@@ -41248,6 +41364,16 @@ StepCheckBoot.add("app.js", (function () {
     }
     return null;
   }
+  function slipStep(ex) {
+    var r = state.result, line = r && r.ok && r.firstWrong >= 0 ? r.lines[r.firstWrong] : null, mid = state.look && state.look.mistake, steps = [], pl = null;
+    if (!line) return -1;
+    var own = NXC.slipMoves && NXC.slipMoves[mid], home = D.skillOfMistake(mid), hm = (window.StepCheckSkillMap || []).filter(function (x) { return x.id === home; })[0], moves = (hm && hm.moves) || [];
+    try { pl = NX.plan(r.problem, line.prevIndex >= 0 ? lineMath(r.lines[line.prevIndex]) : null, { word: !!wordProblem() }); } catch (e) { pl = null; }
+    try { steps = LOST.stepsOf(ex); } catch (e2) { steps = []; }
+    var mv = pl && pl.ok ? pl.move : null, lists = own ? [own] : [mv && moves.indexOf(mv) >= 0 ? [mv] : [], moves, mv ? [mv] : []], i, k;
+    for (k = 0; k < lists.length; k++) for (i = 0; i < steps.length; i++) if (steps[i].move && lists[k].indexOf(steps[i].move) >= 0) return i;
+    return -1;
+  }
   function exampleCard(ex, opts) {
     opts = opts || {};
     var card = h('div', { class: 'example exm-card' });
@@ -41255,9 +41381,11 @@ StepCheckBoot.add("app.js", (function () {
     if (story) card.appendChild(h('p', { class: 'story' }, h('span', { class: 'ex-tag', text: t('exm-story-tag') }), ' ' + story));
     card.appendChild(h('p', { class: 'ex-problem' }, problemNodes(lang === 'es' && EXM ? EXM.problemIn(ex, 'es') : ex.problem)));
     var sheetP = sheetProblem(), against = [sheetP].concat(opts.against || []).filter(function (x) { return !!x; }), cardModel = null;
-    if (V && !opts.noPicture) {
+    var slipAt = opts.where === 'hint' && LOST ? slipStep(ex) : -1, picUnder = -1, picEl = null;
+    if (V && !opts.noPicture && (opts.where !== 'hint' || slipAt >= 0)) {
       try {
         var Pq = S.analyzeProblem(ex.problem), from = (Pq.ok && Pq.body) || ex.problem, svg = null;
+        if (slipAt > 0) { from = ex.steps[slipAt - 1]; from = String(typeof from === 'string' ? from : from.line); picUnder = slipAt - 1; }
         var own = opts.skill && VMAP[opts.skill] ? VMAP[opts.skill].visuals || [] : [];
         var models = V.exampleModels ? V.exampleModels(from, own) : own;
         if (opts.named) models = [opts.named].concat(models.filter(function (m) { return m !== opts.named; }));
@@ -41287,7 +41415,8 @@ StepCheckBoot.add("app.js", (function () {
           for (var si = 0; si < stepLines.length && !svg; si++) { var op = ownPicture(own, stepLines[si], Pq.ok ? Pq : null, against, exPicWidth(opts)); if (op) { svg = op.svg; cardModel = op.model; } }
         }
         if (cardModel) card.setAttribute('data-pic', cardModel);
-        if (svg) card.appendChild(h('div', { class: 'next-pic' }, svg));
+        picEl = svg ? h('div', { class: 'next-pic' }, svg) : null;
+        if (picEl && picUnder < 0) card.appendChild(picEl);
       } catch (e) {  }
     }
     var lc = lostOn(opts.where) && ex.steps && ex.steps.length ? lostCtx(ex, opts, sheetP, cardModel) : null;
@@ -41295,21 +41424,24 @@ StepCheckBoot.add("app.js", (function () {
     var ol = h('ol', { class: 'exm-steps' });
     (ex.steps || []).forEach(function (st, i) {
       var li = h('li', null);
-      if (typeof st === 'string') { li.appendChild(lc ? lostLine(mathLine(st), st, lc, i, li) : mathLine(st)); ol.appendChild(li); return; }
+      if (i === slipAt && ex.steps.length > 1) { li.className = 'is-slip-step'; li.appendChild(h('p', { class: 'ex-here' }, h('span', { class: 'ex-tag', text: t('ex-here') }))); }
+      if (typeof st === 'string') { li.appendChild(lc ? lostLine(mathLine(st), st, lc, i, li) : mathLine(st)); if (picEl && picUnder === i) li.appendChild(picEl); ol.appendChild(li); return; }
       var shown = lang === 'es' && st.lineEs ? st.lineEs : pageLine(st.line, ex.problem);
       li.appendChild(h('div', { class: 'exm-line' }, lc ? lostLine(mathLine(shown), shown, lc, i, li) : mathLine(shown)));
       li.appendChild(h('p', { class: 'ex-move' }, h('span', { class: 'ex-tag', text: t('nx-move-tag') }), ' ' + moveName(st.move)));
       li.appendChild(h('p', { class: 'ex-why' }, h('span', { class: 'ex-tag', text: t('nx-why-tag') }), ' ', mathNodes(lang === 'es' && st.whyEs ? st.whyEs : st.why, true)));
+      if (picEl && picUnder === i) li.appendChild(picEl);
       ol.appendChild(li);
     });
     card.appendChild(ol);
+    if (ex.said) card.appendChild(glMark(h('p', { class: 'ex-said' }, mathNodes(ex.said, true)), glMainData()));
     if (ex.point) card.appendChild(h('p', { class: 'ex-why' }, h('span', { class: 'ex-tag', text: t('nx-why-tag') }), ' ', mathNodes(t(ex.point.key, ex.point.params), true)));
     if (ex.move && !ex.steps.some(function (st) { return st && st.move; })) card.insertBefore(h('p', { class: 'ex-move' }, h('span', { class: 'ex-tag', text: t('nx-move-tag') }), ' ' + moveName(ex.move)), card.firstChild);
     return card;
   }
   function renderExamplePanel(body) {
     var X = state.example;
-    if (!X || X.key !== problemKey() || state.stale) return;
+    if (!X || X.key !== problemKey() || (state.stale && !helpKeepOn())) return;
     var old = body.querySelector('.exm');
     if (old) old.remove();
     var box = h('section', { class: 'next exm', 'aria-label': t('exm-title') });
@@ -41329,7 +41461,7 @@ StepCheckBoot.add("app.js", (function () {
   }
   function renderNextPanel(body) {
     var N = state.next;
-    if (!N || N.key !== problemKey() || state.stale) return;
+    if (!N || N.key !== problemKey() || !nextStays(N)) return;
     var old = body.querySelector('.next');
     if (old) old.remove();
     var box = h('section', { class: 'next', 'aria-label': t(featureOn('whats-next') ? 'nx-btn' : 'door-region') }), pl = N.plan;
@@ -41898,7 +42030,7 @@ StepCheckBoot.add("app.js", (function () {
 
   function requestHint(level, opts) {
     var H = state.hint;
-    if (!H || H.loading || ssHides('hint')) return;
+    if (!H || H.loading || ssHides('hint') || (state.stale && helpKeepOn())) return;
     var fromBox = !!(document.activeElement && $('feedback-body').contains(document.activeElement));
     H.loading = true; H.error = ''; H.loadingLevel = level; H.landNext = fromBox;
     H.foldAll = false; H.earlierOpen = false; H.kept = false;
@@ -41926,7 +42058,7 @@ StepCheckBoot.add("app.js", (function () {
       if (opts && opts.asked && state.attempt && state.attempt.key === H.key) state.attempt.hintTop = Math.max(state.attempt.hintTop || 0, level);
       if (item.example && state.topic === 'path' && state.path) pathSend({ type: 'avoid', text: item.example.problem });
       renderFeedback(); renderTeacher();
-      if (H.landNext) { H.landNext = false; pmLand('[data-fk="hint-' + (item.level || level) + '"]'); }
+      if (H.landNext) { H.landNext = false; if (!state.stale) pmLand('[data-fk="hint-' + (item.level || level) + '"]'); }
     }).then(null, function () {
       if (state.hint !== H || !H.loading) return;
       H.loading = false; H.ctl = null; H.error = t('ai-default');
@@ -41938,12 +42070,43 @@ StepCheckBoot.add("app.js", (function () {
     var el = $('feedback-body').querySelector(sel) || (helpHost() !== $('feedback-body') ? helpHost().querySelector(sel) : null);
     if (!el) return;
     if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
+    hintQuote(el);
     el.focus();
     doorIntoView(el);
-    if (ssHasTab() && bandOn() && $('feedback-body').contains(el)) {
-      var held = function () { marginPlace(); var row = marginRow(), box = el.closest('.coach, .look-box'); if (row && box && document.activeElement === el) noteBetween(row, box); };
+    if (bandOn() && $('feedback-body').contains(el) && (ssHasTab() || el.classList.contains('hint'))) {
+      var held = function () { marginPlace(); if (document.activeElement === el) hintBesideLines(el); };
       if (window.requestAnimationFrame) window.requestAnimationFrame(held); else held();
     }
+  }
+  function hintBesideLines(el) {
+    var row = marginRow(), box = el.closest('.coach, .look-box'), prev = row && row.previousElementSibling, ses = ssHasTab();
+    if (!row || !box) return;
+    if (ses) { noteBetween(row, box); return; }
+    if ((prev && (noteBetween(prev, box) || noteBetween(prev, el))) || noteBetween(row, box) || noteBetween(row, el)) return;
+    var r = el.getBoundingClientRect(), ih = window.innerHeight || document.documentElement.clientHeight;
+    if (r.top >= topCover() && r.bottom <= ih - footCover()) return;
+    window.scrollBy(0, Math.round(r.top - topCover() - 16));
+    pinSoon();
+  }
+  function hintQuote(el) {
+    var H = state.hint, lvl = el.getAttribute('data-level');
+    if (!H || !bandOn() || (lvl !== '3' && lvl !== '4') || !el.classList.contains('hint') || el.querySelector('.hint-quote')) return;
+    var it = H.items.filter(function (x) { return hintFk(H, x) === el.getAttribute('data-fk'); })[0];
+    marginPlace();
+    var row = marginRow(), prev = row && row.previousElementSibling;
+    if (!it || !row || noteFit((prev || row).getBoundingClientRect().top, el.getBoundingClientRect().bottom) !== null) return;
+    it.quote = true;
+    var q = hintQuoteNode();
+    if (q) el.insertBefore(q, el.querySelector('.hint-text') || null);
+  }
+  function hintQuoteNode() {
+    var r = state.result, k = r && r.ok ? r.firstWrong : -1, line = k >= 0 ? r.lines[k] : null;
+    if (!line) return null;
+    var from = line.prevIndex, box = h('div', { class: 'hint-quote', 'data-fk': 'quote-lines' });
+    var add = function (label, text) { box.appendChild(h('p', null, h('span', { class: 'ex-tag', text: label }), ' ', mathLine(text))); };
+    if (from >= 0 ? !state.stale || lineStays(r.lines[from].raw) : !wordProblem()) add(from >= 0 ? cap(t('line', { n: from + 1 })) : t('quote-problem'), from >= 0 ? r.lines[from].raw : problemText());
+    add(cap(t('line', { n: k + 1 })), line.raw);
+    return box;
   }
   function doorIntoView(el) {
     var d = coreOn() && $('btn-hint'), row = d && !d.hidden && (d.closest('.check-row') || d);
@@ -41967,6 +42130,7 @@ StepCheckBoot.add("app.js", (function () {
   }
   function verdictTitle(title, k) {
     var h3 = h('h3'), piece = t('line', { n: k + 1 }), at = String(title).toLowerCase().indexOf(piece.toLowerCase());
+    if (at < 0) { piece = piece.replace(/^\S+\s+(?=\S+\s+\S+$)/, ''); at = String(title).toLowerCase().indexOf(piece.toLowerCase()); }
     if (at < 0 || calmNow()) { h3.textContent = title; return h3; }
     var shown = String(title).slice(at, at + piece.length);
     h3.appendChild(document.createTextNode(String(title).slice(0, at)));
@@ -42392,7 +42556,11 @@ StepCheckBoot.add("app.js", (function () {
     if (src) node.setAttribute('data-sign', /AI|IA/.test(src.textContent) ? t('sign-coach') : t('sign-checker'));
     return node;
   }
-  function hintNode(item) { return hintSign(hintNodeRaw(item)); }
+  function hintNode(it) {
+    var n = hintSign(hintNodeRaw(it)), q = it.quote && bandOn() ? hintQuoteNode() : null;
+    if (q) n.insertBefore(q, n.querySelector('.hint-text') || null);
+    return n;
+  }
   function guidedLine(item) {
     var p = h('p', { class: 'hint-guided' }), g = item.parts;
     if (!g || !g.move || item.text !== g.lead + g.move + g.join + g.desc) { p.appendChild(mathNodes(item.text, true)); return p; }
@@ -42433,11 +42601,8 @@ StepCheckBoot.add("app.js", (function () {
       return node;
     }
     if (item.kind === 'example' && item.example) {
-      var ol = h('ol');
-      item.example.steps.forEach(function (s) { ol.appendChild(h('li', null, mathLine(s))); });
       node.appendChild(h('div', { class: 'hint-text' }, h('p', null, t('ex-intro'))));
-      node.appendChild(h('div', { class: 'example' }, h('p', { class: 'ex-problem' }, problemNodes(item.example.problem)), ol,
-        item.text ? glMark(h('p', null, mathNodes(item.text, true)), glMainData()) : null));
+      node.appendChild(exampleCard({ problem: item.example.problem, steps: item.example.steps, said: item.text || '' }, { skill: (state.look && state.look.skill) || null, where: 'hint' }));
     } else {
       node.appendChild(glMark(h('p', { class: 'hint-text' }, mathNodes(item.text, true)), glMainData()));
     }
@@ -42471,23 +42636,9 @@ StepCheckBoot.add("app.js", (function () {
     after.forEach(function (x) { coach.insertBefore(x, first); });
   }
   function coachTail(coach, H) {
-    var nFold = Math.max(0, H.items.length - 1);
-    var fold = coach.querySelector('.help-earlier');
-    var fkOf = function (it, i) { return 'hint-' + (it.level || i + 1); };
-    var foldWords = nFold > 0 ? earlierWords(H.items.slice(0, nFold).map(function (it, i) { return it.level || i + 1; })) : '';
-    if (nFold > 0) {
-      if (!fold) { fold = earlierFold(nFold, !!H.earlierOpen, function (open) { H.earlierOpen = open; }, foldWords); coach.appendChild(fold); }
-      else earlierFoldSet(fold, nFold, !!H.earlierOpen, foldWords);
-    } else if (fold) { fold.parentNode.removeChild(fold); fold = null; }
-    H.items.forEach(function (it, i) {
-      var n = coach.querySelector('[data-fk="' + fkOf(it, i) + '"]');
-      if (!n) { n = hintNode(it); n.setAttribute('data-fk', fkOf(it, i)); }
-      var home = i < nFold ? fold : coach;
-      if (n.parentNode !== home) home.appendChild(n);
-    });
-    var newest = H.items.length ? H.items[H.items.length - 1] : null, lab = coach.querySelector('.coach-label');
-    var slot = raSlot('coach', !newest ? 'speak-coach' : newest.kind === 'solution' ? 'speak-solution' : 'speak-hint', newest ? { n: newest.level } : null);
-    if (slot) coach.insertBefore(slot, lab ? lab.nextSibling : coach.firstChild);
+    hintsArrange(coach, H, H.items);
+    var newest = H.items.length ? H.items[H.items.length - 1] : null;
+    coachSpeak(coach, newest);
     if (H.loading) {
       var label = H.loadingLevel === 3 ? t('thinking-example') : t('thinking-question');
       var row = h('div', { class: 'thinking', role: 'status', tabindex: '-1', 'data-fk': 'pm-thinking' }, h('span', { class: 'dots', 'aria-hidden': 'true' }, h('span'), h('span'), h('span')), label);
@@ -42533,6 +42684,26 @@ StepCheckBoot.add("app.js", (function () {
     coach.appendChild(actions);
     if ($('help-counts')) { var askBtn = actions.querySelector('[data-fk="pm-hint"]'); if (askBtn) askBtn.setAttribute('aria-describedby', 'help-counts'); }
     fillKept(!!actions.querySelector('[data-fk="still-stuck"], [data-fk="show-example"], [data-fk="guide-step"], [data-fk="show-solution"], [data-fk="pm-hint"]'));
+  }
+  function hintFk(H, it) { return 'hint-' + (it.level || H.items.indexOf(it) + 1); }
+  function hintsArrange(coach, H, items, allFold) {
+    var nFold = allFold ? items.length : Math.max(0, items.length - 1);
+    var fold = coach.querySelector('.help-earlier');
+    var foldWords = nFold > 0 ? earlierWords(items.slice(0, nFold).map(function (it) { return it.level || H.items.indexOf(it) + 1; })) : '';
+    if (nFold > 0) {
+      if (!fold) { fold = earlierFold(nFold, !!H.earlierOpen, function (open) { H.earlierOpen = open; }, foldWords); coach.appendChild(fold); }
+      else earlierFoldSet(fold, nFold, !!H.earlierOpen, foldWords);
+    } else if (fold) { fold.parentNode.removeChild(fold); fold = null; }
+    items.forEach(function (it, i) {
+      var fk = hintFk(H, it), n = coach.querySelector('[data-fk="' + fk + '"]');
+      if (!n) { n = hintNode(it); n.setAttribute('data-fk', fk); }
+      var home = i < nFold ? fold : coach;
+      if (n.parentNode !== home) home.appendChild(n);
+    });
+  }
+  function coachSpeak(coach, newest) {
+    var lab = coach.querySelector('.coach-label'), slot = raSlot('coach', !newest ? 'speak-coach' : newest.kind === 'solution' ? 'speak-solution' : 'speak-hint', newest ? { n: newest.level } : null);
+    if (slot) coach.insertBefore(slot, lab ? lab.nextSibling : coach.firstChild);
   }
   function helpCountsDue() {
     if (!featureOn('tree') || !recReady() || coreOn()) return false;
@@ -42803,6 +42974,8 @@ StepCheckBoot.add("app.js", (function () {
     var body = $('feedback-body'), help = helpHost(), active = document.activeElement, fk = active && (body.contains(active) || help.contains(active)) ? active.getAttribute('data-fk') : null;
     renderFeedbackBox(body);
     if (help !== body) clear(help);
+    picFold(body);
+    if (state.stale) helpKeptWas = helpKeptSig();
     checkRowNext(body);
     var warmUp = !!body.querySelector('.warm'), from = document.activeElement;
     $('work').classList.toggle('is-warm', warmUp);
@@ -42851,7 +43024,7 @@ StepCheckBoot.add("app.js", (function () {
   function renderFeedbackBox(body) {
     var r = state.result;
     body.setAttribute('aria-live', feedbackLiveValue());
-    if (r && state.stale && pmKeepWhileEditing(body)) { renderEntry(); return; }
+    if (r && state.stale && (helpKeepOn() ? helpKeepWhileEditing(body) : pmKeepWhileEditing(body))) { renderEntry(); return; }
     if (r && !state.stale && r.ok && r.state === 'wrong' && state.hint && !aoNudgeShows() && !body.querySelector('[data-fk="ao-nudge"]') && pmUpdateCoach(body, wrongVerdict(r))) { renderEntry(); return; }
     clear(body);
     if (coreOn() && $('core-found')) clear($('core-found'));
@@ -43363,6 +43536,24 @@ StepCheckBoot.add("app.js", (function () {
     });
   }
   function pmSrc(card) { return card.line + '|' + card.prevIndex + '|' + card.model + '|' + card.kind; }
+  function picFold(body) {
+    var H = state.hint, fig = body.querySelector('.coach > figure.pm:not(.pm--fixed), .coach > figure.vz');
+    if (!H || !fig || !bandOn()) return;
+    var inner = fig.querySelector('.pm-body'), row = fig.querySelector('.pic-fold'), why = (state.example && state.example.key === H.key ? 'e' : '') + (state.next && state.next.key === H.key ? 'n' : '') + (H.level >= 3 ? H.level : '');
+    if (state.stale && !helpKeepOn()) why = '';
+    if (H.visual && !H.picture && H.visual.wait) why = '';
+    if (H.picWhy !== why) { H.picWhy = why; H.picOpen = false; }
+    if (!why) { if (row) fig.removeChild(row); inner.hidden = false; fig.classList.remove('is-folded'); return; }
+    if (!row) {
+      row = h('p', { class: 'pic-fold', 'aria-live': 'off' }, h('button', { type: 'button', class: 'pic-fold__btn', 'data-fk': 'pic-fold', onclick: function () { H.picOpen = !H.picOpen; picFold(body); marginPlace(); } }));
+    }
+    var btn = row.firstChild, n = H.picture ? H.picture.prevIndex : (H.visual.lineNo || 0) - 1, words = n >= 0 ? t('fold-picture', { n: n + 1 }) : t('fold-picture-problem');
+    if (btn.textContent !== words) btn.textContent = words;
+    btn.setAttribute('aria-expanded', H.picOpen ? 'true' : 'false');
+    if (row.parentNode !== fig) fig.insertBefore(row, inner);
+    inner.hidden = !H.picOpen;
+    fig.classList.toggle('is-folded', !H.picOpen);
+  }
   function pmFigure(parent, H, readOnly, before) {
     var card = H.picture, demo = H.demo && card.demo ? card.demo : null;
     var fig = h('figure', { class: 'hint pm', 'data-pic': demo ? 'tiles' : card.model, 'data-kind': card.kind, 'data-lang': lang, 'data-src': pmSrc(card),
@@ -43407,10 +43598,80 @@ StepCheckBoot.add("app.js", (function () {
       if (sv) body.replaceChild(nv, sv);
       if (lab) lab.textContent = t('coach');
     } else if (fig.getAttribute('data-readonly') !== 'true') {
-      Array.prototype.slice.call(fig.querySelectorAll('button')).forEach(function (b) { b.parentNode.removeChild(b); });
+      Array.prototype.slice.call(fig.querySelectorAll('button:not(.pic-fold__btn)')).forEach(function (b) { b.parentNode.removeChild(b); });
       fig.setAttribute('data-readonly', 'true');
     }
     return true;
+  }
+  function helpKeepOn() { return !coreOn() && !!(NXC && NXC.help && NXC.help.keepAfterEdit); }
+  function helpKept() { return !!(state.stale && document.querySelector('#feedback-body > .coach.is-kept')); }
+  function lineStays(raw) { return state.lines.some(function (l) { return sameRaw(l, raw); }); }
+  function hintStays(it) {
+    if (it.kind === 'solution') return !it.solution;
+    if (!it.text) return true;
+    var B = window.StepCheckBrief, now = linesToCheck();
+    if (!B || typeof B.fixEdited !== 'function') return false;
+    try { return !B.fixEdited(S, it.text, state.result, now, checkOpts()); } catch (e) { return false; }
+  }
+  function pictureStays(H) {
+    var c = H.picture, vz = H.visual, r = state.result, from = c ? c.prevIndex : vz ? (vz.lineNo || 0) - 1 : -1;
+    if (ssHides('picture-cards') || (!c && !vz) || (vz && !c && vz.wait) || (c && pmConfig().keepWhileEditing === false)) return false;
+    return from < 0 || !!(r.lines[from] && lineStays(r.lines[from].raw));
+  }
+  function helpStays() {
+    var H = state.hint, r = state.result;
+    if (!state.stale || !helpKeepOn() || !H || !r || !r.ok || r.state !== 'wrong' || H.key !== problemKey() || ssHides('hint') || (state.warm && state.warm.key === H.key)) return null;
+    var out = { items: H.items.filter(hintStays), pic: pictureStays(H), put: H.items.some(function (it) { return it.kind === 'solution' && !!it.solution; }) };
+    return out.items.length || out.pic || out.put ? out : null;
+  }
+  function staleVerdict() { var v = verdict('info', t('stale-t'), t('stale-b')); v.classList.add('verdict--stale'); return v; }
+  function helpKeepWhileEditing(body) {
+    var H = state.hint, keep = helpStays();
+    if (!keep) return false;
+    var coach = body.querySelector('.coach:not(.pm-confirm)'), old = body.querySelector('.verdict--stale'), fig, seen = {};
+    if (coach && (coach.getAttribute('data-hint') !== coachKey(H) || coach.getAttribute('data-lang') !== lang)) coach = null;
+    if (!coach) {
+      clear(body); old = null;
+      coach = h('div', { class: 'coach', 'data-hint': coachKey(H), 'data-lang': lang }, h('span', { class: 'coach-label' }));
+      body.appendChild(coach);
+      if (keep.pic && H.picture) pmFigure(coach, H, true, null); else if (keep.pic) vzFigure(coach, H);
+    }
+    Array.prototype.slice.call(body.children).forEach(function (c) { if (c !== coach && c !== old) body.removeChild(c); });
+    if (!old) body.insertBefore(staleVerdict(), coach);
+    coach.classList.add('is-kept');
+    var lab = coach.querySelector('.coach-label');
+    if (lab.textContent !== t('help-from-last')) lab.textContent = t('help-from-last');
+    fig = coach.querySelector('figure.pm, figure.vz');
+    if (fig && !keep.pic) { coach.removeChild(fig); fig = null; }
+    else if (!fig && keep.pic) { if (H.picture) fig = pmFigure(coach, H, true, lab.nextSibling); else { fig = vzFigure(coach, H); if (fig) coach.insertBefore(fig, lab.nextSibling); } }
+    if (fig && fig.classList.contains('pm') && fig.getAttribute('data-readonly') !== 'true') {
+      Array.prototype.slice.call(fig.querySelectorAll('button:not(.pic-fold__btn)')).forEach(function (b) { b.parentNode.removeChild(b); });
+      fig.setAttribute('data-readonly', 'true');
+    }
+    keep.items.forEach(function (it) { seen[hintFk(H, it)] = true; });
+    Array.prototype.slice.call(coach.querySelectorAll('[data-fk^="hint-"]')).forEach(function (n) { if (/^hint-\d+$/.test(n.getAttribute('data-fk')) && !seen[n.getAttribute('data-fk')]) n.parentNode.removeChild(n); });
+    Array.prototype.slice.call(coach.children).forEach(function (c) { if (c !== lab && c !== fig && !c.classList.contains('help-earlier') && !seen[c.getAttribute('data-fk')]) coach.removeChild(c); });
+    hintsArrange(coach, H, keep.items, keep.put);
+    Array.prototype.slice.call(coach.querySelectorAll('.hint-quote')).forEach(function (q) { var q2 = hintQuoteNode(); if (q2 && q2.children.length < q.children.length) q.removeChild(q.firstChild); });
+    if (keep.items.length && !keep.put) coachSpeak(coach, keep.items[keep.items.length - 1]);
+    if (keep.put) coach.appendChild(h('p', { class: 'field-note help-put-away', 'data-fk': 'help-put-away', text: t('help-put-away') }));
+    shortOrder(coach);
+    return true;
+  }
+  function helpKeptSig() {
+    var keep = helpStays(), H = state.hint;
+    var quoted = keep && H.items.some(function (it) { return it.quote; }) ? hintQuoteNode() : null;
+    return JSON.stringify([keep ? [keep.items.map(function (it) { return H.items.indexOf(it); }), keep.pic, keep.put, quoted ? quoted.children.length : 0] : null, !!state.next && nextStays(state.next)]);
+  }
+  var helpKeptWas = '';
+  function helpKeptSync() {
+    if (!state.stale || !helpKeepOn()) return;
+    var sig = helpKeptSig();
+    if (sig !== helpKeptWas) renderFeedback();
+  }
+  function nextStays(N) {
+    if (!state.stale) return true;
+    return helpKeepOn() && (N.fromLine == null || (N.fromIndex < state.lines.length && sameRaw(state.lines[N.fromIndex], N.fromLine)));
   }
   function pmConfirm(body) {
     var c = state.confirm;
@@ -45903,9 +46164,13 @@ StepCheckBoot.add("app.js", (function () {
     if (root.style.getPropertyValue('--stick-top') === v) return;
     if (v) root.style.setProperty('--stick-top', v); else root.style.removeProperty('--stick-top');
   }
+  function pinnedEl() {
+    var b = $('work') && !$('work').hidden ? checkOrNext() : null, row = b ? b.closest('.check-row') : null, el = b && getComputedStyle(b).position === 'sticky' ? b : row && getComputedStyle(row).position === 'sticky' ? row : null;
+    return el && el.getClientRects().length ? el : null;
+  }
   function footCover() {
-    var b = $('work') && !$('work').hidden ? checkOrNext() : null, row = b ? b.closest('.check-row') : null, alone = b && getComputedStyle(b).position === 'sticky', el = alone ? b : row && getComputedStyle(row).position === 'sticky' ? row : null;
-    if (!el || !el.getClientRects().length) return 0;
+    var el = pinnedEl(), alone = !!el && !el.classList.contains('check-row');
+    if (!el) return 0;
     var px = Math.ceil(el.getBoundingClientRect().height + (parseFloat(getComputedStyle(el).bottom) || 0));
     return alone ? Math.max(px, Math.ceil(4.75 * 16 * textScale())) : px;
   }
@@ -51350,7 +51615,7 @@ StepCheckBoot.add("app.js", (function () {
     off = page.querySelectorAll('.masthead__top, .masthead .lede, .masthead .views');
     for (i = 0; i < off.length; i++) off[i].hidden = true;
     box = h('section', { 'class': 'panel boot-msg', id: 'no-math', role: 'alert', lang: T ? lang : 'en' },
-      h('p', { text: words['no-math'] || 'The math checker didn’t load. Check your internet connection and reload the page.' }),
+      h('p', { text: words['no-math'] || 'The math checker didn’t load. Check your internet connection and reload the page, or tell your teacher: the school network may be blocking it.' }),
       h('button', { type: 'button', 'class': 'btn btn--primary', text: words['no-math-reload'] || 'Load the page again', onclick: function () { window.location.reload(); } }));
     page.appendChild(box);
   }
