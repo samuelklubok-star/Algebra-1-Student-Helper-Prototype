@@ -2882,12 +2882,31 @@
             if (sc1 && sc1.ok && safeWords(say(sc1.text))) { svg = P.draw(sc1, document, say); cardModel = models[mi]; }
           }
         }
+        // step R6 (the lesson): the skill's own picture is drawn whenever one of the example's lines can be drawn. When
+        // the problem's line cannot (5 − (−2): its parentheses are still closed), the first of its steps that can is
+        // drawn (5 + 2), never the last line (the answer by itself). The same guards as above.
+        if (!svg && opts.where === 'learn' && own.length) {
+          var stepLines = steps.slice(0, -1).map(function (st0) { return typeof st0 === 'string' ? st0 : st0 && st0.line; }).filter(function (x) { return !!x; });
+          for (var si = 0; si < stepLines.length && !svg; si++) {
+            for (var oi = 0; oi < own.length && !svg; oi++) {
+              if (V.models.indexOf(own[oi]) >= 0) {
+                var sc2 = V.scene({ model: own[oi], line: stepLines[si], problem: Pq.ok ? Pq : null }, { width: exPicWidth(opts), example: true });
+                if (sc2.ok && safe(sc2)) { svg = V.draw(sc2, document, t); cardModel = own[oi]; }
+              } else if (P && typeof P[own[oi]] === 'function') {
+                var T3 = S.terms(stepLines[si]), sc3 = T3 && T3.ok ? P[own[oi]](T3, { width: exPicWidth(opts) }) : null;
+                if (sc3 && sc3.ok && safeWords(say(sc3.text))) { svg = P.draw(sc3, document, say); cardModel = own[oi]; }
+              }
+            }
+          }
+          if (svg) card.setAttribute('data-pic-line', String(si));
+        }
         if (svg) card.appendChild(h('div', { class: 'next-pic' }, svg));
       } catch (e) { /* no picture */ }
     }
     // "I get lost here" (src/lost.js): each line is a button that opens one small panel under it (opts.where names the
     // place, the `lost` section of src/steps-config.js says which places have it); opts.easier: "Show an easier one"
-    var lc = lostOn(opts.where) && ex.steps && ex.steps.length ? lostCtx(ex, opts, sheetP, cardModel) : null;
+    // (step R6: a one-line example has no line to get lost on: its note and its buttons are left out)
+    var lc = lostOn(opts.where) && ex.steps && ex.steps.length > (bandOn() ? 1 : 0) ? lostCtx(ex, opts, sheetP, cardModel) : null;
     if (lc) card.appendChild(h('p', { class: 'field-note lost-note' }, iconAs('question', 'lost-note__icon'), ' ' + t('lost-note')));
     var ol = h('ol', { class: 'exm-steps' });
     (ex.steps || []).forEach(function (st, i) {
@@ -8256,13 +8275,70 @@
   // test): a few soft dots for the eye (aria-hidden) and one quiet line for a screen reader. The share is the larger of the
   // cards and the typed questions over their caps, so the dots never run back; the check-up can end before they fill.
   // (data-card: the card's place, for the page's own checks; never shown or read)
-  function qcDots(Gq) {
+  // ---- "Trail", step R6: the check-up's progress is a pin walking along a trail toward a flag, with no numbers
+  // (docs/design-mockups/c/checkup.html). The scene is a drawing for the eye (aria-hidden); the words a screen reader
+  // gets are the three it had ("Just getting started." / "You're partway through." / "Almost done."). `f` is how far
+  // along (0 to 1): the larger of the cards' and the questions' share, as before. Two drawings of the same trail, one
+  // for a wide card and one for a phone (src/style.css shows one).
+  var QC_TRAIL = {
+    lg: { w: 1000, h: 132, sun: [868, 34, 20], flag: [920, 56, 34, 26], pin: 1, dash: '1 12', sw: 5,
+      path: [[40, 112], [110, 108, 150, 90, 220, 94], [290, 98, 320, 118, 400, 112], [480, 106, 510, 82, 590, 84], [670, 86, 700, 106, 770, 96], [840, 86, 860, 62, 920, 56]],
+      hills: [['hill-3', 'M0 96c80-50 170-58 260-22s170 30 250-8 190-44 280-6 150 20 210-10v82H0z'], ['hill-1', 'M0 112c90-30 190-26 300-6s220 6 330-14 250-14 370 14v26H0z'], ['hill-2', 'M0 124c160-18 330-14 500-6s340 2 500-10v24H0z']],
+      trees: ['M150 96l10-24 10 24z', 'M168 100l8-20 8 20z', 'M700 92l10-24 10 24z', 'M560 104l8-20 8 20z'] },
+    ph: { w: 360, h: 84, sun: [306, 20, 11], flag: [330, 30, 20, 16], pin: 0.74, dash: '1 9', sw: 4,
+      path: [[18, 70], [58, 68, 68, 56, 102, 58], [136, 60, 142, 72, 178, 68], [214, 64, 222, 50, 252, 50], [282, 50, 292, 44, 326, 28]],
+      hills: [['hill-3', 'M0 58c40-26 80-28 120-10s70 12 110-6 80-16 130 4v38H0z'], ['hill-2', 'M0 72c60-16 120-12 180-4s120 0 180-10v26H0z']], trees: [] }
+  };
+  // the trail's points (each curve cut into short straight pieces), and the point a share `f` of the way along
+  function qcTrailPoints(T) {
+    if (T.pts) return T.pts;
+    var pts = [[T.path[0][0], T.path[0][1]]], i, k, P = T.path[0];
+    for (i = 1; i < T.path.length; i++) {
+      var c = T.path[i];
+      for (k = 1; k <= 24; k++) { var u = k / 24, v = 1 - u; pts.push([v * v * v * P[0] + 3 * v * v * u * c[0] + 3 * v * u * u * c[2] + u * u * u * c[4], v * v * v * P[1] + 3 * v * v * u * c[1] + 3 * v * u * u * c[3] + u * u * u * c[5]]); }
+      P = [c[4], c[5]];
+    }
+    var len = [0];
+    for (i = 1; i < pts.length; i++) len.push(len[i - 1] + Math.sqrt(Math.pow(pts[i][0] - pts[i - 1][0], 2) + Math.pow(pts[i][1] - pts[i - 1][1], 2)));
+    T.pts = pts; T.len = len;
+    return pts;
+  }
+  function qcTrailSvg(kind, f) {
+    var T = QC_TRAIL[kind], pts = qcTrailPoints(T), len = T.len, total = len[len.length - 1], at = Math.max(0, Math.min(1, f)) * total, i = 1, r1 = function (x) { return Math.round(x * 10) / 10; };
+    while (i < len.length - 1 && len[i] < at) i++;
+    var u = len[i] > len[i - 1] ? (at - len[i - 1]) / (len[i] - len[i - 1]) : 0, px = pts[i - 1][0] + u * (pts[i][0] - pts[i - 1][0]), py = pts[i - 1][1] + u * (pts[i][1] - pts[i - 1][1]);
+    var line = function (list) { return 'M' + list.map(function (q) { return r1(q[0]) + ' ' + r1(q[1]); }).join('L'); };
+    var svg = svgNode('svg', { 'class': 'qc-scene__svg qc-scene__svg--' + kind, viewBox: '0 0 ' + T.w + ' ' + T.h, preserveAspectRatio: 'xMidYMid slice', 'aria-hidden': 'true', focusable: 'false' });
+    svg.appendChild(svgNode('rect', { width: T.w, height: T.h, 'class': 'qc-scene__sky' }));
+    svg.appendChild(svgNode('circle', { cx: T.sun[0], cy: T.sun[1], r: T.sun[2], 'class': 'qc-scene__sun' }));
+    T.hills.forEach(function (hl) { svg.appendChild(svgNode('path', { d: hl[1], 'class': 'qc-scene__hill qc-scene__' + hl[0] })); });
+    T.trees.forEach(function (d) { svg.appendChild(svgNode('path', { d: d, 'class': 'qc-scene__tree' })); });
+    svg.appendChild(svgNode('path', { d: line(pts), 'class': 'qc-scene__ahead', 'stroke-width': T.sw, 'stroke-dasharray': T.dash }));
+    svg.appendChild(svgNode('path', { d: line(pts.slice(0, i).concat([[px, py]])), 'class': 'qc-scene__walked', 'stroke-width': T.sw }));
+    svg.appendChild(svgNode('circle', { cx: pts[0][0], cy: pts[0][1], r: T.sw + 2, 'class': 'qc-scene__start' }));
+    var F = T.flag;
+    svg.appendChild(svgNode('path', { d: 'M' + F[0] + ' ' + F[1] + 'V' + (F[1] - F[2]), 'class': 'qc-scene__pole' }));
+    svg.appendChild(svgNode('path', { d: 'M' + F[0] + ' ' + (F[1] - F[2] + 1) + 'h' + F[3] + 'l-' + r1(F[3] * 0.27) + ' ' + r1(F[3] * 0.31) + ' ' + r1(F[3] * 0.27) + ' ' + r1(F[3] * 0.31) + 'h-' + F[3] + 'z', 'class': 'qc-scene__flag' }));
+    var g = svgNode('g', { transform: 'translate(' + r1(px) + ' ' + r1(py) + ') scale(' + T.pin + ')', 'class': 'qc-scene__pin' });
+    g.appendChild(svgNode('path', { d: 'M0 0c-10-12-15-20-15-28a15 15 0 0130 0c0 8-5 16-15 28z', 'class': 'qc-scene__pin-body' }));
+    g.appendChild(svgNode('circle', { cy: -28, r: 5.5, 'class': 'qc-scene__pin-dot' }));
+    svg.appendChild(g);
+    return svg;
+  }
+  function qcDots(Gq, atEnd) {
     var st = Gq.st, Q = Gq.Q, N = 5, sc = st.screen || {};
-    var f = Math.min(1, Math.max((st.cards || 0) / (Q.maxCards || 1), (st.questions || 0) / (Q.maxQuestions || 1)));
-    var lit = Math.max(1, Math.min(N, Math.ceil(f * N - 1e-9))), dots = h('span', { class: 'qc-dots__row', 'aria-hidden': 'true' });
-    for (var i = 0; i < N; i++) dots.appendChild(h('span', { class: 'qc-dot' + (i < lit ? ' is-lit' : '') }));
-    return h('p', { class: 'diag-count qc-dots', id: 'qc-count', 'data-lit': String(lit), 'data-card': String(sc.kind === 'card' ? sc.n : Math.max(1, st.cards || 0)) }, dots,
-      h('span', { class: 'sr-only', text: t(f < 0.34 ? 'qc-dots-start' : f < 0.7 ? 'qc-dots-mid' : 'qc-dots-end') }));
+    var f = atEnd ? 1 : Math.min(1, Math.max((st.cards || 0) / (Q.maxCards || 1), (st.questions || 0) / (Q.maxQuestions || 1)));
+    var lit = Math.max(1, Math.min(N, Math.ceil(f * N - 1e-9)));
+    // the pin never stands on the start dot, and reaches the flag only on the done screen
+    var along = atEnd ? 1 : 0.08 + 0.8 * f;
+    return h('p', { class: 'diag-count qc-dots qc-scene', id: 'qc-count', 'data-lit': String(lit), 'data-at': String(Math.round(along * 100) / 100), 'data-card': String(sc.kind === 'card' ? sc.n : Math.max(1, st.cards || 0)) },
+      qcTrailSvg('lg', along), qcTrailSvg('ph', along),
+      h('span', { class: 'sr-only', text: t(atEnd || f >= 0.7 ? 'qc-dots-end' : f < 0.34 ? 'qc-dots-start' : 'qc-dots-mid') }));
+  }
+  // one of the card's three equal answers: a tinted disc with its mark, the words, a quiet line under them
+  function qcChoice(id, kind, icon, words, sub, fn) {
+    return h('button', { type: 'button', class: 'qc-choice qc-choice--' + kind, id: id, onclick: fn },
+      iconAs(icon, 'qc-choice__i'), h('span', { class: 'qc-choice__t' }, h('b', { class: 'qc-choice__w', text: words }), sub ? h('small', { class: 'qc-choice__s', text: sub }) : null), iconAs('next', 'qc-choice__go'));
   }
   // one button with an icon (hidden from screen readers) and its words
   function qcBtn(id, cls, icon, words, fn) {
@@ -8341,22 +8417,33 @@
       // says what it is for, and it takes the focus; the card's own heading sits under it, one level down
       if (open1) { openHead = qcOpenHead(); el.appendChild(openHead); }
       el.appendChild(qcDots(Gq));
+      // step R6: the card under the trail. Left: the skill's sentence as support, then the example, large (its figure
+      // never taller than about 40% of the window). Right: "Can you do this?" as the heading and three equal answers,
+      // none filled; beside the figure when the card is wide, under it on a phone. The first card says there are no grades.
+      var figs = s.sample ? gdGivenFigs(s.sample.text, s.sample.textEs, el) : null;
+      var cardL = h('div', { class: 'qc-card__l' }), cardR = h('div', { class: 'qc-card__r' });
       head = h(open1 ? 'h4' : 'h3', { class: 'qc-head', id: 'qc-head', tabindex: '-1', 'data-skill': s.skill }, mathKeep(qcFirstSentence(s.skill)));
-      el.appendChild(head);
-      el.appendChild(h('p', { class: 'qc-ask', text: t('qc-ask') }));
-      if (s.sample) el.appendChild(h('div', { class: 'qc-sample' }, h('p', { class: 'qc-sample__label', text: t('qc-example') }), glMark(h('p', { class: 'diag-problem qc-sample__problem', id: 'qc-sample', 'data-key': s.sample.key }, problemNodes(s.sample.text, s.sample.textEs)), glData(s.sample.text, [s.skill])), gdGivenFigs(s.sample.text, s.sample.textEs, el)));
-      add(el, raSlot('checkup', 'speak-card'));   // "Read the card aloud"
-      el.appendChild(h('div', { class: 'qc-choices', role: 'group', 'aria-labelledby': 'qc-head' },
-        qcBtn('qc-can', 'btn--primary', 'check', t('qc-can'), function () { qcAct({ type: 'rate', value: 'can' }); }),
-        qcBtn('qc-not-sure', 'btn--ghost', 'question', t('qc-not-sure'), function () { qcAct({ type: 'rate', value: 'not-sure' }); }),
-        qcBtn('qc-new', 'btn--ghost', 'sparkle', t('qc-new'), function () { qcAct({ type: 'rate', value: 'new' }); })));
+      cardL.appendChild(head);
+      if (s.sample) cardL.appendChild(h('div', { class: 'qc-sample' + (String((lang === 'es' && s.sample.textEs) || s.sample.text).length > 34 ? ' qc-sample--long' : '') }, h('p', { class: 'qc-sample__label eyebrow', text: t('qc-example') }), glMark(h('p', { class: 'diag-problem qc-sample__problem', id: 'qc-sample', 'data-key': s.sample.key }, problemNodes(s.sample.text, s.sample.textEs)), glData(s.sample.text, [s.skill])), figs));
+      add(cardL, raSlot('checkup', 'speak-card'));   // "Read the card aloud"
+      cardR.appendChild(h('p', { class: 'qc-ask', id: 'qc-ask-title', text: t('qc-ask') }));
+      cardR.appendChild(h('div', { class: 'qc-choices', role: 'group', 'aria-labelledby': 'qc-head' },
+        qcChoice('qc-can', 'can', 'check', t('qc-can'), t('qc-can-sub'), function () { qcAct({ type: 'rate', value: 'can' }); }),
+        qcChoice('qc-not-sure', 'unsure', 'question', t('qc-not-sure'), t('qc-not-sure-sub'), function () { qcAct({ type: 'rate', value: 'not-sure' }); }),
+        qcChoice('qc-new', 'new', 'sparkle', t('qc-new'), t('qc-new-sub'), function () { qcAct({ type: 'rate', value: 'new' }); })));
+      if (open1) cardR.appendChild(h('p', { class: 'field-note qc-nogrades', id: 'qc-nogrades', text: t('qc-no-grades') }));
+      el.appendChild(h('div', { class: 'qc-card' + (figs ? ' qc-card--fig' : '') }, cardL, cardR));
       if (open1) qcOpenFoot(el); else qcFoot(el);
     } else if (s.kind === 'question') {
       el.appendChild(qcDots(Gq));
       head = h('h3', { class: 'qc-head', id: 'qc-head', tabindex: '-1', 'data-skill': s.skill, 'data-kind': s.gate ? 'gate' : s.probe ? 'probe' : s.retry ? 'retry' : 'question', text: t(s.retry ? 'qc-turn-again' : 'qc-turn') });   // a second question of the same skill says it is a new one (no verdict)
-      el.appendChild(head);
-      el.appendChild(glMark(h('p', { class: 'diag-problem', id: 'qc-problem', 'data-key': s.key }, problemNodes(s.text, s.textEs)), glData(s.text, [s.skill])));
-      add(el, gdGivenFigs(s.text, s.textEs, el));   // the graph the question tells of
+      // step R6: one card under the trail; with a figure and room, the answer sits beside the figure
+      var qRoot = el, qFigs = gdGivenFigs(s.text, s.textEs, el), qL = h('div', { class: 'qc-card__l' }), qR = h('div', { class: 'qc-card__r' }), qCard = h('div', { class: 'qc-card qc-card--q' + (qFigs ? ' qc-card--fig' : '') }, qL, qR);
+      el.appendChild(qCard);
+      qL.appendChild(head);
+      qL.appendChild(glMark(h('p', { class: 'diag-problem', id: 'qc-problem', 'data-key': s.key }, problemNodes(s.text, s.textEs)), glData(s.text, [s.skill])));
+      add(qL, qFigs);   // the graph the question tells of
+      el = qR;   // (what follows is the answer's side of the card; the foot goes back under the card)
       // step-asking: "In your own words" and "What is it asking?" come first; the answer box opens after them (a plain
       // question, StepCheckAsking.plainCheckup, skips both: its record starts at the work and draws nothing here)
       var AQ = askQc(s), askBox = AQ ? h('div', { class: 'ask ask--qc', id: 'qc-ask', role: 'region', 'aria-label': t('ask-aria'), 'data-stage': AQ.stage }) : null;
@@ -8370,8 +8457,9 @@
       }
       if (AQ && AQ.stage !== 'work') {
         add(el, raSlot('checkup', 'speak-question'));   // "Read the question aloud"
-        qcFoot(el);
-        if (focus && head) head.focus();
+        qcFoot(qRoot);
+        if (endNote && head) head.setAttribute('aria-describedby', 'qc-end-note');
+        if (focus && head) { head.focus(); qcLand(); }
         return;
       }
       // the check-up's proof (step-asking): a question whose worked solution has more than one line asks for a step of the
@@ -8393,26 +8481,47 @@
       el.appendChild(h('div', { class: 'qc-choices' },
         qcBtn('qc-submit', 'btn--primary', 'next', t('diag-submit'), function () { qcAnswer(false); }),
         qcBtn('qc-notsure-yet', 'btn--ghost', 'question', t('diag-skip'), function () { qcAnswer(true); })));
+      el = qRoot;
       qcFoot(el);
     } else if (s.kind === 'anyway') {
+      el.appendChild(qcDots(Gq));
+      var aCard = h('div', { class: 'qc-card qc-card--one' });
+      el.appendChild(aCard);
       head = h('h3', { class: 'qc-head', id: 'qc-head', tabindex: '-1', 'data-skill': s.skill, text: t('qc-anyway') });
-      el.appendChild(head);
-      el.appendChild(h('p', { class: 'qc-ask', text: qcFirstSentence(s.skill) }));
-      add(el, raSlot('checkup', 'speak-card'));
-      el.appendChild(h('div', { class: 'qc-choices' },
+      aCard.appendChild(head);
+      aCard.appendChild(h('p', { class: 'qc-ask', text: qcFirstSentence(s.skill) }));
+      add(aCard, raSlot('checkup', 'speak-card'));
+      aCard.appendChild(h('div', { class: 'qc-choices' },
         qcBtn('qc-yes', 'btn--primary', 'check', t('qc-yes'), function () { qcAct({ type: 'anyway', yes: true }); }),
         qcBtn('qc-skip', 'btn--ghost', 'next', t('qc-skip'), function () { qcAct({ type: 'anyway', yes: false }); })));
       qcFoot(el);
     } else if (s.kind === 'end') {
       // the same line on every path: a miss, "Not sure", "New to me" or a climb that stopped reveal nothing
+      el.appendChild(qcDots(Gq));
+      var eCard = h('div', { class: 'qc-card qc-card--one' });
+      el.appendChild(eCard);
       head = h('h3', { class: 'qc-head', id: 'qc-head', tabindex: '-1', 'data-end': s.branch, text: t('qc-end') });
-      el.appendChild(head);
-      add(el, raSlot('checkup', 'speak-card'));
-      el.appendChild(h('div', { class: 'qc-choices' }, qcBtn('qc-next', 'btn--primary', 'next', t('qc-next'), function () { qcAct({ type: 'next' }); })));
+      eCard.appendChild(head);
+      add(eCard, raSlot('checkup', 'speak-card'));
+      eCard.appendChild(h('div', { class: 'qc-choices' }, qcBtn('qc-next', 'btn--primary', 'next', t('qc-next'), function () { qcAct({ type: 'next' }); })));
       qcFoot(el);
     }
     if (endNote && head) head.setAttribute('aria-describedby', 'qc-end-note');
-    if (focus && head) (openHead || head).focus();
+    if (focus && head) { (openHead || head).focus(); qcLand(); }
+  }
+  // Where the page lands on a new check-up screen (step R6), by its own arithmetic: the trail's top and the screen's
+  // answers (the three choices, or the answer box's buttons) inside the window when they fit together, else the answers
+  // with as much above them as fits. Nothing moves when they are already in view.
+  function qcLand() {
+    var el = $('tree-diag'), scene = el ? el.querySelector(':scope > .qc-scene') : null, card = el ? el.querySelector(':scope > .qc-card') : null;
+    if (!scene || !card || !window.scrollBy || !scene.getClientRects().length) return;
+    var ih = window.innerHeight || document.documentElement.clientHeight, pad = 8;
+    var acts = card.querySelectorAll('.qc-choices button'), last = acts.length ? acts[acts.length - 1] : card;
+    var top = scene.getBoundingClientRect().top, bottom = last.getBoundingClientRect().bottom, first = (acts[0] || card).getBoundingClientRect(), dy = 0;
+    if (top >= 0 && bottom <= ih) return;
+    if (bottom - top <= ih - 2 * pad) dy = top < pad ? top - pad : bottom - (ih - pad);
+    else dy = Math.min(top - pad, Math.max(0, first.bottom - (ih - pad)) || top - pad);
+    if (dy) window.scrollBy(0, Math.round(dy));
   }
   function renderQuickDone(el, focus) {
     var Gq = tree.qc, n = Gq.marked, shown = qcShown();
@@ -8425,8 +8534,9 @@
       clear(title).appendChild(h('span', { class: 'qc-start-point', id: 'qc-start-point', 'data-skill': ssLead, text: t('qc-start-here', { skill: skillName(ssLead) }) }));
       if (n) countLine = h('p', { class: 'qc-done-count', id: 'qc-done-count', text: n > 1 ? t('qc-done-some', { n: n }) : t('qc-done-one') });
     }
-    // the check-up is done: its heading with a few stars beside it (the screen's one drawing, for the eye only)
-    var qcArt = artNode('stars');
+    // the check-up is done: the pin stands at the flag (step R6: the trail is the screen's one drawing), the card under it
+    var qcArt = artNode('stars'), doneRoot = el;
+    if (bandOn()) { el.appendChild(qcDots(Gq, true)); el = h('div', { class: 'qc-card qc-card--one qc-card--done' }); doneRoot.appendChild(el); }
     el.appendChild(qcArt ? h('div', { class: 'look-done' }, title, qcArt) : title);
     if (countLine) el.appendChild(countLine);
     if (Gq.stopped) el.appendChild(h('p', { text: t('qc-stopped') }));
@@ -8557,8 +8667,9 @@
   function qcOpenTabs() { var pg = document.querySelector('.page'); if (pg) pg.classList.toggle('is-opening', qcOpenHolds()); }
   // the one heading: the check-up's name, then what it is for (one name for a screen reader, which hears both first)
   function qcOpenHead() {
+    // (step R6: the name is a small eyebrow and the line under it welcomes; it is still the heading that takes the focus)
     return h('h3', { class: 'qc-open', id: 'qc-open-title', tabindex: '-1' },
-      h('span', { class: 'qc-open__name', text: t('qc-title') }), h('span', { class: 'sr-only', text: ': ' }),
+      h('span', { class: 'qc-open__name eyebrow', text: t('qc-title') }), h('span', { class: 'sr-only', text: ': ' }),
       h('span', { class: 'qc-open__why', id: 'qc-open-why', text: t('qc-open-why') }));
   }
   // the first card's foot: "I have a save code" (quiet), and the save box under it while it is open
@@ -9606,6 +9717,7 @@
     var sf = hoReady() ? hoStudentFlag() : false;
     if (sf) el.appendChild(h('p', { class: 'ho-flag', role: 'note', text: t(sf.key, { n: sf.n || (hoConfig().sameMistake || {}).times }) }));
     if (LINK.on && LINK.stage === 'end') return;   // K23: the set's end screen holds the one card
+    if (ssHasTab() && bandOn() && !state.hoOpen) return;   // step R6: while a session has the tab the card waits for its closing screen ("Card for your teacher" appears only at the end)
     if (!finished && !state.session.checks && !state.hoOpen) return;
     var open = !!state.hoOpen;
     el.appendChild(h('button', { type: 'button', class: 'btn btn--ghost ho-show', id: 'ho-show', 'aria-expanded': open ? 'true' : 'false', 'aria-controls': open ? 'ho-card' : null,
@@ -11269,8 +11381,13 @@
     var W = ssWay(), v = ssView(), on = !!v && (v.phase === 'running' || v.phase === 'done');
     var head = $('ss-head'), stage = $('ss-stage');
     if (!head) { head = h('div', { class: 'ss-head', id: 'ss-head' }); stage = h('div', { class: 'ss-stage', id: 'ss-stage', hidden: true }); box.appendChild(head); box.appendChild(stage); }
-    var a = document.activeElement, keep = a && a.id && head.contains(a) ? a.id : null;
+    var a = document.activeElement, keep = a && a.id && (head.contains(a) || ($('ss-notes') && $('ss-notes').contains(a))) ? a.id : null;
     clear(head);
+    // step R6: a running session has the page, in one centred column (src/style.css .page.is-session); its notes at the
+    // top of the sheet are drawn again with the head
+    var ssPage = document.querySelector('.page'), ssNotes = $('ss-notes');
+    if (ssPage) ssPage.classList.toggle('is-session', on && bandOn());
+    if (ssNotes) { clear(ssNotes); ssNotes.hidden = true; }
     if ($('pick-panel')) $('pick-panel').hidden = coreOn() ? corePickHidden() : on || rgOn();   // core: one rule (corePickHidden). The session has the tab: the picker comes back with "Stop for now" (a "Regents practice" set takes its place too: rgRender)
     box.hidden = !W.way || ssLinkQuiet(on);
     box.setAttribute('data-mode', on ? 'run' : W.way || 'none');
@@ -11464,25 +11581,43 @@
   // the progress line: the steps that will really happen, each with its state in words as well as its mark
   function ssLine(v) {
     var ol = h('ol', { class: 'ss-line', id: 'ss-line', 'aria-label': t('ss-line-aria', { n: v.lineAt || v.lineOf, m: v.lineOf, step: v.lineStep && SS.keys.steps[v.lineStep] ? t(SS.keys.steps[v.lineStep]) : '' }) });
+    // step R6: the Practice stop shows its problems as small dots (walked, here, ahead), for the eye; the heading says
+    // the count in words ("Problem 1 of 4")
+    var probs = SSN.st && SSN.st.problems ? SSN.st.problems : [], cur = v.problem ? v.problem.key : null;
     v.line.forEach(function (x) {
+      var dots = null;
+      if (x.id === 'practice' && probs.length > 1 && bandOn()) {
+        dots = h('span', { class: 'ss-line__count', 'aria-hidden': 'true', 'data-n': String(probs.length) });
+        probs.forEach(function (pb) { dots.appendChild(h('span', { class: 'ss-line__dot is-' + (x.state === 'done' || pb.status !== 'todo' ? 'done' : x.state === 'now' && pb.key === cur ? 'now' : 'todo') })); });
+      }
       ol.appendChild(h('li', { class: 'ss-line__step is-' + x.state, 'data-step': x.id, 'data-state': x.state, 'aria-current': x.state === 'now' ? 'step' : null },
         // (step R5: the last stop, "Done", gets its tick once the session is there)
         iconAs(x.state === 'done' || (x.id === 'done' && x.state === 'now') ? 'check' : x.state === 'now' ? 'current' : 'pending', 'ss-line__mark'), h('span', { class: 'ss-line__name', text: t(x.key) }),
-        h('span', { class: 'sr-only', text: ' (' + t('ss-line-' + x.state) + ')' })));
+        h('span', { class: 'sr-only', text: ' (' + t('ss-line-' + x.state) + ')' }), dots));
     });
     return ol;
   }
+  // "Trail", step R6: the running session's head is ONE row, the session bar: the step's heading, the trail with its
+  // stops (ssLine) and "Stop for now". It stays in view while the sheet scrolls (src/style.css). What a step has to say
+  // (line 1 done for you, the mixed problem's note, the last question's two lines, a change of pace) is not in the bar:
+  // on a step with a sheet it sits at the top of the sheet (#ss-notes), else under the bar.
   function ssHeadRun(head, v) {
-    head.appendChild(ssLine(v));
-    if (v.phase === 'done') return;   // the closing screen has its own heading, in the stage
+    var bar = h('div', { class: 'ss-bar', id: 'ss-bar', 'data-step': v.phase === 'done' ? 'done' : v.step }), notes = $('ss-notes');
+    head.appendChild(bar);
+    if (v.phase === 'done') { bar.appendChild(ssLine(v)); return; }   // the closing screen has its own heading, in the stage
     var P = v.problem, isProblem = v.step === 'practice' || v.step === 'mixed';
-    var words = v.step === 'learn' ? t('ss-learn-title') : isProblem ? t('ss-step-practice') + ': ' + t('ss-count', { n: v.n, m: v.m }) : t(SS.keys.steps[v.step] || 'ss-aria');
-    head.appendChild(h('h2', { class: 'ss-title', id: 'ss-step-title', tabindex: '-1', 'data-step': v.step, 'data-key': P ? P.key : null, 'data-skill': P ? P.skill : v.target, text: words }));
-    if (v.step === 'mixed') head.appendChild(h('p', { class: 'ss-note', id: 'ss-mixed-note', text: t('ss-mixed-note') }));
-    if (isProblem && P.finish && SSN.given[P.key] && !P.finished && state.prefilled[0] && ssOnSheet()) head.appendChild(h('p', { class: 'ss-note', id: 'ss-finish-note', text: t('fd-partial-start') }));
+    var title = h('h2', { class: 'ss-title', id: 'ss-step-title', tabindex: '-1', 'data-step': v.step, 'data-key': P ? P.key : null, 'data-skill': P ? P.skill : v.target });
+    // (a problem's heading in two parts, "Practice: " and "Problem 1 of 4": a phone's bar shows the second)
+    if (isProblem) { title.appendChild(h('span', { class: 'ss-title__step', text: t('ss-step-practice') + ': ' })); title.appendChild(h('span', { class: 'ss-title__count', text: t('ss-count', { n: v.n, m: v.m }) })); }
+    else title.textContent = v.step === 'learn' ? t('ss-learn-title') : t(SS.keys.steps[v.step] || 'ss-aria');
+    bar.appendChild(title);
+    bar.appendChild(ssLine(v));
+    var onSheet = ssOnSheet() && !!notes && bandOn(), host = onSheet ? notes : head;
+    if (v.step === 'mixed') host.appendChild(h('p', { class: 'ss-note', id: 'ss-mixed-note', text: t('ss-mixed-note') }));
+    if (isProblem && P.finish && SSN.given[P.key] && !P.finished && state.prefilled[0] && ssOnSheet()) host.appendChild(h('p', { class: 'ss-note', id: 'ss-finish-note', text: t('fd-partial-start') }));
     if (v.step === 'exit' && v.exit && !v.exit.decided) {
-      head.appendChild(h('p', { class: 'ss-note', id: 'ss-exit-intro', text: t('ss-exit-intro') }));
-      head.appendChild(h('p', { class: 'field-note ss-note', id: 'ss-exit-nohelp', text: t('ss-exit-nohelp') }));
+      host.appendChild(h('p', { class: 'ss-note', id: 'ss-exit-intro', text: t('ss-exit-intro') }));
+      host.appendChild(h('p', { class: 'field-note ss-note', id: 'ss-exit-nohelp', text: t('ss-exit-nohelp') }));
     }
     var acts = h('div', { class: 'ss-acts' });
     // (on "One more on your own" the way on, "Finish today's session", sits by the Check button: ssRenderSure)
@@ -11495,15 +11630,16 @@
     // (on Learn, "Stop for now" goes after the lesson, beside its way on: the presentation review, it sat between the
     // heading and the lesson)
     if (v.canStop && v.step !== 'learn') acts.appendChild(ssBtn('ss-stop', 'btn--quiet', t('ss-stop'), ssStop, 'pause'));
-    if (acts.firstChild) head.appendChild(acts);
+    if (acts.firstChild) bar.appendChild(acts);
     var O = ssPaceOffer();
     if (O) {
       var note = 'ss-pace-note' + (O.kind === 'which' ? '-which' : '') + (O.why === 'slips' ? '-slips' : '');
       var go = ssBtn('ss-pace-go', 'btn--ghost', t(O.kind === 'which' ? 'ss-pace-which' : 'ss-pace-find'), ssPaceGo, 'swap');
       go.setAttribute('aria-describedby', 'ss-pace-note');
-      head.appendChild(h('div', { class: 'ss-pace', id: 'ss-pace', 'data-kind': O.kind, 'data-why': O.why },
+      host.appendChild(h('div', { class: 'ss-pace', id: 'ss-pace', 'data-kind': O.kind, 'data-why': O.why },
         h('p', { class: 'ss-note ss-pace__note', id: 'ss-pace-note', text: t(note) }), h('div', { class: 'ss-acts' }, go)));
     }
+    if (notes) notes.hidden = !notes.firstChild;
   }
   // ---- a change of pace (the December 2026 review, proposal 3.4): between two practice problems, or after two checks
   // in a row that flag a line on one, a quiet offer of "Find the mistake" on the session's skill (else "Which move comes
@@ -11619,6 +11755,8 @@
     if (L || idea.length) add(stage, raSlot('session', L && idea.length ? 'speak-learn' : idea.length ? 'speak-idea' : 'speak-example'));   // "Read the idea and the example aloud"
     if (idea.length) {
       var sk = tree.cat && tree.cat.byId ? tree.cat.byId[plan.target] : null, data = !!(sk && glReady() && GL.dataSkill(sk));
+      // step R6: the lesson's two parts are named, "The idea" and "An example"
+      if (bandOn()) stage.appendChild(h('p', { class: 'eyebrow ss-learn__label', id: 'ss-idea-label', text: t('ss-learn-idea') }));
       var ul = h('ul', { class: 'ss-idea', id: 'ss-idea', 'data-skill': plan.target }), seen = {};
       idea.forEach(function (pieces, i) {
         // the line's words in a paragraph of its own, so a math word's card opens inside the list item, not in the list
@@ -11635,6 +11773,7 @@
         try { Pk = pr ? S.analyzeProblem(pr.target || pr.text) : null; } catch (e) { Pk = null; }
         return Pk && Pk.ok ? Pk : null;
       }).filter(function (x) { return !!x; });
+      if (bandOn()) stage.appendChild(h('p', { class: 'eyebrow ss-learn__label', id: 'ss-example-label', text: t(L.balanced && L.items.length > 1 ? 'ss-learn-examples' : 'ss-learn-example') }));
       (L.balanced ? L.items : [L.items[L.at]]).forEach(function (ex) { exSeenNote(ex); stage.appendChild(exampleCard(ex, { skill: L.skill, against: against, where: 'learn' })); });
     }
     var lv = ssView();

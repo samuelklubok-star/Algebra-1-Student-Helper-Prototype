@@ -185,7 +185,10 @@
     // same day's rule "not like a standardized test": no counts or minutes (soft dots and one quiet qc-dots- line for a
     // screen reader), "Try this one" (qc-turn), "Your answer" (qc-answer-aria, qc-prompt)
     'qc-title': 'Quick check-up',
-    'qc-open-why': 'A few cards to find where you start.',
+    'qc-open-why': 'Welcome! A few cards find where you start.',
+    'qc-can-sub': 'You’ll try one.', 'qc-not-sure-sub': 'That’s okay.', 'qc-new-sub': 'Good to know.',
+    'qc-no-grades': 'No grades here. Your answers pick the skill you start on.',
+    'ss-learn-idea': 'The idea', 'ss-learn-example': 'An example', 'ss-learn-examples': 'Examples',
     'qc-open-code': 'I have a save code',
     'qc-dots-start': 'Just getting started.', 'qc-dots-mid': 'You’re partway through.', 'qc-dots-end': 'Almost done.',
     'qc-prompt': 'Type just the answer.', 'qc-answer-aria': 'Your answer',
@@ -1960,7 +1963,10 @@
     'diag-close': 'Ver mi árbol',
     'qc-aria': 'Chequeo rápido',
     'qc-title': 'Chequeo rápido',
-    'qc-open-why': 'Unas tarjetas para ver dónde empiezas.',
+    'qc-open-why': '¡Hola! Unas tarjetas para ver dónde empiezas.',
+    'qc-can-sub': 'Vas a probar uno.', 'qc-not-sure-sub': 'Está bien.', 'qc-new-sub': 'Bueno saberlo.',
+    'qc-no-grades': 'Aquí no hay calificaciones. Tus respuestas eligen la habilidad con la que empiezas.',
+    'ss-learn-idea': 'La idea', 'ss-learn-example': 'Un ejemplo', 'ss-learn-examples': 'Ejemplos',
     'qc-open-code': 'Ya tengo un código',
     'qc-dots-start': 'Apenas empiezas.', 'qc-dots-mid': 'Vas a mitad de camino.', 'qc-dots-end': 'Ya casi terminas.',
     'qc-prompt': 'Escribe solo la respuesta.', 'qc-answer-aria': 'Tu respuesta',

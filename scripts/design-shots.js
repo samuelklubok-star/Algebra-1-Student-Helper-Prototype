@@ -370,10 +370,10 @@ async function sessionToEnd(page, budgetMs, stopAt) {
 const S = [];
 const add = (s) => S.push(Object.assign({ looks: DEFAULT_LOOKS, opts: {} }, s));
 
-add({ name: 'checkup-first', screen: 'Skill tree tab, opening check-up', state: 'the opening quick check-up\'s first card (no tabs, no skip)',
+add({ name: 'checkup-first', landed: true, screen: 'Skill tree tab, opening check-up', state: 'the opening quick check-up\'s first card (no tabs, no skip)',
   how: 'page load (diagnostic.openOnLoad as built)', opts: { openCheckup: true },
   run: async (page) => { await page.waitForSelector('#qc-open-title'); } });
-add({ name: 'checkup-question', screen: 'Skill tree tab, opening check-up', state: 'the question after "I can do this" (with the asking steps, as built)',
+add({ name: 'checkup-question', landed: true, screen: 'Skill tree tab, opening check-up', state: 'the question after "I can do this" (with the asking steps, as built)',
   how: 'page load, #qc-can on each card until the question shows (the first card is a warm-up)', opts: { openCheckup: true },
   run: async (page) => {
     await page.waitForSelector('#qc-can');
@@ -381,7 +381,7 @@ add({ name: 'checkup-question', screen: 'Skill tree tab, opening check-up', stat
     for (let i = 0; i < 6 && await page.$('#qc-can'); i++) { await page.click('#qc-can'); await page.waitForTimeout(150); }
     await page.waitForSelector('#qc-answer, #qc-notsure-yet');
   } });
-add({ name: 'checkup-done', screen: 'Skill tree tab, opening check-up', state: 'the check-up\'s done screen ("Your starting point")',
+add({ name: 'checkup-done', landed: true, screen: 'Skill tree tab, opening check-up', state: 'the check-up\'s done screen ("Your starting point")',
   how: 'page load, then #qc-new on every card (#qc-notsure-yet / #qc-skip / #qc-next where those show) until #qc-done', opts: { openCheckup: true },
   run: async (page) => { await page.waitForSelector('#qc-can'); await checkupToDone(page); } });
 
@@ -453,11 +453,29 @@ add({ name: 'tree-drawer', focus: '#tree-details', screen: 'Skill tree tab', sta
     await page.waitForSelector('#tree-details'); await page.waitForTimeout(300);
   } });
 
-add({ name: 'session-learn', screen: 'Practice tab, "Today\'s session"', state: 'today\'s session started: its Learn step', how: 'NO_OPEN_CHECKUP; #ss-start',
+add({ name: 'session-learn', landed: true, screen: 'Practice tab, "Today\'s session"', state: 'today\'s session started: its Learn step', how: 'NO_OPEN_CHECKUP; #ss-start',
   run: async (page) => { await page.click('#ss-start'); await page.waitForSelector('#ss-line'); await page.waitForTimeout(300); } });
-add({ name: 'session-closing', focus: '#ss-close-title', screen: 'Practice tab, "Today\'s session"', state: 'today\'s session\'s closing screen', how: 'NO_OPEN_CHECKUP + NO_ASKING (its story problems go straight to the sheet); #ss-start; each step: #ss-learn-go / #ss-next / #ss-finish, or the bank solution typed + Check + #ss-next-fb, until #ss-close-title (90 s budget)',
+add({ name: 'session-closing', landed: true, focus: '#ss-close-title', screen: 'Practice tab, "Today\'s session"', state: 'today\'s session\'s closing screen', how: 'NO_OPEN_CHECKUP + NO_ASKING (its story problems go straight to the sheet); #ss-start; each step: #ss-learn-go / #ss-next / #ss-finish, or the bank solution typed + Check + #ss-next-fb, until #ss-close-title (90 s budget)',
   opts: { noAsking: true }, run: async (page) => { await page.click('#ss-start'); await page.waitForSelector('#ss-line'); await sessionToEnd(page, 90000); } });
 
+// step R6: the check-up's graph card and its question (the quick check-up started on the graphs chain, for the picture),
+// a session's practice problem under its bar, the last question, and a "Quick review" question
+const GRAPH_FIRST = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckTreeConfig"); let c; Object.defineProperty(window, "StepCheckTreeConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.diagnostic && v.diagnostic.quick) v.diagnostic.quick.branches = ["linear-functions", "functions"]; if (prev && prev.set) prev.set(v); else c = v; } }); })();';
+add({ name: 'checkup-graph', landed: true, screen: 'Skill tree tab, opening check-up', state: 'a check-up card with a graph (the first card when the check-up starts on the graphs chain)',
+  how: 'page load with diagnostic.quick.branches = ["linear-functions", "functions"] (for the picture)', opts: { openCheckup: true, init: GRAPH_FIRST },
+  run: async (page) => { await page.waitForSelector('#qc-can'); await page.waitForSelector('#tree-diag svg.vz--given', { timeout: 8000 }); await page.waitForTimeout(200); } });
+add({ name: 'checkup-graph-question', landed: true, screen: 'Skill tree tab, opening check-up', state: 'the graph card\'s question after "I can do this"',
+  how: 'as checkup-graph, then #qc-can', opts: { openCheckup: true, init: GRAPH_FIRST },
+  run: async (page) => { await page.waitForSelector('#qc-can'); await page.click('#qc-can'); await page.waitForSelector('#qc-notsure-yet, #qc-ask'); await page.waitForTimeout(300); } });
+add({ name: 'session-practice', landed: true, screen: 'Practice tab, "Today\'s session"', state: 'a session\'s first practice problem under the session\'s bar (nothing checked yet)',
+  how: 'NO_OPEN_CHECKUP + NO_ASKING; #ss-start; #ss-learn-go', opts: { noAsking: true },
+  run: async (page) => { await page.click('#ss-start'); await page.waitForSelector('#ss-learn-go'); await page.click('#ss-learn-go'); await page.waitForSelector('#ss-step-title[data-step="practice"]'); await page.waitForTimeout(400); } });
+add({ name: 'session-exit', landed: true, screen: 'Practice tab, "Today\'s session"', state: 'the session\'s last question, "One more on your own" (nothing checked yet)',
+  how: 'as session-closing, stopped when the step is "exit"', opts: { noAsking: true },
+  run: async (page) => { await page.click('#ss-start'); await page.waitForSelector('#ss-line'); await sessionToEnd(page, 90000, '#ss-step-title[data-step="exit"]'); await page.waitForTimeout(400); } });
+add({ name: 'review-question', landed: true, screen: 'Skill tree tab, "Quick review"', state: 'a "Quick review" question (a save code with 10 done skills loaded)',
+  how: 'NO_OPEN_CHECKUP; save code ' + CODE_10 + ' loaded on the tree tab; #rv-start',
+  run: async (page) => { await loadCode(page, CODE_10); await page.waitForSelector('#rv-start', { timeout: 8000 }); await page.click('#rv-start'); await page.waitForSelector('#rv-answer'); await page.waitForTimeout(300); } });
 // step R5: a problem solved inside the session (the band, the session's own Next under it)
 add({ name: 'session-solved', landed: true, focus: '#feedback-body .solved-band', screen: 'Practice tab, "Today\'s session"', state: 'a problem solved inside today\'s session: the solved band with the session\'s Next under it',
   how: 'as session-closing, stopped at the first solved problem (.solved-band with #ss-next-fb)', opts: { noAsking: true },
@@ -496,7 +514,7 @@ add({ name: 'find-picked', focus: '#find-msg', screen: 'Practice tab, "Find the 
     await page.waitForTimeout(400);
   } });
 
-add({ name: 'regents', focus: '#rg-title', screen: 'Practice tab, Regents practice', state: 'a Regents practice question', how: 'NO_OPEN_CHECKUP; save code ' + CODE_10 + ' (10 done skills) loaded on the tree tab; #rg-start',
+add({ name: 'regents', landed: true, focus: '#rg-title', screen: 'Practice tab, Regents practice', state: 'a Regents practice question', how: 'NO_OPEN_CHECKUP; save code ' + CODE_10 + ' (10 done skills) loaded on the tree tab; #rg-start',
   run: async (page) => { await loadCode(page, CODE_10); await openDetails(page, 'tree-more'); await page.waitForSelector('#rg-start', { state: 'attached' }); await page.click('#rg-start'); await page.waitForSelector('#rg-title'); await page.waitForTimeout(300); } });
 add({ name: 'display', screen: 'header, Display panel', state: 'the Display panel open', how: 'NO_OPEN_CHECKUP; #display-toggle',
   run: async (page) => { await page.click('#display-toggle'); await page.waitForSelector('#dp-title'); } });

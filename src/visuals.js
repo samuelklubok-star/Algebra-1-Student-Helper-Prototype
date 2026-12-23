@@ -1840,9 +1840,17 @@
       if (Math.round(pts[i].x) !== pts[i].x || Math.round(pts[i].y) !== pts[i].y || Math.abs(pts[i].x) > C.maxCoord || Math.abs(pts[i].y) > C.maxCoord) return refuse('plotExample', 'shape');
     }
     var xr = rangeAround(pts.map(function (p) { return p.x; }), C.minSpan), yr = rangeAround(pts.map(function (p) { return p.y; }), C.minSpan);
-    var cell = Math.min(C.cell, (W - 2 * PAD) / (xr[1] - xr[0]), C.maxHeight / (yr[1] - yr[0])), gw = cell * (xr[1] - xr[0]), gh = cell * (yr[1] - yr[0]);
-    var x0 = PAD + Math.max(0, (W - 2 * PAD - gw) / 2), y0 = PAD, g = grid(x0, y0, gw, gh, xr, yr), shapes = [], txt = [{ key: 'vz-plot' }];
+    // step R6: the grid reads as a grid: a number at every line along its left and bottom edges (outside the frame, so
+    // they never sit on an arrow's label) and the axes' names. They are the grid's own numbers, not words of the scene.
+    var mL = 20, mB = 16;
+    var cell = Math.min(C.cell, (W - 2 * PAD - mL) / (xr[1] - xr[0]), C.maxHeight / (yr[1] - yr[0])), gw = cell * (xr[1] - xr[0]), gh = cell * (yr[1] - yr[0]);
+    var x0 = PAD + mL + Math.max(0, (W - 2 * PAD - mL - gw) / 2), y0 = PAD, g = grid(x0, y0, gw, gh, xr, yr), shapes = [], txt = [{ key: 'vz-plot' }];
     axes(shapes, g, x0, y0, gw, gh, xr, yr);
+    for (var tx = Math.ceil(xr[0]); tx <= xr[1]; tx++) shapes.push(text(g.X(tx), y0 + gh + 10, fmt(tx), 'vz-tick__label'));
+    // (the stylesheet centres these labels on their point: each is placed by its middle)
+    for (var ty = Math.ceil(yr[0]); ty <= yr[1]; ty++) shapes.push(text(x0 - 11, g.Y(ty), fmt(ty), 'vz-tick__label'));
+    shapes.push(text(x0 + gw - 9, g.Y(0) - 9, 'x', 'vz-axis__name'));
+    shapes.push(text(g.X(0) + 9, y0 + 9, 'y', 'vz-axis__name'));
     pts.forEach(function (p) {
       if (p.x === 0 && p.y === 0) { txt.push({ key: 'vz-plot-origin' }); return; }
       txt.push({ key: 'vz-plot-point', params: { x: p.xs, y: p.ys } });
@@ -1854,9 +1862,10 @@
       }
       if (p.y !== 0) {
         shapes = shapes.concat(arrow(g.X(p.x), g.Y(0), g.X(p.x), g.Y(p.y), 'vz-step'));
-        // beside the arrow, away from the y axis (the other side when the panel ends there); about 32 px each way of its middle
-        var vx = g.X(p.x) + (p.x < 0 ? -38 : 38);
-        if (vx + 32 > W - PAD || vx - 32 < PAD) vx = g.X(p.x) + (p.x < 0 ? 38 : -38);
+        // beside the arrow, away from the y axis (the other side when the panel ends there); about 40 px each way of its
+        // middle (step R6: "down 6" ran over the panel's right edge; the room is counted for the longest words)
+        var vx = g.X(p.x) + (p.x < 0 ? -44 : 44);
+        if (vx + 40 > W - PAD || vx - 40 < PAD) vx = g.X(p.x) + (p.x < 0 ? 44 : -44);
         shapes.push(text(vx, g.Y(p.y / 2), String(Math.abs(p.y)), 'vz-step__label', { key: p.y > 0 ? 'vz-plot-lab-up' : 'vz-plot-lab-down' }));
         txt.push({ key: p.y > 0 ? 'vz-plot-go-up' : 'vz-plot-go-down', params: { n: String(Math.abs(p.y)) } });
       }
@@ -1866,7 +1875,7 @@
       // each point's own label past its arrow; (0, 0) only a dot where the axes cross (its words say so), clear of the labels
       if (p.x !== 0 || p.y !== 0) shapes.push(text(g.X(p.x), g.Y(p.y) + (p.y < 0 ? 14 : -12), '(' + p.xs + ', ' + p.ys + ')', 'vz-point__label'));
     });
-    return { ok: true, model: 'plotExample', width: W, height: y0 + gh + PAD, shapes: shapes, text: txt, labels: [], points: pts.map(function (p) { return { x: p.x, y: p.y }; }) };
+    return { ok: true, model: 'plotExample', width: W, height: y0 + gh + mB + PAD, shapes: shapes, text: txt, labels: [], points: pts.map(function (p) { return { x: p.x, y: p.y }; }) };
   }
 
   // ------------------------------------------------------------------ the later units (December 2026 review, 2.5)
