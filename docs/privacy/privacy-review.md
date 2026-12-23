@@ -968,6 +968,19 @@ the class totals hold skill numbers, ids and counts as before, never a name, so 
 
 **What it shows the teacher:** the long names, as before.
 
+## "Find a skill" reads what students type (step Q11, December 2026)
+
+The search box on the skill tree now understands a student's own words, in English and Spanish.
+
+**What stays in memory, for the visit only:** what is typed stays in the box and is gone when a result is pressed, the box is
+cleared or the page is reloaded. It is compared with the skill names, their descriptions and a short list of other words,
+all of them inside the page. No list of past searches is made.
+
+**What is sent:** nothing. The words are not in the page's address either (that names only the skill or region opened).
+
+**What it shows the teacher:** nothing. A student may type anything into the box, a name too, so searches are never counted
+or shown.
+
 ## Risks and what was done about them
 
 | Risk | What the prototype does | What is left |

@@ -512,23 +512,206 @@
     });
     return out;
   }
-  function search(M, text, max) {
+  // The audit page's box (and the plain part of the student's): the text as typed, inside a name or an id.
+  function searchNames(M, text, max) {
     var q = norm(text).replace(/^\s+|\s+$/g, '');
     if (!q) return [];
     var hits = [];
     M.ids.forEach(function (id) {
-      var s = M.skills[id], names = [s.name, s.nameEn, s.short, s.shortEn].filter(Boolean).map(norm), score = -1;   // the card's name and the long one, in the page's language and in English
-      names.forEach(function (n) {
-        if (n.indexOf(q) === 0) score = Math.max(score, 3);
-        else if (new RegExp('(^|[^a-z0-9])' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(n)) score = Math.max(score, 2);
-        else if (n.indexOf(q) >= 0) score = Math.max(score, 1);
-      });
+      var score = nameHolds(M.skills[id], q);
       if (score < 0 && id.indexOf(q) >= 0) score = 0;
       if (score >= 0) hits.push({ id: id, score: score });
     });
-    hits.sort(function (a, b) { return b.score - a.score || M.regions[M.skills[a.id].unit].index - M.regions[M.skills[b.id].unit].index || M.skills[a.id].depth - M.skills[b.id].depth || M.skills[a.id].order - M.skills[b.id].order; });
-    return hits.slice(0, max || M.C.searchResults).map(function (h) { return h.id; });
+    return byScore(M, hits).slice(0, max || M.C.searchResults).map(function (h) { return h.id; });
   }
+  // the names a skill goes by: in the page's language and in English, the long ones and the short ones (step Q16)
+  function namesOf(s) { return [s.name, s.nameEn, s.short, s.shortEn].filter(Boolean); }
+  // 3: a name starts with q; 2: a word of it does; 1: q is inside it; -1: not there
+  function nameHolds(s, q) {
+    var at = new RegExp('(^|[^a-z0-9])' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    return Math.max.apply(null, namesOf(s).map(norm).map(function (n) { return n.indexOf(q) === 0 ? 3 : at.test(n) ? 2 : n.indexOf(q) >= 0 ? 1 : -1; }));
+  }
+  // the best first; the same score: from the bottom of the map up, as a student meets them
+  function byScore(M, hits) {
+    return hits.sort(function (a, b) { return b.score - a.score || M.regions[M.skills[a.id].unit].index - M.regions[M.skills[b.id].unit].index || M.skills[a.id].depth - M.skills[b.id].depth || M.skills[a.id].order - M.skills[b.id].order; });
+  }
+
+  // The student's "Find a skill" (step Q11). What students type is seldom a piece of a skill's name: "adding negative
+  // numbers", "percent off", "how to solve for x", "ecuasiones". find(M, text) reads the text word by word against every
+  // skill's names, its description, its region's name and the short list of other words (C.find.synonyms), in the page's
+  // language and in the other one:
+  //  - a word matches itself, another form of itself ("slopes", "factoring", "sumar" / "suma"), the start of a word, a
+  //    longer relative ("multiplication" / "multiply") and, when nothing else fits it, a word one letter off
+  //  - math matches the math in a description, the same or of the same shape ("y=mx+b"; "2x+3=11" as "3x + 5 = 20")
+  //  - words that say nothing ("how", "find", "problems"; C.find.skip) never have to match
+  // It gives { ids, regions, near }: the skills where every word matches, the best first, and the regions whose name does.
+  // When no skill has them all, near is true and ids are the closest ones (the page says that nothing matched exactly).
+  // Words only: ids in, ids out; nothing is kept or sent.
+  // one of a thing, by the page's two languages; then what is left of a word without its ending (never shown to anyone)
+  function oneEn(w) { return w.length > 4 && /ies$/.test(w) ? w.replace(/ies$/, 'y') : w.length > 3 ? w.replace(/([^sui])s$/, '$1') : w; }
+  function oneEs(w) { return w.length > 4 ? w.replace(/ces$/, 'z').replace(/([nlrdj])es$/, '$1').replace(/([aeiou])s$/, '$1') : w; }
+  function stemEn(w) {
+    w = oneEn(w);
+    w = w.length > 5 ? w.replace(/ing$/, '') : w;
+    w = w.length > 4 ? w.replace(/(ed|ion)$/, '') : w;
+    return w.length > 2 ? w.replace(/([b-df-hj-np-tv-z])\1$/, '$1').replace(/e$/, '') : w;
+  }
+  function stemEs(w) {
+    w = oneEs(w);
+    var cut = w.length > 4 ? w.replace(/(ando|iendo|ar|er|ir|ado|ada|ido|ida)$/, '') : w;
+    return cut.length > 2 && cut !== w ? cut : w.length > 3 ? w.replace(/[aeo]$/, '') : w;
+  }
+  // math written one way: "y = mx + b", "x²" and "2x − 5" as y=mx+b, x^2 and 2x-5
+  function plainMath(t) {
+    return norm(t).replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, function (m) { return '^' + m.split('').map(function (c) { return '⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c); }).join(''); }).replace(/−/g, '-').replace(/[×·]/g, '*').replace(/÷/g, '/');
+  }
+  // the text cut in two: its math (runs of pieces with no word between them) and its other words
+  function readText(text) {
+    var out = { runs: [], words: [] }, run = '', parts = plainMath(text).replace(/%/g, ' % ').split(/\s+/);
+    var SIGN = /[-+*\/=<>≤≥]/, end = function () { if (/[a-z0-9]/.test(run) && /[^a-z0-9]/.test(run)) out.runs.push(run); else if (run) add(run); run = ''; };
+    var add = function (p) { (p.replace(/(n)['’](t)\b/g, '$1$2').match(/[a-z0-9]+|[%√<>≤≥]/g) || []).forEach(function (w) { out.words.push(w); }); };
+    parts.forEach(function (p, i) {
+      var bare = p.replace(/[.,;:?!"“”¿¡]+$/, ''), near = SIGN.test(run.slice(-1)) || (/^[-+*\/=<>≤≥]/.test(parts[i + 1] || ''));
+      var math = bare && !/[a-z]{3}/.test(bare) && !/["“”,;]/.test(bare) && (/^[a-z]+$/.test(bare) ? near : /[0-9^=<>≤≥+*\/()|√-]/.test(bare) && !/^\d+$/.test(bare) || (/^\d+$/.test(bare) && near));
+      if (math) run += bare; else { end(); add(p); }
+      if (bare !== p) end();
+    });
+    end();
+    return out;
+  }
+  // the shape of a run of math: any number, any letter, plus or minus, any order sign
+  function shapeOf(run) {
+    return run.replace(/(\^?)\d+(\.\d+)?/g, function (m, up) { return up ? m : '#'; }).replace(/[a-z]/g, 'x').replace(/[<>≤≥]=?/g, '<').replace(/-/g, '+').replace(/(^|[=<(])\+/g, '$1');
+  }
+  // letters between two words: 0 the same, 1 one letter off (missing, extra, changed or two swapped), up to `most`
+  function lettersOff(a, b, most) {
+    if (Math.abs(a.length - b.length) > most) return most + 1;
+    var prev2 = null, prev = [], i, j;
+    for (j = 0; j <= b.length; j++) prev[j] = j;
+    for (i = 1; i <= a.length; i++) {
+      var row = [i];
+      for (j = 1; j <= b.length; j++) {
+        row[j] = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1));
+        if (prev2 && a.charAt(i - 1) === b.charAt(j - 2) && a.charAt(i - 2) === b.charAt(j - 1)) row[j] = Math.min(row[j], prev2[j - 2] + 1);
+      }
+      prev2 = prev; prev = row;
+    }
+    return prev[b.length];
+  }
+  function word(w) { return { w: w, one: { en: oneEn(w), es: oneEs(w) }, en: stemEn(w), es: stemEs(w) }; }
+  function sameWord(q, v) { return q.w === v.w || (v.lang ? q[v.lang] === v[v.lang] : q.en === v.en || q.es === v.es); }
+  // every word of the map once ({ w, its two stems, lang, at: { skill id or '#region': how much it counts there } }), the
+  // runs of math of each skill, and the other words with what they stand for. Made at the first search, kept with the model.
+  function findIndex(M) {
+    if (M.findIndex) return M.findIndex;
+    var F = M.C.find, all = {}, list = [], es = M.data.skillsEs || {}, other = M.lang === 'es' ? 'en' : 'es', X = { words: list, runs: {}, says: [] };
+    var put = function (text, lang, to, much) {
+      readText(text).words.forEach(function (w) {
+        var k = lang + ':' + w, v = all[k];
+        if (!v) { v = all[k] = word(w); v.lang = lang; v.at = {}; list.push(v); }
+        to.forEach(function (id) { v.at[id] = Math.max(v.at[id] || 0, much); });
+      });
+    };
+    M.ids.forEach(function (id) {
+      var s = M.skills[id], e = es[id] || {};
+      [s.name, s.short].forEach(function (n) { if (n) put(n, M.lang, [id], F.where.name); });
+      (other === 'en' ? [s.nameEn, s.shortEn] : [e.name, e.shortName]).forEach(function (n) { if (n) put(n, other, [id], F.where.english); });
+      put(s.desc, M.lang, [id], F.where.desc);
+      X.runs[id] = readText(s.desc).runs.concat(readText(s.name).runs, s.short ? readText(s.short).runs : []);
+    });
+    M.units.forEach(function (u) {
+      var R = M.regions[u], names = M.data.branchNames || {};
+      put(R.name, M.lang, R.skills, F.where.region); put(R.name, M.lang, ['#' + u], 1);
+      if ((names[other] || {})[u]) put(names[other][u], other, ['#' + u], 1);
+    });
+    F.synonyms.forEach(function (e) {
+      e.say.split('|').forEach(function (say) { var r = readText(say); X.says.push({ words: r.words.map(word), run: r.runs[0] || null, to: e.skills.split(' ') }); });
+    });
+    X.says.sort(function (a, b) { return b.words.length - a.words.length; });   // the longest first
+    return (M.findIndex = X);
+  }
+  function find(M, text, max) {
+    var F = M.C.find, X = findIndex(M), out = { ids: [], regions: [], near: false }, read = readText(text), typed = norm(text).replace(/^\s+|\s+$/g, '').replace(/\s+/g, ' ');
+    var skip = {}, terms = [], how = F.how, i;
+    if (!typed) return out;
+    (F.skip.en + ' ' + F.skip.es).split(' ').forEach(function (w) { skip[w] = true; });
+    var raise = function (map, id, n) { if (!(map[id] >= n)) map[id] = n; };
+    // what one word matches: { id: how much }. Only a word that nothing fits is read as a longer relative or a typo
+    var fits = function (q, last, loose) {
+      var map = {}, any = false;
+      var scan = function (test) { X.words.forEach(function (v) { var n = test(v); if (n) { any = true; keys(v.at).forEach(function (id) { raise(map, id, n * v.at[id]); }); } }); };
+      scan(function (v) { return q.w === v.w || q.one[v.lang] === v.one[v.lang] ? how.same : sameWord(q, v) ? how.stem : (q.w.length >= F.startFrom || last) && v.w.indexOf(q.w) === 0 ? how.start : 0; });
+      if (!any) scan(function (v) { return q[v.lang].length >= 6 && v[v.lang].length >= 6 && q[v.lang].slice(0, 6) === v[v.lang].slice(0, 6) ? how.kin : 0; });
+      if (!any && q.w.length >= F.typoFrom) scan(function (v) { return v.w.length >= F.typoFrom && v.w.length + q.w.length > 2 * F.typoFrom && (lettersOff(q.w, v.w, 1) <= 1 || (q[v.lang].length > F.typoFrom && lettersOff(q[v.lang], v[v.lang], 1) <= 1)) ? how.typo : 0; });
+      if (!any && loose && q.w.length >= F.looseFrom) scan(function (v) { return v.w.length >= F.looseFrom && lettersOff(q.w, v.w, 2) <= 2 ? how.loose : 0; });
+      return map;
+    };
+    var both = function (maps) {   // the ids every map has, each with its mean
+      var map = {};
+      if (maps.length) keys(maps[0]).forEach(function (id) { if (maps.every(function (m) { return m[id]; })) map[id] = sum(maps.map(function (m) { return m[id]; })) / maps.length; });
+      return map;
+    };
+    var words = read.words.map(word), lastWord = words.length && !/\s$/.test(text) ? words[words.length - 1] : null;
+    var own = function (list, loose) { return both(list.filter(function (q) { return !soft(q); }).map(function (q) { return fits(q, q === lastWord, loose); })); };
+    var soft = function (q) { return !!skip[q.w] || q.w.length < 2 || /^\d+$/.test(q.w); };
+    // the math: a run a description has, or one of the same shape; else its main sign says what it is about
+    read.runs.forEach(function (r) {
+      var map = {}, shape = shapeOf(r);
+      X.says.forEach(function (s) { if (s.run === r) s.to.forEach(function (id, k) { raise(map, id, F.where.say - k / 100); }); });
+      M.ids.forEach(function (id) {
+        X.runs[id].forEach(function (x) {
+          var at = x.indexOf(r), a = x.charAt(at - 1), b = x.charAt(at + r.length);
+          if (x === r) raise(map, id, how.same);
+          else if (at >= 0 && !(/[a-z]/.test(a) && /^[a-z]/.test(r)) && !(/\d/.test(a) && /^\d/.test(r)) && !(/[a-z0-9]/.test(b) && /[a-z0-9]$/.test(r))) raise(map, id, how.stem);
+          else if (/#/.test(shape) && /[+*\/=<(]/.test(shape) && shapeOf(x) === shape) raise(map, id, how.start);
+        });
+      });
+      if (keys(map).length) { terms.push({ map: map, need: true }); return; }
+      F.signs.some(function (g) { if (r.indexOf(g[0]) < 0) return false; words = words.concat(readText(g[1]).words.map(word)); return true; });
+    });
+    for (i = 0; i < words.length; i++) F.signs.forEach(function (g) { if (words[i].w === g[0]) words.splice.apply(words, [i, 1].concat(readText(g[1]).words.map(word))); });
+    // the other words students use, the longest first; each word is read once
+    X.says.forEach(function (s) {
+      if (s.run || !s.words.length) return;
+      for (var k = 0; k + s.words.length <= words.length; k++) {
+        var part = words.slice(k, k + s.words.length);
+        if (!part.every(function (q, n) { return q && (sameWord(q, s.words[n]) || (q.w.length > F.typoFrom && s.words[n].w.length > F.typoFrom && lettersOff(q.w, s.words[n].w, 1) <= 1)); })) continue;
+        var map = own(part);
+        s.to.forEach(function (id, n) { raise(map, id, F.where.say - n / 100); });
+        terms.push({ map: map, need: true });
+        for (var z = 0; z < part.length; z++) words[k + z] = null;
+      }
+    });
+    words = words.filter(Boolean);
+    var alone = !terms.length && words.every(soft);   // only small words: they are what was asked for
+    var singles = words.map(function (q) { return { q: q, map: fits(q, q === lastWord), need: alone || !soft(q) }; });
+    terms = terms.concat(singles);
+    var rank = function (all) {
+      var got = {};
+      terms.forEach(function (t) {
+        var ids = keys(t.map), rare = Math.log(1 + M.ids.length / Math.max(1, ids.length));
+        ids.forEach(function (id) { var g = got[id] = got[id] || { id: id, score: 0, n: 0 }; g.score += t.map[id] * rare * (t.need ? 1 : F.softly); if (t.need) g.n++; });
+      });
+      var want = terms.filter(function (t) { return t.need; }).length;
+      return keys(got).map(function (id) { return got[id]; }).filter(function (g) { return all ? g.n === want : g.n > 0; });
+    };
+    var hits = rank(true), whole = M.ids.filter(function (id) { return namesOf(M.skills[id]).some(function (n) { return norm(n) === typed; }); });
+    out.near = !whole.length && !hits.some(function (g) { return g.id.charAt(0) !== '#'; });
+    if (out.near && alone) { out.near = false; return out; }   // ("i dont get it" is about no skill: nothing is close to it)
+    if (out.near) {
+      singles.forEach(function (t) { if (t.need && !keys(t.map).length) t.map = fits(t.q, t.q === lastWord, true); });
+      hits = rank(false);
+    }
+    var regions = hits.filter(function (g) { return g.id.charAt(0) === '#'; }), skills = hits.filter(function (g) { return g.id.charAt(0) !== '#'; });
+    whole.forEach(function (id) { if (!skills.some(function (g) { return g.id === id; })) skills.push({ id: id, score: 0, n: 0 }); });
+    // a name typed whole goes first, then one that starts with what was typed or holds all of it
+    skills.forEach(function (g) { var n = nameHolds(M.skills[g.id], typed); g.score += whole.indexOf(g.id) >= 0 ? 100 : n === 3 ? 2 * F.whole : n > 0 && / /.test(typed) ? F.whole : 0; });
+    out.ids = byScore(M, skills).slice(0, max || (out.near ? F.near : M.C.searchResults)).map(function (g) { return g.id; });
+    if (!out.near && typed.length > 2) out.regions = regions.sort(function (a, b) { return b.score - a.score || M.regions[a.id.slice(1)].index - M.regions[b.id.slice(1)].index; }).slice(0, F.regions).map(function (g) { return g.id.slice(1); });
+    out.near = out.near && out.ids.length > 0;
+    return out;
+  }
+  function search(M, text, max) { var f = find(M, text, max); return f.near ? [] : f.ids; }
   function searchProblems(M, text, unit, flaggedOnly) {
     var q = norm(text).replace(/^\s+|\s+$/g, '');
     return M.problems.filter(function (p) {
@@ -758,7 +941,7 @@
     return { view: 'map' };
   }
 
-  var API = { model: model, ancestors: ancestors, descendants: descendants, route: route, light: light, filter: filter, search: search, searchProblems: searchProblems,
+  var API = { model: model, ancestors: ancestors, descendants: descendants, route: route, light: light, filter: filter, search: search, searchNames: searchNames, find: find, searchProblems: searchProblems,
     miniMap: miniMap, studentStates: studentStates, realStates: realStates, leftToDo: leftToDo, startedOn: startedOn, studentRegion: studentRegion, pageData: pageData, notesText: notesText, parseHash: parseHash,
     regionState: regionState, nearCount: nearCount, wayIn: wayIn, trail: trail, trailLead: trailLead, linkState: linkState, firstOf: firstOf,
     practiceWords: practiceWords, config: CONFIG };
@@ -963,7 +1146,7 @@
       els.search.addEventListener('input', renderSearch);
       els.search.addEventListener('keydown', function (e) {
         var first = els.searchList.querySelector('button');
-        if (e.key === 'Enter') { e.preventDefault(); if (first) first.click(); }
+        if (e.key === 'Enter') { e.preventDefault(); if (first && els.searchList.getAttribute('data-near') === 'true') first.focus(); else if (first) first.click(); }   // (the closest ones are a guess: Enter goes to the first, a second one opens it)
         else if (e.key === 'ArrowDown' && first) { e.preventDefault(); first.focus(); }
         else if (e.key === 'Escape' && els.search.value) { e.preventDefault(); e.stopPropagation(); els.search.value = ''; renderSearch(); }
       });
@@ -1009,21 +1192,32 @@
       els.bar.appendChild(tools);
     }
     function renderSearch() {
-      var ids = search(M, els.search.value);
+      // the student's box reads what was typed word by word (find); the audit page's looks for it inside the names, as before
+      var typed = els.search.value, F = student ? find(M, typed) : { ids: searchNames(M, typed), regions: [], near: false }, k = 0;
       clear(els.searchList);
-      els.searchList.hidden = !els.search.value;
-      if (els.search.value && !ids.length) els.searchList.appendChild(h('li', { 'class': 'te-search__none', text: student ? W('tx-search-none') : 'No skill matches.' }));
-      ids.forEach(function (id, k) {
-        var b = h('button', { type: 'button', 'class': 'te-search__hit', 'data-id': id, on: {
-          click: function () { els.search.value = ''; renderSearch(); st.opener = 'skill-' + id; go('#skill-' + id); },
+      els.searchList.hidden = student ? !/\S/.test(typed) : !typed;
+      els.searchList.setAttribute('data-near', F.near ? 'true' : 'false');
+      var hit = function (attrs, hash, opener, kids) {
+        var n = k++;
+        attrs.type = 'button'; attrs['class'] = 'te-search__hit';
+        attrs.on = {
+          click: function () { els.search.value = ''; renderSearch(); if (opener) st.opener = opener; go(hash); },
           keydown: function (e) {
             var all = els.searchList.querySelectorAll('button');
-            if (e.key === 'ArrowDown' && all[k + 1]) { e.preventDefault(); all[k + 1].focus(); }
-            else if (e.key === 'ArrowUp') { e.preventDefault(); (all[k - 1] || els.search).focus(); }
+            if (e.key === 'ArrowDown' && all[n + 1]) { e.preventDefault(); all[n + 1].focus(); }
+            else if (e.key === 'ArrowUp') { e.preventDefault(); (all[n - 1] || els.search).focus(); }
             else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); els.search.focus(); }
-          } } }, [skillName(id), h('span', { 'class': 'te-search__where' }, [' · ', regionName(M.skills[id].unit)])]);
-        els.searchList.appendChild(h('li', {}, [b]));
-      });
+          }
+        };
+        els.searchList.appendChild(h('li', {}, [h('button', attrs, kids)]));
+      };
+      var none = !F.ids.length && !F.regions.length, note = els.searchList.hidden ? '' : none ? (student ? W('tx-search-none') : 'No skill matches.') : F.near ? W('tx-search-near') : '';
+      if (note) els.searchList.appendChild(h('li', { 'class': 'te-search__none', text: note }));
+      F.regions.forEach(function (u) { hit({ 'data-unit': u }, '#branch-' + u, null, [regionName(u), h('span', { 'class': 'te-search__where' }, [' · ', W('tx-search-region')])]); });
+      F.ids.forEach(function (id) { hit({ 'data-id': id }, '#skill-' + id, 'skill-' + id, [skillName(id), h('span', { 'class': 'te-search__where' }, [' · ', regionName(M.skills[id].unit)])]); });
+      // said to a screen reader when it changes: what the list holds, before anyone goes into it
+      var said = !student || els.searchList.hidden ? '' : none ? note : (note ? note + ' ' : '') + W('tx-search-count', { n: k });
+      if (student && said !== els.searchSaid) { els.searchSaid = said; if (said) say(said); }
     }
     function renderResults() {
       clear(els.results);
@@ -2130,8 +2324,28 @@
       return { top: body.top, end: end, edge: edge, high: high, room: Math.min(winH() - edge, end) - top };
     }
     function rem(n) { return n * (parseFloat(win.getComputedStyle(doc.documentElement).fontSize) || 16); }
+    // in a small window the drawer covers all of it (src/tree-explorer.css): then it is a dialog. A screen reader keeps to
+    // it, and Tab goes round inside it (drawerTab), never on to a control that is under it
+    function coversAll() {
+      if (els.panel.hidden || !isSheet()) return false;
+      var b = els.panel.getBoundingClientRect();
+      return b.top < 1 && b.bottom > winH() - 1;
+    }
+    function drawerRole() {
+      var all = coversAll();
+      if (all === (els.panel.getAttribute('role') === 'dialog')) return;
+      if (all) { els.panel.setAttribute('role', 'dialog'); els.panel.setAttribute('aria-modal', 'true'); } else { els.panel.removeAttribute('role'); els.panel.removeAttribute('aria-modal'); }
+    }
+    function drawerTab(e) {
+      if (e.key !== 'Tab' || e.altKey || e.ctrlKey || e.metaKey || !coversAll()) return;
+      var all = Array.prototype.filter.call(els.panel.querySelectorAll('a[href], button, input, select, textarea, summary, [tabindex]'), function (x) { return x.tabIndex >= 0 && !x.disabled && x.getClientRects().length > 0; });
+      var first = all[0], last = all[all.length - 1], on = doc.activeElement;
+      if (!first) return;
+      if (e.shiftKey ? on === first || all.indexOf(on) < 0 : on === last) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+    }
     function fitDrawer() {
       if (!student || !win.getComputedStyle) return;
+      drawerRole();
       if (els.panel.hidden || isSheet()) { els.panel.style.maxHeight = ''; return; }
       var R = drawerRoom();
       els.panel.style.maxHeight = Math.round(Math.max(Math.min(rem(12), R.high), R.room)) + 'px';
@@ -2156,6 +2370,7 @@
       var fitting = false, later = function () { if (fitting || els.panel.hidden) return; fitting = true; (win.requestAnimationFrame || win.setTimeout)(function () { fitting = false; fitDrawer(); }); };
       win.addEventListener('scroll', later, { passive: true });
       win.addEventListener('resize', later);
+      els.panel.addEventListener('keydown', drawerTab);
     }
     // the feel review, 4.11: a region opens at "You are here" (the states' `here`: the starting point, the skill being
     // worked on, else next on the path) when that skill is in it: the climb's Tab stop moves there, it takes focus and

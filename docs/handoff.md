@@ -1207,7 +1207,7 @@ rule or save code changed (save code v1 loads as before), no dependency, no math
   opens the side drawer (a bottom sheet below 1000 px) with the page's own skill panel (status, "Practice this skill", the
   unlock check, needs and opens with "go to" buttons, came up this visit, which move comes first, the balance picture,
   the tutor view, the map review) and then "Set as goal" with the route listed and numbered on the climbs; what it needs
-  and opens is lit. "Find a skill" searches names in either language. Coming soon stays hidden behind "Show coming soon"
+  and opens is lit. "Find a skill" searches names in either language (since step Q11: also descriptions, regions and other words for a topic, word by word). Coming soon stays hidden behind "Show coming soon"
   (none on the real map today). On a phone the map is a list from Ground work ("Start here") up. Below the tree: the
   rocket bar, the quest and the missions lists, the save code and the toolbox, then the tutor view and map review switches.
 - **Hash links:** `#map`, `#branch-<region>`, `#skill-<id>` (the explorer's own format). A tap or a link draws at once and

@@ -292,7 +292,8 @@ this one describes the layout at more length, file by file. If they disagree, th
   ties by the branch order; none from Ground work) laid out with a lane wherever a road passes a tier, so no road crosses
   another or runs under a card), `light()` (a skill's needs and opens, a goal's `route()`, a problem's skills and the
   route under them, a standard's skills), the audit flags (`off-branch`, `mistake-not-listed`, the note
-  `mistake-from-below`, `no-main-problem`), standards coverage, `filter()`, `search()`, `miniMap()` ("What you just
+  `mistake-from-below`, `no-main-problem`), standards coverage, `filter()`, `search()` / `find()` (the student's
+  "Find a skill", step Q11, below) and `searchNames()` (the audit page's own search, by names and ids), `miniMap()` ("What you just
   practiced"), `studentStates()` (labeled example progress through the real `src/progress.js` rules and `src/game.js`
   `path()`), `notesText()`, `parseHash()` (#map, #branch-…, #skill-…, #problem-…, #standard-…), and `mount(doc, data)`,
   the only DOM code. Notes live in memory and are copied only on request; nothing is stored or sent; no clock. Every number,
@@ -316,6 +317,19 @@ this one describes the layout at more length, file by file. If they disagree, th
   tools: the page's `tools()` node, then the search), `.te-zone` (a region's head, its note, the light note's slot)
   and `.te-body` (`.te-stage`, the drawer `#te-panel`)); `renderView` holds the section's height while it is drawn
   again, so the page never gets shorter for a moment (never rely on scroll anchoring: the browser checks turn it off).
+  Step Q11: `find(M, text, max)` reads what a student types word by word → `{ ids, regions, near }`: each word against the
+  names (long and short, both languages), the description, the region's name and the list of other words
+  (`find.synonyms` in `src/tree-explorer-config.js`: `say` / `skills`, real ids or `#region`, one list for both languages), by the
+  word itself, another form of it (a small stemmer for each language), its start, a longer relative or one letter off;
+  math by its shape ("2x+3=11"). `near: true` means no skill has every word, and the ids are only the closest ones: the
+  box says so (`tx-search-near`), and Enter then goes to the first of them and opens nothing. `search()` is `find().ids`,
+  empty when only near. Every weight and limit is in `find`. `test/tree-explorer.js` holds the table of real searches (115
+  English, 112 Spanish: each must show its skill among the first three) and fails for a line of the list that is not needed:
+  add a search to the table before adding a word to the list. Under 600 px tall and 1000 px wide the student's drawer
+  covers the window (`src/tree-explorer.css`: only the Close row sticks) and is a dialog while it does (`coversAll`,
+  `drawerRole`, `drawerTab` in `mount`: Tab goes round inside it). "Line 1" in the note and the lines of a worked example take a
+  44 px tap through a see-through `::before` (`.go-line`, `.lost-line` in `src/style.css`). Tested by `test/e2e.js`
+  (`E2E_ONLY=access`).
   The world map is tier rows of cards at every width (`studentMap`, `studentCard`: `.te-tier.te-trail` with an `h4`,
   `button.te-card[data-unit][data-state]`, its bar, count and chips; no roads and no second list for phones), a
   skill is `studentNode` (`.te-node` > `button.te-skill.tree-node` with `.te-skill__disc`, `__name`, `__state`,
@@ -2416,7 +2430,7 @@ npm run check        # build + every Node test file + every browser check, in pa
                      # (first: npx playwright install --with-deps chromium)
 npm run test:e2e                               # build + browser tests only (about 15 minutes)
 E2E_ONLY=find node test/e2e.js                 # one browser section alone, after a build. The names: aria, both,
-                     # asking, cardcode, es-lines, classes, explorer, find, lost, gloss, handoff, inview, natural, own, pacing, quick, regents, review, school, links, links-plus, dead-ends, print, print-more, reteach, brief, regents-day, save-line, learn, small, selfhost, guess, keep, regents-link, measure, session, shipped, size, speak, teacher-app, teacher-look, trail, used, win,
+                     # asking, cardcode, es-lines, classes, explorer, find, lost, gloss, handoff, inview, natural, own, pacing, quick, regents, review, school, links, links-plus, dead-ends, access, print, print-more, reteach, brief, regents-day, save-line, learn, small, selfhost, guess, keep, regents-link, measure, session, shipped, size, speak, teacher-app, teacher-look, trail, used, win,
                      # usedcredit, tree-trail, tree-review, fixes and fixes-…, look-…, feel-1-1 to feel-1-5, feel-2-1 to feel-2-5, feel-3-1
                      # to feel-3-4, feel-4-1 to feel-4-15, dec-1, dec-3, dec-6, dec-7, dec-9 (the E2E_ONLY === lines near the end of
                      # test/e2e.js are the list)
