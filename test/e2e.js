@@ -30292,7 +30292,9 @@ async function frameChecks(browser) {
     [['the top bar', $('header.masthead')], ['the question\'s row', $('#regents:not([hidden]) .rg-bar')], ['the row of actions', $('#regents[data-phase="end"] #rg-nav')]].forEach(([k, e]) => { if (!vis(e)) return; const r = R(e), y = (Math.max(0, r.top) + Math.min(H, r.bottom)) / 2; if (r.bottom <= 2 || r.top >= H - 2) return; for (let i = 1; i <= 5; i++) { const x = document.elementFromPoint(r.left + r.width * i / 6, y); if (!x || !e.contains(x)) covered.push(k + ' under ' + (x ? x.id || x.className || x.tagName : 'nothing')); } });
     const start = $('#ss-start, #ss-keep-going');
     // cut in two by the window's own top or bottom (more than 5 px of it on each side): a line of work, a choice, a note, a control, a heading of the card
-    const sliced = Array.from(scope.querySelectorAll('.find-line, .choice, .mode-note, .mode__title, .mode__step, .mode__acts > *, legend.mode__problem, input:not([type=radio]), textarea')).concat([$('header.masthead')]).filter((e) => vis(e) && !e.closest('.sr-only') && R(e).height < 170 && ((R(e).top < -5 && R(e).bottom > 5) || (R(e).top < H - 5 && R(e).bottom > H + 5))).map((e) => (e.id || e.className) + ' ' + Math.round(R(e).top) + ' to ' + Math.round(R(e).bottom));
+    // (what has no frame of its own, a line of the work or a quiet button, is cut only when its words are)
+    const B = (e) => { if (!e.matches('.find-line, .btn--quiet')) return R(e); const r = document.createRange(); r.selectNodeContents(e); const l = Array.from(r.getClientRects()).filter((x) => x.width > 1 && x.height > 1); if (!l.length) return R(e); const t = Math.min.apply(null, l.map((x) => x.top)), b = Math.max.apply(null, l.map((x) => x.bottom)); return { top: t, bottom: b, height: b - t }; };
+    const sliced = Array.from(scope.querySelectorAll('.find-line, .choice, .mode-note, .mode__title, .mode__step, .mode__acts > *, legend.mode__problem, input:not([type=radio]), textarea')).concat([$('header.masthead')]).filter((e) => vis(e) && !e.closest('.sr-only') && B(e).height < 170 && ((B(e).top < -5 && B(e).bottom > 5) || (B(e).top < H - 5 && B(e).bottom > H + 5))).map((e) => (e.id || e.className) + ' ' + Math.round(B(e).top) + ' to ' + Math.round(B(e).bottom));
     // a row's controls share one middle line, whatever their heights ("+ Add a line" with "Math keys" and "More"; "Check my work" with its two helpers)
     const uneven = [];
     document.querySelectorAll('#view-practice :is(.sheet-tools, .check-row, .mode__acts, .which-nav)').forEach((row) => {
@@ -30304,12 +30306,28 @@ async function frameChecks(browser) {
       filled: Array.from(document.querySelectorAll('.view:not([hidden]) .btn--primary')).filter(vis).map((b) => ({ id: b.id, inWin: R(b).top >= 0 && R(b).bottom <= H })), start: vis(start) ? start.classList.contains('btn--primary') : null,
       side: document.documentElement.scrollWidth - W, name: vis(scope.querySelector('.mode__name')) ? scope.querySelector('.mode__name').textContent.trim() : getComputedStyle($('#problem-line'), '::before').content.replace(/"/g, '').replace(/ \/ *$/, ''), kicker: $('#problem-line').getAttribute('data-kicker'), heads: Array.from(scope.querySelectorAll('.mode__title')).filter(vis).length };
   });
+  // "Find the mistake" gives this problem next, whatever the visit's seed is
+  const give = (page, id) => page.evaluate((id) => { const F = window.StepCheckFind; F.pick = (skill, seed, o) => F.item(window.StepCheckData.problems.find((p) => p.id === id), o); }, id);
   // one choice as it is drawn: everything that makes the look, and its words
   const drawn = (page, sel) => page.evaluate((q) => {
     const e = Array.from(document.querySelectorAll(q)).find((x) => x.getClientRects().length); if (!e) return null;
     const c = getComputedStyle(e), t = e.querySelector('.choice__tag'), i = e.querySelector('.choice__icon'), w = e.querySelector('.choice__words');
     return { look: [c.borderTopStyle, c.borderTopWidth, c.borderTopColor, c.backgroundColor, c.borderTopLeftRadius, getComputedStyle(w).color, getComputedStyle(t).color, i ? i.innerHTML : 'no icon'].join(' | '), say: t.querySelector('.choice__say').textContent, h: Math.round(e.getBoundingClientRect().height) };
   }, sel);
+
+  // the longest line of a student's work that the page would keep on one line, put in place of the first line of a box: how
+  // far it passes the box, at the normal text size, at Extra large and in projector view
+  const LONG_LINE = 'w + w + 3 + w + w + 3 = 42';
+  const past = (page, sel, boxSel) => page.evaluate(({ sel, boxSel, text }) => {
+    const e = document.querySelector(sel), box = e.closest(boxSel), was = e.innerHTML, root = document.documentElement, y = scrollY, out = [];
+    e.textContent = ''; const s = document.createElement('span'); s.className = 'math-run'; s.textContent = text; e.appendChild(s);
+    [['normal', null], ['extra large', 'xl'], ['projector', null]].forEach(([name, size]) => {
+      const had = root.getAttribute('data-text'); if (size) root.setAttribute('data-text', size); if (name === 'projector') root.classList.add('is-projector');
+      const over = Math.round(s.getBoundingClientRect().right - box.getBoundingClientRect().right); if (over > 0) out.push(name + ': ' + over + ' px');
+      if (had === null) root.removeAttribute('data-text'); else root.setAttribute('data-text', had); root.classList.remove('is-projector');
+    });
+    e.innerHTML = was; scrollTo(0, y); return out;   // (the page is left where it was)
+  }, { sel, boxSel, text: LONG_LINE });
 
   for (const run of [{ vp: { width: 1366, height: 768 }, lang: 'en' }, { vp: { width: 390, height: 844 }, lang: 'en', touch: true }, { vp: { width: 768, height: 1024 }, lang: 'en' }, { vp: { width: 320, height: 720 }, lang: 'es', wide: true }]) {
     const { vp, lang } = run, N = 'frame (' + lang + ', ' + vp.width + 'x' + vp.height + (run.wide ? ', wide letters' : '') + ')', S = STR[lang];
@@ -30328,11 +30346,14 @@ async function frameChecks(browser) {
     await settle(page);
     const ref = await page.evaluate(() => { const r = document.getElementById('work').getBoundingClientRect(); return { l: r.left, w: r.width }; });
 
-    // ---- Find the mistake
+    // ---- Find the mistake (with one problem the check knows, so that every run walks the same page)
+    await give(page, 'lin-2');
     await pill('find'); await page.waitForSelector('#find[data-ready="true"]');
     await stop('find: the list', 0, S['find-title']);
     await tap(page, '.find-skill'); await page.waitForSelector('#find[data-phase="spot"]');
     await stop('find: the lines', 0, S['find-title']);
+    const p1 = await past(page, '.find-line__text', '.find-lines');
+    ok(N + ': the longest line of a student\'s work stays inside the sheet, at Extra large and in projector view too', p1.length === 0, p1.join(', '));
     const it = FN.item(byId[await page.getAttribute('#find', 'data-item')], {});
     await tap(page, '#find-line-' + (it.slip === 0 ? 2 : 1)); await page.waitForSelector('#find .mode-note');
     await stop('find: another line', 0, S['find-title']);
@@ -30348,6 +30369,8 @@ async function frameChecks(browser) {
     await stop('find: the hint', 1, S['find-title']);
     await page.fill('#find-fix', it.corrected); await tap(page, '#find-fix-go'); await page.waitForSelector('#find-next, #find-next-note');
     await stop('find: fixed', 1, S['find-title']);
+    const p2 = await past(page, '.find-side__line', '.find-side__col');
+    ok(N + ': ... and so do the two lines side by side, each in its own box', p2.length === 0, p2.join(', '));
 
     // ---- Which move comes first?
     await pill('which'); await page.waitForSelector('#view-practice[data-way="which"] .which');
@@ -30371,6 +30394,20 @@ async function frameChecks(browser) {
     ok(N + ': the question "' + S['own-confirm'] + '", the box and what the checker reads are in the window together', ask.title[0] >= 0 && ask.reads[1] <= ask.ih, JSON.stringify(ask));
     await tap(page, '#own-use'); await page.waitForSelector('#own-box[data-stage="enter"]');
     const o3 = await stop('own: in use', 1, S['tab-custom']);
+    // the grey words in an empty line: whole, or ended by "…" (a cut "7x = 28" reads as "7x = 2")
+    const grey = await page.evaluate(() => {
+      const i = document.getElementById('line-0'), root = document.documentElement, had = root.getAttribute('data-text'), y = scrollY;
+      const out = ['', 'large', 'xl'].map((size) => {
+        if (size) root.setAttribute('data-text', size); else root.removeAttribute('data-text');
+        const c = getComputedStyle(i), sp = document.createElement('span'); sp.className = 'line-input';
+        sp.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;display:inline-block;width:auto;padding:0;border:0;font-size:' + getComputedStyle(i, '::placeholder').fontSize; sp.textContent = i.placeholder; i.parentNode.appendChild(sp);
+        const w = sp.getBoundingClientRect().width, room = i.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight); sp.remove();
+        return { size: size || 'normal', whole: w <= room, dots: c.textOverflow === 'ellipsis', w: Math.round(w), room: Math.round(room) };
+      });
+      if (had === null) root.removeAttribute('data-text'); else root.setAttribute('data-text', had);
+      scrollTo(0, y); return out;
+    });
+    ok(N + ': the grey words in an empty line are whole at every text size, or end with "…" where a small phone has no room', grey.every((g) => g.whole || (g.dots && vp.width === 320 && g.size !== 'normal')), JSON.stringify(grey));
     ok(N + ': "' + S['tab-custom'] + '": "' + S['custom-use'] + '" is the filled button while there is no problem and Check my work is away; with the problem in use Check leads', !c1 && o1.filled[0] && o1.filled[0].id === 'own-use' && o2.filled[0] && o2.filled[0].id === 'own-use' && o3.filled[0] && o3.filled[0].id === 'btn-check', JSON.stringify([c1, o1.filled, o2.filled, o3.filled]));
     await page.fill('#line-0', '2x + 4 = 20'); await tap(page, '#btn-check'); await page.waitForSelector('#row-0.is-wrong');
     await stop('own: a slip', 1, S['tab-custom']);
@@ -30463,6 +30500,33 @@ async function frameChecks(browser) {
   }
 
   // ---- one press answers one step: the end of a double press falls on nothing (it answered the question it had opened,
+  // ---- problems whose lines and choices are long (two and three rows each on a phone), played to the end: wherever a
+  // step lands, nothing is cut in two and the step's button is in the window
+  for (const r of [{ vp: { width: 390, height: 844 }, lang: 'en', touch: true }, { vp: { width: 320, height: 720 }, lang: 'es', touch: true }, { vp: { width: 1366, height: 768 }, lang: 'es' }]) {
+    const { page, ctx, errors } = await newPage(browser, Object.assign({}, SHIPPED, { viewport: r.vp, touch: r.touch, query: r.lang === 'es' ? '?lang=es' : '' }));
+    await page.waitForSelector('#qc-can'); await tap(page, '#qc-open-code'); await page.fill('#qc-open-input', CODE); await page.press('#qc-open-input', 'Enter');
+    await page.waitForSelector('#rg-start'); await tap(page, '#view-tab-practice'); await page.waitForSelector('#row-0', { state: 'visible' });
+    if (!(await seen(page, '#mode-fold-sum'))) await tap(page, '#pick-fold-sum'); if (!(await seen(page, '#tab-find'))) await tap(page, '#mode-fold-sum');
+    await tap(page, '#tab-find');
+    const bad = [], IDS = ['lin-2', 'pool-num-accuracy-7', 'pool-sys-substitution-2', 'pool-lin-vars-both-sides-9', 'pool-sys-ineq-graph-8', 'pool-sys-ineq-graph-3', 'expr-15'];
+    let landed = 0;
+    for (const id of IDS) {
+      const it = FN.item(byId[id], {}), at = async (what) => { await settle(page); await settle(page); const a = await look(page); landed++; if (a.sliced.length || a.filled.some((b) => b.top < -1 || b.bottom > r.vp.height + 1)) bad.push([id, what, a.sliced, a.filled]); };
+      await give(page, id);
+      await page.waitForSelector('#find[data-ready="true"]'); await tap(page, '.find-skill'); await page.waitForSelector('#find[data-phase="spot"]'); await at('the lines');
+      await tap(page, '#find-line-' + (it.slip === 0 ? 2 : 1)); await page.waitForSelector('#find .mode-note'); await at('another line');
+      await tap(page, '#find-line-' + (it.slip + 1)); await page.waitForSelector('#find .choice'); await at('what happened');
+      await tap(page, '#find button.choice:not([data-id="' + it.mistake + '"])'); await page.waitForSelector('#find .choice.is-tried'); await at('a choice tried');
+      await tap(page, '#find button.choice[data-id="' + it.mistake + '"]'); await page.waitForSelector('#find-words'); await at('in your words');
+      await page.fill('#find-words', 'it changed'); await tap(page, '#find-say-go'); await page.waitForSelector('#find-fix'); await at('the fix');
+      await tap(page, '#find-hint-go'); await page.waitForSelector('#find-hint'); await at('the hint');
+      await page.fill('#find-fix', it.corrected); await tap(page, '#find-fix-go'); await page.waitForSelector('#find-back'); await at('fixed');
+      await tap(page, '#find-back');
+    }
+    ok('frame (long lines and choices, ' + r.lang + ', ' + r.vp.width + ' px): over ' + IDS.length + ' problems of "Find the mistake" no landing cuts anything in two, and the filled button is whole in the window', landed === 8 * IDS.length && bad.length === 0 && errors.length === 0, landed + ' landings ' + JSON.stringify(bad) + errors.join('|'));
+    await ctx.close();
+  }
+
   // unread; in a Regents set the first pick is the one that counts), and a press a moment later is taken
   for (const vp of [{ width: 1366, height: 768 }, { width: 390, height: 844 }]) {
     const N = 'frame (one press, ' + vp.width + ' px)', L = STR.en;

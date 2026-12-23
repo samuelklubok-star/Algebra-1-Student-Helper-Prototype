@@ -80,6 +80,7 @@
   --t-rel-md: 1.15em;
   --t-rel-lg: 1.3em;
   --t-rel-xl: 1.6em;
+  --t-line-hint: clamp(var(--t-xs), (100vw - 8.75rem) / 11.8, .85em);   /* the grey example in an empty line on a phone: the room beside the line's number */
   --t-display: clamp(2.2rem, 10vw, 3.2rem);   /* a number shown large (the teacher page's class code and totals) */
 
   /* a 4 px base; lines on an 8 px rhythm */
@@ -1072,7 +1073,11 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .te-pace__icon { display: inline-grid; flex: none; color: var(--ink-3); }
 .te-pace__icon svg { width: 1.05rem; height: 1.05rem; }
 .unit-pace { margin: 0 0 var(--space-2); }
-/* a done screen's heading with its one small drawing beside it (the check-up, the session, Regents practice) */
+/* a done screen's heading with its one small drawing beside it (the session, "Find the mistake") */
+.look-done { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-width: 0; }
+.look-done > :first-child { flex: 1 1 auto; min-width: 0; }
+.look-done .art-slot svg { width: 5rem; }
+@media (max-width: 30rem) { .look-done .art-slot svg { width: 3.75rem; } }
 .tree-node--start { outline: 3px solid var(--go); outline-offset: 3px; }
 .tree-node__start, .tree-node__suggest { display: inline-flex; align-items: center; gap: var(--space-1); margin-top: var(--space-1); padding: 0 var(--space-2); border-radius: var(--radius-pill); font-size: var(--t-xs); font-weight: 700; }
 .tree-node__start { color: var(--on-go); background: var(--go); }
@@ -1199,7 +1204,10 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
   .panel { --panel-pad: 1rem; }
   .problem-line { font-size: var(--t-lg); }
   .line-input { font-size: var(--t-md); padding-inline: .6rem; }
-  .line-input::placeholder { font-size: var(--t-rel-sm); }   /* line 1's grey example fits a phone's line (the presentation review) */
+  /* line 1's grey example fits a phone's line (the presentation review), at every text size: its words take the room beside
+     the line's number, and end with "…" where even the smallest size has no room, never in mid-number */
+  .line-input::placeholder { font-size: var(--t-line-hint); }
+  .line-input:placeholder-shown { text-overflow: ellipsis; }
   .btn--primary { width: 100%; }
   .explore { padding: .75rem; }
   .explore .btn--primary { width: auto; }
@@ -3596,6 +3604,8 @@ a { color: var(--go-ink); }
 .page--app .find-side__col > p { margin: 0; overflow-wrap: break-word; }
 .page--app .find-side__title { font-size: var(--t-xs); font-weight: 700; color: var(--ink-2); }
 .page--app .find-side__line { font-family: var(--font-math); font-size: var(--t-lg); font-weight: 600; font-variant-numeric: tabular-nums; }
+/* a line of the work stays in its box: a run of math kept on one line goes whole to the next line, and only one longer than the box wraps */
+.page--app :is(.find-line__text, .find-side__line) .math-run { display: inline-block; max-width: 100%; white-space: normal; }
 .page--app .find-side__move, .page--app .find-side__what { font-size: var(--t-xs); color: var(--ink-2); }
 .page--app .find-picture { margin: 0; max-width: 40rem; }
 .page--app .find-keys { max-width: 40rem; }

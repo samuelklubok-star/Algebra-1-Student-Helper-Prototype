@@ -270,3 +270,5 @@ Decided in the brief, for the steps still to come (each takes effect when its st
 - **R8, "+ Add a line" and "Read the problem aloud" on the practice sheet start at the same left edge as the problem.** They were a few pixels off, and with a card joined on top of the sheet it showed.
 - **R8, the mixed set of "Which move comes first?" says its introduction once.** It was there twice, over the picker and under it.
 - **R8, a story's math stays on one line when it fits.** In "y = 2x − 6" the line used to break after the equals sign.
+- **R8, a long line of a student's work breaks inside its box.** In projector view and on a small phone the longest lines ran past the edge of the sheet, and the last numbers could not be read.
+- **R8, the grey example in an empty line gets a little smaller on a phone with large text.** It lost its last digit ("First step, like 7x = 28"). On the smallest phones it ends with "…".

@@ -73,6 +73,7 @@
   --t-rel-md: 1.15em;
   --t-rel-lg: 1.3em;
   --t-rel-xl: 1.6em;
+  --t-line-hint: clamp(var(--t-xs), (100vw - 8.75rem) / 11.8, .85em);
   --t-display: clamp(2.2rem, 10vw, 3.2rem);
   --space-1: .25rem;
   --space-2: .5rem;
@@ -866,6 +867,10 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .te-pace__icon { display: inline-grid; flex: none; color: var(--ink-3); }
 .te-pace__icon svg { width: 1.05rem; height: 1.05rem; }
 .unit-pace { margin: 0 0 var(--space-2); }
+.look-done { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-width: 0; }
+.look-done > :first-child { flex: 1 1 auto; min-width: 0; }
+.look-done .art-slot svg { width: 5rem; }
+@media (max-width: 30rem) { .look-done .art-slot svg { width: 3.75rem; } }
 .tree-node--start { outline: 3px solid var(--go); outline-offset: 3px; }
 .tree-node__start, .tree-node__suggest { display: inline-flex; align-items: center; gap: var(--space-1); margin-top: var(--space-1); padding: 0 var(--space-2); border-radius: var(--radius-pill); font-size: var(--t-xs); font-weight: 700; }
 .tree-node__start { color: var(--on-go); background: var(--go); }
@@ -980,7 +985,8 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
   .panel { --panel-pad: 1rem; }
   .problem-line { font-size: var(--t-lg); }
   .line-input { font-size: var(--t-md); padding-inline: .6rem; }
-  .line-input::placeholder { font-size: var(--t-rel-sm); }
+  .line-input::placeholder { font-size: var(--t-line-hint); }
+  .line-input:placeholder-shown { text-overflow: ellipsis; }
   .btn--primary { width: 100%; }
   .explore { padding: .75rem; }
   .explore .btn--primary { width: auto; }
@@ -2801,6 +2807,7 @@ a { color: var(--go-ink); }
 .page--app .find-side__col > p { margin: 0; overflow-wrap: break-word; }
 .page--app .find-side__title { font-size: var(--t-xs); font-weight: 700; color: var(--ink-2); }
 .page--app .find-side__line { font-family: var(--font-math); font-size: var(--t-lg); font-weight: 600; font-variant-numeric: tabular-nums; }
+.page--app :is(.find-line__text, .find-side__line) .math-run { display: inline-block; max-width: 100%; white-space: normal; }
 .page--app .find-side__move, .page--app .find-side__what { font-size: var(--t-xs); color: var(--ink-2); }
 .page--app .find-picture { margin: 0; max-width: 40rem; }
 .page--app .find-keys { max-width: 40rem; }
@@ -40057,20 +40064,25 @@ StepCheckBoot.add("app.js", (function () {
     if (!hosts.length || !window.scrollBy || !document.createRange) return;
     pinSync();
     var ih = window.innerHeight || document.documentElement.clientHeight, foot = bar ? Math.ceil(bar.getBoundingClientRect().height) : work && work.classList.contains('is-pinned') ? footCover() : 0, lo = card ? Math.max(topCover(), stuck('#regents:not([hidden]) .rg-bar')) : topCover(), hi = ih - foot, boxes = [], keep = [], i;
-    var pinned = checkOrNext(), prow = bar ? bar : pinned && foot ? pinned.closest('.check-row') || pinned : null, near = function (r) { return r.height > 1 && r.width > 1 && r.bottom > lo - 100 && r.top < hi + 100; };
+    var far = card ? 200 : 90, pinned = checkOrNext(), prow = bar ? bar : pinned && foot ? pinned.closest('.check-row') || pinned : null, near = function (r) { return r.height > 1 && r.width > 1 && r.bottom > lo - far - 10 && r.top < hi + far + 10; };
     var skip = function (e) { return !e.getClientRects().length || (prow && (prow === e || prow.contains(e))) || !!e.closest('.sr-only, svg'); };
     var all = function (sel) { return hosts.reduce(function (l, e) { return l.concat(Array.prototype.slice.call(e.querySelectorAll(sel))); }, []); };
+    var range = document.createRange(), words = function (e) {
+      range.selectNodeContents(e);
+      var l = Array.prototype.filter.call(range.getClientRects(), function (r) { return r.width > 1 && r.height > 1; });
+      return l.length ? { top: Math.min.apply(null, l.map(function (r) { return r.top; })), bottom: Math.max.apply(null, l.map(function (r) { return r.bottom; })), height: 9, width: 9 } : e.getBoundingClientRect();
+    };
     all('button:not(.gl-term):not(.row-del), input, textarea, summary, .row' + (card ? ', .find-line, .choice, .mode-note' : '')).forEach(function (e) {
       if (skip(e)) return;
-      var r = e.getBoundingClientRect();
+      var r = card && e.matches('.btn--quiet, .find-line') ? words(e) : e.getBoundingClientRect();
       if (near(r) && r.height < 170) boxes.push([r.top, r.bottom, e.classList.contains('row') || e.tagName === 'DIV' ? 2 : 3]);
     });
+    if (card) all('.mode__title').forEach(function (e) { var r = e.getBoundingClientRect(); if (e.getClientRects().length && near(r)) boxes.push([r.top, r.bottom, 1]); });
     if (card) Array.prototype.forEach.call(document.querySelectorAll('.masthead, #ss-box button, #ss-box p, #pick-panel button, #pick-panel summary'), function (e) {
       if (!e.getClientRects().length) return;
       var r = e.getBoundingClientRect(), c = hosts[0].getBoundingClientRect();
       if (r.bottom <= c.top + 1 && r.right > c.left && r.left < c.right && near(r)) boxes.push(e.tagName === 'HEADER' ? [r.top, r.bottom + 2, 5] : [r.top, r.bottom, e.tagName === 'P' ? 1 : 2]);
     });
-    var range = document.createRange();
     all('#problem-line, #story-line, p, h3, h4, li' + (card ? ', legend' : '')).forEach(function (e) {
       if (skip(e) || e.closest('button') || e.querySelector('p, li')) return;
       range.selectNodeContents(e);
@@ -40090,7 +40102,7 @@ StepCheckBoot.add("app.js", (function () {
     };
     var fits = function (dy) { return keep.every(function (k) { return k[0] - dy >= lo - 1 && k[1] - dy <= hi + (card && !foot ? -6 : 1); }); };
     var best = 0, least = cuts(0), y = window.pageYOffset || 0, most = document.documentElement.scrollHeight - ih - y, d;
-    for (d = 1; least && d <= 90; d++) {
+    for (d = 1; least && d <= far; d++) {
       [d, -d].forEach(function (dy) { if (dy <= most && dy >= -y && fits(dy)) { var c = cuts(dy); if (c < least) { least = c; best = dy; } } });
     }
     if (best) { window.scrollBy(0, best); pinSoon(); }
@@ -46830,7 +46842,7 @@ StepCheckBoot.add("app.js", (function () {
     if (Math.abs(dy) > 1) window.scrollBy(0, Math.round(dy));
     var sheet = $('work') && !$('work').hidden && $('work').getClientRects().length ? $('work') : null;
     if (sheet) landClean([from || null, end], [modeCard(), sheet]);
-    else if (o.clean || Math.abs(dy) > 1) landClean([end], modeCard());
+    else if (o.clean || Math.abs(dy) > 1) landClean([from || null, end], modeCard());
     pinSoon();
   }
   var MTURN = { timer: 0, x: 0, y: 0, on: false };
@@ -47199,7 +47211,7 @@ StepCheckBoot.add("app.js", (function () {
     var v = fmView(), msg = $('find-msg'), step = $('find-step'), acts = document.querySelector('#find > .mode__acts');
     if (!v) { modeLand(null, modeMain(), { lead: true }); return; }
     if (v.phase === 'spot') { modeLand(el, msg || acts, { lead: true }); return; }
-    if (focusSel === '#find-hint' || focusSel === '#find-keys-more') { modeLand(el, modeMain()); return; }
+    if (focusSel === '#find-hint' || focusSel === '#find-keys-more') { modeLand(el, modeMain(), { clean: focusSel === '#find-hint' }); return; }
     modeLand(msg && step && (msg.compareDocumentPosition(step) & 4) ? msg : step, v.phase === 'label' ? acts : modeMain(), { clean: true });
   }
   function fmPickProblem() {
@@ -47467,7 +47479,7 @@ StepCheckBoot.add("app.js", (function () {
     }
     var doneHead = findStepHead(5, t('find-step-5', { n: n })), plane = artNode('plane');
     if (praise) box.appendChild(msg);
-    box.appendChild(plane ? h('div', { class: 'find-done' }, doneHead, plane) : doneHead);
+    box.appendChild(plane ? h('div', { class: 'look-done' }, doneHead, plane) : doneHead);
     if (msg && !praise) box.appendChild(msg);
     var side = v.side, mv = side.slip.move ? t('find-side-move', { move: moveName(side.slip.move) }) : '';
     var fixedLine = v.fix.fixed && FMS.typed ? FMS.typed : side.fixed.line;
@@ -50093,7 +50105,7 @@ StepCheckBoot.add("app.js", (function () {
     var go = res.right || rgDay() ? $('rg-next') : document.querySelector('#rg-choices [data-choice="' + pos + '"]'), off = sec.getBoundingClientRect().top - top0;
     if (Math.abs(off) > 1) window.scrollBy(0, Math.round(off));
     if (go) go.focus({ preventScroll: true });
-    modeLand($('rg-ask'), $('rg-nav'));
+    modeLand($('rg-ask'), $('rg-nav'), { clean: true });
     rgSay(rgPickWords(item, P).join(' '));
   }
 

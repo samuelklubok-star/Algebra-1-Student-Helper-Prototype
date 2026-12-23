@@ -1994,7 +1994,7 @@
   }
 
   // A landing never leaves a control, a line of work or a line of words cut in two by what covers the window's top (the
-  // session's bar) or bottom (Check my work): the page moves the least it can, up to 90 px, so that both edges fall
+  // session's bar) or bottom (Check my work): the page moves the least it can, up to 90 px (200 in a card of its own), so that both edges fall
   // between things (step R6's review). `must`: the elements in the window now that have to stay in it. A cut control
   // weighs more than a cut line of words when no place is free of both.
   // `card`, `bar`: another card than the sheet (or several: a way's card and the sheet joined under it), whose words the
@@ -2006,14 +2006,20 @@
     if (!hosts.length || !window.scrollBy || !document.createRange) return;
     pinSync();
     var ih = window.innerHeight || document.documentElement.clientHeight, foot = bar ? Math.ceil(bar.getBoundingClientRect().height) : work && work.classList.contains('is-pinned') ? footCover() : 0, lo = card ? Math.max(topCover(), stuck('#regents:not([hidden]) .rg-bar')) : topCover(), hi = ih - foot, boxes = [], keep = [], i;
-    var pinned = checkOrNext(), prow = bar ? bar : pinned && foot ? pinned.closest('.check-row') || pinned : null, near = function (r) { return r.height > 1 && r.width > 1 && r.bottom > lo - 100 && r.top < hi + 100; };
+    var far = card ? 200 : 90, pinned = checkOrNext(), prow = bar ? bar : pinned && foot ? pinned.closest('.check-row') || pinned : null, near = function (r) { return r.height > 1 && r.width > 1 && r.bottom > lo - far - 10 && r.top < hi + far + 10; };
     var skip = function (e) { return !e.getClientRects().length || (prow && (prow === e || prow.contains(e))) || !!e.closest('.sr-only, svg'); };
     var all = function (sel) { return hosts.reduce(function (l, e) { return l.concat(Array.prototype.slice.call(e.querySelectorAll(sel))); }, []); };
+    var range = document.createRange(), words = function (e) {
+      range.selectNodeContents(e);
+      var l = Array.prototype.filter.call(range.getClientRects(), function (r) { return r.width > 1 && r.height > 1; });
+      return l.length ? { top: Math.min.apply(null, l.map(function (r) { return r.top; })), bottom: Math.max.apply(null, l.map(function (r) { return r.bottom; })), height: 9, width: 9 } : e.getBoundingClientRect();
+    };
     all('button:not(.gl-term):not(.row-del), input, textarea, summary, .row' + (card ? ', .find-line, .choice, .mode-note' : '')).forEach(function (e) {
       if (skip(e)) return;
-      var r = e.getBoundingClientRect();
+      var r = card && e.matches('.btn--quiet, .find-line') ? words(e) : e.getBoundingClientRect();   // (no frame of its own: only its words can be cut)
       if (near(r) && r.height < 170) boxes.push([r.top, r.bottom, e.classList.contains('row') || e.tagName === 'DIV' ? 2 : 3]);
     });
+    if (card) all('.mode__title').forEach(function (e) { var r = e.getBoundingClientRect(); if (e.getClientRects().length && near(r)) boxes.push([r.top, r.bottom, 1]); });   // (a title of two lines is one thing)
     // what stands over the card in its own column: the top bar, the session's strip, the picker on a phone
     if (card) Array.prototype.forEach.call(document.querySelectorAll('.masthead, #ss-box button, #ss-box p, #pick-panel button, #pick-panel summary'), function (e) {
       if (!e.getClientRects().length) return;
@@ -2021,7 +2027,6 @@
       if (r.bottom <= c.top + 1 && r.right > c.left && r.left < c.right && near(r)) boxes.push(e.tagName === 'HEADER' ? [r.top, r.bottom + 2, 5] : [r.top, r.bottom, e.tagName === 'P' ? 1 : 2]);   // (half a top bar is the worst of all, and a dark hairline of it is no better)
     });
     // the words, line by line
-    var range = document.createRange();
     all('#problem-line, #story-line, p, h3, h4, li' + (card ? ', legend' : '')).forEach(function (e) {
       if (skip(e) || e.closest('button') || e.querySelector('p, li')) return;
       range.selectNodeContents(e);
@@ -2042,7 +2047,7 @@
     };
     var fits = function (dy) { return keep.every(function (k) { return k[0] - dy >= lo - 1 && k[1] - dy <= hi + (card && !foot ? -6 : 1); }); };
     var best = 0, least = cuts(0), y = window.pageYOffset || 0, most = document.documentElement.scrollHeight - ih - y, d;
-    for (d = 1; least && d <= 90; d++) {
+    for (d = 1; least && d <= far; d++) {
       [d, -d].forEach(function (dy) { if (dy <= most && dy >= -y && fits(dy)) { var c = cuts(dy); if (c < least) { least = c; best = dy; } } });
     }
     if (best) { window.scrollBy(0, best); pinSoon(); }
@@ -10355,7 +10360,7 @@
     // nothing cut in two by the pinned Check, a question's pinned row or the window's own edges
     var sheet = $('work') && !$('work').hidden && $('work').getClientRects().length ? $('work') : null;
     if (sheet) landClean([from || null, end], [modeCard(), sheet]);
-    else if (o.clean || Math.abs(dy) > 1) landClean([end], modeCard());
+    else if (o.clean || Math.abs(dy) > 1) landClean([from || null, end], modeCard());
     pinSoon();
   }
   // One press answers one step (the check-up's rule, qcGuard, with its wait: diagnostic.quick.pressGuardMs). A press here
@@ -10801,7 +10806,7 @@
     var v = fmView(), msg = $('find-msg'), step = $('find-step'), acts = document.querySelector('#find > .mode__acts');
     if (!v) { modeLand(null, modeMain(), { lead: true }); return; }
     if (v.phase === 'spot') { modeLand(el, msg || acts, { lead: true }); return; }
-    if (focusSel === '#find-hint' || focusSel === '#find-keys-more') { modeLand(el, modeMain()); return; }
+    if (focusSel === '#find-hint' || focusSel === '#find-keys-more') { modeLand(el, modeMain(), { clean: focusSel === '#find-hint' }); return; }
     modeLand(msg && step && (msg.compareDocumentPosition(step) & 4) ? msg : step, v.phase === 'label' ? acts : modeMain(), { clean: true });
   }
   // proposal 4.14: "Pick a problem" under the note shown before anything is practiced: the first topic's problems
@@ -11102,7 +11107,7 @@
     // the round is done: its heading with the paper plane beside it (the screen's one drawing, for the eye only)
     var doneHead = findStepHead(5, t('find-step-5', { n: n })), plane = artNode('plane');
     if (praise) box.appendChild(msg);
-    box.appendChild(plane ? h('div', { class: 'find-done' }, doneHead, plane) : doneHead);
+    box.appendChild(plane ? h('div', { class: 'look-done' }, doneHead, plane) : doneHead);
     if (msg && !praise) box.appendChild(msg);
     var side = v.side, mv = side.slip.move ? t('find-side-move', { move: moveName(side.slip.move) }) : '';
     var fixedLine = v.fix.fixed && FMS.typed ? FMS.typed : side.fixed.line;   // fixed alone: the student's own line
@@ -14314,7 +14319,7 @@
     var go = res.right || rgDay() ? $('rg-next') : document.querySelector('#rg-choices [data-choice="' + pos + '"]'), off = sec.getBoundingClientRect().top - top0;
     if (Math.abs(off) > 1) window.scrollBy(0, Math.round(off));
     if (go) go.focus({ preventScroll: true });
-    modeLand($('rg-ask'), $('rg-nav'));
+    modeLand($('rg-ask'), $('rg-nav'), { clean: true });
     rgSay(rgPickWords(item, P).join(' '));
   }
 
