@@ -780,8 +780,8 @@ page's own arithmetic.
 check-up's name as a small label, and under it the first card's welcome, a short line on what came before, or "Take your
 time."), so the card never moves up or down. The line (`qcLine`, step Q9) never says how an answer went: "Got it. Next
 one." after a typed answer, "Got it. This one helps find your start." on a question with no card before it, and on a new
-topic the topic's name in the label's place with "Got it. We try a little of each topic." It is one line at 320 px too.
-An answer that can't be read gets the amber field: a 2 px `--mark` edge with `aria-invalid`, and the note as a field
+topic the topic's name in the label's place with "Got it. We try a little of each topic." It is one line at 390 px, two at 320 px, as the welcome is.
+An answer that can't be read gets the amber field: a 2 px `--warn` edge with `aria-invalid`, and the note as a field
 error; typing clears the edge. Left, the skill's sentence at reading size as support
 and the example, large, in a quiet box that hugs it. Right, "Can you do this?" as the heading
 and three equal answers; on a phone, or with large text, the right side goes under the left. No answer is filled or

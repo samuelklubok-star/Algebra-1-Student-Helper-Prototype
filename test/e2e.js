@@ -2034,7 +2034,7 @@ async function quickQ9(browser) {
   const fill = (lg, key, params) => ENG.fillMessage(STRF[lg][key], params);
   const NMQ = (lg, id) => (lg === 'es' && ES_SKILLS[id] ? ES_SKILLS[id].name : SKILL_NAME[id]).replace(/\s*\[enrichment\]\s*$/, '');
   const VERDICT = /\b(wrong|incorrect|failed|missed|not right|correct|incorrect[oa]s?|fallaste|equivocad[oa])\b/i;
-  const box = (page) => page.evaluate(() => { const a = document.getElementById('qc-answer'), n = document.getElementById('qc-note'), c = a && getComputedStyle(a), amber = document.createElement('i'); amber.style.color = 'var(--mark)'; document.body.appendChild(amber); const am = getComputedStyle(amber).color; amber.remove();
+  const box = (page) => page.evaluate(() => { const a = document.getElementById('qc-answer'), n = document.getElementById('qc-note'), c = a && getComputedStyle(a), amber = document.createElement('i'); amber.style.color = 'var(--warn)'; document.body.appendChild(amber); const am = getComputedStyle(amber).color; amber.remove();
     return a ? { ph: a.placeholder, invalid: a.getAttribute('aria-invalid'), desc: a.getAttribute('aria-describedby') || '', border: c.borderTopColor, amber: am, note: n ? n.textContent : null, noteCls: n ? n.className : null, noteRole: n ? n.getAttribute('role') : null,
       problem: document.getElementById('qc-problem').textContent, keys: Array.from(document.querySelectorAll('#qc-keys .key:not(.keys-toggle)')).filter((k) => k.checkVisibility()).map((k) => k.textContent) } : null; });
   const doneOf = (page) => page.evaluate(() => { const g = (id) => document.getElementById(id), w = g('qc-why'), a = g('qc-also'), r = document.documentElement; return { skill: g('qc-start-point') ? g('qc-start-point').dataset.skill : null, why: w ? w.textContent : null, kind: w ? w.dataset.why : null, also: a ? a.textContent : null, alsoIds: a ? a.dataset.skills : null,
@@ -2161,7 +2161,7 @@ async function quickChecks(browser) {
     // it used to bring "Want to try one anyway?"); "Not sure" there still brings that question
     await page.click('#qc-new');
     let sc = await qcScreen(page);
-    ok('quick: "New to me" on card 1: no "Want to try one anyway?", the next topic\'s first card', sc.kind === 'card' && sc.skill === QC_CFG.entry['linear-equations'] && sc.line === 'qc-end' && sc.focus === 'qc-head', JSON.stringify(sc));
+    ok('quick: "New to me" on card 1: no "Want to try one anyway?", the next topic\'s first card', sc.kind === 'card' && SKILL_UNIT[sc.skill] === 'linear-equations' && sc.line === 'qc-end' && sc.focus === 'qc-head', JSON.stringify(sc));
     await page.click('#qc-back');
     await page.click('#qc-not-sure');
     sc = await qcScreen(page);
@@ -13020,7 +13020,7 @@ async function ariaChecks(browser) {
       const E = STR.en, cell = doCell('4.5');
       // (step Q9, changed on purpose: "Want to try one anyway?" comes after "Not sure" alone, and there is no "Next" for a topic's end)
       ok('aria, the checklist, step 4.5: it says what to press on a second "Your turn" screen ("' + E['diag-skip'] + '"), then "Not sure" and "Skip", and the lines a person hears',
-        inOrder(cell, [E['qc-turn'], E['diag-skip'], E['qc-not-sure'], E['qc-anyway'], E['qc-skip'], E['qc-got-it'], E['qc-end']]), cell);
+        inOrder(cell, [E['qc-turn'], E['diag-skip'], E['qc-not-sure'], E['qc-anyway'], E['qc-skip']]) && inOrder(rowOf('4.5'), [E['qc-skip'], E['qc-got-it'], E['qc-helps'], E['qc-end']]), rowOf('4.5'));
       const { page, ctx, errors } = await fresh();
       await page.click('#view-tab-tree');
       await page.click('#qc-start');

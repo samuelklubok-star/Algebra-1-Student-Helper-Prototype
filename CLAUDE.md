@@ -2188,7 +2188,7 @@ this one describes the layout at more length, file by file. If they disagree, th
     `tree-note-locked-started` in a locked skill's drawer. Kinder help lines (`strip-help`, `us-show-note`, the explain
     line names the skill, `game-quest-session` "Your session keeps going" mid-session only). `cele-example`: a clean solve
     after a warm-up answer was on screen (`A.lookedExample` on the attempt, set only by the warm-up since owner decision 3, memory only, never read by `src/progress.js`;
-    same XP kind and style). The check-up's `qc-end` "Thanks. On to the next one.", `qc-turn-again` "One more like this"
+    same XP kind and style). The check-up's `qc-end` "Got it. We try a little of each topic." (step Q9), `qc-turn-again` "One more like this"
     and the done screen's `#qc-why` (`qc-why-answers` / `qc-why-path`, described-by on `#qc-go`). `src/game.js`
     `readyView(weights, isDone, opts)` → `{ bar, n, from, percent }`: "Regents ready" is a count of done Regents-weighted
     skills (`hud-ready-*` keys) until `game.readyFrom` (8, `src/tree-config.js`) are done, then the bar. Spanish: the
