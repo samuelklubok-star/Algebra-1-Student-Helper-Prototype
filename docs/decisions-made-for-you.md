@@ -162,4 +162,7 @@ Decided in the brief, for the steps still to come (each takes effect when its st
 - **A2, the hidden arithmetic behind a story is no longer on the check-up's or the unlock check's page.** It was there for screen readers only, so a student who listens was told which numbers to use.
 - **A2, a teacher's link to a skill, the warm-up link and the printed sheets leave warm-ups out,** and in the teacher's problem list their names end in "(practice only)". An exit ticket on two-way tables now has one question, because the new ones take more room than half a page gives three.
 - **A2, two-way tables are given in words, not drawn.** Drawing a table is a new kind of picture and a step of its own.
-- **A2, the page's size was recorded again (3,659.9 KB, 54 KB more, about 15 KB of it from R5b).** 99 problems in two languages, their check-up questions and what the checker learned to read. The 1,800 KB target is still open.
+- **A2, on "arithmetic or geometric?" the calculation slip is called "the calculation", with hints of its own.** "Check the arithmetic" would name one of the two answers, so the guard refused it and the student got no hint.
+- **A2, in "Find the vertex" a y worked out rightly from a slipped x is not marked as a second slip.** The y is the point's other number, not a next step from the x.
+- **A2, "association" is a math word a student can tap.** The new questions say "If there is no association", and the word is not an everyday one.
+- **A2, the page's size was recorded again (3,659.9 KB, 57 KB more, about 15 KB of it from R5b).** 99 problems in two languages, their check-up questions and what the checker learned to read. The 1,800 KB target is still open.

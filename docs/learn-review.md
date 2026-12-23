@@ -1374,6 +1374,7 @@ practice problem of the skill; a person still reads them for sense, tone and the
   <br>*Si los puntos suben, la asociación es positiva, y si bajan, negativa.*
 - Tight points mean a strong link, and loose points a weak one.
   <br>*Puntos juntos indican un vínculo fuerte, y puntos sueltos uno débil.*
+- Words you can tap: association. <br>*asociación.*
 
 **Find a linear regression line with technology and use it to predict** (`stat-regression-line`)
 

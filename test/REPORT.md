@@ -3532,13 +3532,13 @@ prime | yes | yes | pass |
 | pool-quad-axis-vertex-3 | Simplify −(6)/(2 · 1) | quad-axis-vertex | line 1 | sign-slip | yes | pass |
 | pool-quad-axis-vertex-13 | Find the vertex of y = 3x² + 12x | quad-axis-vertex | line 1 | sign-slip | yes | pass |
 | pool-quad-axis-vertex-14 | Folding a parabola (story; equation Simplify −(48)/(2 · 4)) | quad-axis-vertex | line 2 | arithmetic | yes | pass |
-| pool-quad-axis-vertex-15 | When is it highest (story; equation Simplify −(160)/(2(−16))) | quad-axis-vertex | line 1 | word-setup | yes | pass |
+| pool-quad-axis-vertex-15 | When is it highest (story; equation Simplify −(64)/(2(−16))) | quad-axis-vertex | line 1 | word-setup | yes | pass |
 | pool-quad-axis-vertex-4 | The axis with a coefficient (story; equation Simplify −(12)/(2 · 3)) | quad-axis-vertex | line 2 | arithmetic | yes | pass |
 | pool-quad-axis-vertex-5 | Simplify −(6)/(2 · 2) | quad-axis-vertex | line 1 | arithmetic | yes | pass |
 | pool-quad-axis-vertex-6 | Simplify −(−4)/(2 · 4) | quad-axis-vertex | line 1 | arithmetic | yes | pass |
-| pool-quad-axis-vertex-16 | The greatest height (story; equation Simplify −16(2)² + 64(2) + 17 [uses −(64)/(2(−16)); 64/32]) | quad-axis-vertex | line 2 | sign-slip | yes | pass |
-| pool-quad-axis-vertex-17 | Find the vertex of y = x² + 3x − 4 | quad-axis-vertex | line 1 | sign-slip | yes | pass |
-| pool-quad-axis-vertex-18 | The lowest cost (story; equation Simplify 2(9)² − 36(9) + 186 [uses −(−36)/(2 · 2); 36/4]) | quad-axis-vertex | line 1 | word-setup | yes | pass |
+| pool-quad-axis-vertex-16 | The greatest height (story; equation Simplify −16(2)² + 64(2) + 10 [uses −(64)/(2(−16)); 64/32]) | quad-axis-vertex | line 2 | sign-slip | yes | pass |
+| pool-quad-axis-vertex-17 | Find the vertex of y = x² − 3x + 12 | quad-axis-vertex | line 1 | sign-slip | yes | pass |
+| pool-quad-axis-vertex-18 | The lowest cost (story; equation Simplify 2(4)² − 16(4) + 64 [uses −(−16)/(2 · 2); 16/4]) | quad-axis-vertex | line 1 | word-setup | yes | pass |
 | pool-quad-axis-vertex-7 | The vertex (story; equation Evaluate x² + 8x − 5 for x = −4) | quad-axis-vertex | line 2 | negative-square | yes | pass |
 | pool-quad-axis-vertex-8 | Evaluate x² + 4x − 1 for x = −2 | quad-axis-vertex | line 2 | negative-square | yes | pass |
 | pool-quad-axis-vertex-9 | Evaluate x² + 2x + 5 for x = −1 | quad-axis-vertex | line 2 | negative-square | yes | pass |
