@@ -17696,7 +17696,7 @@ StepCheckBoot.add("strings.js", (function () {
     'dp-accent': 'Pen color', 'dp-accent-teal': 'Indigo', 'dp-accent-coral': 'Brown', 'dp-accent-violet': 'Purple', 'dp-accent-blue': 'Blue', 'dp-accent-green': 'Teal',
     'dp-theme': 'Light or dark', 'dp-theme-device': 'Same as my device', 'dp-theme-light': 'Light', 'dp-theme-dark': 'Dark',
     'dp-text': 'Text size', 'dp-text-default': 'Default', 'dp-text-large': 'Large', 'dp-text-xl': 'Extra large',
-    'dp-sound': 'Sound', 'dp-sound-on': 'On', 'dp-sound-off': 'Off', 'dp-sound-teacher': 'Your teacher turned sound off on this device.',
+    'dp-sound': 'Sound', 'dp-sound-on': 'On', 'dp-sound-off': 'Off', 'dp-sound-teacher': 'Your teacher turned sound off on this device.', 'dp-sound-link': 'Your teacher’s link keeps sound off.',
     'cele-alone': 'You did every step on your own.',
     'cele-example': 'You did every step yourself, with a look at an example.',
     'cele-help': 'You got there with some help, and that counts as practice.',
@@ -19380,7 +19380,7 @@ StepCheckBoot.add("strings.js", (function () {
     'dp-accent': 'Color de la tinta', 'dp-accent-teal': 'Índigo', 'dp-accent-coral': 'Marrón', 'dp-accent-violet': 'Morado', 'dp-accent-blue': 'Azul', 'dp-accent-green': 'Verde azulado',
     'dp-theme': 'Claro u oscuro', 'dp-theme-device': 'Como mi dispositivo', 'dp-theme-light': 'Claro', 'dp-theme-dark': 'Oscuro',
     'dp-text': 'Tamaño del texto', 'dp-text-default': 'Normal', 'dp-text-large': 'Grande', 'dp-text-xl': 'Muy grande',
-    'dp-sound': 'Sonido', 'dp-sound-on': 'Activado', 'dp-sound-off': 'Desactivado', 'dp-sound-teacher': 'Tu maestra o maestro apagó el sonido en este dispositivo.',
+    'dp-sound': 'Sonido', 'dp-sound-on': 'Activado', 'dp-sound-off': 'Desactivado', 'dp-sound-teacher': 'Tu maestra o maestro apagó el sonido en este dispositivo.', 'dp-sound-link': 'El enlace de tu maestra o maestro deja el sonido apagado.',
     'cele-alone': 'Hiciste cada paso por tu cuenta.',
     'cele-example': 'Hiciste cada paso tú, después de mirar un ejemplo.',
     'cele-help': 'Llegaste con un poco de ayuda, y eso también cuenta como práctica.',
@@ -28570,6 +28570,9 @@ StepCheckBoot.add("links.js", (function () {
     var from = parseInt(one('from'), 10), tx = one('text'), lg = one('lang');
     return { from: isFinite(from) ? from : null, example: one('example') === '1', text: tx === 'large' || tx === 'xl' ? tx : null, lang: lg === 'en' || lg === 'es' ? lg : null };
   }
+  function soundOff(search, hash) {
+    return /[?&#]sound=off(?=[&#]|$)/i.test(String(search || '')) || /[?&#]sound=off(?=[&#]|$)/i.test(String(hash || ''));
+  }
   function items(search, data, config) {
     var base = config || {}, core = base.core || {}, c = {}, k;
     for (k in base) if (Object.prototype.hasOwnProperty.call(base, k) && k !== 'core') c[k] = base[k];
@@ -28635,8 +28638,8 @@ StepCheckBoot.add("links.js", (function () {
     else seen = [];
     if (o.kind === 'set' && o.p instanceof Array) o.p.forEach(function (v) { v = tidy(v); if (v && typed.indexOf(v) < 0 && typed.length < c.maxTyped) typed.push(v); });
     var un = typeof o.unit === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(o.unit) ? o.unit : '';
-    if (!seen.length && !typed.length && !un) return '';
-    var cls = classCode(o.cls);
+    var cls = classCode(o.cls), quiet = o.sound === 'off';
+    if (!seen.length && !typed.length && !un && !(quiet && cls)) return '';
     if (cls) q.push('class=' + cls);
     if (o.kind === 'p') seen.forEach(function (v) { q.push('p=' + encodeURIComponent(v)); });
     else if (seen.length) q.push(o.kind + '=' + seen.map(encodeURIComponent).join(','));
@@ -28646,6 +28649,7 @@ StepCheckBoot.add("links.js", (function () {
     if (o.example) q.push('example=1');
     if (o.lang === 'es') q.push('lang=es');
     if (o.text === 'large' || o.text === 'xl') q.push('text=' + o.text);
+    if (quiet) q.push('sound=off');
     return q.join('&');
   }
 
@@ -28707,7 +28711,7 @@ StepCheckBoot.add("links.js", (function () {
 
   return { parse: parse, resolve: resolve, standardKey: standardKey, typedCheck: typedCheck, write: write, idsFrom: idsFrom,
     worksheet: worksheet, classCode: classCode, unit: unit, unitKey: unitKey, typedPrefix: TYPED, defaults: DEFAULTS,
-    where: where, extras: extras, items: items, pSafe: pSafe, unnumber: unnumber };
+    where: where, extras: extras, soundOff: soundOff, items: items, pSafe: pSafe, unnumber: unnumber };
 });
 
 }));
@@ -38217,7 +38221,7 @@ StepCheckBoot.add("look-config.js", (function () {
     boot: { mathWaitMs: 15000 },
     celebrate: { on: true, solveMs: 600, skillMs: 1400 },
     sound: {
-      on: true,
+      on: false,
       volume: 0.12,
       attackMs: 10,
       cues: {
@@ -38720,7 +38724,6 @@ StepCheckBoot.add("app.js", (function () {
   function coreOldKeyOff(id) {
     var L = window.StepCheckLookConfig || {}, PCc = window.StepCheckPicturesConfig || {}, NC = window.StepCheckStepsConfig || {};
     if (id === 'found') return !!(PCc.visuals && PCc.visuals.found && PCc.visuals.found.on === false);
-    if (id === 'sound') return !!(L.sound && L.sound.on === false);
     if (id === 'copy-line') return !!(NC.sheet && NC.sheet.copyLine === false);
     return false;
   }
@@ -41844,7 +41847,7 @@ StepCheckBoot.add("app.js", (function () {
   }
 
   var LKC = window.StepCheckLookConfig || {}, SNDM = window.StepCheckSound;
-  var LOOK = { seen: {}, skills: {}, cele: null, found: null, burst: null, saveLine: null, rocketFrom: null, rocketAt: null, watch: null, player: null, muted: false, classOff: false, display: {}, dpOpen: false };
+  var LOOK = { seen: {}, skills: {}, cele: null, found: null, burst: null, saveLine: null, rocketFrom: null, rocketAt: null, watch: null, player: null, muted: false, classOff: false, linkSound: false, display: {}, dpOpen: false };
   function celeCfg() { return LKC.celebrate || {}; }
   function celeOn() { return celeCfg().on !== false; }
   function sndPlay(cue) { if (LOOK.player) LOOK.player.play(cue); }
@@ -42092,13 +42095,15 @@ StepCheckBoot.add("app.js", (function () {
   function sndInit() {
     if (!SNDM || !featureOn('sound')) return;
     var S0 = LKC.sound || {};
+    LOOK.muted = S0.on === false;
     LOOK.player = SNDM.create({
       config: S0,
       AudioContext: window.AudioContext || window.webkitAudioContext,
-      gate: function () { return S0.on !== false; },
       isSpeaking: function () { var sy = raSynth(); return !!RA.cur || !!(sy && sy.speaking); },
       isHidden: function () { return document.hidden === true || document.visibilityState === 'hidden'; }
     });
+    LOOK.player.setMuted(LOOK.muted);
+    if (LK && LK.soundOff && LK.soundOff(window.location.search, window.location.hash)) { LOOK.linkSound = true; sndClassOff(true); }
     var CONTROL = 'button, input, select, textarea, a[href], summary, label, [role="tab"], [role="button"], [tabindex]';
     var first = function (e) {
       var tg = e.target;
@@ -42115,6 +42120,7 @@ StepCheckBoot.add("app.js", (function () {
   }
   function sndClassOff(on) {
     LOOK.classOff = !!on;
+    if (!on) LOOK.linkSound = false;
     if (LOOK.player) LOOK.player.setClassOff(LOOK.classOff);
     sndRender();
   }
@@ -42222,7 +42228,7 @@ StepCheckBoot.add("app.js", (function () {
     var now = dpSoundNow(), why = fs.querySelector('.dp__why');
     Array.prototype.forEach.call(fs.querySelectorAll('input'), function (x) { x.checked = x.value === now; });
     fs.disabled = LOOK.classOff;
-    if (LOOK.classOff && !why) fs.appendChild(h('p', { class: 'dp__note dp__why', id: 'dp-sound-why', text: t('dp-sound-teacher') }));
+    if (LOOK.classOff && !why) fs.appendChild(h('p', { class: 'dp__note dp__why', id: 'dp-sound-why', text: t(LOOK.linkSound ? 'dp-sound-link' : 'dp-sound-teacher') }));
     else if (!LOOK.classOff && why) why.parentNode.removeChild(why);
     if (LOOK.classOff) fs.setAttribute('aria-describedby', 'dp-sound-why'); else fs.removeAttribute('aria-describedby');
   }
@@ -51965,7 +51971,7 @@ StepCheckBoot.add("app.js", (function () {
   }
   function linkUrl(q) {
     var m = /[?&]class=([^&#]*)/.exec(window.location.search || ''), u = paceUnit();
-    return window.location.origin + window.location.pathname + '?' + (m ? 'class=' + m[1] + '&' : '') + q + (u ? '&unit=' + u : '');
+    return window.location.origin + window.location.pathname + '?' + (m ? 'class=' + m[1] + '&' : '') + q + (u ? '&unit=' + u : '') + (LK && LK.soundOff && LK.soundOff(window.location.search, window.location.hash) ? '&sound=off' : '');
   }
   function linkCopyRow(problemId, skillId, typed) {
     var said = h('span', { class: 'link-copied', id: 'link-copied', role: 'status' });

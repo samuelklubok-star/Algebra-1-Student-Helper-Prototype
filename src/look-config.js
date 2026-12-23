@@ -22,15 +22,17 @@
     // src/style.css (test/look-pieces.js checks the two agree): at most 600 ms and 1500 ms. Under reduced motion and in
     // forced colors nothing moves: a still badge and the same words.
     celebrate: { on: true, solveMs: 600, skillMs: 1400 },
-    // Soft sounds (src/sound.js). On by default; the header's button mutes them for the visit, the tutor view's switch
-    // for everyone on this device (memory only). Nothing plays before the student's first press, while Read aloud
+    // Soft sounds (src/sound.js). They start off (step Q10: a classroom is the safer default): `on` is only how a visit
+    // starts, and the Display panel's Sound group turns them on or off for the visit. The tutor view's switch keeps them off
+    // for everyone on this device, and a teacher's link with sound=off (src/links.js) for everyone who opens it (all of it
+    // memory only). Nothing plays before the student's first press, while Read aloud
     // speaks, or while the page is hidden. Three cues only, never one for a flagged line or any mistake:
     //   solve  a gentle chime when work is finished
     //   skill  a warm rise when a skill is finished (it takes the place of the solve chime for that moment)
     //   tick   one very short soft note when a check-up card or a review question is answered
     // Each cue: notes in Hz, noteMs per note, gapMs between notes, type 'sine' | 'triangle', level (0..1, times volume).
     sound: {
-      on: true,
+      on: false,
       volume: 0.12,
       attackMs: 10,
       cues: {
@@ -44,8 +46,8 @@
     // look for every student); `plain` is the stylesheet's own look for that group, shown with no attribute on <html>
     // (teal with no data-accent, the device's light or dark with no data-theme, the browser's text size with no
     // data-text). Any other choice sets the attribute: data-accent, data-theme or data-text (src/style.css has a block
-    // for each; test/look-pieces.js checks that every choice here has one). Sound on / off mirrors the header's sound
-    // button (it starts on when sound.on is true). Choices last for the visit only, in memory: nothing is stored or sent.
+    // for each; test/look-pieces.js checks that every choice here has one). The Sound group beside them (On, Off) starts
+    // as sound.on says. Choices last for the visit only, in memory: nothing is stored or sent.
     // The accent is the colour of the student's own pen: it colours their own lines and nothing else ("Trail", December
     // 2026: actions are the go violet, whatever the pen). The ids are the old slot names, kept as hooks: teal = indigo
     // (the default), coral = brown, violet = purple, blue = blue, green = teal ink. Five pens stay (the owner's
@@ -102,7 +104,7 @@
     //   skill-moment  "You finished ...!" with the burst and the rocket part
     //   balance-auto  the balance or contrast picture shown by itself in the coach box
     //   idle-offers   the What's next? and Explore idle offers
-    //   sound         the soft sounds (the friendly look's default)
+    //   sound         the soft sounds and the Display panel's Sound group (sound.on above is only whether they start on)
     //   accents       the Display panel's accent colors (the friendly look)
     //   ai            the AI coach: off until docs/coach-eval.md shows a pass (rule 3 unchanged)
     //   other-ways    the "Other ways to practice" fold
@@ -140,8 +142,8 @@
     //   reteach       "What to reteach tomorrow" (the teacher page only; nothing of it is on the student page)
     // Never switchable (no id): Check and the line marks, the leak guard and verifyExample, the hint door and rungs 1-3,
     // the count picture cards, the class bar and its notice, the teacher-link gate (decision 1), the language, Read
-    // aloud, the math words, the teacher card, every label. An older key (visuals.found.on, sound.on, sheet.copyLine) that
-    // says off turns its id off on every page (celebrate.on is the motion only: with it off the skill moment's words stay).
+    // aloud, the math words, the teacher card, every label. An older key (visuals.found.on, sheet.copyLine) that
+    // says off turns its id off on every page (sound.on does not since step Q10: it says how a visit starts; celebrate.on is the motion only: with it off the skill moment's words stay).
     // "See how the checker works" (K19): the demo problems, the first one that is not the open problem
     demo: { ids: ['lin-1', 'lin-3'] },
     core: {

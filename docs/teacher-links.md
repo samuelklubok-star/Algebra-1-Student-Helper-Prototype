@@ -36,6 +36,11 @@ Nothing about it is stored. Only students who open a link with `unit=` follow th
 code alone does not, so share the link with the unit in place of the plain join link. "Make a link to a standard, a
 worksheet or a unit" has a "Unit" picker for it, and the choice "A unit only" for a link that sets nothing else.
 
+**Sound off.** The app's soft sounds start off, and a student can turn them on under "Display". Add `sound=off` to any of
+these, or to the join link (`/?class=K7M2QX&sound=off`), and they stay off for everyone who opens it: "Display" says so.
+"Make a link to a standard, a worksheet or a unit" has a "Keep sound off" box for it. "Read aloud" is a student's own
+press on a button and is not changed.
+
 ## On the core page (version 1)
 
 The student page with core mode on (`dist/standalone.html`; `dist/full.html` is the full page, which works as above)

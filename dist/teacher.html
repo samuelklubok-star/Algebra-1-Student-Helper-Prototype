@@ -16170,6 +16170,9 @@ a { color: var(--go-ink); }
     var from = parseInt(one('from'), 10), tx = one('text'), lg = one('lang');
     return { from: isFinite(from) ? from : null, example: one('example') === '1', text: tx === 'large' || tx === 'xl' ? tx : null, lang: lg === 'en' || lg === 'es' ? lg : null };
   }
+  function soundOff(search, hash) {
+    return /[?&#]sound=off(?=[&#]|$)/i.test(String(search || '')) || /[?&#]sound=off(?=[&#]|$)/i.test(String(hash || ''));
+  }
   function items(search, data, config) {
     var base = config || {}, core = base.core || {}, c = {}, k;
     for (k in base) if (Object.prototype.hasOwnProperty.call(base, k) && k !== 'core') c[k] = base[k];
@@ -16235,8 +16238,8 @@ a { color: var(--go-ink); }
     else seen = [];
     if (o.kind === 'set' && o.p instanceof Array) o.p.forEach(function (v) { v = tidy(v); if (v && typed.indexOf(v) < 0 && typed.length < c.maxTyped) typed.push(v); });
     var un = typeof o.unit === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(o.unit) ? o.unit : '';
-    if (!seen.length && !typed.length && !un) return '';
-    var cls = classCode(o.cls);
+    var cls = classCode(o.cls), quiet = o.sound === 'off';
+    if (!seen.length && !typed.length && !un && !(quiet && cls)) return '';
     if (cls) q.push('class=' + cls);
     if (o.kind === 'p') seen.forEach(function (v) { q.push('p=' + encodeURIComponent(v)); });
     else if (seen.length) q.push(o.kind + '=' + seen.map(encodeURIComponent).join(','));
@@ -16246,6 +16249,7 @@ a { color: var(--go-ink); }
     if (o.example) q.push('example=1');
     if (o.lang === 'es') q.push('lang=es');
     if (o.text === 'large' || o.text === 'xl') q.push('text=' + o.text);
+    if (quiet) q.push('sound=off');
     return q.join('&');
   }
 
@@ -16307,7 +16311,7 @@ a { color: var(--go-ink); }
 
   return { parse: parse, resolve: resolve, standardKey: standardKey, typedCheck: typedCheck, write: write, idsFrom: idsFrom,
     worksheet: worksheet, classCode: classCode, unit: unit, unitKey: unitKey, typedPrefix: TYPED, defaults: DEFAULTS,
-    where: where, extras: extras, items: items, pSafe: pSafe, unnumber: unnumber };
+    where: where, extras: extras, soundOff: soundOff, items: items, pSafe: pSafe, unnumber: unnumber };
 });
 
 </script>
@@ -17812,7 +17816,7 @@ a { color: var(--go-ink); }
     SP.pacing ? { id: 'unit', label: 'A unit only' } : null,
     { id: 'skill', label: 'One skill' }
   ].filter(Boolean);
-  var lk = { node: null, kind: 'standard', skill: '', standard: '', ids: '', sheet: '', unit: '', cls: '', clsTouched: false, pageCode: '', made: null, error: '', notes: [], tip: false, pendingMake: false };
+  var lk = { node: null, kind: 'standard', skill: '', standard: '', ids: '', sheet: '', unit: '', quiet: false, cls: '', clsTouched: false, pageCode: '', made: null, error: '', notes: [], tip: false, pendingMake: false };
   var lkIds = null;
   function lkHasId(id) {
     if (!lkIds) { lkIds = {}; LM.ids.forEach(function (x) { lkIds[x] = true; }); }
@@ -17930,6 +17934,11 @@ a { color: var(--go-ink); }
     cls.value = lk.cls;
     cls.addEventListener('input', function () { lk.cls = cls.value; lk.clsTouched = true; lkStale(); });
     rest.appendChild(lkField('lk-class', 'Class code (optional)', cls, 'With a code, the problems your students finish count in that class’s totals. Leave it empty for no class.'));
+    // sound=off (step Q10): the soft sounds start off for everyone; with this no student who opens the link can turn them on
+    var qt = h('input', { type: 'checkbox', id: 'lk-quiet', checked: lk.quiet, 'aria-describedby': 'lk-quiet-note' });
+    qt.addEventListener('change', function () { lk.quiet = qt.checked; lkStale(); });
+    rest.appendChild(h('div', { class: 't-field' }, h('p', { class: 'mk-check' }, qt, ' ', h('label', { for: 'lk-quiet', text: 'Keep sound off' })),
+      h('p', { class: 'field-note', id: 'lk-quiet-note', text: 'Sound starts off, and students can turn it on. With this link they can’t.' })));
     rest.appendChild(h('div', { class: 'check-row' }, h('button', { type: 'button', class: 'btn btn--ghost', id: 'lk-make', onclick: lkMake }, 'Make the link')));
     sec.appendChild(h('div', { class: 'lk-cols' }, what, rest));
     var out = h('div', { class: 'lk-out', id: 'lk-out' });
@@ -17958,7 +17967,7 @@ a { color: var(--go-ink); }
   }
   function lkMake() {
     var un = lkUnit(lk.unit), unitOnly = !!un && lkUnitOnly();
-    var o = { kind: lkUnitOnly() ? 'skill' : lk.kind, values: [], cls: lk.cls, unit: un ? un.id : '' }, notes = [], error = '', list = null, summary = '', tip = false;
+    var o = { kind: lkUnitOnly() ? 'skill' : lk.kind, values: [], cls: lk.cls, unit: un ? un.id : '', sound: lk.quiet ? 'off' : '' }, notes = [], error = '', list = null, summary = '', tip = false;
     if (String(lk.cls || '').trim() && !LKS.classCode(lk.cls)) error = 'A class code has 6 letters and numbers, like K7M2QX. Check it, or leave the box empty.';
     if (lkUnitOnly() && !un) error = error || 'Pick a unit first.';
     else if (unitOnly) summary = 'This link opens no problems. It sets the unit: students’ suggested practice follows “' + un.name + '”.';
@@ -17991,6 +18000,7 @@ a { color: var(--go-ink); }
     if (un && !unitOnly && summary) summary += ' Students’ suggested practice follows the unit “' + un.name + '”.';
     // only a student who opens this link follows the unit, not one who joins with the code or the join link at the top
     if (un && summary) summary += $('student-link') ? ' Share this link in place of the join link at the top: only students who open it follow the unit.' : ' Only students who open this link follow the unit.';
+    if (lk.quiet && summary) summary += ' Sound stays off.';
     var q = error ? '' : LKS.write(o, LCFG);
     if (!error && !q) error = 'There is nothing for this link to open yet.';
     lk.error = error; lk.notes = notes; lk.tip = tip;

@@ -13642,11 +13642,52 @@ async function lookCelebrateChecks(browser) {
   });
   const soundPick = async (page, c) => { await page.click('#display-toggle'); await page.click('label.dp-opt[for="dp-sound-' + c + '"]', { force: c === 'on' }); await page.keyboard.press('Escape'); };
 
+  // ---- A0. sound starts off (step Q10; it started on before, so the parts below turn it on first): a solve with a real
+  // press is silent and makes no audio context; one press on "On" in the Display panel, and the next solve has its chime
+  {
+    const { page, ctx, errors } = await newPage(browser, { init: AUDIO_MOCK });
+    outside(page);
+    const b = await btnState(page);
+    ok('look-celebrate: sound starts off: the Display panel\'s Sound group says Off, with no reason under it, and is there to change', b.words === STR.en['dp-sound-off'] && b.st === 'off' && b.why === null && b.legend === STR.en['dp-sound'], JSON.stringify(b));
+    await solve(page, 'lin-8');
+    ok('look-celebrate, sound: a solve before the student turns it on is silent, and no audio context is made (the kind line shows)', (await cues(page)).length === 0 && (await page.evaluate(() => window.__audio.made)) === 0 && !!(await cele(page)));
+    await soundPick(page, 'on');
+    await solve(page, 'lin-2');
+    const q = await cues(page), b2 = await btnState(page);
+    ok('look-celebrate, sound: one press on "On" and the next solve plays its chime', q.join() === 'solve' && b2.st === 'on', q.join() + JSON.stringify(b2));
+    ok('look-celebrate (starts off): nothing stored, no page errors', errors.length === 0 && await page.evaluate(() => localStorage.length === 0 && sessionStorage.length === 0 && document.cookie === ''), errors.join(' | '));
+    await ctx.close();
+  }
+  // ---- A1. a teacher's link with sound=off: the Sound group is off, says the link keeps it so, and can't be changed; the
+  // teacher's own switch (off, on, off) goes over the link. English at 1280 px, Spanish at 320 px
+  for (const v of [{ lang: 'en', query: '?set=lin-1&sound=off' }, { lang: 'es', query: '?lang=es&set=lin-1&sound=off', viewport: { width: 320, height: 720 } }]) {
+    const { page, ctx, errors } = await newPage(browser, { init: AUDIO_MOCK, query: v.query, viewport: v.viewport });
+    const S = STR[v.lang], N = 'look-celebrate, a link with sound=off (' + v.lang + ')';
+    await soundPick(page, 'on');   // (a disabled group: the press is forced, and does nothing)
+    const b = await btnState(page);
+    ok(N + ': the Sound group stays Off and says why: "' + S['dp-sound-link'] + '"', b.words === S['dp-sound-off'] && b.st === 'teacher' && b.why === S['dp-sound-link'], JSON.stringify(b));
+    await solve(page, 'lin-8');
+    ok(N + ': a solve is silent', (await cues(page)).length === 0 && !!(await cele(page)));
+    ok(N + ': no page scroll sideways, no page errors', errors.length === 0 && await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), errors.join(' | '));
+    if (v.lang === 'en') {
+      await teacherSwitch(page, '#teacher-toggle', true);
+      ok(N + ': the tutor view\'s switch shows it is off', await page.$eval('#tutor-sound-off', (e) => e.checked));
+      await page.uncheck('#tutor-sound-off');
+      const b2 = await btnState(page);
+      ok(N + ': the teacher\'s switch gives the choice back', b2.st !== 'teacher' && b2.why === null, JSON.stringify(b2));
+      await page.check('#tutor-sound-off');
+      ok(N + ': and off again it is the teacher who says why', (await btnState(page)).why === S['dp-sound-teacher']);
+    }
+    await ctx.close();
+  }
+
   // ---- A. the main page: sound only after a press, once per work, gentler with help, nothing for a flagged line, mute,
   // a hidden page, the teacher's switch
   {
     const { page, ctx, errors } = await newPage(browser, { init: AUDIO_MOCK });
     outside(page);
+    // (turned on from script, so there has been no real press yet)
+    await page.evaluate(() => { document.getElementById('display-toggle').click(); document.getElementById('dp-sound-on').click(); document.getElementById('dp-close').click(); });
     let b = await btnState(page);
     ok('look-celebrate: no sound button in the header; the Display panel\'s Sound group says On in words, 44 by 44 px or more',
       !b.headerBtn && b.w >= 44 && b.h >= 44 && b.legend === STR.en['dp-sound'] && b.words === STR.en['dp-sound-on'] && b.st === 'on', JSON.stringify(b));
@@ -13747,6 +13788,7 @@ async function lookCelebrateChecks(browser) {
     // a skill open at the start (no check-up yet), through "My own problem": its shape names the skill
     const SK = 'found-integer-add-sub', words = ENG.fillMessage(STR.en['tree-fb-done'], { skill: NAME(SK) });
     const own = async (problem, lines) => { await customProblem(page, problem); await typeLines(page, lines); };
+    await soundPick(page, 'on');
     await own('Simplify −5 + 7', ['2']);
     const done = () => page.evaluate(() => Array.from(document.querySelectorAll('#feedback-body .tree-note__done')).map((p) => ({ text: p.textContent, burst: !!p.querySelector('.cele__burst[aria-hidden="true"] svg.art--burst'), moving: p.classList.contains('is-moving'), live: !!p.closest('[aria-live]') })));
     let d = await done(), q = await cues(page);
@@ -13785,6 +13827,7 @@ async function lookCelebrateChecks(browser) {
   {
     const { page, ctx, errors } = await newPage(browser, { speech: true, init: AUDIO_MOCK + speakMock('mixed') });
     await page.waitForSelector('[data-speak="problem"] .speak-btn');
+    await soundPick(page, 'on');
     await page.click('[data-speak="problem"] .speak-btn');
     await page.evaluate(() => { window.speechSynthesis.cancel = function () { /* the device keeps speaking */ }; });
     await solve(page, 'lin-8');
@@ -13801,6 +13844,7 @@ async function lookCelebrateChecks(browser) {
   // ---- E. the check-up: a tick on a card answered, no celebration for its questions
   {
     const { page, ctx, errors } = await newPage(browser, { mode: 'quick', init: AUDIO_MOCK });
+    await soundPick(page, 'on');
     await qcOpen(page);
     await page.click('#qc-start');
     await page.waitForSelector('#qc-can');
@@ -13817,6 +13861,7 @@ async function lookCelebrateChecks(browser) {
   // ---- F. Spanish at 320 px: the button's words, the kind line, no sideways scroll
   {
     const { page, ctx, errors } = await newPage(browser, { init: AUDIO_MOCK, query: '?lang=es', viewport: { width: 320, height: 720 } });
+    await soundPick(page, 'on');
     const b = await btnState(page);
     ok('look-celebrate, Spanish: the Sound group says "' + STR.es['dp-sound-on'] + '" under "' + STR.es['dp-sound'] + '", 44 px', b.words === STR.es['dp-sound-on'] && b.legend === STR.es['dp-sound'] && b.h >= 44 && b.w >= 44 && !b.headerBtn, JSON.stringify(b));
     await solve(page, 'lin-8');
