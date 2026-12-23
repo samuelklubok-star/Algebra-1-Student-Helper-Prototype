@@ -348,3 +348,13 @@ Decided in the brief, for the steps still to come (each takes effect when its st
 - **Q11, in a small window the skill's drawer covers everything and the keyboard stays in it until it is closed.** Otherwise Tab would move to buttons nobody can see. That is every window under 600 px tall and 1000 px wide, so a small phone held upright too (its tabs are under the drawer until Close). On a taller phone and on a wide screen it is as it was.
 - **Q11, the two tabs in Windows high contrast.** They are pills now (step R2 drew them), and the open one was already filled. What was missing is the weight: the open tab is bold and the closed one is not. The rule about the line under a tab is there too, for the older shape.
 - **Q11, the lines of a worked example did not get taller.** The room for a finger is see-through and lies over the words around the line, so an example is as short on a phone as before.
+- **Q8, the row of keys over a phone's keyboard is for the lines of the sheet only.** Other boxes (the check-up, "My own problem") keep their own keys. A computer with a mouse never shows the row.
+- **Q8, Tab does not stop on the keys of that row.** The same keys are under "Math keys", where Tab reaches them. Otherwise a student with a keyboard would pass eight more stops.
+- **Q8, Check in that row says "Check" ("Revisar").** "Check my work" does not fit beside eight keys. A screen reader still hears the whole name.
+- **Q8, the place where Check was stays empty while the row shows.** Closing it up would move the page under the student's finger.
+- **Q8, "Put it back" stays for 10 seconds, and longer while the student is on it.** The brief said "a few seconds"; a slow reader needs more. The number is `sheet.putBackMs` in `src/steps-config.js`. An empty line offers nothing.
+- **Q8, a Check ends "Put it back".** A line that came back after a Check would change work that was already marked.
+- **Q8, a long line gets smaller down to 16 px, then fades, and does not wrap.** Under 16 px an iPhone zooms the page at every tap on a line. A line that wraps would look like two steps.
+- **Q8, on a phone the words in the top bar grow less with Extra large text.** At full size they do not fit beside each other at 320 px. The rest of the page grows as before.
+- **Q8, "Join a class" has a row of its own in the top bar of a phone.** It is there only when a school runs the app's own server with class totals on, and that server now says so as the page starts.
+- **Q8, on a session's last question Check still stands under "How sure are you …?" when no line is being written** (R6 decided that). While a line is being written it is in the row over the keyboard. Pressing it there brings the question, its three picks and Check into the window.

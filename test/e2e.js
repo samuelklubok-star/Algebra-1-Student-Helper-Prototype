@@ -23162,6 +23162,206 @@ async function saveLineChecks(browser) {
   }
 }
 
+// ---- Step Q8: typing and checking on a phone. While a line has the focus on a touch screen one row of keys with Check at
+// its end sits over the keyboard; a long line gets smaller and then fades where it is cut; Delete shows on the line being
+// written and a deleted line can be put back; the header has one layout from the start. A real on-screen keyboard can't be
+// opened here: the page's visual viewport is made shorter instead, as a keyboard does (PHONE_KB). E2E_ONLY=phone runs these
+// alone.
+const PHONE_KB = '(() => { let kb = 0; const t = new EventTarget(); const vv = { get height() { return window.innerHeight - kb; }, get width() { return window.innerWidth; }, offsetTop: 0, offsetLeft: 0, pageTop: 0, scale: 1, ' +
+  'addEventListener: t.addEventListener.bind(t), removeEventListener: t.removeEventListener.bind(t) }; Object.defineProperty(window, "visualViewport", { configurable: true, get: () => vv }); ' +
+  'window.__kb = (n) => { kb = n; t.dispatchEvent(new Event("resize")); }; })();';
+const PHONE_XL = '(() => { const set = () => { const d = document.documentElement; if (d) d.setAttribute("data-text", "xl"); return !!d; }; if (!set()) new MutationObserver((m, o) => { if (set()) o.disconnect(); }).observe(document, { childList: true }); })();';
+async function phoneSheetChecks(browser) {
+  const STR = require('../src/strings.js'), CFG = require('../src/steps-config.js'), PDATA = require('../src/problems.js'), SCODE = require('../src/savecode.js'), SKILLS = require('../data/skills.json');
+  const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 60)))));
+  const KEYS = CFG.keyboard.strip || [];
+  const PROB = 'Solve 3(x - 4) + 2x = 13';
+  // where things are, in window px; null for what is not on the page
+  const at = (page) => page.evaluate(() => {
+    const box = (e) => { if (!e || !e.getClientRects().length) return null; const r = e.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), left: Math.round(r.left), right: Math.round(r.right), h: Math.round(r.height), w: Math.round(r.width) }; };
+    const q = (s) => document.querySelector(s), a = document.activeElement, s = q('#key-strip'), c = q('#btn-check'), vv = window.visualViewport;
+    return { strip: box(s), keys: s ? Array.from(s.querySelectorAll('button')).map((b) => ({ text: b.textContent, name: b.getAttribute('aria-label') || b.textContent, tab: b.tabIndex, box: box(b) })) : [], group: s ? [s.getAttribute('role'), s.getAttribute('aria-label')] : [],
+      check: box(c), checkName: c ? (c.getAttribute('aria-label') || c.textContent).trim() : '', line: a && a.classList.contains('line-input') ? box(a) : null, focus: (a && a.id) || '', add: box(q('#btn-add')), keysBtn: box(q('#keys-show')), next: box(q('#btn-next')), feedback: box(q('#feedback')),
+      seen: Math.round(vv.offsetTop + vv.height), ih: window.innerHeight, side: document.documentElement.scrollWidth - window.innerWidth, y: Math.round(window.scrollY) };
+  });
+  const kb = async (page, n) => { await page.evaluate((k) => window.__kb(k), n); await settle(page); };
+
+  // ---- A. the keys and Check over the keyboard
+  const SIZES = [['390 px', { width: 390, height: 844 }, 300, 'en', false], ['390 px, Extra large', { width: 390, height: 844 }, 300, 'en', true], ['320 px', { width: 320, height: 640 }, 250, 'en', false], ['320 px, Extra large', { width: 320, height: 640 }, 250, 'en', true], ['360 px, Spanish', { width: 360, height: 740 }, 280, 'es', false]];
+  for (const [N, vp, KB, lang, xl] of SIZES) {
+    const S = STR[lang], { page, ctx, errors } = await newPage(browser, { viewport: vp, touch: true, init: PHONE_KB + (xl ? PHONE_XL : ''), query: '?lang=' + lang });
+    await customProblem(page, PROB);
+    await page.evaluate(() => document.activeElement.blur()); await settle(page);
+    const a0 = await at(page);
+    ok('phone, ' + N + ': no line has the focus, no row of keys', !a0.strip, JSON.stringify(a0.strip));
+    await page.tap('#line-0'); await settle(page);
+    const a1 = await at(page);
+    ok('phone, ' + N + ': a tap on a line brings one row of keys, those of keyboard.strip, in a group with the math keys\' name', !!a1.strip && a1.keys.map((k) => k.text).join(' ') === KEYS.join(' ') && a1.group[0] === 'group' && a1.group[1] === S['aria-keys'], JSON.stringify([a1.keys.map((k) => k.text), a1.group]));
+    ok('phone, ' + N + ': the keys are in one row, 40 px high or more, none over another, and Check is at the row\'s end with its whole name', a1.keys.length > 0 && a1.keys.every((k, i) => k.box && k.box.top === a1.keys[0].box.top && k.box.h >= 40 && k.box.w >= 22 && (!i || k.box.left >= a1.keys[i - 1].box.right)) &&
+      a1.check.left >= a1.keys[a1.keys.length - 1].box.right && a1.check.right <= vp.width && a1.check.top >= a1.strip.top && a1.check.bottom <= a1.strip.bottom && a1.check.h >= 40 && a1.checkName === S['btn-check'], JSON.stringify([a1.check, a1.checkName, a1.keys.map((k) => k.box)]));
+    ok('phone, ' + N + ': the keys are not Tab stops (the same keys are under "' + S['keys-show'] + '")', a1.keys.length > 0 && a1.keys.every((k) => k.tab === -1), JSON.stringify(a1.keys.map((k) => k.tab)));
+    // (in page px: a browser may move the page a little to show the line)
+    const rel = (v) => [v.add, v.next].map((b) => b && b.top + v.y).join();
+    ok('phone, ' + N + ': nothing under the line moves when the keys come', rel(a0) === rel(a1), rel(a0) + ' / ' + rel(a1));
+    await kb(page, KB);
+    const a2 = await at(page);
+    ok('phone, ' + N + ': with a keyboard ' + KB + ' px high the row sits right on it, and the line being written and Check are in the part of the window still seen', !!a2.strip && Math.abs(a2.strip.bottom - a2.seen) <= 1 && !!a2.line && a2.line.top >= 0 && a2.line.bottom <= a2.strip.top + 1 && a2.check.top >= 0 && a2.check.bottom <= a2.seen, JSON.stringify([a2.strip, a2.line, a2.check, a2.seen]));
+    ok('phone, ' + N + ': no sideways scroll with the keys', a2.side <= 0, String(a2.side));
+    await page.tap('#key-strip button:nth-of-type(1)').catch(() => {}); await page.tap('#key-strip button:nth-of-type(2)').catch(() => {}); await settle(page);
+    const typed = await page.evaluate(() => ({ v: document.getElementById('line-0').value, f: document.activeElement.id }));
+    ok('phone, ' + N + ': a tap on a key writes into the line and the line keeps the focus', typed.v === 'x^2' && typed.f === 'line-0', JSON.stringify(typed));
+    await page.fill('#line-0', '3x - 12 + 2x = 13');
+    for (const l of ['5x - 12 = 13', '5x = 25', '5x = 25 + 0', '5x + 0 = 25']) { await page.keyboard.press('Enter'); await page.keyboard.type(l); await settle(page); }
+    const a3 = await at(page);
+    ok('phone, ' + N + ': after four more lines with the keyboard up, the new line is still over the row and Check still in it', !!a3.strip && a3.focus === 'line-4' && !!a3.line && a3.line.top >= 0 && a3.line.bottom <= a3.strip.top + 1 && a3.check.bottom <= a3.seen, JSON.stringify([a3.strip, a3.line, a3.check, a3.focus]));
+    await page.tap('#btn-check'); await kb(page, 0);
+    await page.waitForFunction(() => !document.getElementById('lines').classList.contains('is-stale')); await settle(page);
+    const a4 = await at(page), row = await page.evaluate(() => Array.from(document.querySelectorAll('#lines .line-input')).map((e) => e.value));
+    // (right so far: step Q1 gives one empty next line with the focus, so the keys are there for it)
+    ok('phone, ' + N + ': Check in the row checks the work. Right so far: one empty next line with the focus, over the row of keys', row.length === 6 && row[5] === '' && a4.focus === 'line-5' && !!a4.strip && !!a4.line && a4.line.top >= 0 && a4.line.bottom <= a4.strip.top + 1 && a4.check.bottom <= a4.ih, JSON.stringify([a4.strip, a4.line, row, a4.focus]));
+    // ---- Check is in the window with hint 1 open (a flagged line)
+    await page.tap('#line-1'); await page.fill('#line-1', '5x - 12 = 14'); await settle(page);
+    await page.tap('#btn-check'); await page.waitForSelector('.row.is-wrong'); await settle(page);
+    const a8 = await at(page);
+    ok('phone, ' + N + ': Check in the row with a line to look at again: the row of keys goes, and Check my work is back at the window\'s bottom', !a8.strip && a8.focus !== 'line-1' && !!a8.check && a8.check.w > vp.width * 0.7 && a8.check.top >= 0 && a8.check.bottom <= a8.ih, JSON.stringify([a8.strip, a8.focus, a8.check]));
+    await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]'); await page.waitForSelector('[data-fk="hint-1"]'); await settle(page);
+    const a5 = await at(page);
+    ok('phone, ' + N + ': with hint 1 open Check is in the window', !!a5.check && a5.check.top >= 0 && a5.check.bottom <= a5.ih, JSON.stringify([a5.check, a5.ih]));
+    await page.tap('#line-1'); await kb(page, KB);
+    const a6 = await at(page);
+    ok('phone, ' + N + ': and a tap on the flagged line brings the keys: the line and Check are in the part still seen', !!a6.strip && !!a6.line && a6.line.top >= 0 && a6.line.bottom <= a6.strip.top + 1 && a6.check.bottom <= a6.seen, JSON.stringify([a6.strip, a6.line, a6.check, a6.seen]));
+    await kb(page, 0);
+    await page.focus('#custom-problem'); await settle(page);
+    const a7 = await at(page);
+    ok('phone, ' + N + ': another box with the focus has no row of keys', !a7.strip, JSON.stringify(a7.strip));
+    ok('phone, ' + N + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  {
+    // a mouse: no row of keys; Check at its pinned place
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 390, height: 844 } });
+    await customProblem(page, PROB); await page.click('#line-0'); await settle(page);
+    const a = await at(page), hints = await page.evaluate(() => ['line-0', 'custom-problem', 'te-search', 'teacher-word-input'].map((id) => { const e = document.getElementById(id); return e ? id + ':' + e.getAttribute('enterkeyhint') : ''; }).filter(Boolean).join());
+    ok('phone: with a mouse a narrow window has no row of keys', !a.strip && !!a.check, JSON.stringify(a.strip));
+    ok('phone: the keyboard\'s Enter key says what it does (a new line, use the problem)', /line-0:next/.test(hints) && /custom-problem:go/.test(hints) && !/null/.test(hints), hints);
+    ok('phone: no page errors (mouse)', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+    const view = /<meta name="viewport" content="([^"]*)"/.exec(fs.readFileSync(path.join(ROOT, 'dist', 'standalone.html'), 'utf8'));
+    ok('phone: the page can still be made bigger with two fingers', !!view && !/user-scalable|maximum-scale/.test(view[1]), view && view[1]);
+    ok('phone: "+" and "=" are in the first set of math keys', CFG.keyboard.first.indexOf('+') >= 0 && CFG.keyboard.first.indexOf('=') >= 0, CFG.keyboard.first.join(' '));
+  }
+
+  // ---- B. long lines: every solution line of the bank is whole, or fades where it is cut
+  const LINES = Array.from(new Set([].concat(...PDATA.problems.map((p) => (p.solution || []).concat(p.sample || []))))).filter((l) => String(l).length >= 16);
+  for (const [N, w, h, xl] of [['320 px', 320, 640, false], ['320 px, Extra large', 320, 640, true], ['390 px', 390, 844, false], ['390 px, Extra large', 390, 844, true]]) {
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: w, height: h }, touch: true, init: xl ? PHONE_XL : '' });
+    await customProblem(page, PROB); await settle(page);
+    const r = await page.evaluate((list) => {
+      const el = document.getElementById('line-0'), out = { bare: [], cut: 0, small: 0, least: 99 };
+      list.forEach((l) => {
+        el.value = l; el.dispatchEvent(new Event('input', { bubbles: true })); el.scrollLeft = 0;
+        const over = el.scrollWidth - el.clientWidth > 1, cs = getComputedStyle(el), mask = cs.maskImage || cs.webkitMaskImage || 'none', px = parseFloat(cs.fontSize);
+        out.least = Math.min(out.least, px);
+        if (over) { out.cut++; if (mask === 'none') out.bare.push(l); }
+      });
+      return out;
+    }, LINES);
+    ok('phone, ' + N + ': of ' + LINES.length + ' long lines of the practice problems none is cut without a fade (' + r.cut + ' fade)', r.bare.length === 0, r.bare.length + ': ' + r.bare.slice(0, 3).join(' | '));
+    ok('phone, ' + N + ': and no line is drawn under ' + (CFG.sheet.lineMinPx || 16) + ' px', r.least >= (CFG.sheet.lineMinPx || 16) - 0.5, String(r.least));
+    await page.fill('#line-0', '4x - 2x + 6 + 5 = 3x + 3 - 2x + 8 + 0 + 0 + 0 + 0 + 0 + 0'); await page.focus('#line-0');
+    const ends = [];
+    for (const k of ['Home', 'End']) { await page.keyboard.press(k); await settle(page); ends.push(await page.evaluate(() => document.getElementById('line-0').className.split(' ').filter((c) => /^cut-/.test(c)).join('+'))); }
+    ok('phone, ' + N + ': the fade is at the end the line goes past: the right one at its start, the left one at its end', ends.join('/') === 'cut-end/cut-start', ends.join('/'));
+    ok('phone, ' + N + ': no page errors (long lines)', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- C. Delete on the line being written, and "Put it back"
+  for (const lang of ['en', 'es']) {
+    const S = STR[lang], { page, ctx, errors } = await newPage(browser, { viewport: { width: 390, height: 844 }, touch: true, query: '?lang=' + lang });
+    const L = ['3x - 12 + 2x = 13', '5x - 12 = 13', '5x = 25'];
+    const rows = () => page.evaluate(() => Array.from(document.querySelectorAll('#lines .line-input')).map((e) => e.value));
+    const back = () => page.evaluate(() => { const e = document.getElementById('line-back'), b = document.getElementById('btn-line-back'), r = b && b.getBoundingClientRect(); return { words: e ? e.textContent.trim() : null, role: e ? e.getAttribute('role') : null, h: r ? Math.round(r.height) : 0, tab: b ? b.tabIndex : null, focus: document.activeElement.id }; });
+    await customProblem(page, PROB);
+    for (let i = 0; i < L.length; i++) { if (i) { await page.focus('#line-' + (i - 1)); await page.keyboard.press('Enter'); } await page.fill('#line-' + i, L[i]); }
+    await page.tap('#line-1'); await settle(page); await page.waitForTimeout(400);   // (it fades in and out)
+    const seen = await page.evaluate(() => Array.from(document.querySelectorAll('#lines .row')).map((r) => { const d = r.querySelector('.row-del'), cs = getComputedStyle(d), b = d.getBoundingClientRect(); return { seen: cs.opacity !== '0' && cs.visibility !== 'hidden' && cs.display !== 'none', w: Math.round(b.width), h: Math.round(b.height), name: d.getAttribute('aria-label') }; }));
+    ok('phone, delete (' + lang + '): on a touch screen it shows on the line being written only, 44 px, and every one keeps its name', seen.map((s) => s.seen).join() === 'false,true,false' && seen[1].w >= 44 && seen[1].h >= 44 && seen.every((s, i) => s.name === S['aria-del'].replace('{n}', i + 1)), JSON.stringify(seen));
+    await page.tap('#row-1 .row-del'); await settle(page);
+    let b = await back();
+    const words = S['line-gone'] ? S['line-gone'].replace('{n}', 2) + ' ' + S['line-back'] : 'Line 2 removed. Put it back';
+    ok('phone, delete (' + lang + '): "' + words + '", in a status a screen reader says, 44 px to press', b.words === words && b.role === 'status' && b.h >= 44 && b.tab === 0 && (await rows()).join('|') === [L[0], L[2]].join('|'), JSON.stringify([b, await rows()]));
+    await page.tap('#btn-line-back').catch(() => {}); await settle(page);
+    b = await back();
+    ok('phone, delete (' + lang + '): "' + (S['line-back'] || 'Put it back') + '" brings the line back to its place, with the focus on it, and the words go', (await rows()).join('|') === L.join('|') && b.words === '' && b.focus === 'line-1', JSON.stringify([b, await rows()]));
+    // by keyboard: from the line, Tab reaches it
+    await page.tap('#row-1 .row-del'); await settle(page);
+    let reached = false;
+    for (let i = 0; i < 6 && !reached; i++) { await page.keyboard.press('Tab'); reached = (await back()).focus === 'btn-line-back'; }
+    if (reached) await page.keyboard.press('Enter');
+    await settle(page);
+    ok('phone, delete (' + lang + '): the same by keyboard (Tab, Enter)', reached && (await rows()).join('|') === L.join('|') && (await back()).focus === 'line-1', JSON.stringify([reached, await rows()]));
+    // an empty line has nothing to put back; a Check ends the offer; so does the time
+    await page.focus('#line-2'); await page.keyboard.press('Enter'); await page.waitForSelector('#line-3'); await page.keyboard.press('Backspace'); await settle(page);
+    ok('phone, delete (' + lang + '): an empty line taken away offers nothing', (await back()).words === '' && (await rows()).length === 3, JSON.stringify(await back()));
+    await page.tap('#line-2'); await page.tap('#row-2 .row-del'); await settle(page);
+    const before = (await back()).words;
+    await page.tap('#btn-check'); await page.waitForFunction(() => !document.getElementById('lines').classList.contains('is-stale')); await settle(page);
+    ok('phone, delete (' + lang + '): Check ends the offer (a line can\'t come back into checked work)', before !== '' && before !== null && (await back()).words === '', JSON.stringify([before, await back()]));
+    await page.evaluate(() => { window.StepCheckStepsConfig.sheet.putBackMs = 2000; });
+    const had = (await rows()).length;
+    await page.tap('#line-1'); await page.tap('#row-1 .row-del');
+    const now = (await back()).words;
+    await page.waitForFunction(() => { const e = document.getElementById('line-back'); return !!e && !e.textContent; }, null, { timeout: 12000 }).catch(() => {});
+    ok('phone, delete (' + lang + '): the offer goes by itself after sheet.putBackMs', !!now && (await back()).words === '' && (await rows()).length === had - 1, JSON.stringify([now, await back(), had, await rows()]));
+    ok('phone, delete (' + lang + '): nothing is stored', (await page.evaluate(() => { try { return localStorage.length + sessionStorage.length; } catch (e) { return 0; } })) === 0);
+    ok('phone, delete (' + lang + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- D. the header: one layout from the start
+  for (const [w, lang, xl] of [[320, 'en', false], [320, 'en', true], [320, 'es', true], [390, 'en', false], [390, 'en', true], [390, 'es', true], [480, 'es', false]]) {
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: w, height: 800 }, touch: true, init: xl ? PHONE_XL : '', query: '?lang=' + lang, html: page_html.replace('<head>', '<head><meta name="stepcheck-classes" content="on">'),
+    });
+    const N = 'phone, header, ' + w + ' px ' + lang + (xl ? ', Extra large' : '');
+    const head = () => page.evaluate(() => { const y = scrollY, m = document.querySelector('.masthead'), t = (q) => { const e = document.querySelector(q); return e && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' ? [Math.round(e.getBoundingClientRect().left), Math.round(e.getBoundingClientRect().top + y)].join() : ''; }; return { h: Math.round(m.getBoundingClientRect().height), places: [t('.masthead h1'), t('#view-tab-practice'), t('#view-tab-tree'), t('#lang-toggle'), t('.display-btn')].join(' '), code: t('#code-toggle'), cls: t('#class-toggle'), side: document.documentElement.scrollWidth - innerWidth }; });
+    const h0 = await head();
+    await customProblem(page, 'Solve 3x + 5 = 17');
+    for (let i = 0; i < 3; i++) { if (i) { await page.focus('#line-' + (i - 1)); await page.keyboard.press('Enter'); } await page.fill('#line-' + i, ['3x + 5 = 17', '3x = 12', 'x = 4'][i]); }
+    await page.click('#btn-check'); await page.waitForSelector('#work.is-solved'); await settle(page);
+    const h1 = await head();
+    ok(N + ': the same height before and after the first Check (' + h0.h + ' px), "' + STR[lang]['class-join'] + '" there from the start', h0.h === h1.h && !!h0.cls && h0.cls === h1.cls, JSON.stringify([h0, h1]));
+    ok(N + ': "' + STR[lang]['code-btn'] + '" comes and nothing beside it moves', !!h1.code && h0.places === h1.places, JSON.stringify([h0, h1]));
+    ok(N + ': no sideways scroll', h0.side <= 0 && h1.side <= 0, h0.side + ' ' + h1.side);
+    ok(N + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- E. "One more on your own" on a story (a session's last question): Check is in reach, and a press shows the picks with it
+  {
+    const STORY = 'lin-create-equation', pre = {}, under = (id, set) => { if (!set.has(id)) { set.add(id); pre[id].forEach((q) => under(q, set)); } return set; };
+    SKILLS.skills.forEach((s) => { pre[s.id] = s.prerequisites || s.prereqs || []; });
+    for (const [N, vp, KB, xl] of [['320 px', { width: 320, height: 568 }, 220, false], ['320 px, Extra large', { width: 320, height: 640 }, 250, true]]) {
+      const { page, ctx, errors } = await newPage(browser, { viewport: vp, touch: true, init: PHONE_KB + (xl ? PHONE_XL : '') + ARIA_FIX });
+      const day = await page.evaluate(() => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); });
+      const done = SKILLS.skills.map((s) => s.id).filter((id) => !under(id, new Set()).has(STORY));
+      await page.click('#view-tab-tree'); await page.fill('#save-input', SCODE.encode({ day: day, done: done, fresh: Object.fromEntries(done.map((id) => [id, day])), xp: 100, streak: 0, freezes: 0, abilities: [], solved: 3, quests: 0 }));
+      await page.press('#save-input', 'Enter'); await page.waitForSelector('#save-note'); await page.click('#view-tab-practice');
+      await page.click('#ss-start'); await page.waitForSelector('#ss-step-title');
+      for (let i = 0; i < 12 && !(await page.$('#ss-sure:not([hidden])')); i++) { await moreClick(page, (await page.$('#ss-learn-go')) ? '#ss-learn-go' : '#ss-next'); await settle(page); }
+      await page.tap('#line-0'); await kb(page, KB); await page.keyboard.type('2x + 5 = 17'); await settle(page);
+      const a = await at(page), story = await page.evaluate(() => document.getElementById('problem-line').textContent.length);
+      ok('phone, last question, ' + N + ': a story of ' + story + ' characters, the keyboard up: the line and Check are in the part of the window still seen', story > 60 && !!a.line && a.line.top >= 0 && a.check.top >= 0 && a.check.bottom <= a.seen && a.line.bottom <= a.check.top, JSON.stringify([a.line, a.check, a.seen]));
+      await page.evaluate(() => document.getElementById('btn-check').click()); await kb(page, 0);
+      const v = await page.evaluate(() => { const r = (e) => { const b = e.getBoundingClientRect(); return [Math.round(b.top), Math.round(b.bottom)]; }, bar = document.getElementById('ss-bar'); return { picks: Array.from(document.querySelectorAll('#ss-sure button')).map(r), ask: r(document.getElementById('ss-sure-ask')), check: r(document.getElementById('btn-check')), bar: bar ? r(bar)[1] : 0, ih: innerHeight, focus: document.activeElement.id }; });
+      ok('phone, last question, ' + N + ': Check with no pick yet: the question, its three picks and Check are all in the window, over nothing', v.picks.length === 3 && v.ask[0] >= v.bar && v.picks.every((p) => p[1] <= v.check[0]) && v.check[1] <= v.ih && v.focus === 'ss-sure-ask', JSON.stringify(v));
+      ok('phone, last question, ' + N + ': no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
+}
+// ---- (the end of step Q8)
+
 let browser;
 (async () => {
   if (process.env.E2E_CORE && CORE_RUNS.indexOf(process.env.E2E_ONLY || '') < 0) {
@@ -23333,6 +23533,7 @@ let browser;
   if (process.env.E2E_ONLY === 'lost') { await lostChecks(browser); await finish(); return; }
   // E2E_ONLY=margin runs the note in the sheet's margin alone (the "Marked Work" redesign's second pass)
   if (process.env.E2E_ONLY === 'inview') { await helpInViewChecks(browser); await finish(); return; }
+  if (process.env.E2E_ONLY === 'phone') { await phoneSheetChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'margin') { await marginChecks(browser); await finish(); return; }
   // E2E_ONLY=controls runs the five button looks, Check's fixed look, the states, the headings and the calm sample alone ("Trail", step R2)
   if (process.env.E2E_ONLY === 'controls') { await controlsChecks(browser); await finish(); return; }
@@ -29596,6 +29797,7 @@ let browser;
   await accessChecks(browser);   // step Q11: accessibility repairs, and a search that reads what students type
   await lostChecks(browser);   // "I get lost here" in worked examples (December 21, 2026)
   await helpInViewChecks(browser);   // step Q7: help in view, kept after an edit, the keyboard
+  await phoneSheetChecks(browser);   // step Q8: typing and checking on a phone
   await marginChecks(browser);   // the note in the sheet's margin, level with its line ("Marked Work", second pass)
   await controlsChecks(browser);   // "Trail", step R2: the button looks, Check's fixed look, states, headings, the calm sample
   await ladderChecks(browser);   // "Trail", step R4: one help ladder per moment

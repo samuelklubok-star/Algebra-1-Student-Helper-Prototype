@@ -910,6 +910,19 @@ note stood beside. All of it goes with Clear, another problem or a reload.
 check that a kept hint does not say the answer to a changed line runs in the page. A coach request that takes longer
 than the limit is dropped, and the built-in hint shows.
 
+## Typing and checking on a phone (step Q8, December 2026)
+
+On a phone a row of math keys with Check sits over the keyboard while a line is being written. A deleted line can be put
+back for ten seconds. A long line gets smaller, and fades where it is cut.
+
+**What stays in memory:** the text of the last deleted line and its place, for ten seconds, in the page only. A Check,
+another delete, Clear, another problem or a reload ends it sooner. Nothing is written to the browser's storage.
+
+**What is sent:** nothing new. A deleted line is not sent anywhere, and the row of keys writes into the line like the
+math keys that were there. The page's size and the keyboard's height are read in the page and are not sent. When a school
+runs the app's own server with class totals on, that server now says so in the page's head. The line is the same for
+everyone.
+
 ## The check-up, the first run and the session screens (step R6, December 2026)
 
 New layout and drawings only. The trail, the pin's place on it, the stops of a session or a Regents set and the picture
