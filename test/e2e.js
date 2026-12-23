@@ -1573,6 +1573,7 @@ async function ownChecks(browser) {
     ok('own photo: the student can fix the reading; the button puts their version on the sheet', (await text(page, '#problem-line')).includes('3x + 5x + 4 = 28'));
     // the AI isn't sure: the student types the problem instead
     await page.evaluate(() => { window.__problemReply = { problem: 'Solve 2x + 1 = 9 and 3x = 4', sure: false }; });
+    await ownForm(page);   // (step R8, on purpose: a problem is in use, so the form waits behind "Change the problem")
     await page.setInputFiles('#own-photo-input', { name: 'problem2.png', mimeType: 'image/png', buffer: png });
     await page.click('#own-photo-read');
     await page.waitForSelector('#own-photo-status:has-text("couldn’t read the problem for sure")');
@@ -17788,8 +17789,8 @@ async function askingChecks(browser) {
     const miss = await page.evaluate((i) => { const b = document.getElementById('ask-ch-' + i), hint = document.getElementById('ask-pick-hint'); return { off: b.getAttribute('aria-disabled'), cls: b.className, say: (b.querySelector('.choice__say') || {}).textContent || '', hint: hint ? hint.textContent : null, role: hint && hint.getAttribute('role'), tags: document.querySelectorAll('#ask .choice.is-right').length }; }, w0);
     ok(tag + 'a miss: one hint sentence (no answer), the focus on it, that choice off in words too, no Answer tag yet', miss.hint === B1.hint[lang] && miss.role === 'status' && (await focusId(page)) === 'ask-pick-hint' && miss.off === 'true' && /is-tried/.test(miss.cls) &&
       miss.say === S['choice-tried'] && miss.tags === 0 && !/\b8\b/.test(miss.hint), JSON.stringify(miss));
-    await tabKey(page, true);
-    ok(tag + 'Shift+Tab from the hint reaches the choices again', /^ask-ch-/.test(await focusId(page)));
+    await tabKey(page);   // (step R8, on purpose: the hint stands over the choices now, so they are the next stop and not the one before)
+    ok(tag + 'Tab from the hint reaches the choices again', /^ask-ch-/.test(await focusId(page)));
     await page.focus('#ask-ch-' + B1.right); await page.keyboard.press('Enter');
     await page.waitForSelector('#ask-find');
     const w = await page.evaluate(() => ({ yes: (document.getElementById('ask-yes') || {}).textContent || '', yours: (document.getElementById('ask-yours') || {}).textContent || '', find: document.getElementById('ask-find').textContent,

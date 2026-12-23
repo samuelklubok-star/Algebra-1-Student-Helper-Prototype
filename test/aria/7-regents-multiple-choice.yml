@@ -4,14 +4,14 @@
   - paragraph: Multiple choice · 2 credits
   - paragraph: A function has f(4) = −1 and f(7) = −19. What is its average rate of change from x = 4 to x = 7?
   - paragraph: Choose one answer.
+  - paragraph: That choice comes from a slip with the top and bottom of slope.
+  - paragraph: "For slope, which goes on top: change in x, or in y?"
+  - paragraph: Look again and choose another answer.
   - group "Choices":
     - button "(1) −6"
     - button "(2) −18"
     - button "(3) −1/6 , Not this one" [disabled]
     - button "(4) 6"
-  - paragraph: That choice comes from a slip with the top and bottom of slope.
-  - paragraph: "For slope, which goes on top: change in x, or in y?"
-  - paragraph: Look again and choose another answer.
   - button "Next question"
   - button "Stop for now"
   - button "Show the formula sheet"
