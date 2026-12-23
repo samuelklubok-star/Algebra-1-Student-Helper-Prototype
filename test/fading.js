@@ -436,8 +436,8 @@ const say = (r) => r.effects.filter((e) => e.type === 'say').map((e) => e.key);
   const used = new Set((src.match(/'fd-[a-z0-9-]*[a-z0-9]'/g) || []).map((x) => x.slice(1, -1)));
   ['fd-stage-worked', 'fd-stage-partial', 'fd-stage-fresh'].concat(LEVELS.map((l) => 'fd-level-' + l)).forEach((k) => used.add(k));
   // shown by the page (src/app.js)
-  const PAGE = ['fd-intro', 'fd-progress', 'fd-level', 'fd-stage-now', 'fd-stage-done', 'fd-stage-later', 'fd-worked-title', 'fd-next-step', 'fd-your-turn', 'fd-badge',
-    'fd-ladder-0', 'fd-next', 'fd-pic-move', 'fd-pic-after'];
+  const PAGE = ['fd-progress', 'fd-level', 'fd-stage-now', 'fd-stage-done', 'fd-stage-later', 'fd-worked-title', 'fd-next-step', 'fd-your-turn', 'fd-badge',
+    'fd-ladder-0', 'fd-pic-move', 'fd-pic-after'];
   Object.keys(STR.en).filter((k) => /^fd-/.test(k)).forEach((k) => ok(used.has(k) || PAGE.includes(k), `strings: ${k} is said by src/fading.js or shown by the page`));
   [...used].concat(PAGE).forEach((k) => ok(typeof STR.en[k] === 'string' && typeof STR.es[k] === 'string', `strings: ${k} is in English and Spanish`));
   const app = fs.readFileSync(path.join(__dirname, '..', 'src', 'app.js'), 'utf8');

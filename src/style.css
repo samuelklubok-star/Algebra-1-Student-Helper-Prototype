@@ -3097,6 +3097,13 @@ a { color: var(--go-ink); }
   .page--app #work.is-solved:not(.is-warm):not(.is-asking) #feedback-body > .band-next::before { content: ''; display: block; height: var(--pin-reach, 0px); }
   .page--app #work.is-solved:not(.is-warm):not(.is-asking) #feedback-body > .band-next > .btn--primary { pointer-events: auto; position: sticky; bottom: var(--space-3); z-index: 6; width: 100%; box-shadow: 0 3px 0 var(--go-edge), 0 0 0 6px var(--sheet); }
 }
+/* (a Regents question: the same for its "Next question", under what the work earns) */
+@media (max-width: 39.99rem) and (min-height: 30rem) {
+  .page--app #work.is-solved:not(.is-warm) #feedback-body > .rg-way, .page--app #work.is-solved:not(.is-warm) #feedback-body > .rg-way > .mode__acts { display: contents; }
+  .page--app #work.is-solved:not(.is-warm) #feedback-body > .rg-way > .rg-credit:empty { display: none; }
+  .page--app #work.is-solved:not(.is-warm) #feedback-body > .rg-way #rg-next { position: sticky; bottom: var(--space-3); z-index: 6; min-height: 3.25rem; margin: 0; width: 100%; justify-content: center; box-shadow: 0 3px 0 var(--go-edge), 0 0 0 6px var(--sheet); }
+  .page--app #work.is-solved:not(.is-warm) #feedback-body > .rg-way #rg-stop { align-self: flex-start; }
+}
 /* ---- a finished skill's own block: the bigger moment */
 .page--app .tree-note.skill-block { display: block; padding: 0; margin-top: var(--space-3); font-size: var(--t-sm); color: var(--ink); background: var(--ok-soft); border: 3px solid var(--celebrate); border-radius: var(--radius-lg); min-width: 0; }
 .page--app .skill-block__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); padding: var(--space-4); background: var(--celebrate); color: var(--on-celebrate); border-radius: calc(var(--radius-lg) - 4px) calc(var(--radius-lg) - 4px) 0 0; margin: -1px -1px 0; }
@@ -3520,7 +3527,7 @@ a { color: var(--go-ink); }
 .page--app :is(button, label).choice { cursor: pointer; }
 @media (hover: hover) { .page--app :is(button, label).choice:hover:not([aria-disabled="true"], .is-right, .is-tried, .is-still *) { border-color: var(--go); background: var(--go-soft); } }
 /* one press answers one step (src/app.js modeTurn): for a moment no control of the page takes the pointer, the footer's too */
-:root.is-turning :is(button, a[href], label, summary, select, input[type="radio"], input[type="checkbox"], #gd-board) { pointer-events: none; }
+:root.is-turning :is(button, a[href], label, summary, select, input, textarea, #gd-board) { pointer-events: none; }
 .page--app .choice:active:not([aria-disabled="true"], li) { filter: brightness(.94); }
 .page--app .choice:is(.is-right, .is-picked) { --edge-w: 2px; }
 .page--app .choice[aria-disabled="true"] { cursor: default; }
@@ -3625,6 +3632,9 @@ a { color: var(--go-ink); }
 .page--app .find-write { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
 .page--app .find-write > .mode__box { flex: 1 1 14rem; }
 .page--app .find-keys[hidden] { display: none; }
+/* a short window: the slip line, the box and its button need the room. What is done steps back: the lines after the slip,
+   the student's own words and the thanks for them (the step's heading says what to do next) */
+@media (max-height: 40rem) { .page--app #find .find-line.is-later, .page--app #find[data-phase="fix"] > :is(#find-said, #find-msg[data-kind="yes"]) { display: none; } }
 .page--app .find-xp { margin: calc(-1 * var(--space-1)) 0 0; display: flex; align-items: center; gap: var(--space-1); font-size: var(--t-sm); font-weight: 700; color: var(--ok); }
 .page--app .find-xp svg { width: 1.125rem; height: 1.125rem; }
 .page--app .find-skills { max-width: 40rem; }

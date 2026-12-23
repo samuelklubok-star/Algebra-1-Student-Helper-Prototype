@@ -4950,6 +4950,7 @@
     ih -= over;
     var sticky = !!b && window.getComputedStyle && getComputedStyle(b).position === 'sticky', keep = sticky ? Math.ceil(b.getBoundingClientRect().height + (parseFloat(getComputedStyle(b).bottom) || 0) + 12) : 0;
     var holder = b ? b.closest('.band-next') : null, prev = holder ? holder.previousElementSibling : null;
+    if (b && b.id === 'rg-next') prev = $('rg-credit') && $('rg-credit').getClientRects().length ? $('rg-credit') : blk || band;
     // Next's own place (a pinned button is not at it: its place is under what comes before it)
     var nextBottom = b ? (sticky && prev ? prev.getBoundingClientRect().bottom + 12 + b.getBoundingClientRect().height : b.getBoundingClientRect().bottom) - over : must;
     var fits = function (bottom, clear) { return bottom - top <= ih - 2 * pad - clear; }, dy = 0;
@@ -5064,7 +5065,7 @@
   function checkOrNext() {
     var day = $('rg-hand-in');
     if (day && day.getClientRects().length) return day;   // ("Like the real day": the question is handed in, not checked)
-    var b = $('btn-check'), nx = b && (b.parentNode.querySelector('.check-row__next button') || ($('feedback-body') && $('feedback-body').querySelector('.band-next .btn--primary, .band-next button')));
+    var b = $('btn-check'), nx = b && (b.parentNode.querySelector('.check-row__next button') || ($('feedback-body') && $('feedback-body').querySelector('.band-next .btn--primary, .band-next button, .rg-way .btn--primary')));
     return b && b.getClientRects().length ? b : nx || b;
   }
   // Step R6's review: a session's problem whose line 1 is done for the student has no card ("So far, so good") until a
@@ -10439,14 +10440,15 @@
   // about). `firsts`: what the step may start at, the most first (the title, the problem, the line before, the line it asks
   // about); `lasts`: what it may end at, the most first (the row of actions, its filled button). The first pair that fits
   // is landed on; when none does, the last of `firsts` leads.
+  // opts.next: more places to start from, tried once none of the first ones fits with any of the last ones
   function modeLandFit(firsts, lasts, opts) {
-    var there = function (e) { return !!e && e.getClientRects().length > 0; }, a = firsts.filter(there), z = lasts.filter(there), o = {}, i, j;
+    var there = function (e) { return !!e && e.getClientRects().length > 0; }, a = firsts.filter(there), z = lasts.filter(there), o = {}, i, j, k, sets = [a, ((opts || {}).next || []).filter(there)];
     Object.keys(opts || {}).forEach(function (k) { o[k] = opts[k]; });
     o.lead = true;
     checkLook();
-    for (j = 0; j < z.length; j++) for (i = 0; i < a.length; i++) {
-      var r = modeRoom(a[i]);
-      if (z[j].getBoundingClientRect().bottom - a[i].getBoundingClientRect().top <= r.hi - r.lo) { modeLand(a[i], z[j], o); return; }
+    for (k = 0; k < 2; k++) for (j = 0; j < z.length; j++) for (i = 0; i < sets[k].length; i++) {
+      var from = sets[k][i], r = modeRoom(from);
+      if (z[j].getBoundingClientRect().bottom - from.getBoundingClientRect().top <= r.hi - r.lo) { modeLand(from, z[j], o); return; }
     }
     modeLand(a[a.length - 1] || null, z[z.length - 1] || null, o);
   }
@@ -10771,6 +10773,7 @@
     WMS.aim = smooth && Math.abs(list.scrollLeft - WMS.scrollX) >= 2 ? i : null;
     list.scrollTo({ left: WMS.scrollX, behavior: smooth ? 'smooth' : 'auto' });
     whichNavSync(list);
+    modeLandFit([$('which-title'), $('which-nav-count'), items[i]], [items[i], items[i].querySelector('.choices')]);   // (a row of another height: the equation with all its choices)
   }
   function renderWhichMixed(box, v) {
     var m = v.mixed, more = !m && !v.none && WM.mixedLeft(WMS.st, whichAvoid()) > 0, back = h('button', { type: 'button', class: m || more ? 'btn btn--quiet' : 'btn btn--primary', id: 'which-back', onclick: whichBack }, t('wm-back'));
@@ -10929,6 +10932,7 @@
     try { it = FM.pick(skill, seed, fmOpts({ exclude: skip })) || FM.pick(skill, seed, fmOpts({ exclude: seen })) || FM.pick(skill, seed, fmOpts({ exclude: plan })); } catch (e) { it = null; }
     if (!it) return false;
     FMS.n++;
+    FMS.keysShown = false;   // (each round starts with its math keys folded, as a new sheet does)
     FMS.seen[it.id] = true;
     FMS.st = FM.init(it, { seed: seed, exclude: fresh, again: Object.prototype.hasOwnProperty.call(FMS.played, it.id) });
     return !!FMS.st;
@@ -10981,7 +10985,8 @@
     var msg = $('find-msg'), step = $('find-step'), acts = document.querySelector('#find > .mode__acts'), top = [$('find-title'), $('find-problem')], n = v.slip;
     if (v.phase === 'spot') { modeLandFit(top.concat([step, el]), [acts, msg || el]); return; }
     if (v.phase === 'after' || v.phase === 'done') { modeLandFit([msg && step && (msg.compareDocumentPosition(step) & 4) ? msg : null, step], [acts, modeMain(), $('find-side')], { clean: true }); return; }
-    modeLandFit(top.concat([$('find-line-' + (n - 1)), $('find-line-' + n)]), [acts, v.phase === 'label' ? $('find-choices') : modeMain(), step], { clean: true });
+    var main = v.phase === 'label' ? $('find-choices') : modeMain();
+    modeLandFit(top.concat([$('find-line-' + (n - 1)), $('find-line-' + n)]), [acts, main], { clean: true, next: [msg && step && (msg.compareDocumentPosition(step) & 4) ? msg : null, step, $('find-hint'), $('find-fix')] });
   }
   // proposal 4.14: "Pick a problem" under the note shown before anything is practiced: the first topic's problems
   function fmPickProblem() {
@@ -11223,7 +11228,7 @@
         ol.appendChild(h('li', null, h('button', { type: 'button', class: 'find-line', id: 'find-line-' + L.n, 'data-line': String(L.n), 'data-mark': L.mark || '', 'aria-label': label,
           'aria-disabled': L.tappable ? null : 'true', onclick: L.tappable ? function () { fmTap(L.n - 1); } : null }, inner)));
       } else {
-        ol.appendChild(h('li', { class: 'find-line find-line--still', id: 'find-line-' + L.n, 'data-line': String(L.n), 'data-mark': L.mark || '' },
+        ol.appendChild(h('li', { class: 'find-line find-line--still' + (n && L.n > n ? ' is-later' : ''), id: 'find-line-' + L.n, 'data-line': String(L.n), 'data-mark': L.mark || '' },
           h('span', { class: 'sr-only', text: cap(t('line', { n: L.n })) + ': ' }), inner,
           v.phase === 'fix' && L.n === n && v.choices.some(function (c) { return c.right; }) ? h('span', { class: 'find-line__what', id: 'find-what' }, fmWhat(v)) : null));   // what happened there, in a few words under the line
       }
