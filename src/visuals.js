@@ -1774,9 +1774,15 @@
     while (span / s > C.given.maxCells) s *= 10;
     return s;
   }
-  function givenGraph(fns, win0, W, C, words, letter) {
+  // maxH (step R6, the check-up's cards): the tallest the picture may be. The picture gets narrower with it, so its
+  // squares keep their shape and its numbers their size (it is laid out for the room, never shrunk to it).
+  function givenGraph(fns, win0, W, C, words, letter, maxH) {
     var win = { xmin: win0.xmin, xmax: win0.xmax, ymin: win0.ymin, ymax: win0.ymax }, shapes = [];
     win.xStep = gridStep(win.xmax - win.xmin, C); win.yStep = gridStep(win.ymax - win.ymin, C);
+    if (maxH > 0) {
+      var nx = Math.max(1, Math.round((win.xmax - win.xmin) / win.xStep)), ny = Math.max(1, Math.round((win.ymax - win.ymin) / win.yStep)), sq = Math.max(C.minCell || 0, (maxH - 2 * GRID_MARGIN) / ny);
+      W = Math.min(W, Math.floor(sq * nx + 2 * GRID_MARGIN));
+    }
     var G = gridGeom(win, W, C), ticks = gridAxes(shapes, G, win, C);
     fns.forEach(function (Fn) { shapes = shapes.concat(fnShapes(Fn, G, win, C, 'gd-given')); });
     if (letter) shapes.push(text(G.x0 + 6, G.y0 + 12, letter, 'gd-letter', { anchor: 'start' }));
@@ -1796,12 +1802,13 @@
     return { ok: true, model: 'givenTable', width: Math.max(cw * cols + 2 * PAD, 120), height: rh * rows + 2 * PAD, shapes: shapes, text: words ? [{ key: 'gd-given-table', params: { what: words } }] : [{ key: 'gd-given-plain' }], labels: labels, ticks: [] };
   }
   // the pictures of what a read, compare, choose or cross problem gives (P.graph.draw); opts.words: { main, options:
-  // { A: … } } in the page's language, the problem's own description; opts.skipFns: the graphs are on the grid already
+  // { A: … } } in the page's language, the problem's own description; opts.skipFns: the graphs are on the grid already;
+  // opts.maxHeight: the tallest the problem's own graph may be, in px (left out: the config's)
   function givenScenes(P, opts) {
     var C = gcfg(opts), cfg = configOf(opts), out = [];
     if (!P || !P.ok || P.kind !== 'graph' || !P.graph || !P.graph.draw || !P.graph.draw.window) return out;
     var d = P.graph.draw, words = (opts && opts.words) || {}, W = Math.max(cfg.minWidth, Math.min(C.maxWidth || cfg.visuals.maxWidth, opts && opts.width ? Math.floor(opts.width) : cfg.width));
-    if (d.fns && d.fns.length && !(opts && opts.skipFns)) out.push(givenGraph(d.fns, d.window, W, C, words.main || '', null));
+    if (d.fns && d.fns.length && !(opts && opts.skipFns)) out.push(givenGraph(d.fns, d.window, W, C, words.main || '', null, (opts && opts.maxHeight) || 0));
     if (d.table) out.push(givenTable(d.table, W, words.main || ''));
     (d.options || []).forEach(function (o) { out.push(givenGraph(o.fns, d.window, Math.min(W, C.given.optionWidth), C, (words.options || {})[o.letter] || '', o.letter)); });
     return out;

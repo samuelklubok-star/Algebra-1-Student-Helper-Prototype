@@ -114,7 +114,18 @@
     diamond: ['M12 3.5l8.5 8.5-8.5 8.5-8.5-8.5z'],
     // naming the skills: "close" (nearly the same skill) and "a different skill"
     approx: ['M4.5 9.5c2.5-2.5 5-2.5 7.5 0s5 2.5 7.5 0', 'M4.5 15.5c2.5-2.5 5-2.5 7.5 0s5 2.5 7.5 0'],
-    apart: ['M3.5 12h17', 'M7.5 8l-4 4 4 4', 'M16.5 8l4 4-4 4']
+    apart: ['M3.5 12h17', 'M7.5 8l-4 4 4 4', 'M16.5 8l4 4-4 4'],
+    // "Trail", step R6: the check-up's answers and the save code
+    // a choice that goes on when pressed
+    chevron: ['M9 6l6 6-6 6'],
+    // not sure: a small wave (no question mark: it is an answer, not a test)
+    wave: ['M4 13c2-4 5-4 8 0s6 4 8 0'],
+    // new to me: a sprout
+    sprout: ['M12 20v-9', 'M12 11c0-4 3-6 7-6c0 4-3 6-7 6z', 'M12 14c0-3-2.5-5-6-5c0 3 2.5 5 6 5z'],
+    // a save code
+    key: [circle(8, 14, 4), 'M11 11l8-8', 'M16 6l3 3', 'M14 8l2 2'],
+    // the end of a trail: a flag
+    flag: ['M7 20.5V4', { d: 'M7 4.5h10.5l-2.6 3.75 2.6 3.75H7z', fill: 'currentColor' }]
   };
   var NAMES = [];
   (function () { var k; for (k in ICONS) if (Object.prototype.hasOwnProperty.call(ICONS, k)) NAMES.push(k); }());
@@ -169,7 +180,7 @@
     'follows': 'check', 'look-again': 'look', 'not-checked': 'pending',
     'read-aloud': 'read-aloud', 'stop-reading': 'stop',
     'hint': 'hint', 'example': 'example', 'whats-next': 'compass', 'math-keys': 'keys', 'pick': 'list',
-    'display': 'settings', 'can-do': 'check', 'not-sure': 'question', 'new-to-me': 'sparkle',
+    'display': 'settings', 'can-do': 'check', 'not-sure': 'wave', 'new-to-me': 'sprout', 'save-code': 'key', 'trail-end': 'flag',
     'locked': 'lock', 'open': 'unlock', 'you-are-here': 'pin', 'refresh': 'refresh'
   };
   function role(name) { return Object.prototype.hasOwnProperty.call(ROLES, name) ? ROLES[name] : null; }
