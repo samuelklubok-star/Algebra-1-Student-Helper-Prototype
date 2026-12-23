@@ -28,7 +28,7 @@ All of it is in one file on the server (`server/.data/classes.json`, or `CLASS_D
 | For each day: unfinished problems, by problem id | `{"quad-6": 2}` | "Started, not finished". |
 | For each day: mistake types | `{"distribute-partial": 3}` | "Mistakes that came up most", and the three biggest of the last 7 days in "What to reteach tomorrow". Each type counts once per problem. |
 | For each day: mistake types per problem (since Classroom-ready version 1; `CLASS_SLIPS=off` keeps none) | `{"lin-1 distribute-partial": 2}` | A problem's top slip on the dashboard, shown only once that slip came up 3 times. At most 3,000 pairs a day. |
-| For each day: how finished problems were finished (since trial step 6) | `{"alone": 2, "help": 1}` | "How students finished" and "Slips fixed alone". Five words only: `clean`, `alone`, `help`, `shown`, `answer`. |
+| For each day: how finished problems were finished (since trial step 6) | `{"alone": 2, "help": 1}` | "How students finished", with how many problems with a mistake or help were fixed alone. Five words only: `clean`, `alone`, `help`, `shown`, `answer`. |
 
 A problem a student typed in themselves is counted as `custom`. Its text is never sent. A "Regents practice" question (six improvements, Part 3) is counted as `custom` too, never under an id of its own, so the totals cannot tell which question it was.
 
