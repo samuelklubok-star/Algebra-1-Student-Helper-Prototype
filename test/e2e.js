@@ -1970,9 +1970,10 @@ async function feel14Checks(browser) {
     ok(tag + 'the first question\'s heading is still "' + S['qc-turn'] + '"', q1.kind === 'question' && (await text(page, '#qc-head')) === S['qc-turn'], JSON.stringify(q1));
     await qcMiss(page);
     const q2 = await qcScreen(page), h2 = await text(page, '#qc-head');
-    // (changed on purpose in step Q1: the focus is in the answer box, and the heading is the first thing its description says)
-    const said2 = await page.evaluate(() => (document.getElementById('qc-answer').getAttribute('aria-describedby') || '').split(' ')[0]);
-    ok(tag + 'a second question on the same card says "' + S['qc-turn-again'] + '", the focus in its answer box, which says that heading first, no verdict', q2.kind === 'question' && q2.qkind === 'retry' && q2.skill === q1.skill && h2 === S['qc-turn-again'] && q2.focus === 'qc-answer' && said2 === 'qc-head' && !/wrong|incorrect|not right/i.test(q2.text), JSON.stringify([q2, h2]));
+    // (changed on purpose in step Q1: the focus is in the answer box, whose description says the screen in order. Step Q9 put
+    // the neutral line "Got it. Next one." over the card, so that line comes first and the heading right after it)
+    const said2 = await page.evaluate(() => document.getElementById('qc-answer').getAttribute('aria-describedby') || '');
+    ok(tag + 'a second question on the same card says "' + S['qc-turn-again'] + '", the focus in its answer box, which says the line over the card, then that heading, then the question; no verdict', q2.kind === 'question' && q2.qkind === 'retry' && q2.skill === q1.skill && h2 === S['qc-turn-again'] && q2.focus === 'qc-answer' && said2.indexOf('qc-end-note qc-head qc-problem') === 0 && q2.end === S['qc-got-it'] && !/wrong|incorrect|not right/i.test(q2.text), JSON.stringify([q2, h2]));
     // finish: the done screen names the starting point and says why in one sentence
     await qcDrive(page, (x) => (x.kind === 'card' ? 'new' : x.kind === 'question' ? 'miss' : x.kind === 'anyway' ? 'skip' : 'next'), 40);
     await page.waitForSelector('#qc-done');
@@ -10103,10 +10104,10 @@ async function fixes2026A11y(browser) {
     const q2 = await qcScreen(page);
     const h2 = await page.evaluate(() => document.getElementById('qc-head').textContent);
     ok('a11y 10-4: the first question\'s heading is "Your turn"', q1.kind === 'question' && h1 === STRS.en['qc-turn'], JSON.stringify([q1.kind, h1]));
-    // (changed on purpose in step Q1: the focus lands in the answer box, whose description starts with that heading, so the
-    // new question is still said the moment it comes)
-    const said2 = await page.evaluate(() => (document.getElementById('qc-answer').getAttribute('aria-describedby') || '').split(' ').map((id) => (document.getElementById(id) || {}).textContent)[0]);
-    ok('a11y 10-4: the second question of the same skill has its own heading, "' + STRS.en['qc-turn-again'] + '", and the answer box that gets the focus says it first', q2.qkind === 'retry' && q2.key !== q1.key && h2 === STRS.en['qc-turn-again'] && q2.focus === 'qc-answer' && said2 === h2, JSON.stringify([q2.qkind, h2, q2.focus, said2]));
+    // (changed on purpose in step Q1: the focus lands in the answer box, whose description says the screen in order, so the
+    // new question is still said the moment it comes; since step Q9 the neutral line over the card is said before the heading)
+    const said2 = await page.evaluate(() => (document.getElementById('qc-answer').getAttribute('aria-describedby') || '').split(' ').map((id) => (document.getElementById(id) || {}).textContent));
+    ok('a11y 10-4: the second question of the same skill has its own heading, "' + STRS.en['qc-turn-again'] + '", and the answer box that gets the focus says it right after "' + STRS.en['qc-got-it'] + '"', q2.qkind === 'retry' && q2.key !== q1.key && h2 === STRS.en['qc-turn-again'] && q2.focus === 'qc-answer' && said2[0] === STRS.en['qc-got-it'] && said2[1] === h2, JSON.stringify([q2.qkind, h2, q2.focus, said2]));
     ok('a11y 10-4: the new heading carries no verdict', !/wrong|incorrect|not right|try again/i.test(h2), h2);
     ok('a11y 10-4: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
