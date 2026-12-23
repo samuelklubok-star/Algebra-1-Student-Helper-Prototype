@@ -39135,7 +39135,7 @@ StepCheckBoot.add("app.js", (function () {
     if (card) Array.prototype.forEach.call(document.querySelectorAll('.masthead, #ss-box button, #ss-box p, #pick-panel button, #pick-panel summary'), function (e) {
       if (!e.getClientRects().length) return;
       var r = e.getBoundingClientRect(), c = hosts[0].getBoundingClientRect();
-      if (r.bottom <= c.top + 1 && r.right > c.left && r.left < c.right && near(r)) boxes.push([r.top, r.bottom, e.tagName === 'P' ? 1 : e.tagName === 'HEADER' ? 5 : 2]);
+      if (r.bottom <= c.top + 1 && r.right > c.left && r.left < c.right && near(r)) boxes.push(e.tagName === 'HEADER' ? [r.top, r.bottom + 2, 5] : [r.top, r.bottom, e.tagName === 'P' ? 1 : 2]);
     });
     var range = document.createRange();
     all('#problem-line, #story-line, p, h3, h4, li' + (card ? ', legend' : '')).forEach(function (e) {

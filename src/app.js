@@ -2007,7 +2007,7 @@
     if (card) Array.prototype.forEach.call(document.querySelectorAll('.masthead, #ss-box button, #ss-box p, #pick-panel button, #pick-panel summary'), function (e) {
       if (!e.getClientRects().length) return;
       var r = e.getBoundingClientRect(), c = hosts[0].getBoundingClientRect();
-      if (r.bottom <= c.top + 1 && r.right > c.left && r.left < c.right && near(r)) boxes.push([r.top, r.bottom, e.tagName === 'P' ? 1 : e.tagName === 'HEADER' ? 5 : 2]);   // (half a top bar is the worst of all)
+      if (r.bottom <= c.top + 1 && r.right > c.left && r.left < c.right && near(r)) boxes.push(e.tagName === 'HEADER' ? [r.top, r.bottom + 2, 5] : [r.top, r.bottom, e.tagName === 'P' ? 1 : 2]);   // (half a top bar is the worst of all, and a dark hairline of it is no better)
     });
     // the words, line by line
     var range = document.createRange();
