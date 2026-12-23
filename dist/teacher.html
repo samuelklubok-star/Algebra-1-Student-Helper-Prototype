@@ -17922,7 +17922,7 @@ a { color: var(--go-ink); }
     var qt = h('input', { type: 'checkbox', id: 'lk-quiet', checked: lk.quiet, 'aria-describedby': 'lk-quiet-note' });
     qt.addEventListener('change', function () { lk.quiet = qt.checked; lkStale(); });
     rest.appendChild(h('div', { class: 't-field' }, h('p', { class: 'mk-check' }, qt, ' ', h('label', { for: 'lk-quiet', text: 'Keep sound off' })),
-      h('p', { class: 'field-note', id: 'lk-quiet-note', text: 'Sound starts off, and students can turn it on. With this link they can’t.' })));
+      h('p', { class: 'field-note', id: 'lk-quiet-note', text: 'Students can’t turn sound on with this link.' })));
     rest.appendChild(h('div', { class: 'check-row' }, h('button', { type: 'button', class: 'btn btn--ghost', id: 'lk-make', onclick: lkMake }, 'Make the link')));
     sec.appendChild(h('div', { class: 'lk-cols' }, what, rest));
     var out = h('div', { class: 'lk-out', id: 'lk-out' });
