@@ -959,6 +959,41 @@ not kept anywhere new.
 
 **What it shows the teacher:** nothing new.
 
+## Short names for the skills (step Q16, December 2026)
+
+Every skill has a short name for students beside its long one. Both are words in the page, the same for every student.
+
+**What stays in memory, for the visit only:** nothing new. **What is sent:** nothing new. The save code, the card code and
+the class totals hold skill numbers, ids and counts as before, never a name, so older codes still load.
+
+**What it shows the teacher:** the long names, as before.
+
+## "Find a skill" reads what students type (step Q11, December 2026)
+
+The search box on the skill tree now understands a student's own words, in English and Spanish.
+
+**What stays in memory, for the visit only:** what is typed stays in the box and is gone when a result is pressed, the box is
+cleared or the page is reloaded. It is compared with the skill names, their descriptions and a short list of other words,
+all of them inside the page. No list of past searches is made.
+
+**What is sent:** nothing. The words are not in the page's address either (that names only the skill or region opened).
+
+**What it shows the teacher:** nothing. A student may type anything into the box, a name too, so searches are never counted
+or shown.
+
+## Gaps the check-up found (step Q9, December 2026)
+
+The check-up now says which skills it asked and the student missed, when they are not the starting point.
+
+**What stays in memory, for the visit only:** those skill ids, in one list (at most as many as the check-up asked, so six).
+A save code that is loaded empties it. No answer and no words the student typed are kept.
+
+**What is sent or stored:** nothing. The save code, the class totals and the card's code are as before.
+
+**What it shows:** the student sees at most two of them by name on the check-up's last screen ("Also worth practicing:
+…") and a mark, "Worth practicing", on the skill tree. The teacher's card, on the student's own screen, lists them in the
+check-up's row ("Asked and missed: …") and in the line to copy onto a group sheet. There is still no score and no count.
+
 ## The way on after a solved problem (step Q2, December 2026)
 
 After a solve the page shows the verdict and one Next. Naming the skills, explaining one step and "What you just practiced"

@@ -19,12 +19,12 @@ average of each kind of text (weighted by words) to grade 6 or below, in both la
 | learn lines | Spanish | 141 | 4224 | 2.2 | 0 |
 | moves said another way | English | 30 | 629 | 1.6 | 0 |
 | moves said another way | Spanish | 30 | 615 | 2.3 | 0 |
-| page words | English | 2373 | 16427 | 1.1 | 0 |
-| page words | Spanish | 2373 | 16344 | 1.6 | 0 |
+| page words | English | 2386 | 16513 | 1.1 | 0 |
+| page words | Spanish | 2386 | 16420 | 1.5 | 0 |
 | stories (Regents practice) | English | 422 | 6108 | 1.5 | 0 |
 | stories (Regents practice) | Spanish | 422 | 6069 | 1.6 | 0 |
-| stories (check-up) | English | 197 | 4659 | 1.4 | 0 |
-| stories (check-up) | Spanish | 197 | 4568 | 2.0 | 0 |
+| stories (check-up) | English | 204 | 4770 | 1.4 | 0 |
+| stories (check-up) | Spanish | 204 | 4676 | 2.0 | 0 |
 | stories (generated practice) | English | 617 | 14766 | 1.6 | 0 |
 | stories (generated practice) | Spanish | 617 | 14742 | 2.1 | 0 |
 | stories (hand-written practice) | English | 8 | 239 | 1.6 | 0 |
@@ -130,9 +130,9 @@ The three highest scores among the texts of 8 words or more, for a person to rea
 
 **stories (check-up), Spanish**
 
+- 4.4 (`found-plot-points 739`): Un punto está 3 unidades a la derecha del origen y 4 unidades hacia abajo. Escríbelo como (x, y).
 - 4.4 (`seq-arith-write 577`): Jo tiene $25 después de la semana 1 y agrega $6 cada semana. Escribe una fórmula para la cantidad después de la semana n, empezando por 25 + (n − 1)(6), y simplifícala.
 - 4.4 (`sys-create-ineq 807`): Un autobús lleva 47 estudiantes y una camioneta lleva 14 estudiantes. Sea x el número de autobuses y sea y el número de camionetas. La escuela necesita asientos para al menos 340 estudiantes. Escribe una desigualdad para los asientos.
-- 4.2 (`func-avg-rate 464`): Una excursionista está a 2 millas del campamento después de 2 horas y a 10 millas después de 6 horas. En promedio, ¿cuántas millas por hora avanza entre esos dos momentos?
 
 **stories (generated practice), English**
 

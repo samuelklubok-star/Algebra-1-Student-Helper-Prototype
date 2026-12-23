@@ -18,6 +18,11 @@
     branches: ['number', 'expressions', 'linear-equations', 'systems', 'functions', 'linear-functions', 'exponential',
       'sequences', 'quadratics', 'statistics'],
 
+    // The skill names a student reads (step Q16). shortNames true: the short student name (`shortName` in data/skills.json,
+    // Spanish in data/skills-es.json) on every card, button and sentence for students; the drawer shows the long name under
+    // it, and everything for teachers keeps the long name. false: the long names everywhere, as before.
+    tree: { shortNames: true },
+
     // K08 / K21: a walk across skills (the Word problems list) never enters these skills; they open only when picked
     next: { neverEnter: ['lin-special-cases', 'sys-number-of-solutions'] },
 
@@ -157,6 +162,16 @@
     // when two-step equations are open and not done. rule 'low' brings back the older rule (the lowest open skill on the
     // route under it). What is asked and credited is the same either way (START=low node scripts/quick-checkup-sim.js
     // prints the older rule's tables). The done screen names the skill a moved starting point leads to (`qc-why-under`).
+    // Step Q9: start.above: with nothing "not yet" and something answered right, the starting point is one step up from the
+    // highest skill answered right in the chain the student got furthest in (reason 'above'; false: the next skill on the
+    // path, as before, which put a student who factors trinomials on rounding). It marks nothing done.
+    // `anyway`: "Want to try one anyway?" at the bottom of a chain, after "Not sure" only: 'until-skip' (until the student
+    // says Skip to it once), 'always' (at every bottom) or false (never: then a student who thinks too little of what they
+    // know starts more levels too low, 1.7 instead of 1.0 in scripts/quick-checkup-sim.js, so it stays).
+    // `endAfterNew`: the check-up ends once a skill every region left needs is "New to me" and this many cards in a row were
+    // (2: one tap never ends it, so "New to me" is no skip button; 0: it always walks every region).
+    // `maxMissed`: how many skills missed in the check-up, beside the starting point, the done screen names ("Also worth
+    // practicing: …"), only skills of the `missedUnit` region that can be worked on now; the tree marks every one.
     // region: the region check (a quiet offer in a region's header, or "Check this region" in the node panel): the same
     // cards and rules along that region's chain, at most `maxQuestions` questions and `maxCards` cards; `spine` and `entry`
     // override quick.spine and quick.entry for a region check.
@@ -193,7 +208,8 @@
         // a press within this many ms of a card's change is the end of the press on the card before it (a double click, a
         // double tap, a key held down): it is not taken (src/app.js qcFresh). 0: every press is taken
         pressGuardMs: 400,
-        start: { rule: 'near', sameBranch: true }
+        anyway: 'until-skip', endAfterNew: 2, maxMissed: 2, missedUnit: 'foundations',
+        start: { rule: 'near', sameBranch: true, above: true }
       },
       // the Equations region check walks the equation-solving chain (distributing, then fractions and decimals), so those
       // skills are reachable from a check even though the quick start's Equations chain is the inequalities one
@@ -478,6 +494,7 @@
         // 'checkup-missed-under' when a skill it needs is also Start here or was not checked)
         'checkup-new': 'first-teach',
         'checkup-not-sure': 'watch-one-problem',
+        'checkup-above': 'watch-one-problem',   // (step Q9: one step up from right answers, so nothing to repair)
         // (the check-up asks for a typed answer only, so there is no line of work to redo: review finding 12-16)
         'checkup-missed': 'ask-on-paper',
         'checkup-missed-under': 'prerequisite-first'

@@ -201,6 +201,16 @@ leave the window; a pick that marks and links its direct needs and openings only
 so green means done; every region from its first row down, like the map; and the rocket as a small filled picture in
 the mockup's style. `docs/design-system.md`, "The skill tree tab", has the rules.
 
+Step R8 gave the other ways to practice one frame: Find the mistake, "Which move comes first?", Regents practice, My own
+problem, Like terms practice and a word problem's asking steps. Each takes the practice sheet's place, so the left edge
+and the width stay when a student goes from one to another, with one label, one title, one problem style, one choice
+list and one row of actions with one filled button. A choice that was tried is calm ("Not this one"), and looks the
+same everywhere; so does the right one. `docs/design-system.md`, "The other ways to practice", has the rules.
+
+Where it leaves the mockup, on purpose: the mockup drew no other way to practice, so the practice sheet is the model.
+They do not take the 46rem column of the check-up and the session, because a student opens them from practice, with
+the picker still beside them.
+
 ## What the mockup did not test, and each step must
 
 Spanish; Extra large text; forced colors; reduced motion; 320 px, 768 px and 400% zoom; the keyboard walk and the focus

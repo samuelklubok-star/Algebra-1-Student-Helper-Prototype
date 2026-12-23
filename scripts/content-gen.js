@@ -420,6 +420,8 @@ unitSkills.forEach((skill) => {
     const it = { skill: skill.id, text: c.story ? c.target : c.text, answer: v.P.kind === 'system' ? v.P.answerText : c.solution[c.solution.length - 1], level: tpl.level, lines: tidyLines(c.solution).out.length };
     if (c.story) { it.story = c.story.replace(SENSE_EN, ''); it.storyEs = c.storyEs.replace(SENSE_ES, ''); }
     else if (c.textEs) it.textEs = c.textEs;   // the words in Spanish, for the Spanish page (the text checked stays English)
+    // (step Q9) the check-up's own words for a question whose text says to plot: it takes a typed point and draws no grid
+    if (c.asked) { it.story = c.asked[0]; it.storyEs = c.asked[1]; it.ask = true; }
     items.push(it);
     row.items++;
   }, skill.id + ' (items)');

@@ -14,9 +14,9 @@
   - button "Done explaining"
   - paragraph: Write your reason, then compare it with your class notes.
   - status:
-    - paragraph: "What you just practiced Solve a linear equation that needs like terms combined first: solved with help, and that’s how you learn. Solve one on your own to count it toward done."
-    - button "Open Solve a linear equation that needs like terms combined first on your tree": Open it on your tree
-    - img "Map of Equations and inequalities. Solve a linear equation that needs like terms combined first is lit."
+    - paragraph: "What you just practiced Equations with like terms: solved with help, and that’s how you learn. Solve one on your own to count it toward done."
+    - button "Open “Equations with like terms” on your tree": Open it on your tree
+    - img "Map of Equations and inequalities. “Equations with like terms” is lit."
     - paragraph: Equations and inequalities
     - paragraph: Name the skills to see which ones this problem used.
     - button "Show the skills it used"

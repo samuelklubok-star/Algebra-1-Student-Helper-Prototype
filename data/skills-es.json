@@ -1,566 +1,707 @@
 {
  "found-integer-add-sub": {
   "name": "Sumar y restar números enteros",
+  "shortName": "Sumar y restar números enteros",
   "studentDescription": "Suma y resta números positivos y negativos, como −7 + 3 o 5 − (−2)."
  },
  "found-integer-mult-div": {
   "name": "Multiplicar y dividir números enteros",
+  "shortName": "Multiplicar y dividir números enteros",
   "studentDescription": "Multiplica y divide números positivos y negativos con el signo correcto, como (−6)(−4) o −18 ÷ 3."
  },
  "found-plot-points": {
   "name": "Ubicar y leer puntos en la recta numérica y el plano de coordenadas",
+  "shortName": "Marcar y leer puntos",
   "studentDescription": "Ubica números en una recta numérica, y marca y lee puntos en una cuadrícula, como (−3, 2)."
  },
  "found-inequality-graph": {
   "name": "Usar símbolos de desigualdad y graficar una desigualdad simple en la recta numérica",
+  "shortName": "Desigualdades en la recta numérica",
   "studentDescription": "Usa <, >, ≤ y ≥ para comparar números. Muestra una desigualdad como x > 3 en una recta numérica con un punto abierto o cerrado y una flecha."
  },
  "found-gcf": {
   "name": "Hallar el máximo factor común y usarlo para simplificar una fracción",
+  "shortName": "Simplificar fracciones",
   "studentDescription": "Halla el número más grande que divide exactamente a dos números, como 6 para 18 y 24. Úsalo para simplificar una fracción, como 18/24 = 3/4."
  },
  "found-fraction-add-sub": {
   "name": "Sumar y restar fracciones con distinto denominador",
+  "shortName": "Sumar y restar fracciones",
   "studentDescription": "Suma y resta fracciones buscando un denominador común, como 2/3 − 5/6."
  },
  "found-fraction-mult-div": {
   "name": "Multiplicar y dividir fracciones",
+  "shortName": "Multiplicar y dividir fracciones",
   "studentDescription": "Multiplica y divide fracciones, como (2/3)(9/4) o (2/3) ÷ (4/9)."
  },
  "found-powers": {
   "name": "Calcular potencias con exponente entero, también con bases negativas",
+  "shortName": "Calcular potencias como 2⁵",
   "studentDescription": "Halla el valor de una potencia, como 2⁵. Fíjate que (−3)² y −3² son distintos."
  },
  "found-perfect-square-roots": {
   "name": "Hallar raíces cuadradas de cuadrados perfectos",
+  "shortName": "Raíces de cuadrados perfectos",
   "studentDescription": "Halla la raíz cuadrada de un cuadrado perfecto, como √144 = 12."
  },
  "found-classify-rational": {
   "name": "Clasificar un número como racional o irracional",
+  "shortName": "Números racionales o irracionales",
   "studentDescription": "Di si un número es racional o irracional, como √16 comparado con √15."
  },
  "found-order-of-operations": {
   "name": "Usar el orden de las operaciones en una expresión numérica",
+  "shortName": "Orden de las operaciones",
   "studentDescription": "Resuelve una expresión con números en el orden correcto, como 8 − 2 × 3 + 4²."
  },
  "found-evaluate-expression": {
   "name": "Evaluar una expresión algebraica con valores dados",
+  "shortName": "Evaluar una expresión",
   "studentDescription": "Pon un número en lugar de la letra y halla el valor, como 3x² − 5x cuando x = −2."
  },
  "found-write-expression": {
   "name": "Traducir una frase en palabras a una expresión algebraica",
+  "shortName": "Convertir palabras en expresiones",
   "studentDescription": "Convierte palabras en matemáticas, como escribir \"5 menos que el doble de un número\" como 2n − 5."
  },
  "found-term-meaning": {
   "name": "Leer un término: 3x significa 3 copias de x",
+  "shortName": "Qué significa 3x",
   "studentDescription": "Lee lo que dice un término. 3x significa 3 copias de x, como x + x + x. No es 3 + x."
  },
  "found-combine-like-terms": {
   "name": "Combinar términos semejantes en una expresión lineal",
+  "shortName": "Combinar términos semejantes",
   "studentDescription": "Junta los términos que son semejantes, como 5x y −2x en 5x + 3 − 2x + 7."
  },
  "found-distribute": {
   "name": "Distribuir un número positivo en una suma o resta",
+  "shortName": "Distribuir 3(x + 4)",
   "studentDescription": "Multiplica el número de afuera por cada término dentro de los paréntesis, como 3(x + 4) = 3x + 12."
  },
  "found-distribute-negative": {
   "name": "Distribuir un número negativo en una suma o resta",
+  "shortName": "Distribuir un número negativo",
   "studentDescription": "Multiplica un número negativo por cada término de los paréntesis y cuida los signos, como −2(x − 5) = −2x + 10."
  },
  "found-one-step-equation": {
   "name": "Resolver una ecuación lineal de un paso",
+  "shortName": "Ecuaciones de un paso",
   "studentDescription": "Deshaz una operación para hallar x, como en x − 8 = −3 o −4x = 20."
  },
  "found-unit-rate": {
   "name": "Hallar una tasa unitaria a partir de una razón o una tabla",
+  "shortName": "Hallar una tasa unitaria",
   "studentDescription": "Halla la cantidad para una unidad, como el precio de 1 libra cuando 3 libras cuestan $12."
  },
  "found-percent-of": {
   "name": "Hallar un porcentaje de un número o el total a partir de una parte",
+  "shortName": "Porcentaje de un número",
   "studentDescription": "Halla un porcentaje de un número, como el 30% de 80. También puedes hallar el total si sabes una parte y el porcentaje."
  },
  "found-percent-change": {
   "name": "Aplicar un aumento o una disminución porcentual con un multiplicador",
+  "shortName": "Aumento o disminución porcentual",
   "studentDescription": "Halla la nueva cantidad después de un aumento o una disminución porcentual, como 80 × 1.15 para un aumento del 15%."
  },
  "num-unit-conversion": {
   "name": "Convertir unidades con factores de conversión",
+  "shortName": "Convertir unidades",
   "studentDescription": "Cambia unidades multiplicando por fracciones que valen 1, para que las unidades se cancelen, como millas por hora a pies por segundo."
  },
  "num-accuracy": {
   "name": "Elegir un nivel de precisión adecuado al dar una respuesta",
+  "shortName": "Redondear a un lugar que tenga sentido",
   "studentDescription": "Redondea una respuesta a un lugar que tenga sentido en la situación, como el centavo más cercano para dinero o la décima más cercana para una medida."
  },
  "num-simplify-sqrt": {
   "name": "Simplificar la raíz cuadrada de un número entero",
+  "shortName": "Simplificar raíces cuadradas",
   "studentDescription": "Saca los cuadrados perfectos de una raíz cuadrada, como √50 = 5√2."
  },
  "num-add-sub-radicals": {
   "name": "Sumar y restar raíces cuadradas",
+  "shortName": "Sumar y restar raíces cuadradas",
   "studentDescription": "Suma o resta raíces cuadradas con el mismo número adentro, como 2√3 + 3√3 = 5√3. A veces primero simplificas, como en √12 + √27."
  },
  "num-mult-div-radicals": {
   "name": "Multiplicar y dividir raíces cuadradas",
+  "shortName": "Multiplicar y dividir raíces cuadradas",
   "studentDescription": "Multiplica o divide raíces cuadradas y luego simplifica, como 3√2 · 4√6 = 24√3."
  },
  "num-rationalize": {
   "name": "Racionalizar un denominador de la forma a/√b",
+  "shortName": "Quitar la raíz del denominador",
   "studentDescription": "Quita una raíz cuadrada de la parte de abajo de una fracción, como 6/√3 = 2√3."
  },
  "num-classify-sum-product": {
   "name": "Clasificar una suma o un producto de números racionales e irracionales",
+  "shortName": "Sumas racionales o irracionales",
   "studentDescription": "Decide si una suma o un producto es racional o irracional, como 3 + √5 o √2 · √8."
  },
  "expr-poly-standard-form": {
   "name": "Escribir un polinomio en forma estándar y nombrar sus partes",
+  "shortName": "Polinomios en forma estándar",
   "studentDescription": "Escribe los términos de la potencia más alta de x a la más baja, como −3x² + 2x + 5. Luego halla el grado (la potencia más alta), el coeficiente principal (su número) y la constante (el número solo)."
  },
  "expr-interpret-context": {
   "name": "Interpretar las partes de una expresión en una situación real",
+  "shortName": "Qué significa cada parte de la expresión",
   "studentDescription": "Di qué significa cada número o grupo en un problema. En 20 + 5h para alquilar una bicicleta, 20 puede ser la tarifa inicial y 5 el costo por cada hora."
  },
  "expr-add-sub-poly": {
   "name": "Sumar y restar polinomios",
+  "shortName": "Sumar y restar polinomios",
   "studentDescription": "Suma polinomios combinando términos semejantes. Para restar, primero cambia el signo de cada término del segundo, como en (5x² − 2x) − (3x² + 4x)."
  },
  "expr-mult-monomials": {
   "name": "Multiplicar monomios con la regla del producto",
+  "shortName": "Multiplicar términos con exponentes",
   "studentDescription": "Multiplica los números y luego suma los exponentes de x, como en (3x²)(4x³)."
  },
  "expr-power-monomial": {
   "name": "Elevar un monomio a una potencia",
+  "shortName": "Elevar un término a una potencia",
   "studentDescription": "Eleva el número y la variable a la potencia, como en (−2x³)². Multiplica los exponentes y cuida el signo."
  },
  "expr-divide-monomials": {
   "name": "Dividir monomios y usar el exponente cero",
+  "shortName": "Dividir términos con exponentes",
   "studentDescription": "Divide los números y resta los exponentes, como en 12x⁷ ÷ 4x³. Recuerda que x⁰ = 1."
  },
  "expr-mono-times-poly": {
   "name": "Multiplicar un polinomio por un monomio",
+  "shortName": "Multiplicar un término por un polinomio",
   "studentDescription": "Multiplica el término de afuera por cada término de adentro, como en 3x(2x² − 5x + 4). Usa las reglas de los exponentes en cada producto."
  },
  "expr-binomial-product": {
   "name": "Multiplicar dos binomios",
+  "shortName": "Multiplicar dos binomios",
   "studentDescription": "Multiplica cada término del primer binomio por cada término del segundo, como en (2x − 1)(x + 4). Luego combina los términos semejantes del medio."
  },
  "expr-square-binomial": {
   "name": "Elevar un binomio al cuadrado",
+  "shortName": "Elevar un binomio al cuadrado",
   "studentDescription": "Escribe (x − 5)² como (x − 5)(x − 5) y multiplica. No olvides el término del medio."
  },
  "expr-poly-product": {
   "name": "Multiplicar un binomio por un trinomio",
+  "shortName": "Binomio por trinomio",
   "studentDescription": "Multiplica cada término del binomio por los tres términos del trinomio, como en (x + 2)(x² − 3x + 1). Alinea los términos semejantes antes de combinarlos."
  },
  "expr-factor-gcf": {
   "name": "Sacar el máximo factor común",
+  "shortName": "Sacar el factor común",
   "studentDescription": "Halla el número y la potencia de x más grandes que caben en cada término, y sácalos al frente, como en 12x³ − 8x². Multiplica de nuevo para comprobar."
  },
  "expr-factor-trinomial": {
   "name": "Factorizar un trinomio x² + bx + c",
+  "shortName": "Factorizar x² + bx + c",
   "studentDescription": "Halla dos números que multiplicados den el último número y sumados den el número del medio. Úsalos para escribirlo como dos paréntesis, como x² + 5x + 6 = (x + 2)(x + 3)."
  },
  "expr-factor-dos": {
   "name": "Factorizar una diferencia de cuadrados",
+  "shortName": "Factorizar una diferencia de cuadrados",
   "studentDescription": "Cuando a un cuadrado se le resta otro, como x² − 49, escríbelo como (x + 7)(x − 7). Una suma como x² + 49 no se factoriza así."
  },
  "expr-factor-completely": {
   "name": "Factorizar por completo: saca el máximo factor común y luego factoriza lo que queda",
+  "shortName": "Factorizar por completo",
   "studentDescription": "Primero saca el máximo factor común y luego mira si lo que queda se puede factorizar otra vez, como en 3x² − 3x − 18 o 16x² − 36. Sigue hasta que ningún factor se pueda separar más."
  },
  "expr-factor-structure": {
   "name": "Factorizar tratando x² (u otra expresión) como una sola cantidad",
+  "shortName": "Factorizar con x² como un bloque",
   "studentDescription": "Busca un patrón que ya conoces escondido adentro. En x⁴ + 6x² − 7, piensa en x² como un solo bloque y factoriza igual que x² + 6x − 7."
  },
  "expr-exp-rewrite": {
   "name": "Reescribir una expresión exponencial con las reglas de los exponentes",
+  "shortName": "Reescribir con reglas de exponentes",
   "studentDescription": "Usa las reglas de los exponentes cuando la variable está en el exponente, como convertir 3^(2x) en 9^x. Recuerda que 2^(x + 3) significa 2^x por 2³, no 2^x más 2³."
  },
  "lin-two-step": {
   "name": "Resolver una ecuación lineal de dos pasos",
+  "shortName": "Ecuaciones de dos pasos",
   "studentDescription": "Deshaz dos operaciones para hallar x, como en 3x + 5 = 20."
  },
  "lin-combine-first": {
   "name": "Resolver una ecuación lineal combinando primero términos semejantes",
+  "shortName": "Ecuaciones con términos semejantes",
   "studentDescription": "Primero junta los términos semejantes y luego resuelve, como en 3x + 2x − 4 = 11."
  },
  "lin-distribute": {
   "name": "Resolver una ecuación lineal con la propiedad distributiva",
+  "shortName": "Ecuaciones con paréntesis",
   "studentDescription": "Primero multiplica para quitar los paréntesis y luego resuelve, como en 2(x + 3) = 14."
  },
  "lin-vars-both-sides": {
   "name": "Resolver una ecuación lineal con variables en ambos lados",
+  "shortName": "Ecuaciones con x en los dos lados",
   "studentDescription": "Pasa todos los términos con x a un lado y luego resuelve, como en 5x − 7 = 3x + 9."
  },
  "lin-fractions-decimals": {
   "name": "Resolver una ecuación lineal con coeficientes fraccionarios o decimales",
+  "shortName": "Ecuaciones con fracciones o decimales",
   "studentDescription": "Primero quita las fracciones o los decimales para que los números sean más fáciles, como en x/4 + 1/2 = 3."
  },
  "lin-special-cases": {
   "name": "Reconocer una ecuación lineal sin solución o con infinitas soluciones",
+  "shortName": "Sin solución o infinitas soluciones",
   "studentDescription": "Algunas ecuaciones son verdaderas para todo número, y otras nunca son verdaderas. Aprende a saber cuál tienes."
  },
  "lin-justify-steps": {
   "name": "Justificar cada paso al resolver una ecuación con una propiedad",
+  "shortName": "Nombrar la regla de cada paso",
   "studentDescription": "Di qué regla hace que cada paso funcione, como la propiedad distributiva."
  },
  "lin-create-equation": {
   "name": "Escribir una ecuación lineal de una variable para una situación real",
+  "shortName": "Escribir la ecuación de una historia",
   "studentDescription": "Convierte una historia corta en una ecuación, con x para el número que no sabes."
  },
  "lin-ineq-two-step": {
   "name": "Resolver una desigualdad lineal de dos pasos",
+  "shortName": "Desigualdades de dos pasos",
   "studentDescription": "Resuelve una desigualdad igual que resuelves una ecuación, como 3x − 5 > 10."
  },
  "lin-ineq-flip": {
   "name": "Resolver una desigualdad lineal en la que hay que voltear el signo",
+  "shortName": "Desigualdades donde se voltea el signo",
   "studentDescription": "Cuando multiplicas o divides ambos lados entre un número negativo, voltea el signo de la desigualdad."
  },
  "lin-ineq-create": {
   "name": "Escribir una desigualdad lineal de una variable para una situación real",
+  "shortName": "Escribir la desigualdad de una historia",
   "studentDescription": "Convierte palabras como “al menos” o “no más de” en una desigualdad."
  },
  "lin-interpret-solution": {
   "name": "Interpretar la solución de una ecuación o desigualdad en contexto",
+  "shortName": "Qué dice la respuesta en la historia",
   "studentDescription": "Decide qué respuestas tienen sentido en la historia, como un número entero de boletos."
  },
  "lin-formula-rearrange": {
   "name": "Reescribir una fórmula o una ecuación de dos variables para despejar una variable",
+  "shortName": "Despejar una letra de una fórmula",
   "studentDescription": "Mueve las partes para dejar otra letra sola, como despejar t en d = rt o y en 2x + 3y = 12."
  },
  "lin-literal-coef": {
   "name": "Resolver una ecuación lineal cuyos coeficientes son letras",
+  "shortName": "Despejar x en ax + b = c",
   "studentDescription": "Despeja x aunque otras letras representen números, como en ax + b = c."
  },
  "lin-ineq-compound": {
   "name": "Resolver una desigualdad compuesta (y / o)",
+  "shortName": "Desigualdades con y / o",
   "studentDescription": "Resuelve dos desigualdades unidas por “y” u “o”, como −5 < 2x + 1 ≤ 9."
  },
  "sys-graph-solve": {
   "name": "Resolver un sistema de dos ecuaciones lineales graficando",
+  "shortName": "Resolver un sistema con gráficas",
   "studentDescription": "Grafica dos rectas y encuentra el punto donde se cruzan."
  },
  "sys-substitution": {
   "name": "Resolver un sistema de ecuaciones lineales por sustitución",
+  "shortName": "Resolver un sistema por sustitución",
   "studentDescription": "Pon una ecuación dentro de la otra para que quede una sola letra. Luego resuelve y encuentra la otra letra."
  },
  "sys-elimination": {
   "name": "Resolver un sistema de ecuaciones lineales por eliminación",
+  "shortName": "Resolver un sistema por eliminación",
   "studentDescription": "Suma o resta las ecuaciones para que una letra se cancele. Si hace falta, primero multiplica una ecuación."
  },
  "sys-number-of-solutions": {
   "name": "Saber si un sistema lineal tiene una, ninguna o infinitas soluciones",
+  "shortName": "Cuántas soluciones tiene un sistema",
   "studentDescription": "Di si dos rectas se cruzan una vez, nunca se cruzan o son la misma recta. Al resolver, si las letras desaparecen, una línea falsa como 4 = 8 quiere decir que no hay solución y una verdadera como 4 = 4 quiere decir que hay infinitas."
  },
  "sys-create": {
   "name": "Escribir un sistema de ecuaciones lineales para una situación real",
+  "shortName": "Escribir el sistema de una historia",
   "studentDescription": "Escribe dos ecuaciones para una historia con dos números desconocidos, como cuántos boletos de adulto y de niño se vendieron."
  },
  "sys-create-ineq": {
   "name": "Escribir una desigualdad lineal o un sistema de desigualdades lineales de dos variables para una situación real",
+  "shortName": "Escribir desigualdades con x e y",
   "studentDescription": "Escribe una desigualdad con dos letras para un límite en una historia, como 3x + 5y ≤ 60 para gastar como máximo $60. Agrega otra desigualdad si la historia tiene un segundo límite."
  },
  "sys-ineq-graph": {
   "name": "Graficar una desigualdad lineal de dos variables",
+  "shortName": "Graficar una desigualdad con x e y",
   "studentDescription": "Grafica una desigualdad como y > 2x + 1. Usa una línea discontinua o continua y luego sombrea un lado."
  },
  "sys-ineq-system-graph": {
   "name": "Graficar un sistema de desigualdades lineales e identificar su región de solución",
+  "shortName": "Graficar un sistema de desigualdades",
   "studentDescription": "Grafica dos desigualdades y encuentra dónde se superpone su sombreado."
  },
  "sys-intersect-solve": {
   "name": "Resolver f(x) = g(x) con la intersección de dos gráficas o una tabla",
+  "shortName": "Resolver f(x) = g(x) con una gráfica",
   "studentDescription": "Encuentra dónde se juntan dos gráficas, o dónde una tabla da el mismo resultado para las dos. El valor de x ahí resuelve f(x) = g(x)."
  },
  "sys-linquad-solve": {
   "name": "Resolver algebraicamente un sistema lineal-cuadrático",
+  "shortName": "Dónde una recta cruza una parábola",
   "studentDescription": "Encuentra dónde una recta toca una parábola igualando las dos ecuaciones y resolviendo."
  },
  "func-is-function": {
   "name": "Decidir si una relación es una función",
+  "shortName": "Decidir si es una función",
   "studentDescription": "Revisa que cada entrada tenga solo una salida. Usa una tabla, una lista de puntos o la prueba de la recta vertical en una gráfica."
  },
  "func-evaluate": {
   "name": "Evaluar una función en una entrada dada con una regla, tabla o gráfica",
+  "shortName": "Hallar f(x) para un valor de x",
   "studentDescription": "Encuentra la salida para una entrada. Para f(x) = 2x + 1, f(3) quiere decir poner 3 en lugar de x."
  },
  "func-interpret-notation": {
   "name": "Interpretar una expresión en notación de función en contexto",
+  "shortName": "Qué significa f(2) = 30",
   "studentDescription": "Di qué quiere decir una expresión como h(2) = 30 en una historia. Usa las palabras y las unidades."
  },
  "func-domain-range": {
   "name": "Dar el dominio y el rango a partir de puntos, una tabla o una gráfica",
+  "shortName": "Dominio y rango",
   "studentDescription": "Encuentra todos los valores de x (dominio) y todos los valores de y (rango) que usa una función. Fíjate en los puntos abiertos y cerrados."
  },
  "func-domain-context": {
   "name": "Elegir un dominio adecuado para una función en contexto",
+  "shortName": "Dominio que encaja en una historia",
   "studentDescription": "Escoge las entradas que tienen sentido en una historia, como números enteros de boletos o tiempos que no son negativos."
  },
  "func-intercepts-sign": {
   "name": "Identificar los interceptos y dónde una función es positiva o negativa",
+  "shortName": "Dónde una gráfica cruza los ejes",
   "studentDescription": "Encuentra dónde una gráfica cruza o toca cada eje. Luego encuentra dónde la gráfica está arriba o abajo del eje x."
  },
  "func-increase-decrease": {
   "name": "Identificar dónde una función crece o decrece y su máximo o mínimo",
+  "shortName": "Dónde una gráfica sube o baja",
   "studentDescription": "Encuentra dónde una gráfica sube, baja o se queda plana. Encuentra su punto más alto o más bajo."
  },
  "func-graph-story": {
   "name": "Dibujar o elegir una gráfica que corresponde a una situación",
+  "shortName": "Unir una gráfica con una historia",
   "studentDescription": "Une una historia con una gráfica, como una caminata en la que vas más rápido, te detienes y luego vuelves a casa. Una parte plana quiere decir que la cantidad no cambia."
  },
  "func-avg-rate": {
   "name": "Calcular e interpretar la tasa de cambio promedio en un intervalo",
+  "shortName": "Tasa de cambio promedio",
   "studentDescription": "Encuentra qué tan rápido cambia una función entre dos entradas. Divide el cambio en la salida entre el cambio en la entrada."
  },
  "func-compare": {
   "name": "Comparar propiedades de dos funciones mostradas de formas distintas",
+  "shortName": "Comparar dos funciones",
   "studentDescription": "Compara dos funciones mostradas de formas distintas, como una tabla y una gráfica. Decide cuál empieza más alto o crece más rápido."
  },
  "func-graph-abs-sqrt": {
   "name": "Graficar funciones de valor absoluto y de raíz cuadrada y mostrar sus características clave",
+  "shortName": "Graficar |x| y √x",
   "studentDescription": "Grafica y = |x| y y = √x con una tabla. Marca la esquina de la V o el punto donde empieza la curva."
  },
  "func-piecewise": {
   "name": "Evaluar una función por partes, incluida una función escalonada",
+  "shortName": "Evaluar una función por partes",
   "studentDescription": "Escoge la regla cuya condición corresponde a la entrada y luego úsala, como la regla de arriba cuando x < 2. Revisa si un número del extremo está incluido."
  },
  "func-piecewise-graph": {
   "name": "Graficar una función por partes, incluida una función escalonada",
+  "shortName": "Graficar una función por partes",
   "studentDescription": "Dibuja cada parte solo sobre sus propias entradas. Usa un punto abierto donde un extremo no está incluido y un punto cerrado donde sí está incluido."
  },
  "func-transform-vertical": {
   "name": "Describir el efecto de f(x) + k en una gráfica y encontrar k",
+  "shortName": "Mover una gráfica hacia arriba o abajo",
   "studentDescription": "Sumar un número a una función mueve su gráfica hacia arriba o hacia abajo, como f(x) + 3 la sube 3. También puedes encontrar k comparando dos gráficas."
  },
  "func-transform-horizontal": {
   "name": "Describir el efecto de f(x + k) en una gráfica",
+  "shortName": "Mover una gráfica hacia los lados",
   "studentDescription": "f(x + k) desliza una gráfica a la izquierda o a la derecha. f(x + 2) la mueve 2 a la izquierda, no a la derecha. También puedes encontrar k comparando dos gráficas."
  },
  "func-transform-stretch": {
   "name": "Describir el efecto de k·f(x) en una gráfica",
+  "shortName": "Estirar o voltear una gráfica",
   "studentDescription": "Multiplicar una función por un número estira o aplasta su gráfica. Un número negativo, como en −f(x), también la voltea sobre el eje x. También puedes encontrar k comparando dos gráficas."
  },
  "linf-slope-graph": {
   "name": "Encontrar la pendiente de una recta a partir de su gráfica",
+  "shortName": "Pendiente a partir de una gráfica",
   "studentDescription": "Encuentra la pendiente de una recta en una gráfica contando el cambio vertical sobre el cambio horizontal."
  },
  "linf-slope-points": {
   "name": "Encontrar la pendiente (tasa de cambio) a partir de dos puntos o una tabla",
+  "shortName": "Pendiente con dos puntos o una tabla",
   "studentDescription": "Divide el cambio en y entre el cambio en x, como para (1, 2) y (3, 8). En una tabla, revisa que la tasa sea siempre la misma y fíjate si los valores de x saltan más de 1."
  },
  "linf-graph-slope-intercept": {
   "name": "Graficar una recta en la forma pendiente-intersección",
+  "shortName": "Graficar y = mx + b",
   "studentDescription": "Grafica y = mx + b. Empieza en b sobre el eje y y luego usa la pendiente para encontrar más puntos."
  },
  "linf-horizontal-vertical": {
   "name": "Reconocer la pendiente cero y la pendiente indefinida y graficar rectas horizontales y verticales",
+  "shortName": "Rectas horizontales y verticales",
   "studentDescription": "Distingue la pendiente cero de la pendiente indefinida. Grafica rectas como y = 3 y x = −2."
  },
  "linf-point-on-line": {
   "name": "Comprobar si un par ordenado es solución de una ecuación, una desigualdad o un sistema",
+  "shortName": "Comprobar si un punto es solución",
   "studentDescription": "Pon la x y la y del punto en cada ecuación o desigualdad. Si todas son verdaderas, el punto es una solución."
  },
  "linf-graph-intercepts": {
   "name": "Encontrar los interceptos de una recta y usarlos para graficarla",
+  "shortName": "Graficar una recta con sus interceptos",
   "studentDescription": "Encuentra dónde una recta cruza cada eje poniendo 0 en lugar de x y luego 0 en lugar de y. Después grafica la recta."
  },
  "linf-write-equation": {
   "name": "Escribir la ecuación de una recta con su pendiente y un punto, o con dos puntos",
+  "shortName": "Escribir la ecuación de una recta",
   "studentDescription": "Usa la pendiente y un punto para encontrar b en y = mx + b. Si tienes dos puntos de una lista, una tabla o una gráfica, primero encuentra la pendiente."
  },
  "linf-interpret": {
   "name": "Interpretar la pendiente y el intercepto con el eje y de una función lineal en contexto",
+  "shortName": "Qué dicen la pendiente y el intercepto",
   "studentDescription": "Explica qué quieren decir la pendiente y el intercepto con el eje y en una historia, como el costo por hora y la tarifa inicial."
  },
  "linf-model": {
   "name": "Escribir y usar una función lineal para modelar una situación",
+  "shortName": "Historias con una tasa constante",
   "studentDescription": "Escribe una función lineal para una historia con una cantidad inicial y una tasa constante. Luego úsala para responder una pregunta."
  },
  "exp-linear-or-exp-table": {
   "name": "Decidir si una tabla muestra una función lineal o exponencial",
+  "shortName": "Tablas lineales o exponenciales",
   "studentDescription": "Mira cómo cambian los resultados en una tabla. Si se suma la misma cantidad cada vez, es lineal, y si se multiplica por el mismo número, es exponencial."
  },
  "exp-linear-or-exp-context": {
   "name": "Decidir si una situación es lineal o exponencial según su descripción",
+  "shortName": "Historias lineales o exponenciales",
   "studentDescription": "Lee un problema y decide cómo cambia la cantidad. La misma cantidad cada vez es lineal, y el mismo porcentaje cada vez es exponencial."
  },
  "exp-interpret-params": {
   "name": "Identificar la cantidad inicial, el factor de crecimiento o decaimiento y el porcentaje en a(b)^x",
+  "shortName": "Cantidad inicial y tasa de crecimiento",
   "studentDescription": "En 500(1.04)^t, 500 es la cantidad inicial y 1.04 quiere decir que crece 4% cada vez. Un factor menor que 1, como 0.92, quiere decir que baja 8% cada vez."
  },
  "exp-evaluate": {
   "name": "Evaluar una función o modelo exponencial para un valor dado",
+  "shortName": "Evaluar una función exponencial",
   "studentDescription": "Pon un número en una fórmula exponencial para hallar la cantidad. Primero calcula la potencia y luego multiplica por el número de adelante."
  },
  "exp-write-context": {
   "name": "Escribir una función exponencial a partir de una descripción",
+  "shortName": "Función exponencial de una historia",
   "studentDescription": "Escribe una fórmula como a(b)^x a partir de un problema. Usa la cantidad inicial para a y el factor de crecimiento o decaimiento para b."
  },
  "exp-graph": {
   "name": "Graficar una función exponencial e identificar sus características",
+  "shortName": "Graficar una función exponencial",
   "studentDescription": "Haz una tabla y dibuja la curva suave de una función exponencial. Halla dónde cruza el eje y y si sube o baja."
  },
  "exp-write-points": {
   "name": "Escribir una función exponencial a partir de una tabla, una gráfica o dos puntos",
+  "shortName": "Función exponencial a partir de puntos",
   "studentDescription": "Halla una fórmula como a(b)^x a partir de una tabla, una gráfica o dos puntos. Divide un resultado entre el anterior para hallar b y luego halla el valor inicial a."
  },
  "exp-solve-table-graph": {
   "name": "Resolver una ecuación exponencial en contexto con una tabla o gráfica",
+  "shortName": "Cuándo una cantidad llega a una meta",
   "studentDescription": "Usa una tabla o gráfica para hallar cuándo una cantidad exponencial llega a una meta. Busca el valor donde el resultado llega ahí por primera vez. Si la meta es una potencia que conoces, como 2^h = 32, la puedes ver: h = 5."
  },
  "exp-compare-growth": {
   "name": "Mostrar que el crecimiento exponencial termina superando al lineal y al cuadrático",
+  "shortName": "Qué crecimiento termina siendo mayor",
   "studentDescription": "Compara una función exponencial con una lineal o cuadrática usando una tabla o gráfica. Verás que la exponencial termina siendo más grande, aunque empiece más pequeña."
  },
  "seq-identify-type": {
   "name": "Leer la notación con subíndices e identificar una sucesión aritmética o geométrica",
+  "shortName": "Sucesión aritmética o geométrica",
   "studentDescription": "a_n es el término en el lugar n, así que a_4 es el 4.º término. Decide si una lista suma el mismo número cada vez (aritmética) o multiplica por el mismo número (geométrica), y halla ese número."
  },
  "seq-arith-term": {
   "name": "Hallar un término de una sucesión aritmética con su fórmula explícita",
+  "shortName": "Términos de una sucesión aritmética",
   "studentDescription": "Usa a_n = a_1 + (n − 1)d para hallar cualquier término de una sucesión aritmética. Recuerda usar n − 1, no n."
  },
  "seq-arith-write": {
   "name": "Escribir una fórmula explícita para una sucesión aritmética",
+  "shortName": "Fórmula de una sucesión aritmética",
   "studentDescription": "Escribe una fórmula para una sucesión aritmética a partir de una lista o un problema. Usa el primer término y la diferencia común."
  },
  "seq-arith-find-n": {
   "name": "Hallar el número de término de un valor en una sucesión aritmética",
+  "shortName": "Qué término tiene un valor dado",
   "studentDescription": "Halla qué término de una lista tiene cierto valor. Iguala la fórmula a ese valor y despeja n."
  },
  "seq-geom-term": {
   "name": "Hallar un término de una sucesión geométrica con su fórmula explícita",
+  "shortName": "Términos de una sucesión geométrica",
   "studentDescription": "Usa a_n = a_1 · r^(n − 1) para hallar un término de una sucesión geométrica. Calcula la potencia antes de multiplicar."
  },
  "seq-geom-write": {
   "name": "Escribir una fórmula explícita para una sucesión geométrica",
+  "shortName": "Fórmula de una sucesión geométrica",
   "studentDescription": "Escribe una fórmula para una sucesión geométrica a partir de una lista o un problema. Usa el primer término y la razón común."
  },
  "quad-zero-product": {
   "name": "Resolver una ecuación cuadrática factorizada con la propiedad del producto cero",
+  "shortName": "Igualar cada factor a 0",
   "studentDescription": "Si dos factores multiplicados dan 0, al menos uno de ellos es 0. Iguala cada factor a 0 y resuelve, como en (x − 3)(2x + 5) = 0."
  },
  "quad-factor-solve": {
   "name": "Resolver x² + bx + c = 0 factorizando",
+  "shortName": "Factorizar y resolver x² + bx + c = 0",
   "studentDescription": "Factoriza el lado izquierdo y luego iguala cada factor a 0, como en x² + 3x − 10 = 0."
  },
  "quad-factor-rearrange": {
   "name": "Resolver una cuadrática factorizando después de pasar todos los términos a un lado",
+  "shortName": "Dejar 0 en un lado y factorizar",
   "studentDescription": "Primero pasa todos los términos a un lado para que el otro lado sea 0. Luego factoriza y resuelve, como en x² + 2x = 15 o x² = 6x."
  },
  "quad-factor-gcf": {
   "name": "Resolver una cuadrática sacando primero un factor común",
+  "shortName": "Resolver con un factor común",
   "studentDescription": "Saca primero el factor común y luego resuelve, como en 2x² − 8x − 10 = 0. Un factor numérico como 2 nunca es 0, así que no da una respuesta."
  },
  "quad-factor-a-not-1": {
   "name": "Factorizar y resolver ax² + bx + c = 0 cuando a no es 1 y no hay factor común",
+  "shortName": "Factorizar y resolver con 2x² o 3x²",
   "studentDescription": "Factoriza en dos binomios como (2x − 1)(x + 3) probando pares de factores para el primer y el último término. Luego iguala cada factor a 0 y fíjate en el número delante de x."
  },
  "quad-zeros-factors": {
   "name": "Relacionar ceros, factores e intersecciones con el eje x de una función cuadrática",
+  "shortName": "Hallar los ceros con los factores",
   "studentDescription": "Los ceros de la función son los valores de x donde su gráfica cruza o toca el eje x. Si f(x) = (x − 2)(x + 5), los ceros son 2 y −5."
  },
  "quad-sqrt-solve": {
   "name": "Resolver x² = k sacando raíz cuadrada (±)",
+  "shortName": "Resolver ecuaciones como x² = 49",
   "studentDescription": "Deja x² solo y luego saca la raíz cuadrada de ambos lados. Hay dos respuestas, como x = 7 o x = −7 para x² = 49."
  },
  "quad-sqrt-binomial": {
   "name": "Resolver (x − p)² = q sacando raíz cuadrada",
+  "shortName": "Resolver ecuaciones como (x − 2)² = 9",
   "studentDescription": "Primero saca la raíz cuadrada de ambos lados y luego deshaz el número de adentro, como en (x − 2)² = 9. Tendrás dos respuestas."
  },
  "quad-complete-square": {
   "name": "Resolver una ecuación cuadrática completando el cuadrado",
+  "shortName": "Completar el cuadrado para resolver",
   "studentDescription": "Suma el mismo número a ambos lados para formar un cuadrado perfecto, como pasar de x² + 6x = 7 a (x + 3)² = 16. Luego saca raíz cuadrada."
  },
  "quad-formula-rational": {
   "name": "Identificar a, b y c y resolver con la fórmula cuadrática cuando las respuestas son racionales",
+  "shortName": "Usar la fórmula cuadrática",
   "studentDescription": "Escribe la ecuación como ax² + bx + c = 0, halla a, b y c, y ponlos en la fórmula. Aquí la raíz cuadrada da un número entero."
  },
  "quad-formula-irrational": {
   "name": "Resolver con la fórmula cuadrática cuando las respuestas son irracionales",
+  "shortName": "Fórmula cuadrática y respuestas con √",
   "studentDescription": "Usa la fórmula y luego simplifica la raíz cuadrada, como x = 3 ± √5. Si el problema lo pide, redondea cada respuesta a la centésima más cercana."
  },
  "quad-discriminant": {
   "name": "Usar el discriminante para hallar cuántas soluciones reales hay",
+  "shortName": "Contar soluciones con b² − 4ac",
   "studentDescription": "Calcula b² − 4ac para ver cuántas respuestas reales hay. Positivo quiere decir 2, cero quiere decir 1 y negativo quiere decir ninguna."
  },
  "quad-axis-vertex": {
   "name": "Hallar el eje de simetría y el vértice a partir de la forma estándar",
+  "shortName": "Eje de simetría y vértice",
   "studentDescription": "Usa x = −b/(2a) para hallar el eje de simetría. Luego pon esa x en la función para hallar el valor de y del vértice."
  },
  "quad-vertex-form-read": {
   "name": "Leer el vértice y si es máximo o mínimo en la forma de vértice",
+  "shortName": "Leer el vértice en la forma de vértice",
   "studentDescription": "En y = a(x − h)² + k, el vértice es (h, k). Si a es positivo, el vértice es un mínimo, y si a es negativo, es un máximo."
  },
  "quad-vertex-form-convert": {
   "name": "Escribir una función cuadrática en forma de vértice completando el cuadrado",
+  "shortName": "Cambiar a la forma de vértice",
   "studentDescription": "Cambia y = x² − 4x + 7 a y = (x − 2)² + 3 completando el cuadrado. Así puedes leer el vértice, (2, 3)."
  },
  "quad-graph-features": {
   "name": "Graficar una función cuadrática y marcar sus características",
+  "shortName": "Graficar una parábola",
   "studentDescription": "Marca el vértice, los ceros y el intercepto con el eje y, y dibuja una U suave que pase por ellos. Marca el eje de simetría por el centro."
  },
  "quad-interpret-context": {
   "name": "Interpretar el vértice, los ceros y el intercepto con el eje y de un modelo cuadrático en contexto",
+  "shortName": "Qué dice una parábola en una historia",
   "studentDescription": "Explica qué quieren decir los puntos clave en un problema, como qué tan alto sube una pelota o cuándo cae. Da las unidades y descarta respuestas que no pueden pasar, como un tiempo negativo."
  },
  "quad-create-equation": {
   "name": "Escribir una ecuación o función cuadrática para una situación real",
+  "shortName": "Escribir la cuadrática de una historia",
   "studentDescription": "Convierte un problema en una ecuación cuadrática, como escribir x(x + 3) = 40 para el área de un rectángulo. Aquí solo tienes que plantearla."
  },
  "stat-dot-plot-histogram": {
   "name": "Hacer y leer un diagrama de puntos o un histograma",
+  "shortName": "Diagramas de puntos e histogramas",
   "studentDescription": "Muestra datos en una recta numérica con puntos o barras y luego lee lo que dice el diagrama, como cuántas notas van de 80 a 89."
  },
  "stat-mean-median": {
   "name": "Hallar la media y la mediana de un conjunto de datos",
+  "shortName": "Media y mediana",
   "studentDescription": "Halla la media sumando los números y dividiendo entre cuántos hay. Ordena los números para hallar el del medio, la mediana."
  },
  "stat-five-number-iqr": {
   "name": "Hallar el resumen de cinco números y el rango intercuartil",
+  "shortName": "Cuartiles y resumen de cinco números",
   "studentDescription": "Halla el valor más bajo, el medio de la mitad inferior (Q1), la mediana, el medio de la mitad superior (Q3) y el valor más alto. El rango intercuartil es Q3 − Q1."
  },
  "stat-box-plot": {
   "name": "Hacer y leer un diagrama de caja",
+  "shortName": "Diagramas de caja",
   "studentDescription": "Dibuja un diagrama de caja con el resumen de cinco números, y lee el mínimo, Q1, la mediana, Q3 y el máximo en un diagrama de caja. Cada parte tiene más o menos un cuarto de los datos."
  },
  "stat-std-dev": {
   "name": "Hallar e interpretar la desviación estándar muestral con tecnología",
+  "shortName": "Desviación estándar",
   "studentDescription": "Usa una calculadora para hallar la desviación estándar de un conjunto de datos. Una desviación estándar más grande quiere decir que los números están más alejados de la media."
  },
  "stat-shape-center": {
   "name": "Elegir centro y dispersión según la forma y los valores atípicos",
+  "shortName": "Elegir media o mediana según la forma",
   "studentDescription": "Mira la forma de los datos. Si está cargada a un lado o tiene un valor atípico, usa la mediana y el rango intercuartil; si está equilibrada, usa la media y la desviación estándar."
  },
  "stat-compare-distributions": {
   "name": "Comparar dos distribuciones de datos en contexto",
+  "shortName": "Comparar dos grupos de datos",
   "studentDescription": "Compara dos grupos por sus centros y dispersiones, como las notas de examen de dos clases. Luego di qué quiere decir la diferencia para los grupos."
  },
  "stat-two-way-table": {
   "name": "Completar una tabla de doble entrada y hallar frecuencias relativas conjuntas y marginales",
+  "shortName": "Tablas de doble entrada",
   "studentDescription": "Llena los números y totales que faltan en una tabla de doble entrada. Luego halla qué parte del grupo total es cada casilla, como 12 de 50."
  },
  "stat-conditional-association": {
   "name": "Hallar frecuencias relativas condicionales e identificar una asociación",
+  "shortName": "Comparar las filas de una tabla",
   "studentDescription": "Halla una parte de una sola fila o columna, como qué parte de los estudiantes de 9.º grado eligió pizza. Compara estas partes para ver si dos cosas parecen relacionadas."
  },
  "stat-scatter-association": {
   "name": "Hacer un diagrama de dispersión y describir la asociación",
+  "shortName": "Diagramas de dispersión",
   "studentDescription": "Marca pares de datos en una gráfica. Luego di si los puntos tienden a subir, a bajar o no muestran un patrón claro, y si parecen una recta o una curva."
  },
  "stat-regression-line": {
   "name": "Hallar una recta de regresión lineal con tecnología y usarla para predecir",
+  "shortName": "Predecir con la recta de mejor ajuste",
   "studentDescription": "Usa una calculadora para hallar la recta que mejor se ajusta a los datos, redondeada como se pide. Luego pon un valor para hacer una predicción."
  },
  "stat-interpret-slope-intercept": {
   "name": "Interpretar la pendiente y el intercepto de un modelo lineal en contexto",
+  "shortName": "Qué te dice la recta de mejor ajuste",
   "studentDescription": "Di qué quieren decir la pendiente y el valor inicial de una recta de mejor ajuste en el problema real, como 'cada hora extra suma unos 4 puntos'."
  },
  "stat-correlation-r": {
   "name": "Hallar e interpretar el coeficiente de correlación",
+  "shortName": "Coeficiente de correlación r",
   "studentDescription": "Usa una calculadora para hallar r. El signo te dice si la tendencia sube o baja, y estar cerca de 1 o −1 quiere decir una relación lineal fuerte."
  },
  "stat-correlation-causation": {
   "name": "Distinguir entre correlación y causalidad",
+  "shortName": "Correlación o causa",
   "studentDescription": "Dos cosas pueden subir juntas sin que una cause la otra. Decide si una afirmación muestra una causa o solo una relación."
  }
 }
