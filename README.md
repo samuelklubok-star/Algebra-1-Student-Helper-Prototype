@@ -438,7 +438,7 @@ These cases were written alongside the engine, so they show it does what it was 
 
 ## Publish and share
 
-- **As a Claude Artifact** (current prototype): publish `dist/algebra-step-checker.html` with the `sample` capability. Viewers sign in with their own Claude account, approve the page once, and their usage pays for the AI coach. Good for demos and teacher feedback; not for real students.
+- **As a Claude Artifact** (current prototype): put the outer HTML around `dist/algebra-step-checker.html` with `node scripts/live-page.js <file>`, check that file on a phone-sized window, and publish it with the `sample` capability (the steps are in `docs/handoff.md`, "How the live page is published"). Viewers sign in with their own Claude account, approve the page once, and their usage pays for the AI coach. Good for demos and teacher feedback; not for real students.
 - **As a website without AI**: host `dist/standalone.html` (for example on GitHub Pages). It runs with built-in hints only.
 - **With the AI coach server**: run `server/index.js` with your own Anthropic API key. It serves the page and the coach, so students don't need Claude accounts. See below.
 

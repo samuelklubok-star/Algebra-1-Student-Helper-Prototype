@@ -1948,8 +1948,9 @@
     if (last === state.lines.length - 1) state.lines.push('');
     return last + 1;
   }
-  // the last line with something on it, or -1
-  function lastWritten() { for (var i = state.lines.length - 1; i >= 0; i--) if (String(state.lines[i] || '').trim() !== '') return i; return -1; }
+  // the last line the student wrote, or -1 (a line copied down and not changed yet waits for its step, as in linesToCheck:
+  // the next step goes on it)
+  function lastWritten() { for (var i = state.lines.length - 1; i >= 0; i--) if (String(state.lines[i] || '').trim() !== '' && !isCopy(i)) return i; return -1; }
   // the focus goes to that line; the card about the work before it ("Line 1 checks out …") stays in the window beside it
   function nextLineFocus(i) {
     var row = $('row-' + i), v = $('feedback-body') && $('feedback-body').querySelector('.verdict');

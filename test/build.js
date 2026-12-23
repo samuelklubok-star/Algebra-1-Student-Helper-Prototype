@@ -107,6 +107,14 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
     const S2 = require('../src/engine.js');
     ok(TDj && Dp.problems.every((p) => { const P = S2.analyzeProblem(p.target || p.text); return !P.ok || TDj.answers[p.id] === String(P.answerText); }), 'dist/teacher.html: every answer is the engine\'s own answerText');
   }
+  // step Q1: the page as it is published (scripts/live-page.js): the wrapper around the built page, the page itself untouched
+  {
+    const LP = require('../scripts/live-page.js'), page = read('dist/algebra-step-checker.html'), live = LP.wrap(page);
+    ok(!/<!doctype/i.test(page.slice(0, 2000)), 'live page: the built page leaves its outer HTML out, so the wrapper is needed');
+    ok(/^<!doctype html><html><head>/.test(live) && /<meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">/.test(live.slice(0, 400)) && live.trim().endsWith('</body></html>'), 'live page: a doctype, the viewport with the safe areas, and the end tags');
+    ok(live === LP.HEAD + page + LP.TAIL, 'live page: nothing inside the page changes');
+    ok([live, '<p>no</p>'].every((x) => { try { LP.wrap(x); return false; } catch (e) { return true; } }), 'live page: a page that has its outer HTML, or is not the build\'s, is refused');
+  }
   for (const f of ['dist/standalone.html', 'dist/algebra-step-checker.html']) {
     if (!ok(fs.existsSync(path.join(ROOT, f)), f + ' is built (run npm run build first)')) continue;
     const html = read(f);
