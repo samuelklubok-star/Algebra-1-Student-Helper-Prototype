@@ -2656,7 +2656,7 @@ a { color: var(--go-ink); }
 :root.is-strip .page { padding-bottom: calc(var(--kb, 0px) + var(--strip-h, 0px) + var(--space-3)); }
 :root.is-strip-apart .page--app #main #view-practice #work > .check-row > #btn-check { position: sticky; bottom: calc(var(--kb, 0px) + var(--strip-h, 0px) + var(--space-2)); }
 .page--app .line-input, .page--app .look-line--mirror { --t-line: calc(var(--t-lg) * var(--line-k, 1)); font-size: var(--t-line); }
-.line-probe.line-input { position: fixed; top: 0; left: 0; visibility: hidden; pointer-events: none; width: auto; padding: 0; white-space: pre; }
+.line-probe { font-family: var(--font-math); font-size: var(--t-line); font-variant-numeric: tabular-nums; line-height: 1.5; letter-spacing: .01em; position: fixed; top: 0; left: 0; visibility: hidden; pointer-events: none; width: max-content; max-width: none; padding: 0; white-space: pre; }
 .page--app .line-input:is(.cut-start, .cut-end) { --cut-0: .5rem; --cut-1: calc(100% - var(--line-end, .5rem)); --cut-w: 1.75rem;
   -webkit-mask-image: linear-gradient(to right, currentColor var(--cut-0), var(--cut-a, currentColor) var(--cut-0), currentColor calc(var(--cut-0) + var(--cut-w)), currentColor calc(var(--cut-1) - var(--cut-w)), var(--cut-z, currentColor) var(--cut-1), currentColor var(--cut-1));
   mask-image: linear-gradient(to right, currentColor var(--cut-0), var(--cut-a, currentColor) var(--cut-0), currentColor calc(var(--cut-0) + var(--cut-w)), currentColor calc(var(--cut-1) - var(--cut-w)), var(--cut-z, currentColor) var(--cut-1), currentColor var(--cut-1)); }
@@ -26232,7 +26232,7 @@ StepCheckBoot.add("steps-config.js", (function () {
     locate: { maxTerms: 40, maxChars: 400 },
     warm: { questions: 3 },
     next: { levels: 4, menuSize: 4, idleSeconds: 45 },
-    sheet: { copyLine: true, putBackMs: 10000, lineScale: [1, 0.9, 0.8, 0.7], lineMinPx: 16 },
+    sheet: { copyLine: true, putBackMs: 10000, lineScale: [1, 0.9, 0.8], lineMinPx: 16 },
     help: { differentAfter: 2, keepAfterEdit: true },
     own: { storyWords: 5 },
     picker: { poolFirst: 4 },
@@ -40398,7 +40398,7 @@ StepCheckBoot.add("app.js", (function () {
     var list = $('lines'), els = list ? Array.prototype.slice.call(list.querySelectorAll('.line-input')) : [], C = NXC.sheet || {}, ks = C.lineScale || [1];
     if (!els.length || !window.getComputedStyle || !els[0].getClientRects().length) return;
     var probe = $('line-probe'), base, room, wide;
-    if (!probe) { probe = h('span', { class: 'line-probe line-input', id: 'line-probe', 'aria-hidden': 'true', translate: 'no', dir: 'ltr' }); (document.querySelector('.page') || document.body).appendChild(probe); }
+    if (!probe) { probe = h('span', { class: 'line-probe', id: 'line-probe', 'aria-hidden': 'true', translate: 'no', dir: 'ltr' }); document.body.appendChild(probe); }
     base = parseFloat(getComputedStyle(probe).fontSize) || 16;
     room = els.map(function (el) {
       var r = el.getBoundingClientRect(), d = el.parentNode.querySelector('.row-del'), dr = d ? d.getBoundingClientRect() : null, cs = getComputedStyle(el);

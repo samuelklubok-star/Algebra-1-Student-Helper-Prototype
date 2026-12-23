@@ -1563,7 +1563,7 @@
     var list = $('lines'), els = list ? Array.prototype.slice.call(list.querySelectorAll('.line-input')) : [], C = NXC.sheet || {}, ks = C.lineScale || [1];
     if (!els.length || !window.getComputedStyle || !els[0].getClientRects().length) return;
     var probe = $('line-probe'), base, room, wide;
-    if (!probe) { probe = h('span', { class: 'line-probe line-input', id: 'line-probe', 'aria-hidden': 'true', translate: 'no', dir: 'ltr' }); (document.querySelector('.page') || document.body).appendChild(probe); }
+    if (!probe) { probe = h('span', { class: 'line-probe', id: 'line-probe', 'aria-hidden': 'true', translate: 'no', dir: 'ltr' }); document.body.appendChild(probe); }
     base = parseFloat(getComputedStyle(probe).fontSize) || 16;
     room = els.map(function (el) {
       var r = el.getBoundingClientRect(), d = el.parentNode.querySelector('.row-del'), dr = d ? d.getBoundingClientRect() : null, cs = getComputedStyle(el);

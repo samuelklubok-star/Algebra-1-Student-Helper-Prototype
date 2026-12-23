@@ -465,7 +465,8 @@ level above it, and headings never skip a level.
 raised power, a small glyph inside a line, the projector view). `--t-display` is a number shown large on the teacher
 page. `--t-bar` and `--t-bar-name` are the words of one row across a phone (the top bar, step Q8): the button and reading
 sizes, but never wider than the window has room for. `--t-line` is a student's line: `--t-lg` times the step
-`sheet.lineScale` gives a long one, never under 16 px. Body line height 1.45; headings 1.2.
+`sheet.lineScale` gives a long one (at most a fifth smaller), never under 16 px. At Extra large the smallest step is the full
+size of the usual text. Body line height 1.45; headings 1.2.
 
 ### Text sizes
 
@@ -680,7 +681,7 @@ sheet in the page and no script moves it):
   (`.key-strip`), one row over the keyboard: eight soft keys (the ink at 9 % over the sheet, no border) and Check with
   its short word, the only filled thing in the row. Its place in the sheet is kept, so nothing moves. The strip is there
   only while a line has the focus; a mouse never sees it.
-- *A long line* (step Q8): its words get smaller in steps (`sheet.lineScale`), never under 16 px, then fade over 1.75rem
+- *A long line* (step Q8): its words get smaller in steps (`sheet.lineScale`), at most a fifth, never under 16 px, then fade over 1.75rem
   at the edge they go past. A cut line never ends in a clean letter.
 - *A deleted line* (step Q8): one row under the lines, "Line 2 removed." and the quiet link "Put it back". On a touch
   screen the delete button shows on the line being written only.

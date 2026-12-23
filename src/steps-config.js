@@ -39,7 +39,7 @@
     // is deleted (the count waits while the focus or the pointer is on it). `lineScale`: a line too long for its box is
     // drawn at the first of these sizes (times the normal one) that fits, never under `lineMinPx` (a phone zooms the page
     // into a smaller box); what still does not fit fades out at the edge.
-    sheet: { copyLine: true, putBackMs: 10000, lineScale: [1, 0.9, 0.8, 0.7], lineMinPx: 16 },
+    sheet: { copyLine: true, putBackMs: 10000, lineScale: [1, 0.9, 0.8], lineMinPx: 16 },
     // K18: "Try a different problem" shows after this many flagged Checks on the same spot (and at every ladder's end)
     // Step Q7: `keepAfterEdit`: the hints and the picture on screen stay, read only, while the work is edited after a
     // Check, under "Help from your last check", until the next Check (the verdict and every line's mark still go at the

@@ -19042,7 +19042,8 @@ async function feel47Checks(browser) {
     await page.focus('#keys-show');
     await page.keyboard.press('Enter');
     v = await sheet(page);
-    ok('feel-4-7: Enter on "Math keys" shows all 18 keys and says so (aria-expanded true), focus on the button', v.ksExp === 'true' && v.keys === 18 && v.focus === 'keys-show', JSON.stringify(v));
+    // (step Q8, changed on purpose: 19 keys, "+" is one of them now)
+    ok('feel-4-7: Enter on "Math keys" shows all 19 keys and says so (aria-expanded true), focus on the button', v.ksExp === 'true' && v.keys === 19 && v.focus === 'keys-show', JSON.stringify(v));
     await page.focus('#line-0');
     await page.press('#line-0', 'End');
     await page.click('#keys [aria-label="Insert ="]');
@@ -23268,7 +23269,13 @@ async function phoneSheetChecks(browser) {
       return out;
     }, LINES);
     ok('phone, ' + N + ': of ' + LINES.length + ' long lines of the practice problems none is cut without a fade (' + r.cut + ' fade)', r.bare.length === 0, r.bare.length + ': ' + r.bare.slice(0, 3).join(' | '));
-    ok('phone, ' + N + ': and no line is drawn under ' + (CFG.sheet.lineMinPx || 16) + ' px', r.least >= (CFG.sheet.lineMinPx || 16) - 0.5, String(r.least));
+    const least = xl ? 22 : CFG.sheet.lineMinPx || 16;   // (at Extra large never smaller than the usual size, or the setting would make a long line smaller)
+    ok('phone, ' + N + ': and no line is drawn under ' + least + ' px', r.least >= least - 0.5, String(r.least));
+    // a short line keeps its size: only a line that does not fit gets smaller
+    const px = async (v) => { await page.fill('#line-0', v); return page.evaluate(() => parseFloat(getComputedStyle(document.getElementById('line-0')).fontSize)); };
+    const full = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize) * 1.375), short = await px('5x = 25'), long = await px('4x - 2x + 6 + 5 = 3x + 3 - 2x + 8');
+    ok('phone, ' + N + ': a short line keeps its full size (' + full + ' px), a long one is smaller', Math.abs(short - full) < 0.1 && long < full - 1, JSON.stringify([short, long]));
+    ok('phone, ' + N + ': the page has one box for each line of work (the hidden copy that measures a line is not one)', await page.evaluate(() => document.querySelectorAll('.line-input').length === document.querySelectorAll('#lines .row').length));
     await page.fill('#line-0', '4x - 2x + 6 + 5 = 3x + 3 - 2x + 8 + 0 + 0 + 0 + 0 + 0 + 0'); await page.focus('#line-0');
     const ends = [];
     for (const k of ['Home', 'End']) { await page.keyboard.press(k); await settle(page); ends.push(await page.evaluate(() => document.getElementById('line-0').className.split(' ').filter((c) => /^cut-/.test(c)).join('+'))); }

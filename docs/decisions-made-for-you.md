@@ -354,7 +354,7 @@ Decided in the brief, for the steps still to come (each takes effect when its st
 - **Q8, the place where Check was stays empty while the row shows.** Closing it up would move the page under the student's finger.
 - **Q8, "Put it back" stays for 10 seconds, and longer while the student is on it.** The brief said "a few seconds"; a slow reader needs more. The number is `sheet.putBackMs` in `src/steps-config.js`. An empty line offers nothing.
 - **Q8, a Check ends "Put it back".** A line that came back after a Check would change work that was already marked.
-- **Q8, a long line gets smaller down to 16 px, then fades, and does not wrap.** Under 16 px an iPhone zooms the page at every tap on a line. A line that wraps would look like two steps.
+- **Q8, a long line gets at most a fifth smaller, then fades, and does not wrap.** So a student who picked Extra large never gets a line smaller than the usual size. It is never under 16 px, because an iPhone then zooms the page at every tap. A line that wraps would look like two steps.
 - **Q8, on a phone the words in the top bar grow less with Extra large text.** At full size they do not fit beside each other at 320 px. The rest of the page grows as before.
 - **Q8, "Join a class" has a row of its own in the top bar of a phone.** It is there only when a school runs the app's own server with class totals on, and that server now says so as the page starts.
 - **Q8, on a session's last question Check still stands under "How sure are you …?" when no line is being written** (R6 decided that). While a line is being written it is in the row over the keyboard. Pressing it there brings the question, its three picks and Check into the window.
