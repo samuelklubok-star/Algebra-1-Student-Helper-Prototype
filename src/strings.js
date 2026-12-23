@@ -644,7 +644,7 @@
     'why-follow': 'Line {n} doesn’t follow from {p}.', 'why-excluded': 'Line {n} includes a number that doesn’t work in the original problem.', 'why-undefined': 'Line {n} has a side that doesn’t work out to a number, like a division by 0.', 'wrong-t': 'Line {n} needs another look', 'wrong-end': ' Fix that line, then check again.',
     'unread-t': 'I can’t read line {n} yet', 'unread-default': 'Check for a typo.', 'unread-end': ' Then check again.',
     'incomplete-t': 'So far, so good', 'incomplete-default': 'Every step is correct so far. Keep going.',
-    'incomplete-next': 'Line {n} checks out. Write your next step on line {m}.',   // step Q1: the page has put the empty line {m} there
+    'incomplete-line': 'Line {n} checks out.', 'incomplete-next': 'Line {n} checks out. Write your next step on line {m}.',   // step Q1: the page has put the empty line {m} there
     'done-t': 'Every step checks out', 'done-sys-one': 'You found both {a} and {b}, so you solved it.',
     'done-sys-special': 'You named the system’s kind of answer, so you solved it.',
     'done-factor': 'It’s factored, and that finishes it.', 'done-simplify': 'It’s fully simplified, and that finishes it.',
@@ -2439,7 +2439,7 @@
     'why-follow': 'La línea {n} no sale de {p}.', 'why-excluded': 'La línea {n} incluye un número que no funciona en el problema original.', 'why-undefined': 'La línea {n} tiene un lado que no da un número, como una división entre 0.', 'wrong-t': 'La línea {n} necesita otra mirada', 'wrong-end': ' Arregla esa línea y revisa otra vez.',
     'unread-t': 'Todavía no puedo leer la línea {n}', 'unread-default': 'Busca un error al escribir.', 'unread-end': ' Luego revisa otra vez.',
     'incomplete-t': 'Hasta ahora, todo bien', 'incomplete-default': 'Todos los pasos están bien hasta ahora. Sigue adelante.',
-    'incomplete-next': 'La línea {n} está bien. Escribe tu siguiente paso en la línea {m}.',
+    'incomplete-line': 'La línea {n} está bien.', 'incomplete-next': 'La línea {n} está bien. Escribe tu siguiente paso en la línea {m}.',
     'done-t': 'Todos los pasos están bien', 'done-sys-one': 'Encontraste {a} y {b}, así que lo resolviste.',
     'done-sys-special': 'Dijiste qué tipo de respuesta tiene el sistema, así que lo resolviste.',
     'done-factor': 'Está factorizado, y con eso terminaste.', 'done-simplify': 'Está simplificado del todo, y con eso terminaste.',

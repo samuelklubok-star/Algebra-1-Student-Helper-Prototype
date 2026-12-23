@@ -5195,13 +5195,17 @@
   }
 
   // Step Q1: the card's words where the engine's sentence only says to keep going: which line checks out and which line the
-  // next step goes on ("Line 1 checks out. Write your next step on line 2."), once that empty line is there. A sentence
-  // that says what is missing ("Now round your answer …", "You found x = 2. Now use it to find y.") stays as it is.
-  var KEEP_GOING = { 'fin-isolate': 1, 'fin-keep-going': 1, 'fin-literal-isolate': 1, 'fin-factor': 1 };
+  // next step goes on ("Line 1 checks out. Write your next step on line 2."), once that empty line is there. Where the
+  // engine also says what is missing ("Every step is correct so far. Now round the answer …"), that part stays, after the
+  // line's number ("Line 2 checks out. Now round the answer …"); a sentence of another kind ("You found x = 2. Now use it
+  // to find y.") stays whole.
+  var KEEP_GOING = { 'fin-isolate': 1, 'fin-keep-going': 1, 'fin-literal-isolate': 1 };
   function nextLineWords(r) {
-    var last = lastWritten(), ln = r.lines && r.lines[last];
-    if (coreOn() || (r.messageKey && !KEEP_GOING[r.messageKey]) || !ln || ln.status !== 'ok' || last + 1 >= state.lines.length) return '';
-    return t('incomplete-next', { n: last + 1, m: last + 2 });
+    var last = lastWritten(), ln = r.lines && r.lines[last], all = t('incomplete-default'), lead = all.slice(0, all.indexOf('. ') + 2), said;
+    if (coreOn() || !ln || ln.status !== 'ok' || last + 1 >= state.lines.length) return '';
+    if (!r.messageKey || KEEP_GOING[r.messageKey]) return t('incomplete-next', { n: last + 1, m: last + 2 });
+    said = engineText(r) || '';
+    return said.indexOf(lead) === 0 ? t('incomplete-line', { n: last + 1 }) + ' ' + said.slice(lead.length) : '';
   }
 
   // ---------------------------------------------------------------- session + teacher view
@@ -13164,7 +13168,7 @@
     GD.status.textContent = text + (state.grid.flip ? ' ' : '');
   }
   function gdTable(width) {
-    var wp = wordProblem(), text = state.topic === 'path' || state.topic === 'which' || !gdReady() ? '' : wp ? wp.story : problemText(), P = null, sc = null;
+    var wp = wordProblem(), text = state.topic === 'path' || state.topic === 'which' || state.topic === 'regents' || !gdReady() ? '' : wp ? wp.story : problemText(), P = null, sc = null;
     var T0 = text ? V.tableIn(text) : null;
     if (!T0) return null;
     try { P = S.analyzeProblem(problemText()); sc = V.textTable(T0, { width: width }); } catch (e) { sc = null; }

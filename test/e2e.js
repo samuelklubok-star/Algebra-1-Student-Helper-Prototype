@@ -1808,7 +1808,9 @@ async function feel14Checks(browser) {
     ok(tag + 'the first question\'s heading is still "' + S['qc-turn'] + '"', q1.kind === 'question' && (await text(page, '#qc-head')) === S['qc-turn'], JSON.stringify(q1));
     await qcMiss(page);
     const q2 = await qcScreen(page), h2 = await text(page, '#qc-head');
-    ok(tag + 'a second question on the same card says "' + S['qc-turn-again'] + '", focus on it, no verdict', q2.kind === 'question' && q2.qkind === 'retry' && q2.skill === q1.skill && h2 === S['qc-turn-again'] && q2.focus === 'qc-head' && !/wrong|incorrect|not right/i.test(q2.text), JSON.stringify([q2, h2]));
+    // (changed on purpose in step Q1: the focus is in the answer box, and the heading is the first thing its description says)
+    const said2 = await page.evaluate(() => (document.getElementById('qc-answer').getAttribute('aria-describedby') || '').split(' ')[0]);
+    ok(tag + 'a second question on the same card says "' + S['qc-turn-again'] + '", the focus in its answer box, which says that heading first, no verdict', q2.kind === 'question' && q2.qkind === 'retry' && q2.skill === q1.skill && h2 === S['qc-turn-again'] && q2.focus === 'qc-answer' && said2 === 'qc-head' && !/wrong|incorrect|not right/i.test(q2.text), JSON.stringify([q2, h2]));
     // finish: the done screen names the starting point and says why in one sentence
     await qcDrive(page, (x) => (x.kind === 'card' ? 'new' : x.kind === 'question' ? 'miss' : x.kind === 'anyway' ? 'skip' : 'next'), 40);
     await page.waitForSelector('#qc-done');
@@ -8612,7 +8614,8 @@ async function fixes2026Engine2(browser) {
       await page.fill('#line-1', last);
       await page.click('#btn-check');
       const v = await look();
-      ok(tag + last + ' as the last line: the page says "now round" and does not call the work finished', v.fb.includes(round) && v.title === L['incomplete-t'] && v.kind === 'verdict--info' && !v.solved, JSON.stringify(v));
+      // (changed on purpose in step Q1: the card names the line that checks out, then the engine's own "now round")
+      ok(tag + last + ' as the last line: the page says "now round" and does not call the work finished', v.fb.includes(L['incomplete-line'].replace('{n}', '2') + ' ' + round.slice(round.indexOf('. ') + 2)) && v.title === L['incomplete-t'] && v.kind === 'verdict--info' && !v.solved, JSON.stringify(v));
       ok(tag + last + ': no line is marked "look again" and both lines check out', v.marks === 0 && v.rows.join() === 'is-ok,is-ok' && !v.sr.includes(L['sr-wrong']) && v.sr.split(L['sr-ok']).length === 3, JSON.stringify(v));
       ok(tag + last + ': no slip is named and no hint is offered', !v.fb.includes(slipWords) && !v.fb.includes(L['note-look']) && !v.hint, JSON.stringify(v));
     }
@@ -9798,7 +9801,10 @@ async function fixes2026A11y(browser) {
     const q2 = await qcScreen(page);
     const h2 = await page.evaluate(() => document.getElementById('qc-head').textContent);
     ok('a11y 10-4: the first question\'s heading is "Your turn"', q1.kind === 'question' && h1 === STRS.en['qc-turn'], JSON.stringify([q1.kind, h1]));
-    ok('a11y 10-4: the second question of the same skill has its own heading, "' + STRS.en['qc-turn-again'] + '", and the focus lands on it', q2.qkind === 'retry' && q2.key !== q1.key && h2 === STRS.en['qc-turn-again'] && q2.focus === 'qc-head', JSON.stringify([q2.qkind, h2, q2.focus]));
+    // (changed on purpose in step Q1: the focus lands in the answer box, whose description starts with that heading, so the
+    // new question is still said the moment it comes)
+    const said2 = await page.evaluate(() => (document.getElementById('qc-answer').getAttribute('aria-describedby') || '').split(' ').map((id) => (document.getElementById(id) || {}).textContent)[0]);
+    ok('a11y 10-4: the second question of the same skill has its own heading, "' + STRS.en['qc-turn-again'] + '", and the answer box that gets the focus says it first', q2.qkind === 'retry' && q2.key !== q1.key && h2 === STRS.en['qc-turn-again'] && q2.focus === 'qc-answer' && said2 === h2, JSON.stringify([q2.qkind, h2, q2.focus, said2]));
     ok('a11y 10-4: the new heading carries no verdict', !/wrong|incorrect|not right|try again/i.test(h2), h2);
     ok('a11y 10-4: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
@@ -17775,8 +17781,8 @@ async function askingChecks(browser) {
       ok('asking, check-up (plain, ' + it.text + '): the walk meets plain questions first (a Simplify, a Factor, one equation or inequality)', plainOf(it), it.text);
       ok('asking, check-up (plain): the answer box at once: no own-words box, no pick, no Find line', !look.ask && !look.words && look.pick === 0 && !look.find && !look.yours && !!look.tag, JSON.stringify(look));
       if (seen === 1) {
-        await tabKey(page);
-        ok('asking, check-up (plain): the focus on the question\'s heading, Tab reaches the answer box', sc.focus === 'qc-head' && (await focusId(page)) === 'qc-answer', sc.focus);
+        // (changed on purpose in step Q1: a plain question opens with the focus in its answer box, no longer on its heading)
+        ok('asking, check-up (plain): the question opens with the focus in its answer box', sc.focus === 'qc-answer', sc.focus);
         const memP = JSON.stringify(await pageMemory(page, 'ASK', 'function () { return this.qc; }'));
         ok('asking, check-up (plain): its record is kept for the step proof (own words off, no pick, no words)', /"plain":true/.test(memP) && /"stage":"work"/.test(memP) && /"wordsOutcome":"off"/.test(memP) && /"pick":null/.test(memP) && /"words":""/.test(memP), memP.slice(0, 240));
       }
@@ -20958,7 +20964,7 @@ async function feel48Checks(browser) {
     for (let i = 0; i < 10 && !(await page.$('#qc-answer')); i++) {
       reached = reached && await tabUntil(page, () => document.activeElement && document.activeElement.id === 'qc-can');
       await page.keyboard.press('Enter');
-      await page.waitForFunction(() => document.activeElement && document.activeElement.id === 'qc-head');
+      await page.waitForFunction(() => document.activeElement && ['qc-head', 'qc-answer'].includes(document.activeElement.id));   // (a card's heading; step Q1: a question's answer box)
     }
     ok(N + ': Tab reaches "I can do this" on each card, and the question comes', reached && !!(await page.$('#qc-answer')));
     const a = await keysShown(page);
@@ -23020,7 +23026,7 @@ let browser;
     await page.fill('#line-0', '(x² − 9)(x² − 4)');
     await page.click('#btn-check');
     const moreFb = await text(page, '#feedback-body');
-    ok('no-AI: (x² − 9)(x² − 4) for x⁴ − 13x² + 36 is a correct step but not finished: "Can one of the factors in parentheses be factored again?"', isOkMark((await marks(page, 1))[0]) && moreFb.includes('Every step is correct so far. Can one of the factors in parentheses be factored again?') && !/It’s factored|wrong|incorrect/.test(moreFb), moreFb.slice(0, 200));
+    ok('no-AI: (x² − 9)(x² − 4) for x⁴ − 13x² + 36 is a correct step but not finished: "Can one of the factors in parentheses be factored again?"', isOkMark((await marks(page, 1))[0]) && moreFb.includes('Line 1 checks out. Can one of the factors in parentheses be factored again?') /* (step Q1, changed on purpose: the card names the line that checks out; what is missing is said as before) */ && !/It’s factored|wrong|incorrect/.test(moreFb), moreFb.slice(0, 200));
     await page.click('#btn-add');
     await page.fill('#line-1', '(x + 3)(x − 3)(x + 2)(x − 2)');
     await page.click('#btn-check');
@@ -25354,7 +25360,7 @@ let browser;
       await page.evaluate(() => { const e = document.activeElement; const b = document.querySelector('#row-1 .copy-note'); return e.id === 'line-1' && e.selectionStart === 0 && e.selectionEnd === e.value.length && !!b && b.offsetParent !== null && !document.getElementById('sheet-more').open; }), JSON.stringify(v.lines));
     await page.click('#btn-check');
     v = await nx();
-    ok('s2, copy: an unchanged copy isn’t a step: the check sees one line, unfinished, and no mark on the copy', !(await page.$('#row-1.is-wrong')) && !(await page.$('#row-1.is-ok')) && (await text(page, '#feedback-body')).includes('Every step is correct so far'), (await text(page, '#feedback-body')).slice(0, 200));
+    ok('s2, copy: an unchanged copy isn’t a step: the check sees one line, unfinished, and no mark on the copy; the next step goes on it (step Q1, changed on purpose: the card names the lines, and no empty line comes under a copy)', !(await page.$('#row-1.is-wrong')) && !(await page.$('#row-1.is-ok')) && !(await page.$('#row-2')) && (await text(page, '#feedback-body')).includes('Line 1 checks out. Write your next step on line 2.'), (await text(page, '#feedback-body')).slice(0, 200));
     await page.fill('#line-1', '2x = 8');
     v = await nx();
     ok('s2, copy: once changed, the copy mark goes', v.lines.join('|') === '2x + 6 = 14|2x = 8' && !(await page.$('#row-1 .copy-note')), JSON.stringify(v.lines));
