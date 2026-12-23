@@ -15335,7 +15335,7 @@ async function teacherReviewChecks(browser) {
       ok('review 4 (1366 px): the left column is Mistakes, Problems, then how students finished; the Problems heading starts within one window and a quarter (it was a screen and a half down)', o.ids === 'mistakes-title,problems-title,paths-title' && o.pr > 0 && o.pr <= 1.25 * o.win, JSON.stringify(o));
       ok('review 5: "How students finished", and one line for the gap: "7 of the 8 finished problems. For 1, the app could not tell how."', (await words(p, 'paths-title')) === 'How students finished' && (await words(p, 't-paths-gap')) === '7 of the 8 finished problems. For 1, the app could not tell how.' &&
         (await p.$$eval('.t-tile__value', (e) => e[0].textContent)) === '8', JSON.stringify([await words(p, 'paths-title'), await words(p, 't-paths-gap')]));
-      const last = await p.evaluate(() => { const e = document.getElementById('t-paths-share'), h = document.getElementById('t-how'); return { t: e.textContent, w: Number(getComputedStyle(e).fontWeight), trial: /trial/i.test(document.getElementById('t-paths').textContent), how: /“How students finished” counts .*The one-week trial watches one number there: of the problems with a mistake or help, how many the student fixed alone\./.test(h.textContent) }; });
+      const last = await p.evaluate(() => { const e = document.getElementById('t-paths-share'), h = document.getElementById('t-how'); return { t: e.textContent, w: Number(getComputedStyle(e).fontWeight), trial: /trial/i.test(document.getElementById('t-paths').textContent), how: /“How students finished” counts .*The trial’s main number is its last line: of the problems with a mistake or help, how many the student fixed alone\./.test(h.textContent) }; });
       ok('review 5: the last line is a plain count at normal weight ("0 of the 4 problems with a mistake or help were fixed alone."); the trial is out of the card, and what it measures is under "How these totals are counted"', last.t === '0 of the 4 problems with a mistake or help were fixed alone.' && last.w <= 400 && !last.trial && last.how, JSON.stringify(last));
 
       // 8. the two link makers
@@ -15471,7 +15471,8 @@ async function teacherReviewChecks(browser) {
       await p.waitForSelector('#made-code');
       const f0 = await filled(p), code = await words(p, 'made-code');
       const big = await p.evaluate((c) => Array.from(document.querySelectorAll('.t-box--students p')).filter((e) => e.textContent === c).map((e) => parseFloat(getComputedStyle(e).fontSize)), code);
-      ok('review 7: "Copy the code and key" is the one filled button at first; the class code is large again in "For students"', f0 === 'made-copy' && big.length === 1 && big[0] >= 40, JSON.stringify([f0, big]));
+      const lv = await p.evaluate(() => { const m = (id) => { const r = document.getElementById(id).getBoundingClientRect(); return r.top + r.height / 2; }; return Math.abs(m('student-link') - m('student-link-copy')); });
+      ok('review 7: "Copy the code and key" is the one filled button at first; the class code is large again in "For students", with the link and its button level beside it', f0 === 'made-copy' && big.length === 1 && big[0] >= 40 && lv <= 2, JSON.stringify([f0, big, lv]));
       await p.evaluate(() => { window.__write = navigator.clipboard.writeText.bind(navigator.clipboard); navigator.clipboard.writeText = () => Promise.reject(new Error('blocked')); });
       await p.click('#made-copy');
       await p.waitForFunction(() => /selected/.test(document.getElementById('made-copy-msg').textContent));

@@ -2864,7 +2864,7 @@ a { color: var(--go-ink); }
 .t-join__label { font-size: var(--t-xs); font-weight: 700; color: var(--ink-2); }
 .t-code--band { white-space: nowrap; }
 .t-join__row { display: flex; align-items: center; gap: var(--space-3); min-width: 0; min-height: calc(var(--t-display) * 1.1); }
-.t-join__row .btn { flex: none; }
+.page--teacher .t-join__row .btn { flex: none; align-self: auto; }
 .t-join__link { flex: 0 1 auto; min-width: 0; max-width: 35rem; box-sizing: border-box; padding: var(--space-2) var(--space-3); border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); background: var(--sheet-2);
   color: var(--ink); font-size: var(--t-lg); font-weight: 600; font-variant-numeric: slashed-zero; line-height: 1.3; overflow-wrap: anywhere; user-select: all; }
 .t-join__end { display: inline-block; max-width: 100%; }
@@ -3051,7 +3051,7 @@ a { color: var(--go-ink); }
 .page--teacher .ho-card { background: var(--teacher-soft); border: 1px solid var(--edge); border-radius: var(--radius); box-shadow: none; font-size: var(--t-sm); }
 .page--teacher .cc-intro { margin-top: 0; }
 .page--teacher .cc-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
-.page--teacher .cc-card > * { grid-column: 1 / -1; }
+.page--teacher .cc-card > *, .page--teacher .cc-card.ho-card > .field-note { grid-column: 1 / -1; }
 .page--teacher .cc-card > .ho-card__title { grid-column: 1; grid-row: 1; }
 .page--teacher .cc-card > #cc-clear { grid-column: 2; grid-row: 1; margin-right: calc(-1 * var(--space-3)); }
 .page--teacher .ho-short li[data-item="focus"] { background: var(--sheet); border: 1px solid var(--rule-strong); padding: var(--space-2) var(--space-3); }
@@ -18180,7 +18180,7 @@ a { color: var(--go-ink); }
         h('li', { text: 'It counts as not finished from the student’s first check of it. If the student finishes it later, it moves to finished. A student who leaves the class after checking stays as not finished.' }),
         h('li', { text: 'Each mistake type counts once per problem. Mistakes in the sample work aren’t counted. A problem’s top mistake shows only when it came up ' + ((state.data && state.data.slipMin) || 3) + ' or more times in that period; “Other or unclear” never does.' }),
         h('li', { text: 'Today and the last practice day are the school’s days. The last practice day is the last day with practice before today, so on a Monday it is the Friday. A count can move the next morning: a problem finished this morning leaves that day’s “not finished”.' }),
-        h('li', { text: '“How students finished” counts the finished problems the app could tell about: right the first time, a mistake fixed alone, with a hint or an example, after the full solution, or the answer with no steps. The one-week trial watches one number there: of the problems with a mistake or help, how many the student fixed alone.' }),
+        h('li', { text: '“How students finished” counts the finished problems the app could tell about: right the first time, a mistake fixed alone, with a hint or an example, after the full solution, or the answer with no steps. The trial’s main number is its last line: of the problems with a mistake or help, how many the student fixed alone.' }),
         h('li', { text: '“Plan the next class” is always on this page. “What to reteach tomorrow” reads the last 7 days: the mistake types that came up most, from the same counts, with “Other or unclear” left out. The warm-up link reads the last practice day.' }),
         h('li', { text: 'Only students who joined with your code are counted. Anyone with the code can join, so treat the totals as a guide, not a grade.' }),
         h('li', { text: 'If only one student practiced, these totals are that student’s. Keep this link inside your school.' })));
