@@ -3681,9 +3681,8 @@ a { color: var(--go-ink); }
 /* step Q7 (practice-laptop-2): outside a session too, on a wide screen, Check my work's row stays at the bottom of the window
    while the sheet is longer than the window. At its own place it looks as before (the padding is its margin's) */
 @media (min-width: 40rem) and (min-height: 30rem) {
-  .page--app:not(.is-session) #main #view-practice #work:not(.is-warm):not(.is-asking):not(.is-solved):not(.is-opening) > .check-row { position: sticky; bottom: 0; z-index: 6; margin: 0 0 calc(-1 * var(--space-3)); padding: var(--space-3) var(--space-5) var(--space-3) var(--text-edge); background: var(--sheet); border-top: 1px solid var(--pin-edge, transparent); border-radius: 0 0 calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px); }
-  .page--app:not(.is-session) #work.is-pinned { --pin-edge: var(--rule-strong); }
-  .page--app:not(.is-session) #main #work.is-pinned > .check-row { border-radius: 0; }
+  .page--app:not(.is-session) #main #view-practice #work:not(.is-warm):not(.is-asking):not(.is-solved):not(.is-opening) > .check-row { position: sticky; bottom: 0; z-index: 6; margin: 0 0 calc(-1 * var(--space-3)); padding: var(--space-3) var(--space-5) var(--space-3) var(--text-edge); background: var(--sheet); border-top: 1px solid var(--pin-edge, transparent); border-end-start-radius: var(--pin-corner, calc(var(--radius-lg) - 1px)); border-end-end-radius: var(--pin-corner, calc(var(--radius-lg) - 1px)); }
+  .page--app:not(.is-session) #work.is-pinned { --pin-edge: var(--rule-strong); --pin-corner: 0px; }
   :root:has(.page--app:not(.is-session) #view-practice:not([hidden]) #work:not([hidden])) { scroll-padding-bottom: 6.75rem; }
 }
 /* a phone has no Ctrl key: its half of the tip waits for a wide screen */

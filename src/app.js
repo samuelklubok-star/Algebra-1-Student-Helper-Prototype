@@ -3979,13 +3979,13 @@
   }
   // Step Q7 (help-4): the rule of the Check (feedbackIntoView) again after every hint. As much of this as fits between
   // what covers the window's edges, moving the page as little as it takes: the line before, the flagged line and the box
-  // to its last button; without the line before; the lines and the new hint alone. Nothing fits: the hint's own top
+  // to its last button; the two lines and the new hint alone; the same without the line before. Nothing fits: the hint's own top
   // comes to about 16 px under the window's top (in a session the page stays, as before).
   function hintBesideLines(el) {
     var row = marginRow(), box = el.closest('.coach, .look-box'), prev = row && row.previousElementSibling, ses = ssHasTab();
     if (!row || !box) return;
     if (ses) { noteBetween(row, box); return; }
-    if ((prev && noteBetween(prev, box)) || noteBetween(row, box) || (prev && noteBetween(prev, el)) || noteBetween(row, el)) return;
+    if ((prev && (noteBetween(prev, box) || noteBetween(prev, el))) || noteBetween(row, box) || noteBetween(row, el)) return;
     var r = el.getBoundingClientRect(), ih = window.innerHeight || document.documentElement.clientHeight;
     if (r.top >= topCover() && r.bottom <= ih - footCover()) return;
     window.scrollBy(0, Math.round(r.top - topCover() - 16));

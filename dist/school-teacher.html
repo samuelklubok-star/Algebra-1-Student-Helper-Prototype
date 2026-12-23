@@ -2935,9 +2935,8 @@ a { color: var(--go-ink); }
   :root:has(.page--app.is-session #view-practice:not([hidden]) #work:not([hidden])) { scroll-padding-bottom: 5.5rem; }
 }
 @media (min-width: 40rem) and (min-height: 30rem) {
-  .page--app:not(.is-session) #main #view-practice #work:not(.is-warm):not(.is-asking):not(.is-solved):not(.is-opening) > .check-row { position: sticky; bottom: 0; z-index: 6; margin: 0 0 calc(-1 * var(--space-3)); padding: var(--space-3) var(--space-5) var(--space-3) var(--text-edge); background: var(--sheet); border-top: 1px solid var(--pin-edge, transparent); border-radius: 0 0 calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px); }
-  .page--app:not(.is-session) #work.is-pinned { --pin-edge: var(--rule-strong); }
-  .page--app:not(.is-session) #main #work.is-pinned > .check-row { border-radius: 0; }
+  .page--app:not(.is-session) #main #view-practice #work:not(.is-warm):not(.is-asking):not(.is-solved):not(.is-opening) > .check-row { position: sticky; bottom: 0; z-index: 6; margin: 0 0 calc(-1 * var(--space-3)); padding: var(--space-3) var(--space-5) var(--space-3) var(--text-edge); background: var(--sheet); border-top: 1px solid var(--pin-edge, transparent); border-end-start-radius: var(--pin-corner, calc(var(--radius-lg) - 1px)); border-end-end-radius: var(--pin-corner, calc(var(--radius-lg) - 1px)); }
+  .page--app:not(.is-session) #work.is-pinned { --pin-edge: var(--rule-strong); --pin-corner: 0px; }
   :root:has(.page--app:not(.is-session) #view-practice:not([hidden]) #work:not([hidden])) { scroll-padding-bottom: 6.75rem; }
 }
 @media (max-width: 39.99rem) { .check-hint__key { display: none; } }
@@ -41875,7 +41874,7 @@ StepCheckBoot.add("app.js", (function () {
     var row = marginRow(), box = el.closest('.coach, .look-box'), prev = row && row.previousElementSibling, ses = ssHasTab();
     if (!row || !box) return;
     if (ses) { noteBetween(row, box); return; }
-    if ((prev && noteBetween(prev, box)) || noteBetween(row, box) || (prev && noteBetween(prev, el)) || noteBetween(row, el)) return;
+    if ((prev && (noteBetween(prev, box) || noteBetween(prev, el))) || noteBetween(row, box) || noteBetween(row, el)) return;
     var r = el.getBoundingClientRect(), ih = window.innerHeight || document.documentElement.clientHeight;
     if (r.top >= topCover() && r.bottom <= ih - footCover()) return;
     window.scrollBy(0, Math.round(r.top - topCover() - 16));

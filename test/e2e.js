@@ -22796,6 +22796,7 @@ let browser;
   // E2E_ONLY=lost runs "I get lost here" alone (the line where a worked example stops making sense, December 21, 2026)
   if (process.env.E2E_ONLY === 'lost') { await lostChecks(browser); await finish(); return; }
   // E2E_ONLY=margin runs the note in the sheet's margin alone (the "Marked Work" redesign's second pass)
+  if (process.env.E2E_ONLY === 'inview') { await helpInViewChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'margin') { await marginChecks(browser); await finish(); return; }
   // E2E_ONLY=controls runs the five button looks, Check's fixed look, the states, the headings and the calm sample alone ("Trail", step R2)
   if (process.env.E2E_ONLY === 'controls') { await controlsChecks(browser); await finish(); return; }
@@ -29047,6 +29048,7 @@ let browser;
   await openCheckupChecks(browser);   // the opening check-up (the owner's decision of December 20, 2026)
   await openOnlyChecks(browser);   // practice follows the skill tree, open skills only (the same day)
   await lostChecks(browser);   // "I get lost here" in worked examples (December 21, 2026)
+  await helpInViewChecks(browser);   // step Q7: help in view, kept after an edit, the keyboard
   await marginChecks(browser);   // the note in the sheet's margin, level with its line ("Marked Work", second pass)
   await controlsChecks(browser);   // "Trail", step R2: the button looks, Check's fixed look, states, headings, the calm sample
   await ladderChecks(browser);   // "Trail", step R4: one help ladder per moment
@@ -29808,6 +29810,336 @@ async function openOnlyChecks(browser) {
     await ctx.close();
   }
 }
+
+// ------------------------------------------------ Step Q7: help opens where the student can see it, and survives an edit
+// E2E_ONLY=inview runs these checks alone. At 1366 x 768 and 390 x 844: where the page is right after Check, after every
+// hint, and after "See an example" and "What's next?"; one key after a Check keeps the help on screen, read only, under
+// "Help from your last check", while the verdict and every mark are withdrawn; a kept hint never becomes the answer; the
+// switch help.keepAfterEdit off is the clearing of before; the keyboard's Ctrl+Enter, the focus after a flagged Check and
+// the keyboard way to take a line away; the pinned Check row; the example cards; the coach's time limit.
+async function helpInViewChecks(browser) {
+  const STR = require('../src/strings.js'), NXCN = require('../src/steps-config.js');
+  const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  const SIZES = [['laptop', { width: 1366, height: 768 }], ['phone', { width: 390, height: 844 }]];
+  const LATE = ['4·x − 4·1 − 2(x + 3) = 0', '4x − 4 − 2(x + 3) = 0', '4x − 4 − 2·x − 2·3 = 0', '4x − 4 − 2x − 6 = 0', '4x − 2x − 4 − 6 = 0', '(4x − 2x) − (4 + 6) = 0', '2x − 4 − 6 = 0', '2x − 10 = 0', '2x = −10', 'x = −10/2', 'x = −5'];
+  const work = async (page, problem, lines) => {
+    if (problem) await customProblem(page, problem);
+    for (let i = 0; i < lines.length; i++) { if (i && !(await page.$('#line-' + i))) { await page.focus('#line-' + (i - 1)); await page.keyboard.press('Enter'); } await page.fill('#line-' + i, lines[i]); }
+  };
+  const check = async (page) => { await page.click('#btn-check'); await page.waitForFunction(() => !document.getElementById('lines').classList.contains('is-stale')); await settle(page); };
+  const RUNG = '[data-fk="pm-hint"], [data-fk="look-hint"], [data-fk="still-stuck"], [data-fk="show-example"], [data-fk="guide-step"], [data-fk="show-solution"]';
+  const rung = async (page, n) => { await page.click(RUNG); await page.waitForSelector('#feedback-body .coach > [data-fk="hint-' + n + '"]'); await settle(page); await settle(page); };
+  // what is on the screen now: whole (between the window's edges and what Check covers) or cut
+  const seen = (page, sels) => page.evaluate((qs) => {
+    const ih = innerHeight, b = document.getElementById('btn-check'), row = b.closest('.check-row'), pin = document.getElementById('work').classList.contains('is-pinned');
+    const foot = pin ? ih - (getComputedStyle(b).position === 'sticky' ? b : row).getBoundingClientRect().top : 0;
+    const out = { foot: Math.round(foot), y: Math.round(scrollY), focus: document.activeElement.id || document.activeElement.getAttribute('data-fk') || document.activeElement.tagName };
+    qs.forEach((q) => { const e = document.querySelector(q), r = e && e.getClientRects().length ? e.getBoundingClientRect() : null; out[q] = r ? { top: Math.round(r.top), bottom: Math.round(r.bottom), whole: r.top >= -1 && r.bottom <= ih - foot + 1, topIn: r.top >= -1 && r.top <= ih - foot - 40 } : null; });
+    return out;
+  }, sels);
+  // the feedback box as a student has it
+  const box = (page) => page.evaluate(() => {
+    const vis = (e) => !!e && e.getClientRects().length > 0 && !e.closest('details:not([open]) > :not(summary)'), b = document.getElementById('feedback-body'), c = b.querySelector('.coach'), lab = c && c.querySelector('.coach-label');
+    const lr = lab && lab.getBoundingClientRect();
+    return { title: (b.querySelector('.verdict h3') || {}).textContent || '', words: b.querySelector('.verdict') ? b.querySelector('.verdict').textContent : '', kind: b.querySelector('.verdict') ? b.querySelector('.verdict').className : '', kept: !!c && c.classList.contains('is-kept'),
+      label: lab ? lab.textContent : '', labelSeen: !!lr && lr.width > 40 && lr.height > 10, open: Array.from(b.querySelectorAll('.coach > .hint:not(figure)')).filter(vis).map((e) => e.getAttribute('data-fk')),
+      folded: Array.from(b.querySelectorAll('.help-earlier .hint')).map((e) => e.getAttribute('data-fk')), pic: vis(b.querySelector('.coach > figure')), buttons: Array.from(b.querySelectorAll('.coach-actions button, .coach-actions, .ladder-row, .pm-demo, .thinking')).length,
+      put: (b.querySelector('.help-put-away') || {}).textContent || '', html: b.innerHTML, text: b.textContent, marks: Array.from(document.querySelectorAll('#lines .mark .sr-only')).map((e) => e.textContent), notes: Array.from(document.querySelectorAll('#lines .row-note, #lines .look-line')).filter(vis).length,
+      side: document.getElementById('work').className };
+  });
+
+  for (const [name, vp] of SIZES) {
+    // ---- 1. a late line, the whole ladder
+    const N = 'in view (' + name + ')';
+    const { page, ctx, errors } = await newPage(browser, { viewport: vp });
+    await work(page, 'Solve 4(x − 1) − 2(x + 3) = 0', LATE);
+    await page.focus('#btn-check'); await page.keyboard.press('Enter');
+    await page.waitForSelector('#row-8.is-wrong'); await settle(page); await settle(page);
+    let s = await seen(page, ['#row-8', '#feedback .verdict', '#feedback']);
+    ok(N + ': after Check the flagged line (line 9 of 11) and its whole note are in the window, not cut and not under Check', s['#row-8'].whole && s['#feedback'].whole, JSON.stringify(s));
+    ok(N + ': the focus is on "Line 9" in the note\'s heading, a button that goes to the line', s.focus === 'go-line', s.focus);
+    for (let n = 1; n <= 4; n++) {
+      await rung(page, n);
+      const h = '[data-fk="hint-' + n + '"]';
+      s = await seen(page, ['#row-7', '#row-8', h]);
+      const q = await page.evaluate((x) => { const e = document.querySelector(x + ' > .hint-quote'); return e ? Array.from(e.querySelectorAll('p')).map((p) => p.textContent) : null; }, h);
+      ok(N + ': hint ' + n + ' opens in the window with its top in view and the focus on it', s[h].topIn && s.focus === 'hint-' + n && (n > 2 || s[h].whole), JSON.stringify(s));
+      ok(N + ': hint ' + n + ' has the two lines it is about in the window' + (n > 2 ? ', or it starts with them' : ''), (s['#row-7'].whole && s['#row-8'].whole && !q) || (n > 2 && !!q && q.length === 2 && q[0].includes('2x − 10 = 0') && q[1].includes('2x = −10') && /^Line 8/.test(q[0]) && /^Line 9/.test(q[1])) || (n <= 2 && s['#row-8'].whole), JSON.stringify([s, q]));
+    }
+    // hint 3's example: the picture is of the line the slip's step starts from, right under it, and the step says so
+    const ex = await page.evaluate(() => { const h = document.querySelector('[data-fk="hint-3"]'), li = h.querySelector('li.is-slip-step'), pic = h.querySelector('.next-pic'); return { card: !!h.querySelector('.exm-card'), step: li ? Array.from(li.parentNode.children).indexOf(li) : -1, tag: li ? li.querySelector('.ex-here').textContent : '', move: li ? li.querySelector('.ex-move').textContent : '', picIn: pic ? (pic.closest('li') ? Array.from(pic.closest('ol').children).indexOf(pic.closest('li')) : 'top') : null }; });
+    ok(N + ': hint 3\'s example says which step to look at (the one that undoes adding or subtracting, the slip\'s move) and its picture is of the line before that step',
+      ex.card && ex.step > 0 && ex.tag === STR.en['ex-here'] && /Undo adding or subtracting/.test(ex.move) && (ex.picIn === null || ex.picIn === ex.step - 1), JSON.stringify(ex));
+
+    // ---- 2. one key: the help stays, the verdict and the marks go
+    await page.evaluate(() => { window.__h4 = document.querySelector('[data-fk="hint-4"]'); window.__added = []; new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((x) => { if (x.nodeType === 1) window.__added.push(x.className); }))).observe(document.getElementById('feedback-body'), { childList: true, subtree: true }); });
+    const place0 = await seen(page, ['#feedback']);
+    await page.focus('#line-8'); await page.keyboard.press('End'); await page.keyboard.press('Backspace'); await settle(page);
+    let b = await box(page);
+    ok(N + ': one Backspace after the Check keeps the help on screen under "' + STR.en['help-from-last'] + '": hint 4 is the same node, hints 1 to 3 stay folded', b.kept && b.label === STR.en['help-from-last'] && b.labelSeen && b.open.join() === 'hint-4' && b.folded.join() === 'hint-1,hint-2,hint-3' && await page.evaluate(() => document.querySelector('[data-fk="hint-4"]') === window.__h4), JSON.stringify(Object.assign({}, b, { html: '' })));
+    ok(N + ': ... the verdict is withdrawn ("' + STR.en['stale-t'] + '"), every mark reads "' + STR.en['sr-unchecked'] + '", and no note or underline is left on a line', b.title === STR.en['stale-t'] && /verdict--stale/.test(b.kind) && b.marks.length === 11 && b.marks.every((m) => m === STR.en['sr-unchecked']) && b.notes === 0, JSON.stringify([b.title, b.marks, b.notes]));
+    ok(N + ': ... it is read only: no ladder, no hint button', b.buttons === 0, String(b.buttons));
+    ok(N + ': ... only the new words are new in the live region (nothing of the hints is read again)', await page.evaluate(() => window.__added.length <= 2 && !window.__added.some((c) => /\bhint\b|help-earlier/.test(c))), JSON.stringify(await page.evaluate(() => window.__added)));
+    ok(N + ': ... the note stays beside its line', name === 'laptop' ? /note-side/.test(b.side) : /note-under/.test(b.side), b.side);
+    const place1 = await seen(page, ['#feedback', '#line-8']);
+    ok(N + ': ... and does not jump (' + place0['#feedback'].top + ' to ' + place1['#feedback'].top + ' px); the line being typed is in the window', Math.abs(place1['#feedback'].top - place0['#feedback'].top) <= 45 && place1['#line-8'].whole && place1.focus === 'line-8', JSON.stringify([place0, place1]));
+    // the edited line is right now: the box says the same words, nothing about the line
+    const before = b.html;
+    await page.fill('#line-8', '2x = 10'); await settle(page);
+    b = await box(page);
+    ok(N + ': the line fixed and not checked yet: the box says nothing new about it', b.html === before && b.marks.every((m) => m === STR.en['sr-unchecked']), JSON.stringify([b.title, b.open]));
+    // the next Check: the kept help is gone with the slip (line 11 is flagged now)
+    await check(page);
+    b = await box(page);
+    ok(N + ': the next Check gives a new note with no kept help in it', !b.kept && !b.text.includes(STR.en['help-from-last']) && b.open.length === 0, JSON.stringify([b.title, b.kept, b.open]));
+    ok(N + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  for (const [name, vp] of SIZES) {
+    // ---- 3. no flagged line: the panels of "See an example" and "What's next?"
+    const N = 'in view, the panels (' + name + ')';
+    const { page, ctx, errors } = await newPage(browser, { viewport: vp });
+    await work(page, 'Solve 4(x − 1) − 2(x + 3) = 0', LATE.slice(0, 7));
+    await check(page);
+    await page.click('#btn-example'); await page.waitForSelector('[data-fk="exm-top"]'); await settle(page);
+    let s = await seen(page, ['[data-fk="exm-top"]', '#help-panel']);
+    ok(N + ': "See an example" opens with its top line in the window (its panel whole, or its top at most 24 px down) and the focus on it', s['[data-fk="exm-top"]'].topIn && s.focus === 'exm-top' && (s['#help-panel'].whole || (s['#help-panel'].top >= 0 && s['#help-panel'].top <= 24)), JSON.stringify(s));
+    if (await page.$('.exm .exm-nav button, .exm button')) {
+      const step = await page.evaluateHandle((w) => Array.from(document.querySelectorAll('.exm button')).find((x) => x.textContent.trim() === w), STR.en['exm-harder']);
+      if (step.asElement()) {
+        await step.asElement().click(); await settle(page);
+        s = await seen(page, ['[data-fk="exm-top"]', '#help-panel']);
+        ok(N + ': "Show a harder one" lands the same way', s['[data-fk="exm-top"]'].topIn && s.focus === 'exm-top' && (s['#help-panel'].whole || (s['#help-panel'].top >= 0 && s['#help-panel'].top <= 24)), JSON.stringify(s));
+      }
+    }
+    await page.focus('#line-6'); await page.keyboard.press('End'); await page.keyboard.type('0'); await settle(page);
+    ok(N + ': one key later the example is still open', await page.evaluate(() => { const e = document.querySelector('#help-panel [data-fk="exm-top"]'); return !!e && e.getClientRects().length > 0; }));
+    await page.keyboard.press('Backspace');
+    await page.click('#btn-next'); await page.waitForSelector('[data-fk="nx-level-1"]'); await settle(page);
+    s = await seen(page, ['[data-fk="nx-level-1"]', '#help-panel']);
+    ok(N + ': "What\'s next?" pressed on edited work opens too, with its top in the window (it drew nothing before)', s['[data-fk="nx-level-1"]'].topIn && s.focus === 'nx-level-1', JSON.stringify(s));
+    await page.focus('#line-2'); await page.keyboard.press('End'); await page.keyboard.type(' '); await settle(page);
+    const open1 = await page.$('#help-panel [data-fk="nx-level-1"]');
+    await page.focus('#line-6'); await page.keyboard.press('End'); await page.keyboard.press('Backspace'); await settle(page);
+    ok(N + ': it stays while the line it starts from is as it was, and goes when that line is changed', !!open1 && !(await page.$('#help-panel [data-fk="nx-level-1"]')));
+    ok(N + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  {
+    // ---- 4. a kept hint never becomes the answer (the AI coach's words, a mock)
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 1366, height: 768 }, mock: true });
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state === 'on');
+    await page.evaluate(() => { window.__aiDelay = 50; window.__hint1 = 'Put 8x + 4 = 20 beside line 2. What did you do to each side?'; });
+    await work(page, 'Solve 3x + 5x + 4 = 20', ['8x + 4 = 20', '8x = 24', 'x = 3']);
+    await check(page); await rung(page, 1);
+    ok('in view, safe: the AI coach\'s hint that quotes line 1 shows (line 1 is on the sheet)', (await box(page)).text.includes('Put 8x + 4 = 20 beside line 2'), (await box(page)).text);
+    await page.focus('#line-1'); await page.keyboard.press('End'); await page.keyboard.press('Backspace'); await settle(page);
+    let b = await box(page);
+    ok('in view, safe: ... and stays while line 2 is edited', b.kept && b.open.join() === 'hint-1', JSON.stringify(b.open));
+    await page.fill('#line-0', '8x = 20'); await settle(page);
+    b = await box(page);
+    ok('in view, safe: ... and goes once line 1 is changed: what it quotes would then be that line\'s answer', !b.text.includes('8x + 4 = 20') && !b.open.length, b.text.slice(0, 300));
+    await page.fill('#line-0', '8x + 4 = 20'); await settle(page);
+    ok('in view, safe: ... line 1 as it was: the hint is back', (await box(page)).open.join() === 'hint-1');
+    // line 1 taken away: the same rule
+    await page.fill('#line-0', ''); await page.focus('#line-0'); await page.keyboard.press('Backspace'); await settle(page);
+    b = await box(page);
+    ok('in view, safe: ... line 1 taken away: the hint goes', !b.text.includes('8x + 4 = 20'), b.text.slice(0, 200));
+    ok('in view, safe: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  {
+    // ---- 5. the full solution is put away while the student writes; the switch; Clear; another problem; Spanish
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 1366, height: 768 } });
+    const PD = require('../src/problems.js'), pr = PD.problems.find((x) => x.id === 'lin-5');
+    await page.click('#tab-linear'); await page.click('.problem-btn[data-id="lin-5"]');
+    await work(page, null, pr.sample); await check(page);
+    for (let n = 1; n <= 5; n++) await rung(page, n);
+    const last = pr.solution[pr.solution.length - 1], i0 = await flaggedIndex(page);
+    ok('in view, hint 5: the full solution is on screen (' + last + ')', await page.evaluate((x) => document.querySelector('[data-fk="hint-5"]').textContent.includes(x), last));
+    await page.focus('#line-' + i0); await page.keyboard.press('End'); await page.keyboard.type(' '); await page.keyboard.type('1'); await settle(page);
+    let b = await box(page);
+    ok('in view, hint 5: at the first key it is put away, off the page, and one line says so; hints 1 to 4 stay, folded', b.put === STR.en['help-put-away'] && !b.html.includes('data-fk="hint-5"') && !b.text.includes(STR.en['solution-intro']) && b.folded.join() === 'hint-1,hint-2,hint-3,hint-4' && b.open.length === 0, JSON.stringify([b.put, b.open, b.folded]));
+    await page.keyboard.press('Backspace'); await check(page);
+    b = await box(page);
+    ok('in view, hint 5: the next Check with the same slip brings it back', b.open.join() === 'hint-5' && !b.put, JSON.stringify([b.open, b.put]));
+    // Spanish while it is kept
+    await page.focus('#line-' + i0); await page.keyboard.press('End'); await page.keyboard.type('1'); await settle(page);
+    await page.click('#lang-toggle'); await settle(page);
+    b = await box(page);
+    ok('in view, Spanish: the kept help says "' + STR.es['help-from-last'] + '", its words in Spanish', b.kept && b.label === STR.es['help-from-last'] && b.put === STR.es['help-put-away'] && b.title === STR.es['stale-t'] && b.folded.length === 4, JSON.stringify([b.label, b.put, b.title, b.folded]));
+    await page.click('#lang-toggle'); await settle(page);
+    await moreClick(page, '#btn-clear'); await settle(page);
+    b = await box(page);
+    ok('in view: Clear takes the kept help away', !b.kept && !b.open.length && !b.folded.length && !b.text.includes(STR.en['help-from-last']), b.html.slice(0, 200));
+    await work(page, null, pr.sample); await check(page); await rung(page, 1);
+    await page.focus('#line-0'); await page.keyboard.press('End'); await page.keyboard.type(' 1'); await settle(page);
+    ok('in view: kept again after a new Check and a key', (await box(page)).kept);
+    await page.click('.problem-btn[data-id="lin-2"]'); await settle(page);
+    b = await box(page);
+    ok('in view: another problem takes the kept help away', !b.kept && !b.text.includes(STR.en['help-from-last']), b.html.slice(0, 200));
+    ok('in view, hint 5 and Clear: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  for (const [name, vp] of SIZES) {
+    // ---- 6. the switch off: the clearing of before, exactly
+    const { page, ctx, errors } = await newPage(browser, { viewport: vp });
+    ok('in view, the switch (' + name + '): help.keepAfterEdit is on in the page as built', (await page.evaluate(() => window.StepCheckStepsConfig.help.keepAfterEdit)) === true && NXCN.help.keepAfterEdit === true);
+    await page.evaluate(() => { window.StepCheckStepsConfig.help.keepAfterEdit = false; });
+    await work(page, 'Solve 3x + 5x + 4 = 20', ['8x + 4 = 20', '8x = 24', 'x = 3']);
+    await check(page); await rung(page, 1);
+    await page.focus('#line-1'); await page.keyboard.press('End'); await page.keyboard.press('Backspace'); await settle(page);
+    const b = await box(page);
+    ok('in view, the switch (' + name + '): off, one key clears the box to "' + STR.en['stale-t'] + '" alone, under the check row, as before this step', !b.kept && !b.open.length && !b.folded.length && !b.pic && b.words === STR.en['stale-t'] + STR.en['stale-b'] && !/note-side|note-under/.test(b.side), JSON.stringify([b.words, b.side]));
+    await page.click('#btn-next'); await settle(page);
+    ok('in view, the switch (' + name + '): off, "What\'s next?" on edited work draws no panel, as before', await page.evaluate(() => !document.querySelector('#help-panel .next')));
+    ok('in view, the switch (' + name + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  {
+    // ---- 7. the picture in the coach's box: kept while its line stays, one line while other help is open
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 1366, height: 768 } });
+    await work(page, 'Simplify 7x − (3x − 4)', ['7x − 3x − 4', '4x − 4']);
+    await check(page);
+    const pic = () => page.evaluate(() => { const f = document.querySelector('#feedback-body .coach > figure'), b = f && f.querySelector('.pm-body'), d = f && f.querySelector('[data-fk="pic-fold"]'); return { fig: !!f, open: !!b && b.getClientRects().length > 0, btn: d ? d.textContent : null, exp: d ? d.getAttribute('aria-expanded') : null, h: f ? Math.round(f.getBoundingClientRect().height) : 0 }; });
+    let p = await pic();
+    ok('in view, the picture: a picture card shows with the slip, open, no fold', p.fig && p.open && p.btn === null, JSON.stringify(p));
+    await page.click('#btn-next'); await settle(page);
+    p = await pic();
+    ok('in view, the picture: "What\'s next?" open: the picture is one line, a button (closed)', p.fig && !p.open && p.exp === 'false' && p.h <= 60 && p.btn === STR.en['pic-fold-problem'], JSON.stringify(p));
+    await page.click('[data-fk="pic-fold"]'); await settle(page);
+    p = await pic();
+    ok('in view, the picture: ... which opens it again', p.open && p.exp === 'true', JSON.stringify(p));
+    await page.click('[data-fk="pic-fold"]'); await settle(page);
+    await page.evaluate((w) => { Array.from(document.querySelectorAll('#help-panel button')).find((x) => x.textContent.trim() === w).click(); }, STR.en['nx-close'] || 'Close'); await settle(page);
+    p = await pic();
+    ok('in view, the picture: "What\'s next?" closed: the picture is open, as it was', p.open && p.btn === null, JSON.stringify(p));
+    await page.focus('#line-0'); await page.keyboard.press('End'); await page.keyboard.press('Backspace'); await settle(page);
+    p = await pic();
+    let b = await box(page);
+    ok('in view, the picture: one key keeps it, read only, under "' + STR.en['help-from-last'] + '"', p.open && b.kept && b.buttons === 0, JSON.stringify([p, b.buttons]));
+    await page.click('#btn-check'); await settle(page); await page.waitForSelector('#row-0.is-wrong, #row-0.is-unreadable');
+    ok('in view, the picture: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  {
+    // ---- 8. the keyboard only
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 1366, height: 768 } });
+    await work(page, 'Solve 3x + 5x + 4 = 20', ['8x + 4 = 20', '8x = 24', 'x = 3']);
+    await page.focus('#line-2'); await page.keyboard.press('Control+Enter'); await page.waitForSelector('#row-1.is-wrong'); await settle(page);
+    let k = await page.evaluate(() => ({ rows: document.querySelectorAll('#lines .row').length, focus: document.activeElement.getAttribute('data-fk'), words: document.activeElement.textContent, say: document.getElementById(document.activeElement.getAttribute('aria-describedby')).textContent }));
+    ok('in view, keyboard: Ctrl+Enter in a line is Check (no new line), and the focus is on "Line 2" in the heading, said to go to that line', k.rows === 3 && k.focus === 'go-line' && k.words === 'Line 2' && k.say === STR.en['sr-go-line'], JSON.stringify(k));
+    await page.keyboard.press('Enter');
+    ok('in view, keyboard: Enter there goes to line 2', await page.evaluate(() => document.activeElement.id) === 'line-1');
+    // clear line 2, Backspace: the line is gone, the focus is on line 1
+    await page.keyboard.press('Control+A'); await page.keyboard.press('Delete');
+    const n0 = await page.evaluate(() => document.querySelectorAll('#lines .row').length);
+    await page.keyboard.press('Backspace'); await settle(page);
+    k = await page.evaluate(() => ({ focus: document.activeElement.id, lines: Array.from(document.querySelectorAll('.line-input')).map((e) => e.value) }));
+    ok('in view, keyboard: line 2 cleared, then Backspace: the line is taken away and the focus is on line 1', n0 === 3 && k.focus === 'line-0' && k.lines.join('|') === '8x + 4 = 20|x = 3', JSON.stringify(k));
+    await page.keyboard.press('Meta+Enter'); await settle(page);
+    ok('in view, keyboard: Cmd+Enter is Check too', await page.evaluate(() => !document.getElementById('lines').classList.contains('is-stale') && document.querySelectorAll('#lines .row').length === 2));
+    // the Delete buttons: out of the Tab order, never away from a screen reader
+    const d = await page.evaluate(() => Array.from(document.querySelectorAll('.row-del')).map((e) => ({ tab: e.tabIndex, hidden: e.closest('[aria-hidden="true"]') !== null, name: e.getAttribute('aria-label') })));
+    ok('in view, keyboard: the row Delete buttons are not a Tab stop, and each keeps its name for a screen reader', d.length === 2 && d.every((x, i) => x.tab === -1 && !x.hidden && x.name === STR.en['aria-del'].replace('{n}', i + 1)), JSON.stringify(d));
+    await page.focus('#line-0'); await page.keyboard.press('Tab');
+    ok('in view, keyboard: Tab goes from line 1 to line 2', await page.evaluate(() => document.activeElement.id) === 'line-1', await page.evaluate(() => document.activeElement.id || document.activeElement.className));
+    const t = await page.evaluate(() => ({ hint: document.querySelector('.check-hint').innerText, how: document.getElementById('how-keys').textContent }));
+    ok('in view, keyboard: the tip by Check says both keys, and "How it works" says how to take a line away', t.hint.replace(/\s+/g, ' ').trim() === STR.en['check-hint'] + ' ' + STR.en['check-hint-key'] && t.how === STR.en['how-keys'] && /Backspace/.test(t.how), JSON.stringify(t));
+    // the check row is pinned while the sheet is taller than the window, and only then
+    const row = () => page.evaluate(() => { const r = document.querySelector('.check-row').getBoundingClientRect(), w = document.getElementById('work'); return { bottom: Math.round(r.bottom), pinned: w.classList.contains('is-pinned'), ih: innerHeight, cover: document.elementFromPoint(r.left + 60, r.top + 40) ? !!document.elementFromPoint(r.left + 60, r.top + 40).closest('.check-row') : false }; });
+    await page.setViewportSize({ width: 1366, height: 1300 }); await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(80); await settle(page);
+    const short = await row();
+    await page.setViewportSize({ width: 1366, height: 768 });
+    await work(page, null, ['8x + 4 = 20'].concat(Array.from({ length: 13 }, (_, i) => (i + 2) + 'x = ' + (i + 2) * 2)));
+    await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(80); await settle(page);
+    const tall = await row();
+    ok('in view, Check on a laptop: in a window the sheet does not fit the check row stays at its bottom, over the lines; in one it fits the row is at its own place', !short.pinned && tall.pinned && Math.abs(tall.bottom - tall.ih) <= 1 && tall.cover, JSON.stringify([short, tall]));
+    await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); await page.waitForTimeout(80); await settle(page);
+    ok('in view, Check on a laptop: at the page\'s end it is at its own place', !(await row()).pinned, JSON.stringify(await row()));
+    ok('in view, keyboard: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  {
+    // ---- 9. a later line that does not follow: its own words
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 1366, height: 768 } });
+    await work(page, 'Solve 2(x + 3) = 14', ['2x + 3 = 14', '2x = 11', 'x = 6']);
+    await check(page);
+    const m = await marks(page, 3);
+    ok('in view: a later line that does not follow says "' + STR.en['note-after'] + '", never a second "look again"', m[0].note === STR.en['note-look'] && m.slice(1).filter((x) => x.note === STR.en['note-after']).length === 1 && m.slice(1).every((x) => x.note !== STR.en['note-look']), JSON.stringify(m));
+    ok('in view, later lines: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  {
+    // ---- 10. the AI coach's example in the one example card; the time limit; Stop
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 1366, height: 768 }, mock: true });
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state === 'on');
+    await page.evaluate(() => { window.__aiDelay = 50; });
+    await work(page, 'Solve 2(x + 3) = 14', ['2x + 3 = 14', '2x = 11', 'x = 5.5']);
+    await check(page); await rung(page, 1); await rung(page, 2); await rung(page, 3);
+    const a = await page.evaluate(() => { const h = document.querySelector('[data-fk="hint-3"]'), c = h.querySelector('.exm-card'); return { card: !!c, lines: c ? c.querySelectorAll('.exm-steps > li').length : 0, press: c ? c.querySelectorAll('.lost-line').length : 0, src: (h.querySelector('.hint-src') || {}).textContent, said: h.textContent.includes('Notice that the 3 multiplies both the x and the 2.'), step: c && c.querySelector('.is-slip-step') ? c.querySelector('.is-slip-step').textContent : '' }; });
+    ok('in view, the AI example: it is drawn in the example card, its lines can be pressed ("I get lost here"), its sentence and its source are there', a.card && a.lines === 3 && a.press === 3 && a.said && a.src === STR.en['src-ai-example'], JSON.stringify(a));
+    ok('in view, the AI example: the step that distributes (the slip\'s move) is the one to look at', a.step.includes(STR.en['ex-here']) && a.step.includes('3x'), a.step);
+    // the coach never answers: the built-in hint after the page's own limit
+    ok('in view, the time limit: about 10 seconds for a hint and 30 for an example or a photo, in the config', await page.evaluate(() => { const w = window.StepCheckStepsConfig.ai.waitMs; return w.hint === 10000 && w.example === 30000 && w.transcribe === 30000 && w.explain > 0; }));
+    await page.evaluate(() => { window.__aiDelay = 600000; window.StepCheckStepsConfig.ai.waitMs.hint = 700; });
+    await page.click('.problem-btn, #tab-linear'); await work(page, 'Solve 3x + 5x + 4 = 20', ['8x + 4 = 20', '8x = 24', 'x = 3']); await check(page);
+    await page.click(RUNG); await page.waitForSelector('[data-fk="pm-thinking"]');
+    await page.waitForSelector('#feedback-body [data-fk="hint-1"]', { timeout: 6000 });
+    const tm = await page.evaluate(() => ({ think: !!document.querySelector('.thinking'), note: Array.from(document.querySelectorAll('#feedback-body .coach > .field-note')).map((e) => e.textContent).join('|'), src: document.querySelector('[data-fk="hint-1"] .hint-src').textContent, focus: document.activeElement.getAttribute('data-fk') }));
+    ok('in view, the time limit: a coach that never answers gives way to the built-in hint, with the line that says so and the focus on the hint', !tm.think && tm.note.includes(STR.en['ai-timeout-hint']) && tm.src === STR.en['src-builtin'] && tm.focus === 'hint-1', JSON.stringify(tm));
+    await page.evaluate(() => { window.StepCheckStepsConfig.ai.waitMs.hint = 60000; });
+    await page.click(RUNG); await page.waitForSelector('[data-fk="pm-stop"]');
+    const t0 = Date.now();
+    await page.click('[data-fk="pm-stop"]'); await page.waitForSelector('#feedback-body [data-fk="hint-2"]');
+    ok('in view, the time limit: Stop still works at once', Date.now() - t0 < 3000, String(Date.now() - t0));
+    // the student goes on typing while the coach thinks: the hint that comes lands in the kept box and takes no focus
+    await page.evaluate(() => { window.__aiDelay = 50; });
+    await page.click('[data-fk="show-example"]'); await page.focus('#line-1'); await page.keyboard.press('End'); await page.keyboard.press('Backspace'); await page.waitForTimeout(300); await settle(page);
+    const b = await box(page), foc = await page.evaluate(() => document.activeElement.id);
+    ok('in view, typing while the coach thinks: the focus stays in the line and the box is the kept help, with no thinking row', foc === 'line-1' && b.kept && b.buttons === 0, JSON.stringify([foc, b.kept, b.open, b.buttons]));
+    ok('in view, the AI coach: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  {
+    // ---- 11. the class totals hear the same with the switch on and off: kept help is not counted again
+    const os = require('os'), { createServer } = require('../server/index.js'), said = {};
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stepcheck-e2e-inview-'));
+    const server = createServer({ client: null, log: () => {}, page: path.join(ROOT, 'dist', 'standalone.html'), teacherPage: path.join(ROOT, 'dist', 'teacher.html'),
+      classes: { file: path.join(dir, 'classes.json'), max: 50, createLimit: { max: 20, windowMs: 3600000 }, eventLimit: { max: 500, windowMs: 300000 } } });
+    await new Promise((r) => server.listen(0, '127.0.0.1', r));
+    const base = 'http://127.0.0.1:' + server.address().port;
+    for (const keep of [true, false]) {
+      const made = await (await fetch(base + '/api/class', { method: 'POST' })).json();
+      const S1 = await serverPage(browser, base + '/?class=' + made.code), sp = S1.page, sent = [];
+      await sp.waitForSelector('#class-leave');
+      sp.on('request', (r) => { if (r.method() === 'POST') sent.push({ path: new URL(r.url()).pathname, body: JSON.parse(r.postData() || '{}') }); });
+      await sp.evaluate((k) => { window.StepCheckStepsConfig.help.keepAfterEdit = k; }, keep);
+      await work(sp, 'Solve 3x + 5x + 4 = 20', ['8x + 4 = 20', '8x = 24', 'x = 3']);
+      await check(sp); await rung(sp, 1); await rung(sp, 2);
+      await sp.focus('#line-1'); await sp.keyboard.press('End'); await sp.keyboard.press('Backspace'); await sp.keyboard.press('Backspace'); await sp.keyboard.type('16');
+      await sp.fill('#line-2', 'x = 2'); await check(sp); await sp.waitForTimeout(300);
+      const help = await sp.evaluate(() => (document.querySelector('.solved-band') || {}).textContent || '');
+      said[keep] = JSON.stringify({ sent: sent.map((x) => { const y = Object.assign({}, x.body); delete y.code; return [x.path, y]; }), help });
+      if (keep) ok('in view, class totals: five fields and nothing else are sent', sent.length > 0 && sent.every((x) => x.path === '/api/class/event' && Object.keys(x.body).every((f) => ['code', 'problem', 'outcome', 'was', 'mistakes', 'path'].includes(f))), JSON.stringify(sent));
+      ok('in view, class totals: no page errors (' + (keep ? 'on' : 'off') + ')', S1.errors.length === 0, S1.errors.join(' | '));
+      await S1.ctx.close();
+    }
+    ok('in view, class totals: the same messages and the same "solved" words with the help kept as with it cleared', said[true] === said[false] && said[true].includes('finished'), said[true] + ' / ' + said[false]);
+    await new Promise((r) => server.close(r));
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+// ---- end of step Q7
 
 // "I get lost here" (the owner's request of December 21, 2026; src/lost.js): every step line of a worked example card is
 // a button; pressing it opens one panel under the line (the line before and this line with the changed part marked, the
