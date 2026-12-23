@@ -2883,6 +2883,7 @@ a { color: var(--go-ink); }
 .page--app .rg-bar > .rg-title { flex: 0 1 auto; }
 @media (min-height: 40rem) { .page--app #regents[data-phase="mc"] .rg-bar { position: sticky; top: 0; z-index: 5; margin-inline: calc(-1 * var(--text-edge)) calc(-1 * var(--end-edge)); padding: var(--space-2) var(--end-edge) var(--space-2) var(--text-edge); background: var(--sheet); } .page--app #regents[data-phase="mc"] .mode__name { margin-bottom: calc(-1 * var(--space-4)); } }
 .page--app .rg-part { margin-top: calc(-1 * var(--space-2)); color: var(--ink-2); }
+@media (max-width: 22.5rem) { .page--app #regents[data-picked] :is(.mode__name, .rg-part), .page--app #regents[data-picked="right"] #rg-ask { display: none; } }
 .page--app .rg-part[data-part]::before { content: attr(data-part) ' · '; content: attr(data-part) ' · ' / ''; font-weight: 700; color: var(--ink); }
 .page--app .rg-notes { display: flex; flex-direction: column; gap: var(--space-1); max-width: 40rem; }
 .page--app .rg-notes > .rg-note { display: flex; align-items: flex-start; gap: var(--space-2); text-wrap: pretty; }
