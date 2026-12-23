@@ -15,9 +15,10 @@ Add one of these to the page's address (after `?`, or after `&` when the address
   student how many were left out. A meaning question goes by its id (`set=`): typed into a link, its answer would
   be in the address. Your problems count as "custom" in class totals, like a problem a student types.
 
-The easiest way to make any of these is **Make a link for my class** on the teacher page (`/teacher`): pick a skill or a
-standard, paste problem ids or links, or type a worksheet one problem per line (it says which lines the checker
-can't read before you share the link), add your class code if you have one, and copy the link.
+The easiest way to make any of these is on the teacher page (`/teacher`), under **Links for students**: **Make a link to
+one skill**, or **Make a link to a standard, a worksheet or a unit**: pick a standard, paste problem ids or links, or
+type a worksheet one problem per line (it says which lines the checker can't read before you share the link), add
+your class code if you have one, and copy the link.
 
 For example `/?standard=A.REI.3`, or `/?class=K7M2QX&skill=lin-distribute` with a class code. The set shows on
 Practice as "From your teacher" and the first problem opens on the sheet. When a link has more than one of these,
@@ -32,8 +33,8 @@ opens on the unit when the student has a skill there to practice now, and the ot
 but stay open: nothing is locked. With `set`, `p`, `skill` or `standard` too, the link's problems are the Practice
 list and the unit steers the path. A unit the page does not know shows one line, and the page works as usual.
 Nothing about it is stored. Only students who open a link with `unit=` follow the unit: one who joins with the class
-code alone does not, so share the link with the unit in place of the plain join link. "Make a link for my class" has a
-"Unit" picker for it.
+code alone does not, so share the link with the unit in place of the plain join link. "Make a link to a standard, a
+worksheet or a unit" has a "Unit" picker for it, and the choice "A unit only" for a link that sets nothing else.
 
 ## On the core page (version 1)
 

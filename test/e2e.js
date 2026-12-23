@@ -10571,8 +10571,8 @@ async function fixes2026Teachers(browser) {
     ok('12-4: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
-  // 12-12: the class dashboard at 320 px: the Problems table's first column keeps a short equation on one line (the
-  // table scrolls sideways inside its own box), and the page itself never scrolls sideways
+  // 12-12: the class dashboard at 320 px: a problem's name keeps a short equation on one line (since step R9's review the
+  // Problems table is drawn as lines there), and the page itself never scrolls sideways
   {
     const os = require('os');
     const { createServer } = require('../server/index.js');
@@ -10587,7 +10587,7 @@ async function fixes2026Teachers(browser) {
     await T.page.waitForSelector('#btn-make');
     await T.page.click('#btn-make');
     await T.page.waitForSelector('#private-link');
-    const privateUrl = await T.page.inputValue('#private-link'), code = /class=([A-Z0-9]+)/.exec(await T.page.inputValue('#student-link'))[1];
+    const privateUrl = await T.page.inputValue('#private-link'), code = /class=([A-Z0-9]+)/.exec(await text(T.page, '#student-link'))[1];
     for (const [problem, outcome] of [['lin-1', 'finished'], ['lin-2', 'unfinished'], ['lin-3', 'unfinished']]) {
       await fetch(base + '/api/class/event', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: code, problem: problem, outcome: outcome }) });
     }
@@ -13626,9 +13626,9 @@ async function cardCodeChecks(browser) {
       const asked = []; tp.on('request', (q) => asked.push(q.method() + ' ' + q.url()));
       const head = await tp.evaluate(() => ({ h2: document.querySelector('#cc-panel h2').textContent, intro: document.querySelector('#cc-panel .cc-intro').textContent, afterMake: !!document.querySelector('#t-main > section:first-child #btn-make') }));
       const firstOrder = await tp.evaluate(() => Array.from(document.querySelectorAll('#t-main > *')).map((e) => e.id || e.className));
-      // (second pass of the redesign: the two tasks first, then "More tools" with the links for students and the card code reader)
+      // (second pass of the redesign: the two tasks first, then under them the links for students and the card code reader)
       const inMore = await tp.evaluate(() => { const m = document.getElementById('t-more'), cc = document.getElementById('cc-panel'), lk = document.getElementById('lk'); return !!m && m.contains(cc) && !!lk && !!(lk.compareDocumentPosition(cc) & Node.DOCUMENT_POSITION_FOLLOWING); });
-      ok('teacher page (' + vp.width + ' px): "Read a card code" under "More tools", after the two tasks and the links for students, with a line on where the code is and that it is kept nowhere', head.h2 === 'Read a card code' && /“Show your teacher”/.test(head.intro) && /kept nowhere/.test(head.intro) && head.afterMake &&
+      ok('teacher page (' + vp.width + ' px): "Read a card code" after the two tasks and the links for students, with a line on where the code is and that it is kept nowhere', head.h2 === 'Read a card code' && /“Show your teacher”/.test(head.intro) && /kept nowhere/.test(head.intro) && head.afterMake &&
         firstOrder.indexOf('t-more') === 1 && inMore, JSON.stringify({ head, firstOrder, inMore }));
       // by keyboard: Tab to the box, type, Enter
       await tp.evaluate(() => document.getElementById('cc-title').focus());
@@ -13678,13 +13678,15 @@ async function cardCodeChecks(browser) {
     const order = await D2.page.evaluate(() => {
       const cc = document.getElementById('cc-panel'), after = (a, b) => !!(a && b && (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING));
       const tiles = document.querySelector('#t-body > .t-tiles'), next = tiles && tiles.nextElementSibling;
-      return { inBody: cc.parentElement.id, rightAfterTiles: next === cc, beforeLinks: after(cc, document.getElementById('lk')), beforeDelete: after(cc, document.querySelector('.t-danger')),
+      return { inBody: cc.parentElement.id, rightAfterTiles: !!next && (next === cc || next.firstElementChild === cc), gap: Math.round(cc.getBoundingClientRect().top - tiles.getBoundingClientRect().bottom),
+        beforePlan: after(cc, document.getElementById('t-plan')), beforeLinks: after(cc, document.getElementById('lk')), beforeDelete: after(cc, document.querySelector('.t-danger')),
         beforeRest: !!(cc.nextElementSibling && after(cc, cc.nextElementSibling)), top: Math.round(cc.getBoundingClientRect().top + scrollY), win: innerHeight, cc: document.getElementById('cc-input').value, card: !!document.getElementById('cc-card') };
     });
-    // (second pass of the redesign: the dashboard leads with the class link, the mistakes and the totals; the card code
-    // reader is under "More tools", after the links for students and before "Delete all class data")
-    ok('teacher page, dashboard: the box under "More tools" (after the link makers, before "Delete all class data"), the code and the card kept through Refresh', order.cc === madeCode && order.card &&
-      order.inBody === 't-more' && !order.beforeLinks && order.beforeDelete, JSON.stringify(order));
+    // (step R9, finding teacher-persona-10: the card code reader is right under the totals again, the first thing after
+    // them in the page's order, before "Plan the next class", the link makers and "Delete all class data"; the second
+    // pass of the redesign had put it lower down)
+    ok('teacher page, dashboard: the box right under the totals (the first thing after them, within 32 px, before "Plan the next class", the link makers and "Delete all class data"), the code and the card kept through Refresh', order.cc === madeCode && order.card &&
+      order.rightAfterTiles && order.gap >= 0 && order.gap <= 32 && order.beforePlan && order.beforeLinks && order.beforeDelete, JSON.stringify(order));
     // while the totals refresh they dim; the box does not (a teacher may be typing in it)
     const dim = await D2.page.evaluate(async () => {
       document.getElementById('t-body').classList.add('is-loading');
@@ -14024,7 +14026,7 @@ async function regentsLinkChecks(browser) {
 }
 
 // trial step 6: how a finished problem was finished (path), sent with "finished" only, counted on the server, shown on the
-// dashboard as "How finished problems were finished" with the share of slips fixed alone, and saved as a CSV in the browser
+// dashboard as "How students finished" with how many problems with a mistake or help were fixed alone, and saved as a CSV in the browser
 async function measureChecks(browser) {
   const os = require('os');
   const { createServer } = require('../server/index.js');
@@ -14075,7 +14077,8 @@ async function measureChecks(browser) {
   await tp.click('#period-7').catch(() => {});
   await tp.waitForSelector('#t-paths');
   const v = await tp.evaluate(() => ({ items: Array.from(document.querySelectorAll('#t-paths-list li')).map((li) => li.dataset.path + ':' + li.querySelector('.t-paths__n').textContent), share: document.getElementById('t-paths-share').textContent, title: document.getElementById('paths-title').textContent }));
-  ok('measure: the dashboard says how finished problems were finished, and the share of slips fixed alone', v.title === 'How finished problems were finished' && v.items.join() === 'clean:1,alone:1,help:1,shown:0,answer:1' && v.share === 'Slips fixed alone: 50% (1 of 2 problems with a slip or help).', JSON.stringify(v));
+  // (step R9 after its review: the card's name and its last line, a plain count)
+  ok('measure: the dashboard says how students finished, and how many problems with a mistake or help were fixed alone', v.title === 'How students finished' && v.items.join() === 'clean:1,alone:1,help:1,shown:0,answer:1' && v.share === '1 of the 2 problems with a mistake or help was fixed alone.', JSON.stringify(v));
   const [dl] = await Promise.all([tp.waitForEvent('download'), tp.click('#btn-csv')]);
   const csv = fs.readFileSync(await dl.path(), 'utf8');
   ok('measure: "Download these totals (CSV)" saves the view\'s numbers, the paths too, with no class code or key in it', /^view,kind,name,count\r\n/.test(csv) && /how finished,A slip\, fixed alone,1|how finished,"A slip, fixed alone",1/.test(csv) && /finished,/.test(csv) && csv.indexOf(made.code) < 0 && csv.indexOf(made.key) < 0 && /^class-totals-[a-z0-9-]+\.csv$/.test(dl.suggestedFilename()), csv.slice(0, 400) + ' ' + dl.suggestedFilename());
@@ -14705,7 +14708,7 @@ async function classTotalsChecks(browser) {
   await tp.click('#btn-make');
   await tp.waitForSelector('#made-code');
   const code = (await text(tp, '#made-code')).trim();
-  const studentUrl = await tp.inputValue('#student-link');
+  const studentUrl = await text(tp, '#student-link');   // (large words that wrap, not a field, since step R9)
   const privateUrl = await tp.inputValue('#private-link');
   const key = decodeURIComponent(privateUrl.split('&k=')[1] || '');
   ok('class: a 6-character code, a student link and a private dashboard link', /^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{6}$/.test(code) &&
@@ -14822,7 +14825,7 @@ async function classTotalsChecks(browser) {
     mistakes.includes('Sign error with a negative and parentheses') && !mistakes.includes('Distributed to only part of the parentheses'), mistakes.join(' | '));
   const firstProblem = await text(dp, '#t-problems tbody tr:first-child th');
   ok('dashboard: the problem left unfinished most often comes first', firstProblem.includes('Solve 5x − 7 = 3x + 9') && firstProblem.includes('Equations'), firstProblem);
-  ok('dashboard: h1 names the class, and the student link is there to share', (await text(dp, 'h1')) === 'Class ' + code && (await dp.inputValue('#student-link')) === studentUrl);
+  ok('dashboard: h1 names the class, and the student link is there to share', (await text(dp, 'h1')) === 'Class ' + code && (await text(dp, '#student-link')) === studentUrl);   // (the band's link is large words that wrap, step R9)
   await dp.click('#period-7');   // the box is in the 7-day view (since the merge the dashboard opens on Today, version 1's K25)
   ok('dashboard: "What to reteach tomorrow" says in one line that 2 slips are too few to choose from (ideas step 4)', (await text(dp, '#rt-few')).startsWith('Only 2 mistakes of a named type came up') && !(await dp.$('#rt-print')), await text(dp, '#rt'));
   await dp.click('#period-30');
@@ -14854,9 +14857,9 @@ async function classTotalsChecks(browser) {
   await P.page.waitForSelector('#t-mistakes');
   await P.page.click('#period-7');   // "What to reteach tomorrow" is in the 7-day view (since the merge the dashboard opens on Today, version 1's K25)
   ok('dashboard phone: no horizontal scroll', !(await P.page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)));
-  ok('dashboard phone: "What to reteach tomorrow" with 7 slips: the top 3, each in 2 problems (the tie by label; the slip in one problem left out), above the table', await P.page.evaluate(() =>
+  ok('dashboard phone: "What to reteach tomorrow" with 7 slips: the top 3, each in 2 problems (the tie by label; the slip in one problem left out), after the tables in the page\'s order (step R9: in "Plan the next class")', await P.page.evaluate(() =>
     Array.from(document.querySelectorAll('#rt .rt-item')).map((e) => e.dataset.mistake).join() === 'arithmetic,rate-start-swap,discriminant-sign' &&
-    !!(document.getElementById('rt').compareDocumentPosition(document.getElementById('t-mistakes')) & Node.DOCUMENT_POSITION_FOLLOWING) && !!document.getElementById('rt-print')));
+    !!(document.getElementById('t-mistakes').compareDocumentPosition(document.getElementById('rt')) & Node.DOCUMENT_POSITION_FOLLOWING) && !!document.querySelector('#t-plan #rt') && !!document.getElementById('rt-print')));
   await P.page.screenshot({ path: path.join(SHOTS, 'teacher-phone.png'), fullPage: true });
   errors.push(...P.errors);
   await P.ctx.close();
@@ -14952,8 +14955,8 @@ async function teacherAppChecks(browser) {
     ok('teacher app: /teachers lands on /teacher, the Teacher app: its own title, "Teacher app" as its heading, a header saying it is for teachers and where students go (the student app\'s address), no Sign out before a sign-in',
       v0.url === base + '/teacher' && v0.title === 'Teacher app · Algebra Step Checker' && v0.h1 === 'Teacher app' && /Teacher app/.test(v0.eyebrow) &&
       v0.line === 'For teachers. Students use the student app at ' + base + '/.' && v0.href === base + '/' && v0.app === base + '/' && v0.out, JSON.stringify(v0));
-    // (second pass of the redesign: the two tasks, then "More tools": the links for students and the card code reader)
-    ok('teacher app: the first screen is "Sign in to your class" beside "Make a new class", then "More tools" (the links for students, the card code reader): a Class code field, a Teacher key field that hides what is typed, with Show, and Sign in; a form that can put nothing in an address',
+    // (second pass of the redesign: the two tasks, then under them the links for students and the card code reader)
+    ok('teacher app: the first screen is "Sign in to your class" beside "Make a new class", then the other tools (the links for students, the card code reader): a Class code field, a Teacher key field that hides what is typed, with Show, and Sign in; a form that can put nothing in an address',
       v0.first === 't-gate' && v0.gate.join('|') === 'Sign in to your class|Make a new class' && v0.make && v0.cc === 't-more' && v0.moreHas.join('|') === 't-links-group|cc-panel' && v0.codeLabel === 'Class code' && v0.keyLabel === 'Teacher key' &&
       v0.keyType === 'password' && v0.show === 'Show' && v0.showName === 'Show the key' && v0.go === 'Sign in' && v0.form.action === null && v0.form.names === 0, JSON.stringify(v0));
     ok('teacher app (1366 px): the sign-in screen has no page scroll sideways', await side(p));
@@ -14963,7 +14966,7 @@ async function teacherAppChecks(browser) {
     await p.waitForSelector('#made-code');
     const made = await p.evaluate(() => ({ code: document.getElementById('made-code').textContent, key: document.getElementById('made-key').textContent, save: document.getElementById('made-save').textContent,
       priv: document.getElementById('private-link').value, privLabel: document.querySelector('label[for="private-link"]').textContent, privBtn: document.getElementById('private-link-copy').textContent,
-      privNote: document.getElementById('private-link-note').textContent, student: document.getElementById('student-link').value, url: String(location.href), focus: document.activeElement && document.activeElement.id,
+      privNote: document.getElementById('private-link-note').textContent, student: document.getElementById('student-link').textContent, url: String(location.href), focus: document.activeElement && document.activeElement.id,
       lede: document.getElementById('t-lede').textContent }));
     const code = made.code, key = made.key.replace(/\s+/g, '');
     ok('new class: the class code and the teacher key once, the key in groups of four, "Save these. You need them to sign in. We can’t show the key again."',
@@ -15212,6 +15215,791 @@ async function teacherAppChecks(browser) {
   }
 }
 
+// The Teacher app after its design review (step R9): each fix of the review, in the order of its list. A class with a
+// day's practice (one problem with a mistake that came up three times, one finished problem with no "how" word) and days
+// before it; the page through a made-up school address over HTTPS that the browser hands to the server on this machine
+// (no network), since a page on 127.0.0.1 also shows "Students can’t open this address". Part of E2E_ONLY=teacher-app.
+async function teacherReviewChecks(browser) {
+  const os = require('os');
+  const { createServer } = require('../server/index.js');
+  const DAY = 24 * 60 * 60 * 1000, now0 = Date.now();
+  const CARD = '8HAB-HA0D-02JM-B2JB';   // a student's card with something under "Needs you most" (the cardcode checks read it too)
+  const HOST = 'https://algebra.oakhill.example', LONG = 'https://algebra-practice.northside-high-school.k12.example';
+  let clock = now0;
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stepcheck-e2e-teacher-review-'));
+  const server = createServer({ client: null, log: () => {}, page: path.join(ROOT, 'dist', 'standalone.html'), teacherPage: path.join(ROOT, 'dist', 'teacher.html'), now: () => clock,
+    classes: { file: path.join(dir, 'classes.json'), max: 50, createLimit: { max: 50, windowMs: 3600000 }, eventLimit: { max: 2000, windowMs: 300000 } } });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const base = 'http://127.0.0.1:' + server.address().port, errors = [];
+  const makeClass = async () => (await fetch(base + '/api/class', { method: 'POST' })).json();
+  const post = async (m, b, n) => { for (let i = 0; i < (n || 1); i++) await fetch(base + '/api/class/event', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ code: m.code }, b)) }); };
+  const W = await makeClass();
+  for (const d of [-2, -1]) {
+    clock = now0 + d * DAY;
+    await post(W, { problem: 'lin-2', outcome: 'unfinished', mistakes: ['distribute-negative', 'move-term-sign'] }, 4);
+    await post(W, { problem: 'lin-1', outcome: 'finished', path: 'clean' }, 4);
+  }
+  clock = now0;
+  await post(W, { problem: 'quad-6', outcome: 'finished', mistakes: ['distribute-negative'], path: 'help' }, 2);
+  await post(W, { problem: 'quad-6', outcome: 'unfinished', mistakes: ['distribute-negative'] });
+  await post(W, { problem: 'lin-1', outcome: 'finished', path: 'clean' }, 3);
+  await post(W, { problem: 'lin-1', outcome: 'unfinished' });
+  await post(W, { problem: 'lin-3', outcome: 'finished', path: 'shown' }, 2);
+  await post(W, { problem: 'custom', outcome: 'finished' });   // (an older page's message: no word for how)
+  server.classes.flush();
+
+  const open = async (url, o) => {
+    o = o || {};
+    const ctx = await browser.newContext({ viewport: o.viewport || { width: 1366, height: 768 }, colorScheme: o.dark ? 'dark' : 'light', permissions: ['clipboard-read', 'clipboard-write'] });
+    const page = await ctx.newPage();
+    page.setDefaultTimeout(15000);
+    page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
+    await page.route('https://cdn.jsdelivr.net/npm/mathjs@15.2.0/lib/browser/math.js', (r) => r.fulfill({ status: 200, contentType: 'application/javascript', headers: CDN_HEADERS, body: fs.readFileSync(MATHJS) }));
+    await page.route('https://fonts.googleapis.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/css', body: fontCss }));
+    await page.route('https://fonts.gstatic.com/local/**', (r) => r.fulfill({ status: 200, contentType: 'font/woff2', body: fs.readFileSync(path.join(FONT_DIR, r.request().url().split('/local/')[1])) }));
+    for (const host of [HOST, LONG]) await ctx.route(host + '/**', async (r) => {   // (the whole context: "Open it as a student" opens a tab)
+      const q = r.request(), u = new URL(q.url()), h = q.headers();
+      const res = await fetch(base + u.pathname + u.search, { method: q.method(), headers: { accept: h.accept || '*/*', authorization: h.authorization || '', 'content-type': h['content-type'] || 'application/json' }, body: q.method() === 'POST' ? (q.postData() || undefined) : undefined });
+      await r.fulfill({ status: res.status, contentType: res.headers.get('content-type') || 'text/html', body: Buffer.from(await res.arrayBuffer()) });
+    });
+    if (o.xl) await page.addInitScript('document.addEventListener("DOMContentLoaded", function () { document.documentElement.setAttribute("data-text", "xl"); });');
+    await page.goto(url, { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('#t-main section');
+    if (o.css) await page.addStyleTag({ content: o.css });
+    await page.evaluate(() => document.fonts.ready);
+    return { page, ctx };
+  };
+  const dash = async (m, o) => { const T = await open((o && o.host || HOST) + '/teacher#c=' + m.code + '&k=' + encodeURIComponent(m.key), o); await T.page.waitForSelector('#t-tiles'); return T; };
+  const WIDE = '* { letter-spacing: .08em !important; } .t-code { letter-spacing: .24em !important; }';   // another machine's letters, 8% wider
+  const TINY = [{ tag: '390 px', viewport: { width: 390, height: 844 } }, { tag: '320 px', viewport: { width: 320, height: 640 } }, { tag: '320 px, letters 8% wider', viewport: { width: 320, height: 640 }, css: WIDE },
+    { tag: '390 px, Extra large text', viewport: { width: 390, height: 844 }, xl: true }];
+  const filled = (page) => page.evaluate(() => Array.from(document.querySelectorAll('.btn--primary')).filter((e) => e.getClientRects().length).map((e) => e.id).join());
+  const words = (page, id) => page.evaluate((i) => { const e = document.getElementById(i); return e ? e.textContent : null; }, id);
+
+  try {
+    // ---- 1. a phone: each problem is lines, nothing is cut off or scrolls sideways; it is still a table to a screen reader
+    for (const c of TINY) {
+      const T = await dash(W, c), p = T.page;
+      const v = await p.evaluate(() => {
+        const vis = (e) => { if (!e) return ''; const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); let s = '', n; while ((n = w.nextNode())) { const r = document.createRange(); r.selectNodeContents(n); const b = r.getBoundingClientRect(), pb = n.parentElement.getBoundingClientRect(); if (b.width > 1 && pb.width > 1) s += n.nodeValue; } return s.trim(); };
+        const t = document.getElementById('t-problems'), card = document.getElementById('t-problems-panel').getBoundingClientRect();
+        const rows = Array.from(t.querySelectorAll('tbody tr')).map((r) => {
+          const k = Array.from(r.children), b = k.map((e) => e.getBoundingClientRect());
+          return { id: r.dataset.id, words: k.map((e) => (e.getBoundingClientRect().width > 1 ? vis(e) : '')), top: b.map((x) => Math.round(x.top)), out: b.some((x) => x.width > 1 && (x.right > card.right - 8 || x.left < card.left + 8)) };
+        });
+        return { rows, wraps: Array.from(document.querySelectorAll('.table-wrap')).map((w) => w.scrollWidth - w.clientWidth), side: document.documentElement.scrollWidth - innerWidth };
+      });
+      const q6 = v.rows.find((r) => r.id === 'quad-6'), l1 = v.rows.find((r) => r.id === 'lin-1');
+      ok('review 1 (' + c.tag + '): each problem is lines: its name, "2 finished · 1 not finished yet" on one line, its share under it, then the mistake that came up most, only when there is one',
+        !!q6 && q6.words[1] === '2 finished' && q6.words[2] === '1 not finished yet' && q6.top[1] === q6.top[2] && q6.top[1] > q6.top[0] && q6.words[3] === '67%' && q6.top[3] > q6.top[1] &&
+        /^Came up most: Sign error with a negative and parentheses: 3 of 3 problems started$/.test(q6.words[4]) && q6.top[4] > q6.top[3] && l1.words[1] === '3 finished' && l1.words[4] === '' && l1.words[3] === '75%', JSON.stringify([q6, l1]));
+      ok('review 1 (' + c.tag + '): nothing in the tables is cut off: no table scrolls sideways in its box, every part of a problem is inside its card, the page does not scroll sideways', v.wraps.length === 2 && v.wraps.every((x) => x <= 0) && v.rows.every((r) => !r.out) && v.side <= 0, JSON.stringify(v));
+      if (c.tag === '390 px') {
+        const snap = await p.locator('#t-problems').ariaSnapshot();
+        ok('review 1 (' + c.tag + '): a screen reader still gets a table: its headings ("Finished", "Not finished yet", "Share finished", "Mistake that came up most"), a row heading for each problem and plain numbers in the cells',
+          ['Problem', 'Finished', 'Not finished yet', 'Share finished', 'Mistake that came up most'].every((h) => snap.indexOf('columnheader "' + h + '"') >= 0) && (snap.match(/- rowheader /g) || []).length === v.rows.length && /- cell "2"/.test(snap) && /- cell "67%"/.test(snap) && !/cell "2 finished"/.test(snap), snap.slice(0, 900));
+        await p.screenshot({ path: path.join(SHOTS, 'teacher-review-390.png'), fullPage: true });
+      }
+      await T.ctx.close();
+    }
+    // between a phone and a laptop: a table again, and it fits its card at every width
+    {
+      const T = await dash(W), p = T.page, off = [];
+      for (const w of [500, 560, 600, 640, 700, 768, 912, 1024, 1100, 1280, 1366]) {
+        await p.setViewportSize({ width: w, height: 768 });
+        const x = await p.evaluate(() => { const t = document.getElementById('t-problems'), th = t.querySelector('thead th:nth-child(2)').getBoundingClientRect(); return { over: Array.from(document.querySelectorAll('.table-wrap')).map((e) => e.scrollWidth - e.clientWidth), side: document.documentElement.scrollWidth - innerWidth, table: th.width > 10, word: getComputedStyle(t.querySelector('tbody td span[aria-hidden]')).display }; });
+        if (x.over.some((n) => n > 0) || x.side > 0 || (w >= 700 && !x.table)) off.push([w, x]);
+      }
+      ok('review 1 (500 to 1366 px): from a small tablet up it is a table with its headings, and at every width between nothing scrolls sideways', off.length === 0, JSON.stringify(off));
+
+      // ---- 2. the class code and the link, to read from the back of the room
+      const b = await p.evaluate(() => { const px = (s) => { const e = document.querySelector(s); return e ? parseFloat(getComputedStyle(e).fontSize) : 0; }, r = (s) => { const e = document.querySelector(s); return e ? e.getBoundingClientRect() : { width: 0, top: 0, bottom: 0 }; };
+        return { code: px('#t-class-code'), total: px('.t-tile__value'), link: px('#student-link'), w: Math.round(r('#student-link').width), words: (() => { const x = document.createRange(), e = document.getElementById('student-link'); x.selectNodeContents(e); return Math.round(x.getBoundingClientRect().width); })(), h1: px('#t-title'), text: document.getElementById('student-link').textContent, warn: !!document.querySelector('#t-band .t-warn') }; });
+      ok('review 2 (1366 px): the class code is as large as the totals (' + b.total + ' px) and the students\' link is 22 px, in a box about as wide as its words and at most 560 px; the bar over them names the class in smaller letters; on a school\'s address there is no line about a local server',
+        b.code >= b.total && b.code >= 48 && b.link === 22 && b.w <= 562 && b.w - b.words <= 40 && b.words > 300 && b.h1 < 22 && b.text === HOST + '/?class=' + W.code && !b.warn, JSON.stringify(b));
+      await T.ctx.close();
+    }
+    for (const c of TINY.concat([{ tag: '1024 px, letters 8% wider', viewport: { width: 1024, height: 768 }, css: WIDE }, { tag: '1366 px, letters 8% wider', css: WIDE }, { tag: '1366 px, Extra large text', xl: true }, { tag: 'a browser zoom of 150%', viewport: { width: 911, height: 512 } }])) {
+      const T = await dash(W, Object.assign({ host: LONG }, c)), p = T.page;
+      const v = await p.evaluate(() => {
+        const out = [], box = (e, h) => { const a = e.getBoundingClientRect(), b = h.getBoundingClientRect(); return a.right <= b.right + 1 && a.left >= b.left - 1 && e.scrollWidth <= e.clientWidth + 1; }, band = document.getElementById('t-band');
+        ['#t-class-code', '#student-link', '#student-link-copy', '#t-updated', '#t-screen-note', '.t-filter .tab'].forEach((s) => Array.from(document.querySelectorAll(s)).forEach((e) => { if (!box(e, band)) out.push(s); }));
+        const l = document.getElementById('student-link'), end = l.querySelector('span'), r = document.createRange(); r.selectNodeContents(l);
+        const lr = r.getBoundingClientRect(), lb = l.getBoundingClientRect();
+        return { out, side: document.documentElement.scrollWidth - innerWidth, inside: lr.right <= lb.right && lr.bottom <= lb.bottom + 1, end: end ? end.textContent : null, endRows: end ? Math.round(end.getBoundingClientRect().height / parseFloat(getComputedStyle(l).lineHeight)) : 0, all: l.textContent };
+      });
+      ok('review 2 (' + c.tag + '): with a long school address the code and the whole link stay inside the band (the link wraps; "?class=' + W.code + '" is in one piece), as do the days and the two small lines; no page scroll sideways',
+        v.out.length === 0 && v.side <= 0 && v.inside && v.end === '?class=' + W.code && v.endRows === 1 && v.all === LONG + '/?class=' + W.code, JSON.stringify(v));
+      await T.ctx.close();
+    }
+
+    // ---- 3 to 5, 8, 11, 12 on one laptop screen
+    {
+      const T = await dash(W, { viewport: { width: 1366, height: 768 } }), p = T.page;
+      const v = await p.evaluate(() => { const r = (id) => { const e = document.getElementById(id); return e && e.getClientRects().length ? e.getBoundingClientRect() : null; }, n = r('t-screen-note'), u = r('t-updated'), all = document.body.innerText;
+        return { note: n ? document.getElementById('t-screen-note').textContent : null, inBand: !!(n && document.getElementById('t-band').contains(document.getElementById('t-screen-note'))), near: n && u ? Math.abs(n.top - u.bottom) : 999, win: !!n && n.bottom <= innerHeight, foot: document.getElementById('t-board').textContent,
+          kept: (all.match(/No names, accounts or student work/g) || []).length, claim: /tells one student from another/.test(document.body.textContent), last: document.getElementById('t-board') === document.getElementById('t-main').lastElementChild }; });
+      ok('review 3: "For your screen, not the board." is in the band beside "Updated …", in the first window', v.note === 'For your screen, not the board.' && v.inBand && v.near <= 30 && v.win, JSON.stringify(v));
+      ok('review 3: the foot says it once and in full, with nothing against it: no names or work are kept, a small group\'s numbers can point to one student; "nothing tells one student from another" is nowhere on the page',
+        v.last && v.foot === 'This page is for your screen, not the board. No names, accounts or student work are kept, but in a small group the numbers can point to one student, and the address is your private link.' && v.kept === 1 && !v.claim, JSON.stringify(v));
+      const o = await p.evaluate(() => { const y = (id) => { const e = document.getElementById(id); return e ? Math.round(e.getBoundingClientRect().top + scrollY) : 0; }; return { ids: Array.from(document.querySelectorAll('#t-data h2')).map((e) => e.id).join(), pr: y('problems-title'), win: innerHeight }; });
+      ok('review 4 (1366 px): the left column is Mistakes, Problems, then how students finished; the Problems heading starts within one window and a quarter (it was a screen and a half down)', o.ids === 'mistakes-title,problems-title,paths-title' && o.pr > 0 && o.pr <= 1.25 * o.win, JSON.stringify(o));
+      ok('review 5: "How students finished", and one line for the gap: "7 of the 8 finished problems. For 1, the app could not tell how."', (await words(p, 'paths-title')) === 'How students finished' && (await words(p, 't-paths-gap')) === '7 of the 8 finished problems. For 1, the app could not tell how.' &&
+        (await p.$$eval('.t-tile__value', (e) => e[0].textContent)) === '8', JSON.stringify([await words(p, 'paths-title'), await words(p, 't-paths-gap')]));
+      const last = await p.evaluate(() => { const e = document.getElementById('t-paths-share'), h = document.getElementById('t-how'); return { t: e.textContent, w: Number(getComputedStyle(e).fontWeight), trial: /trial/i.test(document.getElementById('t-paths').textContent), how: /“How students finished” counts .*The trial’s main number is its last line: of the problems with a mistake or help, how many the student fixed alone\./.test(h.textContent) }; });
+      ok('review 5: the last line is a plain count at normal weight ("0 of the 4 problems with a mistake or help were fixed alone."); the trial is out of the card, and what it measures is under "How these totals are counted"', last.t === '0 of the 4 problems with a mistake or help were fixed alone.' && last.w <= 400 && !last.trial && last.how, JSON.stringify(last));
+
+      // 8. the two link makers
+      const m = await p.evaluate(() => { const b = (id) => { const e = document.getElementById(id), r = e.getBoundingClientRect(); return { x: r.left, r: r.right, y: r.top, b: r.bottom }; }, el = (id) => document.getElementById(id);
+        return { mk: b('mk'), lk: b('lk'), t1: el('maker-title').textContent, t2: el('lk-title').textContent, on: (document.querySelector('input[name="lk-kind"]:checked') || {}).id, kinds: Array.from(document.querySelectorAll('.lk-kind label')).map((e) => e.textContent), what: b('lk-kind-standard'), cls: b('lk-class'), unit: el('lk-unit') ? document.querySelector('label[for="lk-unit"]').textContent : null }; });
+      ok('review 8: the second link maker is named for what only it does ("Make a link to a standard, a worksheet or a unit") and starts on "A standard"; "One skill" is still there, last and not picked (the first maker adds no unit and no other class\'s code)',
+        m.t2 === 'Make a link to a standard, a worksheet or a unit' && /^Make a link to one skill/.test(m.t1) && m.on === 'lk-kind-standard' && m.kinds.join('|') === 'A standard|My own worksheet|Problems from the app (ids or links)|A unit only|One skill', JSON.stringify(m));
+      ok('review 8 (1366 px): its fields are in two columns, and the two cards start level and end near each other (within 90 px; it was about 500)', Math.abs(m.mk.y - m.lk.y) <= 1 && m.lk.x > m.mk.r && Math.abs(m.mk.b - m.lk.b) <= 90 && m.cls.x > m.what.r + 100 && m.cls.y < m.what.b + 200, JSON.stringify(m));
+      await p.click('#t-unit-linear-equations');
+      const u1 = await p.evaluate(() => { const b = (id) => document.getElementById(id).getBoundingClientRect(); return { w: b('mk').width, main: b('t-main').width, under: b('lk').top >= b('mk').bottom, focus: document.activeElement.id }; });
+      ok('review 8: with a topic picked the first maker takes the row, so its long lists leave no hole beside them; the focus stays on the topic', Math.abs(u1.w - u1.main) <= 1 && u1.under && u1.focus === 't-unit-linear-equations', JSON.stringify(u1));
+      await p.click('#t-unit-linear-equations');
+      await p.waitForFunction(() => !document.getElementById('t-skill'));
+      // a unit alone, and a skill with a unit: both still made here
+      const hasUnit = !!(await p.$('#lk-kind-unit'));
+      if (hasUnit) await p.check('#lk-kind-unit');
+      await p.click('#lk-make');
+      await p.waitForSelector('#lk-error');
+      const e1 = await words(p, 'lk-error');
+      await p.selectOption('#lk-unit', 'quadratics');
+      const one = await p.$$eval('#lk-unit', (e) => e.length);
+      if (!hasUnit) await p.check('#lk-kind-skill');
+      await p.click('#lk-make');
+      await p.waitForSelector('#lk-link');
+      const a1 = await p.inputValue('#lk-link');
+      ok('review 8: "A unit only" asks for its one unit ("Pick a unit first."), then makes the link that sets the pace', hasUnit && e1 === 'Pick a unit first.' && one === 1 && a1 === HOST + '/?class=' + W.code + '&unit=quadratics', JSON.stringify([e1, one, a1]));
+      await p.check('#lk-kind-skill');
+      await p.selectOption('#lk-skill', 'lin-distribute');
+      await p.fill('#lk-class', 'K7M2QX');
+      await p.click('#lk-make');
+      await p.waitForSelector('#lk-link');
+      ok('review 8: "One skill" still makes what the first maker cannot (a skill with a unit and another class\'s code), and one line says when to use which', (await p.inputValue('#lk-link')) === HOST + '/?class=K7M2QX&skill=lin-distribute&unit=quadratics' && /use “Make a link to one skill”\. Use this one to add a unit or another class’s code\.$/.test((await words(p, 'lk-skill-note')) || ''),
+        JSON.stringify([await p.inputValue('#lk-link'), await words(p, 'lk-skill-note')]));
+
+      // 11. one word for one thing, and the days on each count of the reteach list
+      const w1 = await p.evaluate(() => { const names = Array.from(document.querySelectorAll('#t-mistakes tbody th, .rt-label')).map((e) => e.textContent); let t = document.getElementById('t-page').textContent; names.forEach((n) => { t = t.split(n).join(' '); });
+        return { slips: t.match(/[^.]{0,30}\bslips?\b[^.]{0,30}/gi) || [], tries: t.match(/[^.]{0,30}\btries\b[^.]{0,30}/gi) || [], counts: Array.from(document.querySelectorAll('.rt-count')).map((e) => e.textContent) }; });
+      ok('review 11: the dashboard says "mistake" and "problems started", never "slip" or "tries" beside them (a catalog name like "Arithmetic slip" stays)', w1.slips.length === 0 && w1.tries.length === 0, JSON.stringify(w1));
+      ok('review 11: each mistake in "What to reteach tomorrow" says its days: "11 problems in the last 7 days"', w1.counts[0] === '11 problems in the last 7 days' && w1.counts.every((x) => /^\d+ problems? in the last 7 days$/.test(x)), JSON.stringify(w1.counts));
+
+      // 12. one heading over the links, one disclosure mark, the closed fold's room
+      const f = await p.evaluate(() => { const hs = Array.from(document.querySelectorAll('h2')).filter((e) => e.getClientRects().length).map((e) => e.textContent);
+        const marks = Array.from(document.querySelectorAll('#t-page summary')).filter((e) => e.getClientRects().length).map((e) => { const c = getComputedStyle(e, '::before'); return [/[^\s"/]/.test(c.content) ? c.content : '', parseFloat(c.borderLeftWidth) > 4, c.borderLeftStyle, c.borderRightWidth, c.width].join('/').replace(/"/g, ''); });
+        const folds = ['t-how', 'lk-print'].map((id) => { const d = document.getElementById(id), s = d && d.querySelector('summary'); if (!s) return null; const a = d.getBoundingClientRect(), b = s.getBoundingClientRect(); return Math.round(10 * ((b.top - a.top) - (a.bottom - b.bottom))) / 10; });
+        return { hs, marks: Array.from(new Set(marks)), n: marks.length, folds }; });
+      ok('review 12: one heading over the link makers ("Links for students"; no "More tools" stacked on it)', f.hs.includes('Links for students') && !f.hs.includes('More tools'), JSON.stringify(f.hs));
+      ok('review 12: one disclosure mark on the whole page, the student page\'s drawn triangle (' + f.n + ' folds)', f.n >= 5 && f.marks.length === 1 && /^\/true\/solid\/0px\/0px$/.test(f.marks[0]), JSON.stringify(f.marks));
+      ok('review 12: a closed "How these totals are counted" has the same room above and below its line', f.folds.every((x) => x !== null && Math.abs(x) <= 1), JSON.stringify(f.folds));
+
+      // on paper: the totals and the tables, no closed "Warm-ups (3)", nothing about the screen, and no code or key
+      await p.emulateMedia({ media: 'print' });
+      const pr = await p.evaluate(() => ({ t: document.body.innerText, title: document.title, day: (document.getElementById('t-paper-title') || {}).textContent }));
+      ok('review 12, print: no closed "Warm-ups (3)" rows, no "updates by itself", nothing about the board; the totals, the tables and the time they are from are there', !/Warm-ups \(3\)/.test(pr.t) && !/updates by itself|not the board/.test(pr.t) && /Updated \d/.test(pr.t) && /Problems finished/.test(pr.t) && /What to reteach tomorrow/.test(pr.t), pr.t.slice(0, 500));
+      ok('review 12, print: the bars and the shares keep their fill on paper, so their numbers never stand alone', await p.evaluate(() => ['.t-bar', '.t-meter__fill'].every((s) => getComputedStyle(document.querySelector(s)).printColorAdjust === 'exact')));
+      ok('review 12, print: the sheet is headed "Class totals" with the day, and the class code and the key are nowhere on the paper', /^Class totals · [A-Z][a-z]{2}, [A-Z][a-z]{2} \d+$/.test(pr.day) && pr.t.includes(pr.day) && pr.t.indexOf(W.code) < 0 && pr.t.indexOf(W.key) < 0, JSON.stringify([pr.day, pr.t.slice(0, 200)]));
+      await p.emulateMedia({ media: 'screen' });
+      await p.evaluate(() => { document.querySelector('.rt-warm-box').open = true; });
+      await p.emulateMedia({ media: 'print' });
+      ok('review 12, print: warm-ups the teacher opened are printed', await p.evaluate(() => (document.body.innerText.match(/Warm-ups \(3\)/g) || []).length === 1));
+      await p.emulateMedia({ media: 'screen' });
+      // what the browser's own Print puts in its header: Ctrl+P (the title and the address while it prints)
+      await p.evaluate(() => { window.print = () => { window.__p = { title: document.title, href: String(location.href) }; }; });
+      await p.keyboard.press('Control+p');
+      await p.waitForFunction(() => !!window.__p);
+      const hd = await p.evaluate(() => window.__p);
+      ok('review 12, print: the browser\'s own header and footer (the title and the address) hold no class code or key', hd.title.indexOf(W.code) < 0 && hd.href.indexOf(W.code) < 0 && hd.href.indexOf('#') < 0, JSON.stringify(hd));
+      await T.ctx.close();
+    }
+    // 8 in other widths: a smaller laptop, large text, a tall skill list: never a tall card beside a short one
+    for (const c of [{ tag: '1024 px', viewport: { width: 1024, height: 768 } }, { tag: '1366 px, Extra large text', xl: true }, { tag: '1280 px, letters 8% wider', viewport: { width: 1280, height: 720 }, css: WIDE }]) {
+      const T = await dash(W, c), off = [];
+      for (const pick of [null, '#t-unit-linear-equations', '#t-skill-lin-distribute']) {
+        if (pick) { await T.page.click(pick); await T.page.waitForFunction((s) => { const e = document.querySelector(s); return !!e && e.getAttribute('aria-pressed') === 'true'; }, pick); }
+        const x = await T.page.evaluate(() => { const a = document.getElementById('mk').getBoundingClientRect(), b = document.getElementById('lk').getBoundingClientRect(); return { beside: b.top < a.bottom, gap: Math.round(Math.abs(a.bottom - b.bottom)), side: document.documentElement.scrollWidth - innerWidth }; });
+        if ((x.beside && x.gap > 110) || x.side > 0) off.push([pick, x]);
+      }
+      ok('review 8 (' + c.tag + '): with nothing picked, a topic picked and a skill picked, the two cards are under one another or end near each other; no page scroll sideways', off.length === 0, JSON.stringify(off));
+      await T.ctx.close();
+    }
+    // 4 on a phone: the same order
+    {
+      const T = await dash(W, { viewport: { width: 390, height: 844 } });
+      const y = await T.page.evaluate(() => ['mistakes-title', 'problems-title', 'paths-title', 'plan-title'].map((id) => document.getElementById(id).getBoundingClientRect().top));
+      ok('review 4 (390 px): the same order on a phone: Mistakes, Problems, how students finished, then the plan', y.every((v, i) => !i || v > y[i - 1]), JSON.stringify(y));
+      await T.ctx.close();
+    }
+    // 5. the last line and the gap line, true for each case (one class each)
+    for (const c of [
+      { is: [['clean', 2]], last: 'No finished problem had a mistake or used help today.', gap: null },
+      { is: [['alone', 1]], last: 'The 1 problem with a mistake was fixed alone.', gap: null },
+      { is: [['alone', 2]], last: 'Both problems with a mistake were fixed alone.', gap: null },
+      { is: [['alone', 3]], last: 'All 3 problems with a mistake were fixed alone.', gap: null },
+      { is: [['help', 1]], last: 'The 1 problem with a mistake or help was finished with help.', gap: null },
+      { is: [['alone', 1], ['help', 2], [null, 2]], last: '1 of the 3 problems with a mistake or help was fixed alone.', gap: '3 of the 5 finished problems. For 2, the app could not tell how.' },
+      { is: [['alone', 2], ['shown', 1]], last: '2 of the 3 problems with a mistake or help were fixed alone.', gap: null }]) {
+      const m = await makeClass();
+      for (const [how, n] of c.is) await post(m, how ? { problem: 'lin-1', outcome: 'finished', path: how } : { problem: 'lin-1', outcome: 'finished' }, n);
+      server.classes.flush();
+      const T = await dash(m);
+      const got = [await words(T.page, 't-paths-share'), await words(T.page, 't-paths-gap')];
+      ok('review 5 (' + c.is.map((x) => x[1] + ' ' + (x[0] || 'not said')).join(', ') + '): "' + c.last + '"' + (c.gap ? ' and "' + c.gap + '"' : ', no line about a gap'), got[0] === c.last && got[1] === c.gap && !/undefined|NaN/.test(got.join()), JSON.stringify(got));
+      await T.ctx.close();
+    }
+
+    // ---- 6. a student's card can be put away
+    for (const dark of [false, true]) {
+      const T = await dash(W, { dark }), p = T.page;
+      await p.fill('#cc-input', CARD);
+      await p.focus('#cc-input');
+      await p.keyboard.press('Enter');
+      await p.waitForSelector('#cc-card');
+      const v = await p.evaluate(() => { const b = document.getElementById('cc-clear'), t = document.getElementById('cc-card-title'), li = document.querySelector('#cc-card li[data-item="focus"]'), cs = getComputedStyle(li), on = getComputedStyle(document.querySelector('.tab[aria-pressed="true"]')).backgroundColor;
+        const r = b && b.getBoundingClientRect(), q = t.getBoundingClientRect(); return { words: b && b.textContent, beside: !!r && r.left >= q.left && Math.abs(r.top + r.height / 2 - (q.top + q.height / 2)) <= 4, h: r && r.height, quiet: !!b && b.classList.contains('btn--quiet'), focus: document.activeElement.id, bg: cs.backgroundColor, on, edges: ['Top', 'Right', 'Bottom', 'Left'].map((s) => cs['border' + s + 'Width'] + ' ' + cs['border' + s + 'Color']) }; });
+      ok('review 6 (' + (dark ? 'dark' : 'light') + '): the card has a quiet "Clear card" beside its heading (44 px), and "Needs you most" is a plain box with one edge all round, not the fill of a chosen button', v.words === 'Clear card' && v.beside && v.h >= 44 && v.quiet && v.focus === 'cc-card-title' && v.bg !== v.on && new Set(v.edges).size === 1 && /^1px/.test(v.edges[0]), JSON.stringify(v));
+      if (!dark) {
+        if (v.words) { await p.keyboard.press('Tab'); await p.keyboard.press('Enter'); }
+        const c = await p.evaluate(() => ({ card: !!document.getElementById('cc-card'), val: document.getElementById('cc-input').value, focus: document.activeElement.id, all: document.documentElement.outerHTML.indexOf('8HAB-HA0D') >= 0, stored: localStorage.length + sessionStorage.length }));
+        ok('review 6: "Clear card" by keyboard empties the box and the field, puts the focus back in the field and leaves the code nowhere on the page or in the browser', !c.card && c.val === '' && c.focus === 'cc-input' && !c.all && c.stored === 0, JSON.stringify(c));
+        await p.fill('#cc-input', CARD);
+        await p.click('#cc-read');
+        await p.waitForSelector('#cc-card');
+        await p.click('#t-signout');
+        await p.waitForSelector('#si-code');
+        ok('review 6: Sign out puts a student\'s card away too', await p.evaluate(() => !document.getElementById('cc-card') && document.getElementById('cc-input').value === ''));
+      }
+      await T.ctx.close();
+    }
+
+    // ---- 7. the new class: the filled button is the thing to do next
+    {
+      const T = await open(HOST + '/teacher'), p = T.page;
+      await p.click('#btn-make');
+      await p.waitForSelector('#made-code');
+      const f0 = await filled(p), code = await words(p, 'made-code');
+      const big = await p.evaluate((c) => Array.from(document.querySelectorAll('.t-box--students p')).filter((e) => e.textContent === c).map((e) => parseFloat(getComputedStyle(e).fontSize)), code);
+      const lv = await p.evaluate(() => { const m = (id) => { const r = document.getElementById(id).getBoundingClientRect(); return r.top + r.height / 2; }; return Math.abs(m('student-link') - m('student-link-copy')); });
+      ok('review 7: "Copy the code and key" is the one filled button at first; the class code is large again in "For students", with the link and its button level beside it', f0 === 'made-copy' && big.length === 1 && big[0] >= 40 && lv <= 2, JSON.stringify([f0, big, lv]));
+      await p.evaluate(() => { window.__write = navigator.clipboard.writeText.bind(navigator.clipboard); navigator.clipboard.writeText = () => Promise.reject(new Error('blocked')); });
+      await p.click('#made-copy');
+      await p.waitForFunction(() => /selected/.test(document.getElementById('made-copy-msg').textContent));
+      const bad = await p.evaluate(() => ({ msg: document.getElementById('made-copy-msg').textContent, sel: String(window.getSelection()), dash: document.getElementById('open-dashboard').disabled }));
+      ok('review 7: a copy that fails is said on screen ("This browser did not copy them. …") with the code and key selected; the filled button stays, and "Open my dashboard" can be pressed', /^This browser did not copy them\./.test(bad.msg) && bad.sel.indexOf(code) >= 0 && (await filled(p)) === 'made-copy' && !bad.dash, JSON.stringify([bad, await filled(p)]));
+      await p.evaluate(() => { navigator.clipboard.writeText = window.__write; });
+      await p.click('#made-copy');
+      await p.waitForFunction(() => /^Copied/.test(document.getElementById('made-copy-msg').textContent));
+      const f1 = await filled(p), at = await p.evaluate(() => document.activeElement && document.activeElement.id);
+      ok('review 7: once they are copied "Open my dashboard" is the one filled button; the focus stays where it was', f1 === 'open-dashboard' && at === 'made-copy', JSON.stringify([f1, at]));
+      await p.click('#open-dashboard');
+      await p.waitForSelector('#t-tiles');
+      // the band's own Copy link, where the browser does not copy: said on screen, the link selected
+      await p.evaluate(() => { navigator.clipboard.writeText = () => Promise.reject(new Error('blocked')); });
+      await p.click('#student-link-copy');
+      await p.waitForFunction(() => /selected/.test((document.getElementById('student-link-off') || document.getElementById('t-status')).textContent));
+      const cl = await p.evaluate(() => ({ msg: (document.getElementById('student-link-off') || {}).textContent, sel: String(window.getSelection()).trim() }));
+      ok('review 7: "Copy link" on the dashboard says so too when the browser does not copy, with the whole link selected', /^This browser did not copy it\./.test(cl.msg || '') && cl.sel === HOST + '/?class=' + code, JSON.stringify(cl));
+      await T.ctx.close();
+    }
+
+    // ---- 9. "Print sheets for a skill": a closed fold with three steps that work, and no button to such an address
+    {
+      const T = await dash(W), p = T.page;
+      const v = await p.evaluate(() => { const d = document.getElementById('lk-print'), vis = document.getElementById('t-main').innerText; return { tag: d.tagName, open: !!d.open, sum: d.querySelector('summary') ? d.querySelector('summary').textContent : null, steps: Array.from(d.querySelectorAll('ol > li')).map((e) => e.textContent), keep: d.textContent, seen: /&teacher=1/.test(vis), links: Array.from(document.querySelectorAll('a')).filter((a) => /teacher=1/.test(a.getAttribute('href') || '')).length }; });
+      ok('review 9: the hand-edited address is in a closed fold, "Print sheets for a skill", as three numbered steps; the page shows it nowhere else, and no link or button opens it', v.tag === 'DETAILS' && !v.open && v.sum === 'Print sheets for a skill' && v.steps.length === 3 && /&teacher=1/.test(v.steps[1]) && !v.seen && v.links === 0, JSON.stringify(v));
+      ok('review 9: its words agree with "Never share an address that has teacher=1 in it": the tab is the teacher\'s own, closed after printing, and students get the plain link', /Keep that tab to yourself and close it when you have printed/.test(v.keep) && /Students get the plain link\.$/.test(v.keep), v.keep);
+      // the steps, followed as written
+      const unit = 'linear-equations';
+      await p.click('#t-unit-' + unit);
+      await p.click('#t-skill-lin-distribute');
+      const [tab] = await Promise.all([T.ctx.waitForEvent('page'), p.click('#t-open-student')]);
+      await tab.waitForURL(/\?skill=/, { waitUntil: 'commit' });
+      const plain = tab.url();
+      await tab.close();
+      const S = await serverPage(browser, base + plain.slice(HOST.length) + '&teacher=1');
+      await teacherSwitch(S.page, '#teacher-toggle', true);
+      await S.page.waitForFunction(() => /More to print/.test(document.getElementById('teacher').textContent));
+      const got = await S.page.evaluate(() => document.getElementById('teacher').textContent);
+      ok('review 9: the three steps work as written: "Open it as a student" opens the skill, &teacher=1 at the end of its address brings the teacher view, and its "More to print" has the exit ticket and the "Find the mistake" sheet', /\?skill=lin-distribute$/.test(plain) && /exit ticket/i.test(got) && /Find the mistake/i.test(got), JSON.stringify([plain, got.slice(got.indexOf('More to print'), got.indexOf('More to print') + 260)]));
+      errors.push(...S.errors);
+      await S.ctx.close();
+      await T.ctx.close();
+    }
+
+    // ---- 10. the last practice day's pill on a phone: two set lines, the tick in its own place
+    for (const c of TINY) {
+      const T = await dash(W, c), p = T.page;
+      await p.click('#period-yesterday');
+      await p.waitForFunction(() => document.getElementById('period-yesterday').getAttribute('aria-pressed') === 'true');
+      const v = await p.evaluate(() => { const b = document.getElementById('period-yesterday'), n = b.querySelector('.t-day__name'), d = b.querySelector('.t-day__date'), rows = (e) => { if (!e) return 9; const r = document.createRange(); r.selectNodeContents(e); return new Set(Array.from(r.getClientRects()).map((x) => Math.round(x.top))).size; };
+        const w = (n || b).getBoundingClientRect(), o = b.getBoundingClientRect(), tick = getComputedStyle(b, '::before'), cs = getComputedStyle(b);
+        return { name: rows(n), date: rows(d), under: !!(n && d) && d.getBoundingClientRect().top >= n.getBoundingClientRect().bottom - 2 && Math.abs(d.getBoundingClientRect().left - n.getBoundingClientRect().left) <= 1, tick: tick.content, tickW: parseFloat(tick.width), left: w.left - o.left, pad: parseFloat(cs.paddingLeft), right: o.right - parseFloat(cs.paddingRight) - (d ? Math.max(w.right, d.getBoundingClientRect().right) : w.right), h: o.height, label: b.textContent, fits: b.scrollWidth <= b.clientWidth + 1 }; });
+      ok('review 10 (' + c.tag + '): the chosen "Last practice day" pill is two set lines, the name and the date under it, with the tick beside them in a place of its own; nothing leaves the pill',
+        v.name === 1 && v.date === 1 && v.under && /✓/.test(v.tick) && v.left >= v.pad + v.tickW && v.right >= -1 && v.fits && /^Last practice day, [A-Z][a-z]{2}, [A-Z][a-z]{2} \d+$/.test(v.label), JSON.stringify(v));
+      await T.ctx.close();
+    }
+
+    // ---- 12. unticked boxes and buttons: the sheet with a control's edge, in light and in dark
+    for (const dark of [false, true]) {
+      const T = await dash(W, { dark }), p = T.page;
+      await p.click('#t-unit-linear-equations');
+      await p.click('#t-skill-lin-distribute');
+      await p.waitForSelector('#t-es');
+      const v = await p.evaluate(() => { const root = getComputedStyle(document.documentElement), hex = (n) => { const x = document.createElement('i'); x.style.color = root.getPropertyValue(n).trim(); document.body.appendChild(x); const c = getComputedStyle(x).color; x.remove(); return c; };
+        const sheet = hex('--sheet'), edge = hex('--rule-strong'), all = Array.from(document.querySelectorAll('#t-page input[type="checkbox"], #t-page input[type="radio"]')).filter((e) => !e.checked);
+        return { n: all.length, kinds: new Set(all.map((e) => e.type)).size, off: all.filter((e) => { const c = getComputedStyle(e); return c.appearance !== 'none' || c.backgroundColor !== sheet || c.borderTopColor !== edge || parseFloat(c.borderTopWidth) < 1; }).map((e) => e.id) }; });
+      ok('review 12 (' + (dark ? 'dark' : 'light') + '): every unticked box and button (' + v.n + ') is the sheet\'s color with the strong rule edge', v.n >= 6 && v.kinds === 2 && v.off.length === 0, JSON.stringify(v));
+      await p.check('#t-es');
+      ok('review 12 (' + (dark ? 'dark' : 'light') + '): a ticked box looks ticked', await p.evaluate(() => { const e = document.getElementById('t-es'); return e.checked && getComputedStyle(e).appearance !== 'none'; }));
+      await T.ctx.close();
+    }
+    ok('review: no page errors', errors.length === 0, errors.join(' | '));
+  } finally {
+    await new Promise((r) => server.close(r));
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+// "Trail", step R9: the Teacher app's look and layout (src/teacher.html, src/teacher.js renderDashboard, src/teacher.css).
+// A real server/index.js whose clock the test moves, a class with a week of practice and an empty class:
+//  - the night top bar with the page's name in it; one filled button on every screen;
+//  - the dashboard's one compact band (the class code, the students' link with "Copy link", the days) and the totals in
+//    one full-width row right under it in every state and at every width (findings teacher-app-2 and teacher-app-10);
+//  - the first window at 1366 x 768 shows data, and the totals are in a phone's first window;
+//  - "Read a card code" right under the totals (teacher-persona-10); "Plan the next class" on the page whatever days are
+//    shown, each part saying which days it reads, with the warm-up link made from the Today view (teacher-app-3);
+//  - the empty class leads with "No practice counted today yet" over the code and the link, and leaves no hole;
+//  - "Start at problem" in "Make a link to one skill" writes a link the student page really starts at that problem
+//    (teacher-app-8: no hand-edited &from=), and only the options the student page reads are offered;
+//  - the foot: what is kept and who should see the screen, said once, and the rest behind a fold;
+//  - the quiet 45 s refresh through the new layout (the browser's clock moved): new totals in place, the focus, what
+//    was typed and an open fold kept, nothing announced;
+//  - headings never skip a level and sit on the system's scale; 44 px targets; 4.5:1 text in light and dark; the chosen
+//    days marked by more than color; no page scroll sideways at 320 px with letters 8% wider and at Extra large text,
+//    with the code, the link, the totals and the key inside their boxes; nothing stored in the browser.
+// E2E_ONLY=teacher-look runs it alone.
+async function teacherLookChecks(browser) {
+  const os = require('os');
+  const { createServer } = require('../server/index.js');
+  const TDATA = require('../scripts/teacher-data.js').build();
+  const LCFG = require('../src/steps-config.js').links;
+  const DAY = 24 * 60 * 60 * 1000;
+  const now0 = Date.now();
+  let clock = now0;
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stepcheck-e2e-teacher-look-'));
+  const server = createServer({ client: null, log: () => {}, page: path.join(ROOT, 'dist', 'standalone.html'), teacherPage: path.join(ROOT, 'dist', 'teacher.html'), now: () => clock,
+    classes: { file: path.join(dir, 'classes.json'), max: 50, createLimit: { max: 20, windowMs: 3600000 }, eventLimit: { max: 2000, windowMs: 300000 } } });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const base = 'http://127.0.0.1:' + server.address().port;
+  const errors = [];
+  const makeClass = async () => (await fetch(base + '/api/class', { method: 'POST' })).json();
+  const post = (code, b) => fetch(base + '/api/class/event', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ code }, b)) });
+  const dashOf = (m) => base + '/teacher#c=' + m.code + '&k=' + encodeURIComponent(m.key);
+  // a class with a week of practice (two days ago and yesterday: slips that stand out; today: a little) and an empty one
+  const W = await makeClass(), E = await makeClass();
+  const days = [[-2, ['distribute-negative', 'move-term-sign']], [-1, ['distribute-negative', 'combine-unlike']], [0, ['arithmetic']]];
+  for (const [d, ms] of days) {
+    clock = now0 + d * DAY;
+    for (let i = 0; i < (d ? 4 : 2); i++) {
+      await post(W.code, { problem: 'lin-2', outcome: 'unfinished', mistakes: ms });
+      await post(W.code, { problem: 'lin-1', outcome: 'finished', path: 'clean' });
+      await post(W.code, { problem: 'lin-3', outcome: 'finished', mistakes: [ms[0]], path: 'alone' });
+    }
+  }
+  clock = now0;
+  server.classes.flush();
+
+  const open = async (url, o) => {
+    o = o || {};
+    const ctx = await browser.newContext({ viewport: o.viewport || { width: 1366, height: 768 }, colorScheme: o.dark ? 'dark' : 'light', permissions: ['clipboard-read', 'clipboard-write'] });
+    const page = await ctx.newPage();
+    page.setDefaultTimeout(15000);
+    const errs = [];
+    page.on('pageerror', (e) => errs.push('pageerror: ' + e.message));
+    page.on('console', (m) => { if (m.type() === 'error' && !/status of (403|404|429)\b/.test(m.text())) errs.push('console: ' + m.text()); });
+    await page.route('https://cdn.jsdelivr.net/npm/mathjs@15.2.0/lib/browser/math.js', (r) => r.fulfill({ status: 200, contentType: 'application/javascript', headers: CDN_HEADERS, body: fs.readFileSync(MATHJS) }));
+    await page.route('https://fonts.googleapis.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/css', body: fontCss }));
+    await page.route('https://fonts.gstatic.com/local/**', (r) => r.fulfill({ status: 200, contentType: 'font/woff2', body: fs.readFileSync(path.join(FONT_DIR, r.request().url().split('/local/')[1])) }));
+    await page.addInitScript(CORE_OFF);   // the student page at / is the full page, as the build says
+    if (o.clock) await page.clock.install({ time: new Date(now0) });
+    if (o.init) await page.addInitScript(o.init);
+    await page.goto(url, { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('#t-main section');
+    return { page, ctx, errors: errs };
+  };
+  const dash = async (m, o) => { const T = await open(dashOf(m), o); await T.page.waitForSelector('#t-tiles'); return T; };
+  const side = (page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+  // what the dashboard's top looks like: boxes in page coordinates
+  const top = (page) => page.evaluate(() => {
+    const r = (sel) => { const e = typeof sel === 'string' ? document.querySelector(sel) : sel; if (!e || !e.getClientRects().length) return null; const b = e.getBoundingClientRect(); return { x: Math.round(b.left), y: Math.round(b.top + scrollY), w: Math.round(b.width), h: Math.round(b.height), b: Math.round(b.bottom + scrollY), r: Math.round(b.right) }; };
+    const tiles = Array.from(document.querySelectorAll('#t-tiles > .t-tile')).map((e) => r(e));
+    const after = (a, b) => !!(a && b && (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING));
+    const el = (id) => document.getElementById(id);
+    return { win: { w: innerWidth, h: innerHeight }, main: r('#t-main'), band: r('#t-band'), code: r('#t-class-code'), codeText: el('t-class-code') ? el('t-class-code').textContent : null,
+      link: r('#student-link'), copy: r('#student-link-copy'), warn: r('#t-band .t-warn'), periods: Array.from(document.querySelectorAll('#t-band .t-filter .tab')).map((e) => r(e)), inBand: ['t-class-code', 'student-link', 'student-link-copy', 'period-today', 'period-30'].every((id) => el('t-band') && el('t-band').contains(el(id))),
+      tiles: r('#t-tiles'), tile: tiles, values: Array.from(document.querySelectorAll('.t-tile__value')).map((e) => e.textContent),
+      cc: r('#cc-panel'), plan: r('#t-plan'), data: r('#t-data'), mistakes: r('#t-mistakes'), problems: r('#t-problems'), rt: r('#rt'), warm: r('#warm'), more: r('#t-more'), board: r('#t-board'),
+      order: { tilesCc: after(el('t-tiles'), el('cc-panel')), ccData: !el('t-data') || after(el('cc-panel'), el('t-data')), dataPlan: !el('t-data') || after(el('t-data'), el('t-plan')), ccPlan: after(el('cc-panel'), el('t-plan')), moreBoard: after(el('t-more'), el('t-board')),
+        next: (() => { let n = el('t-tiles').nextElementSibling; while (n && n.children.length && n.id !== 'cc-panel') n = n.firstElementChild; return n ? n.id : null; })() },
+      lead: r('#t-lead'), leadIn: !!(el('t-lead') && el('t-band').contains(el('t-lead')) && after(el('t-lead'), el('student-link'))), leadTitle: el('empty-title') ? el('empty-title').textContent : null,
+      filled: Array.from(document.querySelectorAll('.btn--primary')).filter((e) => e.getClientRects().length).map((e) => e.id) };
+  });
+  const filled = (page) => page.evaluate(() => Array.from(document.querySelectorAll('.btn--primary')).filter((e) => e.getClientRects().length).map((e) => e.id));
+  const contrastOf = (page, sels) => page.evaluate((list) => {
+    const rgb = (c) => { const m = /rgba?\(([^)]+)\)/.exec(c) || /color\(srgb ([^)]+)\)/.exec(c); if (!m) return null; const p = m[1].split(/[\s,/]+/).filter(Boolean).map(Number); const k = /srgb/.test(c) ? 255 : 1; return { r: p[0] * k, g: p[1] * k, b: p[2] * k, a: p.length > 3 ? p[3] : 1 }; };
+    const lum = (c) => [c.r, c.g, c.b].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+    return list.map((s) => {
+      const el = document.querySelector(s); if (!el || !el.getClientRects().length) return { s, c: null };
+      const fg = rgb(getComputedStyle(el).color);
+      let n = el, bg = null;
+      while (n && n.nodeType === 1) { const c = rgb(getComputedStyle(n).backgroundColor); if (c && c.a > 0.5) { bg = c; break; } n = n.parentElement; }
+      if (!bg) bg = rgb(getComputedStyle(document.body).backgroundColor);
+      const a = lum(fg), b = lum(bg);
+      return { s, c: Math.round(100 * (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)) / 100 };
+    });
+  }, sels);
+
+  try {
+    // ---- A. the first screens: the night bar, the page's name in it, one filled button
+    {
+      const T = await open(base + '/teacher');
+      const p = T.page;
+      const bar = await p.evaluate(() => { const m = document.querySelector('.masthead'), cs = getComputedStyle(m), root = getComputedStyle(document.documentElement), h1 = document.getElementById('t-title');
+        const hex = (c) => { const x = document.createElement('i'); x.style.color = c; document.body.appendChild(x); const v = getComputedStyle(x).color; x.remove(); return v; };
+        return { bg: cs.backgroundColor, night: hex(root.getPropertyValue('--night').trim()), h1In: m.contains(h1), h1Color: getComputedStyle(h1).color, onNight: hex(root.getPropertyValue('--on-night').trim()), h: Math.round(m.getBoundingClientRect().height),
+          h1Face: getComputedStyle(h1).fontFamily.indexOf('Bricolage') >= 0, intro: !document.getElementById('t-intro').hidden && document.getElementById('t-intro').getClientRects().length > 0, brand: document.querySelector('.masthead .eyebrow').textContent,
+          brandApp: document.getElementById('t-brand-app').getBoundingClientRect().width, body: getComputedStyle(document.body).backgroundColor, desk: hex(root.getPropertyValue('--desk').trim()),
+          card: (() => { const c = getComputedStyle(document.getElementById('signin')); return { r: c.borderTopLeftRadius, bg: c.backgroundColor, edge: c.borderTopWidth, shadow: c.boxShadow !== 'none' }; })(), sheet: hex(root.getPropertyValue('--sheet').trim()) }; });
+      ok('teacher look: the header is Trail\'s night top bar (one row, at most 64 px) with the page\'s name in it in the heading face, on the lavender desk; the cards are the sheet with an edge, 22 px corners and a shadow',
+        bar.bg === bar.night && bar.h1In && bar.h1Color === bar.onNight && bar.h <= 64 && bar.h1Face && bar.body === bar.desk && bar.card.bg === bar.sheet && bar.card.r === '22px' && bar.card.edge === '1px' && bar.card.shadow, JSON.stringify(bar));
+      ok('teacher look: on the first screen the bar reads "Algebra Step Checker", then "Teacher app" once (the words "· Teacher app" stay for a screen reader), and the two lines about the app are under the bar',
+        bar.brand === 'Algebra Step Checker · Teacher app' && bar.brandApp <= 1 && bar.intro, JSON.stringify({ brand: bar.brand, w: bar.brandApp, intro: bar.intro }));
+      const f0 = await filled(p);
+      ok('teacher look: the sign-in screen has one filled button, "Sign in"', f0.join() === 'si-go', f0.join());
+      await p.click('#btn-make');
+      await p.waitForSelector('#made-code');
+      const f1 = await filled(p);
+      ok('teacher look: the new class\'s screen has one filled button, "Copy the code and key" (the thing to do first; the review\'s checks follow it on)', f1.join() === 'made-copy', f1.join());
+      errors.push(...T.errors);
+      await T.ctx.close();
+      // the first screens' words on what is behind them, in light and in dark: the bar, the cards, the teacher's tinted box
+      for (const dark of [false, true]) {
+        const C = await open(base + '/teacher', { dark });
+        const c0 = await contrastOf(C.page, ['#t-title', '.masthead .eyebrow', '#t-student-app', '#t-lede', '#t-for', '#t-student-url', '#signin-title', '#signin .t-sub', 'label[for="si-code"]', '#si-code-note', '#si-show', '#si-go', '#make-title', '#t-gate .t-facts li', '#btn-make',
+          '#t-links-title', '#maker-title', '#mk .t-sub', '#lk-print summary', '.mk-label', '#t-unit .mk-pick', '#lk-title', '.lk-kinds legend', '.lk-kind label', '#cc-title', '.cc-intro', '#use-title', '#t-foot-line', '#t-foot-more summary']);
+        await C.page.click('#btn-make');
+        await C.page.waitForSelector('#made-code');
+        const c1 = await contrastOf(C.page, ['#made-title', '#t-made-only', '.t-cred dt', '#made-code', '#made-key', '#made-save', '.t-keep .field-note', '#made-copy', 'label[for="private-link"]', '#private-link', '#private-link-note', '#t-made-students', '#made-code-students', '#t-link-label', '#student-link', '#student-link-copy', '.t-box--students > .field-note', '#open-dashboard']);
+        const low = c0.concat(c1).filter((x) => x.c === null || x.c < 4.5);
+        ok('teacher look (' + (dark ? 'dark' : 'light') + '): on the sign-in screen and the new class\'s screen every kind of text reads at 4.5:1 or more on what is behind it, the teacher\'s tinted box too (' + (c0.length + c1.length) + ' places)', low.length === 0, JSON.stringify(low));
+        errors.push(...C.errors);
+        await C.ctx.close();
+      }
+    }
+
+    // ---- B. the dashboard at 1366 x 768: the band, the totals, what the first window shows
+    {
+      const T = await dash(W);
+      const p = T.page;
+      await p.waitForSelector('#t-mistakes');
+      let v = await top(p);
+      // (a server on this machine also shows one line saying students can't open its address; a school's HTTPS server does not)
+      ok('teacher look, dashboard (1366 x 768): one compact band holds the class code (as large as the totals, 48 px or more), the students\' link with "Copy link" and the days; it is at most 200 px tall without the line about a local server, and ends within the first 320 px with it',
+        v.inBand && v.codeText === W.code && v.code.h >= 48 && v.band.b <= 320 && v.band.h - (v.warn ? v.warn.h + 16 : 0) <= 200 && v.link.w >= 400 && v.periods.length === 4 && v.periods.every((b) => b.b <= v.band.b), JSON.stringify({ band: v.band, code: v.code, link: v.link }));
+      ok('teacher look, dashboard: the class code and the students\' link are both in the top 200 px, the code at the band\'s left edge and "Copy link" beside the link',
+        v.code.b <= 200 && v.link.b <= 200 && v.code.x < v.link.x && v.copy.x >= v.link.r && Math.abs(v.copy.y + v.copy.h / 2 - (v.link.y + v.link.h / 2)) <= 4, JSON.stringify({ code: v.code, link: v.link, copy: v.copy }));
+      ok('teacher look, dashboard: the totals are one full-width row right under the band (three in a row, as wide as the page\'s column, within 32 px of the band)',
+        v.tile.length === 3 && v.tile.every((t) => t.y === v.tile[0].y) && Math.abs(v.tiles.w - v.main.w) <= 1 && v.tiles.y - v.band.b <= 32 && v.tiles.y >= v.band.b, JSON.stringify({ tiles: v.tiles, main: v.main, band: v.band }));
+      ok('teacher look, dashboard: the first window shows data: the totals end above 450 px and the mistakes table starts in the window (finding teacher-app-2: the totals started at 506)',
+        v.tiles.b <= 450 && v.mistakes && v.mistakes.y < v.win.h - 100, JSON.stringify({ tiles: v.tiles, mistakes: v.mistakes }));
+      ok('teacher look, dashboard: "Read a card code" is the first thing after the totals in the page\'s order, right under them and in the first window; the tables follow it, then "Plan the next class"',
+        v.order.next === 'cc-panel' && v.order.tilesCc && v.order.ccData && v.order.dataPlan && v.order.ccPlan && v.cc.y - v.tiles.b <= 32 && v.cc.y < v.win.h - 100, JSON.stringify({ order: v.order, cc: v.cc, tiles: v.tiles }));
+      ok('teacher look, dashboard (wide): the tables are the left column and the two tools the right one, both starting right under the totals, neither over the other',
+        v.data.x === v.main.x && v.cc.x >= v.data.r && Math.abs(v.cc.y - v.data.y) <= 1 && v.plan.x === v.cc.x && v.plan.y >= v.cc.b && v.cc.r === v.main.r, JSON.stringify({ data: v.data, cc: v.cc, plan: v.plan, main: v.main }));
+      ok('teacher look, dashboard: one filled button, "Copy link"', v.filled.join() === 'student-link-copy', v.filled.join());
+      // a small laptop (1024 x 768): the same two columns, the right one narrower, the first window still showing data
+      await p.setViewportSize({ width: 1024, height: 768 });
+      await p.waitForFunction(() => document.getElementById('t-main').getBoundingClientRect().width < 1000);
+      const s = await top(p);
+      ok('teacher look, dashboard (1024 x 768): still two columns (the tables left, the tools right, 300 px or more), the totals one full-width row, the mistakes table in the first window, no page scroll sideways',
+        s.data.x === s.main.x && s.cc.x >= s.data.r && Math.abs(s.cc.y - s.data.y) <= 1 && s.cc.w >= 300 && s.data.w >= 560 && s.tile.every((t) => t.y === s.tile[0].y) && Math.abs(s.tiles.w - s.main.w) <= 1 && s.mistakes.y < s.win.h - 100 && await side(p) &&
+        await p.evaluate(() => { const w = document.querySelector('#t-problems').closest('.table-wrap'); return w.scrollWidth <= w.clientWidth + 1; }), JSON.stringify({ data: s.data, cc: s.cc, mistakes: s.mistakes, tiles: s.tiles }));
+      await p.setViewportSize({ width: 1366, height: 768 });
+      await p.waitForFunction(() => document.getElementById('t-main').getBoundingClientRect().width > 1200);
+      const barD = await p.evaluate(() => ({ w: document.getElementById('t-brand-app').getBoundingClientRect().width, h1: document.getElementById('t-title').textContent, intro: document.getElementById('t-intro').hidden }));
+      ok('teacher look, dashboard: the bar says "· Teacher app" beside the class, and the two lines about the app step aside', barD.w > 20 && barD.h1 === 'Class ' + W.code && barD.intro, JSON.stringify(barD));
+      // "Copy link" copies the students' link
+      await p.click('#student-link-copy');
+      await p.waitForFunction(() => document.getElementById('student-link-copy').textContent === 'Copied');
+      ok('teacher look, dashboard: "Copy link" copies the students\' link', (await p.evaluate(() => navigator.clipboard.readText())) === base + '/?class=' + W.code);
+
+      // ---- C. "Plan the next class": there whatever days are shown, each part saying which days it reads
+      const plan = async () => p.evaluate(() => { const t = (id) => { const e = document.getElementById(id); return e ? e.textContent : null; };
+        return { title: t('plan-title'), tag: document.getElementById('plan-title') ? document.getElementById('plan-title').tagName : null, rt: !!document.querySelector('#t-plan #rt'), rtTag: document.getElementById('rt-title') ? document.getElementById('rt-title').tagName : null, rtSub: t('rt-sub'), rtFew: t('rt-few'),
+          items: Array.from(document.querySelectorAll('#rt .rt-item')).map((e) => e.dataset.mistake), labelTag: (document.querySelector('#rt .rt-label') || {}).tagName, warm: !!document.querySelector('#t-plan #warm'), warmTag: document.getElementById('warm-title') ? document.getElementById('warm-title').tagName : null,
+          warmSub: t('warm-sub'), warmNone: t('warm-none'), btn: !!document.getElementById('btn-warm'), pressed: (document.querySelector('.t-filter .tab[aria-pressed="true"]') || {}).id }; });
+      const seen = {};
+      for (const per of ['today', 'yesterday', '7', '30']) {
+        await p.click('#period-' + per);
+        await p.waitForFunction((id) => document.getElementById(id).getAttribute('aria-pressed') === 'true', 'period-' + per);
+        seen[per] = await plan();
+      }
+      const first = seen.today;
+      ok('teacher look, "Plan the next class": on the page in every view (Today, the last practice day, 7 and 30 days), an h2 with its two parts as h3 ("What to reteach tomorrow", "A warm-up for the next class") and each mistake an h4',
+        Object.keys(seen).every((k) => seen[k].title === 'Plan the next class' && seen[k].tag === 'H2' && seen[k].rt && seen[k].rtTag === 'H3' && seen[k].warm && seen[k].warmTag === 'H3' && seen[k].labelTag === 'H4' && seen[k].pressed === 'period-' + k), JSON.stringify(seen));
+      ok('teacher look, "Plan the next class": what to reteach reads the last 7 days whatever days the tables show (the same list in every view, its words naming "the last 7 days"; finding teacher-app-3: it showed in the 7-day view only)',
+        first.items.length >= 2 && first.items[0] === 'distribute-negative' && Object.keys(seen).every((k) => JSON.stringify(seen[k].items) === JSON.stringify(first.items) && / in the last 7 days/.test(seen[k].rtSub)), JSON.stringify(Object.keys(seen).map((k) => [k, seen[k].items, seen[k].rtSub])));
+      ok('teacher look, "Plan the next class": the warm-up says it reads the last practice day, with its date, and "Make a warm-up link" is there in every view (it was under "Last practice day" only)',
+        Object.keys(seen).every((k) => seen[k].btn && /picked from the last practice day \([A-Z][a-z]{2}, [A-Z][a-z]{2} \d+\)\.$/.test(seen[k].warmSub)), JSON.stringify(Object.keys(seen).map((k) => [k, seen[k].btn, seen[k].warmSub])));
+      await p.click('#period-today');
+      await p.waitForFunction(() => document.getElementById('period-today').getAttribute('aria-pressed') === 'true');
+      await p.click('#btn-warm');
+      await p.waitForSelector('#warm-link');
+      const wl = await p.evaluate(() => ({ link: document.getElementById('warm-link').value, why: document.getElementById('warm-why').textContent, focus: document.activeElement && document.activeElement.id, finish: document.getElementById('warm-finish').textContent,
+        large: !!document.getElementById('warm-large'), es: !!document.getElementById('warm-es'), inPlan: !!document.querySelector('#t-plan #warm #warm-link'), all: document.getElementById('warm').textContent }));
+      ok('teacher look, the warm-up link from the Today view: a link to the student page with the class code and a set of problems, the reason in words, the focus on its heading',
+        wl.inPlan && wl.link.indexOf(base + '/?class=' + W.code + '&set=') === 0 && /came up in \d+ of \d+ problems started on /.test(wl.why) && wl.focus === 'warm-title', JSON.stringify(wl).slice(0, 500));
+      ok('teacher look, the warm-up box: no hand-edited "&from=" in its words (it points at "Start at problem"), and only the options the student page reads (Spanish; no "Large text" on the full page)',
+        !/&from=|from=/.test(wl.all) && /“Start at problem”/.test(wl.finish) && wl.es && !wl.large, JSON.stringify({ finish: wl.finish, es: wl.es, large: wl.large }));
+      ok('teacher look, dashboard with the warm-up made: still one filled button', (await filled(p)).join() === 'student-link-copy', (await filled(p)).join());
+
+      // ---- D. headings: no level skipped, each on the system's scale
+      const heads = await p.evaluate(() => Array.from(document.querySelectorAll('h1, h2, h3, h4, h5, h6')).filter((e) => e.getClientRects().length).map((e) => ({ l: Number(e.tagName[1]), px: Math.round(parseFloat(getComputedStyle(e).fontSize)), t: e.textContent.slice(0, 40), face: getComputedStyle(e).fontFamily.indexOf('Bricolage') >= 0 })));
+      const skips = heads.filter((x, i) => i && x.l > heads[i - 1].l + 1);
+      const sizes = { 1: 18, 2: 22, 3: 18, 4: 16 };   // (the h1 names the class in the bar; the band under it shows the code large)
+      ok('teacher look, headings: one h1, no level skipped down the page, and every h2 is 22 px, h3 18 px, h4 16 px (the system\'s scale; the bar\'s h1 is 18 px on a dashboard)', heads.filter((x) => x.l === 1).length === 1 && skips.length === 0 && heads.every((x) => sizes[x.l] === x.px),
+        JSON.stringify({ skips, off: heads.filter((x) => sizes[x.l] !== x.px) }));
+
+      // ---- E. the foot: what is kept and who should see the screen, said once, then the rest behind a fold
+      const foot = await p.evaluate(() => { const f = document.querySelector('footer.t-foot'), d = document.getElementById('t-foot-more'), b = document.getElementById('t-board');
+        return { lines: Array.from(f.children).filter((e) => e.tagName === 'P' && e.getClientRects().length).map((e) => e.textContent), open: d.open, sum: d.querySelector('summary').textContent, h: Math.round(f.getBoundingClientRect().height), inside: Array.from(d.querySelectorAll('p')).map((e) => e.textContent.slice(0, 40)),
+          board: b.textContent, boardLast: b === document.getElementById('t-main').lastElementChild, lineH: Math.round(parseFloat(getComputedStyle(b).lineHeight)), bH: Math.round(b.getBoundingClientRect().height) }; });
+      ok('teacher look, the foot: the note about who should see this screen is the last thing of the dashboard, in full, on one row, and says what is kept (so the footer\'s own line steps aside)', foot.boardLast && foot.lines.length === 0 && foot.bH <= foot.lineH + 2 && /^This page is for your screen, not the board\. No names, accounts or student work are kept/.test(foot.board) && /the address is your private link\.$/.test(foot.board), JSON.stringify(foot));
+      ok('teacher look, the foot: the rest (the answers and the teacher view, how long totals are kept) is behind a closed "More about answers and privacy"; under 100 px in all (it was two paragraphs)',
+        !foot.open && foot.sum === 'More about answers and privacy' && foot.inside.length === 2 && foot.h <= 100, JSON.stringify(foot));
+      await p.focus('#t-foot-more summary');
+      await p.keyboard.press('Enter');
+      ok('teacher look, the foot: the fold opens by keyboard and still says never to share an address with teacher=1 in it', await p.evaluate(() => document.getElementById('t-foot-more').open && /Never share an address that has teacher=1 in it\./.test(document.getElementById('t-foot-more').textContent)));
+
+      // ---- F. the days: the chosen one is marked by more than color
+      const tabs = await p.evaluate(() => Array.from(document.querySelectorAll('.t-filter .tab')).map((e) => { const cs = getComputedStyle(e); return { id: e.id, on: e.getAttribute('aria-pressed') === 'true', w: Number(cs.fontWeight), tick: getComputedStyle(e, '::before').content, h: Math.round(e.getBoundingClientRect().height), shadow: cs.boxShadow !== 'none' }; }));
+      ok('teacher look, the days: the chosen one is bold with a tick and a doubled edge (aria-pressed says it too), the others are not; each is 44 px tall',
+        tabs.filter((t) => t.on).length === 1 && tabs.every((t) => t.h >= 44 && (t.on ? (t.w >= 700 && /✓/.test(t.tick) && t.shadow) : (t.w < 700 && !/✓/.test(t.tick)))), JSON.stringify(tabs));
+      ok('teacher look, dashboard (1366 px): no page scroll sideways', await side(p));
+      const stored = await p.evaluate(() => ({ l: localStorage.length, s: sessionStorage.length, c: document.cookie }));
+      ok('teacher look: nothing stored in the browser', stored.l === 0 && stored.s === 0 && stored.c === '', JSON.stringify(stored));
+      await p.screenshot({ path: path.join(SHOTS, 'teacher-look-dashboard-1366.png') });
+      errors.push(...T.errors);
+      await T.ctx.close();
+    }
+
+    // ---- G. the empty class: it leads with the words and the link, the totals under the band, no hole
+    for (const vp of [{ width: 1366, height: 768 }, { width: 390, height: 844 }]) {
+      const T = await dash(E, { viewport: vp });
+      const p = T.page;
+      const v = await top(p);
+      ok('teacher look, an empty class (' + vp.width + ' px): the band leads with "No practice counted today yet" over the class code and the students\' link, in the first window',
+        v.leadTitle === 'No practice counted today yet' && v.leadIn && v.lead.y < 200 && v.link.b < v.win.h && v.codeText === E.code, JSON.stringify({ lead: v.lead, title: v.leadTitle, link: v.link }));
+      ok('teacher look, an empty class (' + vp.width + ' px): the totals are still one full-width row right under the band (0, 0 and a dash), and the first card under them starts at the page\'s left edge (finding teacher-app-10: an empty left column)',
+        v.values.join('|') === '0|0|–' && v.tile.every((t) => t.y === v.tile[0].y) && Math.abs(v.tiles.w - v.main.w) <= 1 && v.tiles.y - v.band.b <= 32 && v.cc.x === v.main.x && v.cc.y - v.tiles.b <= 32 && !v.data, JSON.stringify({ tiles: v.tiles, cc: v.cc, main: v.main }));
+      if (vp.width >= 1000) ok('teacher look, an empty class (wide): "Read a card code" and "Plan the next class" sit side by side and fill the row', Math.abs(v.plan.y - v.cc.y) <= 1 && v.plan.x > v.cc.r && v.plan.r === v.main.r, JSON.stringify({ cc: v.cc, plan: v.plan }));
+      const pl = await p.evaluate(() => ({ few: (document.getElementById('rt-few') || {}).textContent, none: (document.getElementById('warm-none') || {}).textContent, btn: !!document.getElementById('btn-warm') }));
+      ok('teacher look, an empty class (' + vp.width + ' px): "Plan the next class" is there and each part says in one line why it has nothing yet',
+        pl.few === 'No mistakes came up in the last 7 days, so there is nothing to reteach yet.' && pl.none === 'A warm-up link is made from the last day with practice before today. There is no such day yet.' && !pl.btn, JSON.stringify(pl));
+      ok('teacher look, an empty class (' + vp.width + ' px): one filled button, "Copy link"; no page scroll sideways', v.filled.join() === 'student-link-copy' && await side(p), v.filled.join());
+      await p.click('#period-yesterday');
+      await p.waitForFunction(() => document.getElementById('empty-title').textContent === 'No earlier practice day yet');
+      ok('teacher look, an empty class (' + vp.width + ' px): "Last practice day" says there is no earlier day yet, in the same place', (await top(p)).leadIn);
+      errors.push(...T.errors);
+      await T.ctx.close();
+    }
+
+    // ---- H. a phone (390 x 844, dark) and a tablet (800 x 1100): one column, the totals in the first window
+    for (const vp of [{ width: 390, height: 844, dark: true }, { width: 800, height: 1100 }]) {
+      const T = await dash(W, { viewport: { width: vp.width, height: vp.height }, dark: vp.dark });
+      const p = T.page;
+      await p.waitForSelector('#t-mistakes');
+      const v = await top(p);
+      ok('teacher look (' + vp.width + ' px): the totals are three in one row as wide as the page\'s column, right under the band and inside the first window (finding teacher-app-2: at 767 of 844 on a phone, with the tables far below)',
+        v.tile.length === 3 && v.tile.every((t) => t.y === v.tile[0].y) && Math.abs(v.tiles.w - v.main.w) <= 1 && v.tiles.y - v.band.b <= 32 && v.tiles.b <= v.win.h, JSON.stringify({ tiles: v.tiles, band: v.band, win: v.win }));
+      ok('teacher look (' + vp.width + ' px): one column in the page\'s order: the totals, "Read a card code", the tables, then "Plan the next class", each as wide as the column; the mistakes table starts within two windows',
+        v.cc.y >= v.tiles.b && v.data.y >= v.cc.b && v.plan.y >= v.data.b && v.mistakes.y < 2 * v.win.h && [v.cc, v.plan, v.data].every((b) => b.x === v.main.x && Math.abs(b.w - v.main.w) <= 1), JSON.stringify({ cc: v.cc, plan: v.plan, data: v.data }));
+      ok('teacher look (' + vp.width + ' px): the class code and the students\' link are in the first window; no page scroll sideways', v.code.b < v.win.h && v.link.b < v.win.h && await side(p), JSON.stringify({ code: v.code, link: v.link }));
+      // every control a finger presses is 44 px tall (a checkbox or a radio by its row)
+      const small = await p.evaluate(() => Array.from(document.querySelectorAll('#t-page button, #t-page a.btn, #t-page select, #t-page input:not([type="checkbox"]):not([type="radio"]), #t-page textarea, #t-page summary, #t-page .lk-kind, #t-page .mk-check'))
+        .filter((e) => e.getClientRects().length).map((e) => ({ id: e.id || e.className || e.tagName, h: Math.round(e.getBoundingClientRect().height) })).filter((x) => x.h < 44));
+      ok('teacher look (' + vp.width + ' px): every button, field, fold and choice row on the dashboard is at least 44 px tall', small.length === 0, JSON.stringify(small));
+      const cs = await contrastOf(p, ['#t-title', '.masthead .eyebrow', '#t-student-app', '#t-signout', '#t-code-label', '#t-class-code', '#t-link-label', '#student-link', '#student-link-copy', '#period-today', '#period-7', '#btn-refresh', '#t-updated', '#t-screen-note',
+        '.t-tile__value', '.t-tile__label', '#cc-title', '.cc-intro', '#plan-title', '#rt-title', '#rt-sub', '.rt-label', '.rt-count', '.rt-ask', '.rt-warm-box summary', '#rt-print', '#rt-print-note', '#warm-sub', '#btn-warm', '#mistakes-title', '.t-mis .t-sub',
+        '#t-mistakes thead th', '#t-mistakes tbody th', '.t-bar-value', '#t-problems .t-topic', '#t-problems .t-slip', '#paths-title', '#t-paths-share', '#t-links-title', '#maker-title', '#lk-title', '#lk-class-note', '#lk-make', '#lk-print summary', '#t-how summary', '#btn-delete', '#t-board', '#t-foot-more summary']);
+      const low = cs.filter((x) => x.c === null || x.c < 4.5);
+      ok('teacher look (' + vp.width + ' px, ' + (vp.dark ? 'dark' : 'light') + '): every kind of text on the dashboard reads at 4.5:1 or more on what is behind it (' + cs.length + ' places)', low.length === 0, JSON.stringify(low));
+      if (vp.width === 390) await p.screenshot({ path: path.join(SHOTS, 'teacher-look-dashboard-390-dark.png') });
+      errors.push(...T.errors);
+      await T.ctx.close();
+    }
+
+    // ---- I. narrow and large: 320 px with letters 8% wider (another machine's fonts), and Extra large text at 390 px
+    for (const c of [{ tag: '320 px, letters 8% wider', vp: { width: 320, height: 640 }, css: '* { letter-spacing: .08em !important; }' }, { tag: '390 px, Extra large text', vp: { width: 390, height: 844 }, xl: true }]) {
+      const T = await open(base + '/teacher', { viewport: c.vp, init: c.xl ? 'document.addEventListener("DOMContentLoaded", function () { document.documentElement.setAttribute("data-text", "xl"); });' : null });
+      const p = T.page;
+      if (c.css) await p.addStyleTag({ content: c.css });
+      const fits = () => p.evaluate(() => {
+        const out = [];
+        // a box that holds a code, a link or a number: its words are inside it, and it is inside its card
+        ['#t-class-code', 'p#student-link', '.t-tile__value', '.t-tile__label', '#made-code', '#made-code-students', '#made-key', '#t-title', '.t-filter .tab', '.btn', '#t-updated'].forEach((sel) => Array.from(document.querySelectorAll(sel)).forEach((e) => {
+          if (!e.getClientRects().length) return;
+          const b = e.getBoundingClientRect(), host = e.closest('.t-tile, .panel, .t-plan, .masthead') || document.getElementById('t-main'), hb = host.getBoundingClientRect();
+          if (e.scrollWidth > e.clientWidth + 1 || b.right > hb.right + 1 || b.left < hb.left - 1) out.push((e.id || sel) + ' ' + Math.round(b.left) + '-' + Math.round(b.right) + ' in ' + Math.round(hb.left) + '-' + Math.round(hb.right) + ' sw ' + e.scrollWidth + '/' + e.clientWidth);
+        }));
+        Array.from(document.querySelectorAll('input[type="text"], input[type="password"], select, textarea')).forEach((e) => { if (!e.getClientRects().length) return; const b = e.getBoundingClientRect(); if (b.right > innerWidth - 15 || b.left < 15) out.push((e.id || e.tagName) + ' ' + Math.round(b.left) + '-' + Math.round(b.right)); });
+        return { out, side: document.documentElement.scrollWidth <= innerWidth };
+      });
+      // every control a finger presses is 44 px tall (a checkbox or a radio by its row)
+      const small = () => p.evaluate(() => Array.from(document.querySelectorAll('#t-page button, #t-page a.btn, #t-page select, #t-page input:not([type="checkbox"]):not([type="radio"]), #t-page textarea, #t-page summary, #t-page .lk-kind, #t-page .mk-check'))
+        .filter((e) => e.getClientRects().length).map((e) => ({ id: e.id || e.className || e.tagName, h: Math.round(e.getBoundingClientRect().height) })).filter((x) => x.h < 44));
+      let f = await fits(), sm = await small();
+      ok('teacher look (' + c.tag + '): the sign-in screen has no page scroll sideways, nothing leaves its box, and every button, field and fold is at least 44 px tall', f.side && f.out.length === 0 && sm.length === 0, JSON.stringify({ f, sm }));
+      await p.click('#btn-make');
+      await p.waitForSelector('#made-code');
+      f = await fits(); sm = await small();
+      ok('teacher look (' + c.tag + '): the new class\'s screen: the code and the key stay inside their card, no page scroll sideways, every button and field at least 44 px tall', f.side && f.out.length === 0 && sm.length === 0, JSON.stringify({ f, sm }));
+      await p.evaluate((h) => { window.location.hash = h; }, dashOf(W).split('#')[1]);
+      await p.waitForSelector('#t-mistakes');
+      f = await fits();
+      const t3 = await p.evaluate(() => Array.from(document.querySelectorAll('#t-tiles > .t-tile')).map((e) => Math.round(e.getBoundingClientRect().top)));
+      ok('teacher look (' + c.tag + '): the dashboard: the class code, the link, the days and the three totals (still in one row) stay inside their boxes, no page scroll sideways', f.side && f.out.length === 0 && t3.length === 3 && t3.every((y) => y === t3[0]), JSON.stringify({ f, t3 }));
+      await p.screenshot({ path: path.join(SHOTS, 'teacher-look-' + (c.xl ? 'xl-390' : 'wide-letters-320') + '.png'), fullPage: true });
+      errors.push(...T.errors);
+      await T.ctx.close();
+    }
+
+    // ---- J. "Start at problem": the link the student page really starts at that problem (no hand-edited &from=)
+    {
+      const T = await dash(W, { viewport: { width: 1366, height: 900 } });
+      const p = T.page;
+      const unit = TDATA.units.find((u) => u[0] === 'linear-equations'), order = Object.keys(TDATA.problems);
+      const listOf = (skill) => order.filter((id) => TDATA.problems[id][2] === skill).map((id, i) => ({ id, i })).sort((a, b) => TDATA.problems[a.id][3] - TDATA.problems[b.id][3] || TDATA.problems[a.id][4] - TDATA.problems[b.id][4] || a.i - b.i).map((x) => x.id);
+      const skill = unit[2].find((id) => listOf(id).length >= 6), list = listOf(skill);
+      const beside = await p.evaluate(() => { const a = document.getElementById('mk').getBoundingClientRect(), b = document.getElementById('lk').getBoundingClientRect(); return Math.abs(a.top - b.top) <= 1 && b.left >= a.right; });
+      await p.click('#t-unit-' + unit[0]);
+      await p.click('#t-skill-' + skill);
+      await p.waitForSelector('#t-from');
+      const m0 = await p.evaluate(() => ({ title: document.getElementById('maker-title').tagName, label: document.querySelector('label[for="t-from"]').textContent, opts: Array.from(document.getElementById('t-from').options).map((o) => o.value), val: document.getElementById('t-from').value,
+        note: document.getElementById('t-from-note').textContent, link: document.getElementById('t-set-link').value, large: !!document.getElementById('t-large'), example: !!document.getElementById('t-example'), es: !!document.getElementById('t-es'),
+        halves: (() => { const h = Array.from(document.querySelectorAll('#mk .mk-half')).map((e) => e.getBoundingClientRect()); return h.length === 2 && h[1].left >= h[0].right && Math.abs(h[0].top - h[1].top) <= 1; })(), group: document.getElementById('t-links-title').tagName, lk: document.getElementById('lk-title').tagName }));
+      ok('teacher look, "Make a link to one skill": a "Start at problem" list, 1 to the number of problems (' + list.length + '), starting at 1; the link opens the skill',
+        m0.label === 'Start at problem' && m0.opts.length === list.length && m0.opts[0] === '1' && m0.val === '1' && m0.link === base + '/?class=' + W.code + '&skill=' + skill && /^Students start at problem 1\./.test(m0.note), JSON.stringify(m0).slice(0, 500));
+      ok('teacher look, the link makers: two tools with names apart, parts (h3) of "Links for students" (h2), side by side on a wide screen; with a skill picked the first one\'s problems and its link sit side by side; only the options the full student page reads are offered (Spanish; not "Large text" or "A worked example first")',
+        m0.title === 'H3' && m0.lk === 'H3' && m0.group === 'H2' && beside && m0.halves && m0.es && !m0.large && !m0.example, JSON.stringify(m0).slice(0, 400));
+      // tick the first five, start at 3: the link holds problems 3 to 5
+      for (const id of list.slice(0, 5)) await p.check('#t-p-' + id);
+      await p.selectOption('#t-from', '3');
+      await p.waitForFunction(() => /^The link opens problems 3 to 5/.test(document.getElementById('t-from-note').textContent));
+      const m1 = await p.evaluate(() => ({ opts: document.getElementById('t-from').options.length, note: document.getElementById('t-from-note').textContent, link: document.getElementById('t-set-link').value, open: document.getElementById('t-open-student').getAttribute('href'),
+        path: document.getElementById('t-path').textContent, focus: document.activeElement && document.activeElement.id, dash: document.getElementById('t-dash-set').value }));
+      ok('teacher look, "Start at problem" 3 of 5 ticked: the link holds problems 3, 4 and 5 (no from=, which the full page does not read), the words say which are left out, and the focus stays on the list',
+        m1.opts === 5 && m1.note === 'The link opens problems 3 to 5 of the 5. Problems 1 to 2 are left out.' && m1.link === base + '/?class=' + W.code + '&set=' + list.slice(2, 5).join(',') && !/from=/.test(m1.link) && m1.focus === 't-from', JSON.stringify(m1));
+      ok('teacher look, "Start at problem": "Open it as a student" opens the same problems without the class code, the pick path names problems 3 to 5, and the dashboard link for the set keeps all five in order',
+        m1.open === base + '/?set=' + list.slice(2, 5).join(',') && /→ problems 3 to 5/.test(m1.path) && /→ problemas 3 a 5/.test(m1.path) && m1.dash.indexOf('&set=' + list.slice(0, 5).join(',')) > 0, JSON.stringify(m1));
+      // the student page opens exactly those problems, the first one on the sheet
+      const S = await serverPage(browser, m1.link, { teacher: false });
+      await S.page.waitForSelector('#tab-link');
+      const got = await S.page.$$eval('#topic-body .problem-btn', (bs) => bs.map((b) => b.getAttribute('data-id')));
+      ok('teacher look, "Start at problem": a student who opens the link gets problems 3, 4 and 5 under "From your teacher", problem 3 on the sheet',
+        JSON.stringify(got) === JSON.stringify(list.slice(2, 5)) && await S.page.$eval('#topic-body .problem-btn', (b) => b.getAttribute('aria-pressed') === 'true'), JSON.stringify(got));
+      errors.push(...S.errors);
+      await S.ctx.close();
+      // untick all: the whole skill from problem 2 on, as many as a link holds
+      for (const id of list.slice(0, 5)) await p.uncheck('#t-p-' + id);
+      await p.selectOption('#t-from', '2');
+      await p.waitForFunction(() => /^The link opens problems 2 to/.test(document.getElementById('t-from-note').textContent));
+      const m2 = await p.evaluate(() => ({ note: document.getElementById('t-from-note').textContent, link: document.getElementById('t-set-link').value }));
+      const sent = list.slice(1, 1 + LCFG.maxSet);
+      ok('teacher look, "Start at problem" 2 with nothing ticked: the link holds the skill\'s list from problem 2 on (at most ' + LCFG.maxSet + ')',
+        m2.link === base + '/?class=' + W.code + '&set=' + sent.join(',') && m2.note.indexOf('The link opens problems 2 to ' + (1 + sent.length) + ' of the ' + list.length + '. Problem 1 is left out') === 0, JSON.stringify(m2));
+      await p.click('#t-skill-' + unit[2].find((id) => id !== skill && listOf(id).length));
+      await p.waitForFunction(() => document.getElementById('t-from') && document.getElementById('t-from').value === '1');
+      ok('teacher look, "Start at problem": another skill starts at problem 1 again', true);
+      ok('teacher look, the link maker in use (1366 px): one filled button on the page, no page scroll sideways', (await filled(p)).join() === 'student-link-copy' && await side(p), (await filled(p)).join());
+      errors.push(...T.errors);
+      await T.ctx.close();
+    }
+
+    // ---- K. the quiet 45 s refresh, through the new layout: the browser's clock is moved, the server has new counts
+    {
+      const T = await dash(W, { clock: true });
+      const p = T.page;
+      await p.waitForSelector('#t-mistakes');
+      const asked = [];
+      p.on('request', (q) => { if (/\/api\/class\/[A-Z0-9]+\/totals$/.test(q.url())) asked.push(q.url()); });
+      const before = await p.$$eval('.t-tile__value', (els) => els.map((e) => e.textContent));
+      await p.fill('#cc-input', 'ABCD');                       // something half typed in "Read a card code"
+      await p.evaluate(() => { document.querySelector('#rt details').open = true; document.getElementById('t-status').textContent = ''; window.__ccNode = document.getElementById('cc-panel'); window.__tiles = document.getElementById('t-tiles'); });
+      await p.focus('#cc-input');
+      await post(W.code, { problem: 'lin-1', outcome: 'finished', path: 'clean' });
+      await post(W.code, { problem: 'lin-1', outcome: 'finished', path: 'clean' });
+      server.classes.flush();
+      await p.clock.runFor(46000);
+      await p.waitForFunction((b) => Array.from(document.querySelectorAll('.t-tile__value')).map((e) => e.textContent).join('|') !== b, before.join('|'));
+      const q = await p.evaluate(() => ({ values: Array.from(document.querySelectorAll('.t-tile__value')).map((e) => e.textContent), focus: document.activeElement && document.activeElement.id, typed: document.getElementById('cc-input').value, fold: document.querySelector('#rt details').open,
+        said: document.getElementById('t-status').textContent, sameCc: window.__ccNode === document.getElementById('cc-panel'), sameTiles: window.__tiles === document.getElementById('t-tiles'), standIns: document.querySelectorAll('[data-keep="stand-in"]').length,
+        ccAfterTiles: !!(document.getElementById('t-tiles').compareDocumentPosition(document.getElementById('cc-panel')) & Node.DOCUMENT_POSITION_FOLLOWING), plan: !!document.querySelector('#t-plan #rt'), updated: document.getElementById('t-updated').textContent, dim: document.getElementById('t-body').classList.contains('is-loading') }));
+      ok('teacher look, the quiet refresh: after 45 s the page asks for the totals once and shows the new counts in place (2 more problems finished)', asked.length === 1 && Number(q.values[0]) === Number(before[0]) + 2 && q.sameTiles && !q.dim && /updates by itself$/.test(q.updated), JSON.stringify({ before, q, asked: asked.length }));
+      ok('teacher look, the quiet refresh: the focus, what was typed in "Read a card code" and an open "Warm-ups" fold stay, nothing is announced, and every part is where it was',
+        q.focus === 'cc-input' && q.typed === 'ABCD' && q.fold && q.said === '' && q.sameCc && q.standIns === 0 && q.ccAfterTiles && q.plan, JSON.stringify(q));
+      await p.click('#btn-pause');
+      await p.waitForFunction(() => document.getElementById('btn-pause').textContent === 'Resume updates');
+      asked.length = 0;
+      await p.clock.runFor(95000);
+      ok('teacher look, "Pause updates": no request for the totals while paused', asked.length === 0 && /updates paused$/.test(await text(p, '#t-updated')), String(asked.length));
+      errors.push(...T.errors);
+      await T.ctx.close();
+    }
+
+    // ---- L. the delete question: drawn apart from the go violet, and still one filled go button on the page
+    {
+      const m = await makeClass();
+      const T = await dash(m);
+      const p = T.page;
+      // a double click on "Delete all class data": the question opens where the button was, and the second click, which
+      // can land on "Yes, delete everything", deletes nothing
+      const deletes = [];
+      p.on('request', (q) => { if (q.method() === 'DELETE') deletes.push(q.url()); });
+      await p.dblclick('#btn-delete');
+      await p.waitForFunction(() => !!document.getElementById('btn-delete') || !!document.getElementById('btn-delete-yes'));
+      await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+      const still = await fetch(base + '/api/class/' + m.code);
+      ok('teacher look, "Delete all class data": a double click does not delete the class (no delete is asked of the server; the class and its dashboard are still there)',
+        deletes.length === 0 && still.status === 200 && (await text(p, '#t-title')) === 'Class ' + m.code && !(await p.$('#deleted-title')), JSON.stringify({ deletes, status: still.status }));
+      // by keyboard, so the pointer is over neither button (Cancel first if the question is still open)
+      if (await p.$('#btn-delete-no')) { await p.focus('#btn-delete-no'); await p.keyboard.press('Enter'); await p.waitForSelector('#btn-delete'); }
+      await p.focus('#btn-delete');
+      await p.keyboard.press('Enter');
+      await p.waitForSelector('#btn-delete-yes');
+      const row = await p.evaluate(() => { const no = document.getElementById('btn-delete-no').getBoundingClientRect(), yes = document.getElementById('btn-delete-yes').getBoundingClientRect(); return no.left < yes.left || no.bottom <= yes.top; });
+      ok('teacher look, "Delete all class data": the question shows Cancel first, then "Yes, delete everything"', row);
+      const d = await p.evaluate(() => { const y = getComputedStyle(document.getElementById('btn-delete-yes')), root = getComputedStyle(document.documentElement);
+        const hex = (c) => { const x = document.createElement('i'); x.style.color = c; document.body.appendChild(x); const v = getComputedStyle(x).color; x.remove(); return v; };
+        return { bg: y.backgroundColor, ink: hex(root.getPropertyValue('--ink').trim()), go: hex(root.getPropertyValue('--go').trim()), warn: hex(root.getPropertyValue('--warn').trim()), focus: document.activeElement && document.activeElement.id }; });
+      ok('teacher look, "Delete all class data": "Yes, delete everything" is filled in the reading ink (not the go violet, not amber), Cancel has the focus, and "Copy link" is still the one filled go button',
+        d.bg === d.ink && d.bg !== d.go && d.bg !== d.warn && d.focus === 'btn-delete-no' && (await filled(p)).join() === 'student-link-copy', JSON.stringify(d));
+      await p.click('#btn-delete-yes');
+      await p.waitForSelector('#deleted-title');
+      ok('teacher look, the deleted screen: no filled button', (await filled(p)).length === 0, (await filled(p)).join());
+      errors.push(...T.errors);
+      await T.ctx.close();
+    }
+    ok('teacher look: no page errors', errors.length === 0, errors.join(' | '));
+  } finally {
+    await new Promise((r) => server.close(r));
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 // Ideas step 4: "What to reteach tomorrow" on the teacher dashboard (src/reteach.js, scripts/reteach-data.js): in the
 // 7-day view, above the mistakes table, the top 3 mistake types of the class totals (each in at least `minEach`
 // problems), each with the catalog's label, how many problems it came up in, its question as asked at the board and,
@@ -15248,7 +16036,7 @@ async function reteachChecks(browser) {
   const sq = (t) => String(t).replace(/<=/g, '≤').replace(/>=/g, '≥').replace(/\*/g, '·').replace(/sqrt\(/g, '√(').replace(/[−–]/g, '-').replace(/[\^_()]/g, '').replace(/\s+/g, '');
   const warmText = (it) => it.text + (it.choices || []).join('');
   // exactly what each place shows, built from the data: a card on the screen, a type on the board's page, a type in the key
-  const cardWant = (id, n) => label(id) + 'Came up in ' + n + ' problem' + (n === 1 ? '' : 's') + '.' + 'Ask: ' + RD[id].ask + 'Warm-ups (' + RD[id].items.length + ')' + RD[id].items.map(warmText).join('');
+  const cardWant = (id, n) => label(id) + n + ' problem' + (n === 1 ? '' : 's') + ' in the last 7 days' + 'Ask: ' + RD[id].ask + 'Warm-ups (' + RD[id].items.length + ')' + RD[id].items.map(warmText).join('');
   const boardWant = (id, i) => (i + 1) + '. ' + RD[id].name + RD[id].ask + RD[id].items.map(warmText).join('');
   const keyWant = (id, i) => (i + 1) + '. ' + label(id) + 'Ask: ' + RD[id].ask +
     RD[id].items.map((it) => it.answer + (it.story ? ' (or an equivalent ' + (/[<>≤≥]/.test(it.answer) ? 'inequality' : 'equation') + ')' : '')).join('');
@@ -15258,9 +16046,14 @@ async function reteachChecks(browser) {
     const rt = document.getElementById('rt');
     if (!rt) return null;
     const txt = (e) => (e ? e.textContent : '');
-    return { title: txt(rt.querySelector('h2')), headingTag: rt.querySelector('h2').tagName, few: txt(rt.querySelector('#rt-few')), sub: txt(rt.querySelector('#rt-sub')),
-      before: !!document.getElementById('t-mistakes') && !!(rt.compareDocumentPosition(document.getElementById('t-mistakes')) & Node.DOCUMENT_POSITION_FOLLOWING),
-      items: Array.from(rt.querySelectorAll('.rt-item')).map((li) => ({ id: li.dataset.mistake, label: txt(li.querySelector('h3')), count: txt(li.querySelector('.rt-count')),
+    // (step R9: the box is a part of "Plan the next class", so its heading is an h3 and each mistake an h4; it is in the
+    // page's order after the tables, on a wide screen beside them)
+    const head = rt.querySelector('#rt-title'), plan = document.getElementById('t-plan');
+    return { title: txt(head), headingTag: head.tagName, few: txt(rt.querySelector('#rt-few')), sub: txt(rt.querySelector('#rt-sub')),
+      inPlan: !!plan && plan.contains(rt) && txt(plan.querySelector('h2')) === 'Plan the next class',
+      after: !!document.getElementById('t-mistakes') && !!(document.getElementById('t-mistakes').compareDocumentPosition(rt) & Node.DOCUMENT_POSITION_FOLLOWING),
+      beside: !!document.getElementById('t-data') && rt.getBoundingClientRect().left >= document.getElementById('t-data').getBoundingClientRect().right && rt.getBoundingClientRect().top < document.getElementById('t-data').getBoundingClientRect().bottom,
+      items: Array.from(rt.querySelectorAll('.rt-item')).map((li) => ({ id: li.dataset.mistake, label: txt(li.querySelector('h4')), count: txt(li.querySelector('.rt-count')),
         ask: txt(li.querySelector('.rt-ask')), warm: Array.from(li.querySelectorAll('.rt-warm > li')).map((x) => x.textContent),
         open: li.querySelector('details.rt-warm-box').open, summary: txt(li.querySelector('details.rt-warm-box > summary')),
         warmName: li.querySelector('.rt-warm').getAttribute('aria-labelledby').split(' ').map((id) => txt(document.getElementById(id))).join(' '), all: li.textContent })),
@@ -15314,10 +16107,10 @@ async function reteachChecks(browser) {
     await page.click('#period-7'); await page.waitForSelector('#rt');   // the 7-day view (since the merge the dashboard opens on Today, version 1's K25)
     const home = await page.evaluate(() => ({ title: document.title, href: String(location.href) }));
     const b = await box(page);
-    ok('reteach: the box is in the 7-day view, above the mistakes table, its heading an h2 like the panels\'', !!b && b.title === 'What to reteach tomorrow' && b.headingTag === 'H2' && b.before, JSON.stringify(b && { t: b.title, before: b.before }));
+    ok('reteach: the box is in "Plan the next class" (step R9), beside the tables on this wide screen and after them in the page\'s order, its heading an h3 under the section\'s h2', !!b && b.title === 'What to reteach tomorrow' && b.headingTag === 'H3' && b.inPlan && b.after && b.beside, JSON.stringify(b && { t: b.title, tag: b.headingTag, inPlan: b.inPlan, after: b.after, beside: b.beside }));
     ok('reteach: the top 3 mistake types of the last 7 days, most first, the tie by label; not "Other or unclear" though it came up most, not last week\'s exponent slips',
       JSON.stringify(b.items.map((x) => x.id)) === JSON.stringify(want), JSON.stringify(b.items.map((x) => x.id)));
-    ok('reteach: each with the catalog\'s label and how many problems it came up in', b.items.every((x) => x.label === label(x.id) && x.count === 'Came up in ' + counts[x.id] + ' problems.'), JSON.stringify(b.items.map((x) => [x.label, x.count])));
+    ok('reteach: each with the catalog\'s label and how many problems it came up in', b.items.every((x) => x.label === label(x.id) && x.count === counts[x.id] + ' problems in the last 7 days'), JSON.stringify(b.items.map((x) => [x.label, x.count])));
     ok('reteach: each with its question as asked at the board (a question that points at a student\'s line has its board question: never "the new line" or "the line before")',
       b.items.every((x) => x.ask === 'Ask: ' + RD[x.id].ask && RD[x.id].ask === R.ask(D.mistakeById(x.id).question, require('../scripts/reteach-data.js').ASK[x.id]) && !/[{}]|new line|line before/.test(x.ask) && /^Ask: [A-Z]/.test(x.ask)) &&
         b.items.find((x) => x.id === 'combine-unlike').ask === 'Ask: Which terms are like terms? Are the terms you put together the same kind?', JSON.stringify(b.items.map((x) => x.ask)));
@@ -15428,9 +16221,13 @@ async function reteachChecks(browser) {
       JSON.stringify({ mid, late }));
     ok('reteach: printing changed no history (Back still leaves the dashboard as before)', (await page.evaluate(() => history.length)) === back.len);
 
-    // the 30-day view: no box (it is about the last 7 days); the table has last week's exponent slips too
+    // the 30-day view (step R9: the box is always on the page and still reads the last 7 days): the same three, never
+    // the exponent slips of ten days ago, which the 30-day table does count
     await page.click('#period-30');
-    ok('reteach: the 30-day view has no box, and its table counts the older slips', !(await page.$('#rt')) && (await text(page, '#t-mistakes')).includes(label('exponent-rules')));
+    await page.waitForFunction(() => document.getElementById('period-30').getAttribute('aria-pressed') === 'true');
+    const b30 = await box(page);
+    ok('reteach: in the 30-day view the box is still there and still reads the last 7 days (the same three, the same words), while the table counts the older slips', !!b30 && JSON.stringify(b30.items.map((x) => x.id)) === JSON.stringify(want) && b30.sub === SUB &&
+      b30.items.every((x) => x.id !== 'exponent-rules') && (await text(page, '#t-mistakes')).includes(label('exponent-rules')), JSON.stringify(b30 && { items: b30.items.map((x) => x.id), sub: b30.sub }));
     await page.click('#period-7');
     await page.click('#period-7'); await page.waitForSelector('#rt');   // the 7-day view (since the merge the dashboard opens on Today, version 1's K25)
     await page.click('#btn-refresh');
@@ -15797,17 +16594,19 @@ async function pacingChecks(browser) {
       const opts = await tp.$$eval('#lk-unit option', (os) => os.map((o) => [o.value, o.textContent]));
       ok('maker: "Unit (optional)" is a labeled picker of every unit, "No unit" first', (await tp.$eval('label[for="lk-unit"]', (l) => l.textContent)) === 'Unit (optional)' &&
         JSON.stringify(opts) === JSON.stringify([['', 'No unit']].concat(LMD.units.map((u) => [u.id, u.name]))) && await tp.$eval('#lk-unit', (s) => s.getAttribute('aria-describedby') === 'lk-unit-note'), JSON.stringify(opts));
+      await tp.check('#lk-kind-skill');   // (since step R9's review the panel starts on "A standard")
       await tp.selectOption('#lk-skill', 'lin-distribute');
       await tp.selectOption('#lk-unit', 'quadratics');
       await tp.click('#lk-make');
       await tp.waitForSelector('#lk-link');
       ok('maker: the panel\'s words name a unit, and the Unit note is short', (await text(tp, '#lk .t-sub')).includes('The link holds problems or a unit only, never anything about a student.') &&
-        (await text(tp, '#lk-unit-note')) === 'Students’ suggested practice follows this unit. Nothing is locked. Leave the skill empty for a link that only sets the unit.', [await text(tp, '#lk .t-sub'), await text(tp, '#lk-unit-note')]);
+        (await text(tp, '#lk-unit-note')) === 'Students’ suggested practice follows this unit. Nothing is locked.', [await text(tp, '#lk .t-sub'), await text(tp, '#lk-unit-note')]);
       ok('maker: a skill and a unit give ?skill=…&unit=…, and the summary names the unit and says only students who open it follow it', (await tp.inputValue('#lk-link')) === base + '/?skill=lin-distribute&unit=quadratics' &&
         (await text(tp, '#lk-summary')).includes('Students’ suggested practice follows the unit “Quadratics”.') && (await text(tp, '#lk-summary')).includes('Only students who open this link follow the unit.'),
         [await tp.inputValue('#lk-link'), await text(tp, '#lk-summary')]);
-      // a unit alone, by keyboard: the skill set back to none
-      await tp.selectOption('#lk-skill', '');
+      // a unit alone, by keyboard: its own choice, "A unit only" (step R9's review; it was a skill set back to none), which
+      // keeps the unit picked
+      await tp.check('#lk-kind-unit');
       ok('maker: a change takes the old link away', !(await tp.$('#lk-link')));
       await tp.focus('#lk-make');
       await tp.keyboard.press('Enter');
@@ -15823,10 +16622,15 @@ async function pacingChecks(browser) {
       await tp.waitForSelector('#lk-error');
       ok('maker: "Problems from the app" with none pasted and a unit: its own line, no link', (await text(tp, '#lk-error')) === 'Paste at least one problem id or link first.' && !(await tp.$('#lk-link')), await text(tp, '#lk-error'));
       await tp.check('#lk-kind-skill');
+      await tp.selectOption('#lk-skill', '');
+      await tp.click('#lk-make');
+      await tp.waitForSelector('#lk-error');
+      ok('maker: "One skill" with none picked, even with a unit: "Pick a skill first.", no link', (await text(tp, '#lk-error')) === 'Pick a skill first.' && !(await tp.$('#lk-link')), await text(tp, '#lk-error'));
+      await tp.check('#lk-kind-unit');
       await tp.selectOption('#lk-unit', '');
       await tp.click('#lk-make');
       await tp.waitForSelector('#lk-error');
-      ok('maker: no unit and no skill: "Pick a skill first."', (await text(tp, '#lk-error')) === 'Pick a skill first.');
+      ok('maker: "A unit only" with none picked: "Pick a unit first."', (await text(tp, '#lk-error')) === 'Pick a unit first.');
       // on a class's dashboard, the summary says to share this link in place of the join link at the top
       await tp.click('#btn-make');
       await tp.waitForSelector('#made-code');
@@ -16041,19 +16845,22 @@ async function linksPlusChecks(browser) {
     ok('links-plus class: typed problems in the address, no page errors', S4.errors.length === 0, S4.errors.join(' | '));
     await S4.ctx.close();
 
-    // 5. "Make a link for my class" on the teacher page
+    // 5. "Make a link to a standard, a worksheet or a unit" on the teacher page (its name since step R9's review)
     const T = await serverPage(browser, base + '/teacher');
     const tp = T.page;
     await T.ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: base });
     await tp.waitForSelector('#lk');
-    ok('maker: the panel and its heading are on the teacher page', (await text(tp, '#lk-title')).trim() === 'Make a link for my class' && (await text(tp, '#lk')).includes('never anything about a student'));
+    ok('maker: the panel and its heading are on the teacher page', (await text(tp, '#lk-title')).trim() === 'Make a link to a standard, a worksheet or a unit' && (await text(tp, '#lk')).includes('never anything about a student'));
     const cdnNow = (pg) => pg.evaluate(() => ({ asked: performance.getEntriesByType('resource').some((e) => /cdn\.jsdelivr\.net/.test(e.name)) || !!document.querySelector('script[src*="jsdelivr"]'), math: !!window.math, engine: !!window.StepCheck }));
     ok('maker: the teacher page loads no code from the CDN until "My own worksheet" is picked', JSON.stringify(await cdnNow(tp)) === JSON.stringify({ asked: false, math: false, engine: false }), await cdnNow(tp));
-    ok('maker: the kinds are one column, "Make the link" the panel\'s main button', await tp.evaluate(() => { const ks = [...document.querySelectorAll('.lk-kind')].map((k) => k.getBoundingClientRect()); return ks.length === 4 && ks.every((r, i) => !i || r.top >= ks[i - 1].bottom - 1) && ks.every((r) => Math.abs(r.left - ks[0].left) < 1); }) &&
-      await tp.$eval('#lk-make', (b) => b.classList.contains('btn--primary')));
+    // (step R9: one filled button on a screen, "Sign in" here and "Copy link" on a dashboard, so the panel's own button is outlined)
+    ok('maker: the kinds are one column, "Make the link" the panel\'s own button (outlined: the screen\'s one filled button is "Sign in")', await tp.evaluate(() => { const ks = [...document.querySelectorAll('.lk-kind')].map((k) => k.getBoundingClientRect()); return ks.length === 5 && ks.every((r, i) => !i || r.top >= ks[i - 1].bottom - 1) && ks.every((r) => Math.abs(r.left - ks[0].left) < 1); }) &&
+      await tp.$eval('#lk-make', (b) => b.classList.contains('btn--ghost') && !b.classList.contains('btn--primary') && getComputedStyle(b).borderTopWidth === '2px') &&
+      (await tp.$$eval('.btn--primary', (bs) => bs.filter((b) => b.getClientRects().length).map((b) => b.id))).join() === 'si-go');
     const unlabeled = async () => tp.$$eval('#lk input, #lk select, #lk textarea', (els) => els.filter((e) => !(e.id && document.querySelector('label[for="' + e.id + '"]'))).map((e) => e.id || e.name));
     ok('maker: every control has a label', (await unlabeled()).length === 0, await unlabeled());
-    // a skill
+    // a skill (the last choice, no longer the one picked at first)
+    await tp.check('#lk-kind-skill');
     await tp.selectOption('#lk-skill', 'lin-distribute');
     await tp.click('#lk-make');
     await tp.waitForSelector('#lk-link');
@@ -16064,7 +16871,7 @@ async function linksPlusChecks(browser) {
     await tp.click('#lk-copy');
     await tp.waitForFunction(() => /Copied/.test(document.getElementById('lk-copy-msg').textContent));
     ok('maker: Copy link copies the link', (await tp.evaluate(() => navigator.clipboard.readText())) === base + '/?skill=lin-distribute');
-    // a standard, by keyboard: the arrow keys move between the kinds
+    // a standard, by keyboard: the arrow keys move between the kinds (from the last one round to the first)
     await tp.focus('#lk-kind-skill');
     await tp.keyboard.press('ArrowDown');
     await tp.waitForSelector('#lk-standard');
@@ -20704,7 +21511,8 @@ let browser;
   // E2E_ONLY=classes: section 3b alone, the class totals from making a class to deleting it
   if (process.env.E2E_ONLY === 'classes') { await classTotalsChecks(browser); await finish(); return; }
   // E2E_ONLY=teacher-app: the Teacher app (December 2026): sign-in with a class code and key, the new class's screen, Sign out
-  if (process.env.E2E_ONLY === 'teacher-app') { await teacherAppChecks(browser); await finish(); return; }
+  if (process.env.E2E_ONLY === 'teacher-app') { await teacherAppChecks(browser); await teacherReviewChecks(browser); await finish(); return; }
+  if (process.env.E2E_ONLY === 'teacher-look') { await teacherLookChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'brief') { await briefChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'small') { await smallChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'measure') { await measureChecks(browser); await finish(); return; }
@@ -26930,6 +27738,10 @@ let browser;
   await reteachChecks(browser);
   await cardCodeChecks(browser);
   await teacherAppChecks(browser);
+  await teacherReviewChecks(browser);
+
+  // "Trail", step R9: the Teacher app's look and layout
+  await teacherLookChecks(browser);
   await saveLineChecks(browser);
   await learnChecks(browser);
   await briefChecks(browser);

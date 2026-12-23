@@ -2951,64 +2951,234 @@ a { color: var(--go-ink); }
 .page--app .rg-bar > .trail { flex: none; }
 @media (min-height: 30rem) { .page--app #regents[data-phase="mc"] .rg-bar { position: sticky; top: 0; z-index: 5; margin-inline: calc(-1 * var(--sheet-pad)) calc(-1 * var(--sheet-end)); padding: var(--space-2) var(--sheet-end) var(--space-2) var(--sheet-pad); background: var(--sheet); } }
 
-:root { --chart-1: var(--ok); }
-.t-main { display: flex; flex-direction: column; gap: 1.25rem; min-width: 0; }
-.t-facts { margin: 0; padding-left: 1.2rem; color: var(--ink-2); display: flex; flex-direction: column; gap: .3rem; }
-.t-sub { color: var(--ink-2); font-size: var(--t-xs); margin-top: -.5rem; }
+:root { --chart-1: var(--neutral); --chart-2: var(--ok); }
+.page--teacher { max-width: 80rem; gap: var(--gap-3); padding-block: 0 var(--space-7); }
+.page--teacher h1, .page--teacher h2, .page--teacher h3, .page--teacher h4 { font-family: var(--font-heading); font-weight: 700; letter-spacing: -.01em; line-height: 1.2; margin: 0; color: var(--ink); }
+.page--teacher h2 { font-size: var(--t-lg); }
+.page--teacher h3 { font-size: var(--t-md); }
+.page--teacher h4 { font-size: var(--t-sm); }
+.page--teacher a { color: var(--go-ink); }
+.page--teacher .masthead { flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); padding-block: var(--space-2);
+  background: var(--night); color: var(--on-night); border-image: linear-gradient(var(--night), var(--night)) fill 0 / 0 / 0 100vmax; }
+.page--teacher .masthead__top { display: contents; }
+.page--teacher .masthead .eyebrow { order: 1; letter-spacing: 0; text-transform: none; font-family: var(--font-body); font-weight: 600; font-size: var(--t-xs); color: var(--on-night-2); }
+.page--teacher .masthead__tools { order: 2; margin-left: auto; gap: var(--space-1); flex-wrap: nowrap; }
+.page--teacher .masthead h1 { order: 3; flex: 1 1 100%; min-width: 0; font-size: var(--t-lg); color: var(--on-night); overflow-wrap: anywhere; }
+@media (min-width: 40rem) {
+  .page--teacher .masthead h1 { order: 2; flex: 0 1 auto; }
+  .page--teacher .masthead__tools { order: 3; }
+}
+.page--teacher.is-dash .masthead h1 { font-size: var(--t-md); }
+.t-paper-title { display: none; }
+.t-brand-app { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+@media (min-width: 40rem) { .page--teacher.is-dash .t-brand-app { position: static; width: auto; height: auto; overflow: visible; clip: auto; } }
+.page--teacher .masthead .lang-btn, .page--teacher .masthead .btn.lang-btn { min-height: 44px; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-pill); background: none; box-shadow: none;
+  color: var(--on-night); font-size: var(--t-sm); font-weight: 700; text-decoration: none; }
+.page--teacher .masthead .lang-btn:hover:not([disabled]), .page--teacher .masthead .lang-btn:focus-visible { background: var(--night-pill); color: var(--on-night); text-decoration: none; }
+@media (forced-colors: active) {
+  .page--teacher .masthead { border-image: none; border-bottom: 1px solid CanvasText; }
+  .page--teacher .masthead .lang-btn, .page--teacher .masthead .btn.lang-btn { border: 1px solid ButtonText; }
+}
+.t-intro { display: flex; flex-direction: column; gap: var(--gap-1); }
+.t-intro .lede { color: var(--ink); max-width: 44rem; }
+.t-for { color: var(--ink-2); font-size: var(--t-sm); }
+.t-for a { font-weight: 700; text-decoration: underline; text-underline-offset: .18em; overflow-wrap: anywhere; }
+.page--teacher :is(.btn, summary, .tab, .mk-pick) { -webkit-tap-highlight-color: var(--go-soft); }
+.page--teacher .btn { border: 2px solid transparent; border-radius: var(--radius-pill); font-family: var(--font-body); font-size: var(--t-sm); font-weight: 700; line-height: 1.25; box-shadow: none; }
+.page--teacher .btn--primary { background: var(--go); border-color: var(--go); color: var(--on-go); padding: var(--space-2) var(--space-5); box-shadow: 0 3px 0 var(--go-edge); text-decoration: none; }
+.page--teacher .btn--primary:hover:not([disabled]) { background: var(--go-ink); border-color: var(--go-ink); filter: none; box-shadow: 0 3px 0 var(--go-edge); }
+.page--teacher .btn--ghost { background: var(--sheet); border: 2px solid var(--go); color: var(--go-ink); padding: var(--space-2) var(--space-4); text-decoration: none; }
+.page--teacher .btn--ghost:hover:not([disabled]) { background: var(--go-soft); border-color: var(--go); color: var(--go-ink); }
+.page--teacher .btn--quiet { background: transparent; border-color: transparent; color: var(--go-ink); padding: var(--space-2) var(--space-3); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .25em; }
+.page--teacher .btn--quiet:hover:not([disabled]), .page--teacher .btn--quiet:focus-visible { background: var(--go-soft); color: var(--go-ink); }
+.page--teacher .btn:active:not([disabled]) { filter: brightness(.88); }
+.page--teacher .btn--primary:active:not([disabled]) { box-shadow: 0 1px 0 var(--go-edge); }
+@media (prefers-reduced-motion: no-preference) { .page--teacher .btn--primary:active:not([disabled]) { transform: translateY(2px); } }
+.page--teacher .btn[disabled] { opacity: .55; cursor: not-allowed; box-shadow: none; }
+.page--teacher summary { color: var(--go-ink); font-weight: 700; border-radius: var(--radius-sm); cursor: pointer; }
+.page--teacher summary:hover { background: var(--go-soft); }
+.page--teacher summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.page--teacher summary { min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: var(--space-2); list-style: none; width: fit-content; max-width: 100%; padding: 0 var(--space-2) 0 0; margin: 0; }
+.page--teacher summary::-webkit-details-marker { display: none; }
+.page--teacher summary::before { content: ''; content: '' / ''; flex: none; width: 0; height: 0; margin: 0 var(--space-1) 0 0; border: 0; border-left: .4em solid currentColor; border-block: .28em solid transparent; border-radius: 0; transform: none; }
+.page--teacher details[open] > summary::before { transform: rotate(90deg); }
+@media (forced-colors: active) { .page--teacher summary::before { border-block-color: Canvas; border-left-color: CanvasText; } }
+.page--teacher .tab, .page--teacher .mk-pick { border: 1px solid var(--rule-strong); border-radius: var(--radius-pill); background: var(--sheet); color: var(--ink); font-size: var(--t-sm); font-weight: 600; min-height: 44px; padding: var(--space-1) var(--space-4); }
+.page--teacher .tab:hover:not([aria-pressed="true"]), .page--teacher .mk-pick:hover:not([aria-pressed="true"]) { border-color: var(--go); background: var(--go-soft); color: var(--ink); }
+.page--teacher .tab[aria-pressed="true"], .page--teacher .mk-pick[aria-pressed="true"] { border-color: var(--go); box-shadow: inset 0 0 0 1px var(--go); background: var(--go-soft); color: var(--ink); font-weight: 700; }
+.page--teacher .tab[aria-pressed="true"]::before { content: '✓' / ''; margin-right: var(--space-2); }
+@media (forced-colors: active) {
+  .page--teacher .btn--primary { box-shadow: none; }
+  .page--teacher .btn { transition: none; }
+  .page--teacher .tab[aria-pressed="true"], .page--teacher .mk-pick[aria-pressed="true"] { border: 2px solid Highlight; box-shadow: none; }
+}
+.page--teacher .t-btn-outline { background: var(--sheet); border: 2px solid var(--ink); color: var(--ink); padding: var(--space-2) var(--space-4); }
+.page--teacher .t-btn-outline:hover { background: var(--neutral-soft); }
+.page--teacher .t-btn-danger { background: var(--ink); border: 2px solid var(--ink); color: var(--sheet); padding: var(--space-2) var(--space-5); }
+.page--teacher .t-btn-danger:hover:not([disabled]) { background: var(--ink-2); border-color: var(--ink-2); }
+.t-main { display: flex; flex-direction: column; gap: var(--gap-3); min-width: 0; }
+.page--teacher .panel { --panel-pad: var(--space-5); background: var(--sheet); border: 1px solid var(--edge); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); gap: var(--gap-2); }
+@media (max-width: 40rem) { .page--teacher .panel { --panel-pad: var(--space-4); } }
+.page--teacher .step-title { font-size: var(--t-lg); }
+.page--teacher h3.step-title { font-size: var(--t-md); }
+.t-facts { margin: 0; padding-left: var(--space-5); color: var(--ink-2); display: flex; flex-direction: column; gap: var(--space-1); }
+.t-sub { color: var(--ink-2); font-size: var(--t-sm); margin-top: calc(-1 * var(--space-2)); }
 .t-empty { color: var(--ink-2); }
 .t-privacy { font-size: var(--t-xs); }
-.t-code { font-family: var(--font-body); font-weight: 700; font-size: var(--t-display); letter-spacing: .16em; line-height: 1.1; color: var(--ink); }
-.t-field { display: flex; flex-direction: column; gap: .35rem; min-width: 0; }
-.t-field label { font-weight: 700; color: var(--ink); }
-.t-copy-input { flex: 1 1 14rem; min-width: 0; border: 1px solid var(--rule); border-radius: var(--radius); padding: .55rem .7rem; background: var(--desk); font-size: var(--t-sm); color: var(--ink); text-overflow: ellipsis; }
-.t-keep { display: flex; flex-direction: column; gap: .55rem; background: var(--mark-soft); border-radius: 12px; padding: .85rem; }
+.t-group-title { font-size: var(--t-lg); }
+.t-code { font-family: var(--font-math); font-variant-numeric: tabular-nums slashed-zero; font-weight: 700; font-size: var(--t-display); letter-spacing: .16em; line-height: 1.1; color: var(--ink); }
+.t-field { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.t-field label { font-weight: 700; color: var(--ink); font-size: var(--t-sm); }
+.t-copy-input { flex: 1 1 14rem; min-width: 0; min-height: 44px; border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); background: var(--sheet-2); font-size: var(--t-sm); color: var(--ink); text-overflow: ellipsis; }
+.t-box { border: 1px solid var(--rule); border-radius: var(--radius); padding: var(--space-4); margin: 0; display: grid; gap: var(--space-2); min-width: 0; }
+.t-box h3, .t-box h4 { margin: 0; }
+.t-box:not(.t-box--students) { background: var(--teacher-soft); border-color: var(--edge); }
+.t-keep { display: flex; flex-direction: column; gap: var(--space-2); }
 .t-keep p { color: var(--ink); }
-.t-share-panel { padding-block: 1rem; }
-.t-filter { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
-.t-filter .tab[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--sheet); }
-.t-updated { margin-left: auto; font-size: var(--t-xs); color: var(--ink-3); }
-.t-body { display: flex; flex-direction: column; gap: 1.25rem; }
-.t-body > * { transition: opacity .2s; }
-.t-body.is-loading > :not(#cc-panel) { opacity: .55; }
-@media (prefers-reduced-motion: reduce) { .t-body > * { transition: none; } }
-.t-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(10.5rem, 100%), 1fr)); gap: .75rem; }
-.t-tile { background: var(--sheet); border: 1px solid var(--rule); border-radius: 14px; box-shadow: var(--shadow); padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .15rem; min-width: 0; }
-.t-tile__label { font-size: var(--t-xs); color: var(--ink-2); }
-.t-tile__value { font-family: var(--font-body); font-weight: 600; font-size: var(--t-display); line-height: 1.15; color: var(--ink); }
+.t-warn { margin: 0; padding: var(--space-1) var(--space-3); border-left: 3px solid var(--rule-strong); color: var(--ink); font-size: var(--t-sm); }
+.t-band { gap: var(--gap-2); padding-block: var(--space-4); }
+.t-lead { display: flex; flex-direction: column; gap: var(--space-1); }
+.t-lead p { color: var(--ink-2); font-size: var(--t-sm); }
+.t-join { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3) var(--space-6); align-items: start; }
+@media (min-width: 40rem) { .t-join { grid-template-columns: auto minmax(0, 1fr); } }
+.t-join__code, .t-join__way { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.t-join__label { font-size: var(--t-xs); font-weight: 700; color: var(--ink-2); }
+.t-code--band { white-space: nowrap; }
+.t-join__row { display: flex; align-items: center; gap: var(--space-3); min-width: 0; min-height: calc(var(--t-display) * 1.1); }
+.page--teacher .t-join__row .btn { flex: none; align-self: auto; }
+.t-join__link { flex: 0 1 auto; min-width: 0; max-width: 35rem; box-sizing: border-box; padding: var(--space-2) var(--space-3); border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); background: var(--sheet-2);
+  color: var(--ink); font-size: var(--t-lg); font-weight: 600; font-variant-numeric: slashed-zero; line-height: 1.3; overflow-wrap: anywhere; user-select: all; }
+.t-join__end { display: inline-block; max-width: 100%; }
+.t-copy-off:empty { display: none; }
+.t-copy-off { color: var(--ink); }
+@media (max-width: 40rem) {
+  .t-join__row { flex-direction: column; align-items: stretch; gap: var(--space-2); min-height: 0; }
+  .t-join__link { font-size: var(--t-sm); }
+}
+.t-filter { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); border-top: 1px solid var(--rule); padding-top: var(--space-3); }
+.t-days, .t-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-width: 0; }
+.t-filter .tab { max-width: 100%; }
+.t-meta { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; font-size: var(--t-xs); color: var(--ink-2); }
+.t-band { container: band / inline-size; }
+@container band (max-width: 71.99rem) { .t-meta { flex: 1 1 100%; margin-left: 0; flex-flow: row wrap; gap: 0 var(--space-4); } }
+@container band (max-width: 54.5rem) { .t-tools { margin-left: calc(-1 * var(--space-3)); } }
+@media (max-width: 30rem) {
+  .t-days { flex: 1 1 100%; }
+  .t-days .tab { flex: 1 1 auto; justify-content: center; text-align: left; padding-inline: var(--space-3); }
+  .t-day { display: flex; flex-direction: column; white-space: nowrap; }
+  .t-day__date { font-size: var(--t-xs); font-weight: 600; }
+  .t-day__sep { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
+}
+.t-body { display: flex; flex-direction: column; gap: var(--gap-3); min-width: 0; }
+.t-body > .t-tiles, .t-cols > .t-plan, .t-cols > .t-data { transition: opacity .2s; }
+.t-body.is-loading > .t-tiles, .t-body.is-loading .t-cols > .t-plan, .t-body.is-loading .t-cols > .t-data { opacity: .55; }
+@media (prefers-reduced-motion: reduce) { .t-body > .t-tiles, .t-cols > .t-plan, .t-cols > .t-data { transition: none; } }
+.t-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: var(--sheet); border: 1px solid var(--edge); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); }
+.t-tile { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-3); padding: var(--space-3) var(--space-5); min-width: 0; }
+.t-tile + .t-tile { border-left: 1px solid var(--rule); }
+.t-tile__value { font-family: var(--font-heading); font-weight: 700; font-size: var(--t-display); font-variant-numeric: tabular-nums lining-nums; line-height: 1.1; color: var(--ink); }
+.t-tile__words { display: flex; flex-direction: column; min-width: 0; }
+.t-tile__label { font-size: var(--t-sm); font-weight: 600; color: var(--ink); }
 .t-tile__note { font-size: var(--t-xs); color: var(--ink-3); }
+@media (max-width: 40rem) {
+  .t-tile { padding: var(--space-3) var(--space-2) var(--space-3) var(--space-3); align-items: flex-start; align-content: flex-start; }
+  .t-tile__value { font-size: var(--t-xl); }
+  .t-tile__label { font-size: var(--t-xs); }
+  .t-tile__note { display: none; }
+}
+.t-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap-3); align-items: start; min-width: 0; }
+.t-data { display: flex; flex-direction: column; gap: var(--gap-3); min-width: 0; }
+@media (min-width: 64rem) {
+  .t-cols { grid-template-columns: minmax(0, 1fr) 22rem; grid-template-rows: auto 1fr; }
+  .t-cols > #cc-panel { grid-column: 2; grid-row: 1; }
+  .t-cols > .t-plan { grid-column: 2; grid-row: 2; }
+  .t-cols:not(:has(> #cc-panel)) > .t-plan { grid-row: 1 / span 2; }
+  .t-cols > .t-data { grid-column: 1; grid-row: 1 / span 2; }
+}
+@media (min-width: 80rem) { .t-cols { grid-template-columns: minmax(0, 1fr) var(--side-w); } }
+@media (min-width: 56rem) {
+  .t-cols.t-cols--empty { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto; }
+  .t-cols.t-cols--empty > #cc-panel { grid-column: 1; grid-row: 1; }
+  .t-cols.t-cols--empty > .t-plan { grid-column: 2; grid-row: 1; }
+  .t-cols.t-cols--empty:not(:has(> #cc-panel)) > .t-plan { grid-column: 1 / -1; }
+}
+.t-plan { display: flex; flex-direction: column; gap: var(--gap-2); min-width: 0; background: var(--sheet); border: 1px solid var(--edge); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); padding: var(--space-5); }
+@media (max-width: 40rem) { .t-plan { padding: var(--space-4); } }
+.page--teacher .t-plan > .panel { --panel-pad: 0px; background: none; border: 0; border-top: 1px solid var(--rule); border-radius: 0; box-shadow: none; padding: var(--gap-2) 0 0; }
+.t-plan .t-warm > p, .t-plan .t-warm > ol, .t-plan .t-empty { font-size: var(--t-sm); }
+.t-plan .t-warm > ol { margin: 0; padding-left: var(--space-5); }
 .t-table { border-collapse: collapse; width: 100%; font-size: var(--t-sm); }
-.t-table th, .t-table td { text-align: left; padding: .55rem .5rem; border-bottom: 1px solid var(--rule); vertical-align: middle; }
-.t-table thead th { font-size: var(--t-xs); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); font-weight: 700; }
+.t-main .t-table, .t-main .t-table td, .t-main .t-table th, .t-main .t-problem { font-family: var(--font-body); font-variant-numeric: tabular-nums lining-nums; }
+.t-table th, .t-table td { text-align: left; padding: var(--space-2); border-bottom: 1px solid var(--rule); vertical-align: middle; }
+.t-table thead th { font-size: var(--t-xs); font-weight: 700; color: var(--ink-2); white-space: normal; }
 .t-table tbody th { font-weight: 400; color: var(--ink); overflow-wrap: break-word; }
+.t-table tbody tr:last-child > * { border-bottom: 0; }
 #t-problems tbody th { width: 14.5rem; min-width: 13rem; }
-#t-problems thead th { white-space: normal; }
 #t-problems .t-meter { width: 3.5rem; }
 #t-problems .t-num, #t-problems .t-share-col { width: 1%; }
-.t-table tbody tr:hover { background: var(--desk); }
-.t-table .t-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.t-problem { display: block; font-variant-numeric: tabular-nums; }
+.t-table tbody tr:hover { background: var(--sheet-2); }
+.t-table .t-num { text-align: right; white-space: nowrap; }
+.t-problem { display: block; }
 .t-topic { display: block; font-size: var(--t-xs); color: var(--ink-3); }
 .t-bar-cell { width: 42%; min-width: 7rem; }
-.t-bar-track { display: flex; align-items: center; gap: .5rem; }
-.t-bar { display: block; flex: none; height: 14px; min-width: 2px; background: var(--chart-1); border-radius: 0 4px 4px 0; }
-.t-bar-value { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--ink); }
+.t-bar-track { display: flex; align-items: center; gap: var(--space-2); }
+.t-bar { display: block; flex: none; height: var(--space-3); min-width: 2px; background: var(--chart-1); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+.t-bar-value { font-weight: 700; color: var(--ink); }
 .t-share { white-space: nowrap; }
-.t-share .t-num { display: inline-block; min-width: 2.6rem; margin-left: .5rem; text-align: right; font-variant-numeric: tabular-nums; }
-.t-meter { display: inline-block; vertical-align: middle; width: 4.5rem; height: 10px; border-radius: 999px; background: var(--go-soft); overflow: hidden; }
-.t-meter__fill { display: block; height: 100%; background: var(--chart-1); }
-.t-how summary { cursor: pointer; font-weight: 700; color: var(--ink); }
-.t-how[open] summary { margin-bottom: .2rem; }
-.rt-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: .75rem; }
-.rt-item { border: 1px solid var(--rule); border-radius: 14px; padding: .7rem 1rem; display: flex; flex-direction: column; gap: .3rem; min-width: 0; background: var(--sheet); overflow-wrap: break-word; }
-.rt-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .75rem; min-width: 0; }
-.rt-label { margin: 0; font-size: var(--t-md); line-height: 1.3; color: var(--ink); }
+.t-share .t-num { display: inline-block; min-width: 2.6rem; margin-left: var(--space-2); text-align: right; }
+.t-meter { display: inline-block; vertical-align: middle; width: 4.5rem; height: var(--space-2); border-radius: var(--radius-pill); background: var(--rule); overflow: hidden; }
+.t-meter__fill { display: block; height: 100%; background: var(--chart-2); }
+.t-slip { position: relative; color: var(--ink-2); }
+.t-slip--none { color: var(--ink-3); }
+.t-notyet { font-weight: 600; color: var(--ink-2); }
+.t-setno { font-weight: 700; }
+@media (forced-colors: active) {
+  .t-bar, .t-meter__fill { forced-color-adjust: none; background: CanvasText; }
+  .t-meter { forced-color-adjust: none; background: Canvas; border: 1px solid CanvasText; }
+}
+#t-problems-panel { container: problems / inline-size; }
+.t-rows { position: relative; }
+.t-row-word { display: none; }
+@container problems (max-width: 43.99rem) { .t-share-col { display: none; } }
+@container problems (max-width: 31.99rem) {
+  #t-problems, #t-problems tbody { display: block; }
+  #t-problems thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+  #t-problems thead .t-share-col { display: table-cell; }
+  #t-problems tbody tr { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-1) 0; padding: var(--space-3) 0; border-bottom: 1px solid var(--rule); }
+  #t-problems tbody tr:first-child { padding-top: 0; }
+  #t-problems tbody tr:last-child { border-bottom: 0; }
+  #t-problems.t-table tbody tr > * { display: block; width: auto; min-width: 0; padding: 0; border: 0; text-align: left; white-space: normal; overflow-wrap: anywhere; grid-column: 1 / -1; }
+  #t-problems.t-table tbody tr > td:empty { display: none; }
+  #t-problems.t-table tbody tr > .t-done { grid-column: 1; }
+  #t-problems.t-table tbody tr > .t-open { grid-column: 2; }
+  #t-problems .t-open::before { content: '\a0\b7\a0'; content: '\a0\b7\a0' / ''; }
+  #t-problems .t-row-word { display: inline; }
+  #t-problems .t-slip .t-row-word { font-weight: 700; color: var(--ink); }
+  #t-problems.t-table tbody tr > .t-share { display: flex; align-items: center; gap: var(--space-3); }
+  #t-problems .t-share .t-meter { flex: 1 1 auto; width: auto; max-width: 16rem; }
+  #t-problems .t-share .t-num { flex: none; width: auto; min-width: 3rem; margin: 0; text-align: left; }
+  #t-problems tbody .t-problem { font-weight: 600; }
+  #t-problems.t-table tbody tr > .t-slip--none { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
+}
+.t-paths { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-1); }
+.t-paths li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); }
+.t-paths__n { font-weight: 700; font-variant-numeric: tabular-nums; }
+.t-paths li, .t-paths__last { font-size: var(--t-sm); }
+.page--teacher .t-fold { padding-block: var(--space-2); gap: 0; }
+.page--teacher .t-fold[open] { padding-bottom: var(--space-5); }
+.page--teacher .t-fold > summary ~ * { margin-top: var(--space-2); }
+.t-fold > p, .t-fold > ol, .t-fold > ul { font-size: var(--t-sm); }
+.t-fold > .field-note { font-size: var(--t-xs); }
+.t-fold code { font-weight: 700; white-space: nowrap; }
+.rt-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--space-3); }
+.rt-item { border: solid var(--rule); border-width: 1px 0 0; padding: var(--space-3) 0 0; display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; overflow-wrap: break-word; }
+.rt-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); min-width: 0; }
+.page--teacher .rt-label { font-family: var(--font-body); font-size: var(--t-sm); letter-spacing: 0; line-height: 1.3; }
 .rt-count { font-size: var(--t-xs); color: var(--ink-2); }
-.rt-ask { color: var(--ink); }
-.rt-warm-box summary { cursor: pointer; font-weight: 700; font-size: var(--t-sm); color: var(--ink); width: fit-content; }
-.rt-warm-box[open] summary { margin-bottom: .3rem; }
-.rt-warm { margin: 0; padding-left: 1.4rem; display: flex; flex-direction: column; gap: .3rem; color: var(--ink); }
-.rt-choices { margin: .2rem 0 0; padding-left: 0; list-style: none; }
-.t-reteach .check-row { margin-top: .25rem; }
+.rt-ask { color: var(--ink); font-size: var(--t-sm); }
+.page--teacher .rt-warm-box > summary { font-size: var(--t-sm); }
+.rt-warm { margin: 0; padding-left: var(--space-5); display: flex; flex-direction: column; gap: var(--space-1); color: var(--ink); font-size: var(--t-sm); }
+.rt-choices { margin: var(--space-1) 0 0; padding-left: 0; list-style: none; }
 @media print {
   html.is-printing .print-sheet.rt-sheet { font-size: 15pt; }
   .rt-sheet h1 { font-size: 20pt; }
@@ -3019,162 +3189,141 @@ a { color: var(--go-ink); }
   .rt-sheet .rt-choices { margin: 2pt 0 0; padding-left: 0; list-style: none; }
   .rt-sheet .rt-choices li { margin: 0 0 2pt; }
 }
-.t-links { display: flex; flex-direction: column; gap: .9rem; min-width: 0; }
-.t-links .t-sub { margin-top: -.4rem; }
+.t-more { display: flex; flex-direction: column; gap: var(--gap-3); margin-top: var(--space-5); padding-top: var(--space-5); border-top: 1px solid var(--edge); min-width: 0; }
+.t-links-group { display: flex; flex-direction: column; gap: var(--gap-2); min-width: 0; }
+.t-links-pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap-3); align-items: start; min-width: 0; }
+.t-links-group { container: links / inline-size; }
+@container links (min-width: 75rem) {
+  .t-links-pair { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  .t-links-pair:has(> .is-picking) { grid-template-columns: minmax(0, 1fr); }
+}
+.lk-cols, .mk-halves { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr)); gap: var(--gap-2) var(--space-6); align-items: start; min-width: 0; }
+.lk-col, .mk-half { display: flex; flex-direction: column; gap: var(--gap-2); min-width: 0; }
+.lk-pick { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.t-links-group > .t-fold { margin-top: var(--space-2); }
+.t-links { display: flex; flex-direction: column; gap: var(--gap-2); min-width: 0; }
 .lk-kinds { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 0; min-width: 0; }
-.lk-kinds legend { font-weight: 700; color: var(--ink); padding: 0; margin-bottom: .35rem; }
-.lk-kind { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; }
-.lk-kind input { width: 1.15rem; height: 1.15rem; margin: 0; accent-color: var(--go); }
+.lk-kinds legend, .mk-problems legend, .page--teacher .mk-label { font-weight: 700; color: var(--ink); font-size: var(--t-sm); padding: 0; }
+.lk-kinds legend { margin-bottom: var(--space-1); }
+.lk-kind { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; font-size: var(--t-sm); }
+.lk-kind input, .page--teacher .mk-check input { width: 1.25rem; height: 1.25rem; margin: 0; flex: none; accent-color: var(--go); }
+.lk-kind input:not(:checked), .page--teacher .mk-check input:not(:checked) { appearance: none; -webkit-appearance: none; box-sizing: border-box; border: 2px solid var(--rule-strong); border-radius: 4px; background: var(--sheet); }
+.lk-kind input[type="radio"]:not(:checked) { border-radius: 50%; }
+.lk-kind input:not(:checked):hover, .page--teacher .mk-check input:not(:checked):hover:not([disabled]) { border-color: var(--go); background: var(--go-soft); }
+.page--teacher .mk-check input[disabled] { opacity: .55; }
+@media (forced-colors: active) { .lk-kind input:not(:checked), .page--teacher .mk-check input:not(:checked) { appearance: auto; -webkit-appearance: auto; } }
+.page--teacher .mk-check { align-items: center; min-height: 44px; margin: 0; font-size: var(--t-sm); }
+.page--teacher .mk-problems { border: 1px solid var(--rule); border-radius: var(--radius); padding: var(--space-2) var(--space-3); }
+.page--teacher .mk-opts { display: flex; flex-wrap: wrap; gap: 0 var(--space-5); }
+.page--teacher .mk-path { font-size: var(--t-sm); color: var(--ink-2); }
 .lk-select, .lk-text, .lk-class { width: 100%; max-width: 100%; min-width: 0; border: 1px solid var(--rule-strong); border-radius: var(--radius-sm);
-  padding: .55rem .7rem; background: var(--sheet); color: var(--ink); font: inherit; font-size: var(--t-sm); }
+  padding: var(--space-2) var(--space-3); background: var(--sheet); color: var(--ink); font: inherit; font-size: var(--t-sm); }
 .lk-select, .lk-class { min-height: 44px; }
 .lk-class { max-width: 14rem; text-transform: uppercase; }
 .lk-class::placeholder { text-transform: none; }
 .lk-text { resize: vertical; line-height: 1.45; }
-.lk-out { display: flex; flex-direction: column; gap: .55rem; min-width: 0; }
+.t-from { max-width: 6rem; }
+.lk-out { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
 .lk-out:empty { display: none; }
 .lk-left-title, .lk-summary { font-weight: 700; color: var(--ink); }
 .lk-left li, .lk-list li { overflow-wrap: anywhere; }
-.lk-list { margin: 0; padding-left: 1.6rem; color: var(--ink); }
-.t-danger { border-color: color-mix(in srgb, var(--warn) 45%, var(--rule)); }
-.t-btn-outline { background: transparent; border-color: var(--warn); color: var(--warn); }
-.t-btn-outline:hover { background: var(--warn-soft); }
-.t-btn-danger { background: var(--warn); border-color: var(--warn); color: var(--on-go); }
-.t-btn-danger:hover:not([disabled]) { filter: brightness(1.08); }
-@media (max-width: 30rem) {
-  .t-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
-  .t-tile { padding: .75rem; }
-  .t-tile__label { font-size: var(--t-xs); }
-  .t-tile__value { font-size: var(--t-xl); }
-  .t-tile__note { display: none; }
-  .t-bar-cell { width: 40%; min-width: 5.5rem; }
-  .t-table th, .t-table td { padding-inline: .35rem; }
-  .t-table tbody th, #t-problems tbody th { width: auto; min-width: 10.5rem; }
-  #t-problems .t-slip { min-width: 8rem; }
-  .t-share-col { display: none; }
-}
-.t-box { border: 1px solid var(--rule-strong); border-radius: 10px; padding: var(--space-3); margin: var(--space-3) 0; display: grid; gap: var(--space-2); }
-.t-box h3 { margin: 0; font-size: var(--t-md); }
-.t-warn { margin: 0; padding: var(--space-2) var(--space-3); border-left: 4px solid var(--warn); background: var(--warn-soft); color: var(--ink); border-radius: 6px; }
-.t-board { margin: 0 0 var(--space-3); }
-.t-slip { color: var(--ink-2); }
-.t-notyet { font-weight: 600; color: var(--ink-2); }
-.t-setno { font-weight: 600; }
-.t-answers > summary { cursor: pointer; font-weight: 600; min-height: 2.75rem; display: flex; align-items: center; }
+.lk-list { margin: 0; padding-left: var(--space-5); color: var(--ink); }
 .t-answer-list { margin: var(--space-2) 0; }
-.t-print[hidden] { display: none; }
-@media print {
-  .t-noprint, .t-filter > button:not([aria-pressed="true"]), .t-reteach .check-row, #rt-print-note { display: none !important; }
-  .t-filter .tab[aria-pressed="true"] { min-height: 0; padding: 0; border: 0; background: none; color: var(--ink); font-weight: 700; font-size: var(--t-sm); }
-  .t-tile, .panel { box-shadow: none; }
-  .t-table tbody tr, .rt-item, .t-tile { break-inside: avoid; }
-}
-@media print {
-  body.t-printing .page > *:not(.t-print) { display: none !important; }
-  body.t-printing .t-print { display: block !important; color: var(--ink); background: var(--sheet); }
-}
-.t-for { color: var(--ink-2); font-size: var(--t-xs); }
-.t-for a { color: var(--ink); font-weight: 700; text-decoration: underline; text-underline-offset: .18em; overflow-wrap: anywhere; }
-.t-gate { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr)); gap: 1.25rem; align-items: start; min-width: 0; }
-.t-signin { display: flex; flex-direction: column; gap: .9rem; min-width: 0; }
+.page--teacher .ho-card { background: var(--teacher-soft); border: 1px solid var(--edge); border-radius: var(--radius); box-shadow: none; font-size: var(--t-sm); }
+.page--teacher .cc-intro { margin-top: 0; }
+.page--teacher .cc-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.page--teacher .cc-card > *, .page--teacher .cc-card.ho-card > .field-note { grid-column: 1 / -1; }
+.page--teacher .cc-card > .ho-card__title { grid-column: 1; grid-row: 1; }
+.page--teacher .cc-card > #cc-clear { grid-column: 2; grid-row: 1; margin-right: calc(-1 * var(--space-3)); }
+.page--teacher .ho-short li[data-item="focus"] { background: var(--sheet); border: 1px solid var(--rule-strong); padding: var(--space-2) var(--space-3); }
+.t-gate { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr)); gap: var(--gap-3); align-items: start; min-width: 0; }
+.t-signin { display: flex; flex-direction: column; gap: var(--gap-2); min-width: 0; }
 .t-si-input { width: 100%; max-width: 100%; min-width: 0; min-height: 44px; box-sizing: border-box; border: 1px solid var(--rule-strong); border-radius: var(--radius-sm);
-  padding: .55rem .7rem; background: var(--sheet); color: var(--ink); font-size: var(--t-sm); }
-.t-si-code { max-width: 12rem; text-transform: uppercase; letter-spacing: .12em; font-weight: 700; }
+  padding: var(--space-2) var(--space-3); background: var(--sheet); color: var(--ink); font-size: var(--t-sm); }
+.t-si-code { max-width: 12rem; text-transform: uppercase; letter-spacing: .12em; font-weight: 700; font-variant-numeric: slashed-zero; }
 .t-si-row { flex-wrap: nowrap; }
 .t-si-row .t-si-key { flex: 1 1 auto; width: auto; font-family: var(--font-math); font-variant-numeric: slashed-zero; letter-spacing: .04em; }
 .t-si-row .t-si-show { flex: none; align-self: stretch; }
 .t-si-msg:empty { display: none; }
 .t-si-input[aria-invalid="true"] { border-color: var(--warn); border-width: 2px; }
-.t-cred { margin: 0; display: flex; flex-direction: column; gap: .6rem; min-width: 0; }
-.t-cred__row { display: flex; flex-direction: column; gap: .1rem; min-width: 0; }
+.t-cred { margin: 0; display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.t-cred__row { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 .t-cred dt { font-weight: 700; color: var(--ink-2); font-size: var(--t-xs); }
 .t-cred dd { margin: 0; min-width: 0; }
 .t-key { font-family: var(--font-math); font-variant-numeric: tabular-nums slashed-zero; font-weight: 700; font-size: var(--t-lg); letter-spacing: .06em; word-spacing: .3em;
-  color: var(--ink); background: var(--sheet); border: 2px dashed var(--rule-strong); border-radius: var(--radius-sm); padding: .35rem .6rem; overflow-wrap: anywhere; width: fit-content; max-width: 100%; box-sizing: border-box; }
+  color: var(--ink); background: var(--sheet); border: 2px dashed var(--rule-strong); border-radius: var(--radius-sm); padding: var(--space-1) var(--space-3); overflow-wrap: anywhere; width: fit-content; max-width: 100%; box-sizing: border-box; }
 .t-save { color: var(--ink); }
+.t-board { margin: 0; font-size: var(--t-xs); color: var(--ink-2); }
+.page--teacher .t-foot > #t-foot-line[hidden] { display: none; }
+.page--teacher .foot { gap: var(--space-1); border-top: 1px solid var(--edge); padding-top: var(--space-3); font-size: var(--t-xs); color: var(--ink-2); }
+.page--teacher .foot details { background: none; border: 0; border-radius: 0; box-shadow: none; padding: 0; }
+.page--teacher .foot summary { font-size: var(--t-xs); font-weight: 700; font-family: var(--font-body); color: var(--go-ink); }
+.page--teacher .foot details[open] { padding-bottom: 0; }
+.page--teacher .foot details[open] > p { max-width: 60rem; }
+@media (max-width: 30rem) {
+  .t-table th, .t-table td { padding-inline: var(--space-1); }
+  .t-bar-cell { width: 38%; min-width: 4.5rem; }
+}
+.t-print[hidden] { display: none; }
 @media print {
+  .t-noprint, .t-filter .tab:not([aria-pressed="true"]), .t-tools, .t-reteach .check-row, #rt-print-note, .rt-warm-box:not([open]) { display: none !important; }
+  .page--teacher.is-dash .masthead h1 { display: none; }
+  .page--teacher.is-dash .t-paper-title { display: block; order: 2; font-family: var(--font-heading); font-weight: 700; font-size: var(--t-lg); color: var(--ink); }
+  .page--teacher .t-filter { border-top: 0; padding-top: 0; }
+  .page--teacher .t-filter .tab[aria-pressed="true"] { min-height: 0; padding: 0; border: 0; box-shadow: none; background: none; color: var(--ink); font-weight: 700; font-size: var(--t-sm); }
+  .page--teacher .t-filter .tab[aria-pressed="true"]::before { content: none; }
+  .page--teacher .masthead { background: none; border-image: none; color: var(--ink); }
+  .page--teacher .masthead h1, .page--teacher .masthead .eyebrow { color: var(--ink); }
+  .t-tiles, .page--teacher .panel, .t-plan { box-shadow: none; }
+  .t-cols, .t-data { display: block; }
+  .page--teacher.is-dash .foot { display: none; }
+  .t-cols > * + *, .t-data > * + * { margin-top: var(--gap-2); }
+  .t-table tbody tr, .rt-item, .t-tile { break-inside: avoid; }
+  .t-bar, .t-meter, .t-meter__fill { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+@media print {
+  body.t-printing .page > *:not(.t-print) { display: none !important; }
+  body.t-printing .t-print { display: block !important; color: var(--ink); background: var(--sheet); }
   body.t-printing .t-print .t-key { border-color: currentColor; }
-}
-.t-paths { list-style: none; padding: 0; margin: .5rem 0; display: grid; gap: .25rem; }
-.t-paths__n { display: inline-block; min-width: 2.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-.t-paths__share { font-weight: 600; }
-body:has(> .page > .t-main) { background: var(--desk); }
-.page:has(> .t-main) { max-width: 72rem; }
-.t-head .eyebrow { letter-spacing: 0; text-transform: none; font-family: var(--font-body); font-weight: 400; font-size: var(--t-md); }
-.t-head h1 { font-size: var(--t-xl); font-weight: 600; }
-.t-head .lang-btn, .t-head .btn.lang-btn { border: 0; background: none; text-decoration: none; }
-.t-head .lang-btn:hover { text-decoration: underline; }
-.t-main .panel { background: var(--sheet); border: 0; border-top: 1px solid var(--rule); border-radius: 0; box-shadow: none; }
-@media (min-width: 64rem) {
-  .t-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.25rem 2rem; align-items: start; }
-  .t-body > * { grid-column: auto; }
-  .t-body > .t-tiles, .t-body > .t-wide, .t-body > #t-problems-panel { grid-column: 1 / -1; }
-}
-.t-tiles { display: flex; flex-wrap: wrap; gap: .5rem 2.5rem; border-block: 1px solid var(--rule); padding: .75rem 0; }
-.t-tile { background: none; border: 0; border-radius: 0; box-shadow: none; padding: 0; }
-.t-tile__value { font-family: var(--font-heading); font-weight: 600; font-size: var(--t-display); font-variant-numeric: tabular-nums lining-nums; line-height: 1; }
-.t-tile__label { font-size: var(--t-xs); }
-.t-table thead th { letter-spacing: 0; text-transform: none; font-size: var(--t-xs); font-weight: 600; color: var(--ink-2); }
-.t-bar { border-radius: 0; height: 10px; }
-.t-meter { border-radius: 0; height: 6px; background: var(--rule); }
-.t-slip--none { color: var(--ink-3); }
-.t-filter .tab { border-radius: var(--radius); }
-.t-filter .tab[aria-pressed="true"] { background: none; border-color: var(--ink); color: var(--ink); box-shadow: inset 0 -3px 0 var(--ok); }
-.t-keep { background: none; border-left: 3px solid var(--go); border-radius: 0; }
-.t-warn { background: none; border-left-width: 2px; border-radius: 0; }
-.rt-item { border-radius: 0; border: 0; border-top: 1px solid var(--rule); padding-inline: 0; }
-.t-box { border-radius: 0; }
-.t-danger { border-top-color: color-mix(in srgb, var(--warn) 45%, var(--rule)); }
-.t-main .tabs .tab { border-radius: var(--radius); background: none; }
-.btn { border-radius: var(--radius); box-shadow: none; }
-.btn--primary { box-shadow: none; }
-@media (min-width: 64rem) { .t-body > :has(#t-problems), .t-body > :has(.t-mistakes), .t-body > :has(table) { grid-column: 1 / -1; } .t-body > #cc-panel { grid-column: 1 / -1; max-width: 40rem; } }
-.t-main button:not(.btn--primary), .t-main .tab { border-radius: var(--radius); }
-@media (forced-colors: active) { .t-head .lang-btn, .t-head .btn.lang-btn { border: 1px solid ButtonText; } }
-.t-slip { position: relative; }
-.t-more { display: flex; flex-direction: column; gap: 1.25rem; margin-top: 2.5rem; padding-top: 1rem; border-top: 2px solid var(--rule-strong); }
-.t-more__title { font-family: var(--font-heading); font-weight: 600; font-size: var(--t-lg); }
-.t-links-group { display: flex; flex-direction: column; gap: 1rem; }
-.t-group-title { font-family: var(--font-heading); font-weight: 600; font-size: var(--t-lg); color: var(--ink-2); }
-.t-main .t-table, .t-main .t-table td, .t-main .t-table th, .t-main .t-problem { font-family: var(--font-body); font-variant-numeric: tabular-nums lining-nums; }
-@media (min-width: 64rem) {
-  .t-body { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); grid-auto-flow: row dense; }
-  .t-body > * { grid-column: 1 / -1; }
-  .t-body > .t-mis, .t-body > .t-reteach { grid-column: 1; }
-  .t-body > .t-mis { grid-row: span 3; }
-  .t-body > .t-tiles, .t-body > .t-paths, .t-body > .check-row { grid-column: 2; }
-  .t-body > .t-tiles { flex-direction: column; gap: .75rem; border-top: 0; }
-  .t-body > :has(#t-problems) { grid-column: 1 / -1; }
-  .t-body > .t-mis:has(table) { grid-column: 1; }
 }
 
 </style>
 </head>
 <body>
-<div class="page">
+<div class="page page--teacher" id="t-page">
   <!-- The Teacher app (December 20, 2026, the owner's decision): its own name, a line saying it is for teachers and
-       where students go, and on a class's dashboard "Sign out" (src/teacher.js heads(), signOut()). -->
+       where students go, and on a class's dashboard "Sign out" (src/teacher.js heads(), signOut()).
+       "Trail" (step R9): the header is the night top bar (the app's name, then the page's name: "Teacher app", or the
+       class on its dashboard), the two lines about the app sit under it on the first screens only, and the footer is
+       one line with the rest behind a fold. -->
   <header class="masthead t-head">
     <div class="masthead__top">
-      <span class="eyebrow">Algebra Step Checker &middot; Teacher app</span>
+      <span class="eyebrow">Algebra Step Checker<span class="t-brand-app" id="t-brand-app"> &middot; Teacher app</span></span>
       <span class="masthead__tools t-noprint">
         <a class="btn btn--quiet lang-btn" id="t-student-app" href="/">Student app</a>
         <button type="button" class="btn btn--quiet lang-btn" id="t-signout" hidden>Sign out</button>
       </span>
     </div>
     <h1 id="t-title" tabindex="-1">Teacher app</h1>
-    <p class="t-for" id="t-for">For teachers. Students use the student app at <a id="t-student-url" href="/">the student page</a>.</p>
-    <p class="lede" id="t-lede">Sign in to see how your class is doing. No names or student work are collected.</p>
+    <p class="t-paper-title" id="t-paper-title" aria-hidden="true"></p>
   </header>
+  <div class="t-intro" id="t-intro">
+    <p class="lede" id="t-lede">Sign in to see how your class is doing. No names or student work are collected.</p>
+    <p class="t-for" id="t-for">For teachers. Students use the student app at <a id="t-student-url" href="/">the student page</a>.</p>
+  </div>
   <main class="t-main" id="t-main"></main>
   <p class="sr-only" id="t-status" aria-live="polite"></p>
   <div class="t-print" id="t-print" hidden></div>
-  <footer class="foot">
-    <p class="t-privacy t-noprint">The answers for the problem on screen are in the student page’s teacher view. Open the student page with <code>?teacher=1</code> added to its address and the switch is in “For teachers” at the bottom; it turns itself off when the problem changes. Where the address can’t be changed, the teacher word set in the page’s settings does the same; whoever set up the page can tell you. Never share an address that has <code>teacher=1</code> in it. This keeps students from finding the answers by accident; it is not a password.</p>
-    <p class="t-privacy">No names, accounts or student work are kept, and nothing tells one student from another. Totals older than 30 days are deleted automatically, and a class with no practice for 30 days is deleted with its code.</p>
+  <footer class="foot t-foot">
+    <p class="t-privacy" id="t-foot-line">No names, accounts or student work are kept.</p>
+    <details class="t-foot-more t-noprint" id="t-foot-more">
+      <summary>More about answers and privacy</summary>
+      <p class="t-privacy">The answers for the problem on screen are in the student page’s teacher view. Open the student page with <code>?teacher=1</code> added to its address and the switch is in “For teachers” at the bottom; it turns itself off when the problem changes. Where the address can’t be changed, the teacher word set in the page’s settings does the same; whoever set up the page can tell you. Never share an address that has <code>teacher=1</code> in it. This keeps students from finding the answers by accident; it is not a password.</p>
+      <p class="t-privacy">Totals older than 30 days are deleted automatically, and a class with no practice for 30 days is deleted with its code.</p>
+    </details>
   </footer>
 </div>
-<!-- "Make a link for my class" (ideas step 2) reads the teacher's typed problems with the engine, here in the browser:
+<!-- "Make a link to a standard, a worksheet or a unit" (ideas step 2) reads the teacher's typed problems with the engine, here in the browser:
      where to load math.js (the address of src/shell.html's line and its SRI hash, written by build.js: src/teacher.js
      adds the <script> only when "My own worksheet" is picked, so the dashboard runs no code from the CDN), the engine's
      config, the engine (run once math.js loaded), the link rules (src/links.js) and the lists of skills, standards and
@@ -16676,7 +16825,7 @@ body:has(> .page > .t-main) { background: var(--desk); }
  * totals with the catalog's question and warm-up questions for each (src/reteach.js, window.StepCheckReteachData), and a
  * sheet to print for the board ("Warm-ups", in the student page's words) with the answers on a page of their own; while
  * it prints, the page's title and address hold no class code or key. It reads only the counts the dashboard already
- * shows. "Make a link for my class" (ideas step 2): a link to the student page that opens one skill's problems, a
+ * shows. "Make a link to a standard, a worksheet or a unit" (ideas step 2): a link to the student page that opens one skill's problems, a
  * standard's, problems by id, or the teacher's own worksheet (one problem per line, read by the engine here, in the
  * browser, so the lines it can't read are named before the link is shared), with the class code if there is one, and
  * (ideas step 5) the unit the class is on ("Unit", ?unit=). The rules of a link are src/links.js's, the lists
@@ -16693,6 +16842,19 @@ body:has(> .page > .t-main) { background: var(--desk); }
  * screen shows the code and the key once, with Copy and Print, and the old private link as an optional extra. The
  * private link (#c=…&k=…) still signs in in one step, as before. "Sign out" (in the header, on a class's dashboard)
  * forgets the code and the key and takes the # part out of the address.
+ * "Trail", step R9 (December 2026): the page's look and layout (src/teacher.css; docs/design-system.md, "The Teacher
+ * app"). The night top bar with the page's name; ONE filled button on a screen. The dashboard: one compact band (the
+ * class code large, the students' link with "Copy link", the days), the totals in one full-width row under it in every
+ * state, then "Read a card code", the tables of the days shown and "Plan the next class" (always there: "What to reteach
+ * tomorrow" from the last 7 days and the warm-up link from the last practice day, whatever days the tables show); an
+ * empty class leads with "No practice counted today yet" over the code and the link. "Start at problem" in "Make a link
+ * to one skill" takes the place of a hand-edited &from=. The print sheets did not join the page (they need the whole
+ * problem bank with its answers, which this page, open to anyone, never carries), and no list of read cards is kept.
+ * After the design review: the band's code and link are large enough for the back of the room and the band says "For your
+ * screen, not the board."; the tables are Mistakes, Problems, "How students finished"; on a phone each problem is lines;
+ * a student's card has "Clear card"; the new class's filled button is "Copy the code and key" until they are copied; the
+ * second link maker is named for what only it does; "Print sheets for a skill" is a closed fold with three steps; the
+ * page says "mistake" and "problems started"; a printed dashboard is headed "Class totals", never the class code.
  */
 (function () {
   'use strict';
@@ -16708,6 +16870,10 @@ body:has(> .page > .t-main) { background: var(--desk); }
   // ?unit=, so "Read a card code" and the maker's Unit stay away and its words say what is true there. No value: the
   // full page (every tool, its words as before).
   var SP = window.StepCheckStudentPage || { core: false, cardcode: true, pacing: true };
+  // the link keys only the core page reads (docs/teacher-links.md): from= (start at problem n), text=large and example=1.
+  // On the full page "Start at problem" leaves the earlier problems out of the link instead, and the two options the
+  // page would not act on ("Large text", "A worked example first") are not offered.
+  var CORE_KEYS = !!SP.core;
 
   // ---------------------------------------------------------------- DOM helpers (same as src/app.js)
   function $(id) { return document.getElementById(id); }
@@ -16745,8 +16911,8 @@ body:has(> .page > .t-main) { background: var(--desk); }
     period: 'today',
     loading: false, timed: false, error: '', updated: null, timedError: false, paused: false, fails: 0,
     confirm: false, deleteError: '', deleted: '',
-    howOpen: false, answersOpen: false, keyOk: false,
-    pick: { unit: '', skill: '', ticks: {}, es: false, large: false, example: false },
+    howOpen: false, printOpen: false, answersOpen: false, keyOk: false,
+    pick: { unit: '', skill: '', ticks: {}, es: false, large: false, example: false, from: 1 },
     warm: null
   };
 
@@ -16833,38 +16999,61 @@ body:has(> .page > .t-main) { background: var(--desk); }
 
   // ---------------------------------------------------------------- pieces
   function closeAnswers() { if (state.answersOpen) { state.answersOpen = false; var det = $('t-answers'); if (det) det.open = false; } }
+  // the clipboard, where the browser allows it; done(true) once the words are on it, done(false) when they are not
+  function toClipboard(text, done) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+      else done(false);
+    } catch (e) { done(false); }
+  }
+  // the words of an element on the page, selected for Ctrl+C
+  function selectWords(el) {
+    try {
+      var r = document.createRange(), sel = window.getSelection();
+      r.selectNodeContents(el);
+      sel.removeAllRanges(); sel.addRange(r);
+    } catch (e) { /* nothing to select with */ }
+  }
+  var COPY_OFF = 'This browser did not copy it. The link is selected: press Ctrl+C or Command+C.';
+  // the Copy button of a link: "Copied" on the button; where the browser does not copy, the link is selected and one line
+  // under it says so, on screen and read out (value: what to copy, read at the press; select: selects it on the page)
+  function copyBtn(id, word, filled, value, select) {
+    var btn = h('button', { type: 'button', class: 'btn ' + (filled ? 'btn--primary' : 'btn--ghost'), id: id + '-copy' }, word);
+    btn.addEventListener('click', function () {
+      closeAnswers();   // the answers close on Copy (K24 C14)
+      toClipboard(value(), function (copied) {
+        var off = $(id + '-off');
+        btn.textContent = copied ? 'Copied' : word;
+        if (off) off.textContent = copied ? '' : COPY_OFF;
+        if (copied) announce('Copied.'); else select();
+        setTimeout(function () { btn.textContent = word; }, 2500);
+      });
+    });
+    return btn;
+  }
+  function copyOff(id) { return h('p', { class: 'field-note t-copy-off', id: id + '-off', role: 'status' }); }
   // (word: the button's words, "Copy" when none is given)
   function copyField(id, label, value, note, word) {
     var input = h('input', { type: 'text', id: id, class: 't-copy-input', readonly: true, value: value, 'aria-describedby': note ? id + '-note' : null });
-    word = word || 'Copy';
-    var btn = h('button', { type: 'button', class: 'btn btn--ghost', id: id + '-copy' }, word);
-    btn.addEventListener('click', function () {
-      closeAnswers();   // the answers close on Copy (K24 C14)
-      var done = function (copied) {
-        btn.textContent = copied ? 'Copied' : word;
-        if (!copied) { input.focus(); input.select(); }
-        announce(copied ? 'Copied.' : 'The link is selected. Press Ctrl+C or Command+C to copy it.');
-        setTimeout(function () { btn.textContent = word; }, 2500);
-      };
-      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(input.value).then(function () { done(true); }, function () { done(false); });
-      else done(false);
-    });
     return h('div', { class: 't-field' },
       h('label', { for: id, text: label }),
-      h('div', { class: 'custom-row' }, input, btn),
+      h('div', { class: 'custom-row' }, input, copyBtn(id, word || 'Copy', false, function () { return input.value; }, function () { input.focus(); input.select(); })),
+      copyOff(id),
       note ? h('p', { class: 'field-note', id: id + '-note', text: note }) : null);
   }
 
   function tile(label, value, note) {
     return h('div', { class: 't-tile' },
-      h('p', { class: 't-tile__label', text: label }),
       h('p', { class: 't-tile__value', text: String(value) }),
-      note ? h('p', { class: 't-tile__note', text: note }) : null);
+      h('div', { class: 't-tile__words' },
+        h('p', { class: 't-tile__label', text: label }),
+        note ? h('p', { class: 't-tile__note', text: note }) : null));
   }
 
-  function panel(id, title, sub) {
+  // (level: 2, a section of the page; 3, a part inside one: "Plan the next class", "Links for students")
+  function panel(id, title, sub, level) {
     var sec = h('section', { class: 'panel', 'aria-labelledby': id },
-      h('h2', { class: 'step-title', id: id, tabindex: '-1' }, title));
+      h(level === 3 ? 'h3' : 'h2', { class: 'step-title', id: id, tabindex: '-1' }, title));
     if (sub) sec.appendChild(h('p', { class: 't-sub', text: sub }));
     return sec;
   }
@@ -16876,10 +17065,30 @@ body:has(> .page > .t-main) { background: var(--desk); }
   }
   // the student page's address and a query written by src/links.js (with version 1's extras: lang, text, example)
   function linkUrl(o) { var q = LKS ? LKS.write(o, LCFG) : ''; return q ? studentBase() + '?' + q : ''; }
+  // the numbered list the link is about: the ticked problems in the skill's order, or with none ticked the whole skill
+  function linkList() { var ids = pickedIds(); return ids.length ? ids : state.pick.skill ? skillList(state.pick.skill) : []; }
+  // "Start at problem n" (step R9, in place of a hand-edited &from=): 1 to the list's length
+  function pickFrom() { var n = linkList().length, f = Math.floor(Number(state.pick.from) || 1); return Math.max(1, Math.min(f, n || 1)); }
+  // the problems a link that starts at problem n holds on the full page, which reads no from=: the list from n on, as
+  // many as a link holds
+  function pickSent() { var f = pickFrom(); return CORE_KEYS || f === 1 ? linkList() : linkList().slice(f - 1, f - 1 + LCFG.maxSet); }
   function linkFor(cls) {
-    var P = state.pick, ids = pickedIds();
+    var P = state.pick, ids = pickedIds(), from = pickFrom();
     if (!LKS || (!P.skill && !ids.length)) return '';
-    return linkUrl({ kind: ids.length ? 'set' : 'skill', values: ids.length ? ids : [P.skill], lang: P.es ? 'es' : null, text: P.large ? 'large' : null, example: P.example, cls: cls || null });
+    var o = { kind: ids.length ? 'set' : 'skill', values: ids.length ? ids : [P.skill], lang: P.es ? 'es' : null, text: CORE_KEYS && P.large ? 'large' : null, example: CORE_KEYS && P.example, cls: cls || null };
+    if (from > 1 && CORE_KEYS) o.from = from;                                // the core page starts the list at problem n
+    else if (from > 1) { o.kind = 'set'; o.values = pickSent(); }            // the full page: the link holds problem n and the ones after it
+    return linkUrl(o);
+  }
+  // what "Start at problem n" does, in words, under its box
+  function fromWords() {
+    var list = linkList(), from = pickFrom(), n = list.length;
+    if (from <= 1) return 'Students start at problem 1. To pick up where a class stopped, choose the problem to start at.';
+    var before = from === 2 ? 'Problem 1 is' : 'Problems 1 to ' + (from - 1) + ' are';
+    if (CORE_KEYS) return 'Students start at problem ' + from + ' of ' + n + '. ' + before + ' still in the list.';
+    var sent = pickSent(), last = from + sent.length - 1;
+    return 'The link opens ' + (sent.length === 1 ? 'problem ' + from : 'problems ' + from + ' to ' + last) + ' of the ' + n + '. ' + before + ' left out' +
+      (last < n ? ', and a link holds ' + LCFG.maxSet + ' problems.' : '.');
   }
   // the pick path in words, in English and Spanish, for a host that drops the link; problem numbers only when the set is
   // the skill's first n in the graded order (else "use the link")
@@ -16887,20 +17096,25 @@ body:has(> .page > .t-main) { background: var(--desk); }
     var P = state.pick, unit = null, i;
     for (i = 0; i < TD.units.length; i++) if (TD.units[i][0] === P.unit) unit = TD.units[i];
     if (!unit || !P.skill) return null;
-    var ids = pickedIds(), list = skillList(P.skill), firstN = ids.length && ids.every(function (id, k) { return list[k] === id; });
+    // (the problems the students do: with "Start at problem n", from n on. A run of the skill's own list is named by its
+    // numbers there; any other choice says to use the link)
+    var ids = pickedIds(), list = skillList(P.skill), from = pickFrom(), sent = linkList().slice(from - 1);
+    if (from > 1 && !CORE_KEYS) sent = pickSent();
+    var at = list.indexOf(sent[0]), run = sent.length > 0 && at >= 0 && sent.every(function (id, k) { return list[at + k] === id; });
     var en = 'Pick what to practice → ' + unit[1] + ' → ' + TD.skills[P.skill];
     var es = 'Elige qué practicar → ' + (unit[3] || unit[1]) + ' → ' + ((TD.skillsEs && TD.skillsEs[P.skill]) || TD.skills[P.skill]);
-    if (ids.length) {
-      en += firstN ? ' → problems 1 to ' + ids.length : ' (use the link for these problems)';
-      es += firstN ? ' → problemas 1 a ' + ids.length : ' (usa el enlace para estos problemas)';
+    if (ids.length || from > 1) {
+      en += !run ? ' (use the link for these problems)' : sent.length === 1 ? ' → problem ' + (at + 1) : ' → problems ' + (at + 1) + ' to ' + (at + sent.length);
+      es += !run ? ' (usa el enlace para estos problemas)' : sent.length === 1 ? ' → problema ' + (at + 1) : ' → problemas ' + (at + 1) + ' a ' + (at + sent.length);
     }
     return { en: en, es: es };
   }
   function makerPanel(cls) {
     var P = state.pick;
-    // (its own name, so it reads apart from "Make a link for my class" further down: the fixer's review of version 1)
+    // (its own name, so it reads apart from the other link maker beside it: the fixer's review of version 1)
     var sec = panel('maker-title', cls ? 'Make a link to one skill for class ' + cls : 'Make a link to one skill',
-      'Pick a topic and a skill; students who open the link start on its first problem.' + (cls ? '' : ' This page shows no answers.'));
+      'Pick a topic and a skill; students who open the link start on its first problem.' + (cls ? '' : ' This page shows no answers.'), 3);
+    sec.id = 'mk';
     // the regions, then the region's skills: buttons that say which one is picked (aria-pressed), as the student picker does
     var pickList = function (id, label, items, now, onPick) {
       var ul = h('ul', { class: 'mk-list', id: id, 'aria-label': label });
@@ -16911,15 +17125,20 @@ body:has(> .page > .t-main) { background: var(--desk); }
       return h('div', { class: 'mk-row mk-row--col' }, h('p', { class: 'mk-label', text: label }), ul);
     };
     sec.appendChild(pickList('t-unit', 'Topic', TD.units.map(function (u) { return { id: u[0], name: u[1] }; }), P.unit, function (u) {
-      P.unit = P.unit === u ? '' : u; P.skill = ''; P.ticks = {}; render(); focus('t-unit-' + u);
+      P.unit = P.unit === u ? '' : u; P.skill = ''; P.ticks = {}; P.from = 1; render(); focus('t-unit-' + u);
     }));
     if (P.unit) {
       var unit = TD.units.filter(function (u) { return u[0] === P.unit; })[0];
       sec.appendChild(pickList('t-skill', 'Skill', unit[2].filter(function (id) { return skillList(id).length; }).map(function (id) { return { id: id, name: TD.skills[id] }; }), P.skill, function (id) {
-        P.skill = P.skill === id ? '' : id; P.ticks = {}; render(); focus('t-skill-' + id);
+        P.skill = P.skill === id ? '' : id; P.ticks = {}; P.from = 1; render(); focus('t-skill-' + id);
       }));
     }
+    // (the review's fix) with a topic picked the card takes the row (src/teacher.css .is-picking), and with a skill picked
+    // its two halves sit side by side there: the problems on the left, the link on the right
+    if (P.unit) sec.classList.add('is-picking');
     if (!P.skill) return sec;
+    var half = h('div', { class: 'mk-half' }), other = h('div', { class: 'mk-half' });
+    sec.appendChild(h('div', { class: 'mk-halves' }, half, other));
     var picked = pickedIds().length;
     var fs = h('fieldset', { class: 'mk-problems' }, h('legend', { text: 'Problems: tick up to ' + MAX_PICK + ', or none for the whole list' }));
     skillList(P.skill).forEach(function (id, i) {
@@ -16927,13 +17146,20 @@ body:has(> .page > .t-main) { background: var(--desk); }
       fs.appendChild(h('p', { class: 'mk-check' }, cb, ' ', h('label', { for: 't-p-' + id, text: (i + 1) + '. ' + problemName(id) })));
     });
     if (picked >= MAX_PICK) fs.appendChild(h('p', { class: 'field-note', role: 'status', text: 'You picked ' + picked + '. That is the most for one link.' }));
-    sec.appendChild(fs);
+    half.appendChild(fs);
+    // "Start at problem n": a list of the numbers (a choice changes the link at once, with nothing half typed)
+    var count = linkList().length, from = pickFrom();
+    P.from = from;
+    var sf = h('select', { id: 't-from', class: 'lk-select t-from', 'aria-describedby': 't-from-note', onchange: function () { P.from = Number(sf.value) || 1; render(); focus('t-from'); } });
+    for (var k = 1; k <= count; k++) sf.appendChild(h('option', { value: String(k), selected: k === from, text: String(k) }));
+    half.appendChild(h('div', { class: 't-field t-field--from' }, h('label', { for: 't-from', text: 'Start at problem' }), sf,
+      h('p', { class: 'field-note', id: 't-from-note', text: fromWords() })));
     var opt = function (id, label, key) {
       var cb = h('input', { type: 'checkbox', id: id, checked: !!P[key], onchange: function () { P[key] = cb.checked; render(); focus(id); } });
       return h('p', { class: 'mk-check' }, cb, ' ', h('label', { for: id, text: label }));
     };
-    sec.appendChild(h('div', { class: 'mk-opts' }, opt('t-es', 'Spanish', 'es'), opt('t-large', 'Large text', 'large'), opt('t-example', 'A worked example first', 'example')));
-    sec.appendChild(h('p', { class: 'field-note', text: 'Your own worksheet problems, a standard or problems by id: use “Make a link for my class” on this page, where the checker reads each problem before it goes in a link.' }));
+    half.appendChild(h('div', { class: 'mk-opts' }, opt('t-es', 'Spanish', 'es'), CORE_KEYS ? opt('t-large', 'Large text', 'large') : null, CORE_KEYS ? opt('t-example', 'A worked example first', 'example') : null));
+    half.appendChild(h('p', { class: 'field-note', id: 't-other-maker', text: 'Your own worksheet problems, a standard or problems by id: use “' + LK_TITLE + '” on this page, where the checker reads each problem before it goes in a link.' }));
     var forStudents = h('div', { class: 't-box t-box--students', role: 'group', 'aria-labelledby': 't-for-students' }, h('h3', { id: 't-for-students', text: 'For students' }));
     forStudents.appendChild(copyField('t-set-link', 'The link', linkFor(cls), 'Never share an address that has teacher=1 in it.'));
     var w = warningEl();
@@ -16942,7 +17168,7 @@ body:has(> .page > .t-main) { background: var(--desk); }
     if (pp) forStudents.appendChild(h('div', { class: 'mk-path', id: 't-path' }, h('p', { text: 'If the link does not open, students can pick:' }), h('p', { lang: 'en', text: pp.en }), h('p', { lang: 'es', text: pp.es })));
     // "Open it as a student": the set link without class= and teacher=1, in a new tab that cannot read this one (K24 C9)
     forStudents.appendChild(h('p', null, h('a', { class: 'btn btn--ghost', id: 't-open-student', href: linkFor(null), target: '_blank', rel: 'noopener noreferrer', onclick: closeAnswers }, 'Open it as a student')));
-    sec.appendChild(forStudents);
+    other.appendChild(forStudents);
     if (cls && state.keyOk) {
       var only = h('div', { class: 't-box', role: 'group', 'aria-labelledby': 't-only-you' }, h('h3', { id: 't-only-you', text: 'Only for you' }));
       only.appendChild(answersBox());
@@ -16950,7 +17176,7 @@ body:has(> .page > .t-main) { background: var(--desk); }
       // (the Teacher app: this link signs in in one step, so its note says it holds the teacher key)
       if (ids.length) only.appendChild(copyField('t-dash-set', 'Your dashboard for this set: Today lists these problems in order', window.location.origin + '/teacher' + dashboardHash(state.code, state.key, ids),
         'This link has your teacher key in it. Keep it private.'));
-      sec.appendChild(only);
+      other.appendChild(only);
     }
     return sec;
   }
@@ -16989,20 +17215,34 @@ body:has(> .page > .t-main) { background: var(--desk); }
 
   // ---------------------------------------------------------------- the tables
   // Mistake types, most common first: one bar per type in a single color, with the number at the bar's end.
-  // Trial step 6: how the finished problems were finished (the page's one word, server/classes.js PATHS), the trial's
-  // measure of "students fix their own slips": of the finished problems that had a slip or used help, the share fixed
-  // alone. Counts only, from the totals the server already sends; nothing new is asked for.
-  var PATH_WORDS = [['clean', 'First try, no slip'], ['alone', 'A slip, fixed alone'], ['help', 'With help'], ['shown', 'Solution shown'], ['answer', 'The answer alone, no steps']];
-  function pathsPanel(sums) {
+  // Trial step 6: how students finished (the page's one word for a finished problem, server/classes.js PATHS), the trial's
+  // measure of "students fix their own slips": of the finished problems that had a mistake or used help, how many were
+  // fixed alone. Counts only, from the totals the server already sends; nothing new is asked for.
+  // (each: the server's word, the page's words, the saved file's words, which stay as they were so a week's file can be
+  // set beside an earlier one)
+  var PATH_WORDS = [['clean', 'First try, no mistake', 'First try, no slip'], ['alone', 'A mistake, fixed alone', 'A slip, fixed alone'], ['help', 'With help', 'With help'],
+    ['shown', 'Solution shown', 'Solution shown'], ['answer', 'The answer alone, no steps', 'The answer alone, no steps']];
+  // the line that says why the list adds up to fewer than "Problems finished", when it does ("9 of the 10 finished
+  // problems. For 1, the app could not tell how.")
+  function pathsGap(n, done) { return done > n ? n + ' of the ' + done + ' finished problems. For ' + (done - n) + ', the app could not tell how.' : null; }
+  // the last line, a plain count: true for each case (a problem finished with help may have had no mistake at all)
+  function pathsLast(P) {
+    var alone = P.alone || 0, helped = (P.help || 0) + (P.shown || 0), hard = alone + helped;
+    if (!hard) return 'No finished problem had a mistake or used help ' + inPeriod(state.period) + '.';
+    if (!helped) return hard === 1 ? 'The 1 problem with a mistake was fixed alone.' : (hard === 2 ? 'Both' : 'All ' + hard) + ' problems with a mistake were fixed alone.';
+    if (hard === 1) return 'The 1 problem with a mistake or help was finished with help.';
+    return alone + ' of the ' + hard + ' problems with a mistake or help ' + (alone === 1 ? 'was' : 'were') + ' fixed alone.';
+  }
+  function pathsPanel(sums, done) {
     var P = sums.paths || {}, n = total(P);
     if (!n) return null;
-    var hard = (P.alone || 0) + (P.help || 0) + (P.shown || 0);
-    var sec = panel('paths-title', 'How finished problems were finished', 'Of ' + n + ' finished problems that the page could tell. The trial’s main number is the share of slips fixed alone.');
+    var sec = panel('paths-title', 'How students finished', pathsGap(n, done));
     sec.id = 't-paths';
+    if (sec.querySelector('.t-sub')) sec.querySelector('.t-sub').id = 't-paths-gap';
     var ul = h('ul', { class: 't-paths', id: 't-paths-list' });
     PATH_WORDS.forEach(function (w) { ul.appendChild(h('li', { 'data-path': w[0] }, h('span', { class: 't-paths__n', text: String(P[w[0]] || 0) }), ' ', h('span', { text: w[1] }))); });
     sec.appendChild(ul);
-    sec.appendChild(h('p', { class: 't-paths__share', id: 't-paths-share', text: hard ? 'Slips fixed alone: ' + pct(P.alone || 0, hard) + ' (' + (P.alone || 0) + ' of ' + hard + ' problems with a slip or help).' : 'No finished problem had a slip or used help ' + inPeriod(state.period) + '.' }));
+    sec.appendChild(h('p', { class: 't-paths__last', id: 't-paths-share', text: pathsLast(P) }));
     return sec;
   }
   // Trial step 6: the totals of the view on screen as a CSV file the teacher saves (made here, in the browser; nothing is
@@ -17014,7 +17254,7 @@ body:has(> .page > .t-main) { background: var(--desk); }
     Object.keys(sums.finished || {}).forEach(function (id) { rows.push([view, 'finished', problemName(id), sums.finished[id]]); });
     Object.keys(sums.unfinished || {}).forEach(function (id) { rows.push([view, 'not finished', problemName(id), sums.unfinished[id]]); });
     Object.keys(sums.mistakes || {}).forEach(function (id) { rows.push([view, 'mistake', mistakeName(id), sums.mistakes[id]]); });
-    PATH_WORDS.forEach(function (w) { if ((sums.paths || {})[w[0]]) rows.push([view, 'how finished', w[1], sums.paths[w[0]]]); });
+    PATH_WORDS.forEach(function (w) { if ((sums.paths || {})[w[0]]) rows.push([view, 'how finished', w[2], sums.paths[w[0]]]); });
     return rows.map(function (r) { return r.map(q).join(','); }).join('\r\n') + '\r\n';
   }
   function csvSave(sums) {
@@ -17037,7 +17277,7 @@ body:has(> .page > .t-main) { background: var(--desk); }
     rows.forEach(function (r) {
       var bar = h('span', { class: 't-bar', 'aria-hidden': 'true' });
       bar.style.width = 'calc((100% - 3rem) * ' + (r.n / most).toFixed(4) + ')';
-      body.appendChild(h('tr', { title: r.label + ': ' + r.n + ' of ' + attempts + ' problems (' + pct(r.n, attempts) + ')' },
+      body.appendChild(h('tr', { title: r.label + ': ' + r.n + ' of ' + attempts + ' problems started (' + pct(r.n, attempts) + ')' },
         h('th', { scope: 'row', text: r.label }),
         h('td', { class: 't-bar-cell' }, h('div', { class: 't-bar-track' }, bar, h('span', { class: 't-bar-value', text: String(r.n) })))));
     });
@@ -17047,22 +17287,34 @@ body:has(> .page > .t-main) { background: var(--desk); }
       body));
   }
 
-  // the top slip of one problem, in words with its unit; the server leaves it out under its minimum count
-  // the top slip of one problem, in words with its unit; the server leaves out a slip that came up fewer than its minimum
-  // times (K26 §3), so the browser never holds a small count
-  // "Marked Work" (December 2026): a row with no slip to name shows a dash; its words stay for a screen reader (and the
+  // the mistake that came up most on one problem, in words with its unit; the server leaves out one that came up fewer
+  // than its minimum times (K26 §3), so the browser never holds a small count
+  // "Marked Work" (December 2026): a row with no mistake to name shows a dash; its words stay for a screen reader (and the
   // copied text), so the column reads quietly when most rows say the same thing
-  function slipCell(words) {
-    if (/^No slip came up /.test(words)) return h('td', { class: 't-slip t-slip--none' }, h('span', { 'aria-hidden': 'true', text: '\u2014' }), h('span', { class: 'sr-only', text: words }));
-    return h('td', { class: 't-slip', text: words });
+  // (span "Came up most:": on a phone, where the column's heading is not on screen; the heading says it to a screen reader)
+  function slipCell(top, words) {
+    if (!words) return cell('t-slip');
+    if (!top) return cell('t-slip t-slip--none', h('span', { 'aria-hidden': 'true', text: '\u2014' }), h('span', { class: 'sr-only', text: words }));
+    return cell('t-slip', h('span', { class: 't-row-word', 'aria-hidden': 'true', text: 'Came up most: ' }), words);
   }
+  function topSlip(sums, id) { return (sums.top && sums.top[id]) || null; }
   function topSlipWords(sums, id) {
-    var top = sums.top && sums.top[id], min = (state.data && state.data.slipMin) || 3;
-    if (top) return mistakeName(top.id) + ': ' + top.n + ' of ' + top.tries + ' tries';
+    var top = topSlip(sums, id), min = (state.data && state.data.slipMin) || 3;
+    if (top) return mistakeName(top.id) + ': ' + top.n + ' of ' + top.tries + ' problems started';
     if (!state.data || !state.data.slips) return '–';
-    return 'No slip came up ' + min + ' or more times';
+    return 'No mistake came up ' + min + ' or more times';
   }
-  // Each problem students worked on: finished, not finished, the share finished as a small meter and the top slip. In
+  // (the review's fix) where the Problems table is narrow (a phone, large text) src/teacher.css draws each row as lines:
+  // the name, "3 finished · 1 not finished yet", the share, then the mistake that came up most. It stays one table: the
+  // roles are written out, because a browser drops a table's own roles when its rows are drawn as blocks. The words a line
+  // needs beside its number (.t-row-word) are on screen only there and never read out: the headings say them.
+  function cell(cls) {
+    var td = h('td', { class: cls, role: 'cell' });
+    for (var i = 1; i < arguments.length; i++) add(td, arguments[i]);
+    return td;
+  }
+  function rowWord(text) { return h('span', { class: 't-row-word', 'aria-hidden': 'true', text: ' ' + text }); }
+  // Each problem students worked on: finished, not finished, the share finished as a small meter and the mistake that came up most. In
   // Today from a set's dashboard link, the set's problems come first in its order, "Not started" in words.
   function problemsTable(sums) {
     var live = state.period === 'today', setOrder = live || state.period === 'yesterday';
@@ -17080,27 +17332,27 @@ body:has(> .page > .t-main) { background: var(--desk); }
       rows.sort(function (a, b) { return (a.id === 'custom') - (b.id === 'custom') || b.open - a.open || b.done - a.done || problemOrder(a.id) - problemOrder(b.id); });
     }
     if (!rows.length) return h('p', { class: 't-empty', text: 'No problems counted ' + inPeriod(state.period) + '.' });
-    var WR = state.warm && state.period === 'yesterday' ? warmPick() : null;   // the rows whose top slip the warm-up is for
-    var body = h('tbody');
+    var WR = state.warm && state.period === 'yesterday' ? warmPick() : null;   // the rows whose top mistake the warm-up is for
+    var body = h('tbody', { role: 'rowgroup' }), openWord = live ? 'not finished yet' : 'not finished';
     rows.forEach(function (r, i) {
       var tries = r.done + r.open, share = tries ? r.done / tries : 0;
       var fill = h('span', { class: 't-meter__fill' });
       fill.style.width = (100 * share).toFixed(1) + '%';
       var warmMark = WR && WR.why === 'slip' && WR.slips[0] && sums.top && sums.top[r.id] && sums.top[r.id].id === WR.slips[0].id ? h('span', { class: 't-topic', text: 'behind the warm-up' }) : null;
-      body.appendChild(h('tr', { 'data-id': r.id },
-        h('th', { scope: 'row' }, r.set ? h('span', { class: 't-setno', text: 'Problem ' + (i + 1) + ': ' }) : null, h('span', { class: 't-problem', text: problemName(r.id) }),
+      body.appendChild(h('tr', { 'data-id': r.id, role: 'row' },
+        h('th', { scope: 'row', role: 'rowheader' }, r.set ? h('span', { class: 't-setno', text: 'Problem ' + (i + 1) + ': ' }) : null, h('span', { class: 't-problem', text: problemName(r.id) }),
           r.id !== 'custom' ? h('span', { class: 't-topic', text: topicName(r.id) }) : null, warmMark),
-        h('td', { class: 't-num' }, tries ? String(r.done) : h('span', { class: 't-notyet', text: 'Not started' })),
-        h('td', { class: 't-num', text: tries ? String(r.open) : '' }),
-        h('td', { class: 't-share t-share-col' }, tries ? [h('span', { class: 't-meter', 'aria-hidden': 'true' }, fill), h('span', { class: 't-num', text: pct(r.done, tries) })] : null),
-        slipCell(r.id === 'custom' || !tries ? '' : topSlipWords(sums, r.id))));
+        cell('t-num t-done', tries ? [String(r.done), rowWord('finished')] : h('span', { class: 't-notyet', text: 'Not started' })),
+        cell('t-num t-open', tries ? [String(r.open), rowWord(openWord)] : null),
+        cell('t-share t-share-col', tries ? [h('span', { class: 't-meter', 'aria-hidden': 'true' }, fill), h('span', { class: 't-num', text: pct(r.done, tries) })] : null),
+        r.id === 'custom' || !tries ? slipCell(null, '') : slipCell(topSlip(sums, r.id), topSlipWords(sums, r.id))));
     });
-    return h('div', { class: 'table-wrap' }, h('table', { class: 't-table', id: 't-problems' },
-      h('caption', { class: 'sr-only', text: 'Problems finished and not finished, and the slip that came up most, ' + periodName(state.period) }),
-      h('thead', null, h('tr', null,
-        h('th', { scope: 'col', text: 'Problem' }), h('th', { scope: 'col', class: 't-num', text: 'Finished' }),
-        h('th', { scope: 'col', class: 't-num', text: live ? 'Not finished yet' : 'Not finished' }), h('th', { scope: 'col', class: 't-share-col', text: 'Share finished' }),
-        h('th', { scope: 'col', text: 'Slip that came up most' }))),
+    return h('div', { class: 'table-wrap t-rows' }, h('table', { class: 't-table', id: 't-problems', role: 'table' },
+      h('caption', { class: 'sr-only', text: 'Problems finished and not finished, and the mistake that came up most, ' + periodName(state.period) }),
+      h('thead', { role: 'rowgroup' }, h('tr', { role: 'row' },
+        h('th', { scope: 'col', role: 'columnheader', text: 'Problem' }), h('th', { scope: 'col', role: 'columnheader', class: 't-num', text: 'Finished' }),
+        h('th', { scope: 'col', role: 'columnheader', class: 't-num', text: live ? 'Not finished yet' : 'Not finished' }), h('th', { scope: 'col', role: 'columnheader', class: 't-share-col', text: 'Share finished' }),
+        h('th', { scope: 'col', role: 'columnheader', text: 'Mistake that came up most' }))),
       body));
   }
 
@@ -17126,13 +17378,28 @@ body:has(> .page > .t-main) { background: var(--desk); }
     render();
     focus('warm-title');
   }
+  // Step R9: the box is always in "Plan the next class", whatever days the tables show. With no practice day before
+  // today it says so; else one line says which day it uses, with "Make a warm-up link"; once made, the pick and the link.
   function warmBox() {
-    var W = state.warm, R = warmPick(), sec = panel('warm-title', 'A warm-up for the next class');
+    var W = state.warm, sec = panel('warm-title', 'A warm-up for the next class', null, 3);
+    sec.id = 'warm';
+    sec.classList.add('t-warm', 't-noprint');
+    var day = state.data && state.data.periods.yesterday, tries = day ? total(day.finished) + total(day.unfinished) : 0;
+    if (!tries) {
+      sec.appendChild(h('p', { class: 't-empty', id: 'warm-none', text: 'A warm-up link is made from the last day with practice before today. There is no such day yet.' }));
+      return sec;
+    }
+    if (!W) {
+      sec.appendChild(h('p', { class: 't-sub', id: 'warm-sub', text: 'Fresh problems to start the next class, picked from the last practice day (' + dayWords(state.data.yesterdayDay) + ').' }));
+      sec.appendChild(h('div', { class: 'check-row' }, h('button', { type: 'button', class: 'btn btn--ghost', id: 'btn-warm', onclick: makeWarm }, 'Make a warm-up link')));
+      return sec;
+    }
+    var R = warmPick();
     if (!R) return sec;
     var sums = state.data.periods.yesterday, attempts = total(sums.finished) + total(sums.unfinished), dayW = dayWords(state.data.yesterdayDay);
     sec.appendChild(h('p', { id: 'warm-why', text: R.slips.length ?
-      mistakeName(R.slips[0].id) + ' came up in ' + R.slips[0].n + ' of ' + attempts + ' problems on ' + dayW + '.' :
-      'No slip came up in ' + R.min + ' or more problems on ' + dayW + '. Pick a skill to warm up on.' }));
+      mistakeName(R.slips[0].id) + ' came up in ' + R.slips[0].n + ' of ' + attempts + ' problems started on ' + dayW + '.' :
+      'No mistake came up in ' + R.min + ' or more problems on ' + dayW + '. Pick a skill to warm up on.' }));
     if (!R.choices.length) { sec.appendChild(h('p', { text: 'Nothing on that day points to a skill yet.' })); return sec; }
     var sel = h('select', { id: 'warm-skill', class: 'lk-select', onchange: function () { W.skill = sel.value || null; render(); focus('warm-skill'); } });
     if (!R.skill) sel.appendChild(h('option', { value: '', text: 'Pick a skill' }));
@@ -17149,17 +17416,18 @@ body:has(> .page > .t-main) { background: var(--desk); }
           var cb = h('input', { type: 'checkbox', id: id, checked: !!O[key], onchange: function () { O[key] = cb.checked; render(); focus(id); } });
           return h('p', { class: 'mk-check' }, cb, ' ', h('label', { for: id, text: label }));
         };
-        sec.appendChild(h('div', { class: 'mk-opts' }, opt('warm-es', 'Spanish', 'es'), opt('warm-large', 'Large text', 'large'), opt('warm-example', 'A worked example first', 'example')));
-        var link = linkUrl({ kind: 'set', values: R.picks, cls: state.code, lang: O.es ? 'es' : null, text: O.large ? 'large' : null, example: O.example });
+        sec.appendChild(h('div', { class: 'mk-opts' }, opt('warm-es', 'Spanish', 'es'), CORE_KEYS ? opt('warm-large', 'Large text', 'large') : null, CORE_KEYS ? opt('warm-example', 'A worked example first', 'example') : null));
+        var link = linkUrl({ kind: 'set', values: R.picks, cls: state.code, lang: O.es ? 'es' : null, text: CORE_KEYS && O.large ? 'large' : null, example: CORE_KEYS && O.example });
         sec.appendChild(copyField('warm-link', 'Warm-up link', link, 'Made from the totals at ' + clock(W.at) + '.'));
       } else sec.appendChild(h('p', { text: 'No fresh problem of this skill is left at levels 1 and 2. Pick another skill.' }));
     }
-    sec.appendChild(h('p', { class: 'field-note', text: 'To finish that day’s set instead, send its link again with &from= and the number of the problem to start at.' }));
+    sec.appendChild(h('p', { class: 'field-note', id: 'warm-finish', text: 'To finish that day’s set instead, pick its problems in “Make a link to one skill” and choose where to start under “Start at problem”.' }));
     return sec;
   }
 
   // ---------------------------------------------------------------- "What to reteach tomorrow" (ideas step 4)
-  // In the 7-day view (the `period` of the config), above the mistakes table: the top mistake types of the totals the
+  // In "Plan the next class", always (step R9; it was in the 7-day view only), from the config's `period`, the last 7
+  // days: the top mistake types of the totals the
   // server already sends (src/reteach.js pick: the catalog types only, "Other or unclear" left out, a type only once it
   // came up in `minEach` problems, ties by label as in the table), each with the catalog's label, how many problems it
   // came up in, its question as the teacher asks it at the board and, behind a closed "Warm-ups (3)", its warm-up
@@ -17174,7 +17442,10 @@ body:has(> .page > .t-main) { background: var(--desk); }
   var RT = window.StepCheckReteach, RTD = window.StepCheckReteachData || {};
   var RCFG = (window.StepCheckStepsConfig && window.StepCheckStepsConfig.reteach) || null;
   var RT_SHEET = 'Warm-ups';
-  function rtOn() { return !!(RT && RCFG) && state.period === String(RCFG.period); }
+  // (step R9: the box is always in "Plan the next class"; it reads the config's period, the last 7 days, whatever days
+  // the tables show, and its words name those days)
+  function rtOn() { return !!(RT && RCFG); }
+  function rtPeriod() { return String(RCFG.period); }
   function rtHas(id) { return Object.prototype.hasOwnProperty.call(RTD, id) && !!RTD[id].items && RTD[id].items.length > 0; }
   function rtLabel(id) { return mistakeName(id); }
   // the types the box leaves out, as the table names them: "“Other or unclear”"
@@ -17217,7 +17488,7 @@ body:has(> .page > .t-main) { background: var(--desk); }
   }
   // the line in place of the list: no slips; too few of the types it names; or no one type came up `each` times
   function rtFewText(r, sums) {
-    var when = periodName(state.period), skipped = rtSkipped(), not = skipped ? ' (' + skipped + ' is not counted)' : '';
+    var when = periodName(rtPeriod()), skipped = rtSkipped(), not = skipped ? ' (' + skipped + ' is not counted)' : '';
     var any = Object.keys(sums.mistakes || {}).some(function (id) { return sums.mistakes[id] > 0; });
     if (!r.total) return any ? 'No mistakes of a named type came up in ' + when + not + ', so there is nothing to reteach yet.' :
       'No mistakes came up in ' + when + ', so there is nothing to reteach yet.';
@@ -17225,7 +17496,7 @@ body:has(> .page > .t-main) { background: var(--desk); }
     return 'No mistake type came up in ' + r.each + ' or more problems in ' + when + not + ', so none stands out to reteach yet.';
   }
   function rtBox(sums) {
-    var sec = panel('rt-title', 'What to reteach tomorrow');
+    var sec = panel('rt-title', 'What to reteach tomorrow', null, 3);
     sec.id = 'rt';
     sec.classList.add('t-reteach');
     var r = RT.pick(sums.mistakes, RCFG, { label: rtLabel, has: rtHas });
@@ -17235,20 +17506,20 @@ body:has(> .page > .t-main) { background: var(--desk); }
     }
     var skipped = rtSkipped();
     sec.appendChild(h('p', { class: 't-sub', id: 'rt-sub', text: (r.rows.length === 1 ? 'The mistake that came up most' : 'The ' + r.rows.length + ' mistakes that came up most') +
-      ' in ' + periodName(state.period) + (skipped ? ', not counting ' + skipped : '') + ', each with a question to ask and ' + RCFG.warmups + ' warm-ups, easiest first.' }));
+      ' in ' + periodName(rtPeriod()) + (skipped ? ', not counting ' + skipped : '') + ', each with a question to ask and ' + RCFG.warmups + ' warm-ups, easiest first.' }));
     sec.appendChild(h('ol', { class: 'rt-list', id: 'rt-list' }, r.rows.map(function (row, i) {
       var d = RTD[row.id], n = i + 1;
       return h('li', { class: 'rt-item', 'data-mistake': row.id },
         h('div', { class: 'rt-head' },
-          h('h3', { class: 'rt-label', id: 'rt-' + n + '-title', text: rtLabel(row.id) }),
-          h('p', { class: 'rt-count', text: 'Came up in ' + plural(row.n, 'problem', 'problems') + '.' })),
+          h('h4', { class: 'rt-label', id: 'rt-' + n + '-title', text: rtLabel(row.id) }),
+          h('p', { class: 'rt-count', text: plural(row.n, 'problem', 'problems') + ' in ' + periodName(rtPeriod()) })),
         h('p', { class: 'rt-ask' }, h('strong', { text: 'Ask: ' }), d.ask),
         h('details', { class: 'rt-warm-box' },
           h('summary', { id: 'rt-' + n + '-warm', text: 'Warm-ups (' + d.items.length + ')' }),
           h('ol', { class: 'rt-warm', 'aria-labelledby': 'rt-' + n + '-warm rt-' + n + '-title' }, d.items.map(rtProblem))));
     })));
     sec.appendChild(h('div', { class: 'check-row' },
-      h('button', { type: 'button', class: 'btn btn--primary', id: 'rt-print', 'aria-describedby': 'rt-print-note', onclick: function () { rtPrint(r.rows); } }, 'Print for the board')));
+      h('button', { type: 'button', class: 'btn btn--ghost', id: 'rt-print', 'aria-describedby': 'rt-print-note', onclick: function () { rtPrint(r.rows); } }, 'Print for the board')));
     sec.appendChild(h('p', { class: 'field-note', id: 'rt-print-note', text: 'The questions and warm-ups for the class, then the answers starting on a new page.' }));
     return sec;
   }
@@ -17344,7 +17615,7 @@ body:has(> .page > .t-main) { background: var(--desk); }
     }, 0);
   });
 
-  // ---------------------------------------------------------------- "Make a link for my class" (ideas step 2)
+  // ---------------------------------------------------------------- "Make a link to a standard, a worksheet or a unit" (ideas step 2)
   // One panel, built once and moved into place on every render (render() clears #t-main), so what the teacher typed and
   // the focus stay. The engine reads a worksheet; math.js, which it needs, is loaded only when "My own worksheet" is
   // picked (lkLoadEngine: a <script> with the address and SRI hash build.js wrote, window.StepCheckMathJs), so the
@@ -17379,13 +17650,18 @@ body:has(> .page > .t-main) { background: var(--desk); }
     if (el) { el.className = lkMath === 'failed' ? 'field-error' : 'field-note'; el.textContent = lkStateText(); }
     if (lk.pendingMake && lkMath !== 'loading') { lk.pendingMake = false; lkMake(); }
   }
+  // (the review's fix) the panel is named for what only it does, and starts on "A standard". "One skill" stays, last: the
+  // first maker writes no unit and no other class's code, so a skill with either still comes from here. A unit alone has a
+  // choice of its own (it was "One skill" with no skill picked). The core student page reads no ?unit=: no unit there.
+  var LK_TITLE = SP.pacing ? 'Make a link to a standard, a worksheet or a unit' : 'Make a link to a standard or a worksheet';
   var LK_KINDS = [
-    { id: 'skill', label: 'One skill' },
     { id: 'standard', label: 'A standard' },
+    { id: 'p', label: 'My own worksheet' },
     { id: 'set', label: 'Problems from the app (ids or links)' },
-    { id: 'p', label: 'My own worksheet' }
-  ];
-  var lk = { node: null, kind: 'skill', skill: '', standard: '', ids: '', sheet: '', unit: '', cls: '', clsTouched: false, pageCode: '', made: null, error: '', notes: [], tip: false, pendingMake: false };
+    SP.pacing ? { id: 'unit', label: 'A unit only' } : null,
+    { id: 'skill', label: 'One skill' }
+  ].filter(Boolean);
+  var lk = { node: null, kind: 'standard', skill: '', standard: '', ids: '', sheet: '', unit: '', cls: '', clsTouched: false, pageCode: '', made: null, error: '', notes: [], tip: false, pendingMake: false };
   var lkIds = null;
   function lkHasId(id) {
     if (!lkIds) { lkIds = {}; LM.ids.forEach(function (x) { lkIds[x] = true; }); }
@@ -17394,9 +17670,9 @@ body:has(> .page > .t-main) { background: var(--desk); }
   function lkSkill(id) { for (var i = 0; i < LM.skills.length; i++) if (LM.skills[i].id === id) return LM.skills[i]; return null; }
   function lkStandard(code) { for (var i = 0; i < LM.standards.length; i++) if (LM.standards[i].code === code) return LM.standards[i]; return null; }
   function lkUnit(id) { for (var i = 0; i < LM.units.length; i++) if (LM.units[i].id === id) return LM.units[i]; return null; }
-  // a link that only sets the unit: the default kind ("A skill") with no skill picked, as the Unit note says. Any other
-  // kind with nothing picked or typed keeps its "Pick … first" line, so a link that opens nothing is never made by mistake
-  function lkUnitOnly() { return lk.kind === 'skill' && !lk.skill; }
+  // a link that only sets the unit has its own choice, "A unit only". Every kind with nothing picked or typed keeps its
+  // "Pick … first" line, so a link that opens nothing is never made by mistake
+  function lkUnitOnly() { return lk.kind === 'unit'; }
   function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
   // the student page beside this one: "/" when the server serves this page at /teacher, standalone.html beside a
   // teacher.html opened from the files
@@ -17443,7 +17719,10 @@ body:has(> .page > .t-main) { background: var(--desk); }
       });
       sel.value = lk.skill;
       sel.addEventListener('change', function () { lk.skill = sel.value; lkStale(); });
-      box.appendChild(lkField('lk-skill', 'Skill', sel));
+      sel.setAttribute('aria-describedby', 'lk-skill-note');
+      box.appendChild(lkField('lk-skill', 'Skill', sel, 'To tick its problems or choose where to start, use “Make a link to one skill”. Use this one ' + (SP.pacing ? 'to add a unit or another class’s code.' : 'for another class’s code.')));
+    } else if (lk.kind === 'unit') {
+      box.appendChild(lkUnitField('Unit', 'Pick a unit'));
     } else if (lk.kind === 'standard') {
       var sst = h('select', { id: 'lk-standard', class: 'lk-select' }, h('option', { value: '', text: 'Pick a standard' }));
       LM.standards.forEach(function (st) { sst.appendChild(h('option', { value: st.code, text: st.code + ': ' + st.title + ' (' + plural(st.n, 'problem', 'problems') + ')' })); });
@@ -17466,41 +17745,45 @@ body:has(> .page > .t-main) { background: var(--desk); }
     }
     return box;
   }
+  // class pacing (ideas step 5): the unit the class is on; the student's path, today's quest and "Today's session" follow
+  // it (?unit=), and nothing is locked. Optional beside a skill, a standard or problems; with "A unit only", the link's
+  // one thing
+  function lkUnitField(label, none) {
+    var su = h('select', { id: 'lk-unit', class: 'lk-select', 'aria-describedby': 'lk-unit-note' }, h('option', { value: '', text: none }));
+    LM.units.forEach(function (u) { su.appendChild(h('option', { value: u.id, text: u.name })); });
+    su.value = lk.unit;
+    su.addEventListener('change', function () { lk.unit = su.value; lkStale(); });
+    return lkField('lk-unit', label, su, 'Students’ suggested practice follows this unit. Nothing is locked.');
+  }
   function lkRender(focusId) {
     var sec = lk.node;
     if (!sec) sec = lk.node = h('section', { class: 'panel t-links t-noprint', id: 'lk', 'aria-labelledby': 'lk-title' });
     clear(sec);
-    sec.appendChild(h('h2', { class: 'step-title', id: 'lk-title', tabindex: '-1' }, 'Make a link for my class'));
+    sec.appendChild(h('h3', { class: 'step-title', id: 'lk-title', tabindex: '-1' }, LK_TITLE));
     sec.appendChild(h('p', { class: 't-sub', text: SP.core ? 'For a standard, problems by id or your own worksheet. Students who open the link start on its first problem. The link holds problems only, never anything about a student.'
       : 'Students open the link and find the problems under “From your teacher” on the Practice tab. The link holds problems or a unit only, never anything about a student.' }));
+    // two columns where they fit (src/teacher.css .lk-cols): what the link opens, then what goes with it and the button
+    var what = h('div', { class: 'lk-col' }), rest = h('div', { class: 'lk-col' });
     var fs = h('fieldset', { class: 'lk-kinds' }, h('legend', { text: 'What the link opens' }));
     LK_KINDS.forEach(function (k) {
       var r = h('input', { type: 'radio', name: 'lk-kind', id: 'lk-kind-' + k.id, value: k.id, checked: lk.kind === k.id });
       r.addEventListener('change', function () { if (!r.checked) return; lk.kind = k.id; lkStale(); if (k.id === 'p') lkLoadEngine(); lkRender('lk-kind-' + k.id); });
       fs.appendChild(h('div', { class: 'lk-kind' }, r, h('label', { for: 'lk-kind-' + k.id, text: k.label })));
     });
-    sec.appendChild(fs);
-    sec.appendChild(lkPicker());
-    // class pacing (ideas step 5): the unit the class is on; the student's path, today's quest and "Today's session"
-    // follow it (?unit=), and nothing is locked
-    // (only when the student page reads ?unit=: the core page has no path for a unit to steer)
-    if (SP.pacing) {
-      var su = h('select', { id: 'lk-unit', class: 'lk-select', 'aria-describedby': 'lk-unit-note' }, h('option', { value: '', text: 'No unit' }));
-      LM.units.forEach(function (u) { su.appendChild(h('option', { value: u.id, text: u.name })); });
-      su.value = lk.unit;
-      su.addEventListener('change', function () { lk.unit = su.value; lkStale(); });
-      sec.appendChild(lkField('lk-unit', 'Unit (optional)', su, 'Students’ suggested practice follows this unit. Nothing is locked. Leave the skill empty for a link that only sets the unit.'));
-    } else lk.unit = '';
+    what.appendChild(fs);
+    what.appendChild(lkPicker());
+    // (the unit only when the student page reads ?unit=: the core page has no path for a unit to steer)
+    if (!SP.pacing) lk.unit = '';
+    else if (lk.kind !== 'unit') rest.appendChild(lkUnitField('Unit (optional)', 'No unit'));
     var cls = h('input', { type: 'text', id: 'lk-class', class: 'lk-class', autocomplete: 'off', spellcheck: 'false', autocapitalize: 'characters', maxlength: '12', 'aria-describedby': 'lk-class-note' });
     cls.value = lk.cls;
     cls.addEventListener('input', function () { lk.cls = cls.value; lk.clsTouched = true; lkStale(); });
-    sec.appendChild(lkField('lk-class', 'Class code (optional)', cls, 'With a code, the problems your students finish count in that class’s totals. Leave it empty for no class.'));
-    sec.appendChild(h('div', { class: 'check-row' }, h('button', { type: 'button', class: 'btn btn--primary', id: 'lk-make', onclick: lkMake }, 'Make the link')));
+    rest.appendChild(lkField('lk-class', 'Class code (optional)', cls, 'With a code, the problems your students finish count in that class’s totals. Leave it empty for no class.'));
+    rest.appendChild(h('div', { class: 'check-row' }, h('button', { type: 'button', class: 'btn btn--ghost', id: 'lk-make', onclick: lkMake }, 'Make the link')));
+    sec.appendChild(h('div', { class: 'lk-cols' }, what, rest));
     var out = h('div', { class: 'lk-out', id: 'lk-out' });
     lkResult(out);
     sec.appendChild(out);
-    // the way to the printables (ideas step 3): the student page's teacher view prints them for the open problem's skill
-    sec.appendChild(h('p', { class: 'field-note', id: 'lk-print', text: 'To print an exit ticket or a “Find the mistake” sheet on a skill, open its link with &teacher=1 added at the end, turn on the teacher view in “For teachers” at the bottom of the page, and use “More to print”.' }));
     if (focusId && $(focusId)) $(focusId).focus();
     return sec;
   }
@@ -17524,9 +17807,10 @@ body:has(> .page > .t-main) { background: var(--desk); }
   }
   function lkMake() {
     var un = lkUnit(lk.unit), unitOnly = !!un && lkUnitOnly();
-    var o = { kind: lk.kind, values: [], cls: lk.cls, unit: un ? un.id : '' }, notes = [], error = '', list = null, summary = '', tip = false;
+    var o = { kind: lkUnitOnly() ? 'skill' : lk.kind, values: [], cls: lk.cls, unit: un ? un.id : '' }, notes = [], error = '', list = null, summary = '', tip = false;
     if (String(lk.cls || '').trim() && !LKS.classCode(lk.cls)) error = 'A class code has 6 letters and numbers, like K7M2QX. Check it, or leave the box empty.';
-    if (unitOnly) summary = 'This link opens no problems. It sets the unit: students’ suggested practice follows “' + un.name + '”.';
+    if (lkUnitOnly() && !un) error = error || 'Pick a unit first.';
+    else if (unitOnly) summary = 'This link opens no problems. It sets the unit: students’ suggested practice follows “' + un.name + '”.';
     else if (lk.kind === 'skill') {
       var sk = lkSkill(lk.skill);
       if (!sk) error = error || 'Pick a skill first.';
@@ -17625,26 +17909,62 @@ body:has(> .page > .t-main) { background: var(--desk); }
       cc.node.id = 'cc-panel';
       cc.node.classList.add('t-noprint');
       cc.node.appendChild(CCD.reader(document, { id: 'cc', level: 3, name: function (id) { return SKN[id] || id; }, label: function (id) { return mistakeName(id); },
-        intro: 'A student can show you a short code from under “Show your teacher”. Type it here to see their card on your screen. It is read here, in your browser, and kept nowhere.' }));
+        intro: 'Type the short code a student shows you from under “Show your teacher” to see their card. It is read here, in your browser, and kept nowhere.' }));
+      cc.node.querySelector('#cc-read').addEventListener('click', ccDress);
+      cc.node.querySelector('#cc-input').addEventListener('keydown', function (e) { if (e.key === 'Enter') ccDress(); });
     }
     if (!cc.node.getAttribute('data-keep')) cc.node.setAttribute('data-keep', '1');
     main.appendChild(keepIn(cc.node));
   }
+  // (the review's fix) "Clear card", beside the card's heading: the card leaves the screen and the box, the code leaves the
+  // field, and the focus goes back to the field for the next student. The reader is the student page's own module and stays
+  // as it is; this runs after it, on the same press, and adds the button to the card it drew. Sign out clears it too.
+  function ccDress() {
+    var title = cc.node.querySelector('#cc-card-title');
+    if (!title || cc.node.querySelector('#cc-clear')) return;
+    title.parentNode.insertBefore(h('button', { type: 'button', class: 'btn btn--quiet', id: 'cc-clear', onclick: function () { ccClear(); focus('cc-input'); announce('Card cleared.'); } }, 'Clear card'), title.nextSibling);
+  }
+  function ccClear() {
+    if (!cc.node) return;
+    var input = cc.node.querySelector('#cc-input'), note = cc.node.querySelector('#cc-note');
+    clear(cc.node.querySelector('#cc-out'));
+    input.value = '';
+    input.removeAttribute('aria-invalid'); input.removeAttribute('aria-describedby');
+    if (note) { note.textContent = ''; note.hidden = true; }
+  }
 
   // ---------------------------------------------------------------- views
-  // (second pass of the redesign) Each screen leads with its task; the other tools sit lower, under "More tools", and the
-  // two link makers together under "Links for students". Headings stay h2, one level under the page's h1.
+  // Each screen leads with its task; the other tools sit lower, apart, and the two link makers together under "Links for
+  // students" (the review's fix: no "More tools" heading over that one). Sections are h2, one level under the page's h1.
   function moreTools(main) {
-    var more = h('div', { class: 't-more', id: 't-more' }, h('h2', { class: 't-more__title', id: 't-more-title' }, 'More tools'));
+    var more = h('div', { class: 't-more', id: 't-more' });
     main.appendChild(more);
     return more;
   }
+  // "Links for students": the two link makers, each with its own name (they stay apart, as earlier review rounds asked),
+  // side by side on a wide screen, ending near each other (src/teacher.css .t-links-pair), then how to print sheets
   function linksGroup(more, cls) {
-    var g = h('div', { class: 't-links-group', id: 't-links-group' }, h('h2', { class: 't-group-title', id: 't-links-title' }, 'Links for students'));
+    var pair = h('div', { class: 't-links-pair', id: 't-links-pair' });
+    var g = h('section', { class: 't-links-group', id: 't-links-group', 'aria-labelledby': 't-links-title' }, h('h2', { class: 't-group-title', id: 't-links-title' }, 'Links for students'), pair);
     more.appendChild(g);
-    g.appendChild(makerPanel(cls)).classList.add('t-noprint');
-    lkPlace(g);
+    pair.appendChild(makerPanel(cls)).classList.add('t-noprint');
+    lkPlace(pair);
+    g.appendChild(printHow());
     return g;
+  }
+  // The way to the printables (ideas step 3): the student page's teacher view prints them for a skill. No button opens it
+  // (the rule "never share an address with teacher=1 in it"), so the steps are behind a closed fold, and they say the
+  // address stays on the teacher's own screen.
+  function printHow() {
+    var det = h('details', { class: 'panel t-fold t-noprint', id: 'lk-print', open: state.printOpen, ontoggle: function () { state.printOpen = det.open; } },
+      h('summary', { text: 'Print sheets for a skill' }),
+      h('p', { text: 'An exit ticket or a “Find the mistake” sheet, with its answer key.' }),
+      h('ol', { class: 't-facts' },
+        h('li', { text: 'In “Make a link to one skill”, pick the skill and press “Open it as a student”. It opens in a new tab.' }),
+        h('li', null, 'In that tab, click at the end of the address, type ', h('code', { text: '&teacher=1' }), ' and press Enter.'),
+        h('li', { text: 'At the bottom of that page, open “For teachers” and turn on the teacher view. The sheets are under “More to print”.' })),
+      h('p', { class: 'field-note', text: 'Keep that tab to yourself and close it when you have printed: with teacher=1 in its address it can show the answers. Students get the plain link.' }));
+    return det;
   }
   // The Teacher app's first screen (no valid #c=…&k=… in the address): "Sign in to your class" beside "Make a new
   // class", in one section (the card code reader still comes right after it), then the tools that need no sign-in.
@@ -17654,7 +17974,7 @@ body:has(> .page > .t-main) { background: var(--desk); }
     var sec = panel('make-title', 'Make a new class');
     sec.appendChild(h('p', { text: 'Students join your class with a short code. You see how many problems the class finished, which ones were left unfinished, and which mistakes came up most.' }));
     sec.appendChild(h('ul', { class: 't-facts' },
-      h('li', { text: 'No names, accounts or student work. Nothing tells one student from another.' }),
+      h('li', { text: 'No names, accounts or student work. You see totals for the class, never one student’s work.' }),
       h('li', { text: 'Totals older than 30 days are deleted automatically. You can delete everything sooner.' }),
       h('li', { text: 'You get a class code and a teacher key. Save them: you sign in with them, and the key can’t be shown again.' })));
     sec.appendChild(h('div', { class: 'check-row' },
@@ -17662,7 +17982,7 @@ body:has(> .page > .t-main) { background: var(--desk); }
     if (state.error) sec.appendChild(h('p', { class: 'field-error', role: 'alert', text: state.error }));
     gate.appendChild(sec);
     main.appendChild(gate);
-    // the two tasks above; the rest under "More tools": the links for students, "Read a card code", how to use it
+    // the two tasks above; the rest under them: the links for students, "Read a card code", how to use it
     var more = moreTools(main);
     linksGroup(more, null);
     ccPlace(more);   // "Read a card code" (ideas step 6)
@@ -17670,9 +17990,9 @@ body:has(> .page > .t-main) { background: var(--desk); }
     var how = panel('use-title', 'Using it in class');
     how.appendChild(h('ol', { class: 't-facts' },
       h('li', { text: 'Make a new class and save its class code and teacher key. Next time, sign in with them on this page.' }),
-      h('li', { text: 'Make a link: pick a skill and tick a few problems in “Make a link to one skill”, or use “Make a link for my class” for a standard or your own worksheet. Copy the link for students.' }),
+      h('li', { text: 'Make a link: pick a skill and tick a few problems in “Make a link to one skill”, or use “' + LK_TITLE + '”. Copy the link for students.' }),
       h('li', { text: 'Students open the link. They start on problem 1, write one step per line and press Check. A hint asks a question; it never gives the answer. At home they can use the student app without a class code.' }),
-      h('li', { text: 'Your dashboard refreshes itself. Today shows each problem: finished, not finished yet, and the slip that came up most. A raised hand is still how a student asks for you.' }),
+      h('li', { text: 'Your dashboard refreshes itself. Today shows each problem: finished, not finished yet, and the mistake that came up most. A raised hand is still how a student asks for you.' }),
       // (the card's own buttons: the core page's card has Print and Copy; the full page's has Print and a card code, read on this page)
       h('li', { text: SP.cardcode ? 'At the end, each student opens “Show your teacher”: one card per device, with Print and a short card code you can type into “Read a card code” on this page. The app keeps nothing after the tab closes.' :
         'At the end, each student opens “Show your teacher”: one card per device, with Print and Copy. The app keeps nothing after the tab closes.' }),
@@ -17784,7 +18104,7 @@ body:has(> .page > .t-main) { background: var(--desk); }
     state.view = 'dashboard'; state.via = via; state.code = code; state.key = key; state.set = []; state.opts = {};
     state.made = null; state.error = ''; state.confirm = false; state.deleteError = ''; state.answersOpen = false; state.warm = null;
     state.period = 'today'; state.paused = false; state.fails = 0; state.timedError = false; state.loading = false; state.timed = false;
-    state.pick = { unit: '', skill: '', ticks: {}, es: false, large: false, example: false };
+    state.pick = { unit: '', skill: '', ticks: {}, es: false, large: false, example: false, from: 1 };
     if (data) { state.data = data; state.updated = new Date(); state.keyOk = true; render(); }
     else { state.data = null; state.updated = null; state.keyOk = false; render(); load(false); }
   }
@@ -17796,17 +18116,20 @@ body:has(> .page > .t-main) { background: var(--desk); }
     state.data = null; state.error = ''; state.confirm = false; state.deleteError = ''; state.keyOk = false; state.answersOpen = false;
     state.warm = null; state.period = 'today'; state.paused = false; state.fails = 0; state.updated = null; state.timedError = false;
     state.loading = false; state.timed = false;
-    state.pick = { unit: '', skill: '', ticks: {}, es: false, large: false, example: false };
+    state.pick = { unit: '', skill: '', ticks: {}, es: false, large: false, example: false, from: 1 };
     if (String(window.location.href).indexOf('#') >= 0) rtAddress(String(window.location.href).split('#')[0]);
     siReset();
+    ccClear();   // a student's card on screen goes too
     render();
     focus('signin-title');
     announce('Signed out. The class code and key are gone from this page.');
   }
 
-  // The new class: its code and teacher key once, with Copy and Print; the student link; the private link as an
-  // optional extra ("Copy my private sign-in link": it holds the key, and the words say so); "Open my dashboard" signs
-  // in from memory (the key stays out of the address).
+  // The new class: its code and teacher key once, with Copy and Print; the class code again, large, with the student link;
+  // the private link as an optional extra ("Copy my private sign-in link": it holds the key, and the words say so); "Open
+  // my dashboard" signs in from memory (the key stays out of the address). The one filled button is the thing to do next
+  // (the review's fix): "Copy the code and key" until they are copied, then "Open my dashboard", which can be pressed at
+  // any time (a teacher who printed the sheet or wrote the key down goes on without copying).
   function keyGroups(key) { return String(key || '').replace(/(.{4})(?=.)/g, '$1 '); }
   function appUrl() {
     var here = String(window.location.href).split(/[?#]/)[0];
@@ -17825,39 +18148,46 @@ body:has(> .page > .t-main) { background: var(--desk); }
       h('p', { class: 't-save', id: 'made-save' }, h('strong', { text: 'Save these.' }), ' You need them to sign in. We can’t show the key again.'),
       h('p', { class: 'field-note', text: 'Capital and small letters in the key count. The spaces are only there to make it easier to read.' }),
       h('div', { class: 'check-row' },
-        h('button', { type: 'button', class: 'btn btn--ghost', id: 'made-copy', onclick: function () { copyCred(m, copyMsg); } }, 'Copy the code and key'),
+        h('button', { type: 'button', class: 'btn', id: 'made-copy', onclick: function () { copyCred(m, copyMsg); } }, 'Copy the code and key'),
         h('button', { type: 'button', class: 'btn btn--ghost', id: 'made-print', onclick: function () { printCred(m); } }, 'Print')),
       copyMsg,
       copyField('private-link', 'Your private sign-in link (optional)', appUrl() + dashboardHash(m.code, m.key),
         'This link has your teacher key in it: anyone who has it can see your class totals and delete the class. Save this link now only if you want to sign in with one click, and keep it private.',
         'Copy my private sign-in link')));
     sec.appendChild(h('div', { class: 't-box t-box--students', role: 'group', 'aria-labelledby': 't-made-students' }, h('h3', { id: 't-made-students', text: 'For students' }),
-      copyField('student-link', 'Link for students', studentLink(m.code), 'Students can also press “Join a class” on the student app and type the code. At home they can use the app without it.'), warningEl()));
-    sec.appendChild(h('div', { class: 'check-row' }, h('button', { type: 'button', class: 'btn btn--primary', id: 'open-dashboard', onclick: function () {
+      h('div', { class: 't-join' },
+        h('div', { class: 't-join__code' }, h('p', { class: 't-join__label', text: 'Class code' }), h('p', { class: 't-code t-code--band', id: 'made-code-students', text: m.code })),
+        joinWay(m.code, false)),
+      h('p', { class: 'field-note', text: 'Students can also press “Join a class” on the student app and type the code. At home they can use the app without it.' }), warningEl()));
+    sec.appendChild(h('div', { class: 'check-row' }, h('button', { type: 'button', class: 'btn', id: 'open-dashboard', onclick: function () {
       openClass(m.code, m.key, 'memory', null);
       focus('t-title');
     } }, 'Open my dashboard')));
     main.appendChild(sec);
+    madeNext();
+  }
+  // which of the two buttons is filled; changed in place, so the focus and the line that says "Copied" stay
+  function madeNext() {
+    var done = !!(state.made && state.made.copied);
+    [['made-copy', !done], ['open-dashboard', done]].forEach(function (x) {
+      var b = $(x[0]);
+      if (b) { b.classList.toggle('btn--primary', x[1]); b.classList.toggle('btn--ghost', !x[1]); }
+    });
   }
   function credText(m) {
     return 'Algebra Step Checker · Teacher app\nSign in at: ' + appUrl() + '\nClass code: ' + m.code + '\nTeacher key: ' + m.key + '\nStudents join at: ' + studentLink(m.code);
   }
-  // Copy: the code, the key (as it is, no spaces) and where to sign in; where the browser does not copy, the two lines
-  // on screen are selected for Ctrl+C
+  // Copy: the code, the key (as it is, no spaces) and where to sign in; where the browser does not copy, the page says so
+  // and the two lines on screen are selected for Ctrl+C
   function copyCred(m, msg) {
-    var said = function (text) { msg.textContent = ''; setTimeout(function () { msg.textContent = text; }, 50); };
-    var fallback = function () {
-      try {
-        var r = document.createRange(), sel = window.getSelection();
-        r.selectNodeContents($('made-cred'));
-        sel.removeAllRanges(); sel.addRange(r);
-      } catch (e) { /* nothing to select with */ }
-      said('The code and key are selected. Press Ctrl+C or Command+C to copy them.');
-    };
-    try {
-      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(credText(m)).then(function () { said('Copied the code and key. Keep them somewhere private.'); }, fallback);
-      else fallback();
-    } catch (e) { fallback(); }
+    toClipboard(credText(m), function (copied) {
+      if (copied) { m.copied = true; madeNext(); } else if ($('made-cred')) selectWords($('made-cred'));
+      msg.textContent = '';
+      setTimeout(function () {
+        msg.textContent = copied ? 'Copied the code and key. Keep them somewhere private.' :
+          'This browser did not copy them. The code and key are selected: press Ctrl+C or Command+C. You can also print them, or write them down.';
+      }, 50);
+    });
   }
   // Print: a sheet with where to sign in, the code and the key (and the student link), printed from the made screen,
   // whose address has no # part; the title is the sheet's while it prints
@@ -17895,87 +18225,148 @@ body:has(> .page > .t-main) { background: var(--desk); }
     lkPlace(main);
   }
 
-  function updatedWords() {
-    return state.timedError ? 'Not updated since ' + clock(state.updated) + '. Trying again soon.' : state.updated ? 'Updated ' + clock(state.updated) + (state.paused ? ' · updates paused' : ' · updates by itself') : '';
+  // ("updates by itself" is about the screen: it stays off a printed page, which keeps the time)
+  function updatedParts() {
+    if (state.timedError) return ['Not updated since ' + clock(state.updated) + '. ', 'Trying again soon.'];
+    return state.updated ? ['Updated ' + clock(state.updated), state.paused ? ' · updates paused' : ' · updates by itself'] : ['', ''];
   }
-  function renderDashboard(main) {
-    if (state.error && (state.error === 'gone' || state.error === 'bad-link' || !state.data)) { renderProblem(main); return; }
-    // (t-noprint: the forms and controls stay off a printed page, so Ctrl+P prints the totals and tables: src/teacher.css)
-    main.appendChild(h('div', { class: 'panel t-share-panel t-noprint' },
-      copyField('student-link', 'Students join with code ' + state.code + ' or this link', studentLink(state.code)), warningEl()));
-
-    main.appendChild(h('div', { class: 't-filter', role: 'group', 'aria-label': 'Time period' },
-      PERIODS.map(function (p) {
+  function updatedEl() {
+    var w = updatedParts();
+    return h('span', { class: 't-updated', id: 't-updated' }, h('span', { text: w[0] }), h('span', { class: 't-noprint', text: w[1] }));
+  }
+  function updatedSet() {
+    var el = $('t-updated'), w = updatedParts();
+    if (el) { setText(el.firstChild, w[0]); setText(el.lastChild, w[1]); }
+  }
+  // ---------------------------------------------------------------- the dashboard ("Trail", step R9)
+  // One compact band on top: the class code large, the students' link with the screen's one filled button ("Copy
+  // link"), then the days to show. With nothing counted for those days the band leads with that, in words, over the
+  // code and the link. The totals are one full-width row under the band in every state. Then, in the page's order:
+  // "Read a card code" (right under the totals), the tables of the days shown (mistakes, the problems, how students
+  // finished) and "Plan the next class" (always there: what to reteach, from the last 7 days, and the warm-up link,
+  // from the last practice day). On a wide screen the tables are the left column and the two tools the right one
+  // (src/teacher.css .t-cols), so "Plan the next class" is beside the tables there and after them on a phone. "Links for
+  // students", how the totals are counted and "Delete all class data" follow, and what is kept and who should see this
+  // screen is at the foot.
+  // (the review's fix) What is kept and who should see the screen, once, at the foot of the dashboard, in place of the
+  // footer's line (heads()): no names are kept, and a small group's numbers can still point to one student. A short
+  // reminder is in the band beside "Updated …" (metaRow).
+  function boardNote() {
+    // (a typed sign-in leaves the key out of the address, so only the private link's dashboard says the address is private)
+    return h('p', { class: 'field-note t-board t-noprint', id: 't-board', text: 'This page is for your screen, not the board. No names, accounts or student work are kept, but in a small group the numbers can point to one student' +
+      (state.via === 'link' ? ', and the address is your private link.' : '. Sign out when you leave this computer.') });
+  }
+  // The class code at the size of the totals and the link in large letters, to read from the back of the room. The link is
+  // plain words that wrap at a dot or a slash, the "?class=CODE" part kept whole, so all of it shows at any width; "Copy
+  // link" copies it.
+  // (joinWay: the link's half, on the dashboard's band and on the new class's screen; filled: the band's "Copy link")
+  function joinWay(code, filled) {
+    var url = studentLink(code), at = url.indexOf('?');
+    var words = h('p', { class: 't-join__link', id: 'student-link' });
+    url.slice(0, at).split(/([.\/:]+)/).forEach(function (part) { if (part) { words.appendChild(document.createTextNode(part)); if (/^[.\/:]/.test(part)) words.appendChild(h('wbr')); } });
+    words.appendChild(h('span', { class: 't-join__end', text: url.slice(at) }));
+    return h('div', { class: 't-join__way', role: 'group', 'aria-labelledby': 't-link-label' }, h('p', { class: 't-join__label', id: 't-link-label', text: 'Students join with the code or this link' }),
+      h('div', { class: 't-join__row' }, words, copyBtn('student-link', 'Copy link', filled, function () { return url; }, function () { if ($('student-link')) selectWords($('student-link')); })),
+      copyOff('student-link'));
+  }
+  function joinRow() {
+    return h('div', { class: 't-join t-noprint', id: 't-join' },
+      h('div', { class: 't-join__code' }, h('p', { class: 't-join__label', id: 't-code-label', text: 'Class code' }),
+        h('p', { class: 't-code t-code--band', id: 't-class-code', text: state.code })),
+      joinWay(state.code, true));
+  }
+  // a choice of days; the last practice day's date is a part of its own, so a phone sets it on a second line
+  function dayWord(p) {
+    var date = p[0] === 'yesterday' && state.data && state.data.yesterdayDay ? dayWords(state.data.yesterdayDay) : '';
+    return h('span', { class: 't-day' }, h('span', { class: 't-day__name', text: p[1] }), date ? [h('span', { class: 't-day__sep', text: ', ' }), h('span', { class: 't-day__date', text: date })] : null);
+  }
+  function periodRow() {
+    return h('div', { class: 't-filter', role: 'group', 'aria-label': 'Time period' },
+      h('div', { class: 't-days' }, PERIODS.map(function (p) {
         return h('button', {
           type: 'button', class: 'tab', id: 'period-' + p[0], 'aria-pressed': state.period === p[0] ? 'true' : 'false',
           onclick: function () { state.period = p[0]; render(); announce('Showing ' + periodName(p[0]) + '.'); }
-        }, periodLabel(p));
-      }),
-      h('button', { type: 'button', class: 'btn btn--quiet', id: 'btn-refresh', onclick: function () { load(false); } }, state.loading && !state.timed ? 'Refreshing…' : 'Refresh'),
-      // (the label says what a press does: "Resume updates" while paused; no aria-pressed, so the name and state never disagree)
-      h('button', { type: 'button', class: 'btn btn--quiet', id: 'btn-pause', onclick: function () {
-        state.paused = !state.paused; render(); announce(state.paused ? 'Updates paused.' : 'Updates on.');
-      } }, state.paused ? 'Resume updates' : 'Pause updates'),
-      h('span', { class: 't-updated', id: 't-updated', text: updatedWords() })));
-    // (a typed sign-in leaves the key out of the address, so only the private link's dashboard says the address is private)
-    main.appendChild(h('p', { class: 'field-note t-board t-noprint', text: 'This page is for your screen, not the board. In a small group the numbers can point to one student' +
-      (state.via === 'link' ? ', and the address is your private link.' : '. Sign out when you leave this computer.') }));
-    if (state.error && !state.timedError) main.appendChild(h('p', { class: 'field-error', role: 'alert', text: state.error === 'busy' ? 'Too many requests. Wait a minute and refresh.' : 'The server didn’t answer, so these totals may be old. Try Refresh.' }));
-    if (!state.data) { main.appendChild(h('p', { class: 't-empty', text: 'Loading the totals…' })); ccPlace(main); lkPlace(main); return; }
-
-    var sums = state.data.periods[state.period] || { finished: {}, unfinished: {}, mistakes: {} };
-    var done = total(sums.finished), open = total(sums.unfinished), attempts = done + open;
-    var body = h('div', { class: 't-body' + (state.loading && !state.timed ? ' is-loading' : ''), id: 't-body' });
+        }, dayWord(p));
+      })),
+      h('div', { class: 't-tools' },
+        h('button', { type: 'button', class: 'btn btn--quiet', id: 'btn-refresh', onclick: function () { load(false); } }, state.loading && !state.timed ? 'Refreshing…' : 'Refresh'),
+        // (the label says what a press does: "Resume updates" while paused; no aria-pressed, so the name and state never disagree)
+        h('button', { type: 'button', class: 'btn btn--quiet', id: 'btn-pause', onclick: function () {
+          state.paused = !state.paused; render(); announce(state.paused ? 'Updates paused.' : 'Updates on.');
+        } }, state.paused ? 'Resume updates' : 'Pause updates')),
+      h('div', { class: 't-meta' }, updatedEl(), h('span', { class: 't-screen-note t-noprint', id: 't-screen-note', text: 'For your screen, not the board.' })));
+  }
+  // "Plan the next class": always on the dashboard, each part saying which days it reads
+  function planSection() {
+    var sec = h('section', { class: 't-plan', id: 't-plan', 'aria-labelledby': 'plan-title' },
+      h('h2', { class: 't-group-title', id: 'plan-title', tabindex: '-1' }, 'Plan the next class'));
+    if (rtOn()) sec.appendChild(rtBox(state.data.periods[rtPeriod()] || { finished: {}, unfinished: {}, mistakes: {} }));
+    sec.appendChild(warmBox());
+    return sec;
+  }
+  function renderDashboard(main) {
+    if (state.error && (state.error === 'gone' || state.error === 'bad-link' || !state.data)) { renderProblem(main); return; }
+    var sums = state.data ? state.data.periods[state.period] || { finished: {}, unfinished: {}, mistakes: {} } : null;
+    var done = sums ? total(sums.finished) : 0, open = sums ? total(sums.unfinished) : 0, attempts = done + open;
     var live = state.period === 'today';
-    var tiles = h('div', { class: 't-tiles' },
-      tile('Problems finished', done),
-      tile(live ? 'Not finished yet' : 'Started, not finished', open),
-      tile(live ? 'Finished so far' : 'Share finished', pct(done, attempts), attempts ? 'of ' + attempts + ' problems started' : null));
-    // (second pass of the redesign: the class link, then the mistakes that came up most, then the totals; "Read a card
-    // code" is under "More tools")
-    var misFirst = null, emptyNow = !attempts && !total(sums.mistakes) && !(state.period === 'today' && state.set.length);
-    if (!emptyNow) {
-      misFirst = panel('mistakes-title', 'Mistakes that came up most', 'Number of problems where each mistake type came up at least once.');
-      misFirst.classList.add('t-mis');
-      misFirst.appendChild(mistakesTable(sums, attempts));
-      if (rtOn()) body.appendChild(rtBox(sums));   // "What to reteach tomorrow", above the table (ideas step 4)
-      body.appendChild(misFirst);
-    }
-    body.appendChild(tiles);
-    var pp = pathsPanel(sums);   // trial step 6
-    if (pp) body.appendChild(pp);
-    if (attempts) body.appendChild(h('div', { class: 'check-row t-noprint' }, h('button', { type: 'button', class: 'btn btn--ghost', id: 'btn-csv', onclick: function () { csvSave(sums); } }, 'Download these totals (CSV)')));
+    var emptyNow = !!sums && !attempts && !total(sums.mistakes) && !(state.period === 'today' && state.set.length);
+    // (t-noprint on the join row: the forms and controls stay off a printed page, so Ctrl+P prints the totals and tables)
+    var band = h('section', { class: 'panel t-band', id: 't-band', 'aria-label': 'Class ' + state.code.split('').join(' ') + ': how students join, and the days shown' });
     if (emptyNow) {
       // the last practice day with no day before today to show: said plainly, not "in the last day with practice before today"
       var noDay = state.period === 'yesterday' && !(state.data && state.data.yesterdayDay);
-      var empty = panel('empty-title', noDay ? 'No earlier practice day yet' : 'No practice counted ' + inPeriod(state.period) + ' yet');
-      empty.appendChild(h('p', { text: noDay ? 'This view shows the most recent day before today when students who joined with code ' + state.code + ' checked their work. It fills in after a day of practice.' :
-        'Totals appear here after students who joined with code ' + state.code + ' check their work. Share the code or the link above.' }));
-      body.appendChild(empty);
-    } else {
+      band.appendChild(h('div', { class: 't-lead', id: 't-lead' },
+        h('h2', { class: 'step-title', id: 'empty-title', tabindex: '-1' }, noDay ? 'No earlier practice day yet' : 'No practice counted ' + inPeriod(state.period) + ' yet'),
+        h('p', { id: 'empty-words', class: 't-noprint', text: noDay ? 'This view shows the most recent day before today when students who joined with code ' + state.code + ' checked their work. It fills in after a day of practice.' :
+          'Totals appear here after students who joined with code ' + state.code + ' check their work. Share the code or the link.' })));
+    }
+    band.appendChild(joinRow());
+    var warn = warningEl();
+    if (warn) { warn.classList.add('t-noprint'); band.appendChild(warn); }
+    band.appendChild(periodRow());
+    main.appendChild(band);
+    if (state.error && !state.timedError) main.appendChild(h('p', { class: 'field-error', role: 'alert', text: state.error === 'busy' ? 'Too many requests. Wait a minute and refresh.' : 'The server didn’t answer, so these totals may be old. Try Refresh.' }));
+    if (!state.data) { main.appendChild(h('p', { class: 't-empty', text: 'Loading the totals…' })); ccPlace(main); lkPlace(main); main.appendChild(boardNote()); return; }
+
+    var body = h('div', { class: 't-body' + (state.loading && !state.timed ? ' is-loading' : ''), id: 't-body' });
+    body.appendChild(h('div', { class: 't-tiles', id: 't-tiles', role: 'group', 'aria-label': 'Totals, ' + periodName(state.period) },
+      tile('Problems finished', done),
+      tile(live ? 'Not finished yet' : 'Started, not finished', open),
+      tile(live ? 'Finished so far' : 'Share finished', pct(done, attempts), attempts ? 'of ' + attempts + ' problems started' : null)));
+    var cols = h('div', { class: 't-cols' + (emptyNow ? ' t-cols--empty' : ''), id: 't-cols' });
+    ccPlace(cols);                       // "Read a card code" (ideas step 6): right under the totals
+    if (!emptyNow) {
+      var data = h('div', { class: 't-data', id: 't-data' });
+      var mis = panel('mistakes-title', 'Mistakes that came up most', 'Number of problems where each mistake type came up at least once.');
+      mis.classList.add('t-mis');
+      mis.appendChild(mistakesTable(sums, attempts));
+      data.appendChild(mis);
       var pro = panel('problems-title', 'Problems', (state.period === 'today' || state.period === 'yesterday') && state.set.length ? 'Your set first, in its order, then anything else students worked on.' : 'Problems students started, with the ones left unfinished most often first.');
+      pro.id = 't-problems-panel';
       pro.appendChild(problemsTable(sums));
-      body.appendChild(pro);
+      if (attempts) pro.appendChild(h('div', { class: 'check-row t-noprint' }, h('button', { type: 'button', class: 'btn btn--ghost', id: 'btn-csv', onclick: function () { csvSave(sums); } }, 'Download these totals (CSV)')));
+      data.appendChild(pro);
+      var pp = pathsPanel(sums, done);   // trial step 6: last, so the problems are under the mistakes (the review's fix)
+      if (pp) data.appendChild(pp);
+      cols.appendChild(data);
     }
-    if (state.period === 'yesterday') {
-      if (attempts) body.appendChild(h('div', { class: 'check-row t-noprint' }, h('button', { type: 'button', class: 'btn btn--ghost', id: 'btn-warm', onclick: makeWarm }, 'Make a warm-up link')));
-      if (state.warm) body.appendChild(warmBox()).classList.add('t-noprint');
-    }
+    cols.appendChild(planSection());     // "Plan the next class": always there; beside the tables on a wide screen, after them on a narrow one
+    body.appendChild(cols);
     main.appendChild(body);
 
     var more = moreTools(main);
     more.classList.add('t-noprint');
     linksGroup(more, state.code);
-    ccPlace(more);   // "Read a card code" (ideas step 6)
 
-    var how = h('details', { class: 'panel t-how t-noprint', id: 't-how', open: state.howOpen, ontoggle: function () { state.howOpen = how.open; } },
+    var how = h('details', { class: 'panel t-fold t-how t-noprint', id: 't-how', open: state.howOpen, ontoggle: function () { state.howOpen = how.open; } },
       h('summary', { text: 'How these totals are counted' }),
       h('ul', { class: 't-facts' },
         h('li', { text: 'A problem counts as finished when every step checks out and the answer is reached.' }),
         h('li', { text: 'It counts as not finished from the student’s first check of it. If the student finishes it later, it moves to finished. A student who leaves the class after checking stays as not finished.' }),
-        h('li', { text: 'Each mistake type counts once per problem. Mistakes in the sample work aren’t counted. A problem’s top slip shows only when it came up ' + ((state.data && state.data.slipMin) || 3) + ' or more times in that period; “Other or unclear” never does.' }),
+        h('li', { text: 'Each mistake type counts once per problem. Mistakes in the sample work aren’t counted. A problem’s top mistake shows only when it came up ' + ((state.data && state.data.slipMin) || 3) + ' or more times in that period; “Other or unclear” never does.' }),
         h('li', { text: 'Today and the last practice day are the school’s days. The last practice day is the last day with practice before today, so on a Monday it is the Friday. A count can move the next morning: a problem finished this morning leaves that day’s “not finished”.' }),
-        h('li', { text: '“What to reteach tomorrow” is in the 7-day view: the mistake types that came up most, from the same counts. “Other or unclear” is left out of it.' }),
+        h('li', { text: '“How students finished” counts the finished problems the app could tell about: right the first time, a mistake fixed alone, with a hint or an example, after the full solution, or the answer with no steps. The trial’s main number is its last line: of the problems with a mistake or help, how many the student fixed alone.' }),
+        h('li', { text: '“Plan the next class” is always on this page. “What to reteach tomorrow” reads the last 7 days: the mistake types that came up most, from the same counts, with “Other or unclear” left out. The warm-up link reads the last practice day.' }),
         h('li', { text: 'Only students who joined with your code are counted. Anyone with the code can join, so treat the totals as a guide, not a grade.' }),
         h('li', { text: 'If only one student practiced, these totals are that student’s. Keep this link inside your school.' })));
     more.appendChild(how);
@@ -17983,14 +18374,18 @@ body:has(> .page > .t-main) { background: var(--desk); }
     var del = panel('delete-title', 'Delete all class data');
     del.classList.add('t-danger', 't-noprint');
     del.appendChild(h('p', { text: 'Deletes class ' + state.code + ' and every total now. Students using the code stop being counted. This can’t be undone.' }));
+    // (step R9: Cancel comes first and has the focus. The question appears where the first button was, so the second
+    // click of a double click could land on "Yes, delete everything": a click that is the second of a double click
+    // (its detail is 2 or more) deletes nothing. One click, or Enter or Space, does.)
     del.appendChild(state.confirm ?
       h('div', { class: 'check-row', role: 'group', 'aria-label': 'Delete class ' + state.code + '?' },
-        h('button', { type: 'button', class: 'btn t-btn-danger', id: 'btn-delete-yes', onclick: deleteAll }, 'Yes, delete everything'),
-        h('button', { type: 'button', class: 'btn btn--ghost', id: 'btn-delete-no', onclick: function () { state.confirm = false; render(); focus('btn-delete'); } }, 'Cancel')) :
+        h('button', { type: 'button', class: 'btn btn--ghost', id: 'btn-delete-no', onclick: function () { state.confirm = false; render(); focus('btn-delete'); } }, 'Cancel'),
+        h('button', { type: 'button', class: 'btn t-btn-danger', id: 'btn-delete-yes', onclick: function (e) { if (e && e.detail > 1) return; deleteAll(); } }, 'Yes, delete everything')) :
       h('div', { class: 'check-row' },
         h('button', { type: 'button', class: 'btn t-btn-outline', id: 'btn-delete', onclick: function () { state.confirm = true; state.deleteError = ''; render(); focus('btn-delete-no'); } }, 'Delete all class data')));
     if (state.deleteError) del.appendChild(h('p', { class: 'field-error', role: 'alert', text: state.deleteError }));
     more.appendChild(del);
+    main.appendChild(boardNote());
   }
 
   function renderDeleted(main) {
@@ -18013,11 +18408,21 @@ body:has(> .page > .t-main) { background: var(--desk); }
     setText($('t-lede'), dash ? 'Totals for the whole class. No names, accounts or student work.' :
       state.view === 'made' ? 'Your new class is ready. Save its code and key before you leave this screen.' :
         'Sign in to see how your class is doing. No names or student work are collected.');
+    // ("Trail", step R9) on a class's dashboard the two lines about the app step aside (the footer's line says what is
+    // kept), so the class's band is the first thing under the bar; the bar then says "Teacher app" beside the class
+    var page = $('t-page'), intro = $('t-intro');
+    if (page) page.classList.toggle('is-dash', dash);
+    if (intro && intro.hidden !== dash) intro.hidden = dash;
     var out = $('t-signout');
     if (out) out.hidden = !dash;
     var base = studentBase(), url = $('t-student-url'), app = $('t-student-app');
     if (url && url.getAttribute('href') !== base) { url.setAttribute('href', base); url.textContent = base; }
     if (app && app.getAttribute('href') !== base) app.setAttribute('href', base);
+    // (the review's fix) the dashboard's own foot note says what is kept, so the footer's line steps aside there; on paper
+    // the page is named "Class totals" with the day, never the class code (src/teacher.css, print)
+    var line = $('t-foot-line'), paper = $('t-paper-title');
+    if (line && line.hidden !== dash) line.hidden = dash;
+    setText(paper, dash ? 'Class totals' + (state.data && state.data.today ? ' · ' + dayWords(state.data.today) : '') : '');
     var title = (dash ? 'Class ' + state.code + ' · ' : '') + PRINT_TITLE;
     if (document.title !== title) document.title = title;
   }
@@ -18116,7 +18521,7 @@ body:has(> .page > .t-main) { background: var(--desk); }
         if (err === 'gone' || err === 'bad-link') { state.data = null; state.keyOk = false; }
       }
       state.timed = false;
-      if (same) setText($('t-updated'), updatedWords());   // nothing changed: only the "Updated" time moves
+      if (same) updatedSet();   // nothing changed: only the "Updated" time moves
       else if (timed && !state.confirm) renderQuiet();    // in place: focus, folds and a selection stay
       else if (!timed) render();
       if (!timed) announce(state.error ? 'The totals didn’t load.' : 'Totals updated.');
