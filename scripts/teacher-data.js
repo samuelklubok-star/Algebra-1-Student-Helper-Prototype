@@ -8,7 +8,7 @@
  *             share gets the main skill's name, then a number)
  *   answers:  { id: answer }   the engine's own answerText (never a solution's last line); shown only behind "Show answers"
  *             on the private dashboard link, after the server accepted its key
- *   skills:   { id: name }, skillsEs: { id: Spanish name }, units: [[unit, region name, [skill ids in the map's order], Spanish
+ *   skills:   { id: name }, pickNames: { id: [the name students see, the Spanish one] }, units: [[unit, region name, [skill ids in the map's order], Spanish
  *             region name]], mistakes: { id: label }, mistakeSkills: { id: home skill } (for the warm-up link, K26)
  * Ids, names and answers only. Nothing about a student.
  */
@@ -57,15 +57,16 @@ function build() {
   });
   D.problems.forEach((p) => { if (p.warmOnly) problems[p.id][0] += ' (practice only)'; });   // (it counts for no skill: a teacher who picks it sees that)
   const units = unitOrder.map((u) => [u, (T.en['branch-' + u] || u), unitSkills[u], (T.es['branch-' + u] || T.en['branch-' + u] || u)]);
-  // the pick path in Spanish too (K24: always in English and Spanish)
+  // the pick path in English and Spanish (K24), with the names the students' own list shows: the short ones (step Q16;
+  // tree.shortNames in src/tree-config.js). Everything else on the teacher page keeps the long names.
   let es = {};
   try { es = require(path.join(__dirname, '..', 'data', 'skills-es.json')); } catch (e) { es = {}; }
   const esMap = es.skills || es;
-  const skillsEs = {};
-  Object.keys(skills).forEach((id) => { const x = esMap[id]; skillsEs[id] = (x && (x.name || x)) && typeof (x.name || x) === 'string' ? (x.name || x) : skills[id]; });
+  const short = !!(CFG.tree && CFG.tree.shortNames), pickNames = {};
+  MAP.forEach((s) => { const x = esMap[s.id] || {}; pickNames[s.id] = [(short && s.shortName) || skills[s.id], (short && x.shortName) || x.name || skills[s.id]]; });
   const mistakes = {}, mistakeSkills = {};
   D.mistakes.forEach((m) => { mistakes[m.id] = m.label; if (m.skill) mistakeSkills[m.id] = m.skill; });
-  return { problems, answers, skills, skillsEs, units, mistakes, mistakeSkills };
+  return { problems, answers, skills, pickNames, units, mistakes, mistakeSkills };
 }
 
 module.exports = { build };

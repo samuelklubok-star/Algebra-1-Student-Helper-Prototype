@@ -271,6 +271,7 @@ this one describes the layout at more length, file by file. If they disagree, th
   never remembers students between visits). Thresholds: the `clicked` section. UMD (`window.StepCheckClicked`), plain
   ES5. Tested by `test/clicked.js`.
 - `src/tree-config.js` – the one config file for the skill tree tab (T1, the page's second tab, "Practice" / "Skill tree"):
+  the switch for the short student names (`tree.shortNames`, step Q16),
   the branch order (the explorer's regions follow it), the progress rules (T2), the check-up, the unlock check, the game
   layer. UMD (`window.StepCheckTreeConfig`), plain ES5. Part A: the tab is the explorer's student mode (below); the old
   canvas `src/tree.js` and `test/tree.js` were removed (nothing used them; their checks live on in `test/tree-explorer.js`
@@ -2050,7 +2051,21 @@ this one describes the layout at more length, file by file. If they disagree, th
 - `test/real/` – real-work test set: anonymized student work in `work/*.json`
   (format and privacy rules in its `README.md`); `run.js` writes `REPORT.md`.
   No names or personal details in these files, ever.
-- `data/skills-es.json` – every skill's name and student description in Spanish (T6), shown in the skill tree tab
+- Short student names (step Q16): each skill of `data/skills.json` has a `shortName` beside its `name` (Spanish: `shortName`
+  in `data/skills-es.json`), and `tree.shortNames` in `src/tree-config.js` (default true) shows it to students. In
+  `src/app.js`, `skillName(id)` is the name a student reads (every card, button, list and sentence), `skillLong(id)` the
+  long one in the page's language (the drawer's "Full name" line, `skillLongLine`, none when both names are equal; the
+  picker of "Make a link for my class") and `skillNameEn(id)` the long English one, for everything a teacher reads (the
+  teacher's card, the tutor view, the teacher view, print keys). `src/tree-explorer.js` `model()` gives `plain` (what the card
+  says) and `name` (long, the audit page's); its search reads both names. The Teacher app keeps the long names; only its pick
+  path ("Pick what to practice → …") quotes the short ones (`pickNames`, `scripts/teacher-data.js`). The rules a short name
+  keeps are `checkShortNames` in `scripts/check-skills.js` (at most 34 characters in English and 40 in Spanish, no
+  punctuation, no teacher words, one of a kind in the whole map, never a near-twin in its region, the same math in both
+  languages); `test/skills-selftest.js` also checks that every word is one the app already uses with students and that no
+  name gives away an answer of its own problems, `test/wording.js` and `test/strings-selftest.js` the wording, and
+  `test/e2e.js` `shortNamesChecks` (`E2E_ONLY=short-names`) the page. A sentence with a skill's name in the middle puts it
+  in quotes. All pairs are the first table of `docs/skill-map-review.md`, not yet read by a teacher.
+- `data/skills-es.json` – every skill's names and student description in Spanish (T6), shown in the skill tree tab
   when the page is in Spanish (`window.StepCheckSkillMapEs`, from `build.js`); `test/strings-selftest.js` checks every
   skill is there, the math matches the English, and no banned words. The tutor view and map review stay English.
 - Small steps, part 1, section 1 (show where, then what, then practice): `StepCheck.locate(P, prevText, lineText, {fromPrev})`
@@ -2226,7 +2241,7 @@ this one describes the layout at more length, file by file. If they disagree, th
   Explanations and mastery estimates must carry skill ids when they are built (not
   yet). `data/skill-engine-notes.json` holds what the engine does with each skill.
 - `scripts/check-skills.js` validates the map and the problem tags (in `npm test`);
-  `scripts/skill-map-review.js` regenerates `docs/skill-map-review.md` (teacher review)
+  `scripts/skill-map-review.js` regenerates `docs/skill-map-review.md` (the short names, then the teacher review)
   and `docs/skill-map-engine-notes.md`. Run it after editing either data file or
   `src/problems.js`: `npm test` fails while those docs are out of date.
 - The December 2026 feel review (`docs/review-2026-12-feel.md`; 29 stacked branches `feel-1-1-…` to `feel-4-15-…`, one
@@ -2369,6 +2384,8 @@ this one describes the layout at more length, file by file. If they disagree, th
   then only skills the solution uses that aren't already prerequisites of the main
   skill. If the engine names the planted mistake, it must be a `commonMistakes` id
   of those skills or the skills under them. Then run `node scripts/skill-map-review.js`.
+- New or changed skill: give it a `shortName` in both data files (see "Short student names"), then run
+  `node scripts/skill-map-review.js` and `node scripts/tree-audit.js`.
 - New Regents practice question: add or edit a template in `scripts/regents-templates*.js` (never the JSON), in
   English and Spanish, original (never a released exam's wording, numbers, names or context). A multiple-choice
   template lists each other choice with the catalog mistake it comes from; shown work carries its `solution`, its

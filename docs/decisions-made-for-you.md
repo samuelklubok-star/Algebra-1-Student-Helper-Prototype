@@ -330,3 +330,12 @@ Decided in the brief, for the steps still to come (each takes effect when its st
 - **Q7, a later line that does not follow says "look here next" ("mira aquí después").** A second "look again" made it look like two slips.
 - **Q7, the core page (switched off today) keeps its old way of clearing.** Its hints are built differently, and no student sees it now.
 - **Q7, the Check row stays at the bottom of the window whenever its own place is below it.** The step asked for this while the sheet is taller than the window. A short sheet low on the page has the same problem, so the rule is the same.
+- **Q16, the 141 short names are drafts by the engineer, in English and Spanish.** The brief asked for that. All pairs are the first table of `docs/skill-map-review.md`, marked "not yet read by a teacher", with a column to correct them.
+- **Q16, students read the short name everywhere, not only on the four places the brief names.** One skill keeps one name in every sentence, button and list for a student. Only the opened skill adds the long one.
+- **Q16, an opened skill shows the short name as its title and the long one on a small line, "Full name: …".** The brief says the drawer keeps the long name. A title that differs from the card just pressed would look like another skill. When both names are the same there is no second line.
+- **Q16, a sentence that names a skill in the middle puts the name in quotes.** "Open “Equations with x on both sides” on your tree" reads better than without them. Twelve sentences changed, six in each language, all heard by a screen reader only.
+- **Q16, "Rational or irrational sums", not "When a sum is rational".** The second one gives away the answer to its own problems. A test now checks every name for that.
+- **Q16, only words the app already uses with students.** So "Change units", not "Convert units", and "Round to a place that makes sense", not "Choose a level of accuracy".
+- **Q16, "Make a link for my class" lists the long names, and its line for students uses the short ones.** The list is for the teacher; the line tells students what to pick, so it says what their screen says. The Teacher app does the same.
+- **Q16, the search on the tree finds a skill by its short or its long name.** A student may type a word from the board.
+- **Q16, the audit page of the tree, for teachers, keeps the long names** and adds one line with the name on the student's card.

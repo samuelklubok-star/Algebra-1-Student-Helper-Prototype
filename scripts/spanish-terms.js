@@ -305,7 +305,7 @@ function corpus() {
   const M = load('data/moves.json');
   (Array.isArray(M) ? M : Object.keys(M).map((k) => M[k])).forEach((m) => walkEs('move names', m, m.id, false));
   const K = load('data/skills-es.json');
-  Object.keys(K).forEach((s) => { add('skill names', s, K[s].name); add('skill names', s, K[s].studentDescription); });
+  Object.keys(K).forEach((s) => { add('skill names', s, K[s].name); add('skill names', s, K[s].shortName); add('skill names', s, K[s].studentDescription); });
   load('data/problems-pool.json').problems.forEach((p) => walkEs('practice pool', p, p.id, false));
   load('data/diagnostic-items.json').items.forEach((it) => walkEs('check-up items', it, it.skill, false));
   const R = load('data/regents-items.json');

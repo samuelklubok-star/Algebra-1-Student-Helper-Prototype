@@ -51,7 +51,8 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
   const byName = Object.fromEntries(values.map((v) => [v.name, v.value]));
   const skills = JSON.parse(read('data/skills.json'));
   ok(byName.StepCheckSkillMap.length === skills.length && byName.StepCheckSkillMap.every((s, i) => s.id === skills[i].id && s.name === skills[i].name && same(s.prerequisites, skills[i].prerequisites || []) &&
-    Object.keys(s).join() === 'id,name,unit,order,standards,studentDescription,prerequisites,commonMistakes,engineSupport,reviewNotes,moves'), 'data: the skill map holds every skill with the fields the tree shows');
+    s.shortName === skills[i].shortName && !!s.shortName &&   // (step Q16, changed on purpose: the page carries the short student name too)
+    Object.keys(s).join() === 'id,name,shortName,unit,order,standards,studentDescription,prerequisites,commonMistakes,engineSupport,reviewNotes,moves'), 'data: the skill map holds every skill with the fields the tree shows');
   const gloss = JSON.parse(read('data/glossary.json'));
   ok(Object.keys(byName.StepCheckGlossaryData).join() === 'version,skip,terms' && same(byName.StepCheckGlossaryData.terms, gloss.terms) && same(byName.StepCheckGlossaryData.skip, gloss.skip), 'data: the glossary without its note to readers');
   const which = JSON.parse(read('data/which-move.json'));

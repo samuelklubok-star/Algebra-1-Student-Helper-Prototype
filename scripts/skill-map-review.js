@@ -2,7 +2,8 @@
  * Writes docs/skill-map-review.md from data/skills.json: a table a teacher can mark up.
  * Skills with an unconfirmed standard code (codeCheck) or a review note come first. A question for the
  * teacher whose note has a "Default:" sentence is listed with that default, which the map follows until a
- * teacher changes it. The last section lists every practice problem in src/problems.js with its skills.
+ * teacher changes it. The first table is the short student names (step Q16): region by region, the long name, the short
+ * one and the Spanish short one (data/skills-es.json). The last section lists every practice problem in src/problems.js with its skills.
  * Also writes docs/skill-map-engine-notes.md from data/skill-engine-notes.json (for developers).
  * scripts/check-skills.js calls build() to make sure both files are up to date.
  * Usage: node scripts/skill-map-review.js
@@ -29,8 +30,10 @@ const ENRICHMENT = /\[enrichment\]$/;
 const esc = (t) => String(t).replace(/\|/g, '\\|').replace(/\n/g, ' ');
 const bold = (t) => t.replace(/\bDefault:/g, '**Default:**');
 
-// build(skills, notes) returns { review, engineNotes, summary }: the two markdown files and a one-line count.
-function build(skills, notes) {
+// build(skills, notes, es) returns { review, engineNotes, summary }: the two markdown files and a one-line count.
+// es: data/skills-es.json ({ skillId: { name, shortName, studentDescription } }).
+function build(skills, notes, es) {
+  es = es || {};
   const unitName = Object.fromEntries(UNITS);
   const unitRank = Object.fromEntries(UNITS.map(([u], i) => [u, i]));
   const byId = Object.fromEntries(skills.map((s) => [s.id, s]));
@@ -65,6 +68,16 @@ function build(skills, notes) {
   let md = '# Skill map review\n\n';
   md += `Generated from \`data/skills.json\` and \`src/problems.js\` by \`node scripts/skill-map-review.js\`. ${skills.length} skills: ${foundations} grade 6-8 foundations, ${skills.length - foundations - enrichment} Algebra I and ${enrichment} enrichment (marked [enrichment], outside NY Algebra I). The brief allows up to 120 skills in the Algebra I units, and these ${skills.length - foundations} fill that cap. By unit, in teaching order: ${counts}.\n\n`;
   md += 'How to review: for each row, write **OK** or what to change in the last column. Check that the skill is one thing a student can learn in 10-15 minutes, that the student description is clear for a struggling student, that the prerequisites are what a student needs right before it, that the standard code is right, and that the common and planned mistakes are the ones students really make. "Checker" says how well the math checker handles the skill today: checkable (every step and the finished answer), partial (some forms or only the answer), or not-yet. Mark up a copy (or comment on the pull request); running the script again overwrites this file.\n\n';
+  // The short student names, first: what a student reads on every card (step Q16)
+  md += `## Short student names (${skills.length}), not yet read by a teacher\n\n`;
+  md += 'Students read the short name on the skill tree\'s cards, in "Today\'s session", "Today\'s quest" and "Next on your path", and in every other sentence that names a skill. The long name stays under it when a student opens the skill, and everything a teacher reads keeps the long name.\n\n';
+  md += '**These names are drafts. No teacher has read them yet.** Two things to look for: would a student know from the short name what they will be doing, and could they mix it up with another name in the same table? Write **OK** or a better name in the last column. To change one, edit `shortName` in `data/skills.json` (English) or `data/skills-es.json` (Spanish). `node scripts/check-skills.js` says when a name is too long or too close to another one.\n\n';
+  UNITS.forEach(([u, label]) => {
+    const list = sorted.filter((s) => s.unit === u);
+    if (!list.length) return;
+    md += `### ${label} (${list.length})\n\n| Short name (students) | Short name in Spanish | Long name (teachers) | OK / change |\n| --- | --- | --- | --- |\n`;
+    md += list.map((s) => `| **${esc(s.shortName || '')}** | ${esc((es[s.id] || {}).shortName || '')} | ${esc(s.name)}<br><sub>\`${s.id}\`</sub> |  |\n`).join('') + '\n';
+  });
   const unconfirmed = skills.filter((s) => s.codeCheck).length;
   md += `## Needs a look first (${flagged.length})\n\nThese have a note from the person who drafted the map${unconfirmed ? `, or a standard code that couldn't be confirmed against the official NYSED document (**check code**, ${unconfirmed} skills)` : ''}. ${unconfirmed ? '' : 'Every standard code in the map was found in the official NYSED Next Generation Mathematics Learning Standards (2017), so none is marked **check code**; whether each code is the best fit for its skill is still worth a look.'}\n\n`;
   md += `### Decisions for you (${open.length})\n\nUnconfirmed codes and questions addressed to the teacher that have no default yet.\n\n`;
@@ -104,12 +117,14 @@ function readInputs() {
   const skills = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'skills.json'), 'utf8'));
   const notesFile = path.join(ROOT, 'data', 'skill-engine-notes.json');
   const notes = fs.existsSync(notesFile) ? JSON.parse(fs.readFileSync(notesFile, 'utf8')) : {};
-  return { skills, notes };
+  const esFile = path.join(ROOT, 'data', 'skills-es.json');
+  const es = fs.existsSync(esFile) ? JSON.parse(fs.readFileSync(esFile, 'utf8')) : {};
+  return { skills, notes, es };
 }
 
 if (require.main === module) {
-  const { skills, notes } = readInputs();
-  const out = build(skills, notes);
+  const { skills, notes, es } = readInputs();
+  const out = build(skills, notes, es);
   fs.writeFileSync(REVIEW_FILE, out.review);
   fs.writeFileSync(NOTES_DOC, out.engineNotes);
   console.log(`wrote docs/skill-map-review.md and docs/skill-map-engine-notes.md (${out.summary})`);
