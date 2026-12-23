@@ -1566,7 +1566,8 @@ this one describes the layout at more length, file by file. If they disagree, th
 - `test/check.js`, `test/e2e-part.js`, `test/check-selftest.js` – `npm run check` in parts (December 2026): every file of
   `test/all.js` and every part of `test/e2e.js`, one less than the cores at a time (at most 4), the longest first. A browser
   part is one section function the whole run calls on a line of its own (`await usedChecks(browser);`), read from the file,
-  so a new section is a part by itself; everything else is the part "main". A part that fails runs once more alone to help
+  so a new section is a part by itself (a section that only calls other sections, like `fixes2026Checks`, gives each of
+  them); everything else is the part "main". A part that fails runs once more alone to help
   find the cause and still counts as a failure. One after another they no longer fit in GitHub's 60 minutes. A new long
   section can go in the `LONG` list, so it starts early. `test/check-selftest.js` proves the parts are the whole.
 - `test/cases.js`, `test/run.js`, `test/terms-check.js` – engine tests (terms-check.js
