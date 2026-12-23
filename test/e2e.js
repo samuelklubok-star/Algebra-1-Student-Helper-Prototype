@@ -22935,7 +22935,8 @@ let browser;
     await page.fill('#line-1', '3x + 12 = 3x + 3');
     await page.click('#btn-check');
     const keepFb = await text(page, '#feedback-body');
-    ok('no-AI: special-case problem keeps going without "x by itself"', keepFb.includes('Keep going.') && !keepFb.includes('by itself'), keepFb.slice(0, 200));
+    // (changed on purpose in step Q1: "keep going" names the line that checks out and the next one)
+    ok('no-AI: special-case problem keeps going without "x by itself"', keepFb.includes('Line 2 checks out. Write your next step on line 3.') && !keepFb.includes('by itself'), keepFb.slice(0, 200));
     await page.press('#line-1', 'Enter');
     await page.fill('#line-2', '12 = 3');
     await page.click('#btn-check');
