@@ -11420,7 +11420,26 @@ async function fixes2026Students(browser) {
     const a = await ladder('lin-9', '2x + 8 = 2');
     ok('fix 2-2: a sign slip (Solve 3x + 8 − 5x = 2, line 1: 2x + 8 = 2): hint 2 says where to look ("2x") and is not hint 1 again',
       a.h2.includes('look at 2x') && !a.h2.includes(STR.en['line'].replace('{n}', '1') + ' with') && a.h2 !== a.h1 && !S2.leakCheck(a.h2.replace(/^Hint 2|Built-in hint$/g, ''), S2.analyzeProblem('Solve 3x + 8 − 5x = 2')), JSON.stringify(a));
-    ok('fix 2-2: ... and hint 3 is an example of combining like terms first (the problem\'s own skill), with a negative in it', /−/.test(a.h3.split('\n')[0] || a.h3) && !/Solve 3x \+ 2x = 20/.test(a.h3), a.h3.slice(0, 300));
+    // (step Q3, changed on purpose: on a flagged line an example never opens on the harder one. For this problem the usual
+    // example is refused by the leak guard, and the only other one with a negative was the harder "Solve 7 − 2x + 1 = 5x − 6",
+    // which is what showed before. Now the easier one of the same skill shows; a sign slip on a problem whose usual
+    // example fits still gets the one with a negative in it, checked right below.)
+    ok('fix 2-2: ... and hint 3 is an example of combining like terms first (the problem\'s own skill), never the harder one', /Combine like terms/.test(a.h3) && !/7 − 2x \+ 1 = 5x − 6/.test(a.h3), a.h3.slice(0, 300));
+    {
+      await customProblem(page, 'Solve 7x + 2 − 3x = 26');
+      await page.waitForSelector('#line-0');
+      await page.fill('#line-0', '10x + 2 = 26');
+      for (let i = 1; await page.$('#line-' + i); ) { await page.fill('#line-' + i, ''); i++; }
+      await page.click('#btn-check');
+      await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]');
+      await page.waitForSelector('[data-fk="hint-1"]');
+      await page.click('[data-fk="still-stuck"]');
+      await page.waitForSelector('[data-fk="hint-2"]');
+      await page.click('[data-fk="show-example"]');
+      await page.waitForSelector('[data-fk="hint-3"]');
+      const c3 = await text(page, '[data-fk="hint-3"]');
+      ok('fix 2-2 (step Q3): a sign slip whose usual example fits (Solve 7x + 2 − 3x = 26, line 1: 10x + 2 = 26) gets the example with a negative in it, Solve 4x + 5 − x = 17', /4x \+ 5 − x = 17/.test(c3) && !/7 − 2x \+ 1 = 5x − 6/.test(c3), c3.slice(0, 300));
+    }
     const b = await ladder('pool-found-gcf-2', '1/6');
     ok('fix 2-2: an arithmetic slip (Simplify 3/6, line 1: 1/6): hint 2 says where to look ("1/6")', b.h2.includes('look at 1/6') && b.h2 !== b.h1, JSON.stringify(b));
     ok('fix 2-2: ... and hint 3 is not the integers example (Simplify 5 − (−2))', !/5 − \(−2\)/.test(b.h3), b.h3.slice(0, 300));
@@ -18562,9 +18581,34 @@ async function feel31Checks(browser) {
     await press(page, '#btn-check');
     await page.waitForSelector('#feedback-body figure.vz, #feedback-body figure.pm');
     const c = await page.evaluate(() => { const f = document.querySelector('#feedback-body figure.vz'); const s = f && f.querySelector('svg'); return f ? { model: f.getAttribute('data-pic'), label: (s && s.getAttribute('aria-label')) || '', text: f.textContent } : null; });
-    ok('feel-3-1 (level 3 first): the coach box then draws another picture, not the area model again', c && c.model && c.model !== 'area', JSON.stringify(c));
+    // (step Q3, changed on purpose: the only other picture of this problem is the balance, and no balance is drawn in the
+    // coach's card from a line with a minus: −3(x − 4) on a pan would be a negative weight. So the area model, the slip's
+    // own picture, shows again. It was: the balance of −3(x − 4) = 18. The block right below keeps the first rule on a
+    // problem with no minus.)
+    ok('feel-3-1 (level 3 first, a line with a minus): the other picture would be a balance with a negative weight, so the area model of the group shows', c && c.model === 'area' && /−3\(x − 4\)/.test(c.label), JSON.stringify(c));
     ok('feel-3-1 (level 3 first): that picture says nothing past the problem as written', c && !/−3x|\b12\b|−12/.test(c.label + ' ' + c.text), JSON.stringify(c));
     ok('feel-3-1 (level 3 first): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // C2 (step Q3). The same the other way round on a problem with no minus: "What's next?" level 3 drew the area model
+  // first, so the coach box on Check draws the problem's other picture, the balance
+  {
+    const { page, ctx, errors } = await newPage(browser, { query: '?lang=es', viewport: { width: 1280, height: 900 } });
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state !== 'pending');
+    await customProblem(page, 'Resuelve 3(x + 4) = 18');
+    await page.fill('#line-0', '3x + 4 = 18');
+    await press(page, '#btn-next');
+    await page.waitForSelector('[data-fk="nx-level-1"]');
+    await press(page, '[data-fk="nx-more"]'); await page.waitForSelector('[data-fk="nx-level-2"]');
+    await press(page, '[data-fk="nx-more"]'); await page.waitForSelector('[data-fk="nx-level-3"]');
+    const first2 = await page.evaluate(() => { const p = document.querySelector('[data-fk="nx-level-3"] .next-pic'); return p ? p.getAttribute('data-pic') : null; });
+    ok('feel-3-1 (level 3 first, no minus): "What\'s next?" level 3 draws the area model', first2 === 'area', String(first2));
+    await press(page, '#btn-check');
+    await page.waitForSelector('#feedback-body figure.vz, #feedback-body figure.pm');
+    const c2 = await page.evaluate(() => { const f = document.querySelector('#feedback-body figure.vz'); const s2 = f && f.querySelector('svg'); return f ? { model: f.getAttribute('data-pic'), label: (s2 && s2.getAttribute('aria-label')) || '', text: f.textContent } : null; });
+    ok('feel-3-1 (level 3 first, no minus): the coach box then draws another picture, not the area model again', c2 && c2.model && c2.model !== 'area', JSON.stringify(c2));
+    ok('feel-3-1 (level 3 first, no minus): that picture says nothing past the problem as written', c2 && !/3x|\b12\b/.test(c2.label + ' ' + c2.text), JSON.stringify(c2));
+    ok('feel-3-1 (level 3 first, no minus): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
 }
@@ -22530,7 +22574,10 @@ let browser;
     ok('pm, review fixes: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
-  // An equation keeps the hints it had before V3: no card, and a dropped minus is still "moved a term" (built-in hint, no AI)
+  // An equation gets no like-terms card (as before V3). Step Q3, changed on purpose: a dropped minus in an equation is no
+  // longer called "moved a term". The right side is as it was, so no term changed sides: the page gives the line no
+  // name, no balance of the problem and the plain "what changed" question (it was the balance and "Moving a term really
+  // means adding or subtracting it on both sides."). The engine's tag is as it was (case L134).
   {
     const { page, ctx, errors } = await newPage(browser, {});
     await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state !== 'pending');
@@ -22541,7 +22588,7 @@ let browser;
     await page.click('#btn-pm-hint');
     await page.waitForSelector('text=Hint 1');
     const v = await pmv(page);
-    ok('pm, equation: no like-terms card (the section-3 balance of the problem instead), and the dropped minus in an equation gets the "moved a term" question as before V3', !v.card && (await page.$eval('#feedback-body figure.vz', (f) => f.dataset.pic)) === 'balance' && v.hints.join() === 'Hint 1' && v.text.includes('Moving a term really means adding or subtracting it on both sides.') && v.ladder === 'Picture, then hint 1 of 4', v.text + ' | ' + v.ladder);   // K12's words (a typed problem: 4 rungs, the presentation review)
+    ok('pm, equation: no like-terms card, and the dropped minus in an equation (no term changed sides) gets no name, no balance and the plain "what changed" question (step Q3)', !v.card && !(await page.$('#feedback-body figure.vz')) && v.hints.join() === 'Hint 1' && !v.text.includes('Moving a term') && !v.text.includes('moving a term over') && v.text.includes('What changed, and was that change allowed?') && !/Picture/.test(v.ladder), v.text + ' | ' + v.ladder);
     ok('pm, equation: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
@@ -23262,8 +23309,9 @@ let browser;
   // "combining terms on one side", never "moving a term to the other side": no "changed sides" wording anywhere in the
   // box through the ladder, no balance with the both-pans caption (visuals.byMistake gives this slip no picture), hint 3
   // the lin-combine-first worked example (multi-step), the later lines left alone, the stumble on lin-combine-first, the
-  // tutor log's new label. (The worked example card draws its own picture of the example's problem, section 4's
-  // behavior for every lin-combine-first example: a level balance with no caption; its label is read apart.)
+  // tutor log's new label. (Step Q3, changed on purpose: the worked example card on the hint rung no longer draws a
+  // balance of the example's problem when that line has a minus: "4x + 5 − x = 17" would put a −x chip on a pan. It
+  // was: a level balance with no caption, section 4's behavior for every lin-combine-first example.)
   {
     const { page, ctx, errors } = await newPage(browser, {});
     await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state !== 'pending');
@@ -23301,9 +23349,9 @@ let browser;
     const h3 = await page.$eval('#feedback-body [data-fk="hint-3"]', (e) => ({ text: e.textContent, problem: (e.querySelector('.ex-problem') || {}).textContent || '', steps: e.querySelectorAll('.exm-steps li').length, src: (e.querySelector('.hint-src') || {}).textContent || '' }));
     ok('s1, inverse inside one side: hints 1 and 2 are the catalog’s (the same side; the side that lost a term), still no "changed sides" wording in the box and no coach-box picture but the contrast balance',
       v.text.includes('Are the two x-terms on the same side of the equals sign?') && v.text.includes('In line 1, one side lost a term; the other did not.') && !SIDES.test(v.text + ' ' + v.labels) && v.pics.join() === 'contrast', JSON.stringify({ labels: v.labels, pics: v.pics, text: v.text.slice(0, 400) }));
-    ok('s1, inverse inside one side: hint 3 is the lin-combine-first worked example (combine first, then undo), multi-step, never the student’s numbers; its own picture, when it draws, is the example’s level balance with no caption',
+    ok('s1, inverse inside one side: hint 3 is the lin-combine-first worked example (combine first, then undo), multi-step, never the student’s numbers; no balance is drawn for it in the coach box (its line has a −x: step Q3)',
       /A problem like yours, worked out:/.test(h3.text) && /4x \+ 5 − x = 17/.test(h3.problem) && h3.steps === 3 && h3.src === 'Worked example, checked step by step by the math checker' && !/8x|x = 2\b/.test(h3.text) &&
-      (!v.exPic || (/left pan: 4x, 5, −x\. On the right pan: 17\./.test(v.exPic.label) && !v.exPic.caption)), JSON.stringify({ h3, exPic: v.exPic }));
+      !(await page.$('#feedback-body [data-fk="hint-3"] svg.vz--balance')) && !/left pan: 4x, 5, −x/.test(v.labels + ' ' + ((v.exPic && v.exPic.label) || '')), JSON.stringify({ h3, exPic: v.exPic }));
     await page.locator('#feedback').screenshot({ path: path.join(SHOTS, 's1-inverse-inside-side.png') });
     // the tree and the tutor log: the stumble lands on lin-combine-first with the new label
     await page.click('#view-tab-tree');
