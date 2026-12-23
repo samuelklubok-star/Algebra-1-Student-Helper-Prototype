@@ -26,8 +26,8 @@ This repo is **Algebra Step Checker**, a prototype for students who struggle wit
   here" card at the opening and a one-row strip after (`data-form`, `ssFormSync`); `#here` and `#pick-panel` are the
   right column from 62rem (no left rail); `#feedback`, the coach's card, is the last part of `#work` in the page and
   `marginPlace()` in `src/app.js` only says where it is drawn (`#work.note-side`: beside its line; `.note-under`:
-  under its line, where the rows after `.has-note` and the siblings after `#lines` are `overflow-anchor: none`, so the
-  card stays put while its room `--note-h` catches up (`E2E_ONLY=gloss`); neither: after the check row); long help opens in `#help-panel`; at the opening Check my work is
+  under its line, where `marginRoom()` turns the browser's scroll anchoring off while the card's room `--note-h` changes
+  and the student is in the card, so the card stays put, `E2E_ONLY=gloss`, `margin`; neither: after the check row); long help opens in `#help-panel`; at the opening Check my work is
   not on the page until a line changes (`#work.is-opening`; never restyle Check). Step R4: one help ladder per moment
   (`docs/design-system.md`, "The help ladder"): with a line flagged "See an example" is the coach's ladder's example
   rung (`ladderOnLine`, `exampleOnLadder`) and "What's next?" is a quiet link; every rung is "Hint n" with its kind in

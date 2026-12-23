@@ -2647,7 +2647,6 @@ a { color: var(--go-ink); }
 #work.note-under > #lines .row.has-note { margin-bottom: var(--note-h, 0px); }
 #work.note-under > #feedback { position: absolute; left: 0; right: 0; top: var(--flag-y, 0px); margin: 0; border-radius: 0; border-width: 0 0 1px 6px; z-index: 2; }
 #work.note-under > #feedback:has(.verdict--wrong) { border-width: 0 0 1px 6px; border-bottom-color: var(--rule); }
-#work.note-under > #lines .row.has-note ~ *, #work.note-under > #lines ~ :not(#feedback) { overflow-anchor: none; }
 #work.is-solved > #feedback { margin-top: var(--space-4); padding-top: 0; border-top: 0; margin-inline: var(--text-edge) var(--space-5); }
 #work.is-solved > .sheet-tools { margin-top: var(--space-4); padding-top: var(--space-3); border-top: 1px solid var(--rule); }
 @container app (min-width: 48rem) {
@@ -38880,7 +38879,7 @@ StepCheckBoot.add("app.js", (function () {
     else start.scrollIntoView({ block: 'start' });
   }
 
-  var MARGIN = { ro: null, frame: 0 };
+  var MARGIN = { ro: null, frame: 0, w: 0 };
   function marginWide() {
     var work = $('work');
     if (!work || !window.getComputedStyle) return false;
@@ -38896,6 +38895,14 @@ StepCheckBoot.add("app.js", (function () {
   function marginSet(work, name, value) {
     if (value == null) { if (work.style.getPropertyValue(name) !== '') work.style.removeProperty(name); return; }
     if (work.style.getPropertyValue(name) !== value) work.style.setProperty(name, value);
+  }
+  function marginRoom(work, fb) {
+    var px = Math.ceil(fb.offsetHeight) + 'px', was = work.style.getPropertyValue('--note-h'), w = work.clientWidth, a = document.activeElement, body = document.body;
+    var hold = !!was && was !== px && w === MARGIN.w && fb.getBoundingClientRect().top + parseFloat(was) > 0 && (!a || a === body || fb.contains(a));
+    MARGIN.w = w;
+    if (hold) body.style.overflowAnchor = 'none';
+    marginSet(work, '--note-h', px);
+    if (hold) { work.getBoundingClientRect(); body.style.overflowAnchor = ''; }
   }
   function marginPlace() {
     lookMirrorFit();
@@ -38915,7 +38922,7 @@ StepCheckBoot.add("app.js", (function () {
     if (mode === 'under') {
       row.classList.add('has-note');
       marginSet(work, '--flag-y', Math.round(rr.bottom - wr.top - bw) + 'px');
-      marginSet(work, '--note-h', Math.ceil(fb.offsetHeight) + 'px');
+      marginRoom(work, fb);
       marginSet(work, '--conn-y', null);
       if (view) { marginSet(view, '--side-min', null); marginSet(view, '--side-push', null); }
       return;

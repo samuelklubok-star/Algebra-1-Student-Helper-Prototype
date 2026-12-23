@@ -641,10 +641,11 @@ sheet in the page and no script moves it):
   it. **Growing hints:** the card grows downward from the same top; the cards under it move down with it.
 - *Under its line* (a narrower page): the card is drawn directly under its line, inside the list, with 1rem of side
   padding and an amber edge; the line keeps the card's height as room under it, so the next line starts under the
-  card. **Growing hints:** here too the card grows downward from the same top and the lines under it move down. The
-  room follows the card's height a frame or two late, so the lines and tools after it are left out of the browser's
-  scroll anchoring (`overflow-anchor: none`): with one of them as the anchor, the page scrolled by the card's growth
-  and the card jumped up (a math word's card, opened inside a hint, left the screen with its word).
+  card. **Growing hints:** here too the card grows downward from the same top and the lines under it move down. While
+  the student is in the card, the page turns the browser's scroll anchoring off for that change (`marginRoom` in
+  `src/app.js`): with something under the card as the anchor, the page scrolled by the card's growth and the card jumped
+  up (a math word's card, opened inside a hint, left the screen with its word). A line under the card that is being
+  typed keeps its place, as before.
 - *After the check row*: finished work (the end note, in two columns when there is room), a message with no line of
   its own, and the opening's sample on a narrow page, where the note waits under the check row until a check of the
   student's own has run. At the opening on a laptop the note sits under the "You are here" card and the connector
