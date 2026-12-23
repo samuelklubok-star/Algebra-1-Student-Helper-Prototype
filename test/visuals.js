@@ -909,11 +909,23 @@ const grid = { problems: 0, frames: 0, scripted: 0, finished: 0, finishedEs: 0, 
       const G = V.givenScenes(P, { width: 320, words, skipFns: F.ok });
       grid.given += G.length;
       const givenPts = [];
-      (g.draw.fns || []).concat(...(g.draw.options || []).map((o) => o.fns)).forEach((fn) => { (fn.ends || []).forEach((e) => givenPts.push(e)); (fn.points || []).forEach((p) => givenPts.push(p)); });
+      (g.draw.fns || []).concat(...(g.draw.options || []).map((o) => o.fns)).forEach((fn) => { (fn.ends || []).forEach((e) => givenPts.push(e)); (fn.points || []).forEach((p) => givenPts.push(p)); (fn.named || []).forEach((p) => givenPts.push(p)); });
       G.forEach((sc) => {
         ok(sc.ok && JSON.stringify(JSON.parse(JSON.stringify(sc))) === JSON.stringify(sc), `${x.id}: the given picture is plain data`);
         const circles = [];
         (function walkS(list) { list.forEach((s) => { if (s.type === 'circle') circles.push(s); if (s.shapes) walkS(s.shapes); }); })(sc.shapes);
+        if (sc.model === 'given') {
+          // step R6's review: a student counts squares on it. Every line but the frame's has its number (none skipped), each
+          // number has room, every point the problem names is inside with a square to spare, and those are the points marked
+          const W0 = sc.win, all = (g.draw.fns || []).concat(...(g.draw.options || []).map((o) => o.fns)).reduce((l, f) => l.concat(f.named || []), []), step = (a, b, s) => { const l = []; for (let k = Math.round(a / s) + 1; k < Math.round(b / s); k++) if (k) l.push(k * s); return l; };
+          const want = step(W0.xmin, W0.xmax, W0.xStep).concat(step(W0.ymin, W0.ymax, W0.yStep)).map((v) => String(v).replace('-', '−')).join(' ');
+          ok(sc.ticks.join(' ').replace(/,/g, '') === want, `${x.id}: every line of the given picture has its number but the frame's (${sc.ticks.join(' ')}; expected ${want})`);
+          ok(sc.cell.h >= 12.9 && sc.cell.w >= 15.9, `${x.id}: each number of the given picture has room (${sc.cell.w} x ${sc.cell.h})`);
+          ok(all.every((p) => p.x - W0.xmin >= W0.xStep - 1e-9 && W0.xmax - p.x >= W0.xStep - 1e-9 && p.y - W0.ymin >= W0.yStep - 1e-9 && W0.ymax - p.y >= W0.yStep - 1e-9), `${x.id}: the points the problem names are in the picture with a square to spare`);
+          const words0 = String(x.text).replace(/−/g, '-').replace(/\s+/g, ''), marks = sc.shapes.filter((q) => /gd-given-named/.test(q.cls || ''));
+          ok(marks.length === sc.named.length && sc.named.every((p) => words0.includes('(' + p.x + ',' + p.y + ')')), `${x.id}: only a point the problem's own words give is marked (${JSON.stringify(sc.named)})`);
+          grid.named = (grid.named || 0) + marks.length;
+        }
         ok(circles.length <= givenPts.length && circles.every((c) => /gd-given-(end|pt)/.test(c.cls)), `${x.id}: the given picture has only the dots and points the problem gives (${circles.length} of ${givenPts.length})`);
         const drawn = [];
         (function walkT(list) { list.forEach((s) => { if (s.type === 'text') drawn.push(s.text); if (s.shapes) walkT(s.shapes); }); })(sc.shapes);

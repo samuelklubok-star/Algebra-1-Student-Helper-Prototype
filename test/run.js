@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const S = require('../src/engine.js');
 const D = require('../src/problems.js');
-const { steps, terms: termCases, rewrites: rewriteCases, leaks, examples, phrases } = require('./cases.js');
+const { steps, terms: termCases, rewrites: rewriteCases, leaks, examples, phrases, windows } = require('./cases.js');
 const TC = require('./terms-check.js');
 
 const rows = [];
@@ -287,6 +287,17 @@ const phraseRows = phrases.map((c) => {
   }
   return { c, got, pass: !why.length, why: why.join('; ') };
 });
+// the picture of a graph the problem tells of: its window, and the points the problem names (the ones it marks)
+const windowRows = windows.map((c) => {
+  const P = S.analyzeProblem(c.problem), D0 = P.ok && P.graph && P.graph.draw, w = D0 && D0.window, fn = D0 && (D0.fns || [])[0], why = [];
+  if (!w) why.push('no picture');
+  else {
+    const got = [w.xmin, w.xmax, w.ymin, w.ymax], named = fn && fn.named ? fn.named.map((p) => [p.x, p.y]) : null;
+    if (JSON.stringify(got) !== JSON.stringify(c.window)) why.push(`window ${JSON.stringify(got)} (expected ${JSON.stringify(c.window)})`);
+    if (JSON.stringify(named) !== JSON.stringify(c.named)) why.push(`names ${JSON.stringify(named)} (expected ${JSON.stringify(c.named)})`);
+  }
+  return { c, pass: !why.length, why: why.join('; ') };
+});
 const exRows = examples.map((v) => {
   const res = S.verifyExample(v.problem, v.steps, S.analyzeProblem(v.student));
   return { v, pass: res.ok === v.ok, res };
@@ -470,6 +481,7 @@ const summary = [
   `Answer-leak guard: ${leakRows.filter((x) => x.pass).length}/${leakRows.length}; picture facts (group, merged, picture) hold ids and written terms only: ${factLeaks.length ? factLeaks.length + ' problems' : 'all pass'}`,
   `Example verifier: ${exRows.filter((x) => x.pass).length}/${exRows.length}`,
   `Answer lines in the other language (dataPhrase, graphPhrase): ${phraseRows.filter((x) => x.pass).length}/${phraseRows.length}`,
+  `Windows and named points of a given graph's picture: ${windowRows.filter((x) => x.pass).length}/${windowRows.length}`,
   `Classify reasons (extension 7): ${clCount} classify cases, reasons right, deterministic, worded in both languages and never holding the answer word: ${clFails.length ? clFails.length + ' problems' : 'all pass'}`,
   `Problem bank: ${bankRows.filter((x) => x.pass).length}/${bankRows.length} problems valid; samples with a detected mistake type: ${bankRows.filter((x) => x.mistake !== 'other').length}/${bankRows.length}; planted mistake listed by its skills: ${bankRows.filter((x) => x.fits).length}/${bankRows.length}`,
   `Written terms (StepCheck.terms): hand cases ${termRows.filter((x) => x.pass).length}/${termRows.length}; generated expressions ${termGen.ok}/${termGen.n}; shapes that must be refused ${termRefuse.ok}/${termRefuse.n}`,
@@ -483,6 +495,7 @@ leakRows.filter((x) => !x.pass).forEach((x) => console.log('FAIL leak', x.g.id, 
 factLeaks.forEach((s) => console.log('FAIL picture facts', s));
 clFails.forEach((s) => console.log('FAIL classify reasons', s));
 exRows.filter((x) => !x.pass).forEach((x) => console.log('FAIL example', x.v.id, JSON.stringify(x.res)));
+windowRows.filter((x) => !x.pass).forEach((x) => console.log('FAIL window', x.c.id, x.c.problem, '->', x.why));
 phraseRows.filter((x) => !x.pass).forEach((x) => console.log('FAIL phrase', x.c.id, x.c.fn, JSON.stringify(x.c.text), '->', x.why));
 termRows.filter((x) => !x.pass).forEach((x) => console.log('FAIL terms', x.c.id, JSON.stringify(x.c.input), '->', x.why));
 termGen.fails.concat(termRefuse.fails).slice(0, 20).forEach((f) => console.log('FAIL terms generated', f));
@@ -526,7 +539,7 @@ const keyFails = [
   [S.normalize('Solve for y: 2x + y = 4', { keepVerb: true }), 'solve for y: 2x + y = 4'], [S.normalize('Factor 6x + 9'), '6x + 9'], [S.normalize('Solve 2(x + 3) = 14'), '2(x + 3) = 14'],
 ].filter((x) => x[0] !== x[1]);
 keyFails.forEach((x) => console.log('FAIL normalize keepVerb: got "' + x[0] + '", wanted "' + x[1] + '"'));
-const failed = keyFails.length > 0 || rdSwitchFails.length > 0 || rows.some((x) => !x.pass) || leakRows.some((x) => !x.pass) || factLeaks.length > 0 || clFails.length > 0 || exRows.some((x) => !x.pass) || phraseRows.some((x) => !x.pass) || bankRows.some((x) => !x.pass) ||
+const failed = keyFails.length > 0 || rdSwitchFails.length > 0 || rows.some((x) => !x.pass) || leakRows.some((x) => !x.pass) || factLeaks.length > 0 || clFails.length > 0 || exRows.some((x) => !x.pass) || phraseRows.some((x) => !x.pass) || windowRows.some((x) => !x.pass) || bankRows.some((x) => !x.pass) ||
   termRows.some((x) => !x.pass) || termGen.fails.length > 0 || termRefuse.fails.length > 0 || termCorpus.fails.length > 0 ||
   rewriteRows.some((x) => !x.pass) || rewriteGen.fails.length > 0;
 process.exitCode = failed ? 1 : 0;

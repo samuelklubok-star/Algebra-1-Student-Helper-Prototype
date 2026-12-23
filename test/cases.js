@@ -3028,6 +3028,16 @@ module.exports = {
     { id: 'PH18', fn: 'graphPhrase', text: 'dashed line y = x + 2, shaded above', lang: 'es', expect: 'línea discontinua y = x + 2, sombreado arriba' }
   ],
 
+  // The picture of a graph the problem tells of (step R6's review): the window [xmin, xmax, ymin, ymax] and the points
+  // the problem names, which the picture marks (null: it names none, so none is marked).
+  windows: [
+    { id: 'GW1', problem: 'The graph shows the line through (1, −4) and (4, −13). What is its slope?', window: [-3, 7, -14, 1], named: [[1, -4], [4, -13]] },
+    { id: 'GW2', problem: 'The graph shows the line through (0, 300) and (2, 800). What is its slope?', window: [-4, 6, -1, 801], named: [[0, 300], [2, 800]] },
+    { id: 'GW3', problem: 'La gráfica muestra la recta que pasa por (0, 4) y (3, 8). ¿Cuál es su pendiente?', window: [-4, 7, -1, 9], named: [[0, 4], [3, 8]] },
+    { id: 'GW4', problem: 'The graph of f is the parabola with vertex (2, 5) through (3, 4). State the range.', window: [-4, 7, -3, 8], named: [[2, 5], [3, 4]] },
+    { id: 'GW5', problem: 'The graph of f is the parabola y = x² + x − 12. Where is f positive?', window: [-5, 5, -15, 2], named: null }
+  ],
+
   examples: [
     { id: 'V01', note: 'correct example, different numbers', student: 'Solve 2(x + 3) = 14', problem: 'Solve 3(x - 2) = 9', steps: ['3x - 6 = 9', '3x = 15', 'x = 5'], ok: true },
     { id: 'V02', note: 'example contains a mistake', student: 'Solve 2(x + 3) = 14', problem: 'Solve 3(x - 2) = 9', steps: ['3x - 2 = 9', '3x = 11', 'x = 11/3'], ok: false },

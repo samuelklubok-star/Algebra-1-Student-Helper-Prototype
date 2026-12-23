@@ -340,7 +340,9 @@
     // when a square is the same number across and up. maxPoints: the most points the student places at once (line and
     // ineq keep the last two, numline one). typedMax: the most points typed on a line that the grid draws as the
     // student's own (review December 2026, 2.2). samples: points per curve of a given graph. given: the picture of a read,
-    // compare or choose problem (maxCells squares at most each way; optionWidth for each graph to choose from).
+    // compare or choose problem (maxCells squares at most each way; optionWidth for each graph to choose from; labelX /
+    // labelY: the least px between two numbers of its axes, every line numbered; stretch: how much wider than tall a
+    // square may get for the x axis's numbers).
     grid: {
       tools: { plot: 'points', move: 'points', cross: 'points', line: 'line', numline: 'numline', ineq: 'ineq', curve: 'curve' },
       steps: [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000],
@@ -348,7 +350,7 @@
       minCell: 9, minSquare: 24, maxHeight: 460, labelGapX: 26, labelGapY: 18,
       maxPoints: 8, samples: 200, typedMax: 12,
       numline: { height: 78 },
-      given: { maxCells: 20, optionWidth: 230 }
+      given: { maxCells: 20, optionWidth: 230, labelX: 16, labelY: 13, stretch: 1.7 }
     },
 
     clicked: {

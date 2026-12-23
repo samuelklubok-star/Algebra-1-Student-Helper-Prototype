@@ -225,7 +225,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .math-run { white-space: nowrap; }   /* a short run of math stays on one line (mathRuns in src/app.js) */
 /* with the large or extra-large text on a phone, a run can be wider than its line: then it wraps like any words, so the
    page never scrolls sideways (CI's fonts made x = (11 ± √169)/6 overflow a 320 px screen at xl) */
-@media (max-width: 30rem) { :root[data-text="large"] .math-run, :root[data-text="xl"] .math-run { white-space: normal; } }
+@media (max-width: 30rem) { :root[data-text="large"] .math-run, :root[data-text="xl"] .math-run { display: inline-block; max-width: 100%; white-space: normal; } }   /* (whole on the next line when it fits there; only one longer than the line wraps) */
 /* (and at extra large text a help box's tag may wrap, "Un ejemplo resuelto", and the two main tabs take a little less room:
    "Árbol de habilidades" was wider than its tab on a 320 px phone) */
 @media (max-width: 30rem) { :root[data-text="xl"] .hint-tag, :root[data-text="xl"] .ex-tag { white-space: normal; } :root[data-text="xl"] .view-tab { padding-inline: var(--space-3); } :root[data-text="xl"] .view-tab__icon { display: none; } :root[data-text="xl"] .view-tab > span { min-width: 0; hyphens: auto; overflow-wrap: anywhere; } }
@@ -1396,6 +1396,9 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
    like the text around it, with a dotted underline. Its box is 44 px tall or more (padding above and below, taken
    back by the same margin, so the lines of the sentence stay where they are). Open, its underline is solid and its
    card sits right under the block, in the flow of the page: it covers nothing and is as wide as a phone allows. */
+/* (the mark after a word stays beside it; a long term still wraps inside itself) */
+.gl-keep { white-space: nowrap; }
+.gl-keep > .gl-term { white-space: normal; }
 .gl-term { display: inline-block; min-height: 44px; padding: 12px 2px; margin: -12px -2px; border: 0; border-radius: 6px; background: none; font: inherit; letter-spacing: inherit; color: inherit;
   text-align: inherit; white-space: normal; overflow-wrap: anywhere; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 /* positioned (no z-index), so a word's letters sit above the see-through padding of a dotted word on the line above or
@@ -3469,18 +3472,20 @@ a { color: var(--go-ink); }
 .page--app #tree-diag.diag:not(.qc--run):has(.diag-answer) { border-color: var(--edge); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); }   /* (the full check-up, the tutor's: the plain card) */
 .page--app #main #tree-diag.qc--run { display: block; margin-block: 0; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; }
 .page--app .qc--run > * { margin-block: 0; }
-.page--app .qc--run > :is(.qc-region, .qc-end-note) { margin-bottom: var(--space-2); }
+.page--app .qc--run > .qc-region { margin-bottom: var(--space-2); }
 .page--app .qc--run :is(p, h3, h4, h5) { margin: 0; }
-/* the first card's welcome: the check-up's name as a small label over one line */
+/* the two lines over the card, on every screen of the check-up (the card stays in one place): its name as a small label
+   over one line, the first card's welcome or "Take your time." */
 .page--app .qc--run > .qc-open { display: flex; flex-direction: column; gap: var(--space-1); margin-bottom: var(--space-3); font-family: var(--font-body); letter-spacing: 0; }
 /* the small labels of these screens ("Quick check-up", "For example", "The idea"): the kicker of "You are here" */
 .page--app #main :is(.qc-open__name, .qc-region, .qc-sample__label, .ss-learn__label) { font-family: var(--font-body); font-size: var(--t-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; line-height: 1.3; color: var(--ink-2); }
 .page--app .qc-open__why { font-size: var(--t-md); font-weight: 700; line-height: 1.35; color: var(--ink); text-wrap: pretty; }
+.page--app .qc-open__calm { color: var(--ink-2); font-weight: 400; }
 .page--app .qc--run > .qc-open:focus-visible::before { content: none; }   /* (the page puts the focus here as it opens, before any key: no mark in the first thing a student sees) */
 /* the trail */
 .page--app .qc-scene { display: block; overflow: hidden; line-height: 0; background: var(--sky); border: 1px solid var(--edge); border-bottom: 0; border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
 .page--app .qc-scene__svg { display: block; width: 100%; height: auto; }
-.page--app .qc-scene__svg--ph { display: none; }
+.page--app :is(.qc-scene__svg--ph, .qc-scene__svg--low) { display: none; }
 .page--app .qc-scene__sky { fill: var(--sky); }
 .page--app .qc-scene__sun { fill: var(--sun); }
 .page--app .qc-scene__hill-1 { fill: var(--hill-1); } .page--app .qc-scene__hill-2 { fill: var(--hill-2); } .page--app .qc-scene__hill-3 { fill: var(--hill-3); }
@@ -3503,22 +3508,26 @@ a { color: var(--go-ink); }
 /* the skill's sentence is support for the example (it is still the card's name for a screen reader and the focus) */
 .page--app .qc--run .qc-head { font-size: var(--t-lg); line-height: 1.25; }
 .page--app #main .qc--run .qc-head--support { font-family: var(--font-body); font-size: var(--t-md); font-weight: 400; line-height: 1.45; letter-spacing: 0; text-wrap: pretty; }
-.page--app .qc-support { font-size: var(--t-md); color: var(--ink); }
-/* the example, large: its box takes the room the answers leave */
-.page--app .qc-sample { flex: 1 1 auto; display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; padding: var(--space-3) var(--space-4) var(--space-4); background: var(--sheet-2); border: 1px solid var(--edge); border-radius: var(--radius); }
-.page--app .qc-sample__problem:last-child { margin-block: auto; }
+.page--app .qc-support { font-size: var(--t-md); line-height: 1.45; color: var(--ink); text-wrap: pretty; }
+/* the example, large, in a box that hugs it */
+.page--app .qc-sample { flex: none; display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; padding: var(--space-3) var(--space-4) var(--space-4); background: var(--sheet-2); border: 1px solid var(--edge); border-radius: var(--radius); }
 .page--app .qc--run .diag-problem { font-size: var(--t-xl); font-weight: 700; line-height: 1.2; overflow-wrap: break-word; }
 .page--app .qc--run .diag-problem.is-long { font-size: var(--t-lg); font-weight: 400; line-height: 1.35; }
-.page--app .qc--run .gd-given-figs { margin: 0; gap: var(--space-2); }
+.page--app .qc--run .gd-given-figs { margin: -8px 0 -8px -13px; gap: var(--space-2); }   /* (the picture carries 14 px of its own around the grid: its frame starts at the words' edge, and no empty strip is left under it) */
 .page--app .qc--run .gd-given-figs .gd-fig { min-width: 0; }
 /* "Can you do this?" is the heading; three equal answers, none filled */
 .page--app .qc--run .qc-ask { font-family: var(--font-heading); font-size: var(--t-lg); font-weight: 700; line-height: 1.25; color: var(--ink); }
 .page--app .qc-card__r > .qc-choices:has(> .qc-choice) { flex-direction: column; flex-wrap: nowrap; gap: var(--space-3); }
 .page--app .qc-choice { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr) 1.25rem; align-items: center; gap: var(--space-3); width: 100%; min-height: 4rem; padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4); text-align: start; font: inherit; color: var(--ink); cursor: pointer; background: var(--sheet); border: 2px solid var(--rule-strong); border-radius: var(--radius); box-shadow: 0 3px 0 var(--edge); -webkit-tap-highlight-color: var(--go-soft); }
-.page--app .qc-choice:hover { border-color: var(--go); background: var(--go-soft); }
+@media (hover: hover) { .page--app .qc--run:not(.is-still) .qc-choice:hover { border-color: var(--go); background: var(--go-soft); } }
+/* a new card: for a moment its buttons take no press (the end of a double click), and none looks pressed or pointed at
+   until the pointer moves (src/app.js qcGuard) */
+.page--app .qc--run.is-fresh button { pointer-events: none; }
+.page--app .qc--run.is-still .btn--primary:hover:not([disabled]) { background: var(--go); border-color: var(--go); }
+.page--app .qc--run.is-still .btn--ghost:hover:not([disabled]) { background: var(--sheet); border-color: var(--go); color: var(--go-ink); }
 .page--app .qc-choice:active { filter: brightness(.94); box-shadow: 0 1px 0 var(--edge); }
 .page--app .qc-choice__i { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: var(--go-soft); color: var(--go-ink); }
-.page--app .qc-choice:hover .qc-choice__i { background: var(--sheet); }
+@media (hover: hover) { .page--app .qc--run:not(.is-still) .qc-choice:hover .qc-choice__i { background: var(--sheet); } }
 .page--app .qc-choice__i svg { width: 1.625rem; height: 1.625rem; }
 .page--app .qc-choice__t { min-width: 0; }
 .page--app .qc-choice__w { display: block; font-family: var(--font-heading); font-size: var(--t-md); font-weight: 700; line-height: 1.25; overflow-wrap: break-word; }
@@ -3546,17 +3555,28 @@ a { color: var(--go-ink); }
 }
 /* a phone, or a narrow column (large text): the card's two sides stack, the answers under the example */
 @container app (max-width: 43.99rem) {
-  .page--app .qc-card--two { display: block; }
+  .page--app .qc-card--two { display: flex; flex-direction: column; }   /* (as tall as src/app.js qcHold says: the answers at its bottom, at one place from card to card) */
+  .page--app .qc-card--two > .qc-card__l { flex: 1 0 auto; }
+  .page--app .qc-card--two > .qc-card__r { flex: none; }
+  .page--app .qc-card__r > .qc-nogrades { order: 1; } .page--app .qc-card__r:has(> .qc-nogrades) > .qc-choices { order: 2; }   /* (over the answers, which stay where they are on the next card) */
   .page--app .qc-card--two > .qc-card__l { border-inline-end: 0; border-bottom: 2px dashed var(--rule); }
   .page--app :is(.qc-card__l, .qc-card__r, .qc-card--one) { padding: var(--space-4); }
 }
 @media (max-width: 39.99rem) {
   .page--app .qc-scene__svg--lg { display: none; }
-  .page--app .qc-scene__svg--ph { display: block; }
+  .page--app :is(.qc-scene__svg--ph, .qc-scene__svg--low) { display: block; }
   .page--app .qc--run .diag-problem { font-size: var(--t-lg); }
   .page--app .qc--run .diag-problem.is-long { font-size: var(--t-md); }
   .page--app .qc-card__r > .qc-choices:has(> .qc-choice) { gap: var(--space-2); }
   .page--app .qc-choice { min-height: 3.75rem; padding-block: var(--space-1); }
+  /* large text: the same card, closer set, so the three answers come as near to one window as they can */
+  :root:is([data-text="large"], [data-text="xl"]) .page--app .qc--run > .qc-open { gap: 0; margin-bottom: var(--space-2); }
+  :root:is([data-text="large"], [data-text="xl"]) .page--app .qc-open__why { font-size: 1rem; line-height: 1.35; letter-spacing: -.01em; }
+  :root:is([data-text="large"], [data-text="xl"]) .page--app :is(.qc-card__l, .qc-card__r, .qc-card--one) { gap: var(--space-2); padding: var(--space-3); }
+  :root:is([data-text="large"], [data-text="xl"]) .page--app .qc-sample { gap: var(--space-1); padding: var(--space-2) var(--space-3); }
+  :root:is([data-text="large"], [data-text="xl"]) .page--app .qc-choice { min-height: 3.125rem; padding-block: 0; }
+  :root:is([data-text="large"], [data-text="xl"]) .page--app .qc-choice__i { width: 2.25rem; height: 2.25rem; }
+  :root:is([data-text="large"], [data-text="xl"]) .page--app .qc-choice { grid-template-columns: 2.25rem minmax(0, 1fr) 1.25rem; }
   .page--app.is-opening { gap: var(--gap-2); }   /* (the first card and "I have a save code" under it in one window) */
 }
 

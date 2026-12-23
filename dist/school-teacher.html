@@ -203,7 +203,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .skip-link:focus, .skip-link:focus-visible { top: var(--space-2); }
 .go-line { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; text-decoration: underline; text-underline-offset: .18em; cursor: pointer; }
 .math-run { white-space: nowrap; }
-@media (max-width: 30rem) { :root[data-text="large"] .math-run, :root[data-text="xl"] .math-run { white-space: normal; } }
+@media (max-width: 30rem) { :root[data-text="large"] .math-run, :root[data-text="xl"] .math-run { display: inline-block; max-width: 100%; white-space: normal; } }
 @media (max-width: 30rem) { :root[data-text="xl"] .hint-tag, :root[data-text="xl"] .ex-tag { white-space: normal; } :root[data-text="xl"] .view-tab { padding-inline: var(--space-3); } :root[data-text="xl"] .view-tab__icon { display: none; } :root[data-text="xl"] .view-tab > span { min-width: 0; hyphens: auto; overflow-wrap: anywhere; } }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 sup { font-size: var(--t-sup); line-height: 0; position: relative; top: -.45em; vertical-align: baseline; }
@@ -1145,6 +1145,8 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .speak-note, .speak-none { margin: 0; }
 .speak-area { display: flex; flex-direction: column; justify-content: center; gap: var(--space-1); min-height: 44px; margin-top: -.35rem; }
 @media (forced-colors: active) { .speak-btn { border-color: CanvasText; } .speak-btn[data-speaking="true"] { border-color: Highlight; box-shadow: none; } }
+.gl-keep { white-space: nowrap; }
+.gl-keep > .gl-term { white-space: normal; }
 .gl-term { display: inline-block; min-height: 44px; padding: 12px 2px; margin: -12px -2px; border: 0; border-radius: 6px; background: none; font: inherit; letter-spacing: inherit; color: inherit;
   text-align: inherit; white-space: normal; overflow-wrap: anywhere; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .gl-term__w { position: relative; border-radius: 3px; text-decoration: underline dotted var(--go); text-decoration-thickness: 2px; text-underline-offset: .2em; }
@@ -2762,15 +2764,16 @@ a { color: var(--go-ink); }
 .page--app #tree-diag.diag:not(.qc--run):has(.diag-answer) { border-color: var(--edge); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); }
 .page--app #main #tree-diag.qc--run { display: block; margin-block: 0; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; }
 .page--app .qc--run > * { margin-block: 0; }
-.page--app .qc--run > :is(.qc-region, .qc-end-note) { margin-bottom: var(--space-2); }
+.page--app .qc--run > .qc-region { margin-bottom: var(--space-2); }
 .page--app .qc--run :is(p, h3, h4, h5) { margin: 0; }
 .page--app .qc--run > .qc-open { display: flex; flex-direction: column; gap: var(--space-1); margin-bottom: var(--space-3); font-family: var(--font-body); letter-spacing: 0; }
 .page--app #main :is(.qc-open__name, .qc-region, .qc-sample__label, .ss-learn__label) { font-family: var(--font-body); font-size: var(--t-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; line-height: 1.3; color: var(--ink-2); }
 .page--app .qc-open__why { font-size: var(--t-md); font-weight: 700; line-height: 1.35; color: var(--ink); text-wrap: pretty; }
+.page--app .qc-open__calm { color: var(--ink-2); font-weight: 400; }
 .page--app .qc--run > .qc-open:focus-visible::before { content: none; }
 .page--app .qc-scene { display: block; overflow: hidden; line-height: 0; background: var(--sky); border: 1px solid var(--edge); border-bottom: 0; border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
 .page--app .qc-scene__svg { display: block; width: 100%; height: auto; }
-.page--app .qc-scene__svg--ph { display: none; }
+.page--app :is(.qc-scene__svg--ph, .qc-scene__svg--low) { display: none; }
 .page--app .qc-scene__sky { fill: var(--sky); }
 .page--app .qc-scene__sun { fill: var(--sun); }
 .page--app .qc-scene__hill-1 { fill: var(--hill-1); } .page--app .qc-scene__hill-2 { fill: var(--hill-2); } .page--app .qc-scene__hill-3 { fill: var(--hill-3); }
@@ -2791,20 +2794,22 @@ a { color: var(--go-ink); }
 .page--app .qc-card--q:not(.qc-card--two) > .qc-card__r { padding-top: 0; }
 .page--app .qc--run .qc-head { font-size: var(--t-lg); line-height: 1.25; }
 .page--app #main .qc--run .qc-head--support { font-family: var(--font-body); font-size: var(--t-md); font-weight: 400; line-height: 1.45; letter-spacing: 0; text-wrap: pretty; }
-.page--app .qc-support { font-size: var(--t-md); color: var(--ink); }
-.page--app .qc-sample { flex: 1 1 auto; display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; padding: var(--space-3) var(--space-4) var(--space-4); background: var(--sheet-2); border: 1px solid var(--edge); border-radius: var(--radius); }
-.page--app .qc-sample__problem:last-child { margin-block: auto; }
+.page--app .qc-support { font-size: var(--t-md); line-height: 1.45; color: var(--ink); text-wrap: pretty; }
+.page--app .qc-sample { flex: none; display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; padding: var(--space-3) var(--space-4) var(--space-4); background: var(--sheet-2); border: 1px solid var(--edge); border-radius: var(--radius); }
 .page--app .qc--run .diag-problem { font-size: var(--t-xl); font-weight: 700; line-height: 1.2; overflow-wrap: break-word; }
 .page--app .qc--run .diag-problem.is-long { font-size: var(--t-lg); font-weight: 400; line-height: 1.35; }
-.page--app .qc--run .gd-given-figs { margin: 0; gap: var(--space-2); }
+.page--app .qc--run .gd-given-figs { margin: -8px 0 -8px -13px; gap: var(--space-2); }
 .page--app .qc--run .gd-given-figs .gd-fig { min-width: 0; }
 .page--app .qc--run .qc-ask { font-family: var(--font-heading); font-size: var(--t-lg); font-weight: 700; line-height: 1.25; color: var(--ink); }
 .page--app .qc-card__r > .qc-choices:has(> .qc-choice) { flex-direction: column; flex-wrap: nowrap; gap: var(--space-3); }
 .page--app .qc-choice { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr) 1.25rem; align-items: center; gap: var(--space-3); width: 100%; min-height: 4rem; padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4); text-align: start; font: inherit; color: var(--ink); cursor: pointer; background: var(--sheet); border: 2px solid var(--rule-strong); border-radius: var(--radius); box-shadow: 0 3px 0 var(--edge); -webkit-tap-highlight-color: var(--go-soft); }
-.page--app .qc-choice:hover { border-color: var(--go); background: var(--go-soft); }
+@media (hover: hover) { .page--app .qc--run:not(.is-still) .qc-choice:hover { border-color: var(--go); background: var(--go-soft); } }
+.page--app .qc--run.is-fresh button { pointer-events: none; }
+.page--app .qc--run.is-still .btn--primary:hover:not([disabled]) { background: var(--go); border-color: var(--go); }
+.page--app .qc--run.is-still .btn--ghost:hover:not([disabled]) { background: var(--sheet); border-color: var(--go); color: var(--go-ink); }
 .page--app .qc-choice:active { filter: brightness(.94); box-shadow: 0 1px 0 var(--edge); }
 .page--app .qc-choice__i { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: var(--go-soft); color: var(--go-ink); }
-.page--app .qc-choice:hover .qc-choice__i { background: var(--sheet); }
+@media (hover: hover) { .page--app .qc--run:not(.is-still) .qc-choice:hover .qc-choice__i { background: var(--sheet); } }
 .page--app .qc-choice__i svg { width: 1.625rem; height: 1.625rem; }
 .page--app .qc-choice__t { min-width: 0; }
 .page--app .qc-choice__w { display: block; font-family: var(--font-heading); font-size: var(--t-md); font-weight: 700; line-height: 1.25; overflow-wrap: break-word; }
@@ -2828,17 +2833,27 @@ a { color: var(--go-ink); }
   .page--app .qc-choice__i { border: 1px solid CanvasText; color: CanvasText; }
 }
 @container app (max-width: 43.99rem) {
-  .page--app .qc-card--two { display: block; }
+  .page--app .qc-card--two { display: flex; flex-direction: column; }
+  .page--app .qc-card--two > .qc-card__l { flex: 1 0 auto; }
+  .page--app .qc-card--two > .qc-card__r { flex: none; }
+  .page--app .qc-card__r > .qc-nogrades { order: 1; } .page--app .qc-card__r:has(> .qc-nogrades) > .qc-choices { order: 2; }
   .page--app .qc-card--two > .qc-card__l { border-inline-end: 0; border-bottom: 2px dashed var(--rule); }
   .page--app :is(.qc-card__l, .qc-card__r, .qc-card--one) { padding: var(--space-4); }
 }
 @media (max-width: 39.99rem) {
   .page--app .qc-scene__svg--lg { display: none; }
-  .page--app .qc-scene__svg--ph { display: block; }
+  .page--app :is(.qc-scene__svg--ph, .qc-scene__svg--low) { display: block; }
   .page--app .qc--run .diag-problem { font-size: var(--t-lg); }
   .page--app .qc--run .diag-problem.is-long { font-size: var(--t-md); }
   .page--app .qc-card__r > .qc-choices:has(> .qc-choice) { gap: var(--space-2); }
   .page--app .qc-choice { min-height: 3.75rem; padding-block: var(--space-1); }
+  :root:is([data-text="large"], [data-text="xl"]) .page--app .qc--run > .qc-open { gap: 0; margin-bottom: var(--space-2); }
+  :root:is([data-text="large"], [data-text="xl"]) .page--app .qc-open__why { font-size: 1rem; line-height: 1.35; letter-spacing: -.01em; }
+  :root:is([data-text="large"], [data-text="xl"]) .page--app :is(.qc-card__l, .qc-card__r, .qc-card--one) { gap: var(--space-2); padding: var(--space-3); }
+  :root:is([data-text="large"], [data-text="xl"]) .page--app .qc-sample { gap: var(--space-1); padding: var(--space-2) var(--space-3); }
+  :root:is([data-text="large"], [data-text="xl"]) .page--app .qc-choice { min-height: 3.125rem; padding-block: 0; }
+  :root:is([data-text="large"], [data-text="xl"]) .page--app .qc-choice__i { width: 2.25rem; height: 2.25rem; }
+  :root:is([data-text="large"], [data-text="xl"]) .page--app .qc-choice { grid-template-columns: 2.25rem minmax(0, 1fr) 1.25rem; }
   .page--app.is-opening { gap: var(--gap-2); }
 }
 .page--app.is-session #view-practice { overflow-anchor: none; }
@@ -3138,6 +3153,7 @@ a { color: var(--go-ink); }
 .gd-axis, .gd-tickmark { stroke: var(--ink); stroke-width: 1.6; }
 .gd-axis-head { fill: var(--ink); }
 .gd-tick { fill: var(--ink-2); font-size: 11px; font-weight: 600; text-anchor: middle; dominant-baseline: central; }
+.gd-tick--halo { paint-order: stroke; stroke: var(--sheet); stroke-width: 3px; stroke-linejoin: round; }
 .gd-tick[text-anchor="end"] { text-anchor: end; }
 .gd-tick[text-anchor="start"] { text-anchor: start; }
 .gd-axis-name { fill: var(--ink); font-size: 13px; font-weight: 700; font-style: italic; dominant-baseline: central; }
@@ -14383,8 +14399,8 @@ StepCheckBoot.add("engine.js", (function () {
     var y = F.f(p.x + 2 * F.p.h);
     return isFinite(y) && near(y, p.y, 1e-9) && !grOn(F, p);
   }
-  function grWindow(pts, cfg) {
-    var pad = cfg && cfg.window ? cfg.window.pad : 0, min = cfg && cfg.window ? cfg.window.min : 0;
+  function grWindow(pts, cfg, named) {
+    var pad = cfg && cfg.window ? (named && cfg.window.named != null ? cfg.window.named : cfg.window.pad) : 0, min = cfg && cfg.window ? cfg.window.min : 0;
     var xs = pts.map(function (p) { return p.x; }).filter(isFinite).concat([0]), ys = pts.map(function (p) { return p.y; }).filter(isFinite).concat([0]);
     var w = { xmin: Math.floor(Math.min.apply(null, xs)) - pad, xmax: Math.ceil(Math.max.apply(null, xs)) + pad, ymin: Math.floor(Math.min.apply(null, ys)) - pad, ymax: Math.ceil(Math.max.apply(null, ys)) + pad };
     if (w.xmax - w.xmin < min) { var gx = Math.ceil((min - (w.xmax - w.xmin)) / 2); w.xmin -= gx; w.xmax += gx; }
@@ -14398,10 +14414,13 @@ StepCheckBoot.add("engine.js", (function () {
     else d.expr = F.rule;
     d.domain = F.dom.map(function (iv) { return { lo: iv.lo, hi: iv.hi, loIn: iv.loIn, hiIn: iv.hiIn }; });
     d.ends = grEnds(F).map(function (e) { return { x: e.x, y: e.y, closed: e.closed }; });
+    if (grNamed(F)) d.named = grNamed(F).map(function (p) { return { x: p.x, y: p.y }; });
     return d;
   }
+  function grNamed(F) { return F.through || F.given || null; }
   function grSpan(F) {
     var pts = [];
+    if (grNamed(F)) return grNamed(F).slice();
     if (F.kind === 'points') return F.pts.slice();
     grEnds(F).forEach(function (e) { pts.push(e); });
     grTurns(F).forEach(function (x) { if (isFinite(F.f(x))) pts.push({ x: x, y: F.f(x) }); });
@@ -14633,7 +14652,8 @@ StepCheckBoot.add("engine.js", (function () {
       (P.graph.draw.points || []).forEach(function (p) { pts.push(p); });
       if (P.graph.draw.table) P.graph.draw.table.xs.forEach(function (x, i) { P.graph.draw.table.names.forEach(function (n) { pts.push({ x: x, y: P.graph.draw.table.cols[n][i] }); }); });
       (P.graph.draw.optionsF || []).forEach(function (o) { o.fns.forEach(function (F) { pts = pts.concat(grSpan(F)); }); });
-      P.graph.draw.window = grWindow(pts, cfg);
+      var drawn = (P.graph.draw.fnsF || []).concat.apply(P.graph.draw.fnsF || [], (P.graph.draw.optionsF || []).map(function (o) { return o.fns; }));
+      P.graph.draw.window = grWindow(pts, cfg, drawn.length > 0 && !P.graph.draw.table && drawn.every(grNamed));
       P.graph.draw.fns = (P.graph.draw.fnsF || []).map(grDrawFn);
       if (P.graph.draw.optionsF) P.graph.draw.options = P.graph.draw.optionsF.map(function (o) { return { letter: o.letter, fns: o.fns.map(grDrawFn) }; });
       delete P.graph.draw.fnsF; delete P.graph.draw.optionsF;
@@ -17296,7 +17316,8 @@ StepCheckBoot.add("strings.js", (function () {
     'qc-aria': 'Quick check-up',
     'qc-title': 'Quick check-up',
     'qc-open-why': 'Welcome! Let’s find where you start.',
-    'qc-can-sub': 'You’ll try one.', 'qc-not-sure-sub': 'That’s okay.', 'qc-new-sub': 'Good to know.',
+    'qc-can-sub': 'You’ll try one.', 'qc-can-next': 'Good. Next card.', 'qc-not-sure-sub': 'That’s okay.', 'qc-new-sub': 'Good to know.',
+    'qc-calm': 'Take your time.',
     'qc-no-grades': 'No grades here. You just find your first skill.',
     'qc-open-back': 'Been here before?',
     'ss-learn-idea': 'The idea', 'ss-learn-example': 'An example', 'ss-learn-examples': 'Examples', 'ss-idea-pic': 'A picture of {math}',
@@ -18955,9 +18976,10 @@ StepCheckBoot.add("strings.js", (function () {
     'qc-aria': 'Chequeo rápido',
     'qc-title': 'Chequeo rápido',
     'qc-open-why': '¡Hola! Vamos a ver dónde empiezas.',
-    'qc-can-sub': 'Vas a probar uno.', 'qc-not-sure-sub': 'Está bien.', 'qc-new-sub': 'Bueno saberlo.',
-    'qc-no-grades': 'Aquí no hay calificaciones. Solo encuentras tu primera habilidad.',
-    'qc-open-back': '¿Ya has estado aquí?',
+    'qc-can-sub': 'Vas a probar uno.', 'qc-can-next': 'Bien. Otra tarjeta.', 'qc-not-sure-sub': 'Está bien.', 'qc-new-sub': 'Bueno saberlo.',
+    'qc-calm': 'Tómate tu tiempo.',
+    'qc-no-grades': 'Sin calificaciones. Solo ves dónde empiezas.',
+    'qc-open-back': '¿Ya has venido?',
     'ss-learn-idea': 'La idea', 'ss-learn-example': 'Un ejemplo', 'ss-learn-examples': 'Ejemplos', 'ss-idea-pic': 'Un dibujo de {math}',
     'qc-open-code': 'Ya tengo un código',
     'qc-dots-start': 'Apenas empiezas.', 'qc-dots-mid': 'Vas a mitad de camino.', 'qc-dots-end': 'Ya casi terminas.',
@@ -18972,11 +18994,11 @@ StepCheckBoot.add("strings.js", (function () {
     'qc-count': 'Tarjeta {n} de {max} como máximo',
     'qc-ask': '¿Sabes hacer esto?',
     'qc-example': 'Por ejemplo',
-    'qc-can': 'Sé hacerlo', 'qc-not-sure': 'No sé bien', 'qc-new': 'Es nuevo para mí',
+    'qc-can': 'Sé hacerlo', 'qc-not-sure': 'No sé bien', 'qc-new': 'Nuevo para mí',
     'qc-back': 'Volver atrás', 'qc-stop': 'Parar por ahora',
     'qc-turn': 'Intenta esta',
     'qc-turn-again': 'Una más como esta',
-    'qc-anyway': '¿Quieres intentar una de todos modos?',
+    'qc-anyway': '¿Quieres probar una?',
     'qc-yes': 'Sí', 'qc-skip': 'Saltar',
     'qc-end': 'Gracias. Vamos a la siguiente.',
     'qc-next': 'Siguiente',
@@ -21057,6 +21079,7 @@ StepCheckBoot.add("tree-config.js", (function () {
           quadratics: 'quad-factor-solve', statistics: 'stat-five-number-iqr' },
         perBranch: { foundations: 2, 'linear-equations': 2, expressions: 1, 'linear-functions': 1, functions: 1 },
         maxQuestions: 6, maxCards: 10, secondsPerCard: 8, level: 2, minItems: 3, probes: 'branch', gates: 'now', maxStartHere: 3,
+        pressGuardMs: 400,
         start: { rule: 'near', sameBranch: true }
       },
       region: { maxQuestions: 4, maxCards: 5, spine: { 'linear-equations': ['lin-two-step', 'lin-combine-first', 'lin-distribute', 'lin-fractions-decimals'] },
@@ -24846,7 +24869,7 @@ StepCheckBoot.add("steps-config.js", (function () {
         linear: { keys: [], points: 2 }
       },
       monotoneEnds: 'either',
-      window: { pad: 2, min: 10 },
+      window: { pad: 2, named: 1, min: 10 },
       maxPoints: 12
     },
     find: {
@@ -29238,7 +29261,7 @@ StepCheckBoot.add("pictures-config.js", (function () {
       minCell: 9, minSquare: 24, maxHeight: 460, labelGapX: 26, labelGapY: 18,
       maxPoints: 8, samples: 200, typedMax: 12,
       numline: { height: 78 },
-      given: { maxCells: 20, optionWidth: 230 }
+      given: { maxCells: 20, optionWidth: 230, labelX: 16, labelY: 13, stretch: 1.7 }
     },
 
     clicked: {
@@ -30444,7 +30467,7 @@ StepCheckBoot.add("visuals.js", (function () {
       tools: { plot: 'points', move: 'points', cross: 'points', line: 'line', numline: 'numline', ineq: 'ineq', curve: 'curve' },
       steps: [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000],
       maxCells: 30, maxCellsExact: 60, minHalf: 10, slack: 3, round: 5, around: 4, crossReach: 20, halfTap: 0.2, minCell: 9, maxHeight: 460, labelGapX: 26, labelGapY: 18,
-      maxPoints: 8, samples: 200, numline: { height: 78 }, given: { maxCells: 20, optionWidth: 230 }
+      maxPoints: 8, samples: 200, numline: { height: 78 }, given: { maxCells: 20, optionWidth: 230, labelX: 16, labelY: 13, stretch: 1.7 }
     }
   };
   function configOf(opts) {
@@ -31660,8 +31683,8 @@ StepCheckBoot.add("visuals.js", (function () {
     return { x0: x0, y0: y0, w: w, h: h, cx: cx, cy: cy, width: w + 2 * GRID_MARGIN, height: h + 2 * GRID_MARGIN,
       X: function (x) { return r2(x0 + (x - win.xmin) / (win.xmax - win.xmin) * w); }, Y: function (y) { return r2(y0 + h - (y - win.ymin) / (win.ymax - win.ymin) * h); } };
   }
-  function gridAxes(shapes, G, win, C, even) {
-    var xv, yv, k;
+  function gridAxes(shapes, G, win, C, even, every) {
+    var xv, yv, k, tc = every ? 'gd-tick gd-tick--halo' : 'gd-tick', nc = every ? 'gd-axis-name gd-tick--halo' : 'gd-axis-name';
     shapes.push(rect(G.x0, G.y0, G.w, G.h, 'gd-plot'));
     var x1 = Math.ceil(win.xmin / win.xStep - 1e-7), x2 = Math.floor(win.xmax / win.xStep + 1e-7), y1 = Math.ceil(win.ymin / win.yStep - 1e-7), y2 = Math.floor(win.ymax / win.yStep + 1e-7);
     for (k = x1; k <= x2; k++) { xv = r6(k * win.xStep); if (xv !== 0) shapes.push(line(G.X(xv), G.y0, G.X(xv), G.y0 + G.h, 'gd-gridline')); }
@@ -31671,12 +31694,18 @@ StepCheckBoot.add("visuals.js", (function () {
     shapes.push(line(ax, G.y0, ax, G.y0 + G.h, 'gd-axis'));
     var kx = Math.max(1, Math.ceil(C.labelGapX / (G.w / Math.max(1, x2 - x1)))), ky = Math.max(1, Math.ceil(C.labelGapY / (G.h / Math.max(1, y2 - y1))));
     if (even && win.xStep === win.yStep) kx = ky = Math.max(kx, ky);
-    var below = G.y0 + G.h - ay >= 16, left = ax - G.x0 >= 30, ticks = [];
-    for (k = x1; k <= x2; k++) if (k !== 0 && k % kx === 0) { xv = r6(k * win.xStep); shapes.push(text(G.X(xv), below ? ay + 11 : ay - 9, fmt(xv), 'gd-tick')); ticks.push(fmt(xv)); }
-    for (k = y1; k <= y2; k++) if (k !== 0 && k % ky === 0) { yv = r6(k * win.yStep); shapes.push(text(left ? ax - 4 : ax + 4, G.Y(yv), fmt(yv), 'gd-tick', { anchor: left ? 'end' : 'start' })); ticks.push(fmt(yv)); }
-    if (win.xmin <= 0 && win.xmax >= 0 && win.ymin <= 0 && win.ymax >= 0) shapes.push(text(left ? ax - 4 : ax + 4, below ? ay + 11 : ay - 9, '0', 'gd-tick', { anchor: left ? 'end' : 'start' }));
-    shapes.push(text(G.x0 + G.w - 2, ay - 8, 'x', 'gd-axis-name', { anchor: 'end' }));
-    shapes.push(text(ax + 8, G.y0 + 8, 'y', 'gd-axis-name', { anchor: 'start' }));
+    if (every) { kx = every.every; ky = every.everyY; }
+    var below = G.y0 + G.h - ay >= 16, left = ax - G.x0 >= 30, ticks = [], up = -9, down = 11, zero = true, nameY = -8;
+    if (every) {
+      down = 9; up = -8;
+      if (below && G.cy < 17 && y1 < -1 && ay - G.y0 >= 14) { below = false; nameY = 10; }
+      zero = G.cx >= 24 && G.cy >= 17;
+    }
+    for (k = x1; k <= x2; k++) if (k !== 0 && k % kx === 0 && !(every && (k === x1 || k === x2))) { xv = r6(k * win.xStep); shapes.push(text(G.X(xv), below ? ay + down : ay + up, fmt(xv), tc)); ticks.push(fmt(xv)); }
+    for (k = y1; k <= y2; k++) if (k !== 0 && k % ky === 0 && !(every && (k === y1 || k === y2))) { yv = r6(k * win.yStep); shapes.push(text(left ? ax - 4 : ax + 4, G.Y(yv), fmt(yv), tc, { anchor: left ? 'end' : 'start' })); ticks.push(fmt(yv)); }
+    if (zero && win.xmin <= 0 && win.xmax >= 0 && win.ymin <= 0 && win.ymax >= 0) shapes.push(text(left ? ax - 4 : ax + 4, below ? ay + down : ay + up, '0', tc, { anchor: left ? 'end' : 'start' }));
+    shapes.push(text(G.x0 + G.w - 2, ay + nameY, 'x', nc, { anchor: 'end' }));
+    shapes.push(text(ax + 8, G.y0 + 8, 'y', nc, { anchor: 'start' }));
     return ticks;
   }
   function clipPolyline(pts, box) {
@@ -31875,25 +31904,43 @@ StepCheckBoot.add("visuals.js", (function () {
     return { ok: true, model: 'grid', width: W, height: H, shapes: shapes, text: txt, labels: labels, ticks: ticks,
       plot: { x0: x0, y0: 0, w: r2(x1 - x0), h: H, xmin: F.xmin, xmax: F.xmax, ymin: 0, ymax: 0 } };
   }
-  function gridStep(span, C) {
-    var list = C.steps.filter(function (s) { return s >= 1; }).sort(function (a, b) { return a - b; }), i;
-    for (i = 0; i < list.length; i++) if (span / list[i] <= C.given.maxCells) return list[i];
-    var s = list[list.length - 1];
-    while (span / s > C.given.maxCells) s *= 10;
-    return s;
-  }
-  function givenGraph(fns, win0, W, C, words, letter, maxH) {
-    var win = { xmin: win0.xmin, xmax: win0.xmax, ymin: win0.ymin, ymax: win0.ymax }, shapes = [];
-    win.xStep = gridStep(win.xmax - win.xmin, C); win.yStep = gridStep(win.ymax - win.ymin, C);
-    if (maxH > 0) {
-      var nx = Math.max(1, Math.round((win.xmax - win.xmin) / win.xStep)), ny = Math.max(1, Math.round((win.ymax - win.ymin) / win.yStep)), sq = Math.max(C.minCell || 0, (maxH - 2 * GRID_MARGIN) / ny);
-      W = Math.min(W, Math.floor(sq * nx + 2 * GRID_MARGIN));
+  function givenFit(lo, hi, pts, room, need, C) {
+    var list = C.steps.filter(function (s) { return s >= 1; }).sort(function (a, b) { return a - b; }), i = 0, s, a, b, n;
+    for (;;) {
+      s = i < list.length ? list[i] : list[list.length - 1] * Math.pow(10, i - list.length + 1);
+      a = Math.floor(lo / s + 1e-9) * s; b = Math.ceil(hi / s - 1e-9) * s;
+      while (pts.some(function (p) { return p - a < s - 1e-9; })) a -= s;
+      while (pts.some(function (p) { return b - p < s - 1e-9; })) b += s;
+      n = Math.round((b - a) / s);
+      if ((n <= C.given.maxCells && room / n >= need(a, b, s)) || i > list.length + 6) return { min: r6(a), max: r6(b), step: s, cells: n };
+      i++;
     }
-    var G = gridGeom(win, W, C), ticks = gridAxes(shapes, G, win, C);
+  }
+  function givenGraph(fns, win0, W, C, words, letter, maxH, all) {
+    var shapes = [], pts = all || namedOf(fns), avW = W - 2 * GRID_MARGIN, avH = (maxH > 0 ? maxH : C.maxHeight) - 2 * GRID_MARGIN;
+    var fx = givenFit(win0.xmin, win0.xmax, pts.map(function (p) { return p.x; }), avW, function (a, b, s) { return Math.max(C.given.labelX, 7 * Math.max(fmt(r6(a + s)).length, fmt(r6(b - s)).length) + 5); }, C);
+    var fy = givenFit(win0.ymin, win0.ymax, pts.map(function (p) { return p.y; }), avH, function () { return C.given.labelY; }, C);
+    var win = { xmin: fx.min, xmax: fx.max, ymin: fy.min, ymax: fy.max, xStep: fx.step, yStep: fy.step };
+    var needX = Math.max(C.given.labelX, 7 * Math.max(fmt(r6(fx.min + fx.step)).length, fmt(r6(fx.max - fx.step)).length) + 5);
+    var cy = Math.min(avW / fx.cells, avH / fy.cells), cx = Math.min(avW / fx.cells, Math.max(cy, Math.min(needX, cy * C.given.stretch)));
+    var w = cx * fx.cells, h = cy * fy.cells, x0 = GRID_MARGIN, y0 = GRID_MARGIN;
+    var G = { x0: x0, y0: y0, w: w, h: h, cx: cx, cy: cy, width: Math.ceil(w + 2 * GRID_MARGIN), height: h + 2 * GRID_MARGIN,
+      X: function (x) { return r2(x0 + (x - win.xmin) / (win.xmax - win.xmin) * w); }, Y: function (y) { return r2(y0 + h - (y - win.ymin) / (win.ymax - win.ymin) * h); } };
+    var axes = [], ticks = gridAxes(axes, G, win, C, false, { every: Math.max(1, Math.ceil(needX / cx - 1e-9)), everyY: Math.max(1, Math.ceil(C.given.labelY / cy - 1e-9)) });
+    var isLabel = function (s) { return s.type === 'text'; };
+    shapes = axes.filter(function (s) { return !isLabel(s); });
     fns.forEach(function (Fn) { shapes = shapes.concat(fnShapes(Fn, G, win, C, 'gd-given')); });
+    shapes = shapes.concat(axes.filter(isLabel));
+    namedOf(fns).forEach(function (p) { shapes.push(circle(G.X(p.x), G.Y(p.y), 4.5, 'gd-given-pt gd-given-named')); });
     if (letter) shapes.push(text(G.x0 + 6, G.y0 + 12, letter, 'gd-letter', { anchor: 'start' }));
     var txt = letter ? [{ key: 'gd-given-option', params: { letter: letter, what: words || '' } }] : words ? [{ key: 'gd-given', params: { what: words } }] : [{ key: 'gd-given-plain' }];
-    return { ok: true, model: 'given', letter: letter || null, width: W, height: r2(G.height), shapes: shapes, text: txt, labels: (words ? [words] : []).concat(letter ? [letter] : []), ticks: ticks };
+    return { ok: true, model: 'given', letter: letter || null, width: G.width, height: r2(G.height), shapes: shapes, text: txt, labels: (words ? [words] : []).concat(letter ? [letter] : []), ticks: ticks,
+      win: win, named: namedOf(fns), cell: { w: r2(cx), h: r2(cy) } };
+  }
+  function namedOf(fns) {
+    var out = [];
+    (fns || []).forEach(function (Fn) { (Fn.named || []).forEach(function (p) { if (!out.some(function (q) { return q.x === p.x && q.y === p.y; })) out.push({ x: p.x, y: p.y }); }); });
+    return out;
   }
   function givenTable(tb, W, words) {
     var cols = tb.xs.length + 1, rows = tb.names.length + 1, cw = Math.min(56, Math.floor((W - 2 * PAD) / cols)), rh = 26, shapes = [], labels = [], x0 = PAD, y0 = PAD, r, c;
@@ -31911,9 +31958,10 @@ StepCheckBoot.add("visuals.js", (function () {
     var C = gcfg(opts), cfg = configOf(opts), out = [];
     if (!P || !P.ok || P.kind !== 'graph' || !P.graph || !P.graph.draw || !P.graph.draw.window) return out;
     var d = P.graph.draw, words = (opts && opts.words) || {}, W = Math.max(cfg.minWidth, Math.min(C.maxWidth || cfg.visuals.maxWidth, opts && opts.width ? Math.floor(opts.width) : cfg.width));
+    var all = namedOf((d.fns || []).concat.apply([], (d.options || []).map(function (o) { return o.fns; })));
     if (d.fns && d.fns.length && !(opts && opts.skipFns)) out.push(givenGraph(d.fns, d.window, W, C, words.main || '', null, (opts && opts.maxHeight) || 0));
     if (d.table) out.push(givenTable(d.table, W, words.main || ''));
-    (d.options || []).forEach(function (o) { out.push(givenGraph(o.fns, d.window, Math.min(W, C.given.optionWidth), C, (words.options || {})[o.letter] || '', o.letter)); });
+    (d.options || []).forEach(function (o) { out.push(givenGraph(o.fns, d.window, Math.min(W, C.given.optionWidth), C, (words.options || {})[o.letter] || '', o.letter, 0, all)); });
     return out;
   }
 
@@ -39208,6 +39256,7 @@ StepCheckBoot.add("app.js", (function () {
     }
     window.addEventListener('resize', marginSoon);
     window.addEventListener('resize', stickSync);
+    window.addEventListener('resize', qcResize);
     window.addEventListener('scroll', pinSoon, { passive: true });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(marginSoon, function () {  });
   }
@@ -42963,7 +43012,7 @@ StepCheckBoot.add("app.js", (function () {
     },
     example: function () { return raRead([helpHost().querySelector('.exm .exm-card')], '.lost-note, .lost-panel'); },
     lost: function () { return lostReadText(); },
-    checkup: function () { var el = $('tree-diag'); return el && !el.hidden ? raRead([el], '.diag-count, .qc-region, .qc-choices, .qc-foot, .qc-open-load, .qc-done-acts, .keys, .diag-actions, .diag-note') : ''; },
+    checkup: function () { var el = $('tree-diag'); return el && !el.hidden ? raRead([el], '.diag-count, .qc-region, .qc-open--on > .qc-open__name, .qc-open__calm, .qc-choices, .qc-foot, .qc-open-load, .qc-done-acts, .keys, .diag-actions, .diag-note') : ''; },
     find: function () {
       var ol = $('find-lines'), box = $('find'), phase = box ? box.getAttribute('data-phase') : '', out = [raRead([$('find-intro'), $('find-problem')])];
       if (!ol) return '';
@@ -43193,6 +43242,13 @@ StepCheckBoot.add("app.js", (function () {
       mid = node.splitText(todo[i].from);
       btn = h('button', { type: 'button', class: 'gl-term', 'data-term': todo[i].term, 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-describedby': glDescId(), onclick: glPress }, h('span', { class: 'gl-term__w', text: mid.nodeValue }));
       mid.parentNode.replaceChild(btn, mid);
+      var after = btn.nextSibling, pm = after && after.nodeType === 3 ? /^[?!.,;:)\]»”’]+/.exec(after.nodeValue) : null;
+      if (pm) {
+        after.splitText(pm[0].length);
+        var keepIn = h('span', { class: 'gl-keep' });
+        btn.parentNode.insertBefore(keepIn, btn);
+        keepIn.appendChild(btn); keepIn.appendChild(after);
+      }
     }
     return el;
   }
@@ -44288,7 +44344,10 @@ StepCheckBoot.add("app.js", (function () {
       trees: ['M150 96l10-24 10 24z', 'M168 100l8-20 8 20z', 'M700 92l10-24 10 24z', 'M560 104l8-20 8 20z'] },
     ph: { w: 360, h: 84, sun: [276, 20, 11], flag: [328, 41, 25, 16], pin: 0.74, dash: '1 9', sw: 4,
       path: [[18, 70], [58, 68, 68, 56, 102, 58], [136, 60, 142, 72, 178, 68], [214, 64, 222, 52, 250, 52], [280, 52, 290, 48, 313, 39]],
-      hills: [['hill-3', 'M0 58c40-26 80-28 120-10s70 12 110-6 80-16 130 4v38H0z'], ['hill-2', 'M0 72c60-16 120-12 180-4s120 0 180-10v26H0z']], trees: [] }
+      hills: [['hill-3', 'M0 58c40-26 80-28 120-10s70 12 110-6 80-16 130 4v38H0z'], ['hill-2', 'M0 72c60-16 120-12 180-4s120 0 180-10v26H0z']], trees: [] },
+    low: { w: 360, h: 50, sun: [276, 13, 7], flag: [330, 35, 21, 14], pin: 0.62, dash: '1 8', sw: 3.5,
+      path: [[18, 42], [58, 41, 68, 34, 102, 35], [136, 36, 142, 42, 178, 40], [214, 38, 222, 32, 250, 32], [280, 32, 290, 34, 315, 33]],
+      hills: [['hill-3', 'M0 34c40-14 80-16 120-6s70 7 110-3 80-9 130 2v23H0z'], ['hill-2', 'M0 43c60-9 120-7 180-2s120 0 180-6v15H0z']], trees: [] }
   };
   function qcTrailPoints(T) {
     if (T.pts) return T.pts;
@@ -44325,20 +44384,24 @@ StepCheckBoot.add("app.js", (function () {
     svg.appendChild(g);
     return svg;
   }
-  function qcDots(Gq, atEnd) {
+  function qcDots(Gq, atEnd, fig) {
     var st = Gq.st, Q = Gq.Q, sc = st.screen || {}, f = Math.min(1, Math.max((st.cards || 0) / (Q.maxCards || 1), (st.questions || 0) / (Q.maxQuestions || 1)));
     var along = atEnd ? 1 : 0.08 + 0.8 * f;
     return h('p', { class: 'diag-count qc-dots qc-scene', id: 'qc-count', 'data-at': String(Math.round(along * 100) / 100), 'data-card': String(sc.kind === 'card' ? sc.n : Math.max(1, st.cards || 0)) },
-      qcTrailSvg('lg', along), qcTrailSvg('ph', along), atEnd ? null : h('span', { class: 'sr-only', text: t(f < 0.34 ? 'qc-dots-start' : f < 0.7 ? 'qc-dots-mid' : 'qc-dots-end') }));
+      qcTrailSvg('lg', along), qcTrailSvg(fig || textScale() > 1.2 ? 'low' : 'ph', along), atEnd ? null : h('span', { class: 'sr-only', text: t(f < 0.34 ? 'qc-dots-start' : f < 0.7 ? 'qc-dots-mid' : 'qc-dots-end') }));
   }
   function qcChoice(id, icon, words, sub, fn) {
-    return h('button', { type: 'button', class: 'qc-choice', id: id, onclick: fn },
+    return h('button', { type: 'button', class: 'qc-choice', id: id, onclick: qcPress(fn) },
       iconAs(icon, 'qc-choice__i'), h('span', { class: 'qc-choice__t' }, h('b', { class: 'qc-choice__w', text: words }), ' ', h('small', { class: 'qc-choice__s', text: sub })), iconAs('chevron', 'qc-choice__go'));
   }
   function qcLong(text, textEs) { return String((lang === 'es' && textEs) || text || '').length > 34 ? ' is-long' : ''; }
+  function qcSampleBox(sample, skill, figs) {
+    return h('div', { class: 'qc-sample' }, h('p', { class: 'qc-sample__label eyebrow', text: t('qc-example') }),
+      glMark(h('p', { class: 'diag-problem qc-sample__problem' + qcLong(sample.text, sample.textEs), id: 'qc-sample', 'data-key': sample.key }, problemNodes(sample.text, sample.textEs)), glData(sample.text, [skill])), figs);
+  }
   function qcFigs(text, textEs, el) {
     var w = el.clientWidth || (PC && PC.width) || 320, wide = w >= 700 * textScale(), ih = window.innerHeight || 768;
-    return gdGivenFigs(text, textEs, el, { width: Math.floor(wide ? w * 0.55 - 100 * textScale() : w - 68 * textScale()), maxHeight: Math.max(190, Math.round(ih * (wide ? 0.4 : 0.26))) });
+    return gdGivenFigs(text, textEs, el, { width: Math.floor(wide ? w * 0.55 - 100 * textScale() : w - 68 * textScale()), maxHeight: Math.max(190, Math.round(ih * (wide ? 0.4 : 0.24))) });
   }
   function trailMark(state, small) {
     var m = h('span', { class: 'trail__mark is-' + state + (small ? ' trail__mark--s' : ''), 'aria-hidden': 'true' });
@@ -44369,11 +44432,33 @@ StepCheckBoot.add("app.js", (function () {
     return el && el.getClientRects().length ? Math.ceil(el.getBoundingClientRect().height + (parseFloat(getComputedStyle(el).bottom) || 0)) : 0;
   }
   function qcBtn(id, cls, icon, words, fn) {
-    return h('button', { type: 'button', class: 'btn qc-btn ' + cls, id: id, onclick: fn }, icon ? iconAs(icon, 'qc-btn__icon') : null, h('span', { text: words }));
+    return h('button', { type: 'button', class: 'btn qc-btn ' + cls, id: id, onclick: qcPress(fn) }, icon ? iconAs(icon, 'qc-btn__icon') : null, h('span', { text: words }));
+  }
+  var QCG = { sig: null, at: 0, timer: 0, x: 0, y: 0, on: false };
+  function qcGuardMs() { var ms = Number(qcCfg().pressGuardMs); return ms > 0 ? ms : 0; }
+  function qcFresh() { return QCG.at > 0 && Date.now() - QCG.at < qcGuardMs(); }
+  function qcPress(fn) { return function (e) { if (qcFresh()) { if (e && e.preventDefault) e.preventDefault(); return; } fn(e); }; }
+  function qcGuard(el, sig) {
+    if (!QCG.on) {
+      QCG.on = true;
+      document.addEventListener('pointerdown', function (e) { QCG.x = e.clientX; QCG.y = e.clientY; }, true);
+      document.addEventListener('pointermove', function (e) {
+        var box = $('tree-diag');
+        if (!box || !box.classList.contains('is-still')) { QCG.x = e.clientX; QCG.y = e.clientY; return; }
+        if (Math.abs(e.clientX - QCG.x) > 2 || Math.abs(e.clientY - QCG.y) > 2) box.classList.remove('is-still');
+      }, { passive: true, capture: true });
+    }
+    var was = QCG.sig;
+    QCG.sig = sig;
+    if (!sig || !was || was === sig || !qcGuardMs()) { if (!sig) { el.classList.remove('is-fresh'); el.classList.remove('is-still'); } return; }
+    QCG.at = Date.now();
+    el.classList.add('is-fresh'); el.classList.add('is-still');
+    clearTimeout(QCG.timer);
+    QCG.timer = setTimeout(function () { el.classList.remove('is-fresh'); }, qcGuardMs());
   }
   function qcFoot(box) {
     var Gq = tree.qc, row = h('div', { class: 'qc-foot' });
-    if (Gq.st.hist.length) row.appendChild(h('button', { type: 'button', class: 'qc-link', id: 'qc-back', onclick: function () { qcAct({ type: 'back' }); } }, t('qc-back')));
+    if (Gq.st.hist.length) row.appendChild(h('button', { type: 'button', class: 'qc-link', id: 'qc-back', onclick: qcPress(function () { qcAct({ type: 'back' }); }) }, t('qc-back')));
     if (!Gq.opening) row.appendChild(qcBtn('qc-stop', 'btn--quiet', 'pause', t('qc-stop'), function () { qcAct({ type: 'stop' }); }));
     if (row.childNodes.length) box.appendChild(row);
   }
@@ -44408,6 +44493,7 @@ StepCheckBoot.add("app.js", (function () {
     ssRenderTree();
     var Gq = tree.qc, head = null, openHead = null;
     if (!Gq || (Gq.finished && Gq.closed)) {
+      qcGuard(el, null);
       var any = !!tree.qcTaken;
       if (OPEN.state === 'code' && OPEN.loaded) el.appendChild(h('p', { class: 'field-note save-note qc-open-loaded', id: 'qc-open-loaded', role: 'status', tabindex: '-1', text: t(OPEN.loaded.key, { n: OPEN.loaded.n }) }));
       el.appendChild(h('h3', { text: any ? t('qc-again-title') : t('qc-title') }));
@@ -44422,33 +44508,43 @@ StepCheckBoot.add("app.js", (function () {
       return;
     }
     el.classList.add('qc--run');
-    if (Gq.region) el.appendChild(h('p', { class: 'eyebrow qc-region', text: t('qc-region-title', { region: branchName(Gq.region) }) }));
-    if (Gq.finished) { renderQuickDone(el, focus); return; }
+    if (Gq.finished) {
+      if (Gq.region) el.appendChild(h('p', { class: 'eyebrow qc-region', text: t('qc-region-title', { region: branchName(Gq.region) }) }));
+      qcGuard(el, 'done');
+      renderQuickDone(el, focus);
+      return;
+    }
     if (Gq.st.screen.kind === 'end' && qcSkipEnds(Gq) && Gq.st.screen.kind === 'done') { qcFinish(); return; }
     var s = Gq.st.screen, open1 = qcOpenFirst();
-    var endNote = Gq.endNote && (s.kind === 'card' || s.kind === 'question' || s.kind === 'anyway') ? h('p', { class: 'qc-end-note', id: 'qc-end-note', text: t('qc-end') }) : null;
-    if (endNote) el.appendChild(endNote);
+    var endNote = null;
+    if (!(open1 && s.kind === 'card')) {
+      endNote = Gq.endNote && (s.kind === 'card' || s.kind === 'question' || s.kind === 'anyway') ? h('p', { class: 'qc-open__why qc-end-note', id: 'qc-end-note', text: t('qc-end') }) : null;
+      el.appendChild(h('div', { class: 'qc-open qc-open--on' },
+        h('p', { class: 'qc-open__name eyebrow' + (Gq.region ? ' qc-region' : ''), text: Gq.region ? t('qc-region-title', { region: branchName(Gq.region) }) : t('qc-title') }),
+        endNote || h('p', { class: 'qc-open__why qc-open__calm', text: t('qc-calm') })));
+    }
     if (s.kind === 'card') {
       if (open1) { openHead = qcOpenHead(); el.appendChild(openHead); }
-      el.appendChild(qcDots(Gq));
       var figs = s.sample ? qcFigs(s.sample.text, s.sample.textEs, el) : null;
+      el.appendChild(qcDots(Gq, false, !!figs));
       var cardL = h('div', { class: 'qc-card__l' }), cardR = h('div', { class: 'qc-card__r' });
       head = h(open1 ? 'h4' : 'h3', { class: 'qc-head qc-head--support', id: 'qc-head', tabindex: '-1', 'data-skill': s.skill }, mathKeep(qcFirstSentence(s.skill)));
       cardL.appendChild(head);
-      if (s.sample) cardL.appendChild(h('div', { class: 'qc-sample' }, h('p', { class: 'qc-sample__label eyebrow', text: t('qc-example') }), glMark(h('p', { class: 'diag-problem qc-sample__problem' + qcLong(s.sample.text, s.sample.textEs), id: 'qc-sample', 'data-key': s.sample.key }, problemNodes(s.sample.text, s.sample.textEs)), glData(s.sample.text, [s.skill])), figs));
+      if (s.sample) { Gq.samples = Gq.samples || {}; Gq.samples[s.skill] = s.sample; }
+      if (s.sample) cardL.appendChild(qcSampleBox(s.sample, s.skill, figs));
       add(cardL, raSlot('checkup', 'speak-card'));
       cardR.appendChild(h(open1 ? 'h5' : 'h4', { class: 'qc-ask', id: 'qc-ask-title', text: t('qc-ask') }));
       cardR.appendChild(h('div', { class: 'qc-choices', role: 'group', 'aria-labelledby': 'qc-ask-title' },
-        qcChoice('qc-can', 'check', t('qc-can'), t('qc-can-sub'), function () { qcAct({ type: 'rate', value: 'can' }); }),
+        qcChoice('qc-can', 'check', t('qc-can'), t(s.warm ? 'qc-can-next' : 'qc-can-sub'), function () { qcAct({ type: 'rate', value: 'can' }); }),
         qcChoice('qc-not-sure', 'wave', t('qc-not-sure'), t('qc-not-sure-sub'), function () { qcAct({ type: 'rate', value: 'not-sure' }); }),
         qcChoice('qc-new', 'sprout', t('qc-new'), t('qc-new-sub'), function () { qcAct({ type: 'rate', value: 'new' }); })));
       if (open1) cardR.appendChild(h('p', { class: 'field-note qc-nogrades', id: 'qc-nogrades', text: t('qc-no-grades') }));
       el.appendChild(h('div', { class: 'qc-card qc-card--two' }, cardL, cardR));
       if (open1) qcOpenFoot(el); else qcFoot(el);
     } else if (s.kind === 'question') {
-      el.appendChild(qcDots(Gq));
       head = h('h3', { class: 'qc-head', id: 'qc-head', tabindex: '-1', 'data-skill': s.skill, 'data-kind': s.gate ? 'gate' : s.probe ? 'probe' : s.retry ? 'retry' : 'question', text: t(s.retry ? 'qc-turn-again' : 'qc-turn') });
       var qRoot = el, qFigs = qcFigs(s.text, s.textEs, el), qL = h('div', { class: 'qc-card__l' }), qR = h('div', { class: 'qc-card__r' });
+      el.appendChild(qcDots(Gq, false, !!qFigs));
       el.appendChild(h('div', { class: 'qc-card qc-card--q' + (qFigs ? ' qc-card--two' : '') }, qL, qR));
       qL.appendChild(head);
       qL.appendChild(glMark(h('p', { class: 'diag-problem' + qcLong(s.text, s.textEs), id: 'qc-problem', 'data-key': s.key }, problemNodes(s.text, s.textEs)), glData(s.text, [s.skill])));
@@ -44466,6 +44562,7 @@ StepCheckBoot.add("app.js", (function () {
       }
       if (AQ && AQ.stage !== 'work') {
         qcFoot(qRoot);
+        qcGuard(qRoot, ['question', s.skill, (Gq.st.hist || []).length].join('|'));
         if (endNote && head) head.setAttribute('aria-describedby', 'qc-end-note');
         if (focus && head) { head.focus({ preventScroll: true }); qcLand(); }
         return;
@@ -44488,16 +44585,18 @@ StepCheckBoot.add("app.js", (function () {
       el = qRoot;
       qcFoot(el);
     } else if (s.kind === 'anyway') {
-      el.appendChild(qcDots(Gq));
-      var aCard = h('div', { class: 'qc-card qc-card--one' });
-      el.appendChild(aCard);
-      head = h('h3', { class: 'qc-head', id: 'qc-head', tabindex: '-1', 'data-skill': s.skill, text: t('qc-anyway') });
-      aCard.appendChild(head);
-      aCard.appendChild(h('p', { class: 'qc-support', text: qcFirstSentence(s.skill) }));
-      add(aCard, raSlot('checkup', 'speak-card'));
-      aCard.appendChild(h('div', { class: 'qc-choices' },
-        qcBtn('qc-yes', 'btn--primary', 'check', t('qc-yes'), function () { qcAct({ type: 'anyway', yes: true }); }),
-        qcBtn('qc-skip', 'btn--ghost', 'next', t('qc-skip'), function () { qcAct({ type: 'anyway', yes: false }); })));
+      var aSample = Gq.samples && Gq.samples[s.skill], aFigs = aSample ? qcFigs(aSample.text, aSample.textEs, el) : null;
+      el.appendChild(qcDots(Gq, false, !!aFigs));
+      var aL = h('div', { class: 'qc-card__l' }), aR = h('div', { class: 'qc-card__r' });
+      el.appendChild(h('div', { class: 'qc-card qc-card--two' }, aL, aR));
+      head = h('h3', { class: 'qc-head qc-ask', id: 'qc-head', tabindex: '-1', 'data-skill': s.skill, text: t('qc-anyway') });
+      aL.appendChild(h('p', { class: 'qc-support' }, mathKeep(qcFirstSentence(s.skill))));
+      if (aSample) aL.appendChild(qcSampleBox(aSample, s.skill, aFigs));
+      add(aL, raSlot('checkup', 'speak-card'));
+      aR.appendChild(head);
+      aR.appendChild(h('div', { class: 'qc-choices', role: 'group', 'aria-labelledby': 'qc-head' },
+        qcChoice('qc-yes', 'check', t('qc-yes'), t('qc-can-sub'), function () { qcAct({ type: 'anyway', yes: true }); }),
+        qcChoice('qc-skip', 'next', t('qc-skip'), t('qc-not-sure-sub'), function () { qcAct({ type: 'anyway', yes: false }); })));
       qcFoot(el);
     } else if (s.kind === 'end') {
       el.appendChild(qcDots(Gq));
@@ -44510,7 +44609,24 @@ StepCheckBoot.add("app.js", (function () {
       qcFoot(el);
     }
     if (endNote && head) head.setAttribute('aria-describedby', 'qc-end-note');
+    qcGuard(el, [s.kind, s.skill || s.branch, (Gq.st.hist || []).length].join('|'));
+    Gq.scale = textScale();
+    qcHold();
     if (focus && head) { (openHead || head).focus({ preventScroll: true }); qcLand(); }
+  }
+  function qcResize() {
+    if (!QK || !tree.qc || tree.qc.finished || !tree.qc.scale) return;
+    if (tree.qc.scale !== textScale()) { if ($('qc-answer')) tree.qc.typed = $('qc-answer').value; renderQuick(false); return; }
+    qcHold();
+  }
+  function qcHold() {
+    var el = $('tree-diag'), card = el ? el.querySelector(':scope > .qc-card--two') : null, foot = el ? el.querySelector(':scope > .qc-foot') : null;
+    if (!card || !card.getClientRects().length || !window.getComputedStyle) return;
+    card.style.minHeight = '';
+    if (getComputedStyle(card).display !== 'flex') return;
+    var ih = window.innerHeight || document.documentElement.clientHeight, top = card.getBoundingClientRect().top + (window.pageYOffset || 0);
+    var px = Math.floor(ih - top - (foot ? 44 + 12 : 0) - 12);
+    if (px > card.offsetHeight) card.style.minHeight = px + 'px';
   }
   function qcLand() {
     stickSync();
@@ -44518,7 +44634,7 @@ StepCheckBoot.add("app.js", (function () {
     if (!scene || !card || !window.scrollBy || !card.getClientRects().length) return;
     var ih = window.innerHeight || document.documentElement.clientHeight, pad = 8, acts = card.querySelectorAll('.qc-choices button, .ask button');
     var top = card.getBoundingClientRect().top - scene.offsetHeight, first = acts.length ? acts[0].getBoundingClientRect().bottom : card.getBoundingClientRect().bottom, last = acts.length ? acts[acts.length - 1].getBoundingClientRect().bottom : first, dy = 0;
-    if (top >= 0 && last <= ih) return;
+    if (top >= 0 && last <= ih - pad) return;
     if (last - top <= ih - 2 * pad) dy = top < pad ? top - pad : last - (ih - pad);
     else dy = Math.max(top - pad, first - (ih - pad));
     if (dy) window.scrollBy(0, Math.round(dy));
