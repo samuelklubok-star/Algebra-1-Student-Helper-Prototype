@@ -1188,7 +1188,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .tool.is-earned .tool__icon { background: var(--sheet); color: var(--ok); }
 .tool__icon svg { width: 1.1rem; height: 1.1rem; }
 .tool__icon--sign { font-family: var(--font-math); font-size: var(--t-md); line-height: 1; }
-.tree-details__nick { color: var(--ink-2); font-size: var(--t-xs); }
+.tree-details__nick, .tree-details__full { color: var(--ink-2); font-size: var(--t-xs); }
 .tree-node.just-opened { animation: node-open 1.2s ease-out 1; position: relative; z-index: 2; }
 @keyframes node-open { 0% { transform: scale(.85); box-shadow: 0 0 0 0 var(--go); } 50% { transform: scale(1.06); box-shadow: 0 0 0 8px var(--go-soft); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .rocket--launch, .tree-node.just-opened { animation: none; } .tree-node.just-opened { outline: 3px solid var(--go); outline-offset: 2px; } }

@@ -458,6 +458,7 @@
     'mission-banner': 'Mission: {branch}. Solve it with no hints to launch.',
     'mission-banner-hint': 'A hint ends this try, and then you can try the launch again.',
     'mission-banner-hint-new': 'A hint ends this try, and the next try is a new problem.',
+    'tree-full-name': 'Full name:',   // step Q16: the skill's long name, under its short one in the drawer
     'tree-nickname': 'Nickname:',
     'nick-found-combine-like-terms': 'Sorting Bay',
     'nick-found-distribute': 'Fuel Splitter',
@@ -2255,6 +2256,7 @@
     'mission-banner': 'Misión: {branch}. Resuélvelo sin pistas para despegar.',
     'mission-banner-hint': 'Una pista termina este intento, y luego puedes intentar el lanzamiento otra vez.',
     'mission-banner-hint-new': 'Una pista termina este intento, y el próximo intento es un problema nuevo.',
+    'tree-full-name': 'Nombre completo:',
     'tree-nickname': 'Apodo:',
     'nick-found-combine-like-terms': 'Bahía de orden',
     'nick-found-distribute': 'Repartidor de combustible',

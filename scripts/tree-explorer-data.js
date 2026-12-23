@@ -80,7 +80,7 @@ function build() {
   const mistakes = {};
   D.mistakes.forEach((m) => { mistakes[m.id] = { label: m.label, skill: m.skill || null }; });
   return {
-    skills: skills.map((s) => ({ id: s.id, name: s.name, unit: s.unit, order: s.order, standards: s.standards || [], studentDescription: s.studentDescription || '',
+    skills: skills.map((s) => ({ id: s.id, name: s.name, shortName: s.shortName || '', unit: s.unit, order: s.order, standards: s.standards || [], studentDescription: s.studentDescription || '',
       prerequisites: s.prerequisites || [], commonMistakes: s.commonMistakes || [], engineSupport: s.engineSupport || 'not-yet', reviewNotes: s.reviewNotes || '' })),
     skillsEs: es,
     branchNames,

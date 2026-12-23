@@ -295,8 +295,10 @@
     var ids = pickedIds(), list = skillList(P.skill), from = pickFrom(), sent = linkList().slice(from - 1);
     if (from > 1 && !CORE_KEYS) sent = pickSent();
     var at = list.indexOf(sent[0]), run = sent.length > 0 && at >= 0 && sent.every(function (id, k) { return list[at + k] === id; });
-    var en = 'Pick what to practice → ' + unit[1] + ' → ' + TD.skills[P.skill];
-    var es = 'Elige qué practicar → ' + (unit[3] || unit[1]) + ' → ' + ((TD.skillsEs && TD.skillsEs[P.skill]) || TD.skills[P.skill]);
+    // (the names the students' list shows, step Q16: scripts/teacher-data.js)
+    var shown = (TD.pickNames && TD.pickNames[P.skill]) || [TD.skills[P.skill], TD.skills[P.skill]];
+    var en = 'Pick what to practice → ' + unit[1] + ' → ' + shown[0];
+    var es = 'Elige qué practicar → ' + (unit[3] || unit[1]) + ' → ' + shown[1];
     if (ids.length || from > 1) {
       en += !run ? ' (use the link for these problems)' : sent.length === 1 ? ' → problem ' + (at + 1) : ' → problems ' + (at + 1) + ' to ' + (at + sent.length);
       es += !run ? ' (usa el enlace para estos problemas)' : sent.length === 1 ? ' → problema ' + (at + 1) : ' → problemas ' + (at + 1) + ' a ' + (at + sent.length);

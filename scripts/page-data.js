@@ -29,7 +29,7 @@ const BLOBS = [
   { name: 'StepCheckProblemPool', file: 'problems-pool.json' },
   { name: 'StepCheckDiagnosticItems', file: 'diagnostic-items.json' },
   // the skill tree (T1) draws every skill with the fields its boxes and details panel show
-  { name: 'StepCheckSkillMap', file: 'skills.json', pick: (skills) => skills.map((s) => ({ id: s.id, name: s.name, unit: s.unit, order: s.order, standards: s.standards,
+  { name: 'StepCheckSkillMap', file: 'skills.json', pick: (skills) => skills.map((s) => ({ id: s.id, name: s.name, shortName: s.shortName, unit: s.unit, order: s.order, standards: s.standards,
     studentDescription: s.studentDescription, prerequisites: s.prerequisites || [], commonMistakes: s.commonMistakes || [], engineSupport: s.engineSupport,
     reviewNotes: s.reviewNotes || '', moves: s.moves || [] })) },
   // the skill names and student descriptions in Spanish (T6)

@@ -275,8 +275,8 @@ function main() {
   // The generated review documents must match the data (run node scripts/skill-map-review.js after editing it).
   if (!errors.length && FILE === path.resolve(DEFAULT_FILE)) {
     const review = require('./skill-map-review.js');
-    const { notes } = review.readInputs();
-    const out = review.build(skills, notes);
+    const { notes, es } = review.readInputs();
+    const out = review.build(skills, notes, es);
     [[review.REVIEW_FILE, out.review], [review.NOTES_DOC, out.engineNotes]].forEach(([file, text]) => {
       if (!fs.existsSync(file) || fs.readFileSync(file, 'utf8') !== text) errors.push(`${path.relative(process.cwd(), file)} is out of date: run node scripts/skill-map-review.js`);
     });

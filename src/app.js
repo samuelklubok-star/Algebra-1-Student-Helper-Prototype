@@ -7334,15 +7334,28 @@
   function treeIndex() {
     if (tree.index) return tree.index;
     var by = {};
-    MAP.forEach(function (sk) { by[sk.id] = { id: sk.id, name: String(sk.name).replace(BONUS_TAG, ''), unit: sk.unit, bonus: BONUS_TAG.test(String(sk.name)), prerequisites: (sk.prerequisites || []).slice(), needs: [] }; });
+    MAP.forEach(function (sk) { by[sk.id] = { id: sk.id, name: String(sk.name).replace(BONUS_TAG, ''), short: sk.shortName || '', unit: sk.unit, bonus: BONUS_TAG.test(String(sk.name)), prerequisites: (sk.prerequisites || []).slice(), needs: [] }; });
     MAP.forEach(function (sk) { (sk.prerequisites || []).forEach(function (p) { if (by[p]) by[p].needs.push(sk.id); }); });
     return (tree.index = by);
   }
-  // A skill's name and description in the page's language (T6: Spanish from data/skills-es.json, window.StepCheckSkillMapEs);
-  // the tutor view and the map review stay English (skillNameEn)
+  // A skill's name and description in the page's language (T6: Spanish from data/skills-es.json, window.StepCheckSkillMapEs).
+  // Two names (step Q16): skillName is the short student name, for every card, button and sentence a student reads
+  // (tree.shortNames in src/tree-config.js; off: the long name everywhere); skillLong is the long one in the page's
+  // language, shown under the short one in the skill's drawer and in "Make a link for my class". The teacher view, the
+  // teacher's card, the tutor view and the map review stay long and in English (skillNameEn).
   var MAP_ES = window.StepCheckSkillMapEs || {};
   function skillNameEn(id) { var n = (MAP && MAP.length) ? treeIndex()[id] : null; return n ? n.name : (window.StepCheckSkills && window.StepCheckSkills[id] ? String(window.StepCheckSkills[id]).replace(BONUS_TAG, '') : id); }   // K16: the map without the tree; else the skill map's own names
-  function skillName(id) { return lang === 'es' && MAP_ES[id] && MAP_ES[id].name ? MAP_ES[id].name : skillNameEn(id); }
+  function skillLong(id, l) { return (l || lang) === 'es' && MAP_ES[id] && MAP_ES[id].name ? MAP_ES[id].name : skillNameEn(id); }
+  function shortNamesOn() { var C = window.StepCheckTreeConfig; return !!(C && C.tree && C.tree.shortNames); }
+  function skillName(id, l) {
+    var n = shortNamesOn() && MAP && MAP.length ? treeIndex()[id] : null;
+    return n && ((l || lang) === 'es' && MAP_ES[id] && MAP_ES[id].name ? MAP_ES[id].shortName : n.short) || skillLong(id, l);
+  }
+  // the drawer's line with the long name, the one a teacher and the standards use; none when both names are the same
+  function skillLongLine(id) {
+    var full = skillLong(id);
+    return full === skillName(id) ? null : h('p', { class: 'tree-details__full', 'data-full': 'true' }, h('span', { text: t('tree-full-name') + ' ' }), mathKeep(full));
+  }
   function skillDescription(sk) { return lang === 'es' && MAP_ES[sk.id] && MAP_ES[sk.id].studentDescription ? MAP_ES[sk.id].studentDescription : sk.studentDescription; }
   function today() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function skillProblems() {
@@ -13551,6 +13564,8 @@
     var head = o && o.close ? h('div', { class: 'te-panel__top tree-head' }, h('div', { class: 'tree-head__name' }, title, o.close)) : null;
     el.appendChild(head || title);
     el.appendChild(h('p', { class: 'tree-details__branch', text: branchName(n.unit) + (n.bonus ? ' · ' + t('tree-bonus-note') : '') }));
+    var fullLine = skillLongLine(id);
+    if (fullLine) el.appendChild(fullLine);
     if (sk.studentDescription) el.appendChild(h('p', { class: 'nm-desc', text: skillDescription(sk) }));
     var ex = nmExample(id);
     if (ex) el.appendChild(h('div', { class: 'nm-mini' }, h('h4', { text: t('nm-example') }), nmMiniCard(ex)));
@@ -14867,6 +14882,8 @@
     var locked = !!v && v.status === 'locked' && !v.unlocked;
     if (sk.studentDescription) el.appendChild(glMark(h('p', { class: 'tree-desc', id: 'tree-desc' }, mathKeep(skillDescription(sk))), glReady() && GL.dataSkill(sk)));
     el.appendChild(h('p', { class: 'tree-details__branch', text: branchName(n.unit) + (n.bonus ? ' · ' + t('tree-bonus-note') : '') }));
+    var fullLine = skillLongLine(n.id);   // step Q16: the long name, so a student and a teacher can tell it is the same skill
+    if (fullLine) el.appendChild(fullLine);
     // the markers the skill's card has no room for (one flag and one mark show there): each one said here, once
     var marks = h('ul', { class: 'tree-marks', id: 'tree-marks' }), mark = function (icon, words, key) { marks.appendChild(h('li', { class: 'tree-marks__item', 'data-mark': key }, iconAs(icon, 'tree-marks__icon'), h('span', { text: words }))); };
     var startHere = progReady() && QK && qcMode() === 'quick' && qcShownIds().indexOf(n.id) >= 0;
@@ -15086,7 +15103,7 @@
     }
     var xl = tree.exampleLog || {}, xs = Object.keys(xl).sort(function (a, b) { return xl[b] - xl[a]; });
     more.appendChild(h('h4', { text: 'Worked examples this visit, by skill' }));
-    more.appendChild(h('p', { text: xs.length ? xs.map(function (id) { return skillName(id) + ' (' + xl[id] + ')'; }).join(', ') : 'None yet this visit.' }));
+    more.appendChild(h('p', { text: xs.length ? xs.map(function (id) { return skillNameEn(id) + ' (' + xl[id] + ')'; }).join(', ') : 'None yet this visit.' }));
     var log = tree.nextLog || {}, moves = Object.keys(log).sort(function (a, b) { return log[b] - log[a]; });
     more.appendChild(h('h4', { text: '“What’s next?” this visit, by move' }));
     more.appendChild(h('p', { text: moves.length ? moves.map(function (m) { return (moveById(m) || {}).name + ' × ' + log[m]; }).join('; ') : 'Not used yet this visit.' }));
@@ -16075,7 +16092,7 @@
       var b = document.querySelector('#mk-skill .mk-pick') || document.querySelector('#mk-unit [data-id="' + u + '"]'); if (b) b.focus();
     }));
     if (MK.unit) {
-      panel.appendChild(pickList('mk-skill', t('mk-skill'), mkSkills(MK.unit).map(function (sk) { return { id: sk.id, name: skillName(sk.id) }; }), MK.skill, function (id) {
+      panel.appendChild(pickList('mk-skill', t('mk-skill'), mkSkills(MK.unit).map(function (sk) { return { id: sk.id, name: skillLong(sk.id) }; }), MK.skill, function (id) {
         MK.skill = MK.skill === id ? '' : id; MK.ticks = {}; MK.link = ''; mkRender();
         var b = document.querySelector('#mk-skill [data-id="' + id + '"]'); if (b) b.focus();
       }));
@@ -16125,8 +16142,8 @@
     // (a pick path to the list would not reach ticked or typed problems)
     if (MK.skill && MK.kind === 'skill' && (MK.link || MK.tail || MK.note)) {
       var region = function (l) { var k = 'branch-' + MK.unit; return (T[l] && T[l][k]) || (T.en[k] || MK.unit); };
-      var name = function (l) { return l === 'es' && MAP_ES[MK.skill] && MAP_ES[MK.skill].name ? MAP_ES[MK.skill].name : skillNameEn(MK.skill); };
-      var pathWords = function (l) { return S.fillMessage((T[l] || T.en)['mk-path'], { region: region(l), skill: name(l) }); };
+      // (what the students' own list shows: the short names, step Q16)
+      var pathWords = function (l) { return S.fillMessage((T[l] || T.en)['mk-path'], { region: region(l), skill: skillName(MK.skill, l) }); };
       panel.appendChild(h('div', { class: 'mk-path', id: 'mk-path' }, h('p', { text: t('mk-path-label') }),
         h('p', { lang: 'en', text: pathWords('en') }), h('p', { lang: 'es', text: pathWords('es') })));
     }

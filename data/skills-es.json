@@ -111,7 +111,7 @@
  },
  "num-accuracy": {
   "name": "Elegir un nivel de precisión adecuado al dar una respuesta",
-  "shortName": "Redondear a un lugar adecuado",
+  "shortName": "Redondear a un lugar que tenga sentido",
   "studentDescription": "Redondea una respuesta a un lugar que tenga sentido en la situación, como el centavo más cercano para dinero o la décima más cercana para una medida."
  },
  "num-simplify-sqrt": {
@@ -366,7 +366,7 @@
  },
  "func-domain-context": {
   "name": "Elegir un dominio adecuado para una función en contexto",
-  "shortName": "Dominio adecuado para una historia",
+  "shortName": "Dominio que encaja en una historia",
   "studentDescription": "Escoge las entradas que tienen sentido en una historia, como números enteros de boletos o tiempos que no son negativos."
  },
  "func-intercepts-sign": {
