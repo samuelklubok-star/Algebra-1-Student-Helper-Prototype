@@ -909,11 +909,31 @@ const grid = { problems: 0, frames: 0, scripted: 0, finished: 0, finishedEs: 0, 
       const G = V.givenScenes(P, { width: 320, words, skipFns: F.ok });
       grid.given += G.length;
       const givenPts = [];
-      (g.draw.fns || []).concat(...(g.draw.options || []).map((o) => o.fns)).forEach((fn) => { (fn.ends || []).forEach((e) => givenPts.push(e)); (fn.points || []).forEach((p) => givenPts.push(p)); });
+      (g.draw.fns || []).concat(...(g.draw.options || []).map((o) => o.fns)).forEach((fn) => { (fn.ends || []).forEach((e) => givenPts.push(e)); (fn.points || []).forEach((p) => givenPts.push(p)); (fn.named || []).forEach((p) => givenPts.push(p)); });
       G.forEach((sc) => {
         ok(sc.ok && JSON.stringify(JSON.parse(JSON.stringify(sc))) === JSON.stringify(sc), `${x.id}: the given picture is plain data`);
         const circles = [];
         (function walkS(list) { list.forEach((s) => { if (s.type === 'circle') circles.push(s); if (s.shapes) walkS(s.shapes); }); })(sc.shapes);
+        if (sc.model === 'given') {
+          // step R6's review: a student counts squares on it. Every line but the frame's has its number (none skipped), each
+          // number has room, every point the problem names is inside with a square to spare, and those are the points marked
+          const W0 = sc.win, all = (g.draw.fns || []).concat(...(g.draw.options || []).map((o) => o.fns)).reduce((l, f) => l.concat(f.named || []), []), step = (a, b, s) => { const l = []; for (let k = Math.round(a / s) + 1; k < Math.round(b / s); k++) if (k) l.push(k * s); return l; };
+          const want = step(W0.xmin, W0.xmax, W0.xStep).concat(step(W0.ymin, W0.ymax, W0.yStep)).map((v) => String(v).replace('-', '−')).join(' ');
+          ok(sc.ticks.join(' ').replace(/,/g, '') === want, `${x.id}: every line of the given picture has its number but the frame's (${sc.ticks.join(' ')}; expected ${want})`);
+          ok(sc.cell.h >= 12.9 && sc.cell.w >= 15.9, `${x.id}: each number of the given picture has room (${sc.cell.w} x ${sc.cell.h})`);
+          ok(all.every((p) => p.x - W0.xmin >= W0.xStep - 1e-9 && W0.xmax - p.x >= W0.xStep - 1e-9 && p.y - W0.ymin >= W0.yStep - 1e-9 && W0.ymax - p.y >= W0.yStep - 1e-9), `${x.id}: the points the problem names are in the picture with a square to spare`);
+          // the axis names stand clear of the numbers ("y" beside the 1 read as "y1" with large text), here and in the low room
+          // a phone's check-up card has
+          const boxOf = (q) => { const w = 7 * q.text.length, l = q.anchor === 'start' ? q.x : q.anchor === 'end' ? q.x - w : q.x - w / 2; return { l, r: l + w, y: q.y }; };
+          const crowded = (pic) => pic.shapes.filter((q) => q.type === 'text' && /gd-axis-name/.test(q.cls)).filter((n) => { const a = boxOf(n); return pic.shapes.some((q) => q.type === 'text' && /gd-tick( |$)/.test(q.cls) && Math.abs(q.y - n.y) < 11 && boxOf(q).l < a.r + 8 && boxOf(q).r > a.l - 8); }).map((n) => n.text);
+          const low = V.givenScenes(P, { width: 260, maxHeight: 165, words, skipFns: F.ok }).filter((q) => q.model === 'given' && q.letter === sc.letter);
+          ok(low.length === 1 && !crowded(sc).length && !crowded(low[0]).length, `${x.id}: the axis names of the given picture stand clear of its numbers (${crowded(sc)} / ${low.map(crowded)})`);
+          // a dot on the y axis never covers its own number (the dot is 4.5 wide each way, with a halo)
+          ok(sc.shapes.filter((q) => /gd-given-named/.test(q.cls || '')).every((c) => !sc.shapes.some((q) => q.type === 'text' && /gd-tick( |$)/.test(q.cls) && Math.abs(q.y - c.y) < 1 && boxOf(q).l < c.x + 6.5 && boxOf(q).r > c.x - 6.5)), `${x.id}: a marked point of the given picture leaves its axis number clear`);
+          const words0 = String(x.text).replace(/−/g, '-').replace(/\s+/g, ''), marks = sc.shapes.filter((q) => /gd-given-named/.test(q.cls || ''));
+          ok(marks.length === sc.named.length && sc.named.every((p) => words0.includes('(' + p.x + ',' + p.y + ')')), `${x.id}: only a point the problem's own words give is marked (${JSON.stringify(sc.named)})`);
+          grid.named = (grid.named || 0) + marks.length;
+        }
         ok(circles.length <= givenPts.length && circles.every((c) => /gd-given-(end|pt)/.test(c.cls)), `${x.id}: the given picture has only the dots and points the problem gives (${circles.length} of ${givenPts.length})`);
         const drawn = [];
         (function walkT(list) { list.forEach((s) => { if (s.type === 'text') drawn.push(s.text); if (s.shapes) walkT(s.shapes); }); })(sc.shapes);
@@ -1350,10 +1370,24 @@ let exPics = 0, exArea = 0, exTape = 0, exPlot = 0;
     for (let x = -C.maxCoord; x <= C.maxCoord; x++) for (let y = -C.maxCoord; y <= C.maxCoord; y++) [288, 520].forEach((w) => {
       const sc = V.plotExample({ line: '(' + x + ', ' + y + ')', problem: 'Plot' }, { width: w });
       if (!sc.ok) { bad.push(x + ',' + y + ' refused'); return; }
-      sc.shapes.filter((s) => s.type === 'text').forEach((s) => { if (s.x - 24 < 0 || s.x + 24 > sc.width || s.y < 0 || s.y > sc.height) bad.push(x + ',' + y + '@' + w + ': ' + s.text + ' at ' + s.x + ',' + s.y); });
-      if (sc.height > C.maxHeight + 2 * 8 + 1) bad.push(x + ',' + y + '@' + w + ': ' + sc.height + ' tall');
+      // (step R6: the arrows' words get the room of the longest, "izquierda 9"; the grid's own numbers and the axes'
+      // names are one or two characters. The picture is the grid and one row of numbers under it.)
+      sc.shapes.filter((s) => s.type === 'text').forEach((s) => { const room = /vz-step__label/.test(s.cls) ? 39 : /vz-point__label/.test(s.cls) ? 24 : 4 * String(s.text).length; if (s.x - room < 0 || s.x + room > sc.width || s.y < 0 || s.y > sc.height) bad.push(x + ',' + y + '@' + w + ': ' + s.text + ' at ' + s.x + ',' + s.y); });
+      if (sc.height > C.maxHeight + 2 * 8 + 16 + 1) bad.push(x + ',' + y + '@' + w + ': ' + sc.height + ' tall');
     });
     ok(bad.length === 0, 'plotExample: every point up to the limit draws with its labels inside the picture (' + bad.slice(0, 5).join(' | ') + ')');
+    // step R6 (first-run-7): the grid reads as a grid: a number at each line along the left and the bottom, outside the
+    // frame, and the axes named x and y; the numbers are the grid's, in order, never a word of the picture
+    const nums = one.shapes.filter((s) => s.type === 'text' && /vz-tick__label/.test(s.cls)), names = one.shapes.filter((s) => s.type === 'text' && /vz-axis__name/.test(s.cls)), frame = one.shapes.filter((s) => s.type === 'line');
+    const left = Math.min.apply(null, frame.map((s) => Math.min(s.x1, s.x2))), low = Math.max.apply(null, frame.map((s) => Math.max(s.y1, s.y2)));
+    const across = nums.filter((s) => s.y > low), up = nums.filter((s) => s.x < left), val = (s) => Number(String(s.text).replace('−', '-'));
+    ok(across.length + up.length === nums.length && across.length >= C.minSpan && up.length >= C.minSpan && across.map(val).every((n, i, l) => i === 0 || n === l[i - 1] + 1) && up.map(val).every((n, i, l) => i === 0 || n === l[i - 1] + 1) && across.map(val).includes(2) && up.map(val).includes(-6),
+      'plotExample: a number at every line, along the left and under the grid (' + across.map((s) => s.text).join(' ') + ' / ' + up.map((s) => s.text).join(' ') + ')');
+    ok(names.map((s) => s.text).sort().join('') === 'xy', 'plotExample: the axes are named x and y');
+    ok(!/−5|−4/.test(V.words(one, say('en'))), 'plotExample: the grid\'s numbers are not words of the picture (a screen reader hears the moves)');
+    // the arrows' words never cross the grid's edge
+    const step = one.shapes.filter((s) => s.type === 'text' && /vz-step__label/.test(s.cls)), right = Math.max.apply(null, frame.map((s) => Math.max(s.x1, s.x2)));
+    ok(step.every((s) => s.x + 26 <= right), 'plotExample: "down 6" is inside the grid, not over its edge');
   }
   // every worked example (hand-written and pool) of every skill, as the card picks its picture
   EXM.skillsWithExamples().forEach((skill) => {

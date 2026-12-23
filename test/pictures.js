@@ -1313,6 +1313,24 @@ P.textKeys.filter((k) => /-1$/.test(k) && /^pic-(tiles|bin)/.test(k)).forEach((k
   ok(/\.pic-frame__words\s*\{[^}]*clip:/.test(css) && /\.pic-frame\s*\{[^}]*position:\s*relative/.test(css), 'css: the explore frame holds the page\'s buttons, its words are visually hidden');
 }
 
+// ---------------------------------------------------------------------------- the number line beside a lesson's idea
+// opts.lesson (step R6's review): the number at both ends of every arrow, every arrow over the line (so no number cuts
+// one), the longest one outside, no title; the words and the arrows themselves as without it. Without it nothing changed.
+{
+  [['−7 + 3', ['0', '−7', '−4']], ['5 + 2', ['0', '5', '7']], ['4 − 9', ['0', '4', '−5']], ['−2 − 6', ['0', '−2', '−8']], ['8 − 3 + 1', ['0', '8', '5', '6']], ['−1 + 12', ['0', '−1', '11']]].forEach(([line, ends]) => [240, 300, 420].forEach((width) => {
+    const sc = P.numberLine(S.terms(line), { width, lesson: true }), plain = P.numberLine(S.terms(line), { width }), where = `lesson number line "${line}" at ${width}`;
+    if (line === '−1 + 12' && width === 240) { ok(!sc.ok && sc.reason === 'too-narrow' && plain.ok, `${where}: 0 and −1 have no room for their numbers, so it is not drawn (another line is)`); return; }
+    if (!ok(sc.ok && plain.ok, `${where} draws`)) return;
+    const labels = sc.shapes.find((s) => s.type === 'tickLabels').labels, jumps = sc.shapes.filter((s) => s.type === 'jump'), axis = sc.shapes.find((s) => s.type === 'axis');
+    ok(ends.every((w) => labels.some((l) => l.text === w)), `${where}: a number at both ends of every arrow (${labels.map((l) => l.text).join(' ')}; expected ${ends.join(' ')})`);
+    ok(labels.every((a, i) => labels.every((b, k) => k <= i || a.box.x + a.box.w <= b.box.x || b.box.x + b.box.w <= a.box.x || a.box.y + a.box.h <= b.box.y || b.box.y + b.box.h <= a.box.y)), `${where}: no two numbers touch`);
+    ok(jumps.every((j) => j.side === 'above' && j.path.cy < axis.y), `${where}: every arrow is over the line`);
+    ok(jumps.every((j) => jumps.every((k) => Math.abs(j.by) <= Math.abs(k.by) || j.path.cy < k.path.cy)), `${where}: a longer arrow is outside a shorter one`);
+    ok(!sc.shapes.some((s) => s.type === 'title') && plain.shapes[0].type === 'title', `${where}: no title (the plain one keeps it)`);
+    ok(JSON.stringify(sc.text) === JSON.stringify(plain.text) && jumps.map((j) => j.label).join() === plain.shapes.filter((s) => s.type === 'jump').map((j) => j.label).join(), `${where}: the same words and the same moves`);
+  }));
+}
+
 // ---------------------------------------------------------------------------- the dev page's list
 // dist/pictures-dev.html shows the named matrix as buttons, and test/e2e.js types each one into it: same groups, same order
 {
