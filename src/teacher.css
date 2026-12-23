@@ -30,6 +30,10 @@
   .page--teacher .masthead h1 { order: 2; flex: 0 1 auto; }
   .page--teacher .masthead__tools { order: 3; }
 }
+/* (on a class's dashboard the band under the bar shows the code large, so the bar names the class at the reading size) */
+.page--teacher.is-dash .masthead h1 { font-size: var(--t-md); }
+/* the page's name on paper, "Class totals · Wed, Dec 23": never the class code (the print rules at the end) */
+.t-paper-title { display: none; }
 /* "· Teacher app" after the app's name: read out always, shown on a class's dashboard (where the page's name is the
    class) on a screen with room for it */
 .t-brand-app { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
@@ -49,7 +53,8 @@
 .t-for a { font-weight: 700; text-decoration: underline; text-underline-offset: .18em; overflow-wrap: anywhere; }
 
 /* ---------------------------------------------------------------- controls: Trail's five looks (docs/design-system.md, "Buttons")
-     primary     .btn--primary   filled in the go violet: ONE on a screen (Sign in; Open my dashboard; Copy link)
+     primary     .btn--primary   filled in the go violet: ONE on a screen (Sign in; Copy the code and key, then Open my
+                                 dashboard; Copy link)
      secondary   .btn--ghost     an outlined pill: a go edge, go words
      quiet link  .btn--quiet     go words with an underline at rest
      choice      .tab (the days), .mk-pick (a topic, a skill): a box with an edge; ONE selected style
@@ -69,6 +74,12 @@
 .page--teacher summary { color: var(--go-ink); font-weight: 700; border-radius: var(--radius-sm); cursor: pointer; }
 .page--teacher summary:hover { background: var(--go-soft); }
 .page--teacher summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+/* the one disclosure mark of the page: the student page's drawn triangle, turned down when open. Every fold is 44 px tall */
+.page--teacher summary { min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: var(--space-2); list-style: none; width: fit-content; max-width: 100%; padding: 0 var(--space-2) 0 0; margin: 0; }
+.page--teacher summary::-webkit-details-marker { display: none; }
+.page--teacher summary::before { content: ''; content: '' / ''; flex: none; width: 0; height: 0; margin: 0 var(--space-1) 0 0; border: 0; border-left: .4em solid currentColor; border-block: .28em solid transparent; border-radius: 0; transform: none; }
+.page--teacher details[open] > summary::before { transform: rotate(90deg); }
+@media (forced-colors: active) { .page--teacher summary::before { border-block-color: Canvas; border-left-color: CanvasText; } }
 /* a choice: the days to show, a topic, a skill. Selected: a 2 px go edge on the soft go fill, bold, with a tick */
 .page--teacher .tab, .page--teacher .mk-pick { border: 1px solid var(--rule-strong); border-radius: var(--radius-pill); background: var(--sheet); color: var(--ink); font-size: var(--t-sm); font-weight: 600; min-height: 44px; padding: var(--space-1) var(--space-4); }
 .page--teacher .tab:hover:not([aria-pressed="true"]), .page--teacher .mk-pick:hover:not([aria-pressed="true"]) { border-color: var(--go); background: var(--go-soft); color: var(--ink); }
@@ -117,24 +128,47 @@
 .t-band { gap: var(--gap-2); padding-block: var(--space-4); }
 .t-lead { display: flex; flex-direction: column; gap: var(--space-1); }
 .t-lead p { color: var(--ink-2); font-size: var(--t-sm); }
-.t-join { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3) var(--space-6); align-items: end; }
+/* the code and the link, to read from the back of the room: the code at the size of the totals, the link at 22 px in a
+   box as wide as its words (35rem at most), which wraps at a dot or a slash rather than leave the box. On a phone, held
+   in the hand, the link is 16 px and the two are under one another. (The new class's screen shows them the same way.) */
+.t-join { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3) var(--space-6); align-items: start; }
 @media (min-width: 40rem) { .t-join { grid-template-columns: auto minmax(0, 1fr); } }
-.t-join__code { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.t-join__code, .t-join__way { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 .t-join__label, .t-join .t-field label { font-size: var(--t-xs); font-weight: 700; color: var(--ink-2); }
-.t-code--band { font-size: var(--t-xl); line-height: 44px; white-space: nowrap; }
-.t-join .custom-row { flex-wrap: nowrap; }
-.t-join .custom-row .btn { flex: none; }
-@media (max-width: 30rem) { .t-join .custom-row { flex-wrap: wrap; } .t-join .custom-row .t-copy-input { flex-basis: 100%; } }
-.t-filter { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); border-top: 1px solid var(--rule); padding-top: var(--space-4); }
-.t-filter .tab { max-width: 100%; }
-/* a phone: the four choices of days as two rows of two, so the band stays short */
-@media (max-width: 30rem) {
-  .t-filter { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .t-filter .tab { justify-content: center; text-align: center; padding-inline: var(--space-2); }
-  .t-filter .btn--quiet { justify-self: start; }
-  .t-filter .t-updated { grid-column: 1 / -1; margin-left: 0; }
+.t-code--band { white-space: nowrap; }
+/* (the link's row is as tall as the code beside it, so the two labels and the two lines each sit level) */
+.t-join__row, .t-join .t-field .custom-row { min-height: calc(var(--t-display) * 1.1); align-items: center; align-content: center; }
+.t-join__row { display: flex; gap: var(--space-3); min-width: 0; }
+.t-join__row .btn { flex: none; }
+.t-join__link { flex: 0 1 auto; min-width: 0; max-width: 35rem; box-sizing: border-box; padding: var(--space-2) var(--space-3); border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); background: var(--sheet-2);
+  color: var(--ink); font-size: var(--t-lg); font-weight: 600; font-variant-numeric: slashed-zero; line-height: 1.3; overflow-wrap: anywhere; user-select: all; }
+.t-join__end { display: inline-block; max-width: 100%; }
+.t-copy-off:empty { display: none; }
+.t-copy-off { color: var(--ink); }
+@media (max-width: 40rem) {
+  .t-join__row { flex-direction: column; align-items: stretch; gap: var(--space-2); }
+  .t-join__link { font-size: var(--t-sm); }
+  .t-join__row, .t-join .t-field .custom-row { min-height: 0; }
 }
-.t-updated { margin-left: auto; font-size: var(--t-xs); color: var(--ink-3); }
+/* the days, then Refresh and Pause, then when the totals are from and who should see them */
+.t-filter { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); border-top: 1px solid var(--rule); padding-top: var(--space-3); }
+.t-days, .t-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-width: 0; }
+.t-filter .tab { max-width: 100%; }
+.t-meta { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; font-size: var(--t-xs); color: var(--ink-2); }
+/* the band narrower than its row (its own width, so large text counts): the two lines are one row of their own under the
+   buttons, from the left; narrower still, Refresh and Pause start their own row at the edge of the words above */
+.t-band { container: band / inline-size; }
+@container band (max-width: 71.99rem) { .t-meta { flex: 1 1 100%; margin-left: 0; flex-flow: row wrap; gap: 0 var(--space-4); } }
+@container band (max-width: 54.5rem) { .t-tools { margin-left: calc(-1 * var(--space-3)); } }
+/* a phone: the choices fill their rows, as many in a row as fit; the last practice day is two set lines, its name and
+   its date, and the tick has a place of its own beside them */
+@media (max-width: 30rem) {
+  .t-days { flex: 1 1 100%; }
+  .t-days .tab { flex: 1 1 auto; justify-content: center; text-align: left; padding-inline: var(--space-3); }
+  .t-day { display: flex; flex-direction: column; white-space: nowrap; }
+  .t-day__date { font-size: var(--t-xs); font-weight: 600; }
+  .t-day__sep { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
+}
 
 /* ---------------------------------------------------------------- the totals: one full-width row under the band, in every state */
 .t-body { display: flex; flex-direction: column; gap: var(--gap-3); min-width: 0; }
@@ -172,9 +206,6 @@
   .t-cols > .t-data { grid-column: 1; grid-row: 1 / span 2; }
 }
 @media (min-width: 80rem) { .t-cols { grid-template-columns: minmax(0, 1fr) var(--side-w); } }
-/* between the two widths the tables' column is narrow: the share finished is the two counts divided, so the counts
-   carry it there and the slip's words keep their room */
-@media (min-width: 64rem) and (max-width: 79.99rem) { .t-share-col { display: none; } }
 @media (min-width: 56rem) {
   .t-cols.t-cols--empty { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto; }
   .t-cols.t-cols--empty > #cc-panel { grid-column: 1; grid-row: 1; }
@@ -197,7 +228,7 @@
 .t-table tbody th { font-weight: 400; color: var(--ink); overflow-wrap: break-word; }
 .t-table tbody tr:last-child > * { border-bottom: 0; }
 /* the Problems table's first column: room for a short equation ("Solve 2(x + 3) = 14") on one line and a long one on
-   two; the slip column takes what is left */
+   two; the column of the mistake that came up most takes what is left */
 #t-problems tbody th { width: 14.5rem; min-width: 13rem; }
 #t-problems .t-meter { width: 3.5rem; }
 #t-problems .t-num, #t-problems .t-share-col { width: 1%; }
@@ -221,19 +252,49 @@
   .t-bar, .t-meter__fill { forced-color-adjust: none; background: CanvasText; }
   .t-meter { forced-color-adjust: none; background: Canvas; border: 1px solid CanvasText; }
 }
-/* trial step 6: how finished problems were finished */
+/* (the review's fix) the Problems table follows the width of its own card, not of the window (a second column beside it,
+   large text and a browser's zoom all narrow it). Under 44rem the share finished steps aside: it is the two counts
+   divided, and the last column keeps its room. Under 32rem (a phone) each problem is lines instead of a row squeezed
+   sideways: its name; "3 finished · 1 not finished yet"; its share; the mistake that came up most, when there is one.
+   It is the same table for a screen reader (src/teacher.js writes the roles out; the headings are off the screen only). */
+#t-problems-panel { container: problems / inline-size; }
+.t-rows { position: relative; }
+.t-row-word { display: none; }
+@container problems (max-width: 43.99rem) { .t-share-col { display: none; } }
+@container problems (max-width: 31.99rem) {
+  #t-problems, #t-problems tbody { display: block; }
+  #t-problems thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+  #t-problems thead .t-share-col { display: table-cell; }
+  #t-problems tbody tr { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-1) 0; padding: var(--space-3) 0; border-bottom: 1px solid var(--rule); }
+  #t-problems tbody tr:first-child { padding-top: 0; }
+  #t-problems tbody tr:last-child { border-bottom: 0; }
+  #t-problems.t-table tbody tr > * { display: block; width: auto; min-width: 0; padding: 0; border: 0; text-align: left; white-space: normal; overflow-wrap: anywhere; grid-column: 1 / -1; }
+  #t-problems.t-table tbody tr > td:empty { display: none; }
+  #t-problems.t-table tbody tr > .t-done { grid-column: 1; }
+  #t-problems.t-table tbody tr > .t-open { grid-column: 2; }
+  #t-problems .t-open::before { content: '\a0\b7\a0'; content: '\a0\b7\a0' / ''; }
+  #t-problems .t-row-word { display: inline; }
+  #t-problems .t-slip .t-row-word { font-weight: 700; color: var(--ink); }
+  #t-problems.t-table tbody tr > .t-share { display: flex; align-items: center; gap: var(--space-3); }
+  #t-problems .t-share .t-meter { flex: 1 1 auto; width: auto; max-width: 16rem; }
+  #t-problems .t-share .t-num { flex: none; width: auto; min-width: 3rem; margin: 0; text-align: left; }
+  #t-problems tbody .t-problem { font-weight: 600; }
+  #t-problems.t-table tbody tr > .t-slip--none { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
+}
+/* trial step 6: how students finished */
 .t-paths { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-1); }
-.t-paths__n { display: inline-block; min-width: 2.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-.t-paths__share { font-weight: 600; }
+.t-paths li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); }
+.t-paths__n { font-weight: 700; font-variant-numeric: tabular-nums; }
+.t-paths li, .t-paths__last { font-size: var(--t-sm); }
 
-.page--teacher .t-how { padding-block: var(--space-2); }
-.page--teacher .t-how[open] { padding-bottom: var(--space-5); }
-/* a fold inside a card: 44 px tall, with its triangle (the browser itself says whether it is open) */
-.t-how > summary, .rt-warm-box > summary, .t-answers > summary { min-height: 44px; display: flex; align-items: center; gap: var(--space-2); list-style: none; width: fit-content; padding-right: var(--space-2); }
-.t-how > summary::-webkit-details-marker, .rt-warm-box > summary::-webkit-details-marker, .t-answers > summary::-webkit-details-marker { display: none; }
-.t-how > summary::before, .rt-warm-box > summary::before, .t-answers > summary::before { content: '▸' / ''; }
-.t-how[open] > summary::before, .rt-warm-box[open] > summary::before, .t-answers[open] > summary::before { content: '▾' / ''; }
-
+/* a closed fold as a card of its own ("Print sheets for a skill", "How these totals are counted"): the same room above
+   and below its line */
+.page--teacher .t-fold { padding-block: var(--space-2); gap: 0; }
+.page--teacher .t-fold[open] { padding-bottom: var(--space-5); }
+.page--teacher .t-fold > summary ~ * { margin-top: var(--space-2); }
+.t-fold > p, .t-fold > ol, .t-fold > ul { font-size: var(--t-sm); }
+.t-fold > .field-note { font-size: var(--t-xs); }
+.t-fold code { font-weight: 700; white-space: nowrap; }
 /* "What to reteach tomorrow" (ideas step 4): one row per mistake type, most first: the label, the count and what to
    ask, then the warm-ups behind a closed "Warm-ups (3)" (they are on the printed sheet too) */
 .rt-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--space-3); }
@@ -242,7 +303,7 @@
 .page--teacher .rt-label { font-family: var(--font-body); font-size: var(--t-sm); letter-spacing: 0; line-height: 1.3; }
 .rt-count { font-size: var(--t-xs); color: var(--ink-2); }
 .rt-ask { color: var(--ink); font-size: var(--t-sm); }
-.rt-warm-box > summary { font-size: var(--t-sm); }
+.page--teacher .rt-warm-box > summary { font-size: var(--t-sm); }
 .rt-warm { margin: 0; padding-left: var(--space-5); display: flex; flex-direction: column; gap: var(--space-1); color: var(--ink); font-size: var(--t-sm); }
 .rt-choices { margin: var(--space-1) 0 0; padding-left: 0; list-style: none; }
 /* the sheet for the board: big enough to read under a document camera; a type runs on to the next page when it must
@@ -259,18 +320,34 @@
   .rt-sheet .rt-choices li { margin: 0 0 2pt; }
 }
 
-/* ---------------------------------------------------------------- "More tools" and "Links for students" */
+/* ---------------------------------------------------------------- the other tools: "Links for students" and what follows */
 .t-more { display: flex; flex-direction: column; gap: var(--gap-3); margin-top: var(--space-5); padding-top: var(--space-5); border-top: 1px solid var(--edge); min-width: 0; }
-.page--teacher .t-more__title { font-size: var(--t-lg); color: var(--ink-2); }
 .t-links-group { display: flex; flex-direction: column; gap: var(--gap-2); min-width: 0; }
-/* the two link makers: one under the other, side by side where each keeps about 30rem */
-.t-links-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(30rem, 100%), 1fr)); gap: var(--gap-3); align-items: start; min-width: 0; }
+/* the two link makers: one under the other; from 75rem side by side, the second one wider with its fields in two columns,
+   so the two cards end near each other. With a topic picked the first one takes the whole row (its lists get long) and
+   the other sits under it: no tall card beside a short one, whatever is picked. */
+.t-links-pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap-3); align-items: start; min-width: 0; }
+@media (min-width: 75rem) {
+  .t-links-pair { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  .t-links-pair:has(> .is-picking) { grid-template-columns: minmax(0, 1fr); }
+}
+.lk-cols, .mk-halves { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr)); gap: var(--gap-2) var(--space-6); align-items: start; min-width: 0; }
+.lk-col, .mk-half { display: flex; flex-direction: column; gap: var(--gap-2); min-width: 0; }
+.lk-pick { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.t-links-group > .t-fold { margin-top: var(--space-2); }
 .t-links { display: flex; flex-direction: column; gap: var(--gap-2); min-width: 0; }
 .lk-kinds { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 0; min-width: 0; }
 .lk-kinds legend, .mk-problems legend, .page--teacher .mk-label { font-weight: 700; color: var(--ink); font-size: var(--t-sm); padding: 0; }
 .lk-kinds legend { margin-bottom: var(--space-1); }
 .lk-kind { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; font-size: var(--t-sm); }
 .lk-kind input, .page--teacher .mk-check input { width: 1.25rem; height: 1.25rem; margin: 0; flex: none; accent-color: var(--go); }
+/* an unticked box or button is the sheet with the edge of a control, in light and in dark (the browser's own is a white
+   or a grey box in the dark) */
+.lk-kind input:not(:checked), .page--teacher .mk-check input:not(:checked) { appearance: none; -webkit-appearance: none; box-sizing: border-box; border: 2px solid var(--rule-strong); border-radius: 4px; background: var(--sheet); }
+.lk-kind input[type="radio"]:not(:checked) { border-radius: 50%; }
+.lk-kind input:not(:checked):hover, .page--teacher .mk-check input:not(:checked):hover:not([disabled]) { border-color: var(--go); background: var(--go-soft); }
+.page--teacher .mk-check input[disabled] { opacity: .55; }
+@media (forced-colors: active) { .lk-kind input:not(:checked), .page--teacher .mk-check input:not(:checked) { appearance: auto; -webkit-appearance: auto; } }
 .page--teacher .mk-check { align-items: center; min-height: 44px; margin: 0; font-size: var(--t-sm); }
 .page--teacher .mk-problems { border: 1px solid var(--rule); border-radius: var(--radius); padding: var(--space-2) var(--space-3); }
 .page--teacher .mk-opts { display: flex; flex-wrap: wrap; gap: 0 var(--space-5); }
@@ -292,6 +369,13 @@
    student page */
 .page--teacher .ho-card { background: var(--teacher-soft); border: 1px solid var(--edge); border-radius: var(--radius); box-shadow: none; font-size: var(--t-sm); }
 .page--teacher .cc-intro { margin-top: 0; }
+/* "Clear card" beside the card's heading; what needs the teacher most is a plain box with an edge (the go fill is a
+   chosen button's) */
+.page--teacher .cc-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.page--teacher .cc-card > * { grid-column: 1 / -1; }
+.page--teacher .cc-card > .ho-card__title { grid-column: 1; grid-row: 1; }
+.page--teacher .cc-card > #cc-clear { grid-column: 2; grid-row: 1; margin-right: calc(-1 * var(--space-3)); }
+.page--teacher .ho-short li[data-item="focus"] { background: var(--sheet); border: 1px solid var(--rule-strong); padding: var(--space-2) var(--space-3); }
 
 /* ---------------------------------------------------------------- the first screens: sign in, make a class, the new class */
 /* "Sign in to your class" beside "Make a new class": two columns where they fit, one under the other on a phone */
@@ -316,41 +400,40 @@
 
 /* ---------------------------------------------------------------- the foot: who this screen is for, then one line */
 .t-board { margin: 0; font-size: var(--t-xs); color: var(--ink-2); }
+.page--teacher .t-foot > #t-foot-line[hidden] { display: none; }
 .page--teacher .foot { gap: var(--space-1); border-top: 1px solid var(--edge); padding-top: var(--space-3); font-size: var(--t-xs); color: var(--ink-2); }
 .page--teacher .foot details { background: none; border: 0; border-radius: 0; box-shadow: none; padding: 0; }
-.page--teacher .foot summary { font-size: var(--t-xs); font-weight: 700; color: var(--go-ink); width: fit-content; padding-right: var(--space-2); }
+.page--teacher .foot summary { font-size: var(--t-xs); font-weight: 700; font-family: var(--font-body); color: var(--go-ink); }
 .page--teacher .foot details[open] { padding-bottom: 0; }
 .page--teacher .foot details[open] > p { max-width: 60rem; }
 
 /* ---------------------------------------------------------------- a phone */
 @media (max-width: 30rem) {
-  .t-bar-cell { width: 40%; min-width: 5.5rem; }
   .t-table th, .t-table td { padding-inline: var(--space-1); }
-  /* the first column keeps an equation readable: a short one on one line, a long one on two at most; the table scrolls
-     sideways inside its .table-wrap instead of breaking "5x − 7" across lines */
-  .t-table tbody th, #t-problems tbody th { width: auto; min-width: 10.5rem; }   /* (10.5rem: "Solve 2(x + 3) = 14" on one line at 16 px) */
-  /* the slip's words keep a readable width (the table scrolls a little sideways) rather than a word a line */
-  #t-problems .t-slip { min-width: 8rem; }
-  /* the share is the two counts divided, so on a phone the counts carry it */
-  .t-share-col { display: none; }
+  .t-bar-cell { width: 38%; min-width: 4.5rem; }
 }
 
 /* ---------------------------------------------------------------- print
    Ctrl+P of the dashboard: the totals and the tables only. The forms and controls (the join link, the period buttons
    not picked, Refresh and Pause, the card code reader, the link makers, "How these totals are counted", the warm-up
    link, "Delete all class data", the reteach box's Print button) are marked t-noprint by src/teacher.js or picked here;
-   the period shown stays as a plain word over the totals. (A sheet printed from the page, .t-print or the reteach
+   the period shown stays as a plain word over the totals, with the time they are from. A closed "Warm-ups (3)" stays
+   closed: it is left out (the sheet for the board has them). (A sheet printed from the page, .t-print or the reteach
    sheet, hides everything else anyway.) */
 .t-print[hidden] { display: none; }
 @media print {
-  .t-noprint, .t-filter > button:not([aria-pressed="true"]), .t-reteach .check-row, #rt-print-note { display: none !important; }
+  .t-noprint, .t-filter .tab:not([aria-pressed="true"]), .t-tools, .t-reteach .check-row, #rt-print-note, .rt-warm-box:not([open]) { display: none !important; }
+  /* the paper is named "Class totals" with the day: a printed title never holds the class code */
+  .page--teacher.is-dash .masthead h1 { display: none; }
+  .page--teacher.is-dash .t-paper-title { display: block; order: 2; font-family: var(--font-heading); font-weight: 700; font-size: var(--t-lg); color: var(--ink); }
   .page--teacher .t-filter { border-top: 0; padding-top: 0; }
   .page--teacher .t-filter .tab[aria-pressed="true"] { min-height: 0; padding: 0; border: 0; box-shadow: none; background: none; color: var(--ink); font-weight: 700; font-size: var(--t-sm); }
   .page--teacher .t-filter .tab[aria-pressed="true"]::before { content: none; }
   .page--teacher .masthead { background: none; border-image: none; color: var(--ink); }
   .page--teacher .masthead h1, .page--teacher .masthead .eyebrow { color: var(--ink); }
   .t-tiles, .page--teacher .panel, .t-plan { box-shadow: none; }
-  .t-cols { display: block; }
+  .t-cols, .t-data { display: block; }
+  .page--teacher.is-dash .foot { display: none; }
   .t-cols > * + *, .t-data > * + * { margin-top: var(--gap-2); }
   .t-table tbody tr, .rt-item, .t-tile { break-inside: avoid; }
 }

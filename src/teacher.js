@@ -99,7 +99,7 @@
     period: 'today',
     loading: false, timed: false, error: '', updated: null, timedError: false, paused: false, fails: 0,
     confirm: false, deleteError: '', deleted: '',
-    howOpen: false, answersOpen: false, keyOk: false,
+    howOpen: false, printOpen: false, answersOpen: false, keyOk: false,
     pick: { unit: '', skill: '', ticks: {}, es: false, large: false, example: false, from: 1 },
     warm: null
   };
@@ -187,25 +187,46 @@
 
   // ---------------------------------------------------------------- pieces
   function closeAnswers() { if (state.answersOpen) { state.answersOpen = false; var det = $('t-answers'); if (det) det.open = false; } }
-  // (word: the button's words, "Copy" when none is given; filled: the screen's one filled button, the dashboard's join link)
-  function copyField(id, label, value, note, word, filled) {
-    var input = h('input', { type: 'text', id: id, class: 't-copy-input', readonly: true, value: value, 'aria-describedby': note ? id + '-note' : null });
-    word = word || 'Copy';
+  // the clipboard, where the browser allows it; done(true) once the words are on it, done(false) when they are not
+  function toClipboard(text, done) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+      else done(false);
+    } catch (e) { done(false); }
+  }
+  // the words of an element on the page, selected for Ctrl+C
+  function selectWords(el) {
+    try {
+      var r = document.createRange(), sel = window.getSelection();
+      r.selectNodeContents(el);
+      sel.removeAllRanges(); sel.addRange(r);
+    } catch (e) { /* nothing to select with */ }
+  }
+  var COPY_OFF = 'This browser did not copy it. The link is selected: press Ctrl+C or Command+C.';
+  // the Copy button of a link: "Copied" on the button; where the browser does not copy, the link is selected and one line
+  // under it says so, on screen and read out (value: what to copy, read at the press; select: selects it on the page)
+  function copyBtn(id, word, filled, value, select) {
     var btn = h('button', { type: 'button', class: 'btn ' + (filled ? 'btn--primary' : 'btn--ghost'), id: id + '-copy' }, word);
     btn.addEventListener('click', function () {
       closeAnswers();   // the answers close on Copy (K24 C14)
-      var done = function (copied) {
+      toClipboard(value(), function (copied) {
+        var off = $(id + '-off');
         btn.textContent = copied ? 'Copied' : word;
-        if (!copied) { input.focus(); input.select(); }
-        announce(copied ? 'Copied.' : 'The link is selected. Press Ctrl+C or Command+C to copy it.');
+        if (off) off.textContent = copied ? '' : COPY_OFF;
+        if (copied) announce('Copied.'); else select();
         setTimeout(function () { btn.textContent = word; }, 2500);
-      };
-      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(input.value).then(function () { done(true); }, function () { done(false); });
-      else done(false);
+      });
     });
+    return btn;
+  }
+  function copyOff(id) { return h('p', { class: 'field-note t-copy-off', id: id + '-off', role: 'status' }); }
+  // (word: the button's words, "Copy" when none is given)
+  function copyField(id, label, value, note, word) {
+    var input = h('input', { type: 'text', id: id, class: 't-copy-input', readonly: true, value: value, 'aria-describedby': note ? id + '-note' : null });
     return h('div', { class: 't-field' },
       h('label', { for: id, text: label }),
-      h('div', { class: 'custom-row' }, input, btn),
+      h('div', { class: 'custom-row' }, input, copyBtn(id, word || 'Copy', false, function () { return input.value; }, function () { input.focus(); input.select(); })),
+      copyOff(id),
       note ? h('p', { class: 'field-note', id: id + '-note', text: note }) : null);
   }
 
@@ -300,7 +321,12 @@
         P.skill = P.skill === id ? '' : id; P.ticks = {}; P.from = 1; render(); focus('t-skill-' + id);
       }));
     }
+    // (the review's fix) with a topic picked the card takes the row (src/teacher.css .is-picking), and with a skill picked
+    // its two halves sit side by side there: the problems on the left, the link on the right
+    if (P.unit) sec.classList.add('is-picking');
     if (!P.skill) return sec;
+    var half = h('div', { class: 'mk-half' }), other = h('div', { class: 'mk-half' });
+    sec.appendChild(h('div', { class: 'mk-halves' }, half, other));
     var picked = pickedIds().length;
     var fs = h('fieldset', { class: 'mk-problems' }, h('legend', { text: 'Problems: tick up to ' + MAX_PICK + ', or none for the whole list' }));
     skillList(P.skill).forEach(function (id, i) {
@@ -308,20 +334,20 @@
       fs.appendChild(h('p', { class: 'mk-check' }, cb, ' ', h('label', { for: 't-p-' + id, text: (i + 1) + '. ' + problemName(id) })));
     });
     if (picked >= MAX_PICK) fs.appendChild(h('p', { class: 'field-note', role: 'status', text: 'You picked ' + picked + '. That is the most for one link.' }));
-    sec.appendChild(fs);
+    half.appendChild(fs);
     // "Start at problem n": a list of the numbers (a choice changes the link at once, with nothing half typed)
     var count = linkList().length, from = pickFrom();
     P.from = from;
     var sf = h('select', { id: 't-from', class: 'lk-select t-from', 'aria-describedby': 't-from-note', onchange: function () { P.from = Number(sf.value) || 1; render(); focus('t-from'); } });
     for (var k = 1; k <= count; k++) sf.appendChild(h('option', { value: String(k), selected: k === from, text: String(k) }));
-    sec.appendChild(h('div', { class: 't-field t-field--from' }, h('label', { for: 't-from', text: 'Start at problem' }), sf,
+    half.appendChild(h('div', { class: 't-field t-field--from' }, h('label', { for: 't-from', text: 'Start at problem' }), sf,
       h('p', { class: 'field-note', id: 't-from-note', text: fromWords() })));
     var opt = function (id, label, key) {
       var cb = h('input', { type: 'checkbox', id: id, checked: !!P[key], onchange: function () { P[key] = cb.checked; render(); focus(id); } });
       return h('p', { class: 'mk-check' }, cb, ' ', h('label', { for: id, text: label }));
     };
-    sec.appendChild(h('div', { class: 'mk-opts' }, opt('t-es', 'Spanish', 'es'), CORE_KEYS ? opt('t-large', 'Large text', 'large') : null, CORE_KEYS ? opt('t-example', 'A worked example first', 'example') : null));
-    sec.appendChild(h('p', { class: 'field-note', text: 'Your own worksheet problems, a standard or problems by id: use “Make a link for my class” on this page, where the checker reads each problem before it goes in a link.' }));
+    half.appendChild(h('div', { class: 'mk-opts' }, opt('t-es', 'Spanish', 'es'), CORE_KEYS ? opt('t-large', 'Large text', 'large') : null, CORE_KEYS ? opt('t-example', 'A worked example first', 'example') : null));
+    half.appendChild(h('p', { class: 'field-note', id: 't-other-maker', text: 'Your own worksheet problems, a standard or problems by id: use “' + LK_TITLE + '” on this page, where the checker reads each problem before it goes in a link.' }));
     var forStudents = h('div', { class: 't-box t-box--students', role: 'group', 'aria-labelledby': 't-for-students' }, h('h3', { id: 't-for-students', text: 'For students' }));
     forStudents.appendChild(copyField('t-set-link', 'The link', linkFor(cls), 'Never share an address that has teacher=1 in it.'));
     var w = warningEl();
@@ -330,7 +356,7 @@
     if (pp) forStudents.appendChild(h('div', { class: 'mk-path', id: 't-path' }, h('p', { text: 'If the link does not open, students can pick:' }), h('p', { lang: 'en', text: pp.en }), h('p', { lang: 'es', text: pp.es })));
     // "Open it as a student": the set link without class= and teacher=1, in a new tab that cannot read this one (K24 C9)
     forStudents.appendChild(h('p', null, h('a', { class: 'btn btn--ghost', id: 't-open-student', href: linkFor(null), target: '_blank', rel: 'noopener noreferrer', onclick: closeAnswers }, 'Open it as a student')));
-    sec.appendChild(forStudents);
+    other.appendChild(forStudents);
     if (cls && state.keyOk) {
       var only = h('div', { class: 't-box', role: 'group', 'aria-labelledby': 't-only-you' }, h('h3', { id: 't-only-you', text: 'Only for you' }));
       only.appendChild(answersBox());
@@ -338,7 +364,7 @@
       // (the Teacher app: this link signs in in one step, so its note says it holds the teacher key)
       if (ids.length) only.appendChild(copyField('t-dash-set', 'Your dashboard for this set: Today lists these problems in order', window.location.origin + '/teacher' + dashboardHash(state.code, state.key, ids),
         'This link has your teacher key in it. Keep it private.'));
-      sec.appendChild(only);
+      other.appendChild(only);
     }
     return sec;
   }
@@ -377,20 +403,34 @@
 
   // ---------------------------------------------------------------- the tables
   // Mistake types, most common first: one bar per type in a single color, with the number at the bar's end.
-  // Trial step 6: how the finished problems were finished (the page's one word, server/classes.js PATHS), the trial's
-  // measure of "students fix their own slips": of the finished problems that had a slip or used help, the share fixed
-  // alone. Counts only, from the totals the server already sends; nothing new is asked for.
-  var PATH_WORDS = [['clean', 'First try, no slip'], ['alone', 'A slip, fixed alone'], ['help', 'With help'], ['shown', 'Solution shown'], ['answer', 'The answer alone, no steps']];
-  function pathsPanel(sums) {
+  // Trial step 6: how students finished (the page's one word for a finished problem, server/classes.js PATHS), the trial's
+  // measure of "students fix their own slips": of the finished problems that had a mistake or used help, how many were
+  // fixed alone. Counts only, from the totals the server already sends; nothing new is asked for.
+  // (each: the server's word, the page's words, the saved file's words, which stay as they were so a week's file can be
+  // set beside an earlier one)
+  var PATH_WORDS = [['clean', 'First try, no mistake', 'First try, no slip'], ['alone', 'A mistake, fixed alone', 'A slip, fixed alone'], ['help', 'With help', 'With help'],
+    ['shown', 'Solution shown', 'Solution shown'], ['answer', 'The answer alone, no steps', 'The answer alone, no steps']];
+  // the line that says why the list adds up to fewer than "Problems finished", when it does ("9 of the 10 finished
+  // problems. For 1, the app could not tell how.")
+  function pathsGap(n, done) { return done > n ? n + ' of the ' + done + ' finished problems. For ' + (done - n) + ', the app could not tell how.' : null; }
+  // the last line, a plain count: true for each case (a problem finished with help may have had no mistake at all)
+  function pathsLast(P) {
+    var alone = P.alone || 0, helped = (P.help || 0) + (P.shown || 0), hard = alone + helped;
+    if (!hard) return 'No finished problem had a mistake or used help ' + inPeriod(state.period) + '.';
+    if (!helped) return hard === 1 ? 'The 1 problem with a mistake was fixed alone.' : (hard === 2 ? 'Both' : 'All ' + hard) + ' problems with a mistake were fixed alone.';
+    if (hard === 1) return 'The 1 problem with a mistake or help was finished with help.';
+    return alone + ' of the ' + hard + ' problems with a mistake or help ' + (alone === 1 ? 'was' : 'were') + ' fixed alone.';
+  }
+  function pathsPanel(sums, done) {
     var P = sums.paths || {}, n = total(P);
     if (!n) return null;
-    var hard = (P.alone || 0) + (P.help || 0) + (P.shown || 0);
-    var sec = panel('paths-title', 'How finished problems were finished', 'Of ' + n + ' finished problems that the page could tell. The trial’s main number is the share of slips fixed alone.');
+    var sec = panel('paths-title', 'How students finished', pathsGap(n, done));
     sec.id = 't-paths';
+    if (sec.querySelector('.t-sub')) sec.querySelector('.t-sub').id = 't-paths-gap';
     var ul = h('ul', { class: 't-paths', id: 't-paths-list' });
     PATH_WORDS.forEach(function (w) { ul.appendChild(h('li', { 'data-path': w[0] }, h('span', { class: 't-paths__n', text: String(P[w[0]] || 0) }), ' ', h('span', { text: w[1] }))); });
     sec.appendChild(ul);
-    sec.appendChild(h('p', { class: 't-paths__share', id: 't-paths-share', text: hard ? 'Slips fixed alone: ' + pct(P.alone || 0, hard) + ' (' + (P.alone || 0) + ' of ' + hard + ' problems with a slip or help).' : 'No finished problem had a slip or used help ' + inPeriod(state.period) + '.' }));
+    sec.appendChild(h('p', { class: 't-paths__last', id: 't-paths-share', text: pathsLast(P) }));
     return sec;
   }
   // Trial step 6: the totals of the view on screen as a CSV file the teacher saves (made here, in the browser; nothing is
@@ -402,7 +442,7 @@
     Object.keys(sums.finished || {}).forEach(function (id) { rows.push([view, 'finished', problemName(id), sums.finished[id]]); });
     Object.keys(sums.unfinished || {}).forEach(function (id) { rows.push([view, 'not finished', problemName(id), sums.unfinished[id]]); });
     Object.keys(sums.mistakes || {}).forEach(function (id) { rows.push([view, 'mistake', mistakeName(id), sums.mistakes[id]]); });
-    PATH_WORDS.forEach(function (w) { if ((sums.paths || {})[w[0]]) rows.push([view, 'how finished', w[1], sums.paths[w[0]]]); });
+    PATH_WORDS.forEach(function (w) { if ((sums.paths || {})[w[0]]) rows.push([view, 'how finished', w[2], sums.paths[w[0]]]); });
     return rows.map(function (r) { return r.map(q).join(','); }).join('\r\n') + '\r\n';
   }
   function csvSave(sums) {
@@ -425,7 +465,7 @@
     rows.forEach(function (r) {
       var bar = h('span', { class: 't-bar', 'aria-hidden': 'true' });
       bar.style.width = 'calc((100% - 3rem) * ' + (r.n / most).toFixed(4) + ')';
-      body.appendChild(h('tr', { title: r.label + ': ' + r.n + ' of ' + attempts + ' problems (' + pct(r.n, attempts) + ')' },
+      body.appendChild(h('tr', { title: r.label + ': ' + r.n + ' of ' + attempts + ' problems started (' + pct(r.n, attempts) + ')' },
         h('th', { scope: 'row', text: r.label }),
         h('td', { class: 't-bar-cell' }, h('div', { class: 't-bar-track' }, bar, h('span', { class: 't-bar-value', text: String(r.n) })))));
     });
@@ -435,22 +475,34 @@
       body));
   }
 
-  // the top slip of one problem, in words with its unit; the server leaves it out under its minimum count
-  // the top slip of one problem, in words with its unit; the server leaves out a slip that came up fewer than its minimum
-  // times (K26 §3), so the browser never holds a small count
-  // "Marked Work" (December 2026): a row with no slip to name shows a dash; its words stay for a screen reader (and the
+  // the mistake that came up most on one problem, in words with its unit; the server leaves out one that came up fewer
+  // than its minimum times (K26 §3), so the browser never holds a small count
+  // "Marked Work" (December 2026): a row with no mistake to name shows a dash; its words stay for a screen reader (and the
   // copied text), so the column reads quietly when most rows say the same thing
-  function slipCell(words) {
-    if (/^No slip came up /.test(words)) return h('td', { class: 't-slip t-slip--none' }, h('span', { 'aria-hidden': 'true', text: '\u2014' }), h('span', { class: 'sr-only', text: words }));
-    return h('td', { class: 't-slip', text: words });
+  // (span "Came up most:": on a phone, where the column's heading is not on screen; the heading says it to a screen reader)
+  function slipCell(top, words) {
+    if (!words) return cell('t-slip');
+    if (!top) return cell('t-slip t-slip--none', h('span', { 'aria-hidden': 'true', text: '\u2014' }), h('span', { class: 'sr-only', text: words }));
+    return cell('t-slip', h('span', { class: 't-row-word', 'aria-hidden': 'true', text: 'Came up most: ' }), words);
   }
+  function topSlip(sums, id) { return (sums.top && sums.top[id]) || null; }
   function topSlipWords(sums, id) {
-    var top = sums.top && sums.top[id], min = (state.data && state.data.slipMin) || 3;
-    if (top) return mistakeName(top.id) + ': ' + top.n + ' of ' + top.tries + ' tries';
+    var top = topSlip(sums, id), min = (state.data && state.data.slipMin) || 3;
+    if (top) return mistakeName(top.id) + ': ' + top.n + ' of ' + top.tries + ' problems started';
     if (!state.data || !state.data.slips) return '–';
-    return 'No slip came up ' + min + ' or more times';
+    return 'No mistake came up ' + min + ' or more times';
   }
-  // Each problem students worked on: finished, not finished, the share finished as a small meter and the top slip. In
+  // (the review's fix) where the Problems table is narrow (a phone, large text) src/teacher.css draws each row as lines:
+  // the name, "3 finished · 1 not finished yet", the share, then the mistake that came up most. It stays one table: the
+  // roles are written out, because a browser drops a table's own roles when its rows are drawn as blocks. The words a line
+  // needs beside its number (.t-row-word) are on screen only there and never read out: the headings say them.
+  function cell(cls) {
+    var td = h('td', { class: cls, role: 'cell' });
+    for (var i = 1; i < arguments.length; i++) add(td, arguments[i]);
+    return td;
+  }
+  function rowWord(text) { return h('span', { class: 't-row-word', 'aria-hidden': 'true', text: ' ' + text }); }
+  // Each problem students worked on: finished, not finished, the share finished as a small meter and the mistake that came up most. In
   // Today from a set's dashboard link, the set's problems come first in its order, "Not started" in words.
   function problemsTable(sums) {
     var live = state.period === 'today', setOrder = live || state.period === 'yesterday';
@@ -468,27 +520,27 @@
       rows.sort(function (a, b) { return (a.id === 'custom') - (b.id === 'custom') || b.open - a.open || b.done - a.done || problemOrder(a.id) - problemOrder(b.id); });
     }
     if (!rows.length) return h('p', { class: 't-empty', text: 'No problems counted ' + inPeriod(state.period) + '.' });
-    var WR = state.warm && state.period === 'yesterday' ? warmPick() : null;   // the rows whose top slip the warm-up is for
-    var body = h('tbody');
+    var WR = state.warm && state.period === 'yesterday' ? warmPick() : null;   // the rows whose top mistake the warm-up is for
+    var body = h('tbody', { role: 'rowgroup' }), openWord = live ? 'not finished yet' : 'not finished';
     rows.forEach(function (r, i) {
       var tries = r.done + r.open, share = tries ? r.done / tries : 0;
       var fill = h('span', { class: 't-meter__fill' });
       fill.style.width = (100 * share).toFixed(1) + '%';
       var warmMark = WR && WR.why === 'slip' && WR.slips[0] && sums.top && sums.top[r.id] && sums.top[r.id].id === WR.slips[0].id ? h('span', { class: 't-topic', text: 'behind the warm-up' }) : null;
-      body.appendChild(h('tr', { 'data-id': r.id },
-        h('th', { scope: 'row' }, r.set ? h('span', { class: 't-setno', text: 'Problem ' + (i + 1) + ': ' }) : null, h('span', { class: 't-problem', text: problemName(r.id) }),
+      body.appendChild(h('tr', { 'data-id': r.id, role: 'row' },
+        h('th', { scope: 'row', role: 'rowheader' }, r.set ? h('span', { class: 't-setno', text: 'Problem ' + (i + 1) + ': ' }) : null, h('span', { class: 't-problem', text: problemName(r.id) }),
           r.id !== 'custom' ? h('span', { class: 't-topic', text: topicName(r.id) }) : null, warmMark),
-        h('td', { class: 't-num' }, tries ? String(r.done) : h('span', { class: 't-notyet', text: 'Not started' })),
-        h('td', { class: 't-num', text: tries ? String(r.open) : '' }),
-        h('td', { class: 't-share t-share-col' }, tries ? [h('span', { class: 't-meter', 'aria-hidden': 'true' }, fill), h('span', { class: 't-num', text: pct(r.done, tries) })] : null),
-        slipCell(r.id === 'custom' || !tries ? '' : topSlipWords(sums, r.id))));
+        cell('t-num t-done', tries ? [String(r.done), rowWord('finished')] : h('span', { class: 't-notyet', text: 'Not started' })),
+        cell('t-num t-open', tries ? [String(r.open), rowWord(openWord)] : null),
+        cell('t-share t-share-col', tries ? [h('span', { class: 't-meter', 'aria-hidden': 'true' }, fill), h('span', { class: 't-num', text: pct(r.done, tries) })] : null),
+        r.id === 'custom' || !tries ? slipCell(null, '') : slipCell(topSlip(sums, r.id), topSlipWords(sums, r.id))));
     });
-    return h('div', { class: 'table-wrap' }, h('table', { class: 't-table', id: 't-problems' },
-      h('caption', { class: 'sr-only', text: 'Problems finished and not finished, and the slip that came up most, ' + periodName(state.period) }),
-      h('thead', null, h('tr', null,
-        h('th', { scope: 'col', text: 'Problem' }), h('th', { scope: 'col', class: 't-num', text: 'Finished' }),
-        h('th', { scope: 'col', class: 't-num', text: live ? 'Not finished yet' : 'Not finished' }), h('th', { scope: 'col', class: 't-share-col', text: 'Share finished' }),
-        h('th', { scope: 'col', text: 'Slip that came up most' }))),
+    return h('div', { class: 'table-wrap t-rows' }, h('table', { class: 't-table', id: 't-problems', role: 'table' },
+      h('caption', { class: 'sr-only', text: 'Problems finished and not finished, and the mistake that came up most, ' + periodName(state.period) }),
+      h('thead', { role: 'rowgroup' }, h('tr', { role: 'row' },
+        h('th', { scope: 'col', role: 'columnheader', text: 'Problem' }), h('th', { scope: 'col', role: 'columnheader', class: 't-num', text: 'Finished' }),
+        h('th', { scope: 'col', role: 'columnheader', class: 't-num', text: live ? 'Not finished yet' : 'Not finished' }), h('th', { scope: 'col', role: 'columnheader', class: 't-share-col', text: 'Share finished' }),
+        h('th', { scope: 'col', role: 'columnheader', text: 'Mistake that came up most' }))),
       body));
   }
 
@@ -534,8 +586,8 @@
     if (!R) return sec;
     var sums = state.data.periods.yesterday, attempts = total(sums.finished) + total(sums.unfinished), dayW = dayWords(state.data.yesterdayDay);
     sec.appendChild(h('p', { id: 'warm-why', text: R.slips.length ?
-      mistakeName(R.slips[0].id) + ' came up in ' + R.slips[0].n + ' of ' + attempts + ' problems on ' + dayW + '.' :
-      'No slip came up in ' + R.min + ' or more problems on ' + dayW + '. Pick a skill to warm up on.' }));
+      mistakeName(R.slips[0].id) + ' came up in ' + R.slips[0].n + ' of ' + attempts + ' problems started on ' + dayW + '.' :
+      'No mistake came up in ' + R.min + ' or more problems on ' + dayW + '. Pick a skill to warm up on.' }));
     if (!R.choices.length) { sec.appendChild(h('p', { text: 'Nothing on that day points to a skill yet.' })); return sec; }
     var sel = h('select', { id: 'warm-skill', class: 'lk-select', onchange: function () { W.skill = sel.value || null; render(); focus('warm-skill'); } });
     if (!R.skill) sel.appendChild(h('option', { value: '', text: 'Pick a skill' }));
@@ -648,7 +700,7 @@
       return h('li', { class: 'rt-item', 'data-mistake': row.id },
         h('div', { class: 'rt-head' },
           h('h4', { class: 'rt-label', id: 'rt-' + n + '-title', text: rtLabel(row.id) }),
-          h('p', { class: 'rt-count', text: 'Came up in ' + plural(row.n, 'problem', 'problems') + '.' })),
+          h('p', { class: 'rt-count', text: plural(row.n, 'problem', 'problems') + ' in ' + periodName(rtPeriod()) })),
         h('p', { class: 'rt-ask' }, h('strong', { text: 'Ask: ' }), d.ask),
         h('details', { class: 'rt-warm-box' },
           h('summary', { id: 'rt-' + n + '-warm', text: 'Warm-ups (' + d.items.length + ')' }),
@@ -751,7 +803,7 @@
     }, 0);
   });
 
-  // ---------------------------------------------------------------- "Make a link for my class" (ideas step 2)
+  // ---------------------------------------------------------------- "Make a link to a standard, a worksheet or a unit" (ideas step 2)
   // One panel, built once and moved into place on every render (render() clears #t-main), so what the teacher typed and
   // the focus stay. The engine reads a worksheet; math.js, which it needs, is loaded only when "My own worksheet" is
   // picked (lkLoadEngine: a <script> with the address and SRI hash build.js wrote, window.StepCheckMathJs), so the
@@ -786,13 +838,18 @@
     if (el) { el.className = lkMath === 'failed' ? 'field-error' : 'field-note'; el.textContent = lkStateText(); }
     if (lk.pendingMake && lkMath !== 'loading') { lk.pendingMake = false; lkMake(); }
   }
+  // (the review's fix) the panel is named for what only it does, and starts on "A standard". "One skill" stays, last: the
+  // first maker writes no unit and no other class's code, so a skill with either still comes from here. A unit alone has a
+  // choice of its own (it was "One skill" with no skill picked). The core student page reads no ?unit=: no unit there.
+  var LK_TITLE = SP.pacing ? 'Make a link to a standard, a worksheet or a unit' : 'Make a link to a standard or a worksheet';
   var LK_KINDS = [
-    { id: 'skill', label: 'One skill' },
     { id: 'standard', label: 'A standard' },
+    { id: 'p', label: 'My own worksheet' },
     { id: 'set', label: 'Problems from the app (ids or links)' },
-    { id: 'p', label: 'My own worksheet' }
-  ];
-  var lk = { node: null, kind: 'skill', skill: '', standard: '', ids: '', sheet: '', unit: '', cls: '', clsTouched: false, pageCode: '', made: null, error: '', notes: [], tip: false, pendingMake: false };
+    SP.pacing ? { id: 'unit', label: 'A unit only' } : null,
+    { id: 'skill', label: 'One skill' }
+  ].filter(Boolean);
+  var lk = { node: null, kind: 'standard', skill: '', standard: '', ids: '', sheet: '', unit: '', cls: '', clsTouched: false, pageCode: '', made: null, error: '', notes: [], tip: false, pendingMake: false };
   var lkIds = null;
   function lkHasId(id) {
     if (!lkIds) { lkIds = {}; LM.ids.forEach(function (x) { lkIds[x] = true; }); }
@@ -801,9 +858,9 @@
   function lkSkill(id) { for (var i = 0; i < LM.skills.length; i++) if (LM.skills[i].id === id) return LM.skills[i]; return null; }
   function lkStandard(code) { for (var i = 0; i < LM.standards.length; i++) if (LM.standards[i].code === code) return LM.standards[i]; return null; }
   function lkUnit(id) { for (var i = 0; i < LM.units.length; i++) if (LM.units[i].id === id) return LM.units[i]; return null; }
-  // a link that only sets the unit: the default kind ("A skill") with no skill picked, as the Unit note says. Any other
-  // kind with nothing picked or typed keeps its "Pick … first" line, so a link that opens nothing is never made by mistake
-  function lkUnitOnly() { return lk.kind === 'skill' && !lk.skill; }
+  // a link that only sets the unit has its own choice, "A unit only". Every kind with nothing picked or typed keeps its
+  // "Pick … first" line, so a link that opens nothing is never made by mistake
+  function lkUnitOnly() { return lk.kind === 'unit'; }
   function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
   // the student page beside this one: "/" when the server serves this page at /teacher, standalone.html beside a
   // teacher.html opened from the files
@@ -850,7 +907,10 @@
       });
       sel.value = lk.skill;
       sel.addEventListener('change', function () { lk.skill = sel.value; lkStale(); });
-      box.appendChild(lkField('lk-skill', 'Skill', sel));
+      sel.setAttribute('aria-describedby', 'lk-skill-note');
+      box.appendChild(lkField('lk-skill', 'Skill', sel, 'To tick its problems or choose where to start, use “Make a link to one skill”. Use this one ' + (SP.pacing ? 'to add a unit or another class’s code.' : 'for another class’s code.')));
+    } else if (lk.kind === 'unit') {
+      box.appendChild(lkUnitField('Unit', 'Pick a unit'));
     } else if (lk.kind === 'standard') {
       var sst = h('select', { id: 'lk-standard', class: 'lk-select' }, h('option', { value: '', text: 'Pick a standard' }));
       LM.standards.forEach(function (st) { sst.appendChild(h('option', { value: st.code, text: st.code + ': ' + st.title + ' (' + plural(st.n, 'problem', 'problems') + ')' })); });
@@ -873,41 +933,45 @@
     }
     return box;
   }
+  // class pacing (ideas step 5): the unit the class is on; the student's path, today's quest and "Today's session" follow
+  // it (?unit=), and nothing is locked. Optional beside a skill, a standard or problems; with "A unit only", the link's
+  // one thing
+  function lkUnitField(label, none) {
+    var su = h('select', { id: 'lk-unit', class: 'lk-select', 'aria-describedby': 'lk-unit-note' }, h('option', { value: '', text: none }));
+    LM.units.forEach(function (u) { su.appendChild(h('option', { value: u.id, text: u.name })); });
+    su.value = lk.unit;
+    su.addEventListener('change', function () { lk.unit = su.value; lkStale(); });
+    return lkField('lk-unit', label, su, 'Students’ suggested practice follows this unit. Nothing is locked.');
+  }
   function lkRender(focusId) {
     var sec = lk.node;
     if (!sec) sec = lk.node = h('section', { class: 'panel t-links t-noprint', id: 'lk', 'aria-labelledby': 'lk-title' });
     clear(sec);
-    sec.appendChild(h('h3', { class: 'step-title', id: 'lk-title', tabindex: '-1' }, 'Make a link for my class'));
+    sec.appendChild(h('h3', { class: 'step-title', id: 'lk-title', tabindex: '-1' }, LK_TITLE));
     sec.appendChild(h('p', { class: 't-sub', text: SP.core ? 'For a standard, problems by id or your own worksheet. Students who open the link start on its first problem. The link holds problems only, never anything about a student.'
       : 'Students open the link and find the problems under “From your teacher” on the Practice tab. The link holds problems or a unit only, never anything about a student.' }));
+    // two columns where they fit (src/teacher.css .lk-cols): what the link opens, then what goes with it and the button
+    var what = h('div', { class: 'lk-col' }), rest = h('div', { class: 'lk-col' });
     var fs = h('fieldset', { class: 'lk-kinds' }, h('legend', { text: 'What the link opens' }));
     LK_KINDS.forEach(function (k) {
       var r = h('input', { type: 'radio', name: 'lk-kind', id: 'lk-kind-' + k.id, value: k.id, checked: lk.kind === k.id });
       r.addEventListener('change', function () { if (!r.checked) return; lk.kind = k.id; lkStale(); if (k.id === 'p') lkLoadEngine(); lkRender('lk-kind-' + k.id); });
       fs.appendChild(h('div', { class: 'lk-kind' }, r, h('label', { for: 'lk-kind-' + k.id, text: k.label })));
     });
-    sec.appendChild(fs);
-    sec.appendChild(lkPicker());
-    // class pacing (ideas step 5): the unit the class is on; the student's path, today's quest and "Today's session"
-    // follow it (?unit=), and nothing is locked
-    // (only when the student page reads ?unit=: the core page has no path for a unit to steer)
-    if (SP.pacing) {
-      var su = h('select', { id: 'lk-unit', class: 'lk-select', 'aria-describedby': 'lk-unit-note' }, h('option', { value: '', text: 'No unit' }));
-      LM.units.forEach(function (u) { su.appendChild(h('option', { value: u.id, text: u.name })); });
-      su.value = lk.unit;
-      su.addEventListener('change', function () { lk.unit = su.value; lkStale(); });
-      sec.appendChild(lkField('lk-unit', 'Unit (optional)', su, 'Students’ suggested practice follows this unit. Nothing is locked. Leave the skill empty for a link that only sets the unit.'));
-    } else lk.unit = '';
+    what.appendChild(fs);
+    what.appendChild(lkPicker());
+    // (the unit only when the student page reads ?unit=: the core page has no path for a unit to steer)
+    if (!SP.pacing) lk.unit = '';
+    else if (lk.kind !== 'unit') rest.appendChild(lkUnitField('Unit (optional)', 'No unit'));
     var cls = h('input', { type: 'text', id: 'lk-class', class: 'lk-class', autocomplete: 'off', spellcheck: 'false', autocapitalize: 'characters', maxlength: '12', 'aria-describedby': 'lk-class-note' });
     cls.value = lk.cls;
     cls.addEventListener('input', function () { lk.cls = cls.value; lk.clsTouched = true; lkStale(); });
-    sec.appendChild(lkField('lk-class', 'Class code (optional)', cls, 'With a code, the problems your students finish count in that class’s totals. Leave it empty for no class.'));
-    sec.appendChild(h('div', { class: 'check-row' }, h('button', { type: 'button', class: 'btn btn--ghost', id: 'lk-make', onclick: lkMake }, 'Make the link')));
+    rest.appendChild(lkField('lk-class', 'Class code (optional)', cls, 'With a code, the problems your students finish count in that class’s totals. Leave it empty for no class.'));
+    rest.appendChild(h('div', { class: 'check-row' }, h('button', { type: 'button', class: 'btn btn--ghost', id: 'lk-make', onclick: lkMake }, 'Make the link')));
+    sec.appendChild(h('div', { class: 'lk-cols' }, what, rest));
     var out = h('div', { class: 'lk-out', id: 'lk-out' });
     lkResult(out);
     sec.appendChild(out);
-    // the way to the printables (ideas step 3): the student page's teacher view prints them for the open problem's skill
-    sec.appendChild(h('p', { class: 'field-note', id: 'lk-print', text: 'To print an exit ticket or a “Find the mistake” sheet on a skill, open its link with &teacher=1 added at the end, turn on the teacher view in “For teachers” at the bottom of the page, and use “More to print”.' }));
     if (focusId && $(focusId)) $(focusId).focus();
     return sec;
   }
@@ -931,9 +995,10 @@
   }
   function lkMake() {
     var un = lkUnit(lk.unit), unitOnly = !!un && lkUnitOnly();
-    var o = { kind: lk.kind, values: [], cls: lk.cls, unit: un ? un.id : '' }, notes = [], error = '', list = null, summary = '', tip = false;
+    var o = { kind: lkUnitOnly() ? 'skill' : lk.kind, values: [], cls: lk.cls, unit: un ? un.id : '' }, notes = [], error = '', list = null, summary = '', tip = false;
     if (String(lk.cls || '').trim() && !LKS.classCode(lk.cls)) error = 'A class code has 6 letters and numbers, like K7M2QX. Check it, or leave the box empty.';
-    if (unitOnly) summary = 'This link opens no problems. It sets the unit: students’ suggested practice follows “' + un.name + '”.';
+    if (lkUnitOnly() && !un) error = error || 'Pick a unit first.';
+    else if (unitOnly) summary = 'This link opens no problems. It sets the unit: students’ suggested practice follows “' + un.name + '”.';
     else if (lk.kind === 'skill') {
       var sk = lkSkill(lk.skill);
       if (!sk) error = error || 'Pick a skill first.';
@@ -1033,28 +1098,61 @@
       cc.node.classList.add('t-noprint');
       cc.node.appendChild(CCD.reader(document, { id: 'cc', level: 3, name: function (id) { return SKN[id] || id; }, label: function (id) { return mistakeName(id); },
         intro: 'Type the short code a student shows you from under “Show your teacher” to see their card. It is read here, in your browser, and kept nowhere.' }));
+      cc.node.querySelector('#cc-read').addEventListener('click', ccDress);
+      cc.node.querySelector('#cc-input').addEventListener('keydown', function (e) { if (e.key === 'Enter') ccDress(); });
     }
     if (!cc.node.getAttribute('data-keep')) cc.node.setAttribute('data-keep', '1');
     main.appendChild(keepIn(cc.node));
   }
+  // (the review's fix) "Clear card", beside the card's heading: the card leaves the screen and the box, the code leaves the
+  // field, and the focus goes back to the field for the next student. The reader is the student page's own module and stays
+  // as it is; this runs after it, on the same press, and adds the button to the card it drew. Sign out clears it too.
+  function ccDress() {
+    var title = cc.node.querySelector('#cc-card-title');
+    if (!title || cc.node.querySelector('#cc-clear')) return;
+    title.parentNode.insertBefore(h('button', { type: 'button', class: 'btn btn--quiet', id: 'cc-clear', onclick: function () { ccClear(); focus('cc-input'); announce('Card cleared.'); } }, 'Clear card'), title.nextSibling);
+  }
+  function ccClear() {
+    if (!cc.node) return;
+    var input = cc.node.querySelector('#cc-input'), note = cc.node.querySelector('#cc-note');
+    clear(cc.node.querySelector('#cc-out'));
+    input.value = '';
+    input.removeAttribute('aria-invalid'); input.removeAttribute('aria-describedby');
+    if (note) { note.textContent = ''; note.hidden = true; }
+  }
 
   // ---------------------------------------------------------------- views
-  // (second pass of the redesign) Each screen leads with its task; the other tools sit lower, under "More tools", and the
-  // two link makers together under "Links for students". Headings stay h2, one level under the page's h1.
+  // Each screen leads with its task; the other tools sit lower, apart, and the two link makers together under "Links for
+  // students" (the review's fix: no "More tools" heading over that one). Sections are h2, one level under the page's h1.
   function moreTools(main) {
-    var more = h('div', { class: 't-more', id: 't-more' }, h('h2', { class: 't-more__title', id: 't-more-title' }, 'More tools'));
+    var more = h('div', { class: 't-more', id: 't-more' });
     main.appendChild(more);
     return more;
   }
   // "Links for students": the two link makers, each with its own name (they stay apart, as earlier review rounds asked),
-  // side by side on a wide screen so the stack is half as long (src/teacher.css .t-links-pair)
+  // side by side on a wide screen, ending near each other (src/teacher.css .t-links-pair), then how to print sheets
   function linksGroup(more, cls) {
     var pair = h('div', { class: 't-links-pair', id: 't-links-pair' });
     var g = h('section', { class: 't-links-group', id: 't-links-group', 'aria-labelledby': 't-links-title' }, h('h2', { class: 't-group-title', id: 't-links-title' }, 'Links for students'), pair);
     more.appendChild(g);
     pair.appendChild(makerPanel(cls)).classList.add('t-noprint');
     lkPlace(pair);
+    g.appendChild(printHow());
     return g;
+  }
+  // The way to the printables (ideas step 3): the student page's teacher view prints them for a skill. No button opens it
+  // (the rule "never share an address with teacher=1 in it"), so the steps are behind a closed fold, and they say the
+  // address stays on the teacher's own screen.
+  function printHow() {
+    var det = h('details', { class: 'panel t-fold t-noprint', id: 'lk-print', open: state.printOpen, ontoggle: function () { state.printOpen = det.open; } },
+      h('summary', { text: 'Print sheets for a skill' }),
+      h('p', { text: 'An exit ticket or a “Find the mistake” sheet, with its answer key.' }),
+      h('ol', { class: 't-facts' },
+        h('li', { text: 'In “Make a link to one skill”, pick the skill and press “Open it as a student”. It opens in a new tab.' }),
+        h('li', null, 'In that tab, click at the end of the address, type ', h('code', { text: '&teacher=1' }), ' and press Enter.'),
+        h('li', { text: 'At the bottom of that page, open “For teachers” and turn on the teacher view. The sheets are under “More to print”.' })),
+      h('p', { class: 'field-note', text: 'Keep that tab to yourself and close it when you have printed: with teacher=1 in its address it can show the answers. Students get the plain link.' }));
+    return det;
   }
   // The Teacher app's first screen (no valid #c=…&k=… in the address): "Sign in to your class" beside "Make a new
   // class", in one section (the card code reader still comes right after it), then the tools that need no sign-in.
@@ -1064,7 +1162,7 @@
     var sec = panel('make-title', 'Make a new class');
     sec.appendChild(h('p', { text: 'Students join your class with a short code. You see how many problems the class finished, which ones were left unfinished, and which mistakes came up most.' }));
     sec.appendChild(h('ul', { class: 't-facts' },
-      h('li', { text: 'No names, accounts or student work. Nothing tells one student from another.' }),
+      h('li', { text: 'No names, accounts or student work. You see totals for the class, never one student’s work.' }),
       h('li', { text: 'Totals older than 30 days are deleted automatically. You can delete everything sooner.' }),
       h('li', { text: 'You get a class code and a teacher key. Save them: you sign in with them, and the key can’t be shown again.' })));
     sec.appendChild(h('div', { class: 'check-row' },
@@ -1072,7 +1170,7 @@
     if (state.error) sec.appendChild(h('p', { class: 'field-error', role: 'alert', text: state.error }));
     gate.appendChild(sec);
     main.appendChild(gate);
-    // the two tasks above; the rest under "More tools": the links for students, "Read a card code", how to use it
+    // the two tasks above; the rest under them: the links for students, "Read a card code", how to use it
     var more = moreTools(main);
     linksGroup(more, null);
     ccPlace(more);   // "Read a card code" (ideas step 6)
@@ -1080,9 +1178,9 @@
     var how = panel('use-title', 'Using it in class');
     how.appendChild(h('ol', { class: 't-facts' },
       h('li', { text: 'Make a new class and save its class code and teacher key. Next time, sign in with them on this page.' }),
-      h('li', { text: 'Make a link: pick a skill and tick a few problems in “Make a link to one skill”, or use “Make a link for my class” for a standard or your own worksheet. Copy the link for students.' }),
+      h('li', { text: 'Make a link: pick a skill and tick a few problems in “Make a link to one skill”, or use “' + LK_TITLE + '”. Copy the link for students.' }),
       h('li', { text: 'Students open the link. They start on problem 1, write one step per line and press Check. A hint asks a question; it never gives the answer. At home they can use the student app without a class code.' }),
-      h('li', { text: 'Your dashboard refreshes itself. Today shows each problem: finished, not finished yet, and the slip that came up most. A raised hand is still how a student asks for you.' }),
+      h('li', { text: 'Your dashboard refreshes itself. Today shows each problem: finished, not finished yet, and the mistake that came up most. A raised hand is still how a student asks for you.' }),
       // (the card's own buttons: the core page's card has Print and Copy; the full page's has Print and a card code, read on this page)
       h('li', { text: SP.cardcode ? 'At the end, each student opens “Show your teacher”: one card per device, with Print and a short card code you can type into “Read a card code” on this page. The app keeps nothing after the tab closes.' :
         'At the end, each student opens “Show your teacher”: one card per device, with Print and Copy. The app keeps nothing after the tab closes.' }),
@@ -1209,14 +1307,17 @@
     state.pick = { unit: '', skill: '', ticks: {}, es: false, large: false, example: false, from: 1 };
     if (String(window.location.href).indexOf('#') >= 0) rtAddress(String(window.location.href).split('#')[0]);
     siReset();
+    ccClear();   // a student's card on screen goes too
     render();
     focus('signin-title');
     announce('Signed out. The class code and key are gone from this page.');
   }
 
-  // The new class: its code and teacher key once, with Copy and Print; the student link; the private link as an
-  // optional extra ("Copy my private sign-in link": it holds the key, and the words say so); "Open my dashboard" signs
-  // in from memory (the key stays out of the address).
+  // The new class: its code and teacher key once, with Copy and Print; the class code again, large, with the student link;
+  // the private link as an optional extra ("Copy my private sign-in link": it holds the key, and the words say so); "Open
+  // my dashboard" signs in from memory (the key stays out of the address). The one filled button is the thing to do next
+  // (the review's fix): "Copy the code and key" until they are copied, then "Open my dashboard", which can be pressed at
+  // any time (a teacher who printed the sheet or wrote the key down goes on without copying).
   function keyGroups(key) { return String(key || '').replace(/(.{4})(?=.)/g, '$1 '); }
   function appUrl() {
     var here = String(window.location.href).split(/[?#]/)[0];
@@ -1235,39 +1336,46 @@
       h('p', { class: 't-save', id: 'made-save' }, h('strong', { text: 'Save these.' }), ' You need them to sign in. We can’t show the key again.'),
       h('p', { class: 'field-note', text: 'Capital and small letters in the key count. The spaces are only there to make it easier to read.' }),
       h('div', { class: 'check-row' },
-        h('button', { type: 'button', class: 'btn btn--ghost', id: 'made-copy', onclick: function () { copyCred(m, copyMsg); } }, 'Copy the code and key'),
+        h('button', { type: 'button', class: 'btn', id: 'made-copy', onclick: function () { copyCred(m, copyMsg); } }, 'Copy the code and key'),
         h('button', { type: 'button', class: 'btn btn--ghost', id: 'made-print', onclick: function () { printCred(m); } }, 'Print')),
       copyMsg,
       copyField('private-link', 'Your private sign-in link (optional)', appUrl() + dashboardHash(m.code, m.key),
         'This link has your teacher key in it: anyone who has it can see your class totals and delete the class. Save this link now only if you want to sign in with one click, and keep it private.',
         'Copy my private sign-in link')));
     sec.appendChild(h('div', { class: 't-box t-box--students', role: 'group', 'aria-labelledby': 't-made-students' }, h('h3', { id: 't-made-students', text: 'For students' }),
-      copyField('student-link', 'Link for students', studentLink(m.code), 'Students can also press “Join a class” on the student app and type the code. At home they can use the app without it.'), warningEl()));
-    sec.appendChild(h('div', { class: 'check-row' }, h('button', { type: 'button', class: 'btn btn--primary', id: 'open-dashboard', onclick: function () {
+      h('div', { class: 't-join' },
+        h('div', { class: 't-join__code' }, h('p', { class: 't-join__label', text: 'Class code' }), h('p', { class: 't-code t-code--band', id: 'made-code-students', text: m.code })),
+        copyField('student-link', 'Link for students', studentLink(m.code), null)),
+      h('p', { class: 'field-note', text: 'Students can also press “Join a class” on the student app and type the code. At home they can use the app without it.' }), warningEl()));
+    sec.appendChild(h('div', { class: 'check-row' }, h('button', { type: 'button', class: 'btn', id: 'open-dashboard', onclick: function () {
       openClass(m.code, m.key, 'memory', null);
       focus('t-title');
     } }, 'Open my dashboard')));
     main.appendChild(sec);
+    madeNext();
+  }
+  // which of the two buttons is filled; changed in place, so the focus and the line that says "Copied" stay
+  function madeNext() {
+    var done = !!(state.made && state.made.copied);
+    [['made-copy', !done], ['open-dashboard', done]].forEach(function (x) {
+      var b = $(x[0]);
+      if (b) { b.classList.toggle('btn--primary', x[1]); b.classList.toggle('btn--ghost', !x[1]); }
+    });
   }
   function credText(m) {
     return 'Algebra Step Checker · Teacher app\nSign in at: ' + appUrl() + '\nClass code: ' + m.code + '\nTeacher key: ' + m.key + '\nStudents join at: ' + studentLink(m.code);
   }
-  // Copy: the code, the key (as it is, no spaces) and where to sign in; where the browser does not copy, the two lines
-  // on screen are selected for Ctrl+C
+  // Copy: the code, the key (as it is, no spaces) and where to sign in; where the browser does not copy, the page says so
+  // and the two lines on screen are selected for Ctrl+C
   function copyCred(m, msg) {
-    var said = function (text) { msg.textContent = ''; setTimeout(function () { msg.textContent = text; }, 50); };
-    var fallback = function () {
-      try {
-        var r = document.createRange(), sel = window.getSelection();
-        r.selectNodeContents($('made-cred'));
-        sel.removeAllRanges(); sel.addRange(r);
-      } catch (e) { /* nothing to select with */ }
-      said('The code and key are selected. Press Ctrl+C or Command+C to copy them.');
-    };
-    try {
-      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(credText(m)).then(function () { said('Copied the code and key. Keep them somewhere private.'); }, fallback);
-      else fallback();
-    } catch (e) { fallback(); }
+    toClipboard(credText(m), function (copied) {
+      if (copied) { m.copied = true; madeNext(); } else if ($('made-cred')) selectWords($('made-cred'));
+      msg.textContent = '';
+      setTimeout(function () {
+        msg.textContent = copied ? 'Copied the code and key. Keep them somewhere private.' :
+          'This browser did not copy them. The code and key are selected: press Ctrl+C or Command+C. You can also print them, or write them down.';
+      }, 50);
+    });
   }
   // Print: a sheet with where to sign in, the code and the key (and the student link), printed from the made screen,
   // whose address has no # part; the title is the sheet's while it prints
@@ -1305,43 +1413,72 @@
     lkPlace(main);
   }
 
-  function updatedWords() {
-    return state.timedError ? 'Not updated since ' + clock(state.updated) + '. Trying again soon.' : state.updated ? 'Updated ' + clock(state.updated) + (state.paused ? ' · updates paused' : ' · updates by itself') : '';
+  // ("updates by itself" is about the screen: it stays off a printed page, which keeps the time)
+  function updatedParts() {
+    if (state.timedError) return ['Not updated since ' + clock(state.updated) + '. ', 'Trying again soon.'];
+    return state.updated ? ['Updated ' + clock(state.updated), state.paused ? ' · updates paused' : ' · updates by itself'] : ['', ''];
+  }
+  function updatedEl() {
+    var w = updatedParts();
+    return h('span', { class: 't-updated', id: 't-updated' }, h('span', { text: w[0] }), h('span', { class: 't-noprint', text: w[1] }));
+  }
+  function updatedSet() {
+    var el = $('t-updated'), w = updatedParts();
+    if (el) { setText(el.firstChild, w[0]); setText(el.lastChild, w[1]); }
   }
   // ---------------------------------------------------------------- the dashboard ("Trail", step R9)
   // One compact band on top: the class code large, the students' link with the screen's one filled button ("Copy
   // link"), then the days to show. With nothing counted for those days the band leads with that, in words, over the
   // code and the link. The totals are one full-width row under the band in every state. Then, in the page's order:
-  // "Read a card code" (right under the totals), the tables of the days shown (mistakes, how problems were finished,
-  // the problems) and "Plan the next class" (always there: what to reteach, from the last 7 days, and the warm-up link,
+  // "Read a card code" (right under the totals), the tables of the days shown (mistakes, the problems, how students
+  // finished) and "Plan the next class" (always there: what to reteach, from the last 7 days, and the warm-up link,
   // from the last practice day). On a wide screen the tables are the left column and the two tools the right one
-  // (src/teacher.css .t-cols), so "Plan the next class" is beside the tables there and after them on a phone. "Links for students", how the totals are counted and "Delete all class data" follow, and
-  // the note about who should see this screen is at the foot.
+  // (src/teacher.css .t-cols), so "Plan the next class" is beside the tables there and after them on a phone. "Links for
+  // students", how the totals are counted and "Delete all class data" follow, and what is kept and who should see this
+  // screen is at the foot.
+  // (the review's fix) What is kept and who should see the screen, once, at the foot of the dashboard, in place of the
+  // footer's line (heads()): no names are kept, and a small group's numbers can still point to one student. A short
+  // reminder is in the band beside "Updated …" (metaRow).
   function boardNote() {
     // (a typed sign-in leaves the key out of the address, so only the private link's dashboard says the address is private)
-    return h('p', { class: 'field-note t-board t-noprint', id: 't-board', text: 'This page is for your screen, not the board. In a small group the numbers can point to one student' +
+    return h('p', { class: 'field-note t-board t-noprint', id: 't-board', text: 'This page is for your screen, not the board. No names, accounts or student work are kept, but in a small group the numbers can point to one student' +
       (state.via === 'link' ? ', and the address is your private link.' : '. Sign out when you leave this computer.') });
   }
+  // The class code at the size of the totals and the link in large letters, to read from the back of the room. The link is
+  // plain words that wrap at a dot or a slash, the "?class=CODE" part kept whole, so all of it shows at any width; "Copy
+  // link" copies it.
   function joinRow() {
+    var url = studentLink(state.code), at = url.indexOf('?');
+    var words = h('p', { class: 't-join__link', id: 'student-link' });
+    url.slice(0, at).split(/([.\/:]+)/).forEach(function (part) { if (part) { words.appendChild(document.createTextNode(part)); if (/^[.\/:]/.test(part)) words.appendChild(h('wbr')); } });
+    words.appendChild(h('span', { class: 't-join__end', text: url.slice(at) }));
     return h('div', { class: 't-join t-noprint', id: 't-join' },
       h('div', { class: 't-join__code' }, h('p', { class: 't-join__label', id: 't-code-label', text: 'Class code' }),
         h('p', { class: 't-code t-code--band', id: 't-class-code', text: state.code })),
-      copyField('student-link', 'Students join with the code or this link', studentLink(state.code), null, 'Copy link', true));
+      h('div', { class: 't-join__way', role: 'group', 'aria-labelledby': 't-link-label' }, h('p', { class: 't-join__label', id: 't-link-label', text: 'Students join with the code or this link' }),
+        h('div', { class: 't-join__row' }, words, copyBtn('student-link', 'Copy link', true, function () { return studentLink(state.code); }, function () { if ($('student-link')) selectWords($('student-link')); })),
+        copyOff('student-link')));
+  }
+  // a choice of days; the last practice day's date is a part of its own, so a phone sets it on a second line
+  function dayWord(p) {
+    var date = p[0] === 'yesterday' && state.data && state.data.yesterdayDay ? dayWords(state.data.yesterdayDay) : '';
+    return h('span', { class: 't-day' }, h('span', { class: 't-day__name', text: p[1] }), date ? [h('span', { class: 't-day__sep', text: ', ' }), h('span', { class: 't-day__date', text: date })] : null);
   }
   function periodRow() {
     return h('div', { class: 't-filter', role: 'group', 'aria-label': 'Time period' },
-      PERIODS.map(function (p) {
+      h('div', { class: 't-days' }, PERIODS.map(function (p) {
         return h('button', {
           type: 'button', class: 'tab', id: 'period-' + p[0], 'aria-pressed': state.period === p[0] ? 'true' : 'false',
           onclick: function () { state.period = p[0]; render(); announce('Showing ' + periodName(p[0]) + '.'); }
-        }, periodLabel(p));
-      }),
-      h('button', { type: 'button', class: 'btn btn--quiet', id: 'btn-refresh', onclick: function () { load(false); } }, state.loading && !state.timed ? 'Refreshing…' : 'Refresh'),
-      // (the label says what a press does: "Resume updates" while paused; no aria-pressed, so the name and state never disagree)
-      h('button', { type: 'button', class: 'btn btn--quiet', id: 'btn-pause', onclick: function () {
-        state.paused = !state.paused; render(); announce(state.paused ? 'Updates paused.' : 'Updates on.');
-      } }, state.paused ? 'Resume updates' : 'Pause updates'),
-      h('span', { class: 't-updated', id: 't-updated', text: updatedWords() }));
+        }, dayWord(p));
+      })),
+      h('div', { class: 't-tools' },
+        h('button', { type: 'button', class: 'btn btn--quiet', id: 'btn-refresh', onclick: function () { load(false); } }, state.loading && !state.timed ? 'Refreshing…' : 'Refresh'),
+        // (the label says what a press does: "Resume updates" while paused; no aria-pressed, so the name and state never disagree)
+        h('button', { type: 'button', class: 'btn btn--quiet', id: 'btn-pause', onclick: function () {
+          state.paused = !state.paused; render(); announce(state.paused ? 'Updates paused.' : 'Updates on.');
+        } }, state.paused ? 'Resume updates' : 'Pause updates')),
+      h('div', { class: 't-meta' }, updatedEl(), h('span', { class: 't-screen-note t-noprint', id: 't-screen-note', text: 'For your screen, not the board.' })));
   }
   // "Plan the next class": always on the dashboard, each part saying which days it reads
   function planSection() {
@@ -1364,7 +1501,7 @@
       var noDay = state.period === 'yesterday' && !(state.data && state.data.yesterdayDay);
       band.appendChild(h('div', { class: 't-lead', id: 't-lead' },
         h('h2', { class: 'step-title', id: 'empty-title', tabindex: '-1' }, noDay ? 'No earlier practice day yet' : 'No practice counted ' + inPeriod(state.period) + ' yet'),
-        h('p', { id: 'empty-words', text: noDay ? 'This view shows the most recent day before today when students who joined with code ' + state.code + ' checked their work. It fills in after a day of practice.' :
+        h('p', { id: 'empty-words', class: 't-noprint', text: noDay ? 'This view shows the most recent day before today when students who joined with code ' + state.code + ' checked their work. It fills in after a day of practice.' :
           'Totals appear here after students who joined with code ' + state.code + ' check their work. Share the code or the link.' })));
     }
     band.appendChild(joinRow());
@@ -1388,13 +1525,13 @@
       mis.classList.add('t-mis');
       mis.appendChild(mistakesTable(sums, attempts));
       data.appendChild(mis);
-      var pp = pathsPanel(sums);   // trial step 6
-      if (pp) data.appendChild(pp);
       var pro = panel('problems-title', 'Problems', (state.period === 'today' || state.period === 'yesterday') && state.set.length ? 'Your set first, in its order, then anything else students worked on.' : 'Problems students started, with the ones left unfinished most often first.');
       pro.id = 't-problems-panel';
       pro.appendChild(problemsTable(sums));
       if (attempts) pro.appendChild(h('div', { class: 'check-row t-noprint' }, h('button', { type: 'button', class: 'btn btn--ghost', id: 'btn-csv', onclick: function () { csvSave(sums); } }, 'Download these totals (CSV)')));
       data.appendChild(pro);
+      var pp = pathsPanel(sums, done);   // trial step 6: last, so the problems are under the mistakes (the review's fix)
+      if (pp) data.appendChild(pp);
       cols.appendChild(data);
     }
     cols.appendChild(planSection());     // "Plan the next class": always there; beside the tables on a wide screen, after them on a narrow one
@@ -1405,13 +1542,14 @@
     more.classList.add('t-noprint');
     linksGroup(more, state.code);
 
-    var how = h('details', { class: 'panel t-how t-noprint', id: 't-how', open: state.howOpen, ontoggle: function () { state.howOpen = how.open; } },
+    var how = h('details', { class: 'panel t-fold t-how t-noprint', id: 't-how', open: state.howOpen, ontoggle: function () { state.howOpen = how.open; } },
       h('summary', { text: 'How these totals are counted' }),
       h('ul', { class: 't-facts' },
         h('li', { text: 'A problem counts as finished when every step checks out and the answer is reached.' }),
         h('li', { text: 'It counts as not finished from the student’s first check of it. If the student finishes it later, it moves to finished. A student who leaves the class after checking stays as not finished.' }),
-        h('li', { text: 'Each mistake type counts once per problem. Mistakes in the sample work aren’t counted. A problem’s top slip shows only when it came up ' + ((state.data && state.data.slipMin) || 3) + ' or more times in that period; “Other or unclear” never does.' }),
+        h('li', { text: 'Each mistake type counts once per problem. Mistakes in the sample work aren’t counted. A problem’s top mistake shows only when it came up ' + ((state.data && state.data.slipMin) || 3) + ' or more times in that period; “Other or unclear” never does.' }),
         h('li', { text: 'Today and the last practice day are the school’s days. The last practice day is the last day with practice before today, so on a Monday it is the Friday. A count can move the next morning: a problem finished this morning leaves that day’s “not finished”.' }),
+        h('li', { text: '“How students finished” counts the finished problems the app could tell about: right the first time, a mistake fixed alone, with a hint or an example, after the full solution, or the answer with no steps. The one-week trial watches one number there: of the problems with a mistake or help, how many the student fixed alone.' }),
         h('li', { text: '“Plan the next class” is always on this page. “What to reteach tomorrow” reads the last 7 days: the mistake types that came up most, from the same counts, with “Other or unclear” left out. The warm-up link reads the last practice day.' }),
         h('li', { text: 'Only students who joined with your code are counted. Anyone with the code can join, so treat the totals as a guide, not a grade.' }),
         h('li', { text: 'If only one student practiced, these totals are that student’s. Keep this link inside your school.' })));
@@ -1464,6 +1602,11 @@
     var base = studentBase(), url = $('t-student-url'), app = $('t-student-app');
     if (url && url.getAttribute('href') !== base) { url.setAttribute('href', base); url.textContent = base; }
     if (app && app.getAttribute('href') !== base) app.setAttribute('href', base);
+    // (the review's fix) the dashboard's own foot note says what is kept, so the footer's line steps aside there; on paper
+    // the page is named "Class totals" with the day, never the class code (src/teacher.css, print)
+    var line = $('t-foot-line'), paper = $('t-paper-title');
+    if (line && line.hidden !== dash) line.hidden = dash;
+    setText(paper, dash ? 'Class totals' + (state.data && state.data.today ? ' · ' + dayWords(state.data.today) : '') : '');
     var title = (dash ? 'Class ' + state.code + ' · ' : '') + PRINT_TITLE;
     if (document.title !== title) document.title = title;
   }
@@ -1562,7 +1705,7 @@
         if (err === 'gone' || err === 'bad-link') { state.data = null; state.keyOk = false; }
       }
       state.timed = false;
-      if (same) setText($('t-updated'), updatedWords());   // nothing changed: only the "Updated" time moves
+      if (same) updatedSet();   // nothing changed: only the "Updated" time moves
       else if (timed && !state.confirm) renderQuiet();    // in place: focus, folds and a selection stay
       else if (!timed) render();
       if (!timed) announce(state.error ? 'The totals didn’t load.' : 'Totals updated.');
