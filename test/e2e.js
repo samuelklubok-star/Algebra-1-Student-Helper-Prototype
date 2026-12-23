@@ -28954,7 +28954,9 @@ async function frameChecks(browser) {
     const covered = [];
     [['the top bar', $('header.masthead')], ['the question\'s row', $('#regents:not([hidden]) .rg-bar')], ['the row of actions', $('#regents[data-phase="end"] #rg-nav')]].forEach(([k, e]) => { if (!vis(e)) return; const r = R(e), y = (Math.max(0, r.top) + Math.min(H, r.bottom)) / 2; if (r.bottom <= 2 || r.top >= H - 2) return; for (let i = 1; i <= 5; i++) { const x = document.elementFromPoint(r.left + r.width * i / 6, y); if (!x || !e.contains(x)) covered.push(k + ' under ' + (x ? x.id || x.className || x.tagName : 'nothing')); } });
     const start = $('#ss-start, #ss-keep-going');
-    return { way: $('#view-practice').getAttribute('data-way') || '', card: { l: R(card).left, w: R(card).width, t: R(card).top, b: R(card).bottom }, work: vis(work) ? { l: R(work).left, w: R(work).width, t: R(work).top } : null, joined: card !== work && vis(work), edges, cut, covered,
+    // cut in two by the window's own top or bottom: a line of work, a choice, a note, a control, a heading of the card
+    const sliced = Array.from(scope.querySelectorAll('.find-line, .choice, .mode-note, .mode__title, .mode__step, .mode__acts > *, input:not([type=radio]), textarea')).filter((e) => vis(e) && !e.closest('.sr-only') && R(e).height < 170 && ((R(e).top < -3 && R(e).bottom > 3) || (R(e).top < H - 3 && R(e).bottom > H + 3))).map((e) => (e.id || e.className) + ' ' + Math.round(R(e).top) + ' to ' + Math.round(R(e).bottom));
+    return { sliced, way: $('#view-practice').getAttribute('data-way') || '', card: { l: R(card).left, w: R(card).width, t: R(card).top, b: R(card).bottom }, work: vis(work) ? { l: R(work).left, w: R(work).width, t: R(work).top } : null, joined: card !== work && vis(work), edges, cut, covered,
       filled: Array.from(document.querySelectorAll('.view:not([hidden]) .btn--primary')).filter(vis).map((b) => ({ id: b.id, inWin: R(b).top >= 0 && R(b).bottom <= H })), start: vis(start) ? start.classList.contains('btn--primary') : null,
       side: document.documentElement.scrollWidth - W, name: vis(scope.querySelector('.mode__name')) ? scope.querySelector('.mode__name').textContent.trim() : getComputedStyle($('#problem-line'), '::before').content.replace(/"/g, '').replace(/ \/ *$/, ''), kicker: $('#problem-line').getAttribute('data-kicker'), heads: Array.from(scope.querySelectorAll('.mode__title')).filter(vis).length };
   });
@@ -29084,6 +29086,8 @@ async function frameChecks(browser) {
     ok(N + ': one filled button, whole in the window, at every stop (none while there are equal answers to pick from)', fill.length === 0, J(fill.map((x) => [x.what, x.want, x.filled])));
     const lies = stops.filter((x) => x.cut.length || x.covered.length);
     ok(N + ': nothing lies over the top bar, a stuck row or the pinned Check, and none of them leaves half a control', lies.length === 0, J(lies.map((x) => [x.what, x.cut, x.covered])));
+    const sliced = stops.filter((x) => x.sliced.length);
+    ok(N + ': no landing cuts a line, a choice, a note or a control of the card in two at the window\'s top or bottom', sliced.length === 0, J(sliced.map((x) => [x.what, x.sliced])));
     const side = stops.filter((x) => x.side > 0);
     ok(N + ': no scroll sideways at any stop', side.length === 0, J(side.map((x) => [x.what, x.side])));
     const named = stops.filter((x) => (x.name || x.kicker) !== x.label || (x.kicker === null && x.heads !== 1));

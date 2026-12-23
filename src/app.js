@@ -1978,25 +1978,25 @@
     var ih = window.innerHeight || document.documentElement.clientHeight, foot = bar ? Math.ceil(bar.getBoundingClientRect().height) : work && work.classList.contains('is-pinned') ? footCover() : 0, lo = card ? stuck('#regents:not([hidden]) .rg-bar') : topCover(), hi = ih - foot, boxes = [], keep = [], i;
     var pinned = checkOrNext(), prow = bar ? bar : pinned && foot ? pinned.closest('.check-row') || pinned : null, near = function (r) { return r.height > 1 && r.width > 1 && r.bottom > lo - 100 && r.top < hi + 100; };
     var skip = function (e) { return !e.getClientRects().length || (prow && (prow === e || prow.contains(e))) || !!e.closest('.sr-only, svg'); };
-    Array.prototype.forEach.call(host.querySelectorAll('button:not(.gl-term):not(.row-del), input, textarea, summary, .row'), function (e) {
+    Array.prototype.forEach.call(host.querySelectorAll('button:not(.gl-term):not(.row-del), input, textarea, summary, .row' + (card ? ', .find-line, .choice, .mode-note' : '')), function (e) {
       if (skip(e)) return;
       var r = e.getBoundingClientRect();
-      if (near(r) && r.height < 170) boxes.push([r.top, r.bottom, e.classList.contains('row') ? 2 : 3]);
+      if (near(r) && r.height < 170) boxes.push([r.top, r.bottom, e.classList.contains('row') || e.tagName === 'DIV' ? 2 : 3]);
     });
     // the words, line by line
     var range = document.createRange();
     Array.prototype.forEach.call(host.querySelectorAll('#problem-line, #story-line, p, h3, h4, li'), function (e) {
       if (skip(e) || e.closest('button') || e.querySelector('p, li')) return;
       range.selectNodeContents(e);
-      Array.prototype.forEach.call(range.getClientRects(), function (r) { if (near(r) && r.height < 60) boxes.push([r.top + 2, r.bottom - 2, 1]); });
+      Array.prototype.forEach.call(range.getClientRects(), function (r) { if (near(r) && r.height < 60) boxes.push([r.top + 2, r.bottom - (card ? 0 : 2), 1]); });   // (no tail of a letter at the window's top)
     });
     (must || []).forEach(function (e) { if (e && e.getClientRects().length) { var r = e.getBoundingClientRect(); if (r.top >= lo - 1 && r.bottom <= hi + 1) keep.push([r.top, r.bottom]); } });
     var cuts = function (dy) {
       var n = 0;
-      for (i = 0; i < boxes.length; i++) { var a = boxes[i][0] - dy, b = boxes[i][1] - dy; if (((lo || card) && a < lo - 1 && b > lo + 1) || (foot && a < hi - 1 && b > hi + 1)) n += boxes[i][2]; }
+      for (i = 0; i < boxes.length; i++) { var a = boxes[i][0] - dy, b = boxes[i][1] - dy; if (((lo || card) && a < lo - 1 && b > lo + 1) || ((foot || card) && a < hi - 1 && b > hi + 1)) n += boxes[i][2]; }
       return n;
     };
-    var fits = function (dy) { return keep.every(function (k) { return k[0] - dy >= lo - 1 && k[1] - dy <= hi + 1; }); };
+    var fits = function (dy) { return keep.every(function (k) { return k[0] - dy >= lo - 1 && k[1] - dy <= hi + (card && !bar ? -6 : 1); }); };
     var best = 0, least = cuts(0), y = window.pageYOffset || 0, most = document.documentElement.scrollHeight - ih - y, d;
     for (d = 1; least && d <= 90; d++) {
       [d, -d].forEach(function (dy) { if (dy <= most && dy >= -y && fits(dy)) { var c = cuts(dy); if (c < least) { least = c; best = dy; } } });
@@ -10046,7 +10046,8 @@
   function modeActs() { var row = h('div', { class: 'mode__acts' }); Array.prototype.forEach.call(arguments, function (b) { add(row, b); }); return row; }
   // Where the page lands: `from` (else the card) starts under what is pinned at the window's top and `to` (the filled
   // button, a word of feedback) ends over what is pinned at its bottom, and the page moves only as far as that takes. When
-  // the two do not fit, `to` wins, or `from` with opts.lead; opts.top brings `from` to the top even when it is in view.
+  // the two do not fit, `to` wins, or `from` with opts.lead; opts.top brings `from` to the top even when it is in view;
+  // opts.clean (a step that is drawn again whole) looks for things cut in two even when nothing had to move.
   // By the page's own arithmetic, never the browser's scroll anchoring.
   function modeCard() { var c = document.querySelector('#view-practice > #topic-body > .mode'); return c && c.getClientRects().length ? c : $('regents') && !$('regents').hidden ? $('regents') : null; }
   function modeLand(from, to, opts) {
@@ -10055,13 +10056,13 @@
     if (!card || !card.getClientRects().length || !window.scrollBy) return;
     checkLook();   // (which button is filled, before anything is measured: the session's strip over the card can change its height with it)
     stickSync();
-    var ih = window.innerHeight || document.documentElement.clientHeight, lo = Math.max(topCover(), stuck('#regents:not([hidden]) .rg-bar')) + 8, hi = ih - footCover() - 12;
+    var ih = window.innerHeight || document.documentElement.clientHeight, lo = Math.max(topCover(), stuck('#regents:not([hidden]) .rg-bar')) + 8, hi = ih - (footCover() ? footCover() + 12 : 8);
     var a = card.getBoundingClientRect().top, z = end ? end.getBoundingClientRect().bottom : a, fits = z - a <= hi - lo, dy = 0;
     if (o.top || a < lo) dy = a - lo;
     if (z - dy > hi) dy = fits || !o.lead ? z - hi : a - lo;
     if (Math.abs(dy) > 1) window.scrollBy(0, Math.round(dy));
     if ($('work') && !$('work').hidden) landClean([from || null, end]);   // (nothing cut in two by the pinned Check)
-    else if (Math.abs(dy) > 1) landClean([end], modeCard());   // (nor by the window's top, or a question's pinned row there)
+    else if (o.clean || Math.abs(dy) > 1) landClean([end], modeCard());   // (nor by the window's top, or a question's pinned row there)
     pinSoon();
   }
   // One press answers one step (the check-up's rule, qcGuard, with its wait: diagnostic.quick.pressGuardMs). A press here
@@ -10508,7 +10509,7 @@
     if (!v) { modeLand(null, modeMain(), { lead: true }); return; }
     if (v.phase === 'spot') { modeLand(el, msg || acts, { lead: true }); return; }
     if (focusSel === '#find-hint' || focusSel === '#find-keys-more') { modeLand(el, modeMain()); return; }
-    modeLand(msg && step && (msg.compareDocumentPosition(step) & 4) ? msg : step, v.phase === 'label' ? acts : modeMain());
+    modeLand(msg && step && (msg.compareDocumentPosition(step) & 4) ? msg : step, v.phase === 'label' ? acts : modeMain(), { clean: true });
   }
   // proposal 4.14: "Pick a problem" under the note shown before anything is practiced: the first topic's problems
   function fmPickProblem() {

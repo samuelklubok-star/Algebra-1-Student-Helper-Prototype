@@ -145,7 +145,7 @@ const LONG_LINES = ['4·x − 4·1 − 2(x + 3) = 0', '4x − 4 − 2(x + 3) = 0
   '4x − 2x − 4 − 6 = 0', '(4x − 2x) − (4 + 6) = 0', '2x − 4 − 6 = 0', '2x − 10 = 0', '2x = −10', 'x = −10/2', 'x = −5'];
 
 // ------------------------------------------------------------------ looks
-const H = { 390: 844, 768: 1024, 1366: 768, 1440: 900 };
+const H = { 320: 720, 390: 844, 768: 1024, 1366: 768, 1440: 900 };
 const look = (width, theme, lang, text) => ({ width, theme, lang, text: text || '', id: width + '-' + theme + '-' + lang + (text ? '-' + text : '') });
 // a look named with --looks= that a scenario does not list is made for it: "1366-light-en", "390-dark-es", and with a
 // text size from the Display panel as a fourth part, "1366-light-en-xl" (large or xl)
@@ -239,6 +239,10 @@ async function open(browser, lk, opts) {
   await page.evaluate(() => Promise.race([document.fonts.ready.then(() => true), new Promise((r) => setTimeout(() => r(false), 3000))]));
   // a text size of the Display panel: the same attribute the panel sets, and the page laid out again
   if (lk.text) { await page.evaluate((size) => { document.documentElement.setAttribute('data-text', size); window.dispatchEvent(new Event('resize')); }, lk.text); await page.waitForTimeout(250); }
+  // for a moment after a step changes the page takes no press (one press answers one step). A press that came too soon would
+  // be tried again by Playwright, which scrolls the page each time: wait for the moment to pass, so a shot shows the landing
+  const press = page.click.bind(page);
+  page.click = async (sel, o) => { await page.waitForFunction(() => !document.querySelector('.is-turning, .is-fresh')); return press(sel, o); };
   return { ctx, page, errors };
 }
 
