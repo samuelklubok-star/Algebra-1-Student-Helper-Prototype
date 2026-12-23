@@ -448,7 +448,7 @@ async function sizeChecks(browser) {
     const box = (q) => { const r = document.querySelector(q).getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)]; };
     const B = window.StepCheckBoot || {}, msg = document.getElementById('boot-msg');
     return { ready: B.ready, failed: B.failed, engine: typeof window.StepCheck, app: !!document.getElementById('row-0'), h1: vis('.masthead h1'), h1Text: document.querySelector('.masthead h1').textContent, h1Box: box('.masthead h1'),
-      check: vis('#btn-check'), work: vis('#work-title'), tabs: vis('#view-tab-practice'), lede: vis('.masthead .lede'), tools: vis('.masthead__tools') || vis('.masthead .eyebrow'), foot: vis('.foot'),
+      line: vis('#boot-line') ? document.getElementById('boot-line').textContent : '', check: vis('#btn-check'), work: vis('#work-title'), tabs: vis('#view-tab-practice'), lede: vis('.masthead .lede'), tools: vis('.masthead__tools') || vis('.masthead .eyebrow'), foot: vis('.foot'),
       msg: msg ? { text: msg.textContent, role: msg.getAttribute('role'), lang: msg.getAttribute('lang'), vis: vis('#boot-msg'), words: getComputedStyle(msg).color, back: getComputedStyle(msg).backgroundColor,
         size: parseFloat(getComputedStyle(msg.querySelector('p')).fontSize), paras: msg.querySelectorAll('p').length } : null,
       pageW: document.documentElement.scrollWidth, winW: window.innerWidth, bodyText: document.body.innerText.replace(/\s+/g, ' ').trim() };
@@ -508,21 +508,28 @@ async function sizeChecks(browser) {
     ok('size, Spanish: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
-  // --- the frame is on screen before the data is ready, and stays where it is when the app starts
+  // --- the title and "Loading…" are on screen before the data is ready, and the title stays where it is when the app starts
+  // (changed on purpose, step Q10: the whole Practice frame, tabs, empty sheet and Check, used to show here with its buttons
+  // off, and then became the check-up; now the page shows nothing it may not mean)
   for (const v of [{ name: 'desktop', viewport: { width: 1280, height: 900 } }, { name: 'phone', viewport: { width: 320, height: 640 } }]) {
     const { page, ctx, errors, sent } = await rawPage({ inits: [HOLD], viewport: v.viewport });
     await page.waitForFunction(() => window.__made > 0);
     await page.waitForTimeout(400);
     const before = await frame(page);
-    ok('size, ' + v.name + ': while the data unpacks the page shows its frame (title, tabs, the work panel and Check), not a blank page and not a message',
-      before.ready === false && before.failed === '' && !before.app && before.engine === 'undefined' && before.h1 && before.tabs && before.work && before.check && before.msg === null && before.bodyText.length > 200 && before.pageW <= before.winW, JSON.stringify(before).slice(0, 500));
+    ok('size, ' + v.name + ': while the data unpacks the page shows its title and "Loading…", and no tab, sheet, button or footer; not a blank page and not a message',
+      before.ready === false && before.failed === '' && !before.app && before.engine === 'undefined' && before.h1 && before.line === STR.en['boot-wait'] && !before.tabs && !before.work && !before.check && !before.tools && !before.foot && before.msg === null && before.bodyText === STR.en['boot-wait'] + ' ' + before.h1Text.trim() && before.pageW <= before.winW, JSON.stringify(before).slice(0, 500));
+    const mid = await page.evaluate(() => { const r = document.createRange(); r.selectNodeContents(document.getElementById('boot-line')); const b = r.getBoundingClientRect(); return [(b.left + b.right) / 2 / innerWidth, (b.top + b.bottom) / 2 / innerHeight]; });
+    ok('size, ' + v.name + ': "Loading…" sits in the middle of the window', Math.abs(mid[0] - 0.5) < 0.02 && Math.abs(mid[1] - 0.5) < 0.02, JSON.stringify(mid));
     await page.evaluate(() => window.__release());
     await page.waitForSelector('#row-0');
     await page.waitForFunction(() => window.StepCheckBoot.ready);
     const after = await frame(page);
     ok('size, ' + v.name + ': when the data is ready the app starts in that frame: the title has not moved, no message ever showed', after.ready && after.app && after.h1Text === before.h1Text &&
       // (on a phone the row over the title, with the language button and the AI pill, can wrap when the pill's words change, as it always did: the title keeps its place across, its width and its height)
-      (v.name === 'phone' ? JSON.stringify([after.h1Box[0], after.h1Box[2], after.h1Box[3]]) === JSON.stringify([before.h1Box[0], before.h1Box[2], before.h1Box[3]]) : JSON.stringify(after.h1Box) === JSON.stringify(before.h1Box)) &&
+      // (changed on purpose, step Q10: the two tabs come with this first screen, and their pill makes the bar 8 px taller than the
+      // loading frame's, so here the title sinks by half of that; on the real first screen, the check-up, there are no tabs and
+      // the title does not move at all: startChecks measures that one)
+      JSON.stringify([after.h1Box[0], after.h1Box[2], after.h1Box[3]]) === JSON.stringify([before.h1Box[0], before.h1Box[2], before.h1Box[3]]) && (v.name === 'phone' || Math.abs(after.h1Box[1] - before.h1Box[1]) <= 4) &&
       !(await page.evaluate(() => window.__msgSeen)) && after.check && after.pageW <= after.winW, JSON.stringify([before.h1Box, after.h1Box, after.pageW, after.winW]));
     await page.click('#btn-check');
     ok('size, ' + v.name + ': Check answers after the late start', (await text(page, '#feedback-body')).trim().length > 0);
@@ -590,6 +597,141 @@ async function sizeChecks(browser) {
     ok('size, server: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
     await new Promise((r) => server.close(r));
+  }
+  await startChecks(browser);
+}
+
+// ------------------------------------------------ The start of the page as a new student meets it (step Q10): the opening
+// check-up and none of the test opt-outs. Frame by frame until the first screen: only the title and one "Loading…" line,
+// never the empty sheet, dead tabs or an empty page; the engine reads a handful of problems, not a thousand; the longest
+// task stays well under the time the engine needs for all the check-up items (measured in the same page, so a slow or
+// busy machine changes both); a font host or a math.js host that never answers. Part of E2E_ONLY=size.
+async function startChecks(browser) {
+  const STR = require('../src/strings.js'), LC = require('../src/look-config.js');
+  // each frame as it is about to be painted, and how often the page asks the engine to read a problem
+  const FRAMES = '(' + (function () {
+    const vis = (e) => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
+    const list = window.__frames = [];
+    window.__reads = 0; window.__longest = 0;
+    try { new PerformanceObserver((l) => l.getEntries().forEach((e) => { window.__longest = Math.max(window.__longest, e.duration); })).observe({ type: 'longtask', buffered: true }); } catch (e) { /* no long tasks here */ }
+    let engine;
+    Object.defineProperty(window, 'StepCheck', { configurable: true, enumerable: true, get: () => engine, set: (v) => {
+      engine = v; const real = v.analyzeProblem; v.analyzeProblem = function () { window.__reads++; return real.apply(this, arguments); };
+    } });
+    const tick = () => {
+      const q = (s) => document.querySelector(s), first = vis(q('#qc-can'));
+      if (q('.page') || q('#boot-line')) list.push({ line: vis(q('#boot-line')), title: vis(q('.masthead h1')), first: first, at: q('.masthead h1') ? Math.round(q('.masthead h1').getBoundingClientRect().top) : null,
+        dead: first ? [] : ['#view-tab-practice', '#lang-toggle', '#display-toggle', '#work-title', '#btn-check', '#btn-add', '.foot'].filter((s) => vis(q(s))) });
+      if (first) { window.__readsAtFirst = window.__reads; return; }
+      if (list.length < 6000) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }).toString() + ')();';
+  async function open(o) {
+    const ctx = await browser.newContext({ viewport: o.viewport || { width: 1366, height: 768 }, colorScheme: o.dark ? 'dark' : 'light', javaScriptEnabled: o.noJs !== true });
+    const page = await ctx.newPage(), errors = [], asked = [];
+    page.setDefaultTimeout(o.timeout || 20000);
+    page.on('pageerror', (e) => errors.push(e.message));
+    let go; const gate = new Promise((r) => { go = r; });
+    await page.route('https://artifact.test/**', (r) => { if (r.request().isNavigationRequest()) asked.push(r.request().url()); return r.fulfill({ status: 200, contentType: 'text/html', body: o.html || page_html }); });
+    await page.route('https://cdn.jsdelivr.net/npm/mathjs@15.2.0/lib/browser/math.js', async (r) => {
+      if (o.holdMath) await gate; else if (o.mathMs) await new Promise((x) => setTimeout(x, o.mathMs));
+      return r.fulfill({ status: 200, contentType: 'application/javascript', headers: CDN_HEADERS, body: fs.readFileSync(MATHJS) }).catch(() => {});
+    });
+    await page.route('https://fonts.googleapis.com/**', (r) => (o.noFonts ? undefined : r.fulfill({ status: 200, contentType: 'text/css', body: '' })));
+    if (!o.noJs) { await page.addInitScript(NO_SPEECH); await page.addInitScript(FRAMES); }
+    await page.goto('https://artifact.test/' + (o.query || ''), { waitUntil: 'commit' });
+    return { page, ctx, errors, asked, go };
+  }
+  const shown = (page, q) => page.waitForSelector(q, { state: 'visible' }).then(() => true, () => false);
+
+  // --- frame by frame, and what the engine reads
+  for (const v of [{ name: 'English, 1366 px', viewport: { width: 1366, height: 768 } }, { name: 'Spanish, 390 px, dark', query: '?lang=es', viewport: { width: 390, height: 844 }, dark: true }]) {
+    const { page, ctx, errors } = await open(Object.assign({ mathMs: 600 }, v));
+    const came = await shown(page, '#qc-can');
+    const r = await page.evaluate(() => ({ n: window.__frames.length, wait: window.__frames.filter((f) => !f.first), last: window.__frames[window.__frames.length - 1], reads: window.__readsAtFirst, line: !!document.getElementById('boot-line'), cls: document.documentElement.className }));
+    const dead = Array.from(new Set([].concat.apply([], r.wait.map((f) => f.dead)))), empty = r.wait.filter((f) => !f.line).length;
+    ok('start (' + v.name + '): the check-up\'s first card comes', came);
+    ok('start (' + v.name + '): until it comes no tab, sheet, button or footer shows (' + r.wait.length + ' frames)', r.wait.length > 5 && dead.length === 0, JSON.stringify(dead));
+    ok('start (' + v.name + '): and "Loading…" stays in every one of those frames, with the title once the page has it', empty === 0 && r.wait.some((f) => f.title), empty + ' of ' + r.wait.length + ' frames without it');
+    const tops = Array.from(new Set(r.wait.filter((f) => f.title).map((f) => f.at).concat(r.last.at)));
+    ok('start (' + v.name + '): the title stands still from its first frame to the check-up', tops.length === 1 && tops[0] >= 0, JSON.stringify(tops));
+    ok('start (' + v.name + '): then nothing of the loading frame is left', !r.line && !/is-booting/.test(r.cls), r.cls);
+    ok('start (' + v.name + '): the engine read few problems before the first card (' + r.reads + '; more than 1,100 before the kinds were stored)', r.reads > 0 && r.reads <= 60, String(r.reads));
+    ok('start (' + v.name + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // --- the longest task, the best of up to five loads (one is enough on a quiet machine), against the engine reading every check-up item once in the same page
+  {
+    const got = [];
+    for (let i = 0; i < 5 && !got.some((g) => g.longest / g.all < 0.7); i++) {
+      const { page, ctx } = await open({});
+      await shown(page, '#qc-can');
+      await page.waitForTimeout(200);
+      got.push(await page.evaluate(() => {
+        const longest = window.__longest, items = window.StepCheckDiagnosticItems.items, t0 = performance.now();
+        items.forEach((it) => window.StepCheck.analyzeProblem(it.target || it.text));
+        return { longest: Math.round(longest), all: Math.round(performance.now() - t0) };
+      }));
+      await ctx.close();
+    }
+    const best = Math.min.apply(null, got.map((g) => g.longest / g.all));
+    ok('start: the longest task until the first card is well under the time the engine needs to read every check-up item (' + got.map((g) => g.longest + ' of ' + g.all + ' ms').join(', ') + ')', got.every((g) => g.longest > 0) && best < 0.7, JSON.stringify(got));
+  }
+
+  // --- a font host that never answers: the page starts all the same
+  {
+    const { page, ctx, errors } = await open({ noFonts: true, timeout: 12000 });
+    ok('start, fonts that never come: the first card comes all the same', await shown(page, '#qc-can'));
+    ok('start, fonts that never come: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+    const B = await open({});
+    await shown(B.page, '#qc-can');
+    ok('start, fonts that come: their rules are switched on for the screen', await B.page.waitForFunction(() => { const l = document.querySelector('link[rel="stylesheet"]'); return l && l.media === 'all'; }).then(() => true, () => false));
+    await B.ctx.close();
+  }
+
+  // --- math.js from a host that never answers: after the config's wait the page's own message, and a late math.js still starts it
+  {
+    const MARK = '"mathWaitMs":' + LC.boot.mathWaitMs;
+    ok('start, math.js that never comes: the built page waits as long as the config says', page_html.split(MARK).length === 2, MARK);
+    const quick = page_html.replace(MARK, '"mathWaitMs":900');
+    for (const v of [{ lang: 'en', viewport: { width: 1366, height: 768 } }, { lang: 'es', query: '?lang=es', viewport: { width: 320, height: 640 }, dark: true }]) {
+      const N = 'start, math.js that never comes (' + v.lang + ', ' + v.viewport.width + ' px)';
+      const { page, ctx, errors, asked, go } = await open(Object.assign({ html: quick, holdMath: true, timeout: 15000 }, v));
+      const came = await shown(page, '#no-math');
+      const m = came ? await page.evaluate(() => {
+        const b = document.getElementById('no-math'), btn = b.querySelector('button'), r = btn.getBoundingClientRect();
+        return { role: b.getAttribute('role'), lang: b.getAttribute('lang'), text: b.querySelector('p').textContent, btn: btn.textContent, h: r.height, on: !btn.disabled, words: document.body.innerText.replace(/\s+/g, ' ').trim(), wide: document.documentElement.scrollWidth > innerWidth, color: getComputedStyle(b).color, back: (() => { for (let e = b; e; e = e.parentElement) { const c = getComputedStyle(e).backgroundColor; if (!/^(transparent|rgba\(0, 0, 0, 0\))$/.test(c)) return c; } return 'rgb(255, 255, 255)'; })() };
+      }) : {};
+      await page.screenshot({ path: path.join(SHOTS, 'start-no-math-' + v.lang + '.png') });
+      ok(N + ': the plain message as an alert, with its button', came && m.role === 'alert' && m.lang === v.lang && m.text === STR[v.lang]['no-math'] && m.btn === STR[v.lang]['no-math-reload'] && m.on && m.h >= 40, JSON.stringify(m));
+      ok(N + ': the title and the message, nothing else, no "Loading…" beside it, no page scroll sideways', came && m.words === 'Algebra Step Checker ' + m.text + ' ' + m.btn && !m.wide, m.words);
+      ok(N + ': the message is readable', came && contrast(m.color, m.back) >= 4.5, JSON.stringify([m.color, m.back]));
+      if (came) { await page.keyboard.press('Tab'); ok(N + ': Tab goes to its button first', await page.evaluate(() => { const a = document.activeElement; return !!a && !!a.closest('#no-math'); })); }
+      go();
+      const started = await shown(page, '#qc-can');
+      ok(N + ': math.js that comes after all starts the page, and the message goes', started && !(await page.$('#no-math')) && !(await page.$('#boot-line')));
+      ok(N + ': no page errors, and the page was asked for once', errors.length === 0 && asked.length === 1, errors.concat(asked).join(' | '));
+      await ctx.close();
+    }
+    const R = await open({ html: quick, holdMath: true, timeout: 15000 });
+    if (ok('start, math.js that never comes: the message (for its button)', await shown(R.page, '#no-math')) !== false && await R.page.$('#no-math button')) {
+      await R.page.click('#no-math button', { noWaitAfter: true });
+      await R.page.waitForTimeout(800);
+    }
+    ok('start, math.js that never comes: its button loads the page again', R.asked.length === 2, String(R.asked.length));
+    R.go();
+    await R.ctx.close();
+  }
+
+  // --- a browser with no JavaScript: the frame as it always was, no "Loading…" that would never end
+  {
+    const { page, ctx } = await open({ noJs: true });
+    await page.waitForTimeout(300);
+    ok('start, no JavaScript: the title and the page\'s frame show, "Loading…" does not', await page.locator('.masthead h1').isVisible() && await page.locator('#btn-check').isVisible() && !(await page.locator('#boot-line').isVisible()));
+    await ctx.close();
   }
 }
 

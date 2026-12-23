@@ -8,6 +8,7 @@
 #boot-line[hidden] { display: none; }
 .is-booting .page > *:not(.masthead):not(.boot-msg), .is-booting .masthead .views, .is-booting .masthead .lede { display: none !important; }
 .is-booting .masthead .masthead__top { visibility: hidden; }
+@media (max-width: 39.99rem) { .is-booting .masthead .masthead__tools { display: none; } }
 </style>
 <div id="boot-line" role="status">Loading…<span aria-hidden="true"> · </span><span lang="es">Cargando…</span></div>
 <noscript><style>#boot-line { display: none; }</style></noscript>

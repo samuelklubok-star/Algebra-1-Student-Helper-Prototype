@@ -71,7 +71,8 @@ const bootCode = src('boot.js').replace('/*@@BOOT_WORDS@@*/null', () => JSON.str
 //   the colors are the tokens --desk and --ink of src/style.css; the values after the comma are those tokens' own, read
 //   from the stylesheet here, for the moment before it has arrived. Forced colors replace both
 //   the line is fixed (it takes no room, so its going moves nothing), in both languages until src/boot.js narrows it
-//   the tools of the top bar keep their room (visibility), so the bar has its height from the start
+//   the tools of the top bar keep their room (visibility), so the bar has its height from the start; on a phone they can
+//   wrap under the title when the fonts come, so there they wait with the rest and the title stays where it is
 const escHtml = (x) => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const DT = require('./scripts/design-tokens.js');
 const bootColors = (mode) => { const t = DT.theme(DT.load(), mode, 'teal'); if (!DT.isHex(t.desk) || !DT.isHex(t.ink)) throw new Error('the tokens --desk and --ink were not read from src/style.css'); return 'background: var(--desk, ' + t.desk + '); color: var(--ink, ' + t.ink + ');'; };
@@ -80,7 +81,7 @@ const bootLine = '<script>document.documentElement.className += " is-booting";</
   '#boot-line { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 50; display: flex; align-items: center; justify-content: center; gap: .4em; margin: 0; padding: 1rem; font: 1.25rem/1.4 system-ui, sans-serif; }\n' +
   '#boot-line[hidden] { display: none; }\n' +
   '.is-booting .page > *:not(.masthead):not(.boot-msg), .is-booting .masthead .views, .is-booting .masthead .lede { display: none !important; }\n' +
-  '.is-booting .masthead .masthead__top { visibility: hidden; }\n</style>\n' +
+  '.is-booting .masthead .masthead__top { visibility: hidden; }\n@media (max-width: 39.99rem) { .is-booting .masthead .masthead__tools { display: none; } }\n</style>\n' +
   '<div id="boot-line" role="status">' +
   escHtml(bootWords.wait.en) + '<span aria-hidden="true"> · </span><span lang="es">' + escHtml(bootWords.wait.es) + '</span></div>';
 function fill(template, parts) {
