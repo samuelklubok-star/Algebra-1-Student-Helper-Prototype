@@ -464,7 +464,7 @@ add({ name: 'tree-region-quadratics', screen: 'Skill tree tab', state: 'a climb 
   run: async (page) => { await showTree(page); await toHash(page, '#branch-quadratics'); await page.evaluate(() => window.scrollTo(0, 0)); } });
 add({ name: 'tree-region-progress', screen: 'Skill tree tab', state: 'a climb with done, open and locked skills (Numbers and roots, after the save code with 10 done skills)', how: 'NO_OPEN_CHECKUP; save code loaded; #branch-number',
   run: async (page) => { await loadCode(page, CODE_10); await toHash(page, '#branch-number'); await page.evaluate(() => window.scrollTo(0, 0)); } });
-add({ name: 'tree-drawer-open', focus: '#tree-details', screen: 'Skill tree tab', state: 'an open skill\'s drawer (found-integer-add-sub): its sentence, "Practice this skill", the checklist', how: 'NO_OPEN_CHECKUP; #view-tab-tree; #skill-found-integer-add-sub',
+add({ name: 'tree-drawer-open', focus: '#te-panel-title', screen: 'Skill tree tab', state: 'an open skill\'s drawer (found-integer-add-sub): its sentence, "Practice this skill", the checklist', how: 'NO_OPEN_CHECKUP; #view-tab-tree; #skill-found-integer-add-sub',
   run: async (page) => { await showTree(page); await toHash(page, '#skill-found-integer-add-sub'); await page.waitForSelector('#tree-details'); } });
 add({ name: 'tree-start-here', screen: 'Skill tree tab', state: 'after the opening check-up ("New to me" on every card): the map with "Your starting point"', how: 'the page as it opens; the check-up walked to its done screen; #qc-close ("See my tree")', opts: { openCheckup: true },
   run: async (page) => { await page.waitForSelector('#qc-can'); await checkupToDone(page); await page.click('#qc-close'); await page.waitForTimeout(400); } });

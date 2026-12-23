@@ -810,6 +810,21 @@ the Copy button on the Skill tree tab does; the code holds what it always held (
 
 **What it shows the teacher:** nothing new.
 
+## The Skill tree tab's new look (step R7, December 2026)
+
+The tab was drawn again: a "You are here" strip over the map, the world map as rows of cards, the path so far beside
+a region's rows, a shorter drawer, a card for "Regents ready". These are new pictures of what the page already had:
+the skill the student is on, XP, the streak, the rocket, today's quest, which skills are done.
+
+**What stays in memory, for the visit only:** nothing new. The strip, the cards and the rail are drawn from the
+visit's progress record and the game's numbers, as the old bar and map were. Whether "Today's quest" or "What the
+marks mean" is open is the page's own state and is gone with the visit. Nothing is stored in the browser.
+
+**What is sent:** nothing new. The tab still sends nothing by itself; the save code is shown and copied only when
+the student asks, as before.
+
+**What it shows the teacher:** nothing new. The tutor view and the map review are as they were, in English.
+
 ## Risks and what was done about them
 
 | Risk | What the prototype does | What is left |

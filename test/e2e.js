@@ -20148,6 +20148,10 @@ async function treeTrailChecks(browser) {
     ok('tree-trail, forced colors: the strip, the sheet, the Regents card and every region and skill card keep an edge; a locked skill\'s is dashed; every state keeps its word and icon; the rail\'s nodes keep an edge',
       boxes.every((b) => /^solid [1-9]/.test(b)) && m.cards.every((c) => /^(solid|dashed) [1-9]/.test(c.edge) && c.chips.length <= 1) && all.every((c) => /^(solid|dashed) [1-9]/.test(c.edge) && c.words.length === 1 && c.icon) && all.filter((c) => c.status === 'locked').every((c) => /^dashed/.test(c.edge)) &&
       await page.evaluate(() => Array.from(document.querySelectorAll('#tree-explorer .te-trail__node')).every((n) => parseFloat(getComputedStyle(n).borderTopWidth) >= 1 && getComputedStyle(n).borderTopStyle === 'solid')), JSON.stringify([boxes, all.slice(0, 2)]));
+    await show(page, '#map');
+    const folds = await page.evaluate(() => { const probe = document.createElement('div'); probe.style.cssText = 'color: Canvas; background-color: CanvasText'; document.body.appendChild(probe); const canvas = getComputedStyle(probe).color, ink = getComputedStyle(probe).backgroundColor; probe.remove();
+      return ['tree-more', 'tree-legend-box'].map((id) => { const d = document.getElementById(id), m = getComputedStyle(d.querySelector('summary'), '::before'); return { id, shown: d.getClientRects().length > 0, hidden: m.borderTopColor === canvas && m.borderBottomColor === canvas, left: m.borderLeftStyle === 'solid' && parseFloat(m.borderLeftWidth) > 0 && m.borderLeftColor === ink, edge: getComputedStyle(d).borderTopStyle + ' ' + getComputedStyle(d).borderBottomStyle }; }); });
+    ok('tree-trail, forced colors: the folds\' mark is a clean triangle (its see-through borders take the page\'s own color; they were painted and showed as a block), in the text color, and each fold has an edge all round', folds.every((x) => x.shown && x.hidden && x.left && x.edge === 'solid solid'), JSON.stringify(folds));
     ok('tree-trail, forced colors: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }

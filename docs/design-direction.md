@@ -168,6 +168,16 @@ solve's XP as a chip, the skill's pips) with the one filled Next directly under 
 session's closing screen shows the skill's pips and keeps the save code in a card. `docs/design-system.md`, "Solved,
 finished and closing", has the rules.
 
+Step R7 rebuilt the Skill tree tab (built beside the other steps, ahead of R6): a "You are here" strip over the map
+(the rocket with a near goal, XP, today's quest as a chip, one filled button, the check-up's small button, "Next on
+your path" as a button); the world map as labelled tier rows of real cards at every width, the start row first, with
+no roads; a region as a climb with rows labelled "Row n" and the path so far beside them, its columns kept when the
+drawer opens and links drawn for the picked skill only; skill cards drawn for long names with one state, one flag and
+one mark; a drawer that leads with the skill's sentence and a short checklist; "Regents ready" on a card with its
+button and switches. Where it differs from the mockup: one view at a time (the map, then a region; the mockup showed
+both side by side), the start row at the top, no lines at rest, the app's own rocket drawing, and headings on the
+heading scale in place of small capital labels. `docs/design-system.md`, "The skill tree tab", has the rules.
+
 ## What the mockup did not test, and each step must
 
 Spanish; Extra large text; forced colors; reduced motion; 320 px, 768 px and 400% zoom; the keyboard walk and the focus

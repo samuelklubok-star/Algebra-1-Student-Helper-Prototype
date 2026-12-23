@@ -1370,7 +1370,8 @@
         // climb, and its two neighbours (their names step back on a narrow screen; the buttons keep them)
         var pagerWords = function (key, name) {
           var parts = W(key, { name: '\u0001' }).split('\u0001'), cut = parts[0].lastIndexOf(':');
-          return cut > 0 ? [h('span', { text: parts[0].slice(0, cut) }), h('span', { 'class': 'te-pager__name', text: parts[0].slice(cut) + name + (parts[1] || '') })] : [h('span', { text: parts[0] + name + (parts[1] || '') })];
+          // (one box for the words, so "Before: Expressions" reads as one piece with no gap before the colon)
+          return cut > 0 ? [h('span', { 'class': 'te-pager__words' }, [parts[0].slice(0, cut), h('span', { 'class': 'te-pager__name', text: parts[0].slice(cut) + name + (parts[1] || '') })])] : [h('span', { text: parts[0] + name + (parts[1] || '') })];
         };
         els.lead.appendChild(h('button', { type: 'button', 'class': 'btn btn--ghost te-branch__back', 'data-key': 'nav-map', on: { click: function () { go('#map'); } } }, [lineIcon('map', '←'), W('tx-back-map')]));
         headBox.appendChild(h('div', { 'class': 'te-view__head' }, [

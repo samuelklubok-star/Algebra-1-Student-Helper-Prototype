@@ -6,7 +6,7 @@ switch, the Learn lines of "Today's session", a link from a teacher and the save
 35 minutes. Written for a teacher or a tester who has never used a screen reader.*
 
 **A person has to run this.** A screen reader is the program a blind student uses: it reads the page aloud and is
-driven from the keyboard or by touch. The project has automated checks for it (`test/aria/`, 22 recorded "snapshots"
+driven from the keyboard or by touch. The project has automated checks for it (`test/aria/`, 25 recorded "snapshots"
 of 8 key screens), but those only prove that each button, box and heading has the right **name**, the right **kind**
 (button, heading, list) and the right **order**. They cannot hear. Only a person can say whether the page makes sense
 by ear, whether anything is read twice or not at all, and whether you can always tell where you are.

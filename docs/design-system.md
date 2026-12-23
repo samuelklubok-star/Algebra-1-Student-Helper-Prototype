@@ -565,9 +565,10 @@ every control on the main screens and fails on one that does not, and holds the 
   `pinSync` in `src/app.js`, read on scroll and resize): at its own place the button has no strip, and the control
   under it is in full view. Lines the page scrolls to stop above it.
 - **Skill tree**: the tab's start button ("Start today's session", or "Practice this skill" under the path when there
-  is no session to offer) is the filled one; while the drawer shows a filled button ("Practice this skill", "Unlock
-  with a quick check") the tab's other filled buttons are outlined until the drawer closes (`treeLook`). "Try the
-  launch" (missions) and "Regents practice" are always outlined.
+  is no session to offer), in the "You are here" strip over the map, is the filled one; the check-up's button beside
+  it is outlined. While the drawer shows a filled button ("Practice this skill", "Unlock with a quick check") the
+  tab's other filled buttons are outlined until the drawer closes (`treeLook`). "Try the launch" (missions) and
+  "Regents practice" are always outlined.
 - **The first screen is the quick check-up** (the owner's decision of December 20, 2026): its first card on the Skill
   tree tab, "I can do this" the one filled button until step R6 makes its three answers equal, no skip and no tabs
   until its done screen, whose filled button is "Start today's session".
@@ -723,6 +724,50 @@ Rules of the coach's ladder:
   and `6-session-closing.yml` record both screens.
 - Green is the only celebration color; nothing here moves under reduced motion; a mistake never gets a sound or a
   mark; a solve's celebration shows once per finished work and a skill's once per visit (unchanged).
+
+### The skill tree tab (step R7)
+
+The tab is one column of sheets on the desk, like Practice: the "You are here" strip, the map's sheet, the Regents
+card, "Missions and tools", the save code. Its rules are in `src/tree-explorer.css` (the section "the student's Skill
+tree tab"), which uses the page's tokens and the region colors; the layout follows the page's column (`@container
+app`, in rem), so larger text gets fewer columns.
+
+- **The "You are here" strip** (`#tree-you`) sits over the map: the rocket on a sky tile, the pink "You are here"
+  pin beside the skill's name (a heading), chips (XP always; the streak, freeze days and the rocket's parts once
+  there is one; "Today's quest (n of m)", a chip that opens in place), and one near goal in words ("Next upgrade:
+  solve 2 more problems for a paint stripe."). Then the tab's **one filled button**, "Start today's session", the
+  check-up's small outlined button beside it, and "Next on your path:" with a quiet button that names the skill after
+  this one and opens it on the map. The strip names each skill once.
+- **The world map is tier rows of real cards at every width**, the start row first: "Start here", "First level",
+  "Second level", "Top level". One column on a phone, two from a 36rem page column, four from 62rem; from 75rem a
+  tier's name sits beside its row. No roads. A card has an edge, the region's tint and glyph, a progress bar with "n
+  of m done", and **one chip**: the first that applies of lit, "You are here" (filled pink, the rocket), a mission
+  ready to fly, today's quest, a mission flown, "Done" (green, a tick), "Locked" (a lock; a region with nothing open
+  yet, which also loses its tint and gets a dashed edge, like a locked skill). The order is `student.chips` in
+  `src/tree-explorer-config.js`; every word stays in the card's name.
+- **The trail** is the rail beside the tiers and beside a climb's rows: a green node and a solid green line where
+  the way is walked (every row under it is done too), the pink node where "You are here" is and a pink line into it,
+  a ring and a dotted line ahead. Words on every card say the same, so the rail is for the eye only.
+- **A skill card** is drawn for long names: the name takes two lines, then an ellipsis (the drawer and the card's
+  own name for a screen reader have it whole). It shows one state (an icon in a disc and the word), at most one flag
+  ("Your starting point", "You are here", "Next on your path", the pick's "Needs" / "Opens up") and one mark. Open
+  skills stand out: a solid violet edge and a violet disc; done is green with a tick; locked is grey and dashed; a
+  locked skill one step away is dashed violet and says "1 skill to go"; where the student is, pink.
+- **A climb** has rows labelled "Row n" from the bottom up: one column on a phone, two from 36rem, three from 62rem,
+  and **the columns stay when the drawer opens** (the picked card does not move; the sheet holds its height while it
+  is drawn again, so scroll anchoring is never needed). **Links are drawn only for the picked skill**: what it needs
+  and what it opens in this region, solid green between two done skills, pink into the skill the student is on,
+  dotted ahead; they stay until "Clear the highlight". A one-column climb draws no line: every card that is not done
+  names what it needs in words under it. At every width a screen reader hears those skills with the card's name.
+- **The drawer** leads with the skill's whole name, its state and its button, then the skill's sentence; then a
+  short checklist (one line for each thing still to do, each with a drawn mark), with what the words mean behind
+  "What these mean"; then what it needs and what it opens. A locked skill's drawer says what opens it once and shows
+  nothing that cannot be used yet.
+- **The Regents card** (`#tree-ready`) holds "Regents ready" with its bar, the "Regents practice" button under the
+  bar (still the one way in) and its two switches, together.
+- **Checks**: `test/e2e.js` `E2E_ONLY=tree-trail` (the strip, the map from 320 to 1440 px, the rail, the cards, the
+  links, the drawer, the Regents card, Spanish, Extra large text, wide letter spacing with a very long name, dark,
+  forced colors, reduced motion), and `test/tree-explorer.js` for the data the tab is drawn from.
 
 ### Surfaces: the sheet, asides and notes (no cards)
 

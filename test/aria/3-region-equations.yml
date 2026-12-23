@@ -8,8 +8,8 @@
   - heading "Equations and inequalities" [level=3]
   - paragraph: 15 skills, climbing from the bottom up. Arrow keys move between skills.
   - navigation "Regions":
-    - 'button "Before: Expressions and polynomials"': "Before : Expressions and polynomials"
-    - 'button "Next: Systems"': "Next : Systems"
+    - 'button "Before: Expressions and polynomials"'
+    - 'button "Next: Systems"'
   - paragraph: "A quick check for this region: just a few cards."
   - button "Check this region"
   - button "Not now"

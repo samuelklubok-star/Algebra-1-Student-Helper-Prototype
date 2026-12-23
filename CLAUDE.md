@@ -294,6 +294,37 @@ this one describes the layout at more length, file by file. If they disagree, th
   fills the drawer while picking in place of the page's panel and the goal box; the picker UI is `src/app.js`'s).
   "What you just practiced" on the Practice tab (`renderStrip` in `src/app.js`, `#tree-strip`) draws `miniMap()` with the
   skill lit, its region and Part 1's strip words (and, since "Used skills light up", every skill the problem used).
+  "Trail", step R7 (the tab's look; student mode only, the audit page is as it was): the student's view is drawn into
+  one frame that stays (`#te-view` > one `section`, `te-map` or `te-branch`, with `.te-top` (the way back and the
+  tools: the page's `tools()` node, then the search), `.te-zone` (a region's head, its note, the light note's slot)
+  and `.te-body` (`.te-stage`, the drawer `#te-panel`)); `renderView` holds the section's height while it is drawn
+  again, so the page never gets shorter for a moment (never rely on scroll anchoring: the browser checks turn it off).
+  The world map is tier rows of cards at every width (`studentMap`, `studentCard`: `.te-tier.te-trail` with an `h4`,
+  `button.te-card[data-unit][data-state]`, its bar, count and chips; no roads and no second list for phones), a
+  skill is `studentNode` (`.te-node` > `button.te-skill.tree-node` with `.te-skill__disc`, `__name`, `__state`,
+  `__flags`, `__marks`; then `ul.te-needs` for the skills it needs in its own region and `ul.te-chips` for other
+  regions, both shown on a one-column climb only and both the button's `aria-describedby` at every width), a climb's
+  rows are groups named "Row n" with the trail's rail, and `drawLines` draws only lit links for the student
+  (`te-line--walked` / `--here` / `--ahead`). Plain data for all of it, tested in Node: `regionState()` (done, open
+  or locked; here), `nearCount()` (a locked skill one step away), `trail()` and `trailLead()` (the rail: walked,
+  here, ahead), `linkState()`, `firstOf()`; the ONE chip a region card shows and the ONE flag and mark a skill card
+  shows follow the `student` section of `src/tree-explorer-config.js` (`chips`, `flags`, `marks`, `pageFlags`,
+  `pageMarks`: never hard-code an order in `src/tree-explorer.js` or `src/app.js`). Its styles are the last section
+  of `src/tree-explorer.css` ("the student's Skill tree tab"): the page's tokens, layout by the page's column
+  (`@container app`, in rem). `src/app.js`: the "You are here" strip over the map (`#tree-you` in `src/shell.html`:
+  `#tree-hud` filled by `renderGame` with the rocket, `#you-skill`, the chips, today's quest as the disclosure
+  `#tree-quest` and the near goal `#hud-rocket-next`; `#ss-tree`, the session's box with the tab's one filled button;
+  `#tree-you-checkup`, where `renderQuick` draws the quick check-up's resting button through `youCheckupSlot` (its
+  card `#tree-diag` shows only while a check-up screen is open; the full check-up keeps its resting card);
+  `#tree-you-path`, "Next on your path" as the button `#you-next` for the skill after `youHere()`), the Regents card
+  `#tree-ready` under the map ("Regents ready", `rgEntry`'s button and switches), "What the marks mean" in the
+  sheet's top row (`treeLegendBox`, mounted through `tools`), and the drawer's order in `renderTreeDetails` (the
+  skill's sentence first, `#tree-marks`, the checklist `.tree-checks` of `.tree-check` items, the words' meaning
+  behind `details.tree-key`). Tested by `test/tree-explorer.js` and `test/e2e.js` (`E2E_ONLY=tree-trail`, 77 checks:
+  the strip, the map from 320 to 1440 px, the rail, the cards, links for the pick only, the columns kept when the
+  drawer opens, the drawer, the Regents card, a phone's words, Spanish, Extra large text, wide letter spacing with a
+  very long name, dark, forced colors, reduced motion, nothing stored or sent). `docs/design-system.md`, "The skill
+  tree tab", has the rules.
 - `scripts/tree-explorer-data.js` – builds the explorer's one data blob from the real files (read only): the map, Spanish
   names, branch names, every bank and pool problem with its skills and planted mistake (a hand-written problem's is the
   one the engine names on its sample, worked out here so the page needs no math.js), the catalog labels, per-skill counts
@@ -1703,7 +1734,7 @@ this one describes the layout at more length, file by file. If they disagree, th
   the same solves inside and outside a session giving the same save code, XP, teacher rows and five-field class
   messages, Spanish, 320 px, dark, forced colors, nothing stored or sent).
 - `test/aria/`, screen readers (six improvements, Part 4, item 7b; `test/e2e.js` section 4ac, `E2E_ONLY=aria`, about 15
-  seconds): 24 YAML files (step R5 added `1-solved`, the solved band, and `6-session-closing`), one per snapshot, named for its flow (1 type a problem and check it, 2 the hint ladder, 3 the
+  seconds): 25 YAML files (step R5 added `1-solved`, the solved band, and `6-session-closing`; step R7 added `3-you-are-here`, the strip over the map, and recorded flow 3 again), one per snapshot, named for its flow (1 type a problem and check it, 2 the hint ladder, 3 the
   tree's world map and one region, 4 a quick check-up card and its question, 5 "Find the mistake", 6 "Today's
   session", 7 a Regents-format question, 8 the teacher's card). Each is `locator.ariaSnapshot()` of the smallest region
   that holds the flow (plain Playwright; no `@playwright/test`), on a page with a fixed run of random numbers and a
@@ -2071,7 +2102,7 @@ npm run check        # build + engine tests + browser tests
 npm run test:e2e                               # build + browser tests only (about 15 minutes)
 E2E_ONLY=find node test/e2e.js                 # one browser section alone, after a build. The names: aria, both,
                      # asking, cardcode, classes, explorer, find, lost, gloss, handoff, natural, own, pacing, quick, regents, review, school, links, links-plus, print, print-more, reteach, brief, regents-day, save-line, learn, small, selfhost, guess, keep, regents-link, measure, session, size, speak, used, win,
-                     # usedcredit, fixes and fixes-…, look-…, feel-1-1 to feel-1-5, feel-2-1 to feel-2-5, feel-3-1
+                     # usedcredit, tree-trail, fixes and fixes-…, look-…, feel-1-1 to feel-1-5, feel-2-1 to feel-2-5, feel-3-1
                      # to feel-3-4, feel-4-1 to feel-4-15, dec-1, dec-3, dec-6, dec-7, dec-9 (the E2E_ONLY === lines near the end of
                      # test/e2e.js are the list)
 E2E_ONLY=aria node test/e2e.js                 # the screen-reader snapshots alone (test/aria/)
