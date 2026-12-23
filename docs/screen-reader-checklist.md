@@ -6,7 +6,7 @@ switch, the Learn lines of "Today's session", a link from a teacher and the save
 35 minutes. Written for a teacher or a tester who has never used a screen reader.*
 
 **A person has to run this.** A screen reader is the program a blind student uses: it reads the page aloud and is
-driven from the keyboard or by touch. The project has automated checks for it (`test/aria/`, 22 recorded "snapshots"
+driven from the keyboard or by touch. The project has automated checks for it (`test/aria/`, 25 recorded "snapshots"
 of 8 key screens), but those only prove that each button, box and heading has the right **name**, the right **kind**
 (button, heading, list) and the right **order**. They cannot hear. Only a person can say whether the page makes sense
 by ear, whether anything is read twice or not at all, and whether you can always tell where you are.
@@ -148,18 +148,19 @@ solved problem.)
 | 5.4 | When you have the slip line, read on. | The list of lines again, now plain text, with the slip line marked in words (**first slip**). Then the heading **What happened on line n?** and three choices, each a button with a sentence. | ☐ | |
 | 5.5 | Press **Stop for now**. | You are back on the list of skills, on its heading. | ☐ | |
 
-### Flow 3: the skill tree's world map and one region (2 minutes)
+### Flow 3: the skill tree's world map and one region (3 minutes)
 
-Snapshots: `3-world-map.yml`, `3-region-equations.yml`.
+Snapshots: `3-you-are-here.yml`, `3-world-map.yml`, `3-region-equations.yml`.
 
 | # | Do | You should hear | OK? | Notes |
 |---|---|---|---|---|
 | 3.1 | At the top of the page, move to the two big tabs and press **Skill tree**. | **Practice** and **Skill tree**, each a "tab"; **Skill tree** is now "selected". | ☐ | |
-| 3.2 | Jump to the heading **World map**. | **World map**, then **Tap a region to climb it. Every region builds on Ground work.** | ☐ | |
-| 3.3 | Move through the regions. | Eleven buttons. Each says its name, how much is done, and what pressing it does, for example **Ground work (grades 6–8). 0 of 21 done. You are here. … Open this region. Everything starts here.** and **Numbers and roots. 0 of 7 done. Open this region.** | ☐ | |
-| 3.4 | Press **Equations and inequalities**. | You land on a skill of that region. Its button says its name and its state in words, for example **Solve a two-step linear equation. Locked.** | ☐ | |
-| 3.5 | Read the region from its top. | Three buttons to move around (**World map**, **Before: Expressions and polynomials**, **Next: Systems**; their arrows are icons a screen reader skips), the heading **Equations and inequalities**, **15 skills, climbing from the bottom up. …**, then the skills. Under some skills a short list **Needs from other regions**. | ☐ | |
-| 3.6 | Press **World map**. | You are back on the map, on the region you came from. | ☐ | |
+| 3.2 | Read on from the tabs. | A part named **Your rocket and score**: a picture of the rocket whose name says its parts and launches, **Start here today**, then a heading with one skill's name, **0 XP**, and **Today’s quest**, which opens and closes like a button (its count is on it). Then **Start today’s session**, the group **Quick check-up** with **Find where I start**, and one button that starts with **Next on your path:** and names another skill. (Once you have checked a problem, or after a check-up, it says **You are here** in place of **Start here today**.) | ☐ | |
+| 3.3 | Jump to the heading **World map**. | **World map**, then **What the marks mean** (it opens a short list), the search box **Find a skill**, and four more headings, one for each level: **Start here**, **First level**, **Second level**, **Top level**. | ☐ | |
+| 3.4 | Move through the regions. | Eleven buttons, under their level. Each says its name, how much is done, where it stands and what pressing it does, for example **Ground work (grades 6–8). 0 of 21 done. Start here today. … Open this region. Everything starts here.** and **Numbers and roots. 0 of 7 done. Locked. Open this region.** | ☐ | |
+| 3.5 | Press **Equations and inequalities**. | You land on a skill of that region. Its button says its name and its state in words, for example **Solve a two-step linear equation. Locked.**, and then, as its description, what it needs: **Needs:** and a skill's name, with its region when that skill is in another one. | ☐ | |
+| 3.6 | Read the region from its top. | The button **World map**, **What the marks mean**, **Find a skill**, the heading **Equations and inequalities**, **15 skills. Start at the top and work your way down. Arrow keys move between skills.**, two buttons in a part named **Regions** (**Before: Expressions and polynomials**, **Next: Systems**; their arrows are icons a screen reader skips), **Opens after 3 skills. Start with:** and a button with a skill's name (only while nothing in the region can be practiced yet), a short offer that may come after a region is opened from the map (**Check this region**, **Not now**), **Pick a skill to see what it needs first and what it opens up.**, then the skills in groups named **Row 1** to **Row 4** (the number is not on the screen). | ☐ | |
+| 3.7 | Press **World map**. | You are back on the map, on the region you came from. | ☐ | |
 
 ### Flow 4: the quick check-up (3 minutes)
 
@@ -300,8 +301,6 @@ get in each other's way. Do this once with the screen reader **on**, in English.
 
 These were found by reading the recorded snapshots, and need a design decision before they change:
 
-- **A region lists its hardest skill first.** The page says "climbing from the bottom up", but a screen reader reads
-  from the top of the screen, so it reaches the first skill to learn last.
 - **A worked example reads its tags into the sentence**: "Move Undo adding or subtracting", "Why 7 was taken away, so
   add 7 to both sides." A pause or a colon after "Move" and "Why" would help.
 - **In Regents practice the feedback for a choice can be heard twice** when you read down the page: once where it is

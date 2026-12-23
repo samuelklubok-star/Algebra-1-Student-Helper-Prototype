@@ -7,10 +7,12 @@
  * (src/review.js does): it only says WHETHER the review step happens and how many questions it gets.
  *
  * Where to start
- *   target({ startHere, path, statusOf }) -> skill id | null
- *       the first starting-point skill of the check-up that is not done (ids or { id }), else the next skill on the
- *       path; only a skill whose status is in session.targetStatuses (open or working on it; never done, ready for a
- *       refresh, locked or coming soon). null: no session is offered.  targetSource(same) -> 'start-here' | 'path' | null.
+ *   target({ startHere, worked, path, statusOf }) -> skill id | null
+ *       the first starting-point skill of the check-up that is not done (ids or { id }), else the skill last worked on
+ *       this visit (worked: the last one first), else the next skill on the path (step R7: the page's one answer to
+ *       "where is the student", src/app.js youNow); only a skill whose status is in session.targetStatuses (open or working on it; never done, ready for a
+ *       refresh, locked or coming soon). null: no session is offered.  targetSource(same) -> 'start-here' | 'worked' | 'path'
+ *       | null.
  *   primary({ doneCount, codeLoaded, checkup, target }) -> 'session' | null
  *       one primary start button per tab: the session, for a new student too (null when `target` is given and empty).
  *       The check-up is optional (the owner's choice, November 2026): it is never a tab's start button, whatever `checkup`,
@@ -165,7 +167,8 @@
   function targetInfo(o, opts) {
     o = o || {};
     var R = rules(opts), statusOf = typeof o.statusOf === 'function' ? o.statusOf : null;
-    var lists = [['start-here', o.startHere], ['path', o.path]], i, j;
+    // (worked: the skills worked on this visit, the last one first: between the check-up and the path)
+    var lists = [['start-here', o.startHere], ['worked', o.worked], ['path', o.path]], i, j;
     for (i = 0; i < lists.length; i++) {
       var list = isArr(lists[i][1]) ? lists[i][1] : [];
       for (j = 0; j < list.length; j++) {
