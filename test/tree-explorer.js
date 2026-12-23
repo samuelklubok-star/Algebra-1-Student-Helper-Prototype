@@ -324,6 +324,51 @@ const byId = Object.fromEntries(SKILLS.map((s) => [s.id, s]));
   ok(off.total === on.total - off.hidden, 'student: a hidden skill is not counted in "done of total"');
   const full = TE.studentRegion(P, R0, 'quadratics', false);
   ok(full.hidden === 0 && [].concat(...full.rows).length === P.regions.quadratics.skills.length, 'student: on the real map nothing is hidden');
+  // ---- "Trail", step R7: what the student's map and climbs are drawn from, as plain data
+  {
+    // a region's state: locked while no skill in it can be practiced, open, done when every skill is; "here" once
+    const rs0 = P.units.map((u) => TE.regionState(P, R0, u, false));
+    ok(rs0.filter((r) => r.here).map((r) => r.unit).join() === R0.hereUnit && rs0.every((r) => r.done === R0.counts[r.unit].done && r.total === R0.counts[r.unit].total),
+      'R7 regionState: one region holds "You are here"; its counts are the page\'s');
+    ok(rs0.every((r) => r.state === (P.regions[r.unit].skills.some((id) => R0.status[id] !== 'locked') ? 'open' : 'locked')) && rs0.find((r) => r.unit === 'foundations').state === 'open' && rs0.filter((r) => r.state === 'locked').length >= 5,
+      'R7 regionState: a new student has Ground work open and the regions with nothing open yet locked (' + rs0.filter((r) => r.state === 'locked').length + ')');
+    const allDone = TE.realStates(P, { status: (id) => (P.skills[id].unit === 'number' ? 'done' : statusOf(id)), next });
+    ok(TE.regionState(P, allDone, 'number', false).state === 'done' && TE.regionState(P, allDone, 'number', false).done === P.regions.number.skills.length, 'R7 regionState: every skill done is a done region');
+    const oneRefresh = TE.realStates(P, { status: (id) => (id === P.regions.quadratics.skills[0] ? 'refresh' : P.skills[id].unit === 'quadratics' ? 'locked' : statusOf(id)), next });
+    ok(TE.regionState(P, oneRefresh, 'quadratics', false).state === 'open', 'R7 regionState: a skill ready for a refresh keeps its region open');
+    ok(TE.regionState(P, R0, 'nowhere', false) === null && TE.regionState(P, null, 'foundations', false).state === 'open', 'R7 regionState: no such region is null; with no states (the audit page) a region is open');
+    ok(TE.regionState(trimmed, tst, 'statistics', false).total === off.total && TE.regionState(trimmed, tst, 'statistics', true).total === on.total, 'R7 regionState: coming soon follows its switch');
+    // nearCount: a locked skill whose every missing prerequisite can be practiced now is that many skills away
+    const locked = P.ids.filter((id) => R0.status[id] === 'locked');
+    const wantNear = (S, id) => { const left = P.skills[id].prereqs.filter((p) => S.status[p] !== 'done' && S.status[p] !== 'refresh' && S.status[p] !== 'soon'); return S.status[id] === 'locked' && left.length && left.every((p) => S.status[p] === 'open' || S.status[p] === 'working') ? left.length : 0; };
+    ok(locked.length > 100 && P.ids.every((id) => TE.nearCount(P, R0, id) === wantNear(R0, id)), 'R7 nearCount: every skill of a new student (' + locked.filter((id) => TE.nearCount(P, R0, id) > 0).length + ' locked skills are one step away)');
+    ok(P.ids.filter((id) => R0.status[id] !== 'locked').every((id) => TE.nearCount(P, R0, id) === 0) && TE.nearCount(P, null, locked[0]) === 0 && TE.nearCount(P, R0, 'nope') === 0, 'R7 nearCount: 0 for a skill that is not locked, with no states, for no skill');
+    const deep = locked.find((id) => P.skills[id].prereqs.some((p) => R0.status[p] === 'locked'));
+    ok(!!deep && TE.nearCount(P, R0, deep) === 0, 'R7 nearCount: 0 when a skill it needs is itself locked (' + deep + ')');
+    ok(P.ids.every((id) => TE.nearCount(P, R1, id) === wantNear(R1, id)) && locked.some((id) => TE.nearCount(P, R1, id) !== TE.nearCount(P, R0, id)), 'R7 nearCount: a done prerequisite is not counted (it moves after one skill is done)');
+    // trail: rows from the bottom up; walked only while every row under it is done too; "here" wins; an empty row is never walked
+    const T = (rows, here, done) => TE.trail(rows, here, (x) => done.indexOf(x) >= 0).join();
+    ok(T([['a', 'b'], ['c'], ['d']], 'c', ['a', 'b']) === 'walked,here,ahead', 'R7 trail: walked, here, ahead');
+    ok(T([['a', 'b'], ['c'], ['d']], 'd', ['a', 'c']) === 'ahead,ahead,here', 'R7 trail: a row over one that is not done is not walked, even when it is done itself');
+    ok(T([['a'], ['b'], ['c']], null, ['a', 'b', 'c']) === 'walked,walked,walked' && T([['a'], ['b']], undefined, []) === 'ahead,ahead', 'R7 trail: all walked; nothing walked');
+    ok(T([['a'], [], ['c']], null, ['a', 'c']) === 'walked,ahead,walked' && T([['a']], 'a', ['a']) === 'here', 'R7 trail: an empty row is never walked and breaks nothing; "here" wins over walked');
+    ok(TE.trailLead(['walked', 'walked', 'ahead'], 0, 1) === 'walked' && TE.trailLead(['walked', 'here', 'ahead'], 0, 1) === 'here' && TE.trailLead(['walked', 'here', 'ahead'], 1, 2) === 'ahead' && TE.trailLead(['ahead', 'here'], 0, 1) === 'ahead',
+      'R7 trailLead: the piece of the rail to the next row is walked, pink up to "You are here", or dotted');
+    // linkState: how a lit link is drawn
+    const LS = { status: { a: 'done', b: 'done', c: 'working', d: 'open', e: 'refresh', f: 'locked' }, here: 'd' };
+    ok(TE.linkState(LS, 'a', 'b') === 'walked' && TE.linkState(LS, 'a', 'e') === 'walked' && TE.linkState(LS, 'a', 'c') === 'here' && TE.linkState(LS, 'e', 'd') === 'here' && TE.linkState(LS, 'a', 'f') === 'ahead' &&
+      TE.linkState(LS, 'd', 'f') === 'ahead' && TE.linkState(LS, 'c', 'b') === 'ahead' && TE.linkState(null, 'a', 'b') === 'ahead', 'R7 linkState: walked (both done), here (done, then where the student is or works), else ahead');
+    // the ONE chip, flag and mark a card shows: the first of the config's list that applies
+    const SC = CFG.student;
+    ok(TE.firstOf(['a', 'b', 'c'], { b: 1, c: 1 }) === 'b' && TE.firstOf(['a'], {}) === null && TE.firstOf(null, { a: 1 }) === null, 'R7 firstOf: the first key that applies, or null');
+    ok(SC.chips.indexOf('here') < SC.chips.indexOf('quest') && SC.chips.indexOf('here') < SC.chips.indexOf('done') && SC.chips.indexOf('done') < SC.chips.indexOf('locked') && new Set(SC.chips).size === SC.chips.length,
+      'R7 config: a region card\'s chip order puts "You are here" before the quest, done and locked, each once');
+    ok(SC.flags.indexOf('start') < SC.flags.indexOf('here') && SC.flags.indexOf('here') < SC.flags.indexOf('next') && SC.flags[0] === 'used' && new Set(SC.flags).size === SC.flags.length && new Set(SC.marks).size === SC.marks.length,
+      'R7 config: a skill card\'s flag order (the picker\'s "used", the pick\'s role, the starting point, "You are here", next) and its marks, each once');
+    ok(Object.keys(SC.pageFlags).every((k) => SC.flags.indexOf(SC.pageFlags[k]) >= 0) && Object.keys(SC.pageMarks).every((k) => SC.marks.indexOf(SC.pageMarks[k]) >= 0), 'R7 config: every mark the page adds has a place in the order');
+    ['tx-row', 'tx-near-one', 'tx-near', 'tree-key-sum'].forEach((k) => ok(['en', 'es'].every((lang) => typeof STR[lang][k] === 'string' && STR[lang][k].length > 0 && !/wrong|incorrect|failed/i.test(STR[lang][k])), 'R7 words: ' + k + ' in both languages'));
+    ok(['en', 'es'].every((lang) => STR[lang]['tx-row'].indexOf('{n}') >= 0 && STR[lang]['tx-near'].indexOf('{n}') >= 0 && STR[lang]['tx-near-one'].indexOf('{n}') < 0), 'R7 words: the row and "skills to go" carry their number');
+  }
   // hash links: only the tree's own
   ok(TE.parseHash(P, '#map', true).view === 'map' && TE.parseHash(P, '#branch-quadratics', true).unit === 'quadratics' && TE.parseHash(P, '#skill-lin-distribute', true).skill === 'lin-distribute',
     'student: #map, #branch-…, #skill-… name a view');

@@ -1871,9 +1871,16 @@ async function quickChecks(browser) {
   {
     const { page, ctx, errors } = await newPage(browser, { mode: 'quick' });
     await qcOpen(page);
-    const intro = await text(page, '#tree-diag');
+    // ("Trail", step R7, changed on purpose: at rest the check-up is a small outlined button in the "You are here" strip,
+    // #tree-you-checkup, a group named "Quick check-up"; its card, #tree-diag, is away until a check-up screen opens)
+    const intro = await text(page, '#tree-you-checkup');
+    const rest = await page.evaluate(() => { const g = document.getElementById('tree-you-checkup'), b = document.getElementById('qc-start'), s = document.getElementById('ss-start-tree'), r = (e) => e.getBoundingClientRect();
+      return { card: document.getElementById('tree-diag').hidden, group: g.getAttribute('role') + ':' + g.getAttribute('aria-label'), inStrip: document.getElementById('tree-you').contains(b), outlined: /btn--ghost/.test(b.className) && !/btn--primary/.test(b.className),
+        h: Math.round(r(b).height), after: !!(s.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) && (r(b).top >= r(s).bottom - 1 || r(b).left >= r(s).right - 1), desc: b.getAttribute('aria-describedby'), noteTall: Math.round(r(document.getElementById('qc-start-note')).height) }; });
+    ok('quick (R7): at rest the check-up is one outlined button in the strip, after the filled "Start today\'s session" on the screen and in the page, 44 px or more tall, in a group named "Quick check-up"; its card is away',
+      rest.card && rest.group === 'group:Quick check-up' && rest.inStrip && rest.outlined && rest.h >= 44 && rest.after && rest.desc === 'qc-start-note', JSON.stringify(rest));
     // (since December 20, 2026 the note says "A few quick cards." and never a number of minutes: "not like a standardized test")
-    ok('quick: the intro says what it is for and that it is short (the note under its optional button, no minutes), never "test"', intro.includes('Quick check-up') && !intro.includes('Show what you already know') /* (second pass: the intro is cut; the button says it) */ && intro.includes('Find where I start') &&
+    ok('quick: the intro says what it is for and that it is short (the note that describes its optional button, no minutes), never "test"', intro.includes('Quick check-up') && !intro.includes('Show what you already know') /* (second pass: the intro is cut; the button says it) */ && intro.includes('Find where I start') &&
       intro.includes('A few quick cards.') && !/minute/i.test(intro) && !/New here/.test(intro) && !/\btest\b|\bscore\b/i.test(intro), intro);
     await page.focus('#qc-start');
     await page.keyboard.press('Enter');
@@ -1965,7 +1972,9 @@ async function quickChecks(browser) {
     await page.click('#qc-stop');
     ok('quick: Stop for now: the done screen, with Keep going and Start here', !!(await page.$('#qc-done')) && !!(await page.$('#qc-resume')) && !!(await page.$('#qc-go')) && (await page.evaluate(() => document.activeElement.id)) === 'qc-done');
     await page.click('#qc-close');
-    ok('quick: after closing the done screen, "Keep going" is still there for the visit', !!(await page.$('#qc-resume')) && (await text(page, '#tree-diag')).includes('You can keep going any time during this visit.'));
+    // (R7: in the strip, beside the check-up's own button, with the line that says so shown)
+    ok('quick: after closing the done screen, "Keep going" is still there for the visit', !!(await page.$('#tree-you-checkup #qc-resume')) && (await text(page, '#tree-you-checkup')).includes('You can keep going any time during this visit.') &&
+      await page.evaluate(() => Array.from(document.querySelectorAll('#tree-you-checkup > p')).some((p) => /keep going any time/.test(p.textContent) && p.getBoundingClientRect().height > 10)));
     await page.click('#qc-resume');
     const kg = await qcScreen(page);
     ok('quick: Keep going: the next card, never the one stopped on', (kg.kind === 'card' || kg.kind === 'end') && kg.n !== nBefore && kg.skill !== sc.skill, JSON.stringify([sc, kg]));
@@ -2009,9 +2018,11 @@ async function quickChecks(browser) {
     await p2.click('#qc-close');
     const starts = await p2.evaluate(() => Array.from(document.querySelectorAll('[data-start-here]')).map((b) => ({ id: b.dataset.id, st: b.dataset.status, label: b.getAttribute('aria-label') })));
     ok('quick: Start here on the tree, in words, never on a locked skill, at most 3', starts.length >= 1 && starts.length <= 3 && starts.every((x) => (x.st === 'open' || x.st === 'working') && /Your starting point\. A good place to start\./.test(x.label)), JSON.stringify(starts));
-    const hudNext = await p2.$eval('.hud-next', (e) => e.textContent).catch(() => '');
+    // (R7, changed on purpose: the strip names the first Start here skill once, as "You are here"; "Next on your path"
+    // is the skill after it)
+    const hudHere = await p2.$eval('#you-skill', (e) => e.textContent).catch(() => ''), hudNext = await p2.$eval('.hud-next', (e) => e.textContent).catch(() => '');
     const firstName = starts.length ? await p2.$eval('[data-start-here] .tree-node__name', (e) => e.textContent) : '';
-    ok('quick: "Next on your path" is the first Start here skill', !!firstName && hudNext.includes(firstName), hudNext + ' / ' + firstName);
+    ok('quick: the strip\'s "You are here" is the first Start here skill, and "Next on your path" names another', !!firstName && hudHere === firstName && !hudNext.includes(firstName), hudHere + ' / ' + hudNext + ' / ' + firstName);
     const here = await p2.evaluate(() => { location.hash = '#map'; return true; }).then(() => p2.waitForSelector('[data-here="true"]')).then(() => p2.$eval('[data-here="true"]', (e) => e.closest('[data-unit]').dataset.unit)).catch(() => null);
     ok('quick: "You are here" on the world map is the first Start here skill\'s region', !!here && starts.length && SKILL_UNIT[starts[0].id] === here, here + ' / ' + JSON.stringify(starts[0]));
     // the node panel: "Checked once in the check-up" on a skill the check-up found
@@ -2110,8 +2121,8 @@ async function quickChecks(browser) {
   {
     const { page, ctx, errors } = await newPage(browser, { mode: 'quick', viewport: { width: 320, height: 700 }, query: '?lang=es' });
     await qcOpen(page);
-    ok('quick, Spanish: the intro', !(await text(page, '#tree-diag')).includes('Muestra lo que ya sabes para avanzar más rápido.') && (await text(page, '#tree-diag')).includes('Ver dónde empiezo') && (await text(page, '#tree-diag')).includes(require('../src/strings.js').es['qc-optional-note']) &&
-      !/prueba|examen|puntaje|calificación/i.test(await text(page, '#tree-diag')), await text(page, '#tree-diag'));
+    ok('quick, Spanish: the intro', !(await text(page, '#tree-you-checkup')).includes('Muestra lo que ya sabes para avanzar más rápido.') && (await text(page, '#tree-you-checkup')).includes('Ver dónde empiezo') && (await text(page, '#tree-you-checkup')).includes(require('../src/strings.js').es['qc-optional-note']) &&
+      !/prueba|examen|puntaje|calificación/i.test(await text(page, '#tree-you-checkup')) && await page.$eval('#tree-you-checkup', (g) => g.getAttribute('aria-label') === 'Chequeo rápido'), await text(page, '#tree-you-checkup'));
     await page.click('#qc-start');
     const es = await page.$$eval('.qc-choices button', (bs) => bs.map((b) => b.textContent.replace(/^\W+/, '')));
     ok('quick, Spanish: Sé hacerlo, No sé bien, Es nuevo para mí', es.join('|') === 'Sé hacerlo|No sé bien|Es nuevo para mí', es.join('|'));
@@ -2493,9 +2504,14 @@ async function findChecks(browser) {
     await page.waitForSelector('#find[data-phase="list"][data-ready="true"]');
     let v = await view(page);
     ok('find: its own Practice topic; before any practice it shows a kind line and no skill, and the sheet is put away', v.skills.length === 0 && v.note === STR.en['find-none-yet'] && v.sheetHidden && v.text.includes(STR.en['find-lede']), JSON.stringify(v));
+    // ("Trail", step R7, changed on purpose, finding skill-tree-8: a locked skill that was not practiced has no box that
+    // only says "not yet"; an open one keeps the kind line)
     await treeOpen(page, 'lin-two-step');
+    ok('find (R7): a locked skill that was not practiced has no "Find the mistake" box in its drawer', (await page.$eval('.tree-node[data-id="lin-two-step"]', (b) => b.dataset.status)) === 'locked' && !(await page.$('#tree-find')) && FND.has('lin-two-step', { es: STR.es.mistakes }));
+    await page.keyboard.press('Escape');
+    await treeOpen(page, 'found-term-meaning');
     let box = await page.evaluate(() => { const b = document.getElementById('tree-find'); return b ? { find: b.dataset.find, text: b.textContent, btn: !!b.querySelector('button') } : null; });
-    ok('find: a skill not practiced yet has a kind line in its drawer and no button', !!box && box.find === 'wait' && !box.btn && box.text.includes(STR.en['find-tree-wait']), JSON.stringify(box));
+    ok('find: an open skill not practiced yet has a kind line in its drawer and no button', !!box && box.find === 'wait' && !box.btn && box.text.includes(STR.en['find-tree-wait']), JSON.stringify(box));
     await page.keyboard.press('Escape');
     await treeOpen(page, 'found-integer-add-sub');
     ok('find: a skill with no item to offer has no "Find the mistake" box at all', !(await page.$('#tree-find')) && !FND.has('found-integer-add-sub', { es: STR.es.mistakes }));
@@ -5563,7 +5579,7 @@ async function sessionChecks(browser) {
   // note, never "Run the quick check-up again" / "You can run it again." ("again" waits until it was really taken: A)
   {
     const offerOf = (page) => page.evaluate(() => {
-      const $ = (id) => document.getElementById(id), d = $('tree-diag'), qs = $('qc-start');
+      const $ = (id) => document.getElementById(id), d = $('tree-you-checkup') /* (R7: at rest the check-up's words are in the strip's group, #tree-you-checkup) */, qs = $('qc-start');
       return { practice: ($('ss-checkup') || {}).textContent || null, practiceNote: ($('ss-checkup-note') || {}).textContent || null, practiceCls: ($('ss-checkup') || {}).className || '',
         tree: qs ? qs.textContent : null, treeNote: ($('qc-start-note') || {}).textContent || null, treeCls: qs ? qs.className : '', title: (d.querySelector('h3') || {}).textContent || null, card: d.textContent };
     });
@@ -5622,7 +5638,7 @@ async function sessionChecks(browser) {
     await page.click('#view-tab-tree');
     const tr0 = await page.evaluate(() => { const qs = document.getElementById('qc-start'), tb = document.getElementById('ss-tree');
       return { box: tb.hidden, after: !!(tb.compareDocumentPosition(document.getElementById('tree-diag')) & Node.DOCUMENT_POSITION_PRECEDING), target: (document.getElementById('ss-tree-note') || { dataset: {} }).dataset.skill, btn: (document.getElementById('ss-start-tree') || {}).textContent,
-        title: document.querySelector('#tree-diag h3').textContent, intro: (document.querySelector('#tree-diag h3 + p') || {}).textContent || null, qc: qs.className, words: qs.textContent, desc: qs.getAttribute('aria-describedby'), note: (document.getElementById('qc-start-note') || {}).textContent || null,
+        title: document.querySelector('#tree-you-checkup h3').textContent /* (R7: at rest the check-up's words are in the strip's group, #tree-you-checkup) */, intro: (document.querySelector('#tree-you-checkup h3 + p') || {}).textContent || null, qc: qs.className, words: qs.textContent, desc: qs.getAttribute('aria-describedby'), note: (document.getElementById('qc-start-note') || {}).textContent || null,
         hud: !!document.getElementById('hud-practice'), pathGo: (document.getElementById('ss-path-go') || {}).className || '', questGo: (document.getElementById('ss-quest-go') || {}).className || '' }; });
     ok('session, new student: the world map\'s one primary start button is "Start today\'s session" (on the same skill), right after the check-up card (the tab\'s order is kept)', (await primaries(page, 'tree')).join() === 'ss-start-tree' && !tr0.box && tr0.after && tr0.btn.includes(STR.en['ss-start']) && tr0.target === target0, JSON.stringify(tr0) + (await primaries(page, 'tree')));
     ok('session, new student: the tree\'s check-up card says "Quick check-up" (not "New here?"); its button is outlined and labelled optional, with the minutes in its note', tr0.title === STR.en['qc-title'] && tr0.intro === null /* (second pass: the intro is cut; the button says it) */ && /btn--ghost/.test(tr0.qc) && !/btn--primary/.test(tr0.qc) &&
@@ -5648,13 +5664,14 @@ async function sessionChecks(browser) {
       !done.text.includes('Start here') && (await primaries(page, 'tree')).join() === 'qc-go' && done.treeBox, JSON.stringify(done) + (await primaries(page, 'tree')));
     await page.click('#qc-close');
     const tree1 = await page.evaluate(() => ({ box: document.getElementById('ss-tree').hidden, note: (document.getElementById('ss-tree-note') || {}).textContent, target: (document.getElementById('ss-tree-note') || { dataset: {} }).dataset.skill, btn: (document.getElementById('ss-start-tree') || {}).textContent,
-      next: document.querySelector('.hud-next').textContent, pathGo: (document.getElementById('ss-path-go') || {}).className, questGo: (document.getElementById('ss-quest-go') || {}).className, hud: !!document.getElementById('hud-practice'), oldQuest: !!document.getElementById('quest-go'),
+      next: document.querySelector('.hud-next').textContent, here: (document.getElementById('you-skill') || {}).textContent, pathGo: (document.getElementById('ss-path-go') || {}).className, questGo: (document.getElementById('ss-quest-go') || {}).className, hud: !!document.getElementById('hud-practice'), oldQuest: !!document.getElementById('quest-go'),
       quest: document.getElementById('tree-quest').textContent, qcStart: document.getElementById('qc-start').className, h: ['ss-start-tree'].map((id) => Math.round(document.getElementById(id).getBoundingClientRect().height)) }));
     ok('session, after the check-up: the world map\'s one primary start button is "Start today\'s session" (the check-up\'s "again" is a plain one)', (await primaries(page, 'tree')).join() === 'ss-start-tree' && !tree1.box && tree1.btn.includes(STR.en['ss-start']) &&
       tree1.target === done.skill && tree1.note.includes(SK(done.skill)) && !/btn--primary/.test(tree1.qcStart), JSON.stringify(tree1) + (await primaries(page, 'tree')));
     ok('session: "Next on your path" and the quest box have no session button of their own (review 4.9; no "Practice this skill", no "Start the quest"); the map\'s one is at least 44 px tall', !tree1.pathGo && !tree1.questGo && !tree1.hud && !tree1.oldQuest &&
       !tree1.next.includes('Open today’s session') && !tree1.quest.includes('Open today’s session') && tree1.h.every((x) => x >= 44), JSON.stringify(tree1));
-    ok('session: the session is today\'s quest: the quest names the session\'s skill', tree1.quest.includes(SK(done.skill)) && tree1.next.includes(SK(done.skill)), tree1.quest + ' / ' + tree1.next);
+    // (R7, changed on purpose: the strip names the session's skill once, as "You are here"; "Next on your path" is the skill after it)
+    ok('session: the session is today\'s quest: the quest and the strip\'s "You are here" name the session\'s skill', tree1.quest.includes(SK(done.skill)) && tree1.here === SK(done.skill) && !tree1.next.includes(SK(done.skill)), tree1.quest + ' / ' + tree1.here + ' / ' + tree1.next);
     const starts = await page.evaluate(() => Array.from(document.querySelectorAll('[data-start-here]')).map((b) => ({ id: b.dataset.id, label: b.getAttribute('aria-label'), tag: (b.querySelector('.tree-node__start') || {}).textContent })));
     ok('session: the check-up\'s marker on the tree says "Your starting point" (in its label too), never "Start here"', starts.length >= 1 && starts.every((x) => /Your starting point\. A good place to start\./.test(x.label) && x.tag.includes('Your starting point') && !/Start here/.test(x.label)), JSON.stringify(starts));
     ok('session: the tree\'s lowest tier keeps its own "Start here"', STR.en['tx-tier-0'] === 'Start here' && STR.es['tx-tier-0'] === 'Empieza aquí');
@@ -7640,7 +7657,7 @@ async function sessionRegentsChecks(browser) {
   {
     const { page, ctx, errors } = await newPage(browser, {});
     await loadCode(page, codeFor(dayStr(10)));
-    const ways = await page.evaluate(() => { const vis = (e) => !!e && e.getClientRects().length > 0, a = document.getElementById('rg-start'), b = document.querySelector('#ss-tree .btn--primary'), side = document.querySelector('.hud-side');
+    const ways = await page.evaluate(() => { const vis = (e) => !!e && e.getClientRects().length > 0, a = document.getElementById('rg-start'), b = document.querySelector('#ss-tree .btn--primary'), side = document.getElementById('tree-ready') /* (R7: "Regents ready" and the way in have a card of their own) */;
       return { regents: vis(a), plain: !!a && !a.classList.contains('btn--primary'), under: !!a && !!side && side.contains(a), session: vis(b), primaries: Array.from(document.querySelectorAll('#view-tree .btn--primary')).filter((x) => vis(x) && !x.closest('#te-drawer, .te-drawer, #tree-details')).map((x) => x.id) }; });
     ok('session + regents: the world map shows both ways in: the session\'s one primary start button, and "Regents practice" as a plain button under the "Regents ready" bar', ways.regents && ways.plain && ways.under && ways.session && ways.primaries.length === 1, JSON.stringify(ways));
     await page.click('#rg-start');
@@ -9453,8 +9470,10 @@ async function fixes2026A11y(browser) {
     });
     await treeOpen(page, 'lin-fractions-decimals');
     const a = await drawer();
-    ok('a11y 10-10: a locked skill\'s drawer has no button twice; the locked note lists the prerequisites and "Needs first" says they are listed above',
-      a.status.length > 0 && a.dup.length === 0 && a.lists[0].h === 'Needs first' && a.lists[0].go === 0 && a.lists[0].text.includes(STR.en['tree-needs-above']), JSON.stringify(a));
+    // ("Trail", step R7, changed on purpose, finding skill-tree-8: with none of its skills done yet, the locked note lists
+    // them once and there is no "Needs first" part to say "listed above"; the part comes back when one of them is done)
+    ok('a11y 10-10: a locked skill\'s drawer has no button twice; the locked note lists the prerequisites, and no "Needs first" part says them again',
+      a.status.length > 0 && a.dup.length === 0 && a.lists.every((x) => x.h !== 'Needs first') && a.lists.every((x) => !x.text.includes(STR.en['tree-needs-above'])), JSON.stringify(a));
     // the tutor opens it for the visit: no locked list, so "Needs first" lists every prerequisite again
     await teacherSwitch(page, '#tree-tutor', true);
     await treeOpen(page, 'lin-fractions-decimals');
@@ -9515,9 +9534,10 @@ async function fixes2026A11y(browser) {
     const bad = [];
     for (let i = 1; i < cards.length; i++) {
       const a = cards[i - 1], b = cards[i];
-      if (b.y > a.y + 2 || (Math.abs(b.y - a.y) <= 2 && b.x < a.x)) bad.push(a.u + '(' + a.x + ',' + a.y + ') > ' + b.u + '(' + b.x + ',' + b.y + ')');
+      // ("Trail", step R7, changed on purpose: the start row is the first row now, at the top, so the cards read down the page)
+      if (b.y < a.y - 2 || (Math.abs(b.y - a.y) <= 2 && b.x < a.x)) bad.push(a.u + '(' + a.x + ',' + a.y + ') > ' + b.u + '(' + b.x + ',' + b.y + ')');
     }
-    ok('a11y 10-13: the world map\'s 11 region cards come in the order they are drawn (bottom tier up, left to right)', cards.length === 11 && cards.every((c) => c.vis) && bad.length === 0, bad.join(' | ') || JSON.stringify(cards));
+    ok('a11y 10-13: the world map\'s 11 region cards come in the order they are drawn (the start row first, then down the page, left to right)', cards.length === 11 && cards.every((c) => c.vis) && cards[0].u === 'foundations' && bad.length === 0, bad.join(' | ') || JSON.stringify(cards));
     // and Tab really walks them in that order
     await page.focus('#view-tree .te-board .te-card');
     const walked = [];
@@ -10153,7 +10173,7 @@ async function fixes2026Look(browser) {
     const m = await page.evaluate(() => {
       const bgOf = (el) => { for (let e = el; e; e = e.parentElement) { const b = getComputedStyle(e).backgroundColor; if (b && !/rgba\(\d+, \d+, \d+, 0\)|transparent/.test(b)) return b; } return getComputedStyle(document.body).backgroundColor; };
       const one = (sel, prop) => { const el = document.querySelector(sel); return el ? { c: getComputedStyle(el)[prop], bg: bgOf(el.closest('svg') || el.parentElement) } : null; };
-      return { ghost: one('#tree-hud .rocket__part:not(.is-built)', 'stroke'), line: one('#tree-hud .rocket-map__line', 'stroke'), stop: one('#tree-hud .rocket-map__stop:not(.is-passed):not(.is-here)', 'stroke'), bar: one('#tree-hud .hud-ready__bar', 'borderTopColor') };
+      return { ghost: one('#tree-hud .rocket__part:not(.is-built)', 'stroke'), line: one('#tree-hud .rocket-map__line', 'stroke'), stop: one('#tree-hud .rocket-map__stop:not(.is-passed):not(.is-here)', 'stroke'), bar: one('#tree-ready .hud-ready__bar' /* (R7: on its own card) */, 'borderTopColor') };
     });
     const tag = opt.forced ? ' (forced colors)' : opt.dark ? ' (dark)' : ' (320 px)';
     for (const [k, name] of [['ghost', 'an unbuilt rocket part'], ['line', 'the journey line'], ['stop', 'a stop not reached yet'], ['bar', 'the Regents-ready bar\'s edge']]) {
@@ -11446,12 +11466,12 @@ async function fixes2026Students(browser) {
   {
     const { page, ctx, errors } = await newPage(browser, { mode: 'quick' });
     await qcOpen(page);
-    const before = await text(page, '#tree-diag');
+    const before = await text(page, '#tree-you-checkup'); /* (R7: at rest the check-up's words are in the strip's group, #tree-you-checkup) */
     await page.click('#qc-start');
     const seen = await qcDrive(page, (x) => (x.kind === 'card' ? 'new' : x.kind === 'question' ? 'miss' : x.kind === 'anyway' ? 'skip' : 'next'), 40);
     const last = seen[seen.length - 1];
     await page.click('#qc-close');
-    const after = await text(page, '#tree-diag'), btn = await text(page, '#qc-start');
+    const after = await text(page, '#tree-you-checkup'), btn = await text(page, '#qc-start');
     ok('fix 1d-11: before the check-up the box offers it, optional', before.includes('Find where I start') && before.includes('A few quick cards.'), before);
     ok('fix 1d-11: after a check-up that found nothing, the box says it can be run again (not the first offer)', last.kind === 'done' && last.text.includes('Your starting point: ') &&
       after.includes('Quick check-up') && after.includes('You can run it again.') && !after.includes('(optional)') && !after.includes('A few quick cards.') && btn.includes('Run the quick check-up again'), last.text + ' || ' + after);
@@ -11740,7 +11760,7 @@ async function fixes2026Code(browser) {
     const t0 = Date.now();
     await page.click('#view-tab-tree');
     await page.waitForSelector('#qc-start');
-    const ms = Date.now() - t0, intro = await page.$eval('#tree-diag', (e) => e.textContent), built = await page.evaluate(() => window.__qcPlans);
+    const ms = Date.now() - t0, intro = await page.$eval('#tree-you-checkup' /* (R7: at rest the check-up's words are in the strip's group, #tree-you-checkup) */, (e) => e.textContent), built = await page.evaluate(() => window.__qcPlans);
     const want = STR.en['qc-optional-note'].replace('{minutes}', String(DGN.quick.minutesFor(null)));
     ok('fix 14a-1: the first open of the Skill tree tab builds no check-up plan (' + ms + ' ms) and still says "' + want + '"', built === 0 && intro.includes(want), JSON.stringify({ built, intro: intro.slice(0, 160) }));
     await page.click('#qc-start');
@@ -12047,6 +12067,7 @@ async function ariaChecks(browser) {
     const { page, ctx, errors } = await fresh();
     await page.click('#view-tab-tree');
     await page.waitForSelector('#te-map-title');
+    await snap(page, '3-you-are-here', '#tree-you', 'flow 3, the "You are here" strip over the map');   // ("Trail", step R7)
     await snap(page, '3-world-map', '#te-view', 'flow 3, the world map');
     await page.click('#te-view .te-card[data-unit="linear-equations"]');
     await page.waitForSelector('#tree-explorer .te-branch[data-unit="linear-equations"]');
@@ -12551,7 +12572,7 @@ async function feel415Checks(browser) {
     ok('feel 4.15, Spanish: the optional check-up\'s note on Practice says "Puedes saltarlo" (el chequeo)', opt.note === fillEs('qc-optional-note', { minutes }) && /saltarlo/.test(opt.note) && !/revis/i.test(opt.btn + opt.note), JSON.stringify(opt));
     await press(page, '#view-tab-tree');
     await page.waitForSelector('#qc-start');
-    const card = await page.evaluate(() => { const el = document.getElementById('tree-diag'); return { label: el.getAttribute('aria-label'), title: el.querySelector('h3').textContent, text: el.textContent, w: document.documentElement.scrollWidth }; });
+    const card = await page.evaluate(() => { const el = document.getElementById('tree-you-checkup') /* (R7: at rest the check-up's words are in the strip's group, #tree-you-checkup) */; return { label: el.getAttribute('aria-label'), title: el.querySelector('h3').textContent, text: el.textContent, w: document.documentElement.scrollWidth }; });
     ok('feel 4.15, Spanish: the check-up card is "Chequeo rápido" (its title and its name for a screen reader)', card.label === 'Chequeo rápido' && card.title === 'Chequeo rápido', JSON.stringify(card));
     ok('feel 4.15, Spanish: the check-up card never says "revisión" or "Repaso rápido" (the Quick review\'s name)', !/revis/i.test(card.text) && !/repaso rápido/i.test(card.text), card.text);
     ok('feel 4.15, Spanish, 320 px: no sideways scroll', card.w <= 320, String(card.w));
@@ -12583,7 +12604,7 @@ async function feel415Checks(browser) {
     const { page, ctx, errors } = await newPage(browser, { mode: 'quick' });
     await press(page, '#view-tab-tree');
     await page.waitForSelector('#qc-start');
-    ok('feel 4.15, English: the check-up is still "Quick check-up"', (await page.$eval('#tree-diag h3', (e) => e.textContent)) === EN['qc-title'] && EN['qc-title'] === 'Quick check-up');
+    ok('feel 4.15, English: the check-up is still "Quick check-up"', (await page.$eval('#tree-you-checkup h3' /* (R7: at rest the check-up's words are in the strip's group, #tree-you-checkup) */, (e) => e.textContent)) === EN['qc-title'] && (await page.getAttribute('#tree-you-checkup', 'aria-label')) === 'Quick check-up' && EN['qc-title'] === 'Quick check-up');
     ok('feel 4.15: no page errors (English)', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
@@ -15456,7 +15477,7 @@ async function pacingChecks(browser) {
       tree: $('ss-tree-note') ? $('ss-tree-note').getAttribute('data-skill') : null, treePace: $('ss-tree-unit') ? $('ss-tree-unit').textContent.trim() : null,
       treeDesc: $('ss-start-tree') ? $('ss-start-tree').getAttribute('aria-describedby') : null, hudPace: $('hud-unit') ? $('hud-unit').textContent : null,
       active: a ? a.id || (a.dataset && a.dataset.id) || a.tagName : null, scrollY: Math.round(window.scrollY), changeOfPace: !!document.querySelector('.ss-pace'),
-      quest: $('tree-quest') ? $('tree-quest').textContent : '', hud: document.querySelector('.hud-next') ? document.querySelector('.hud-next').textContent : '',
+      quest: $('tree-quest') ? $('tree-quest').textContent : '', hud: document.querySelector('.hud-next') ? document.querySelector('.hud-next').textContent : '', here: $('you-skill') ? $('you-skill').getAttribute('data-skill') : null,
       shown: $('tree-explorer') ? $('tree-explorer').getAttribute('data-shown') : null, unitNone: tx('unit-none'), unitNoneRole: $('unit-none') ? $('unit-none').getAttribute('role') : null,
       region: br ? br.getAttribute('data-unit') : null, note: $('pace-region') && br && br.contains($('pace-region')) ? $('pace-region').textContent.trim() : null,
       statuses: br ? Object.fromEntries(Array.from(br.querySelectorAll('.tree-node')).map((b) => [b.dataset.id, b.dataset.status])) : {},
@@ -15488,7 +15509,8 @@ async function pacingChecks(browser) {
     ok('pacing (route): the tree tab opens on the world map, as with no unit (the unit\'s skills are all locked), and the focus stays on the tab',
       v.shown === '#map' && !/#branch-/.test(page.url()) && v.active === 'view-tab-tree' && v.scrollY < 400, JSON.stringify({ shown: v.shown, url: page.url(), active: v.active, y: v.scrollY }));
     ok('pacing (route): the world map\'s session box names the same skill, with the same line', v.tree === E.target && v.treePace === W('en', 'pace-route', { unit: pname('en', 'quadratics') }) && v.treeDesc === 'ss-tree-note ss-tree-unit', JSON.stringify(v));
-    ok('pacing (route): today\'s quest and "Next on your path" name it too', v.quest.includes(nameOf('en', E.target)) && v.hud.includes(nameOf('en', E.P.ids[0])), JSON.stringify({ q: v.quest, h: v.hud, want: E.P.ids[0] }));
+    // (R7, changed on purpose: the strip names the path's first skill once, as "You are here"; "Next on your path" is the one after it)
+    ok('pacing (route): today\'s quest and the strip\'s "You are here" name it too', v.quest.includes(nameOf('en', E.target)) && v.here === E.P.ids[0] && !v.hud.includes(nameOf('en', E.P.ids[0])), JSON.stringify({ q: v.quest, here: v.here, h: v.hud, want: E.P.ids[0] }));
     await region(page, 'quadratics');
     ok('pacing (route): the unit\'s own region has no note', (await see(page)).note === null);
     await region(page, 'statistics');
@@ -15545,7 +15567,7 @@ async function pacingChecks(browser) {
       await loadCode(p2, code);
       v = await see(p2);
       ok('pacing (unit): the world map\'s session box names a statistics skill, with no extra line', v.tree === E.target && v.treePace === null && v.treeDesc === 'ss-tree-note', JSON.stringify(v));
-      ok('pacing (unit): today\'s quest and "Next on your path" name a statistics skill', v.quest.includes(nameOf('en', E.target)) && v.hud.includes(nameOf('en', E.P.ids[0])) && v.hudPace === null, JSON.stringify({ q: v.quest, h: v.hud }));
+      ok('pacing (unit): today\'s quest and the strip\'s "You are here" name a statistics skill', v.quest.includes(nameOf('en', E.target)) && v.here === E.P.ids[0] && v.hudPace === null, JSON.stringify({ q: v.quest, here: v.here, h: v.hud }));
       await region(p2, 'linear-equations');
       v = await see(p2);
       ok('pacing (unit): Node: Equations and inequalities is off the way to Data and statistics', !Object.keys(E.P.under).some((id) => cat.byId[id].unit === 'linear-equations'), JSON.stringify(E.P.under));
@@ -17907,7 +17929,7 @@ async function feel15Checks(browser) {
     await loadCode(page, WIDS.slice(0, FROM));
     const m = await page.evaluate(() => {
       const bgOf = (el) => { for (let e = el; e; e = e.parentElement) { const b = getComputedStyle(e).backgroundColor; if (b && !/rgba\(\d+, \d+, \d+, 0\)|transparent/.test(b)) return b; } return getComputedStyle(document.body).backgroundColor; };
-      const el = document.querySelector('#tree-hud .hud-ready__bar');
+      const el = document.querySelector('#tree-ready .hud-ready__bar');   // (R7: "Regents ready" has a card of its own)
       return el ? { c: getComputedStyle(el).borderTopColor, bg: bgOf(el.parentElement) } : null;
     });
     const r = m ? contrast(m.c, m.bg) : NaN, tag = opt.forced ? 'forced colors' : opt.dark ? 'dark' : '320 px';
@@ -19500,7 +19522,8 @@ async function feel48Checks(browser) {
     const N = 'feel 4.8 (' + R.name + ')';
     await qcOpen(page);
     const before = await tabShows(page);
-    ok(N + ': before the check-up the tab shows the map and the check-up card, no focus mode ("Marked Work" cut the intro paragraphs)', before.includes('tree-explorer') && before.includes('tree-diag') && !(await inFocus(page)), JSON.stringify(before));
+    // (R7: at rest the check-up is a button in the "You are here" strip, #tree-you; its card shows once a screen opens)
+    ok(N + ': before the check-up the tab shows the strip with the check-up\'s button and the map, no focus mode ("Marked Work" cut the intro paragraphs)', before.includes('tree-explorer') && before.includes('tree-you') && !before.includes('tree-diag') && !!(await page.$('#tree-you #qc-start')) && !(await inFocus(page)), JSON.stringify(before));
     // start by keyboard only
     await page.focus('#view-tab-tree');
     ok(N + ': Tab reaches "Check what I already know"', await tabUntil(page, () => document.activeElement && document.activeElement.id === 'qc-start'));
@@ -19676,6 +19699,372 @@ async function feel410Checks(browser) {
     ok(name + ': the bar stays at the sheet\'s top when it scrolls', Math.abs(await headTop(page)) <= 1);
     ok(name + ': nothing stored or sent', sent.length === 0 && await stored(page), sent.join(' | '));
     ok(name + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+}
+
+// ---------------------------------------------------------------- "Trail", step R7: the Skill tree tab
+// The tab on one sheet like Practice; one "You are here" strip over the map (the rocket and a near goal, XP, the quest
+// as a chip that opens, one filled button, the small check-up button, "Next on your path" as a button); the world map
+// as labelled tier rows of real cards at every width, the start row first, no roads; skill cards drawn for long names
+// (two lines, then an ellipsis, the whole name in the drawer); a climb with row labels and the path so far, its columns
+// kept when the drawer opens, links drawn for the picked skill only, one column on a phone with what a card needs in
+// words; one status word, flag and mark a card; the drawer leading with the skill's sentence, its button and a short
+// checklist; "Regents ready", its button and its switches on one card. 320 to 1440 px, Extra large text, wide letter
+// spacing with long names, Spanish, dark, forced colors, reduced motion, keyboard, nothing stored or sent.
+// E2E_ONLY=tree-trail runs these checks alone.
+async function treeTrailChecks(browser) {
+  const STR = require('../src/strings.js'), SCODE = require('../src/savecode.js'), MAPJ = require('../data/skills.json'), SKES = require('../data/skills-es.json');
+  const UNITS = Array.from(new Set(MAPJ.map((s) => s.unit)));
+  const unitOf = Object.fromEntries(MAPJ.map((s) => [s.id, s.unit])), needsOf = Object.fromEntries(MAPJ.map((s) => [s.id, s.prerequisites || []]));
+  const plain = (s) => s.replace(/\s*\[enrichment\]\s*$/, '');
+  const dayStr = () => { const d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
+  const TODAY = dayStr();
+  const codeFor = (done) => SCODE.encode({ day: TODAY, done: done, fresh: Object.fromEntries(done.map((id) => [id, TODAY])), xp: 120, streak: 0, freezes: 0, abilities: [], solved: 12, quests: 0 });
+  // a student partway: Ground work and Numbers and roots done, the first skills of Expressions done
+  const EXPR = MAPJ.filter((s) => s.unit === 'expressions').map((s) => s.id);
+  const DONE = MAPJ.filter((s) => s.unit === 'foundations' || s.unit === 'number').map((s) => s.id).concat(EXPR.filter((id) => needsOf[id].every((p) => unitOf[p] !== 'expressions')));
+  const sent = [];
+  const outside = (page) => page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent.push(r.method() + ' ' + u); });
+  const stored = (page) => page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0 && document.cookie === '');
+  const toTree = async (page) => { if (await page.evaluate(() => document.getElementById('view-tree').hidden)) await page.click('#view-tab-tree'); await page.waitForSelector('#tree-explorer .te-map, #tree-explorer .te-branch'); };
+  const show = async (page, hash) => { await page.evaluate((x) => { location.hash = x; }, hash); await page.waitForFunction((x) => document.getElementById('tree-explorer').getAttribute('data-shown') === x, hash); };
+  const loadCode = async (page, code) => { await toTree(page); await page.fill('#save-input', code); await page.press('#save-input', 'Enter'); await page.waitForSelector('#save-note'); };
+  const token = (page, name) => page.evaluate((n) => { const d = document.createElement('div'); d.style.color = 'var(' + n + ')'; document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; }, name);
+  // scroll anchoring is never relied on: every check of a place on the page runs with it off
+  const NO_ANCHOR = '* { overflow-anchor: none !important; }';
+  const mapFacts = (page) => page.evaluate(() => {
+    const vis = (e) => !!e && e.getClientRects().length > 0, R = (e) => e.getBoundingClientRect(), css = (e, p) => getComputedStyle(e)[p];
+    const tiers = Array.from(document.querySelectorAll('#tree-explorer .te-board .te-tier')).map((s) => { const name = s.querySelector('.te-tier__name'), cards = Array.from(s.querySelectorAll('.te-card')), node = s.querySelector('.te-trail__node');
+      return { name: name.textContent.trim(), tag: name.tagName, shown: vis(name), top: Math.round(R(s).top), trail: s.dataset.trail, lead: s.dataset.lead || '', node: node ? css(node, 'backgroundColor') : null, rail: getComputedStyle(s, '::before').borderLeftStyle,
+        units: cards.map((c) => c.dataset.unit), lefts: new Set(cards.map((c) => Math.round(R(c).left))).size, rows: new Set(cards.map((c) => Math.round(R(c).top))).size }; });
+    const cards = Array.from(document.querySelectorAll('#tree-explorer .te-board .te-card')).map((c) => { const r = R(c), chips = Array.from(c.querySelectorAll('.te-badge')).filter(vis), bar = c.querySelector('.te-card__bar'), fill = c.querySelector('.te-card__fill'), name = c.querySelector('.te-card__name');
+      return { unit: c.dataset.unit, state: c.dataset.state, tag: c.tagName, w: Math.round(r.width), h: Math.round(r.height), bg: css(c, 'backgroundColor'), edge: css(c, 'borderTopStyle') + ' ' + css(c, 'borderTopWidth'), edgeColor: css(c, 'borderTopColor'),
+        glyph: vis(c.querySelector('.te-icon')), bar: vis(bar) ? Math.round(R(bar).width) : 0, fill: fill && vis(bar) ? Math.round(R(fill).width) : 0, count: (c.querySelector('.te-card__count') || {}).textContent || '',
+        chips: chips.map((b) => ({ words: b.textContent.trim(), icon: !!b.querySelector('svg'), bg: css(b, 'backgroundColor'), ink: css(b, 'color'), here: b.classList.contains('te-badge--here'), inside: R(b).right <= r.right + 1 && R(b).left >= r.left - 1 })),
+        inside: c.scrollWidth <= c.clientWidth + 1 && name.scrollWidth <= name.clientWidth + 1, label: c.getAttribute('aria-label') || '' }; });
+    return { tiers, cards, old: document.querySelectorAll('#tree-explorer .te-road, #tree-explorer .te-roads, #tree-explorer .te-lcard, #tree-explorer .te-levels').length, pageW: document.documentElement.scrollWidth, winW: window.innerWidth };
+  });
+  // a climb: its rows from the top of the screen down, each card with what it shows
+  // (a skill that has just opened pops once, src/style.css "just-opened": a card is measured when nothing in the tree moves)
+  const settled = (page) => page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || !(a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest('#tree-explorer'))));
+  const climbFacts = async (page) => { await settled(page); return page.evaluate(() => {
+    const vis = (e) => !!e && e.getClientRects().length > 0, R = (e) => e.getBoundingClientRect(), css = (e, p) => getComputedStyle(e)[p];
+    const climb = document.querySelector('#tree-explorer .te-climb'), cr = R(climb);
+    const rows = Array.from(climb.querySelectorAll('.te-row')).map((row) => { const label = row.querySelector('.te-row__label'), node = row.querySelector('.te-trail__node');
+      return { depth: Number(row.dataset.depth), trail: row.dataset.trail, lead: row.dataset.lead || '', label: label && vis(label) ? label.textContent.trim() : null, node: node ? css(node, 'backgroundColor') : null, rail: getComputedStyle(row, '::before').borderLeftStyle + ' ' + getComputedStyle(row, '::before').borderLeftColor, top: Math.round(R(row).top),
+        cards: Array.from(row.querySelectorAll('.te-node')).map((n) => { const b = n.querySelector('.te-skill'), r = R(b), name = b.querySelector('.te-skill__name'), lh = parseFloat(css(name, 'lineHeight'));
+          const words = Array.from(b.querySelectorAll('.te-skill__word')).filter(vis), flags = Array.from(b.querySelectorAll('.te-skill__flags > *')).filter(vis), marks = Array.from(b.querySelectorAll('.te-skill__marks > *')).filter(vis);
+          const told = Array.from(n.querySelectorAll('.te-need, .te-chip')).filter(vis);
+          return { id: b.dataset.id, status: b.dataset.status, here: n.classList.contains('is-here'), x: Math.round(r.left - cr.left), y: Math.round(r.top + window.scrollY), w: Math.round(r.width), h: Math.round(r.height),
+            lines: Math.round(name.clientHeight / lh * 10) / 10, cut: name.scrollHeight > name.clientHeight + 1, clamp: css(name, 'webkitLineClamp'), name: name.textContent, label: b.getAttribute('aria-label') || '',
+            words: words.map((w) => w.textContent.trim()), icon: vis(b.querySelector('.te-skill__icon')), flags: flags.map((f) => f.textContent.trim()), marks: marks.length, near: (b.querySelector('.te-skill__near') || {}).textContent || '',
+            edge: css(b, 'borderTopStyle') + ' ' + css(b, 'borderTopWidth'), edgeColor: css(b, 'borderTopColor'), bg: css(b, 'backgroundColor'), ink: words.length ? css(words[0], 'color') : null,
+            inside: b.scrollWidth <= b.clientWidth + 1 && Array.from(b.querySelectorAll('.te-skill__flags > *, .te-skill__state, .te-skill__name')).filter(vis).every((e) => R(e).right <= r.right + 1 && R(e).left >= r.left - 1),
+            told: told.map((e) => e.dataset.needs), toldWords: told.map((e) => e.textContent.trim()), toldInside: told.every((e) => R(e).right <= cr.right + 1) }; }) }; });
+    return { rows, lines: Array.from(document.querySelectorAll('#tree-explorer .te-line')).map((p) => ({ from: p.dataset.from, to: p.dataset.to, lit: p.classList.contains('is-lit'), cls: p.getAttribute('class'), stroke: css(p, 'stroke'), dash: css(p, 'strokeDasharray') })),
+      head: (() => { const hd = document.querySelector('#tree-explorer .te-view__head'); return hd ? { w: Math.round(R(hd).width), h: Math.round(R(hd).height) } : null; })(), pageW: document.documentElement.scrollWidth, winW: window.innerWidth };
+  }); };
+  const flat = (f) => [].concat(...f.rows.map((r) => r.cards));
+  // the trail a climb should show, worked out from the statuses on the page alone (rows from the bottom up)
+  const wantTrail = (f) => { let walked = true; return f.rows.slice().sort((a, b) => a.depth - b.depth).map((r) => { walked = walked && r.cards.every((c) => c.status === 'done' || c.status === 'refresh'); return { depth: r.depth, t: r.cards.some((c) => c.here) ? 'here' : walked && r.cards.length ? 'walked' : 'ahead' }; }); };
+
+  // ---- A. a new student, 1366 x 768: the sheet, the strip, the map, the drawer
+  {
+    const { page, ctx, errors } = await newPage(browser, { mode: 'quick', viewport: { width: 1366, height: 768 } });
+    outside(page);
+    await page.addStyleTag({ content: NO_ANCHOR });
+    const work = await page.evaluate(() => { const e = document.querySelector('#work'), c = getComputedStyle(e); return { bg: c.backgroundColor, edge: c.borderTopColor, radius: c.borderTopLeftRadius, shadow: c.boxShadow }; });
+    await toTree(page);
+    const sheet = await page.evaluate(() => { const e = document.getElementById('tree-explorer'), c = getComputedStyle(e), y = getComputedStyle(document.getElementById('tree-you')); return { bg: c.backgroundColor, edge: c.borderTopColor, radius: c.borderTopLeftRadius, shadow: c.boxShadow, title: getComputedStyle(document.getElementById('tree-title')).position, you: { bg: y.backgroundColor, edge: y.borderTopColor, radius: y.borderTopLeftRadius } }; });
+    ok('tree-trail: the tab sits on one sheet like Practice\'s: the same paper, edge, corner and shadow tokens (the strip is a card of the same paper)', sheet.bg === work.bg && sheet.bg === await token(page, '--sheet') && sheet.edge === await token(page, '--edge') && sheet.radius === work.radius && sheet.shadow === work.shadow && sheet.shadow !== 'none' &&
+      sheet.you.bg === sheet.bg && sheet.you.edge === sheet.edge && sheet.you.radius === sheet.radius, JSON.stringify([work, sheet]));
+    // the strip
+    const strip = await page.evaluate(() => { const vis = (e) => !!e && e.getClientRects().length > 0, R = (e) => e.getBoundingClientRect(), $ = (id) => document.getElementById(id), y = $('tree-you');
+      const focusables = Array.from(y.querySelectorAll('button, summary, a[href], input')).filter(vis);
+      return { top: Math.round(R(y).top + window.scrollY), bottom: Math.round(R(y).bottom + window.scrollY), mapTop: Math.round(R($('tree-explorer')).top + window.scrollY), firstCard: Math.round(R(document.querySelector('#tree-explorer .te-card')).top + window.scrollY),
+        rocket: vis(y.querySelector('.rocket')), rocketLabel: (y.querySelector('.rocket') || { getAttribute() { return ''; } }).getAttribute('aria-label') || '', kicker: (y.querySelector('.you__kicker') || {}).textContent, skill: $('you-skill').textContent, skillId: $('you-skill').dataset.skill, skillTag: $('you-skill').tagName,
+        goal: vis($('hud-rocket-next')) ? $('hud-rocket-next').textContent : null, filled: Array.from(document.querySelectorAll('#view-tree .btn--primary')).filter(vis).map((b) => b.id),
+        order: focusables.map((e) => e.id || e.className), boxes: focusables.map((e) => { const r = R(e); return { l: r.left, t: r.top, b: r.bottom, h: Math.round(r.height) }; }),
+        qc: (() => { const b = $('qc-start'), s = $('ss-start-tree'); return b && s ? { cls: b.className, h: Math.round(R(b).height), w: Math.round(R(b).width), sw: Math.round(R(s).width), sh: Math.round(R(s).height) } : null; })(),
+        next: (() => { const b = $('you-next'); return b ? { tag: b.tagName, type: b.getAttribute('type'), skill: b.dataset.skill, words: b.textContent } : null; })(), quest: { open: $('tree-quest').open, sum: $('tree-quest-sum').textContent, body: document.querySelector('.you-quest__body').checkVisibility() } }; });
+    ok('tree-trail, the strip: one strip over the map with the rocket (its counts in its label), "You are here" and the skill as a heading, a near goal in words, and the map\'s first card inside the first window (1366 x 768)',
+      strip.bottom <= strip.mapTop + 1 && strip.rocket && /Launches: 0 of 6/.test(strip.rocketLabel) && strip.kicker.trim() === 'You are here' && strip.skillTag === 'H3' && strip.skill === plain(SKILL_NAME[strip.skillId]) && /^Next( upgrade)?: /.test(strip.goal || '') && strip.firstCard < 768 && strip.bottom - strip.top <= 240, JSON.stringify(strip));
+    ok('tree-trail, the strip: one filled button on the tab ("Start today\'s session"); the check-up\'s is outlined, no taller and narrower; every control is 44 px or more tall', strip.filled.join() === 'ss-start-tree' && !!strip.qc && /btn--ghost/.test(strip.qc.cls) && !/btn--primary/.test(strip.qc.cls) && strip.qc.h <= strip.qc.sh && strip.qc.w < strip.qc.sw &&
+      strip.boxes.every((b) => b.h >= 44), JSON.stringify(strip));
+    ok('tree-trail, the strip: the keyboard order follows the screen: the quest chip, "Start today\'s session", the check-up, "Next on your path" (each further down, or further along)', strip.order.join() === 'tree-quest-sum,ss-start-tree,qc-start,you-next' &&
+      strip.boxes.every((b, i) => i === 0 || b.t >= strip.boxes[i - 1].b - 1 || b.l >= strip.boxes[i - 1].l - 1), JSON.stringify([strip.order, strip.boxes]));
+    ok('tree-trail, the strip: "Next on your path" is a button naming another skill than "You are here"', !!strip.next && strip.next.tag === 'BUTTON' && strip.next.type === 'button' && strip.next.skill !== strip.skillId && strip.next.words === plain(SKILL_NAME[strip.next.skill]), JSON.stringify(strip.next));
+    // the quest chip opens in place by keyboard
+    await page.focus('#tree-quest-sum');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => document.getElementById('tree-quest').open);
+    const q1 = await page.evaluate(() => { const b = document.querySelector('.you-quest__body'), y = document.getElementById('tree-you'); return { shown: b.checkVisibility() && b.getBoundingClientRect().height > 20, words: b.textContent, inStrip: y.contains(b), focus: document.activeElement.id, pageW: document.documentElement.scrollWidth }; });
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => !document.getElementById('tree-quest').open);
+    ok('tree-trail, the strip: today\'s quest is a chip that opens in place by keyboard (its count on the chip, its steps inside the strip) and closes again, the focus staying on it', !strip.quest.open && !strip.quest.body && /Today’s quest\s*\(0 of \d\)/.test(strip.quest.sum) && q1.shown && q1.inStrip && /Solve \d problems? with no hints/.test(q1.words) && q1.focus === 'tree-quest-sum' && q1.pageW <= 1366 &&
+      await page.evaluate(() => document.activeElement.id === 'tree-quest-sum' && !document.querySelector('.you-quest__body').checkVisibility()), JSON.stringify([strip.quest, q1]));
+    // the map
+    const m = await mapFacts(page);
+    ok('tree-trail, the map (1366 px): four labelled tier rows, the start row first, "First level" in one row of four; 11 real cards (an edge, the glyph, a progress bar with its count, at most one chip); no roads, no second list',
+      m.tiers.map((x) => x.name).join('|') === 'Start here|First level|Second level|Top level' && m.tiers.every((x, i) => x.tag === 'H4' && x.shown && (i === 0 || x.top > m.tiers[i - 1].top)) && m.tiers[1].units.length === 4 && m.tiers[1].rows === 1 &&
+      m.cards.length === 11 && m.cards.every((c) => c.tag === 'BUTTON' && /^(solid|dashed) [1-9]/.test(c.edge) && c.glyph && c.bar >= 40 && /^\d+ of \d+ done$/.test(c.count.trim()) && c.chips.length <= 1 && c.h >= 44 && c.inside) && m.old === 0 && m.pageW <= m.winW, JSON.stringify(m).slice(0, 900));
+    const here = m.cards.filter((c) => c.chips.some((x) => x.here));
+    ok('tree-trail, the map: "You are here" is one filled chip (the position pink, white words at 4.5:1 or more, an icon) on the region of the strip\'s skill; a region with nothing open yet says "Locked" with a lock', here.length === 1 && here[0].unit === unitOf[strip.skillId] &&
+      here[0].chips[0].bg === await token(page, '--here') && contrast(here[0].chips[0].ink, here[0].chips[0].bg) >= 4.5 && here[0].chips[0].icon && here[0].chips[0].words === 'You are here' &&
+      m.cards.filter((c) => c.state === 'locked').length >= 5 && m.cards.filter((c) => c.state === 'locked').every((c) => c.chips.length === 1 && c.chips[0].words === 'Locked' && c.chips[0].icon && / Locked\. /.test(c.label)), JSON.stringify(m.cards.map((c) => [c.unit, c.state, c.chips])));
+    // a region: the rows' labels, one status word a card, open skills stand out, no line at rest
+    await page.click('#tree-explorer .te-card[data-unit="foundations"]');
+    await page.waitForSelector('#tree-explorer .te-branch[data-unit="foundations"]');
+    const f0 = await climbFacts(page), all0 = flat(f0);
+    ok('tree-trail, a region (Ground work, 21 skills, 1366 px): every row is labelled "Row n" from the bottom up, three columns, no card over another, no line drawn while nothing is picked', f0.rows.length >= 4 && f0.rows.every((r) => r.label === 'Row ' + (r.depth + 1)) && f0.rows.every((r, i) => i === 0 || (r.depth < f0.rows[i - 1].depth && r.top > f0.rows[i - 1].top)) &&
+      all0.length === 21 && new Set(all0.map((c) => c.x)).size === 3 && all0.every((a, i) => all0.every((b, j) => i >= j || a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y)) && f0.lines.length === 0 && f0.pageW <= f0.winW, JSON.stringify(f0.rows.map((r) => [r.depth, r.label, r.cards.length])));
+    ok('tree-trail, a region: every card shows one status word with its icon, at most one flag and one mark, all inside the card', all0.every((c) => c.words.length === 1 && c.icon && c.flags.length <= 1 && c.marks <= 1 && c.inside), JSON.stringify(all0.filter((c) => c.words.length !== 1 || !c.icon || c.flags.length > 1 || c.marks > 1 || !c.inside).slice(0, 3)));
+    // a screen reader: each row is a group named by its label; a skill is described by what it needs, at this width too,
+    // where those words are not on the screen (the links are drawn for a picked skill only)
+    const sr = await page.evaluate(() => ({ rows: Array.from(document.querySelectorAll('#tree-explorer .te-row')).map((r) => r.getAttribute('role') + ':' + ((document.getElementById(r.getAttribute('aria-labelledby')) || {}).textContent || '').trim()),
+      told: Array.from(document.querySelectorAll('#tree-explorer .te-skill')).map((b) => { const ids = (b.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean), els = ids.map((i) => document.getElementById(i));
+        return { id: b.dataset.id, ok: els.every(Boolean), needs: [].concat(...els.filter(Boolean).map((e) => Array.from(e.querySelectorAll('[data-needs]')).map((x) => x.dataset.needs))), words: els.filter(Boolean).map((e) => e.textContent).join(' '), shown: els.filter(Boolean).some((e) => e.getClientRects().length > 0) }; }) }));
+    ok('tree-trail, a region, for a screen reader: each row is a group named "Row n"; every skill is described by the skills it needs (their names, the region of one from elsewhere), though those words are not on the screen at this width', sr.rows.length === f0.rows.length && sr.rows.every((x, i) => x === 'group:' + f0.rows[i].label) &&
+      sr.told.every((x) => x.ok && !x.shown && x.needs.slice().sort().join() === needsOf[x.id].slice().sort().join() && needsOf[x.id].every((p) => x.words.includes(plain(SKILL_NAME[p])))) && sr.told.filter((x) => x.needs.length).length >= 15, JSON.stringify(sr.told.filter((x) => !x.ok || x.shown || x.needs.slice().sort().join() !== needsOf[x.id].slice().sort().join()).slice(0, 2)) + JSON.stringify(sr.rows));
+    const open0 = all0.filter((c) => c.status === 'open'), locked0 = all0.filter((c) => c.status === 'locked');
+    const goTok = await token(page, '--go'), hereTok = await token(page, '--here');
+    ok('tree-trail, a region: open skills stand out: a solid edge of 2 px or more in the action violet (pink where the student is), "Open" in words; locked ones are dashed and grey and say "Locked"', open0.length >= 3 && open0.every((c) => /^solid [2-9]/.test(c.edge) && (c.edgeColor === goTok || (c.here && c.edgeColor === hereTok)) && c.words[0] === 'Open') &&
+      locked0.length >= 10 && locked0.every((c) => /^dashed/.test(c.edge) && c.words[0] === 'Locked') && locked0.filter((c) => !c.near).every((c) => c.edgeColor !== goTok) && open0.concat(locked0).every((c) => contrast(c.ink, c.bg) >= 4.5),
+      JSON.stringify(open0.concat(locked0).map((c) => [c.id, c.status, c.here, c.edge, c.edgeColor, c.words, c.near, Math.round(contrast(c.ink, c.bg) * 10) / 10])) + ' go ' + goTok + ' here ' + hereTok);
+    const near0 = locked0.filter((c) => c.near);
+    ok('tree-trail, a region: a locked skill whose every missing skill can be practiced now says how far it is ("1 skill to go", "2 skills to go"), and only such a one', near0.length >= 2 && locked0.every((c) => { const left = needsOf[c.id].filter((p) => (all0.find((x) => x.id === p) || { status: 'locked' }).status !== 'done'), nearNow = left.length > 0 && left.every((p) => ['open', 'working'].includes((all0.find((x) => x.id === p) || {}).status));
+      return nearNow ? c.near.replace(/^\W+/, '') === (left.length === 1 ? '1 skill to go' : left.length + ' skills to go') : !c.near || needsOf[c.id].some((p) => unitOf[p] !== 'foundations'); }), JSON.stringify(locked0.map((c) => [c.id, c.near])));
+    const t0 = wantTrail(f0);
+    ok('tree-trail, a region: the rail beside the rows follows the statuses: pink where "You are here" is, a ring and a dotted line ahead', f0.rows.every((r) => r.trail === t0.find((x) => x.depth === r.depth).t) && f0.rows.filter((r) => r.trail === 'here').length === 1 &&
+      f0.rows.find((r) => r.trail === 'here').node === hereTok && f0.rows.filter((r) => r.trail === 'ahead').every((r) => r.node === sheet.bg && (r.lead === 'end' || /^dotted/.test(r.rail))), JSON.stringify(f0.rows.map((r) => [r.depth, r.trail, r.lead, r.node, r.rail])));
+    // the drawer opens beside the climb: the columns, the rows and the picked card's place are kept
+    const pick = open0.filter((c) => !c.here).pop();   // an open skill of the bottom row, not the one the student is on
+    await page.evaluate((id) => document.querySelector('.tree-node[data-id="' + id + '"]').scrollIntoView({ block: 'center' }), pick.id);
+    const y0 = await page.evaluate((id) => Math.round(document.querySelector('.tree-node[data-id="' + id + '"]').getBoundingClientRect().top), pick.id);
+    await page.click('.tree-node[data-id="' + pick.id + '"]');
+    await page.waitForFunction(() => !document.getElementById('te-panel').hidden && document.activeElement.id === 'te-panel-title');
+    const f1 = await climbFacts(page), all1 = flat(f1);
+    const y1 = await page.evaluate((id) => Math.round(document.querySelector('.tree-node[data-id="' + id + '"]').getBoundingClientRect().top), pick.id);
+    const colOf = (list) => { const xs = Array.from(new Set(list.map((c) => c.x))).sort((a, b) => a - b); return Object.fromEntries(list.map((c) => [c.id, xs.indexOf(c.x)])); };
+    const c0 = colOf(all0), c1 = colOf(all1);
+    ok('tree-trail, the drawer opens: every card keeps its column and its row (three columns still), the picked card stays where it was on the screen (scroll anchoring off), and the region\'s header keeps its size', all1.length === all0.length && all1.every((c) => c1[c.id] === c0[c.id]) && new Set(all1.map((c) => c.x)).size === 3 &&
+      f1.rows.map((r) => r.cards.map((c) => c.id).join()).join('|') === f0.rows.map((r) => r.cards.map((c) => c.id).join()).join('|') && Math.abs(y1 - y0) <= 1 && f1.head.w === f0.head.w && f1.head.h === f0.head.h && f1.pageW <= f1.winW, JSON.stringify([y0, y1, f0.head, f1.head]));
+    const lit = new Set([pick.id]), up = (id) => needsOf[id].forEach((p) => { if (!lit.has(p)) { lit.add(p); up(p); } }), down = (id) => MAPJ.filter((s) => (s.prerequisites || []).includes(id)).forEach((s) => { if (!lit.has(s.id)) { lit.add(s.id); down(s.id); } });
+    up(pick.id); down(pick.id);
+    const wantLines = MAPJ.filter((s) => s.unit === 'foundations').flatMap((s) => (s.prerequisites || []).filter((p) => unitOf[p] === 'foundations' && lit.has(p) && lit.has(s.id)).map((p) => p + '>' + s.id)).sort().join();
+    ok('tree-trail, the drawer opens: links are drawn for the picked skill only (what it needs and what it opens in this region), dotted while the way is still ahead', f1.lines.length > 0 && f1.lines.map((l) => l.from + '>' + l.to).sort().join() === wantLines && f1.lines.every((l) => l.lit && /te-line--ahead/.test(l.cls) && l.dash !== 'none'), JSON.stringify(f1.lines.slice(0, 3)));
+    // the drawer: the sentence and the button first, then a short checklist
+    const d = await page.evaluate(() => { const vis = (e) => !!e && e.getClientRects().length > 0, R = (e) => e.getBoundingClientRect(), p = document.getElementById('te-panel'), top = (e) => (e && vis(e) ? Math.round(R(e).top - R(p).top) : null);
+      const go = Array.from(p.querySelectorAll('button')).filter(vis).find((b) => /Practice this skill/.test(b.textContent)), key = p.querySelector('.tree-key');
+      return { title: document.getElementById('te-panel-title').textContent, titleCut: (() => { const e = document.getElementById('te-panel-title'); return e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1; })(), desc: top(document.getElementById('tree-desc')), go: top(go), goCls: go ? go.className : '', status: top(p.querySelector('.tree-status')), marks: top(document.getElementById('tree-marks')),
+        checks: Array.from(p.querySelectorAll('.tree-check')).filter(vis).map((c) => ({ words: c.textContent.trim(), icon: !!c.querySelector('svg'), hidden: (c.querySelector('.tree-check__icon') || { getAttribute() { return null; } }).getAttribute('aria-hidden'), done: c.dataset.done })),
+        key: key ? { open: key.open, sum: key.querySelector('summary').textContent, h: Math.round(R(key.querySelector('summary')).height), shown: key.querySelector('.tree-status__key').checkVisibility() } : null, lists: top(p.querySelector('.tree-details__lists')), filled: Array.from(document.querySelectorAll('#view-tree .btn--primary')).filter(vis).map((b) => b.id || b.textContent.trim()),
+        text: p.textContent, pTop: Math.round(R(p).top), h: Math.round(R(p).height), win: window.innerHeight }; });
+    ok('tree-trail, the drawer: it leads with the skill\'s whole name, its button and its sentence, all in the first window; the checklist comes after, the lists of skills after that', d.title === plain(SKILL_NAME[pick.id]) && !d.titleCut && d.go !== null && d.desc !== null && d.go < d.status && d.desc < d.status && d.status < d.lists && d.pTop + d.desc < d.win && d.pTop + d.go < d.win && /btn--primary/.test(d.goCls), JSON.stringify(d).slice(0, 600));
+    ok('tree-trail, the drawer: the checklist is short: each thing left is one line with a drawn mark (hidden from a screen reader, the words say it); what the words mean waits behind "What these mean"', d.checks.length >= 2 && d.checks.length <= 4 && d.checks.every((c) => c.icon && c.hidden === 'true' && c.words.length > 3 && c.done === 'false') && !!d.key && !d.key.open && !d.key.shown && d.key.sum === 'What these mean' && d.key.h >= 44, JSON.stringify([d.checks, d.key]));
+    ok('tree-trail, the drawer: while it is open its button is the tab\'s one filled button (the session\'s steps back to an outline)', d.filled.length === 1 && /Practice this skill/.test(d.filled[0]), JSON.stringify(d.filled));
+    await page.focus('#te-panel .tree-key__sum');
+    await page.keyboard.press('Enter');
+    ok('tree-trail, the drawer: "What these mean" opens by keyboard', await page.evaluate(() => { const k = document.querySelector('#te-panel .tree-key'); return k.open && k.querySelector('.tree-status__key').checkVisibility() && k.querySelector('.tree-status__key').textContent.length > 20; }));
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => document.getElementById('te-panel').hidden);
+    const f2 = await climbFacts(page), all2 = flat(f2);
+    const y2 = await page.evaluate((id) => Math.round(document.querySelector('.tree-node[data-id="' + id + '"]').getBoundingClientRect().top), pick.id);
+    ok('tree-trail, the drawer closes: the focus is back on the skill, which stays where it was; its links stay with the note that says so until "Clear" is pressed, then no line is drawn', await page.evaluate((id) => document.activeElement.dataset.id === id, pick.id) && Math.abs(y2 - y0) <= 1 && all2.every((c) => colOf(all2)[c.id] === c0[c.id]) &&
+      f2.lines.map((l) => l.from + '>' + l.to).sort().join() === wantLines && await page.evaluate(() => { const n = document.querySelector('#tree-explorer .te-lightnote'); return !!n && n.getClientRects().length > 0 && n.getAttribute('role') === 'status'; }), JSON.stringify([y0, y2, f2.lines.length]));
+    await page.click('#tree-explorer [data-key="light-clear"]');
+    const f3 = await climbFacts(page);
+    // (the button is over the climb, so the page scrolled to it: the card's place is read on the page, not in the window)
+    const y3 = flat(f3).find((c) => c.id === pick.id).y, y0d = all2.find((c) => c.id === pick.id).y;
+    ok('tree-trail, "Clear": no line is left, the hint is back in the note\'s place and nothing under it moves', f3.lines.length === 0 && y3 === y0d && y0d === all0.find((c) => c.id === pick.id).y && !(await page.$('#tree-explorer .te-lightnote')) && await page.evaluate(() => { const hnt = document.querySelector('#tree-explorer .te-hint'); return !!hnt && hnt.getClientRects().length > 0; }), JSON.stringify([y0d, y3, f3.lines.length]));
+    // a locked skill's drawer: nothing that can't be used yet
+    const lockedId = locked0.find((c) => !c.near).id;
+    await page.click('.tree-node[data-id="' + lockedId + '"]');
+    await page.waitForFunction((id) => !document.getElementById('te-panel').hidden && document.activeElement.id === 'te-panel-title' && document.getElementById('tree-explorer').getAttribute('data-shown') === '#skill-' + id, lockedId);
+    const dl = await page.evaluate(() => { const vis = (e) => !!e && e.getClientRects().length > 0, p = document.getElementById('te-panel'); return { text: p.textContent, desc: vis(document.getElementById('tree-desc')), nick: !!p.querySelector('.tree-details__nick'), find: !!document.getElementById('tree-find'), key: !!p.querySelector('.tree-key'), practice: Array.from(p.querySelectorAll('button')).filter(vis).some((b) => /Practice this skill/.test(b.textContent)) }; });
+    ok('tree-trail, a locked skill\'s drawer: its sentence and what opens it, once; no nickname, no "Needs first" saying it again, no box that can\'t be used yet', dl.desc && dl.text.includes(STR.en['tree-note-locked']) && !dl.text.includes('Needs first') && !dl.nick && !dl.find && !dl.key, JSON.stringify(dl).slice(0, 400));
+    await page.keyboard.press('Escape');
+    ok('tree-trail (new student): nothing stored or sent, no page errors', await stored(page) && sent.length === 0 && errors.length === 0, JSON.stringify([sent, errors]));
+    await ctx.close();
+  }
+
+  // ---- B. a student partway (a save code): the path so far, done regions, the Regents card
+  {
+    const { page, ctx, errors } = await newPage(browser, { mode: 'quick', viewport: { width: 1366, height: 900 } });
+    await page.addStyleTag({ content: NO_ANCHOR });
+    await loadCode(page, codeFor(DONE));
+    await show(page, '#map');
+    const okTok = await token(page, '--ok'), hereTok = await token(page, '--here'), sheetTok = await token(page, '--sheet');
+    const m = await mapFacts(page), by = Object.fromEntries(m.cards.map((c) => [c.unit, c]));
+    ok('tree-trail, a student partway: a done region says "Done" with a tick and a full bar (Ground work, done too, shows its mission, ready to fly, in its one chip; "21 of 21 done" is on the card); open regions carry their own tint (each another color), locked ones the same quiet paper', by.foundations.state === 'done' && by.number.state === 'done' && [by.foundations, by.number].every((c) => c.chips.length === 1 && c.chips[0].icon && c.fill >= c.bar - 3) &&
+      by.number.chips[0].words === 'Done' && /^Mission: /.test(by.foundations.chips[0].words) && by.foundations.count.trim() === '21 of 21 done' &&
+      new Set(m.cards.filter((c) => c.state !== 'locked').map((c) => c.bg)).size === m.cards.filter((c) => c.state !== 'locked').length && new Set(m.cards.filter((c) => c.state === 'locked').map((c) => c.bg)).size <= 1 && m.cards.every((c) => c.chips.length <= 1), JSON.stringify(m.cards.map((c) => [c.unit, c.state, c.bg, c.chips.map((x) => x.words)])));
+    ok('tree-trail, a student partway: the rail beside the tiers shows the path so far: a green node and a solid line where every region is done, pink at the tier of "You are here", a ring and a dotted line ahead', m.tiers[0].trail === 'walked' && m.tiers[0].node === okTok && /solid/.test(m.tiers[0].rail) && m.tiers.filter((x) => x.trail === 'here').length === 1 &&
+      m.tiers.find((x) => x.trail === 'here').node === hereTok && m.tiers.find((x) => x.trail === 'here').units.includes(m.cards.find((c) => c.chips.some((x) => x.here)).unit) && m.tiers.filter((x) => x.trail === 'ahead').every((x) => x.node === sheetTok && (x.lead === 'end' || /dotted/.test(x.rail))), JSON.stringify(m.tiers));
+    // the Regents card
+    const rg = await page.evaluate(() => { const vis = (e) => !!e && e.getClientRects().length > 0, R = (e) => e.getBoundingClientRect(), $ = (id) => document.getElementById(id), c = $('tree-ready'), cs = getComputedStyle(c), bar = c.querySelector('[role="progressbar"]'), go = $('rg-start');
+      return { shown: vis(c), label: c.getAttribute('aria-label'), bg: cs.backgroundColor, edge: cs.borderTopStyle + ' ' + cs.borderTopWidth, bar: bar ? { now: bar.getAttribute('aria-valuenow'), name: bar.getAttribute('aria-label'), bottom: R(bar).bottom } : null, heading: (c.querySelector('h3') || {}).textContent,
+        go: go && c.contains(go) ? { top: R(go).top, cls: go.className, h: Math.round(R(go).height), words: go.textContent } : null, mix: c.contains($('rg-mix')) && vis($('rg-mix')), day: c.contains($('rg-day')) && vis($('rg-day')), after: !!($('tree-explorer').compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING), inStrip: $('tree-you').textContent.includes('Regents'),
+        filled: Array.from(document.querySelectorAll('#view-tree .btn--primary')).filter(vis).map((b) => b.id) }; });
+    ok('tree-trail, the Regents card: "Regents ready" (a labelled bar with its value), the "Regents practice" button under the bar and both switches sit on one card under the map; the button is outlined (the tab\'s one filled button stays the session\'s), and the strip says nothing about the Regents',
+      rg.shown && rg.bg === sheetTok && /^solid [1-9]/.test(rg.edge) && !!rg.bar && Number(rg.bar.now) > 0 && !!rg.bar.name && /^Regents ready: \d+%$/.test(rg.heading) && !!rg.go && rg.go.top >= rg.bar.bottom - 1 && !/btn--primary/.test(rg.go.cls) && rg.go.h >= 44 && /Regents practice/.test(rg.go.words) && rg.mix && rg.day && rg.after && !rg.inStrip && rg.filled.join() === 'ss-start-tree', JSON.stringify(rg));
+    const strip = await page.evaluate(() => ({ rocket: (document.getElementById('hud-rocket') || {}).textContent || '', shown: !!document.getElementById('hud-rocket') && document.getElementById('hud-rocket').closest('.hud-chip').getClientRects().length > 0, xp: document.getElementById('hud-xp').textContent, goal: document.getElementById('hud-rocket-next').textContent }));
+    ok('tree-trail, a student partway: the strip counts the rocket\'s parts in words beside the XP, and names the next thing to earn', strip.shown && /^Rocket: \d+ of \d+ parts$/.test(strip.rocket.trim()) && /^120/.test(strip.xp) && /^Next/.test(strip.goal), JSON.stringify(strip));
+    // a region with rows walked: Numbers and roots is done, Expressions is where the student is
+    await show(page, '#branch-number');
+    const fn = await climbFacts(page);
+    ok('tree-trail, a done region: every row is walked: green nodes joined by a solid green line; every card says "Done" in green with a tick', fn.rows.every((r) => r.trail === 'walked' && r.node === okTok && (r.lead === 'end' || (/^solid/.test(r.rail) && r.rail.includes(okTok)))) && flat(fn).every((c) => c.status === 'done' && c.words[0] === 'Done' && c.edgeColor === okTok && /^solid/.test(c.edge) && contrast(c.ink, c.bg) >= 4.5), JSON.stringify(fn.rows.map((r) => [r.trail, r.lead, r.node, r.rail])));
+    await show(page, '#branch-expressions');
+    const fe = await climbFacts(page), te = wantTrail(fe), alle = flat(fe);
+    ok('tree-trail, a region partway: the rail follows the statuses (walked rows under the row of "You are here" or the first row not done)', fe.rows.every((r) => r.trail === te.find((x) => x.depth === r.depth).t) && fe.rows.some((r) => r.trail === 'walked') && fe.rows.some((r) => r.trail === 'ahead') && alle.some((c) => c.status === 'done') && alle.some((c) => c.status === 'open'), JSON.stringify(fe.rows.map((r) => [r.depth, r.trail, r.cards.map((c) => c.status).join()])));
+    // a lit link is drawn by how far the student is: solid green between two done skills, dotted ahead
+    const doneTop = alle.find((c) => c.status === 'done' && needsOf[c.id].some((p) => unitOf[p] === 'expressions'));
+    const pickId = doneTop ? needsOf[doneTop.id].find((p) => unitOf[p] === 'expressions') : alle.find((c) => c.status === 'done').id;
+    await show(page, '#skill-' + pickId);
+    const fl = await climbFacts(page), st = Object.fromEntries(flat(fl).map((c) => [c.id, c.status]));
+    const isDone = (id) => st[id] === 'done' || st[id] === 'refresh';
+    ok('tree-trail, a picked skill partway: a link between two done skills is a solid green line; one that leads on to a skill not done is dotted (or pink, solid, into the skill the student is on)', fl.lines.length > 0 && fl.lines.every((l) => (isDone(l.from) && isDone(l.to) ? /te-line--walked/.test(l.cls) && l.stroke === okTok && l.dash === 'none' : /te-line--here/.test(l.cls) ? l.stroke === hereTok && isDone(l.from) : /te-line--ahead/.test(l.cls) && l.dash !== 'none')) &&
+      (!doneTop || fl.lines.some((l) => /te-line--walked/.test(l.cls))) && fl.lines.some((l) => /te-line--ahead/.test(l.cls)), JSON.stringify(fl.lines.slice(0, 6)));
+    await page.keyboard.press('Escape');
+    ok('tree-trail (partway): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- C. every width: the same tier rows, no sideways scroll, on the map, in a region and with the drawer
+  for (const vw of [320, 390, 768, 1024, 1440]) {
+    const { page, ctx, errors } = await newPage(browser, { mode: 'quick', viewport: { width: vw, height: 800 } });
+    await page.addStyleTag({ content: NO_ANCHOR });
+    await toTree(page);
+    const m = await mapFacts(page);
+    const cols = Math.max.apply(null, m.tiers.map((x) => x.lefts));
+    ok('tree-trail, ' + vw + ' px: the map is the same four labelled tier rows of 11 real cards, the start row first (' + cols + ' column' + (cols === 1 ? '' : 's') + '), each card with its edge, glyph, progress and at most one chip inside it; no sideways scroll',
+      m.tiers.map((x) => x.name).join('|') === 'Start here|First level|Second level|Top level' && m.tiers.every((x, i) => x.shown && (i === 0 || x.top > m.tiers[i - 1].top)) && m.cards.length === 11 && m.cards.every((c) => /^(solid|dashed) [1-9]/.test(c.edge) && c.glyph && c.bar >= 40 && c.chips.length <= 1 && c.chips.every((x) => x.inside) && c.inside && c.h >= 44) &&
+      m.old === 0 && m.pageW <= vw && (vw <= 390 ? cols === 1 : vw >= 1024 ? cols === 4 : cols >= 2), JSON.stringify([m.tiers.map((x) => [x.name, x.lefts, x.rows]), m.pageW, m.old, m.cards.filter((c) => !(/^(solid|dashed) [1-9]/.test(c.edge) && c.glyph && c.bar >= 40 && c.chips.length <= 1 && c.chips.every((x) => x.inside) && c.inside && c.h >= 44)).slice(0, 2)]));
+    const strip = await page.evaluate(() => { const vis = (e) => !!e && e.getClientRects().length > 0, R = (e) => e.getBoundingClientRect(), y = document.getElementById('tree-you'), s = document.getElementById('ss-start-tree');
+      return { filled: Array.from(document.querySelectorAll('#view-tree .btn--primary')).filter(vis).map((b) => b.id), startBottom: Math.round(R(s).bottom + window.scrollY), small: Array.from(y.querySelectorAll('button, summary, a[href]')).filter(vis).filter((e) => R(e).height < 44).map((e) => e.id || e.className),
+        over: Array.from(y.querySelectorAll('*')).filter(vis).filter((e) => R(e).right > R(y).right + 1 || R(e).left < R(y).left - 1).map((e) => e.id || e.className).slice(0, 3) }; });
+    ok('tree-trail, ' + vw + ' px: the strip keeps one filled button, inside the first window, every control 44 px or more tall and nothing outside the strip', strip.filled.join() === 'ss-start-tree' && strip.startBottom <= 800 && strip.small.length === 0 && strip.over.length === 0, JSON.stringify(strip));
+    const wide = [];
+    for (const u of ['foundations', 'quadratics', 'statistics']) {
+      await show(page, '#branch-' + u);
+      const f = await climbFacts(page), all = flat(f);
+      const cols2 = new Set(all.map((c) => c.x)).size;
+      if (f.pageW > vw || !all.every((c) => c.inside && c.words.length === 1 && c.flags.length <= 1 && c.h >= 44 && c.lines <= 2.1) || !f.rows.every((r) => r.label === 'Row ' + (r.depth + 1)) || (vw <= 390 ? cols2 !== 1 : cols2 < 2)) wide.push(u + ': ' + f.pageW + ' / ' + cols2 + ' / ' + JSON.stringify(all.filter((c) => !c.inside || c.words.length !== 1 || c.lines > 2.1).slice(0, 2)));
+    }
+    ok('tree-trail, ' + vw + ' px: Ground work (21 skills), Quadratics (18) and Data and statistics: every row labelled, every card 44 px or more with its name on at most two lines, one status word and at most one flag, all inside the card; ' + (vw <= 390 ? 'one column' : 'two columns or more') + '; no sideways scroll', wide.length === 0, wide.join(' | '));
+    await show(page, '#skill-quad-factor-solve');
+    await page.waitForFunction(() => !document.getElementById('te-panel').hidden);
+    const dr = await page.evaluate(() => { const p = document.getElementById('te-panel'), r = p.getBoundingClientRect(); return { pageW: document.documentElement.scrollWidth, left: Math.round(r.left), right: Math.round(r.right), inner: p.scrollWidth <= p.clientWidth + 1 }; });
+    ok('tree-trail, ' + vw + ' px: with the drawer open nothing is wider than the window', dr.pageW <= vw && dr.left >= 0 && dr.right <= vw && dr.inner, JSON.stringify(dr));
+    ok('tree-trail, ' + vw + ' px: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- D. a phone: one column, each card that is not done names what it needs in words; long names
+  for (const L of [{ lang: 'en', q: '' }, { lang: 'es', q: '?lang=es' }]) {
+    const { page, ctx, errors } = await newPage(browser, { mode: 'quick', viewport: { width: 390, height: 844 }, query: L.q, touch: true });
+    await page.addStyleTag({ content: NO_ANCHOR });
+    await loadCode(page, codeFor(DONE));
+    const nameOf = (id) => plain(L.lang === 'es' ? SKES[id].name : SKILL_NAME[id]);
+    const bad = []; let cut = 0, told = 0, cutId = null;
+    for (const u of UNITS) {
+      await show(page, '#branch-' + u);
+      const f = await climbFacts(page), all = flat(f), st = Object.fromEntries(all.map((c) => [c.id, c.status]));
+      for (const c of all) {
+        const finished = c.status === 'done' || c.status === 'refresh', needs = needsOf[c.id];
+        if (finished ? c.told.length !== 0 : c.told.slice().sort().join() !== needs.slice().sort().join()) bad.push(c.id + ' names ' + c.told.join('+'));
+        if (!finished && !c.toldWords.every((w, i) => w.includes(nameOf(c.told[i])))) bad.push(c.id + ' words');
+        if (!c.toldInside) bad.push(c.id + ' outside');
+        if (c.lines > 2.1 || c.clamp !== '2') bad.push(c.id + ' lines ' + c.lines);
+        if (c.cut) { cut++; cutId = cutId || c.id; if (c.label.indexOf(nameOf(c.id)) !== 0) bad.push(c.id + ' label'); }
+        told += c.told.length;
+      }
+      if (new Set(all.map((c) => c.x)).size !== 1 || f.pageW > 390) bad.push(u + ' columns ' + Array.from(new Set(all.map((c) => c.x))).join('/') + ' page ' + f.pageW);
+    }
+    ok('tree-trail, a phone (' + L.lang + '): every region is one column; a card that is not done names each skill it needs in words under it (' + told + ' named, the ones in another region too), a done card none; nothing outside the climb', bad.filter((x) => !/lines|label/.test(x)).length === 0 && told > 100, bad.slice(0, 5).join(' | '));
+    ok('tree-trail, a phone (' + L.lang + '): a skill\'s name takes at most two lines, then an ellipsis (' + cut + ' names cut); a screen reader still gets the whole name', bad.filter((x) => /lines|label/.test(x)).length === 0 && (L.lang === 'en' || cut > 0), bad.filter((x) => /lines|label/.test(x)).slice(0, 5).join(' | ') + ' cut ' + cut);
+    if (cutId) {
+      await show(page, '#skill-' + cutId);
+      await page.waitForFunction(() => !document.getElementById('te-panel').hidden);
+      const full = await page.evaluate(() => { const e = document.getElementById('te-panel-title'); return { words: e.textContent, cut: e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1, pageW: document.documentElement.scrollWidth }; });
+      ok('tree-trail, a phone (' + L.lang + '): the drawer shows the cut name whole', full.words === nameOf(cutId) && !full.cut && full.pageW <= 390, JSON.stringify(full));
+      await page.evaluate(() => { location.hash = '#map'; });
+    }
+    ok('tree-trail, a phone (' + L.lang + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- E. 320 px, Spanish, letters spaced wide, a name with one very long word: cards and chips hold
+  {
+    const { page, ctx, errors } = await newPage(browser, { mode: 'quick', viewport: { width: 320, height: 700 }, query: '?lang=es', touch: true });
+    await page.addStyleTag({ content: NO_ANCHOR + ' * { letter-spacing: .08em !important; }' });
+    await loadCode(page, codeFor(DONE));
+    await show(page, '#map');
+    const LONG = 'Extraordinariamentelarguísimaparaunatarjeta de habilidades con funciones cuadráticas y exponenciales';
+    await page.evaluate((w) => { document.querySelector('#tree-explorer .te-card[data-unit="quadratics"] .te-card__name').textContent = w; document.getElementById('you-skill').textContent = w; }, LONG);
+    const m = await mapFacts(page);
+    const y = await page.evaluate(() => { const vis = (e) => !!e && e.getClientRects().length > 0, R = (e) => e.getBoundingClientRect(), s = document.getElementById('tree-you'); return Array.from(s.querySelectorAll('*')).filter(vis).filter((e) => R(e).right > R(s).right + 1).map((e) => e.id || e.className).slice(0, 3); });
+    ok('tree-trail, 320 px, Spanish, wide letter spacing, a very long name: the map\'s cards and their chips hold (nothing outside a card, one chip a card), the strip holds, no sideways scroll', m.pageW <= 320 && m.cards.length === 11 && m.cards.every((c) => c.w <= 320 && c.chips.length <= 1 && c.chips.every((x) => x.inside)) && m.cards.filter((c) => !c.inside).length === 0 && y.length === 0, JSON.stringify([m.pageW, m.cards.filter((c) => !c.inside || !c.chips.every((x) => x.inside)).map((c) => c.unit), y]));
+    await show(page, '#branch-expressions');
+    await page.evaluate((w) => { const n = document.querySelectorAll('#tree-explorer .te-skill__name'); n[0].textContent = w; n[n.length - 1].textContent = w; }, LONG);
+    const f = await climbFacts(page), all = flat(f);
+    ok('tree-trail, 320 px, Spanish, wide letter spacing, a very long name: every skill card holds its name (two lines at most), its status and its flag; what it needs stays inside the climb; no sideways scroll', f.pageW <= 320 && all.every((c) => c.inside && c.lines <= 2.1 && c.toldInside && c.words.length === 1), JSON.stringify(all.filter((c) => !c.inside || c.lines > 2.1 || !c.toldInside).slice(0, 2)));
+    await page.click('#tree-explorer .te-skill[data-status="open"]');
+    await page.waitForFunction(() => !document.getElementById('te-panel').hidden);
+    const dr = await page.evaluate(() => { const p = document.getElementById('te-panel'), vis = (e) => !!e && e.getClientRects().length > 0, R = (e) => e.getBoundingClientRect(); return { pageW: document.documentElement.scrollWidth, over: Array.from(p.querySelectorAll('*')).filter(vis).filter((e) => R(e).right > R(p).right + 1).map((e) => e.id || e.className).slice(0, 3) }; });
+    ok('tree-trail, 320 px, Spanish, wide letter spacing: the drawer holds its words', dr.pageW <= 320 && dr.over.length === 0, JSON.stringify(dr));
+    ok('tree-trail, 320 px, Spanish, wide letter spacing: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- F. Extra large text, dark, forced colors, reduced motion
+  for (const vw of [320, 1366]) {
+    const { page, ctx, errors } = await newPage(browser, { mode: 'quick', viewport: { width: vw, height: 800 } });
+    await toTree(page);
+    await page.evaluate(() => document.documentElement.setAttribute('data-text', 'xl'));
+    const wide = [];
+    for (const hsh of ['#map', '#branch-foundations', '#skill-quad-factor-solve']) {
+      await show(page, hsh);
+      const w = await page.evaluate(() => ({ pageW: document.documentElement.scrollWidth, cards: Array.from(document.querySelectorAll('#tree-explorer .te-card, #tree-explorer .te-skill')).filter((c) => c.getClientRects().length && c.scrollWidth > c.clientWidth + 1).length }));
+      if (w.pageW > vw || w.cards) wide.push(hsh + ' ' + JSON.stringify(w));
+    }
+    const stripOver = await page.evaluate(() => { const vis = (e) => !!e && e.getClientRects().length > 0, R = (e) => e.getBoundingClientRect(), s = document.getElementById('tree-you'); return Array.from(s.querySelectorAll('*')).filter(vis).filter((e) => R(e).right > R(s).right + 1).map((e) => e.id || e.className).slice(0, 3); });
+    ok('tree-trail, Extra large text at ' + vw + ' px: the map, a region and the drawer keep inside the window, and the strip inside its card', wide.length === 0 && stripOver.length === 0 && errors.length === 0, wide.join(' | ') + JSON.stringify(stripOver) + errors.join());
+    await ctx.close();
+  }
+  {
+    const { page, ctx, errors } = await newPage(browser, { mode: 'quick', viewport: { width: 1366, height: 900 }, dark: true });
+    await loadCode(page, codeFor(DONE));
+    await show(page, '#map');
+    const m = await mapFacts(page), hereChip = m.cards.map((c) => c.chips.find((x) => x.here)).filter(Boolean)[0];
+    await show(page, '#branch-expressions');
+    const all = flat(await climbFacts(page));
+    const low = all.filter((c) => !(contrast(c.ink, c.bg) >= 4.5) || !(contrast(c.edgeColor, c.bg) >= 3));
+    ok('tree-trail, dark: "You are here" keeps 4.5:1; every card\'s status word keeps 4.5:1 on its card, and every card\'s edge 3:1 against the card (done, open, locked)', !!hereChip && contrast(hereChip.ink, hereChip.bg) >= 4.5 && low.length === 0 && new Set(all.map((c) => c.status)).size >= 3, JSON.stringify(low.slice(0, 3).map((c) => [c.id, c.status, c.ink, c.bg, c.edgeColor])));
+    ok('tree-trail, dark: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  {
+    const { page, ctx, errors } = await newPage(browser, { mode: 'quick', viewport: { width: 1366, height: 900 }, forced: true });
+    await loadCode(page, codeFor(DONE));
+    await show(page, '#map');
+    const m = await mapFacts(page);
+    const boxes = await page.evaluate(() => ['#tree-you', '#tree-explorer', '#tree-ready'].map((s) => { const c = getComputedStyle(document.querySelector(s)); return c.borderTopStyle + ' ' + c.borderTopWidth; }));
+    await show(page, '#branch-expressions');
+    const f = await climbFacts(page), all = flat(f);
+    ok('tree-trail, forced colors: the strip, the sheet, the Regents card and every region and skill card keep an edge; a locked skill\'s is dashed; every state keeps its word and icon; the rail\'s nodes keep an edge',
+      boxes.every((b) => /^solid [1-9]/.test(b)) && m.cards.every((c) => /^(solid|dashed) [1-9]/.test(c.edge) && c.chips.length <= 1) && all.every((c) => /^(solid|dashed) [1-9]/.test(c.edge) && c.words.length === 1 && c.icon) && all.filter((c) => c.status === 'locked').every((c) => /^dashed/.test(c.edge)) &&
+      await page.evaluate(() => Array.from(document.querySelectorAll('#tree-explorer .te-trail__node')).every((n) => parseFloat(getComputedStyle(n).borderTopWidth) >= 1 && getComputedStyle(n).borderTopStyle === 'solid')), JSON.stringify([boxes, all.slice(0, 2)]));
+    ok('tree-trail, forced colors: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  {
+    const { page, ctx, errors } = await newPage(browser, { mode: 'quick', viewport: { width: 1366, height: 900 }, reduced: true });
+    await toTree(page);
+    await show(page, '#branch-foundations');
+    const moves = await page.evaluate(() => Array.from(document.querySelectorAll('#tree-you *, #tree-explorer .te-card, #tree-explorer .te-skill, #tree-explorer .te-trail__node, #tree-explorer .te-line')).filter((e) => { const c = getComputedStyle(e); return (c.transitionDuration || '0s').split(',').some((d) => parseFloat(d) > 0) || (c.animationName !== 'none' && parseFloat(c.animationDuration) > 0); }).map((e) => e.id || e.getAttribute('class')).slice(0, 4));
+    ok('tree-trail, reduced motion: nothing in the strip, the cards or the rail moves', moves.length === 0 && errors.length === 0, JSON.stringify(moves));
     await ctx.close();
   }
 }
@@ -20546,6 +20935,7 @@ let browser;
   if (process.env.E2E_ONLY === 'feel-4-9') { await feel49Checks(browser); await finish(); return; }
   // E2E_ONLY=feel-4-11 runs the December 2026 feel review's 4.11 checks alone (the region view for phones)
   if (process.env.E2E_ONLY === 'feel-4-11') { await feel411Checks(browser); await finish(); return; }
+  if (process.env.E2E_ONLY === 'tree-trail') { await treeTrailChecks(browser); await finish(); return; }
   // E2E_ONLY=feel-4-12 runs the clearer "Look again" mark's checks alone (docs/review-2026-12-feel.md, 4.12)
   if (process.env.E2E_ONLY === 'feel-4-12') { await feel412Checks(browser); await finish(); return; }
   // E2E_ONLY=feel-4-13 runs the checks of review 4.13, "Keep the student's place" (docs/review-2026-12-feel.md)
@@ -23622,9 +24012,13 @@ let browser;
 
   // ------------------------------------------------ 4f. The skill tree tab (T1, Part A): the world map, every skill and link once, keyboard, work kept
   // Part A: the tab is the explorer's student mode (src/tree-explorer.js). The old canvas checks are rewritten to check the
-  // same things of the new layout: every skill once (across the regions' climbs), every link once (a line inside a region
-  // or a chip across regions), labels, keyboard reach, no sideways page scroll from 320 to 1280 px, Spanish, dark, forced
-  // colors and dist/standalone.html; and the new pieces: hash links, the drawer, search, "Set as goal", no audit pieces.
+  // same things of the new layout: every skill once (across the regions' climbs), every link once, labels, keyboard
+  // reach, no sideways page scroll from 320 to 1280 px, Spanish, dark, forced colors and dist/standalone.html; and the
+  // new pieces: hash links, the drawer, search, "Set as goal", no audit pieces.
+  // "Trail", step R7 (changed on purpose): a climb draws no line at rest. Every link is on the page once in words (a
+  // skill of the same region under the card that needs it, shown on a one-column climb; a chip for another region), and
+  // picking a skill draws exactly the links among what it needs and what it opens (pickedLinks). The world map is
+  // labelled tier rows of cards with no roads.
   {
     const MAPJ = require('../data/skills.json');
     const LINKS = MAPJ.reduce((n, s) => n + (s.prerequisites || []).length, 0);
@@ -23634,14 +24028,14 @@ let browser;
     const wantChips = MAPJ.flatMap((s) => (s.prerequisites || []).filter((p) => unitOfJ[p] !== s.unit).map((p) => p + '>' + s.id)).sort().join();
     // every region's climb, one after another through its hash link: the skills, the lines and the chips drawn
     const allClimbs = async (page) => {
-      const out = { ids: [], lines: [], chips: [], labels: 0, stops: 0, units: [], stopsPer: [], reach: [] };
+      const out = { ids: [], lines: [], needs: [], chips: [], labels: 0, stops: 0, units: [], stopsPer: [], reach: [] };
       for (const u of UNITS) {
         await page.evaluate((x) => { location.hash = '#branch-' + x; }, u);
         await page.waitForFunction((x) => document.getElementById('tree-explorer').getAttribute('data-shown') === '#branch-' + x && !!document.querySelector('.te-branch[data-unit="' + x + '"]'), u);
-        await page.waitForFunction(() => document.querySelectorAll('.te-lines path').length > 0 || document.querySelectorAll('.te-skill').length < 2);
         const f = await page.evaluate(() => {
           const nodes = Array.from(document.querySelectorAll('#tree-explorer .tree-node'));
           return { ids: nodes.map((b) => b.dataset.id), lines: Array.from(document.querySelectorAll('#tree-explorer .te-line')).map((p) => p.dataset.from + '>' + p.dataset.to),
+            needs: Array.from(document.querySelectorAll('#tree-explorer .te-need')).map((c) => c.dataset.needs + '>' + c.closest('.te-node').dataset.id),
             chips: Array.from(document.querySelectorAll('#tree-explorer .te-chip')).map((c) => c.dataset.needs + '>' + c.closest('.te-node').dataset.id),
             labels: nodes.filter((b) => (b.getAttribute('aria-label') || '').trim().length > 3 && b.dataset.status).length, stops: nodes.filter((b) => b.tabIndex === 0).length };
         });
@@ -23665,28 +24059,53 @@ let browser;
           }
           return { reached: seen.size, total: all.length, follows };
         });
-        out.ids.push(...f.ids); out.lines.push(...f.lines); out.chips.push(...f.chips); out.labels += f.labels; out.stops += f.stops; out.units.push(u); out.stopsPer.push(u + ':' + f.stops);
+        out.ids.push(...f.ids); out.lines.push(...f.lines); out.needs.push(...f.needs); out.chips.push(...f.chips); out.labels += f.labels; out.stops += f.stops; out.units.push(u); out.stopsPer.push(u + ':' + f.stops);
         out.reach.push(Object.assign({ u }, reach));
       }
       return out;
     };
+    // R7: picking a skill draws the links among what it needs and what it opens, in its own region, and no other. Every
+    // skill is picked in turn (its hash link), so every link inside a region is seen drawn: a link is lit when the skill
+    // over it is the one picked.
+    const prereqsOf = Object.fromEntries(MAPJ.map((s) => [s.id, s.prerequisites || []]));
+    const opensOf = {};
+    MAPJ.forEach((s) => (s.prerequisites || []).forEach((p) => { (opensOf[p] = opensOf[p] || []).push(s.id); }));
+    const walk = (id, of) => { const seen = new Set(), stack = [...(of[id] || [])]; while (stack.length) { const x = stack.pop(); if (!seen.has(x)) { seen.add(x); stack.push(...(of[x] || [])); } } return seen; };
+    const pickedLinks = async (page) => {
+      const bad = []; const drawn = new Set(); let at = 0;
+      for (const s of MAPJ) {
+        await page.evaluate((x) => { location.hash = '#skill-' + x; }, s.id);
+        await page.waitForFunction((x) => document.getElementById('tree-explorer').getAttribute('data-shown') === '#skill-' + x, s.id);
+        const lit = new Set([s.id, ...walk(s.id, prereqsOf), ...walk(s.id, opensOf)]);
+        const want = MAPJ.flatMap((k) => (k.prerequisites || []).filter((p) => unitOfJ[p] === k.unit && k.unit === s.unit && lit.has(p) && lit.has(k.id)).map((p) => p + '>' + k.id)).sort().join();
+        const got = (await page.$$eval('#tree-explorer .te-line', (ps) => ps.map((p) => p.dataset.from + '>' + p.dataset.to + (p.classList.contains('is-lit') ? '' : '!')))).sort();
+        if (got.join() !== want) bad.push(s.id + ': ' + got.join() + ' / ' + want);
+        got.forEach((g) => drawn.add(g)); at++;
+      }
+      await page.evaluate(() => { location.hash = '#map'; });
+      await page.waitForFunction(() => document.getElementById('tree-explorer').getAttribute('data-shown') === '#map');
+      return { bad, drawn: [...drawn].sort().join(), picked: at };
+    };
     const pageFacts = () => ({ pageW: document.documentElement.scrollWidth, winW: window.innerWidth, cards: Array.from(document.querySelectorAll('#tree-explorer .te-board .te-card')).filter((c) => c.offsetParent).length,
       lcards: Array.from(document.querySelectorAll('#tree-explorer .te-lcard')).filter((c) => c.offsetParent).length });
-    // the tab's order (A10): the check-up first, then the legend and the tutor summary, the tree, and the rocket bar, the
-    // quest, "My rocket and tools" (the missions and the toolbox, closed since review 4.9) and the save code below it, in
-    // the markup (so by keyboard too) and on the screen (a box inside the closed fold is not on the screen)
+    // the tab's order (A10; "Trail", step R7, changed on purpose): the check-up's card first (at rest, in the quick mode,
+    // its button is in the strip and the card is away), then the "You are here" strip (the rocket and the chips with
+    // today's quest among them, the session's box), the tutor summary and the naming bar, the tree's sheet, "Regents
+    // ready" on its card, "Missions and tools" (the missions and the toolbox, closed since review 4.9) and the save code,
+    // in the markup (so by keyboard too) and on the screen (a box inside the closed fold is not on the screen)
     const treeOrder = () => {
-      // (second pass of the redesign: today's quest is one line under today's session, before the tree)
-      const ids = ['tree-diag', 'tree-quest', 'tree-explorer', 'tree-hud', 'tree-missions', 'tree-tools', 'tree-save'];
+      const ids = ['tree-diag', 'tree-hud', 'ss-tree', 'tree-explorer', 'tree-ready', 'tree-missions', 'tree-tools', 'tree-save'];
       const els = ids.map((id) => document.getElementById(id));
       const domOrder = els.every((e, i) => e && (i === 0 || (els[i - 1].compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING)));
-      const shown = els.filter((e) => e && !e.hidden && e.checkVisibility()), tops = shown.map((e) => Math.round(e.getBoundingClientRect().top));
-      const screenOrder = tops.every((y, i) => i === 0 || y >= tops[i - 1]);
+      // (on a wide page the strip is one row: the session's box sits beside the rocket and the chips, so "after" on the
+      // screen is further down or, in the same row, further along)
+      const shown = els.filter((e) => e && !e.hidden && e.checkVisibility()), boxes = shown.map((e) => e.getBoundingClientRect()), tops = boxes.map((r) => Math.round(r.top));
+      const screenOrder = boxes.every((r, i) => i === 0 || r.top >= boxes[i - 1].bottom - 1 || r.left >= boxes[i - 1].right - 1);
       const panel = document.getElementById('tree-diag').parentElement;
       const kids = Array.from(panel.children).filter((e) => !/^(H2|P)$/.test(e.tagName));
       const tree = document.getElementById('tree-explorer');
       const between = kids.slice(kids.indexOf(els[0]) + 1, kids.indexOf(tree)).map((e) => e.id || (e.querySelector('[id]') || {}).id || '');
-      return { domOrder, screenOrder, shown: shown.map((e) => e.id), tops, first: kids[0] && kids[0].id, between };
+      return { domOrder, screenOrder, shown: shown.map((e) => e.id), tops, first: kids[0] && kids[0].id, between, questIn: document.getElementById('tree-hud').contains(document.getElementById('tree-quest')) };
     };
     // every visible text node on the tree tab with a font size under 12 px (hidden boxes, screen-reader-only words and
     // unrendered text skipped): the small words on the cards, the skills and under the rocket must stay readable
@@ -23734,11 +24153,19 @@ let browser;
       ok('skill tree: ArrowRight on the tab bar opens the tree tab and moves focus to it', await page.evaluate(() =>
         document.activeElement.id === 'view-tab-tree' && document.getElementById('view-tab-tree').getAttribute('aria-selected') === 'true' &&
         document.getElementById('view-practice').hidden && !document.getElementById('view-tree').hidden));
-      const map = await page.evaluate(() => ({ shown: document.getElementById('tree-explorer').getAttribute('data-shown'), cards: Array.from(document.querySelectorAll('#tree-explorer .te-board .te-card')).map((c) => ({ unit: c.dataset.unit, tag: c.tagName, label: c.getAttribute('aria-label'), text: c.textContent })),
-        roads: document.querySelectorAll('#tree-explorer .te-road').length, numbers: document.querySelectorAll('#tree-explorer .te-road__n').length, title: document.getElementById('te-map-title').textContent }));
+      const map = await page.evaluate(() => ({ shown: document.getElementById('tree-explorer').getAttribute('data-shown'), cards: Array.from(document.querySelectorAll('#tree-explorer .te-board .te-card')).map((c) => ({ unit: c.dataset.unit, tag: c.tagName, label: c.getAttribute('aria-label'), text: c.textContent,
+          chips: Array.from(c.querySelectorAll('.te-badge')).filter((b) => b.getClientRects().length).map((b) => b.textContent.trim()), edge: getComputedStyle(c).borderTopStyle + ' ' + getComputedStyle(c).borderTopWidth, glyph: !!c.querySelector('.te-icon') && c.querySelector('.te-icon').getClientRects().length > 0, bar: !!c.querySelector('.te-card__bar') })),
+        tiers: Array.from(document.querySelectorAll('#tree-explorer .te-board .te-tier')).map((s) => ({ name: s.querySelector('.te-tier__name').textContent, units: Array.from(s.querySelectorAll('.te-card')).map((c) => c.dataset.unit), top: Math.round(s.getBoundingClientRect().top) })),
+        roads: document.querySelectorAll('#tree-explorer .te-road, #tree-explorer .te-roads').length, numbers: document.querySelectorAll('#tree-explorer .te-road__n').length, title: document.getElementById('te-map-title').textContent }));
       ok('skill tree: it opens on the world map: 11 region cards as buttons, each with its name, "n of m done" in words and a label', map.shown === '#map' && map.title === 'World map' && map.cards.length === 11 &&
         map.cards.every((c) => c.tag === 'BUTTON' && / of \d+ done/.test(c.text) && /Open this region\./.test(c.label)) && UNITS.every((u) => map.cards.some((c) => c.unit === u)), JSON.stringify(map).slice(0, 400));
-      ok('skill tree: the map draws the roads between regions, with no audit link counts on them', map.roads > 0 && map.numbers === 0, JSON.stringify([map.roads, map.numbers]));
+      // R7 (changed on purpose: the map drew roads): labelled tier rows of real cards, the start row first, no roads
+      ok('skill tree (R7): the map is four labelled tier rows, "Start here" first with Ground work alone in it, and no roads or link counts', map.roads === 0 && map.numbers === 0 &&
+        map.tiers.map((x) => x.name).join('|') === 'Start here|First level|Second level|Top level' && map.tiers[0].units.join() === 'foundations' && map.tiers.every((x, i) => i === 0 || x.top > map.tiers[i - 1].top) &&
+        map.tiers.reduce((n, x) => n + x.units.length, 0) === 11, JSON.stringify(map.tiers));
+      ok('skill tree (R7): every region card is a real card: an edge, the region\'s glyph, a progress bar, and at most one chip (a new student: "You are here" on Ground work, "Locked" on the regions with nothing open yet)',
+        map.cards.every((c) => /^(solid|dashed) [1-9]/.test(c.edge) && c.glyph && c.bar && c.chips.length <= 1) && map.cards.find((c) => c.unit === 'foundations').chips.join() === 'You are here' &&
+        map.cards.filter((c) => c.unit !== 'foundations').every((c) => c.chips.join() === 'Locked' && / Locked\. /.test(c.label)), JSON.stringify(map.cards.map((c) => [c.unit, c.edge, c.chips])));
       ok('skill tree: a new student\'s rocket ("You are here") sits on Ground work, where the first skills open', await page.evaluate(() =>
         document.querySelectorAll('#tree-explorer .te-board [data-here]').length === 1 && !!document.querySelector('#tree-explorer .te-board .te-card[data-unit="foundations"] [data-here] .te-rocket')));
       const aud = await page.evaluate(() => { const r = document.getElementById('tree-explorer'), t = r.textContent; return { tools: r.querySelectorAll('.te-tools, .te-filters, #te-example, .te-notebox, .te-flag, .te-roadlist').length, words: /audit|Audit|Notes|Standards|Problems|example progress|engine/i.test(t) }; });
@@ -23747,14 +24174,18 @@ let browser;
       ok('skill tree: no page scroll sideways at 1280 px on the world map', pf.pageW <= pf.winW && pf.cards === 11, JSON.stringify(pf));
       const ord = await page.evaluate(treeOrder);
       ok('skill tree: the check-up comes first and the tree right after it (the session box, the legend\'s fold, the tutor summary and the naming bar between); the rocket bar, the quest, the missions and the toolbox (in "My rocket and tools", review 4.9) and the save code follow, in the markup and on the screen',
-        ord.domOrder && ord.screenOrder && ord.first === 'tree-diag' && ord.between.join() === 'ss-tree,tree-quest,tree-legend-box,tree-tutor-summary,tree-name' && /* (step P: the session's start box sits right under the check-up) */ ord.shown.includes('tree-hud') && ord.shown.includes('tree-save'), JSON.stringify(ord));
+        ord.domOrder && ord.screenOrder && ord.first === 'tree-diag' && ord.between.join() === 'tree-you,tree-tutor-summary,tree-name' && /* (R7: the strip, with the session's start box in it, sits right under the check-up) */ ord.shown.includes('tree-hud') && ord.questIn && ord.shown.includes('ss-tree') && ord.shown.includes('tree-save'), JSON.stringify(ord));
       const small = await page.evaluate(treeSmallText);
       ok('skill tree at 1280 px: no visible words under 12 px on the world map (the cards, the rocket\'s words)', small.length === 0, small.slice(0, 8).join(' | '));
       // every region's climb: every skill once, every link once (a line inside a region, a chip across regions)
       const all = await allClimbs(page);
       ok('skill tree: every skill appears exactly once across the regions\' climbs (' + MAPJ.length + ')', all.ids.length === MAPJ.length && new Set(all.ids).size === MAPJ.length && MAPJ.every((s) => all.ids.includes(s.id)), all.ids.length + ' / ' + new Set(all.ids).size);
-      ok('skill tree: every prerequisite link is drawn once: a line inside a region, a chip naming a skill in another region (' + LINKS + ')',
-        all.lines.length + all.chips.length === LINKS && all.lines.slice().sort().join() === wantSame && all.chips.slice().sort().join() === wantChips, all.lines.length + ' + ' + all.chips.length);
+      // R7 (changed on purpose: every link inside a region was a line, always drawn): in words at rest, lines for the pick
+      ok('skill tree (R7): every prerequisite link is on the page once, in words: a skill of the same region under the card that needs it, a chip naming a skill in another region (' + LINKS + '); no line is drawn while no skill is picked',
+        all.lines.length === 0 && all.needs.length + all.chips.length === LINKS && all.needs.slice().sort().join() === wantSame && all.chips.slice().sort().join() === wantChips, all.lines.length + ' lines, ' + all.needs.length + ' + ' + all.chips.length);
+      const picks = await pickedLinks(page);
+      ok('skill tree (R7): picking a skill draws exactly the links among what it needs and what it opens in its region, all lit (' + picks.picked + ' skills picked in turn); over all the picks every link inside a region is drawn',
+        picks.picked === MAPJ.length && picks.bad.length === 0 && picks.drawn === wantSame, picks.bad.slice(0, 3).join(' | ') + ' drawn ' + picks.drawn.split(',').length);
       ok('skill tree: every skill has a label with its state in words, and each region\'s climb is one Tab stop', all.labels === MAPJ.length && all.stopsPer.length === UNITS.length && all.stopsPer.every((x) => /:1$/.test(x)), JSON.stringify([all.labels, all.stopsPer]));
       ok('skill tree: in every region the arrow keys reach every skill from the climb\'s Tab stop, and the Tab stop follows focus', all.reach.length === UNITS.length && all.reach.every((x) => x.total > 0 && x.reached === x.total && x.follows), JSON.stringify(all.reach.filter((x) => x.reached !== x.total || !x.follows)));
       ok('skill tree: the two bonus skills are marked "Bonus" in words', (await page.evaluate(() => 0)) === 0 && await (async () => {
@@ -23789,7 +24220,7 @@ let browser;
       await shownIs(page, '#skill-lin-distribute');
       const det = await text(page, '#tree-details');
       ok('skill tree: Enter opens the drawer with the skill\'s panel: name, region, description, what it needs first and opens up', det.includes(SKILL_NAME['lin-distribute']) && det.includes('Equations and inequalities') &&
-        det.includes('Needs first') && det.includes(SKILL_NAME['lin-combine-first']) && det.includes('Opens up') && det.includes(SKILL_NAME['lin-special-cases']) &&
+        /* (R7: a locked skill's box lists what it needs once; "Needs first" is not there to say it again) */ det.includes(require('../src/strings.js').en['tree-note-locked']) && !det.includes('Needs first') && det.includes(SKILL_NAME['lin-combine-first']) && det.includes('Opens up') && det.includes(SKILL_NAME['lin-special-cases']) &&
         await page.evaluate(() => document.activeElement.id === 'te-panel-title' && !document.getElementById('te-panel').hidden), det.slice(0, 300));
       ok('skill tree: the picked skill stands out (aria-current, "Picked" in words) and what it needs and opens is lit, said in words', await page.evaluate(() =>
         document.querySelector('.tree-node[data-id="lin-distribute"]').getAttribute('aria-current') === 'true' && document.querySelector('.tree-node[data-id="lin-distribute"]').textContent.includes('Picked') &&
@@ -23909,7 +24340,7 @@ let browser;
     {
       const { page, ctx, errors } = await newPage(browser, {});
       const tab = () => page.evaluate(() => ({ tree: !document.getElementById('view-tree').hidden, xp: document.getElementById('hud-xp').textContent, save: document.getElementById('save-code').textContent,
-        hud: document.getElementById('tree-hud').textContent, title: (document.getElementById('te-branch-title') || {}).textContent || '', hash: location.hash }));
+        hud: document.getElementById('tree-hud').textContent + ' ' + document.getElementById('tree-ready').textContent /* (R7: "Regents ready" has its own card) */, title: (document.getElementById('te-branch-title') || {}).textContent || '', hash: location.hash }));
       await page.click('#view-tab-tree');
       await page.click('.te-board .te-card[data-unit="linear-equations"]');
       await shownIs(page, '#branch-linear-equations');
@@ -24005,7 +24436,9 @@ let browser;
       const { page, ctx, errors } = await newPage(browser, { viewport: { width: vw, height: 800 }, scale: 2 });
       await page.click('#view-tab-tree');
       const f = await page.evaluate(pageFacts);
-      ok('skill tree at ' + vw + ' px: the world map is a list of the 11 regions by level, with no page scroll sideways', f.pageW <= vw && f.cards === 0 && f.lcards === 11, JSON.stringify(f));
+      // (R7: the map is the same tier rows at every width, one card to a row on a phone; there is no second list)
+      const col = await page.evaluate(() => { const cs = Array.from(document.querySelectorAll('#tree-explorer .te-board .te-card')).map((c) => c.getBoundingClientRect()); return { lefts: new Set(cs.map((r) => Math.round(r.left))).size, order: cs.every((r, i) => i === 0 || r.top >= cs[i - 1].bottom - 1), first: document.querySelector('#tree-explorer .te-board .te-card').dataset.unit, tiers: document.querySelectorAll('#tree-explorer .te-board .te-tier__name').length }; });
+      ok('skill tree at ' + vw + ' px: the world map is the 11 regions by level in one column, Ground work ("Start here") first, with no page scroll sideways', f.pageW <= vw && f.cards === 11 && f.lcards === 0 && col.lefts === 1 && col.order && col.first === 'foundations' && col.tiers === 4, JSON.stringify([f, col]));
       const wide = [];
       for (const h0 of ['#branch-foundations', '#branch-quadratics', '#skill-lin-distribute', '#skill-quad-factor-solve']) {
         await page.evaluate((x) => { location.hash = x; }, h0);
@@ -24064,7 +24497,7 @@ let browser;
       await treeOpen(page, 'lin-distribute');
       ok('skill tree, Spanish: the drawer all in Spanish: the skill\'s name and description (T6)', await page.evaluate((w) => {
         const d = document.getElementById('tree-details');
-        return d.textContent.includes('Necesita antes') && d.textContent.includes('Abre') && d.querySelector('h3').textContent === w.name && !d.querySelector('h3').getAttribute('lang') &&
+        return /* (R7: a locked skill's box lists what it needs; no "Necesita antes" to say it again) */ d.textContent.includes('Se abre cuando termines estas habilidades:') && d.textContent.includes('Abre') && d.querySelector('h3').textContent === w.name && !d.querySelector('h3').getAttribute('lang') &&
           d.textContent.includes(w.studentDescription) && document.querySelector('[data-key="goal"]').textContent.includes('Elegir como meta') && document.querySelector('[data-key="panel-close"]').textContent.includes('Cerrar');
       }, ES_SKILLS['lin-distribute']));
       await page.click('#lang-toggle');
@@ -24111,7 +24544,7 @@ let browser;
       await page.click('#view-tab-tree');
       const f = await page.evaluate(pageFacts);
       const all = await allClimbs(page);
-      ok('skill tree in dist/standalone.html: the same tab, every skill and every link once', f.cards === 11 && new Set(all.ids).size === MAPJ.length && all.lines.length + all.chips.length === LINKS && f.pageW <= f.winW, JSON.stringify([f, all.ids.length, all.lines.length]));
+      ok('skill tree in dist/standalone.html: the same tab, every skill and every link once (in words: R7)', f.cards === 11 && new Set(all.ids).size === MAPJ.length && all.lines.length === 0 && all.needs.length + all.chips.length === LINKS && f.pageW <= f.winW, JSON.stringify([f, all.ids.length, all.needs.length, all.chips.length]));
       ok('skill tree in dist/standalone.html: no page errors', errors.length === 0, errors.join(' | '));
       await ctx.close();
     }
@@ -24672,12 +25105,20 @@ let browser;
     {
       const { page, ctx, errors } = await newPage(browser, {});
       await page.click('#view-tab-tree');
-      const hud = await text(page, '#tree-hud');
+      // ("Trail", step R7, changed on purpose: the bar under the tree is the "You are here" strip over the map, and
+      // "Regents ready" has a card of its own under the map)
+      const hud = await text(page, '#tree-you'), readyCard = await text(page, '#tree-ready');
       // (December 2026 review, 1.5: a new student sees a count in words, never "Regents ready: 0%"; feel15Checks has the rest)
-      ok('game: the bar under the tree: XP, streak, freeze days, the Regents count in words (no percent), the rocket in words, next on the path', hud.includes('0 XP') && hud.includes('day streak') && hud.includes('freeze days') &&
-        hud.includes('Each Algebra 1 skill you finish counts toward the Regents.') && !hud.includes('Regents ready') && hud.includes('Each skill you finish adds a part to your rocket.') && hud.includes('Next on your path:') &&
-        (await page.$eval('#tree-hud .rocket', (s) => s.getAttribute('aria-label'))).includes('Launches: 0 of 6, now at the launch pad.'), hud);   // (the presentation review: a short friendly line under the rocket; every count is the picture's label)
-      ok('game: a new student has no Regents-ready progress bar yet (it comes back, labelled with its value, from game.readyFrom skills: feel15Checks)', await page.$('#tree-hud [role="progressbar"]') === null);
+      ok('game: the strip over the map: where the student is, XP, streak, freeze days, the rocket in words, next on the path; the Regents count in words (no percent) on its own card', hud.includes('You are here') && hud.includes('0 XP') && hud.includes('day streak') && hud.includes('freeze days') &&
+        readyCard.includes('Each Algebra 1 skill you finish counts toward the Regents.') && !readyCard.includes('Regents ready') && !hud.includes('Regents') && hud.includes('Each skill you finish adds a part to your rocket.') && hud.includes('Next on your path:') &&
+        (await page.$eval('#tree-hud .rocket', (s) => s.getAttribute('aria-label'))).includes('Launches: 0 of 6, now at the launch pad.'), hud + ' | ' + readyCard);   // (the presentation review: a short friendly line under the rocket; every count is the picture's label)
+      ok('game: a new student has no Regents-ready progress bar yet (it comes back, labelled with its value, from game.readyFrom skills: feel15Checks), and no Regents card to look at', await page.$('#tree-ready [role="progressbar"]') === null && await page.$eval('#tree-ready', (e) => e.hidden));
+      // R7: the strip is over the map, one near goal in words beside the rocket (finding skill-tree-5), one filled button
+      const strip = await page.evaluate(() => { const y = document.getElementById('tree-you'), m = document.getElementById('tree-explorer'), g = document.getElementById('hud-rocket-next'), vis = (e) => !!e && e.getClientRects().length > 0;
+        return { over: y.getBoundingClientRect().bottom <= m.getBoundingClientRect().top + 1, goal: vis(g) ? g.textContent : null, rocket: vis(document.querySelector('#tree-hud .rocket')), filled: Array.from(y.querySelectorAll('.btn--primary')).filter(vis).map((b) => b.id),
+          chips: Array.from(y.querySelectorAll('.hud-chip')).filter(vis).map((c) => c.textContent.trim().slice(0, 14)), mapTop: Math.round(m.getBoundingClientRect().top), h: Math.round(y.getBoundingClientRect().height) }; });
+      ok('game (R7): the strip sits over the map with the rocket, a near goal in words, the XP and quest chips (zero streak and freeze days stay away) and one filled button; the map starts within the first window at 1280 x 900',
+        strip.over && strip.rocket && /^Next( upgrade)?: /.test(strip.goal || '') && strip.filled.join() === 'ss-start-tree' && strip.chips.length === 2 && /^0 XP/.test(strip.chips[0]) && /^Today’s quest/.test(strip.chips[1]) && strip.mapTop < 500 && strip.h < 260, JSON.stringify(strip));
       // the rocket (part 2, section 7): a picture with words, the journey map, and a next upgrade always in view
       const rkOf = () => page.evaluate(() => ({ svg: (document.querySelector('#tree-hud .rocket') || {}).getAttribute ? document.querySelector('#tree-hud .rocket').getAttribute('aria-label') : null,
         map: (document.querySelector('#tree-hud .rocket-map') || {}).getAttribute ? document.querySelector('#tree-hud .rocket-map').getAttribute('aria-label') : null,
@@ -24694,8 +25135,16 @@ let browser;
       // today's session for a new student too (a plain "Open today's session"); the skill's own "Practice this skill" in
       // its drawer opens one problem of it, as "Practice this skill" under the path did before
       const nextId = await page.$eval('#ss-tree-note', (e) => e.dataset.skill);
-      ok('game: "Next on your path" names the session\'s skill with no button of its own (review 4.9: the map\'s session box is the one session button; no "Practice this skill")', !(await page.$('#ss-path-go')) && !(await page.$('#hud-practice')) && !!(await page.$('#ss-start-tree')) &&
-        (await text(page, '.hud-next')).includes(SKILL_NAME[nextId].replace(/\s*\[enrichment\]\s*$/, '')), nextId + ' | ' + (await text(page, '.hud-next')));
+      // (R7, changed on purpose: the strip names the session's skill once, as "You are here"; "Next on your path" is a
+      // button that opens the skill after it on the map, finding skill-tree-3)
+      const pathNow = await page.evaluate(() => { const b = document.getElementById('you-next'), s = document.getElementById('you-skill'); return { here: s.dataset.skill, hereWords: s.textContent, tag: b ? b.tagName : null, next: b ? b.dataset.skill : null, words: document.querySelector('.hud-next').textContent,
+          // how many times the eye meets the skill's name in the strip (words kept for a screen reader, 1 px tall and clipped, are not counted)
+          times: (() => { let n = 0; const w = document.createTreeWalker(document.getElementById('tree-you'), NodeFilter.SHOW_TEXT); for (let x = w.nextNode(); x; x = w.nextNode()) { const e = x.parentElement, r = e.getBoundingClientRect(); if (x.nodeValue.includes(s.textContent) && e.checkVisibility() && r.height > 2 && !e.closest('.sr-only')) n++; } return n; })() }; });
+      ok('game: the strip names the session\'s skill once ("You are here") and the session box is the one session button (review 4.9: no "Practice this skill"); "Next on your path" is a button for the skill after it', !(await page.$('#ss-path-go')) && !(await page.$('#hud-practice')) && !!(await page.$('#ss-start-tree')) &&
+        pathNow.here === nextId && pathNow.hereWords === SKILL_NAME[nextId].replace(/\s*\[enrichment\]\s*$/, '') && pathNow.times === 1 && pathNow.tag === 'BUTTON' && !!pathNow.next && pathNow.next !== nextId && pathNow.words.includes(SKILL_NAME[pathNow.next].replace(/\s*\[enrichment\]\s*$/, '')), JSON.stringify(pathNow));
+      await page.click('#you-next');
+      ok('game (R7): pressing "Next on your path" opens that skill on the map: its region, its drawer, the focus on its name', await page.evaluate((id) => document.getElementById('tree-explorer').getAttribute('data-shown') === '#skill-' + id && document.activeElement.id === 'te-panel-title' && !document.getElementById('te-panel').hidden, pathNow.next));
+      await page.keyboard.press('Escape');
       await treeOpen(page, nextId);
       await page.click('#tree-details .tree-practice');
       await page.waitForFunction(() => !document.getElementById('view-practice').hidden);
@@ -24762,7 +25211,7 @@ let browser;
     {
       const { page, ctx, errors } = await newPage(browser, { query: '?lang=es', viewport: { width: 390, height: 844 }, scale: 2 });
       await page.click('#view-tab-tree');
-      const es = await page.evaluate(() => ({ hud: document.getElementById('tree-hud').textContent, q: document.getElementById('tree-quest').textContent, tools: document.getElementById('tree-tools').textContent, w: document.documentElement.scrollWidth }));
+      const es = await page.evaluate(() => ({ hud: document.getElementById('tree-hud').textContent, ready: document.getElementById('tree-ready').textContent, q: document.getElementById('tree-quest').textContent, tools: document.getElementById('tree-tools').textContent, w: document.documentElement.scrollWidth }));
       const allEs = await page.evaluate((W) => Array.from(document.querySelectorAll('.tree-node')).every((b) => {
         const w = W[b.dataset.id]; return w && b.querySelector('.tree-node__name').textContent === w.name && b.getAttribute('aria-label').startsWith(w.name);
       }), ES_SKILLS);
@@ -24770,7 +25219,7 @@ let browser;
       ok('Spanish (T6): the next skill on the path and the quest name skills in Spanish', Object.values(ES_SKILLS).some((w) => es.hud.includes(w.name)) && Object.values(ES_SKILLS).some((w) => es.q.includes(w.name)));
       ok('rocket, Spanish on a phone: the picture, the map and the next lines in Spanish', await page.evaluate(() => document.querySelector('#tree-hud .rocket').getAttribute('aria-label').startsWith('Tu cohete: 0 de 12 piezas') &&
         document.querySelector('#tree-hud .rocket-map').getAttribute('aria-label') === 'Mapa del viaje: en la plataforma, parada 1 de 7.' && /^Siguiente/.test(document.getElementById('hud-rocket-next').textContent) && /^Siguiente pieza/.test(document.getElementById('hud-rocket-part').textContent)));
-      ok('game, Spanish on a phone: the bar, the quest and the toolbox in Spanish; no sideways scroll', es.hud.includes('Cada habilidad de Álgebra 1 que terminas cuenta para el Regents.') && !es.hud.includes('Preparación para el Regents') && es.q.includes('Reto de hoy') && es.tools.includes('Pares cero') && es.w <= 390, JSON.stringify(es).slice(0, 300));
+      ok('game, Spanish on a phone: the strip, the Regents card\'s words, the quest and the toolbox in Spanish; no sideways scroll', es.hud.includes('Estás aquí') && es.ready.includes('Cada habilidad de Álgebra 1 que terminas cuenta para el Regents.') && !es.ready.includes('Preparación para el Regents') && es.q.includes('Reto de hoy') && es.tools.includes('Pares cero') && es.w <= 390, JSON.stringify(es).slice(0, 300));
       ok('game, Spanish: no page errors', errors.length === 0, errors.join(' | '));
       await ctx.close();
     }
@@ -25960,8 +26409,9 @@ let browser;
       page.on('request', (r) => { if (!/artifact\.test|fonts\.(googleapis|gstatic)\.com|mathjs/.test(r.url())) sent.push(r.method() + ' ' + r.url()); });
       // the quest names the first skill on the path (worked out as the page does: GM.path over a new visit's catalog)
       await page.click('#view-tab-tree');
-      const quest0 = await text(page, '#tree-quest'), next0 = await text(page, '.hud-next'), first0 = pathOnNewVisit([])[0];
-      ok('guard: on a new visit the quest and "next on your path" name the first skill on the path', !!first0 && first0 !== SK && quest0.includes(NAME(first0)) && next0.includes(NAME(first0)), first0 + ': ' + quest0 + ' | ' + next0);
+      // (R7, changed on purpose: the strip names the path's first skill once, as "You are here"; "Next on your path" is the one after it)
+      const quest0 = await text(page, '#tree-quest'), next0 = await text(page, '.hud-next'), here0 = await text(page, '#you-skill'), first0 = pathOnNewVisit([])[0], second0 = pathOnNewVisit([])[1];
+      ok('guard: on a new visit the quest and the strip\'s "You are here" name the first skill on the path, and "Next on your path" the second', !!first0 && first0 !== SK && quest0.includes(NAME(first0)) && here0 === NAME(first0) && next0.includes(NAME(second0)), first0 + ': ' + quest0 + ' | ' + here0 + ' | ' + next0);
       await unlockSkill(page, SK);
       await unlockSkill(page, 'lin-vars-both-sides');
       // eight typed problems of the skill, each checked once with a line that needs another look (the eighth marks it stuck)
@@ -26837,6 +27287,7 @@ let browser;
   await feel410Checks(browser);
   // ------------------------------------------------ the feel review, 4.11: the region view for phones
   await feel411Checks(browser);
+  await treeTrailChecks(browser);   // "Trail", step R7: the Skill tree tab
   // ------------------------------------------------ December 2026 review, 4.12: a clearer "Look again" mark
   await feel412Checks(browser);
   // ------------------------------------------------ review 4.13: keep the student's place (docs/review-2026-12-feel.md)
@@ -27194,7 +27645,7 @@ async function openCheckupChecks(browser) {
       words: Array.from(document.querySelectorAll('#tree-diag button:not(.gl-term)')).filter(vis).map((b) => b.textContent.trim()),
       stop: !!document.getElementById('qc-stop'), can: vis(document.getElementById('qc-can')), done: !!document.getElementById('qc-done'),
       dots: dots ? { hidden: (dots.querySelector('.qc-dots__row') || {}).getAttribute ? dots.querySelector('.qc-dots__row').getAttribute('aria-hidden') : null, n: dots.querySelectorAll('.qc-dot').length, lit: dots.querySelectorAll('.qc-dot.is-lit').length, sr: (dots.querySelector('.sr-only') || {}).textContent || null } : null,
-      diag: (document.getElementById('tree-diag') || {}).innerText || '', heads: heads, hash: location.hash, wide: document.documentElement.scrollWidth > innerWidth,
+      diag: (document.getElementById('tree-diag') || {}).innerText || '', rest: (document.getElementById('tree-you-checkup') || {}).innerText || '', heads: heads, hash: location.hash, wide: document.documentElement.scrollWidth > innerWidth,
       focusMode: !!panel && panel.classList.contains('is-qc-focus'), map: vis(document.getElementById('tree-explorer')),
       headColor: hd ? getComputedStyle(hd).color : null, whyColor: hd && hd.querySelector('.qc-open__why') ? getComputedStyle(hd.querySelector('.qc-open__why')).color : null, cardBg: getComputedStyle(document.getElementById('tree-diag')).backgroundColor };
   });
@@ -27291,7 +27742,8 @@ async function openCheckupChecks(browser) {
     // not again this visit: the tree tab shows the check-up's quiet card (again), the language switch does not bring it back
     await page.click('#view-tab-tree');
     f = await look(page);
-    ok(N + ': back on the tree tab: the map and the check-up\'s quiet card, never the opening again', f.tree && f.map && !f.can && !f.focusMode && !(await page.$('#qc-open-title')) && f.diag.indexOf(S['qc-again']) >= 0, f.diag.slice(0, 200));
+    // (R7: at rest the check-up is its button in the strip over the map)
+    ok(N + ': back on the tree tab: the map and the check-up\'s quiet button in the strip, never the opening again', f.tree && f.map && !f.can && !f.focusMode && !(await page.$('#qc-open-title')) && f.rest.indexOf(S['qc-again']) >= 0, f.rest.slice(0, 200));
     await page.click('#lang-toggle'); await page.click('#lang-toggle');
     f = await look(page);
     ok(N + ': a language switch does not open it again', !f.can && !(await page.$('#qc-open-title')));

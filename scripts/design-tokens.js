@@ -242,6 +242,8 @@ const SOFTS = ['desk', 'sheet', 'sheet-2', 'pen-soft', 'go-soft', 'mark-soft', '
 ['ink', 'ink-2', 'ink-3'].forEach((fg) => SOFTS.forEach((bg) => TEXT_PAIRS.push([fg, bg, 4.5])));
 [['ink', 'desk-2'], ['ink-2', 'desk-2'], ['sheet', 'ink'], ['pen-ink', 'pen'], ['on-go', 'go'], ['on-mark', 'mark'], ['on-celebrate', 'celebrate'], ['on-here', 'here'],
   ['ok', 'sheet'], ['ok', 'sheet-2'], ['ok', 'desk'], ['ok', 'ok-soft'],
+  // (the skill tree's cards, step R7: the tick on a done disc and "Done" on its chip, "Locked" on a locked card, a mark's words on a card in progress, done or where the student is)
+  ['on-celebrate', 'ok'], ['neutral', 'sheet-2'], ['ok', 'go-soft'], ['ok', 'here-soft'], ['go-ink', 'ok-soft'], ['go-ink', 'here-soft'],
   ['warn', 'sheet'], ['warn', 'desk'], ['warn', 'warn-soft'], ['warn', 'mark-soft'], ['neutral', 'sheet'], ['neutral', 'neutral-soft'],
   ['pen', 'sheet'], ['pen', 'sheet-2'], ['pen', 'desk'], ['pen', 'pen-soft'], ['pen', 'mark-soft'], ['pen', 'ok-soft'], ['pen', 'warn-soft'],
   ['go', 'sheet'], ['go', 'desk'], ['go', 'go-soft'], ['go-ink', 'sheet'], ['go-ink', 'sheet-2'], ['go-ink', 'desk'], ['go-ink', 'desk-2'], ['go-ink', 'go-soft'], ['go-ink', 'warn-soft'],
@@ -250,7 +252,9 @@ const SOFTS = ['desk', 'sheet', 'sheet-2', 'pen-soft', 'go-soft', 'mark-soft', '
 // borders and icons (3:1)
 const UI_PAIRS = [['pen', 'sheet'], ['pen', 'desk'], ['go', 'sheet'], ['go', 'desk'], ['focus', 'sheet'], ['focus', 'desk'], ['focus', 'night'], ['focus', 'mark-soft'], ['focus', 'go-soft'],
   ['here', 'sheet'], ['here', 'desk'], ['ok', 'sheet'], ['ok', 'desk'], ['warn', 'sheet'], ['warn', 'desk'], ['mark', 'sheet'], ['mark', 'desk'], ['mark', 'mark-soft'], ['mark', 'warn-soft'],
-  ['neutral', 'sheet'], ['rule-strong', 'sheet'], ['rule-strong', 'desk'], ['celebrate', 'sheet'], ['celebrate', 'desk']].concat(ACCENTS.map((a) => ['swatch-' + a, 'sheet'])).map((p) => [p[0], p[1], 3]);
+  ['neutral', 'sheet'], ['rule-strong', 'sheet'], ['rule-strong', 'desk'], ['celebrate', 'sheet'], ['celebrate', 'desk'],
+  // (the skill tree's cards, step R7: a card's edge against the card's own fill)
+  ['rule-strong', 'sheet-2'], ['go', 'sheet-2'], ['go', 'go-soft'], ['ok', 'ok-soft'], ['here', 'here-soft']].concat(ACCENTS.map((a) => ['swatch-' + a, 'sheet'])).map((p) => [p[0], p[1], 3]);
 // prefers-contrast: more
 const MORE_PAIRS = [['rule', 'sheet', 3], ['rule', 'desk', 3], ['ink-2', 'sheet', 7], ['ink-3', 'sheet', 7], ['ink-2', 'desk', 7], ['ink-3', 'desk', 7]];
 const REGIONS = ['foundations', 'number', 'expressions', 'linear-equations', 'systems', 'functions', 'linear-functions', 'exponential', 'sequences', 'quadratics', 'statistics'];

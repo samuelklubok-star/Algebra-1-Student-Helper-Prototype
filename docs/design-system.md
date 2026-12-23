@@ -221,6 +221,12 @@ The lowest ratio over the five accents, in light and dark. Text needs 4.5:1; bor
 | text | `--ok` | `--sheet-2` | 4.5:1 | 5.64 | 7.72 |
 | text | `--ok` | `--desk` | 4.5:1 | 4.76 | 10.57 |
 | text | `--ok` | `--ok-soft` | 4.5:1 | 5.25 | 6.84 |
+| text | `--on-celebrate` | `--ok` | 4.5:1 | 6.10 | 8.50 |
+| text | `--neutral` | `--sheet-2` | 4.5:1 | 6.24 | 5.79 |
+| text | `--ok` | `--go-soft` | 4.5:1 | 4.88 | 6.99 |
+| text | `--ok` | `--here-soft` | 4.5:1 | 5.04 | 7.68 |
+| text | `--go-ink` | `--ok-soft` | 4.5:1 | 7.56 | 6.51 |
+| text | `--go-ink` | `--here-soft` | 4.5:1 | 7.27 | 7.31 |
 | text | `--warn` | `--sheet` | 4.5:1 | 8.47 | 11.32 |
 | text | `--warn` | `--desk` | 4.5:1 | 6.61 | 14.47 |
 | text | `--warn` | `--warn-soft` | 4.5:1 | 7.88 | 11.64 |
@@ -274,6 +280,11 @@ The lowest ratio over the five accents, in light and dark. Text needs 4.5:1; bor
 | border / icon | `--rule-strong` | `--desk` | 3:1 | 3.52 | 5.15 |
 | border / icon | `--celebrate` | `--sheet` | 3:1 | 6.10 | 8.27 |
 | border / icon | `--celebrate` | `--desk` | 3:1 | 4.76 | 10.57 |
+| border / icon | `--rule-strong` | `--sheet-2` | 3:1 | 4.17 | 3.76 |
+| border / icon | `--go` | `--sheet-2` | 3:1 | 6.34 | 5.95 |
+| border / icon | `--go` | `--go-soft` | 3:1 | 5.49 | 5.39 |
+| border / icon | `--ok` | `--ok-soft` | 3:1 | 5.25 | 6.84 |
+| border / icon | `--here` | `--here-soft` | 3:1 | 4.12 | 6.03 |
 | border / icon | `--swatch-teal` | `--sheet` | 3:1 | 10.51 | 9.13 |
 | border / icon | `--swatch-coral` | `--sheet` | 3:1 | 8.85 | 8.34 |
 | border / icon | `--swatch-violet` | `--sheet` | 3:1 | 8.20 | 8.77 |

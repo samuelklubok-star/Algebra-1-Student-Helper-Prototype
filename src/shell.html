@@ -191,25 +191,31 @@
       <h2 class="step-title" id="tree-title"><span data-i18n="tree-title">Your skill tree</span></h2>
       <p class="tree-intro" data-i18n="tree-intro">Each region on the map is one part of Algebra 1. Open a region to climb it one skill at a time, from the bottom up.</p>
       <p class="tree-scroll-note" data-i18n="tree-scroll">Pick a skill to see what it needs first and what it opens up.</p>
-      <!-- the check-up: optional, its buttons outlined; its cards and done screen while one runs -->
+      <!-- the check-up: its cards and its done screen while one runs (at rest its outlined button is in the strip below) -->
       <section class="diag" id="tree-diag" aria-label="Check-up" data-i18n-aria="diag-aria" hidden></section>
-      <!-- "Today's session": the one start button of the world map (hidden while a check-up screen is open) -->
-      <section class="ss ss--tree" id="ss-tree" aria-label="Today's session" data-i18n-aria="ss-aria" hidden></section>
-      <!-- today's quest, one line under today's session (second pass of the redesign: it joins "Today") -->
-      <div class="game-row game-row--today">
-        <section class="quest" id="tree-quest" aria-label="Today's quest" data-i18n-aria="quest-aria" hidden></section>
+      <!-- "You are here": the one strip over the map ("Trail", step R7). The rocket with its near goal, the skill the
+           student is on, XP, the streak, the rocket's parts and today's quest as chips (#tree-hud, src/app.js
+           renderGame); then the tab's one filled button, "Start today's session" (#ss-tree; hidden while a check-up
+           screen is open), "Practice this skill" when there is no session to offer, the check-up's outlined button at
+           rest, and "Next on your path" as a button -->
+      <div class="you" id="tree-you" hidden>
+        <section class="hud" id="tree-hud" aria-label="Your rocket and score" data-i18n-aria="hud-aria" hidden></section>
+        <div class="you__go">
+          <section class="ss ss--tree" id="ss-tree" aria-label="Today's session" data-i18n-aria="ss-aria" hidden></section>
+          <div class="you__act" id="tree-you-act" hidden></div>
+          <div class="you__checkup qc" id="tree-you-checkup" role="group" aria-label="Quick check-up" data-i18n-aria="qc-aria" hidden></div>
+          <div class="you__path hud-next" id="tree-you-path" hidden></div>
+        </div>
       </div>
-      <!-- the marks' key: closed until the student asks for it (review 4.9) -->
-      <details class="tree-fold tree-legend-box" id="tree-legend-box" hidden>
-        <summary class="tree-fold__summary" data-i18n="tree-legend">What the marks mean</summary>
-        <ul class="tree-legend" id="tree-legend" aria-label="What the marks mean" data-i18n-aria="tree-legend"></ul>
-      </details>
       <div class="tree-tutor-summary" id="tree-tutor-summary" lang="en" hidden></div>
       <!-- naming the skills (Part B): the bar over the tree while the student picks the skill of each step -->
       <section class="nm-bar" id="tree-name" aria-labelledby="nm-bar-title" hidden></section>
-      <!-- the world map, a climb per region and the side drawer with the skill's panel (src/tree-explorer.js, student mode) -->
+      <!-- the world map, a climb per region and the side drawer with the skill's panel (src/tree-explorer.js, student
+           mode), on one sheet. The search and the marks' key ("What the marks mean", closed until asked for: review 4.9;
+           src/app.js treeLegendBox) sit in the sheet's top row -->
       <div class="te-student" id="tree-explorer"></div>
-      <section class="hud" id="tree-hud" aria-label="Your rocket and score" data-i18n-aria="hud-aria" hidden></section>
+      <!-- "Regents ready": the bar, and under it the one way into Regents practice with its switches, on a card of their own -->
+      <section class="ready" id="tree-ready" aria-label="Regents ready" data-i18n-aria="hud-ready-aria" hidden></section>
       <!-- the missions and the toolbox (with the formula sheet) in one closed fold (review 4.9) -->
       <details class="tree-fold tree-more" id="tree-more" hidden>
         <summary class="tree-fold__summary" data-i18n="tree-more">Missions and tools</summary>

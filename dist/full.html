@@ -3087,7 +3087,6 @@ html:has(.te-page) { scrollbar-gutter: stable; }
 .te-card__short { display: none; color: var(--ink-2); }
 .te-card__boss { font-weight: 700; color: var(--ink); }
 .te-card__ring { display: inline-flex; align-items: center; gap: .3rem; font-weight: 700; }
-.te-student .te-card__boss { display: inline-flex; align-items: center; gap: .3rem; }
 .te-card--ground { flex-direction: row; flex-wrap: wrap; align-items: center; gap: .2rem .9rem; background: var(--rc-soft); border-top-width: 1.5px; border-left: 8px solid var(--rc); }
 .te-card--ground .te-card__head { width: auto; }
 .te-card__ground-note { flex: 1 1 100%; color: var(--ink-2); }
@@ -3104,7 +3103,6 @@ html:has(.te-page) { scrollbar-gutter: stable; }
 .te-badge--here { background: var(--mark-soft); border-color: var(--ink-3); }
 .te-ico { width: 1.1em; height: 1.1em; flex: none; vertical-align: -.2em; }
 .te-badge .te-ico, .te-tag .te-ico { width: 1em; height: 1em; }
-.te-student .te-badge, .te-student .te-tag { display: inline-flex; align-items: center; gap: .25rem; }
 .te-ring { flex: none; }
 .te-ring__track { fill: none; stroke: var(--rule); stroke-width: 4; }
 .te-ring__fill { fill: none; stroke: var(--rc); stroke-width: 4; stroke-linecap: round; }
@@ -3141,17 +3139,9 @@ html:has(.te-page) { scrollbar-gutter: stable; }
 .te-skill__name { font-weight: 700; overflow-wrap: anywhere; }
 .te-skill__status { font-size: var(--t-xs); color: var(--ink-2); }
 .te-skill__icon { font-weight: 700; }
-.te-student .te-skill__status { display: inline-flex; align-items: center; gap: .3rem; }
-.te-student .te-skill__icon { color: var(--ink-3); }
-.te-student .te-st-open .te-skill__icon, .te-student .te-st-working .te-skill__icon { color: var(--go); }
-.te-student .te-st-done .te-skill__icon, .te-student .te-st-refresh .te-skill__icon { color: var(--ok); }
 .te-skill__progress { font-size: var(--t-xs); font-weight: 700; }
 .te-skill__left { display: block; font-size: var(--t-xs); }
 .te-dots { letter-spacing: .1em; color: var(--rc); }
-.te-student .te-dots { display: inline-flex; align-items: center; gap: .2em; letter-spacing: 0; vertical-align: -.05em; }
-.te-dot { display: inline-block; width: .65em; height: .65em; border-radius: 50%; border: 1.5px solid currentColor; box-sizing: border-box; }
-.te-dot.is-on { background: currentColor; }
-@media (forced-colors: active) { .te-dot { forced-color-adjust: none; border-color: CanvasText; } .te-dot.is-on { background: CanvasText; } }
 .te-tag { display: inline-block; font-size: var(--t-xs); font-weight: 700; border-radius: var(--radius-pill); padding: .05rem .5rem; background: var(--desk); color: var(--ink); }
 .te-tag--selected, .te-tag--goal { background: var(--go); color: var(--on-go); }
 .te-tag--need, .te-tag--route { background: var(--go-soft); color: var(--ink); }
@@ -3237,134 +3227,371 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
   .te-row__nodes { justify-content: flex-start; gap: 1.4rem; padding-left: 1.1rem; }
   .te-node { width: 100%; }
 }
-.te-student { display: flex; flex-direction: column; gap: .8rem; min-width: 0; }
-.te-student .te-bar { box-shadow: none; padding: .6rem .8rem; background: var(--desk); }
-.te-student .te-board { height: clamp(500px, 50cqw, 620px); }
+.page--app #tree-title { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+.page--app .tree-panel { gap: var(--gap-2); }
+.you { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: var(--space-3) var(--space-5); padding: var(--space-3) var(--space-4); background: var(--sheet); border: 1px solid var(--edge); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); min-width: 0; }
+.you[hidden], .you [hidden] { display: none; }
+.page--app .you .hud { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-2) var(--space-3); min-width: 0; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; }
+.page--app .you .hud-rocket { display: grid; place-items: center; flex: none; width: 4rem; height: 4rem; max-width: none; padding: 0; gap: 0; border-radius: var(--radius); background: var(--sky); }
+.page--app .you .rocket { width: 2.3rem; height: auto; }
+.you__main { display: contents; }
+.you .hud-stats, .you__goals { grid-column: 1 / -1; }
+.you .rocket-map { display: none; }
+.you__where { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); min-width: 0; }
+.you__kicker { display: inline-flex; align-items: center; gap: .375rem; flex: none; margin: 0; padding: .3rem .7rem .3rem .55rem; border-radius: var(--radius-pill); background: var(--here); color: var(--on-here); font-size: var(--t-xs); font-weight: 700; line-height: 1.2; white-space: nowrap; }
+.you__pin { display: inline-grid; }
+.you__pin svg { width: 1rem; height: 1rem; }
+.you__skill { flex: 1 1 12rem; min-width: 0; margin: 0; font-family: var(--font-heading); font-size: var(--t-lg); font-weight: 700; line-height: 1.2; letter-spacing: -.01em; color: var(--ink); text-wrap: balance; overflow-wrap: anywhere; }
+.page--app .you .hud-stats { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--t-xs); color: var(--ink); }
+.page--app .you .hud-chip { display: inline-flex; flex-wrap: nowrap; align-items: center; gap: .375rem; min-height: 2rem; max-width: 100%; padding: .2rem .75rem .2rem .6rem; border: 1px solid var(--edge); border-radius: var(--radius-pill); background: var(--sheet-2); font-weight: 700; line-height: 1.2; }
+.page--app .you .hud-chip[data-zero="true"] { display: none; }
+.page--app .you .hud-chip strong { font: inherit; font-variant-numeric: tabular-nums; color: inherit; }
+.page--app .you .hud-icon { display: inline-grid; flex: none; margin: 0; color: var(--go-ink); }
+.page--app .you .hud-icon svg { width: 1rem; height: 1rem; }
+.page--app .you .hud-rocket__words { font-size: inherit; color: inherit; }
+.page--app .you .hud-chip--quest { display: block; min-height: 0; padding: 0; border: 0; background: none; }
+.page--app .you .hud-chip--quest:has(> .you-quest[open]) { flex: 1 1 100%; }
+.page--app .you-quest { display: block; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.you-quest__sum { position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: .375rem; max-width: 100%; min-height: 44px; padding: 0 .75rem 0 .6rem; box-sizing: border-box; list-style: none; cursor: pointer; font-size: var(--t-xs); font-weight: 700; line-height: 1.2; color: var(--go-ink); -webkit-tap-highlight-color: transparent; }
+.you-quest__sum::-webkit-details-marker { display: none; }
+.you-quest__sum::before { content: ''; position: absolute; z-index: -1; inset: calc((44px - 2rem) / 2) 0; min-height: 2rem; border: 1px solid var(--go); border-radius: var(--radius-pill); background: var(--sheet); }
+.you-quest__sum::after { content: ''; flex: none; width: .4rem; height: .4rem; margin: -.2rem .1rem 0 .15rem; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); }
+.you-quest[open] > .you-quest__sum::after { margin-top: .2rem; transform: rotate(-135deg); }
+.you-quest__sum:hover::before, .you-quest[open] > .you-quest__sum::before { background: var(--go-soft); }
+.you-quest__sum:focus-visible { outline: 0; }
+.you-quest__sum:focus-visible::before { outline: 3px solid var(--focus); outline-offset: 2px; }
+.page--app .you-quest__sum h3 { display: inline-flex; align-items: center; gap: .375rem; margin: 0; font-family: var(--font-heading); font-size: var(--t-sm); font-weight: 700; line-height: 1.2; color: inherit; }
+.page--app .you-quest__sum .game-title__icon { display: inline-grid; }
+.you-quest__sum .game-title__icon svg { width: 1rem; height: 1rem; }
+.you-quest__count { font-variant-numeric: tabular-nums; }
+.you-quest__body { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); max-width: 40rem; margin: var(--space-1) 0 0; padding: var(--space-3) var(--space-4); border: 1px solid var(--edge); border-radius: var(--radius); background: var(--sheet-2); font-size: var(--t-sm); font-weight: 400; }
+.you-quest__body p { margin: 0; }
+.page--app .you .hud-rocket__next { margin: 0; font-size: var(--t-xs); color: var(--ink-2); }
+.page--app .you .hud-rocket__next--more { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+.you__go { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-2) var(--space-3); min-width: 0; }
+.page--app .you .ss--tree { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; padding: 0; background: none; border: 0; }
+.page--app .you .ss--tree .ss-acts { margin: 0; }
+.page--app .you .ss--tree .ss-note, .you .unit-pace { margin: 0; font-size: var(--t-xs); color: var(--ink-2); }
+.page--app .you :is(#ss-start-tree, #hud-practice) { width: 100%; min-height: 3rem; }
+.you__act { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.you__checkup { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.you__checkup > h3 { display: none; }
+.you__checkup > p { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+.you__checkup:has(#qc-resume) > p:has(+ .qc-done-acts) { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; white-space: normal; font-size: var(--t-xs); color: var(--ink-2); }
+.you__checkup .qc-done-acts { gap: var(--space-2); }
+.page--app .you__checkup .btn { flex: 1 1 auto; align-self: stretch; }
+.you__path { min-width: 0; }
+.you__next { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-1); margin: 0; font-size: var(--t-xs); color: var(--ink-2); }
+.page--app .you .you__next-go { min-height: 44px; padding: 0 var(--space-1); font-size: var(--t-xs); text-align: start; justify-content: flex-start; }
+@container app (min-width: 62rem) {
+  .you { grid-template-columns: minmax(0, 1fr) minmax(0, auto); padding: var(--space-3) var(--space-5) var(--space-3) var(--space-3); }
+  .page--app .you .hud { gap: var(--space-3) var(--space-4); }
+  .page--app .you .hud-rocket { width: 5.5rem; height: 5.5rem; }
+  .page--app .you .rocket { width: 3.2rem; }
+  .you__main { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+  .you__go { flex-direction: row; flex-wrap: wrap; align-items: flex-start; justify-content: flex-end; max-width: 36rem; }
+  .you__go > .you__path { flex: 0 0 auto; width: 0; min-width: 100%; }
+  .you__go :is(.ss-note, .unit-pace, .you__checkup > p) { max-width: 20rem; text-align: end; }
+  .page--app .you :is(.ss--tree, .you__act, .you__checkup) { align-items: flex-end; }
+  .page--app .you :is(#ss-start-tree, #hud-practice) { width: auto; }
+  .page--app .you__checkup .btn { min-height: 3rem; }
+  .you__next { justify-content: flex-end; text-align: end; }
+  .page--app .you .you__next-go { text-align: end; justify-content: flex-end; }
+}
+.page--app .te-student { display: block; min-width: 0; padding: var(--space-4) var(--space-5) var(--space-5); background: var(--sheet); border: 1px solid var(--edge); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); }
+@media (max-width: 39.99rem) { .page--app .te-student { margin-inline: -16px; padding: var(--space-4) 16px var(--space-5); border-inline: 0; border-radius: 0; box-shadow: none; } }
 .te-student .te-skill { scroll-margin-top: 12px; }
+.te-student .te-view { container-type: normal; }
+.te-top { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); margin-bottom: var(--space-3); min-width: 0; }
+.te-top__lead { flex: 1 1 auto; min-width: 0; }
+.te-top__tools { display: contents; }
+.te-zone:empty { display: none; }
+.te-slot { display: flex; align-items: center; min-height: 44px; margin-bottom: var(--space-3); }
+.te-hint { margin: 0; font-size: var(--t-xs); color: var(--ink-2); }
+.te-student .te-bar { flex: 0 1 30rem; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); min-width: 0; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; }
+.te-student .te-search { flex: 1 1 14rem; flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
+.te-student .te-search label { flex: none; font-size: var(--t-xs); font-weight: 700; color: var(--ink-2); }
+.te-student .te-search input { flex: 1 1 9rem; width: auto; font-size: var(--t-sm); }
+.te-student .te-search__list { margin-top: var(--space-1); }
+.te-student .te-check { min-height: 44px; }
+.page--app .te-top .tree-legend-box { flex: none; align-self: center; max-width: 100%; padding: 0; border: 0; background: none; }
+.page--app .te-top .tree-legend-box[open] { flex: 1 1 100%; }
+.te-student .te-view__head { display: flex; flex-flow: row wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-4); margin-bottom: var(--space-2); }
+.te-student .te-top .te-view__head { margin-bottom: 0; }
+.te-view__name { display: flex; flex-direction: column; gap: var(--space-1); flex: 1 1 16rem; min-width: 0; }
+.te-student .te-map__title, .te-student .te-branch__title { margin: 0; font-size: var(--t-lg); gap: var(--space-2); }
+.te-student .te-map__title .te-ico { width: 1.25rem; height: 1.25rem; color: var(--go-ink); }
+.te-student .te-branch__title .te-icon { width: 2.25rem; height: 2.25rem; }
+.te-student .te-note { margin: 0; font-size: var(--t-xs); color: var(--ink-2); }
+.te-student .te-branch__nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0 var(--space-2); margin: 0; min-width: 0; }
+.te-student .te-branch__nav .btn { padding-inline: var(--space-2); font-size: var(--t-xs); text-align: start; }
+.te-student .te-branch__back { padding-block: 0; }
+.te-student .te-lightnote { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-3); flex: 1 1 auto; min-width: 0; margin: 0; padding: 0 var(--space-1) 0 var(--space-4); border-radius: var(--radius-pill); background: var(--go-soft); font-size: var(--t-xs); }
+.te-student .te-lightnote p { flex: 1 1 auto; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.te-student .te-lightnote .btn { flex: none; }
+.te-student .te-map .te-lightnote { margin-bottom: var(--space-3); }
+.te-trail { position: relative; }
+.page--app .te-trail__label { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-family: var(--font-heading); font-size: var(--t-sm); font-weight: 700; line-height: 1.2; letter-spacing: 0; text-transform: none; color: var(--ink-2); }
+.te-trail__node { position: relative; z-index: 1; flex: none; box-sizing: border-box; width: 1rem; height: 1rem; border: 2px solid var(--rule-strong); border-radius: 50%; background: var(--sheet); }
+.te-trail--walked > .te-trail__label .te-trail__node { border-color: var(--ok); background: var(--ok); }
+.te-trail--here > .te-trail__label .te-trail__node { border-color: var(--here); background: var(--here); box-shadow: 0 0 0 3px var(--here-soft); }
+.page--app .te-trail--walked > .te-trail__label, .page--app .te-trail--here > .te-trail__label { color: var(--ink); }
+.te-trail::before { content: ''; position: absolute; left: calc(.5rem - 1.5px); top: 1.75rem; bottom: -.25rem; border-left: 3px dotted var(--rule-strong); }
+.te-trail[data-lead="walked"]::before { border-left: 3px solid var(--ok); }
+.te-trail[data-lead="here"]::before { border-left: 3px solid var(--here); }
+.te-trail[data-lead="end"]::before { content: none; }
+@media (forced-colors: active) {
+  .te-trail__node { border-color: CanvasText; background: Canvas; }
+  .te-trail--walked > .te-trail__label .te-trail__node { background: CanvasText; }
+  .te-trail--here > .te-trail__label .te-trail__node { forced-color-adjust: none; border-color: Highlight; background: Highlight; box-shadow: none; }
+  .te-trail::before { border-left-color: CanvasText; }
+  .te-trail[data-lead="here"]::before { border-left-color: Highlight; }
+}
+.te-student .te-board { display: flex; flex-direction: column; position: static; height: auto; margin: 0; background: none; border: 0; }
+.te-student .te-tier { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2) var(--space-3); padding: 0 0 var(--space-4) 1.75rem; }
+.te-student .te-tier:last-child { padding-bottom: 0; }
+.te-student .te-tier__name { min-height: 1.5rem; margin-left: -1.75rem; }
+.te-student .te-tier__list { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2) var(--space-3); margin: 0; padding: 0; list-style: none; }
+.te-student .te-tier__list > li { display: flex; min-width: 0; }
+.te-student .te-tier__note { margin: 0; font-size: var(--t-xs); color: var(--ink-2); }
+.te-student .te-card { position: relative; display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; align-content: center; gap: var(--space-1) var(--space-3); width: 100%; height: auto; min-height: 4.25rem; padding: var(--space-2) var(--space-3); overflow: visible; text-align: left; font-size: var(--t-xs); line-height: 1.3; color: var(--ink); background: var(--rc-soft); border: 1.5px solid var(--rc); border-radius: var(--radius); box-shadow: none; cursor: pointer; }
+.te-student .te-card::before { content: none; }
+.te-student .te-card:hover { border-color: var(--go); box-shadow: var(--shadow-1); text-decoration: none; }
+.te-student .te-card:active { filter: brightness(.96); }
+.te-student .te-card__head { grid-area: head; flex: 1 1 100%; display: flex; align-items: center; gap: var(--space-3); width: auto; margin: 0; min-width: 0; }
+.te-student .te-card .te-icon { display: inline-grid; width: 2.25rem; height: 2.25rem; border-width: 0; border-radius: var(--radius-sm); background: var(--sheet); color: var(--rc); }
+.te-student .te-card__name { min-width: 0; font-family: var(--font-heading); font-size: var(--t-sm); font-weight: 700; line-height: 1.2; overflow-wrap: break-word; hyphens: none; }
+.te-student .te-card__progress { grid-area: prog; flex: 1 1 8rem; display: flex; align-items: center; gap: var(--space-2); min-width: 0; color: var(--ink-2); }
+.te-card__bar { flex: 1 1 2.5rem; min-width: 2.5rem; max-width: 8rem; height: .5rem; overflow: hidden; border-radius: var(--radius-pill); background: var(--sheet); box-shadow: inset 0 0 0 1px var(--rc); }
+.te-card__fill { display: block; height: 100%; border-radius: var(--radius-pill); background: var(--ok); }
+.te-card__count { flex: none; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.te-card__chips { grid-area: chips; flex: 0 1 auto; display: flex; justify-content: flex-end; min-width: 0; max-width: 100%; margin-left: auto; }
+.te-card__chips:not(:has(> :not([hidden]))) { display: none; }
+.te-student .te-badge { display: inline-flex; align-items: center; gap: .3rem; padding: .25rem .6rem; border: 0; border-radius: var(--radius-pill); background: var(--sheet); color: var(--ink); font-family: var(--font-body); font-size: var(--t-xs); font-weight: 700; line-height: 1.2; min-width: 0; max-width: 100%; text-align: left; overflow-wrap: break-word; }
+.te-student .te-badge[hidden] { display: none; }
+.te-student .te-badge :is(svg, .te-ico) { display: inline-block; flex: none; width: 1rem; height: 1rem; }
+.te-student .te-badge--here { padding-left: .5rem; background: var(--here); color: var(--on-here); }
+.te-student .te-badge--here .te-rocket__body { fill: var(--on-here); stroke: var(--on-here); }
+.te-student .te-badge--here .te-rocket__fins { stroke: var(--on-here); }
+.te-student .te-badge--here .te-rocket__window { fill: var(--here); stroke: var(--here); }
+.te-student .te-card--here { border: 2.5px solid var(--here); }
+.te-student .te-badge--quest, .te-student .te-mission--ready { background: var(--go-soft); color: var(--go-ink); }
+.te-student .te-badge--done, .te-student .te-mission--launched { background: var(--ok); color: var(--on-celebrate); }
+.te-student .te-badge--lit { box-shadow: inset 0 0 0 2px var(--go); color: var(--go-ink); }
+.te-student .te-badge--locked { padding-inline: 0; background: none; color: var(--neutral); font-weight: 600; }
+.te-student .te-card--locked { background: var(--sheet-2); border: 1.5px dashed var(--rule-strong); }
+.te-student .te-card--locked .te-card__name { color: var(--ink-2); }
+.te-student .te-card--locked .te-icon { background: var(--rc-soft); }
+.te-student .te-card--locked .te-card__bar { box-shadow: inset 0 0 0 1px var(--rule-strong); }
+.te-student .te-card.is-lit { box-shadow: 0 0 0 3px var(--go); }
+.te-student .te-card.is-dim { opacity: 1; background: var(--sheet-2); border-color: var(--rule); }
+@container app (min-width: 36rem) {
+  .te-student .te-tier__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .te-student .te-card { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "prog" "chips"; align-content: start; min-height: 5.75rem; }
+  .te-student .te-card__progress { padding-left: calc(2.25rem + var(--space-3)); }
+  .te-card__chips { justify-content: flex-start; margin-left: 0; padding-left: calc(2.25rem + var(--space-3)); }
+}
+@container app (min-width: 62rem) {
+  .te-student .te-tier__list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@container app (min-width: 75rem) {
+  .te-student .te-tier { grid-template-columns: 8.5rem repeat(4, minmax(0, 1fr)); padding: 0 0 var(--space-4); }
+  .te-student .te-tier__name { grid-column: 1; grid-row: 1; align-self: start; min-height: 2.75rem; margin-left: 0; }
+  .te-student .te-tier__list { grid-column: 2 / -1; grid-row: 1; }
+  .te-student .te-tier__list:has(> li:only-child) + .te-tier__note { grid-column: 3 / -1; grid-row: 1; align-self: center; }
+  .te-student .te-tier__note { grid-column: 2 / -1; }
+  .te-student .te-tier.te-trail::before { top: 2.125rem; }
+}
+.te-student .te-climb { position: relative; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; }
+.te-student .te-climb::before { content: none; }
+.te-student .te-rows { display: flex; flex-direction: column; gap: 0; }
+.te-student .te-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); align-items: start; padding: 0 0 var(--space-5) 1.75rem; }
+.te-student .te-row:last-child { padding-bottom: 0; }
+.te-student .te-row__label { width: auto; min-height: 1.5rem; margin-left: -1.75rem; padding: 0; }
+.te-student .te-row__nodes { display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; gap: var(--space-4) var(--space-5); padding: 0; min-width: 0; }
+.te-student .te-node { display: flex; flex-direction: column; gap: var(--space-1); width: auto; max-width: none; min-width: 0; }
+.te-student .te-skill { position: relative; z-index: 1; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: var(--space-3); flex: 1 1 auto; width: 100%; min-height: 4.75rem; padding: var(--space-3); text-align: left; font-family: var(--font-body); font-size: var(--t-xs); line-height: 1.3; color: var(--ink); background: var(--sheet); border: 2px solid var(--edge); border-radius: var(--radius); cursor: pointer; }
+.te-student .te-skill:hover { border-color: var(--go); background: var(--sheet); text-decoration: none; }
+.te-skill__disc { display: grid; place-items: center; flex: none; width: 1.875rem; height: 1.875rem; border-radius: 50%; background: var(--neutral-soft); color: var(--neutral); }
+.te-student .te-skill__icon { display: block; width: 1.05rem; height: 1.05rem; color: inherit; }
+.te-skill__body { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); min-width: 0; }
+.te-student .te-skill__name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; font-size: var(--t-sm); font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.te-skill__state { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-2); font-size: var(--t-xs); font-weight: 700; line-height: 1.3; color: var(--neutral); }
+.te-student .te-skill__status, .te-student .te-skill__progress, .te-student .te-skill__near { font-size: inherit; color: inherit; }
+.te-student .te-skill__near::before, .te-student .te-skill__state > .te-skill__progress::before { content: '· '; content: '· ' / ''; }
+.te-student .te-skill__progress { display: inline-flex; align-items: center; gap: .35rem; font-weight: 700; }
+.te-student .te-skill__left { display: block; font-size: var(--t-xs); color: var(--ink-2); }
+.te-student .te-dots { display: inline-flex; align-items: center; gap: .2rem; order: 2; letter-spacing: 0; color: inherit; }
+.te-dot { display: inline-block; box-sizing: border-box; width: .8rem; height: .45rem; border: 1.5px solid currentColor; border-radius: var(--radius-pill); }
+.te-dot.is-on { background: currentColor; }
+.te-student .te-st-open .te-skill, .te-student .te-st-working .te-skill { border-color: var(--go); }
+.te-student .te-st-open .te-skill__disc { background: var(--go-soft); color: var(--go-ink); box-shadow: inset 0 0 0 2px var(--go); }
+.te-student .te-st-working .te-skill { background: var(--go-soft); }
+.te-student .te-st-working .te-skill__disc { background: var(--go); color: var(--on-go); }
+.te-student .te-st-open .te-skill__state, .te-student .te-st-working .te-skill__state { color: var(--go-ink); }
+.te-student .te-st-done .te-skill, .te-student .te-st-refresh .te-skill { border-color: var(--ok); background: var(--ok-soft); border-style: solid; }
+.te-student .te-st-done .te-skill__disc { background: var(--ok); color: var(--on-celebrate); }
+.te-student .te-st-refresh .te-skill { background: var(--sheet); border-style: dashed; }
+.te-student .te-st-refresh .te-skill__disc { background: var(--ok-soft); color: var(--ok); }
+.te-student .te-st-done .te-skill__state, .te-student .te-st-refresh .te-skill__state { color: var(--ok); }
+.te-student .te-st-locked .te-skill, .te-student .te-st-soon .te-skill { border-style: dashed; border-color: var(--rule-strong); background: var(--sheet-2); }
+.te-student .te-st-soon .te-skill { border-style: dotted; }
+.te-student .te-st-locked .te-skill__name, .te-student .te-st-soon .te-skill__name { font-weight: 700; color: var(--ink-2); }
+.te-student .te-st-locked .te-skill__word { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; white-space: normal; }
+.te-student .te-node.is-near .te-skill { border-color: var(--go); }
+.te-student .te-node.is-near .te-skill__disc { background: var(--go-soft); color: var(--go-ink); }
+.te-student .te-node.is-near .te-skill__near { color: var(--go-ink); }
+.te-student .te-node.is-here .te-skill, .te-student .te-skill.tree-node--start { border: 3px solid var(--here); background: var(--here-soft); outline: 0; padding: calc(var(--space-3) - 1px); }
+.te-student .te-node.is-here .te-skill__disc, .te-student .tree-node--start .te-skill__disc { background: var(--here); color: var(--on-here); box-shadow: none; }
+.te-student .te-node.is-here .te-skill__state, .te-student .tree-node--start .te-skill__state { color: var(--here-ink); }
+.te-skill__flags { position: absolute; top: -.8rem; right: var(--space-3); display: flex; max-width: calc(100% - 1.5rem); pointer-events: none; }
+.te-skill__marks { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.te-skill__flags > [hidden], .te-skill__marks > [hidden] { display: none; }
+.te-student .te-tag, .te-student .tree-node__start, .te-student .tree-node__suggest, .te-student .tree-node__named, .te-student .tree-node__justused { display: inline-flex; align-items: center; gap: .3rem; margin: 0; padding: .2rem .55rem; border: 0; border-radius: var(--radius-pill); font-family: var(--font-body); font-size: var(--t-xs); font-style: normal; font-weight: 700; line-height: 1.2; white-space: nowrap; }
+.te-student .te-tag :is(svg, .te-ico), .te-student :is(.tree-node__start, .tree-node__named, .tree-node__justused) :is(svg, .ico) { display: inline-grid; flex: none; width: 1rem; height: 1rem; }
+.te-student .te-tag--here, .te-student .tree-node__start { background: var(--here); color: var(--on-here); }
+.te-student .te-tag--next, .te-student .te-tag--selected, .te-student .te-tag--goal { background: var(--go); color: var(--on-go); }
+.te-student .te-tag--need, .te-student .te-tag--route, .te-student .te-tag--opens { background: var(--sheet); color: var(--go-ink); box-shadow: inset 0 0 0 2px var(--go); }
+.te-student .te-tag--used { background: var(--ink); color: var(--sheet); }
+.te-student .te-tag--bonus, .te-student .te-tag--quiet { padding-inline: 0; background: none; color: var(--ink-2); font-weight: 600; }
+.te-student .tree-node__named { padding-inline: 0; background: none; color: var(--ok); }
+.te-student .tree-node__justused { padding-inline: 0; background: none; color: var(--go-ink); }
+.te-student .tree-node__suggest { border: 1px solid var(--go); background: var(--go-soft); color: var(--go-ink); }
+.te-student .tree-node__meta { align-self: stretch; }
+.te-student .te-node.is-selected .te-skill, .te-student .te-node.is-goal .te-skill, .te-student .te-skill[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--go); }
+.te-student .te-node.is-need .te-skill, .te-student .te-node.is-route .te-skill { border-color: var(--go); border-style: solid; }
+.te-student .te-node.is-opens .te-skill { border-color: var(--go); border-style: dashed; }
+.te-student .te-node.is-dim .te-skill { border-color: var(--rule); background: var(--sheet); color: var(--ink-2); }
+.te-student .te-node.is-dim .te-skill__disc { background: var(--neutral-soft); color: var(--neutral); box-shadow: none; }
+.te-student .te-node.is-dim .te-skill__state, .te-student .te-node.is-dim .te-tag { color: var(--neutral); }
+.te-student .te-lines { z-index: 0; }
+.te-student .te-line, .te-student .te-line.is-lit { stroke: var(--rule-strong); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1 7; }
+.te-student .te-line--walked.is-lit { stroke: var(--ok); stroke-dasharray: none; }
+.te-student .te-line--here.is-lit { stroke: var(--here); stroke-dasharray: none; }
+.te-student .te-needs, .te-student .te-chips { display: none; margin: 0; padding: 0 var(--space-1) 0 calc(1.875rem + 2 * var(--space-3)); list-style: none; }
+.te-student .te-need, .te-student .te-chip, .te-student .te-chip--text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; max-width: 100%; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; font-size: var(--t-xs); font-weight: 400; line-height: 1.4; color: var(--ink-2); cursor: default; }
+.te-student .te-chip .te-icon { display: none; }
+.te-student .te-chip__where { color: var(--neutral); }
+.te-student .te-need.is-lit, .te-student .te-chip--text.is-lit { border: 0; box-shadow: none; font-weight: 700; color: var(--ink); }
+@container app (max-width: 35.99rem) {
+  .te-student .te-node:not(.te-st-done):not(.te-st-refresh) > :is(.te-needs, .te-chips) { display: block; }
+  .te-student .te-lines { display: none; }
+  .te-student .te-branch__nav { justify-content: flex-start; }
+  .te-pager__name { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+  .te-slot:has(> .te-hint) { display: none; }
+}
+@container app (min-width: 36rem) {
+  .te-student .te-row__nodes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .te-student .te-skill__name { font-size: var(--t-xs); min-height: 2.5em; }
+}
+@container app (min-width: 62rem) {
+  .te-student .te-row { grid-template-columns: 5rem minmax(0, 1fr); padding: 0 0 var(--space-5); }
+  .te-student .te-row__label { align-self: start; min-height: 4.75rem; margin-left: 0; }
+  .te-student .te-row.te-trail::before { top: 3.125rem; bottom: calc(-1.875rem + 4px); }
+  .te-student .te-row__nodes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.te-student .te-boss { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); max-width: none; margin: 0 0 var(--space-4); padding: var(--space-2) var(--space-4); border: 1px solid var(--edge); border-radius: var(--radius); background: var(--sheet-2); font-size: var(--t-xs); }
 .te-rocket { flex: none; width: 1.1rem; height: 1.1rem; vertical-align: -.2em; overflow: visible; }
 .te-rocket__body { fill: var(--rc, var(--go)); stroke: var(--ink); stroke-width: 1.2; }
 .te-rocket__fins { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .te-rocket__window { fill: var(--sheet); stroke: var(--ink); stroke-width: 1; }
-.te-student .te-badge--here { display: inline-flex; align-items: center; gap: .2rem; }
-.te-badge--quest { border-color: var(--rc); }
 .te-mission { font-weight: 700; }
-.te-goal__star.is-on path { fill: currentColor; }
-.te-panel__close .te-ico { width: 1.15rem; height: 1.15rem; }
-.te-mission--ready { color: var(--ink); }
-.te-mission--launched { color: var(--ok); }
-.te-card .te-mission--locked { color: var(--ink-2); font-weight: 600; }
-.te-student .te-boss { flex-wrap: wrap; }
-.te-boss__words { flex: 1 1 14rem; min-width: 0; overflow-wrap: anywhere; }
-.te-tag--quest { background: var(--rc-soft); color: var(--ink); border: 1px solid var(--rc); }
-.te-tag--used { background: var(--mark-soft); color: var(--ink); border: 1px solid var(--ink-3); }
-.te-tag--bonus { font-weight: 700; color: var(--ink-2); }
-.te-student .te-skill[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--go); }
+.te-boss__words { flex: 1 1 14rem; min-width: 0; overflow-wrap: anywhere; font-weight: 400; }
+.te-student .te-body { gap: var(--space-4); }
+.te-student .te-panel { padding: var(--space-4); background: var(--sheet); border: 1px solid var(--edge); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); }
+@media (max-width: 999.98px) { .te-student .te-panel { border-radius: var(--radius-lg) var(--radius-lg) 0 0; border-bottom: 0; box-shadow: var(--te-sheet-shadow); } }
+.te-student .te-panel { --panel-pad: var(--space-4); }
+.te-student .te-panel__top { background: var(--sheet); }
 .te-panel .tree-details { border: 0; padding: 0; }
 .te-panel .te-panel__where { font-weight: 700; color: var(--ink); min-width: 0; }
-.te-goalbox { display: flex; flex-direction: column; gap: .45rem; border-top: 1px solid var(--rule); padding-top: .7rem; }
+.te-panel__close .te-ico { width: 1.15rem; height: 1.15rem; }
+.te-student .te-panel__title { font-weight: 700; }
+.te-student .tree-desc { margin: 0; font-size: var(--t-md); color: var(--ink); }
+.te-student .tree-details__branch { margin: 0; }
+.tree-marks { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); margin: 0; padding: 0; list-style: none; }
+.te-student .tree-details ul.tree-marks { flex-direction: row; }
+.tree-marks__item { display: inline-flex; align-items: center; gap: .3rem; padding: .2rem .6rem .2rem .5rem; border-radius: var(--radius-pill); background: var(--go-soft); color: var(--ink); font-size: var(--t-xs); font-weight: 700; line-height: 1.2; }
+.tree-marks__item:is([data-mark="start"], [data-mark="here"]) { background: var(--here); color: var(--on-here); }
+.tree-marks__icon { display: inline-grid; }
+.tree-marks__icon svg { width: 1rem; height: 1rem; }
+.te-student .tree-status, .te-student .tree-status--locked { align-items: stretch; gap: var(--space-2); padding: var(--space-3) var(--space-4); border: 0; border-radius: var(--radius); background: var(--sheet-2); }
+.te-student .tree-status--open, .te-student .tree-status--working { background: var(--go-soft); }
+.te-student .tree-status--done, .te-student .tree-status--refresh { background: var(--ok-soft); }
+.te-student .tree-status p { margin: 0; }
+.te-student .tree-status ul { max-width: none; padding: 0; }
+.tree-checks { display: flex; flex-direction: column; gap: var(--space-1); margin: 0; }
+.tree-check { display: flex; align-items: flex-start; gap: var(--space-2); }
+.tree-check__sep { display: none; }
+.tree-check__icon { display: inline-grid; flex: none; margin-top: .15em; color: var(--neutral); }
+.tree-check__icon svg { width: 1.1rem; height: 1.1rem; }
+.tree-check.is-done { font-weight: 700; }
+.tree-check.is-done .tree-check__icon { color: var(--ok); }
+.tree-key__sum { display: flex; align-items: center; gap: var(--space-2); width: fit-content; min-height: 44px; cursor: pointer; list-style: none; font-size: var(--t-xs); font-weight: 700; color: var(--go-ink); }
+.tree-key__sum::-webkit-details-marker { display: none; }
+.tree-key__sum::before { content: ''; flex: none; border-left: .4em solid currentColor; border-block: .28em solid transparent; }
+.tree-key[open] > .tree-key__sum::before { transform: rotate(90deg); }
+.tree-key__sum:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.te-student .tree-status__key, .te-student .tree-status__note { font-size: var(--t-xs); color: var(--ink-2); }
+.te-student .tree-go { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; column-gap: var(--space-2); width: 100%; text-align: left; }
+.te-student .tree-go .tree-go__arrow { display: inline-grid; align-self: center; grid-row: 1 / span 2; }
+.te-student .tree-go__st { grid-column: 2; }
+.te-student .tree-details__lists > div:empty { display: none; }
+.te-goalbox { display: flex; flex-direction: column; gap: var(--space-2); border-top: 1px solid var(--rule); padding-top: var(--space-3); }
 .te-goalbox h4 { font-size: var(--t-sm); }
-.te-student .te-skill__status, .te-student .te-skill__progress, .te-student .te-chip, .te-student .te-tag, .te-student .te-badge { font-size: var(--t-xs); }
-.te-student .te-card { font-size: var(--t-xs); }
-.te-student .te-skill { min-height: 44px; }
-@container (max-width: 520px) {
-  .te-student .te-skill { font-size: var(--t-sm); }
-  .te-student .te-skill__status, .te-student .te-skill__progress { font-size: var(--t-xs); }
-}
+.te-goal__star.is-on path { fill: currentColor; }
 @media (forced-colors: active) {
+  .you, .te-student, .te-student .te-card, .te-student .te-skill, .te-student .te-panel, .ready, .page--app .you .hud-chip, .you-quest__body, .tree-marks__item { border: 1px solid CanvasText; }
+  .you__kicker, .te-student .te-badge, .te-student .te-tag, .te-student .tree-node__start { forced-color-adjust: none; background: Canvas; color: CanvasText; border: 1px solid CanvasText; box-shadow: none; }
+  .you__kicker, .te-student .te-badge--here, .te-student .te-tag--here, .te-student .tree-node__start { background: Highlight; color: HighlightText; border-color: Highlight; }
+  .you-quest__sum::before { border-color: ButtonText; }
+  .te-student .te-card--here, .te-student .te-node.is-here .te-skill, .te-student .te-skill.tree-node--start { border: 3px solid Highlight; }
+  .te-student .te-st-locked .te-skill { border-style: dashed; }
+  .te-student .te-skill[aria-pressed="true"], .te-student .te-node.is-selected .te-skill, .te-student .te-node.is-goal .te-skill { outline: 3px solid Highlight; outline-offset: 2px; box-shadow: none; }
+  .te-skill__disc, .te-student .te-card .te-icon { background: Canvas; color: CanvasText; box-shadow: none; }
+  .te-card__bar { box-shadow: none; border: 1px solid CanvasText; background: Canvas; }
+  .te-card__fill { forced-color-adjust: none; background: CanvasText; }
+  .te-dot { forced-color-adjust: none; border-color: CanvasText; }
+  .te-dot.is-on { background: CanvasText; }
+  .te-student .te-line, .te-student .te-line.is-lit { stroke: CanvasText; }
+  .te-student .te-line--here.is-lit { stroke: Highlight; }
   .te-rocket__body { fill: CanvasText; stroke: CanvasText; }
   .te-rocket__fins, .te-rocket__window { stroke: CanvasText; }
-  .te-student .te-skill[aria-pressed="true"] { outline: 3px solid Highlight; }
+  .te-student .te-badge--here .te-rocket__body, .te-student .te-badge--here .te-rocket__fins { fill: none; stroke: HighlightText; }
+  .tree-check__icon, .tree-check.is-done .tree-check__icon { color: CanvasText; }
+  .page--app #view-tree .tree-fold { border: 1px solid CanvasText; }
+  .page--app #view-tree .te-top .tree-legend-box { padding: 0 var(--space-3); border-radius: var(--radius); }
+  .page--app #view-tree .tree-fold__summary::before { width: .5rem; height: .5rem; margin: 0 var(--space-2) 0 var(--space-1); border: 0; border-right: 2px solid CanvasText; border-bottom: 2px solid CanvasText; transform: rotate(-45deg); }
+  .page--app #view-tree .tree-fold[open] > .tree-fold__summary::before { transform: rotate(45deg); }
 }
-.te-student .te-icon--sm { width: auto; min-width: 1.6rem; height: 1.6rem; padding: 0 .15rem; }
-.te-student .te-icon--sm .te-icon__text { font-size: var(--t-xs); }
-.te-student .te-bar { background: none; border: 0; padding: 0; }
-.te-student .te-search label { font-weight: 600; }
-.te-student .te-search input { border-radius: var(--radius); }
-.te-student .te-board { background: var(--sheet); border: 1px solid var(--rule); }
-.te-student .te-road__bed { stroke: var(--rule-strong); stroke-width: 1; }
-.te-student .te-road { display: none; }
-.te-student .te-road__bed.is-lit { stroke: var(--go); stroke-width: 2.5; }
-.te-student .te-road__n { border-width: 1px; border-radius: var(--radius); font-size: var(--t-xs); font-weight: 600; }
-.te-student .te-card { background: var(--sheet); border: 0; border-radius: 0; box-shadow: none; padding: .9rem .4rem .5rem 0; font-size: var(--t-xs); }
-.te-student .te-card::before { content: ''; content: '' / ''; position: absolute; left: 0; top: 0; width: 2.5rem; height: 3px; background: var(--rc); }
-.te-student .te-card:hover { box-shadow: none; text-decoration: underline; text-decoration-color: var(--rc); }
-.te-student .te-card.is-lit { box-shadow: 0 0 0 2px var(--go); }
-.te-student .te-card .te-icon { display: none; }
-.te-student .te-card__name { font-weight: 600; font-size: var(--t-md); }
-.te-student .te-card .te-mission--locked { font-weight: 400; color: var(--ink-3); }
-.te-student .te-card--ground { background: var(--sheet); border: 0; border-top: 1px solid var(--rule); padding: .9rem .4rem .5rem 0; }
-.te-student .te-badge { border-radius: var(--radius); font-size: var(--t-xs); }
-.te-student .te-badge--here { background: none; border: 0; border-left: 3px solid var(--here); border-radius: 0; padding: 0 0 0 .4rem; font-family: var(--font-body); font-weight: 400; }
-.te-student .te-badge--here .te-ico { display: none; }
-.te-student .te-climb { background: var(--sheet); border: 1px solid var(--rule); border-radius: 0; box-shadow: none; }
-.te-student .te-climb::before { content: ''; content: '' / ''; position: absolute; left: .75rem; top: 0; width: 3rem; height: 3px; background: var(--rc); }
-.te-student .te-row__label { text-transform: none; letter-spacing: 0; font-family: var(--font-body); font-weight: 400; font-size: var(--t-xs); }
-.te-student .te-skill { background: var(--sheet); border: 1px solid var(--rule-strong); border-left: 3px solid var(--rc); border-radius: var(--radius); }
-.te-student .te-st-done .te-skill, .te-student .te-st-refresh .te-skill { background: var(--sheet); }
-.te-student .te-st-locked .te-skill { background: none; color: var(--ink-2); }
-.te-student .te-skill__status, .te-student .te-skill__progress, .te-student .te-chip, .te-student .te-tag, .te-student .te-badge { font-size: var(--t-xs); }
-.te-student .te-card { font-size: var(--t-xs); }
-.te-student .te-tag { border-radius: var(--radius); }
-.te-student .te-chip--text { background: none; }
-.te-student .te-node.is-next .te-skill { box-shadow: inset 0 -3px 0 var(--here); }
-.te-student .te-boss { background: none; border-width: 1px; border-radius: 0; }
-.te-student .te-lightnote { background: none; border-left: 3px solid var(--go); border-radius: 0; }
-.te-student .te-panel { background: var(--sheet); border: 0; border-left: 1px solid var(--rule); border-radius: 0; box-shadow: none; }
-@media (max-width: 999.98px) { .te-student .te-panel { border-left: 0; border-top: 1px solid var(--rule); box-shadow: var(--shadow-2); } }
-.te-student .te-panel__top { background: var(--sheet); }
-.te-student .te-panel__title { font-weight: 600; }
-.te-student .te-soon, .te-student .te-scope { background: none; border-left: 1px solid var(--rule-strong); border-radius: 0; }
-.te-student .te-practiced { border: 0; border-left: 3px solid var(--rc); border-radius: 0; background: none; }
-@media (forced-colors: active) { .te-student .te-card::before, .te-student .te-climb::before { background: CanvasText; } .te-student .te-road__bed { stroke: CanvasText; } }
-.te-student .te-branch__title .te-icon { display: none; }
-.te-student .te-branch__nav .btn { border-radius: var(--radius); }
-.te-student .te-row__label { text-transform: none; letter-spacing: 0; }
-@container (max-width: 520px) { .te-student .te-skill__status, .te-student .te-skill__progress { font-size: var(--t-xs); } }
-.te-student .te-climb::before { content: none; }
-.te-student .te-skill, .te-student .te-st-locked .te-skill, .te-student .te-st-done .te-skill, .te-student .te-st-refresh .te-skill {
-  position: relative; background: none; border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; box-shadow: none;
-  padding: .4rem .25rem .45rem 1.6rem; text-align: left; font-size: var(--t-sm); }
-.te-student .te-st-locked .te-skill { color: var(--ink-2); }
-.te-student .te-skill:hover { background: none; text-decoration: underline; text-decoration-color: var(--rule-strong); text-underline-offset: .2em; }
-.te-student .te-skill__status { position: absolute; left: .1rem; top: .5rem; gap: 0; color: var(--ink-3); }
-.te-student .te-st-done .te-skill__status, .te-student .te-st-refresh .te-skill__status { position: static; margin-top: .1rem; color: var(--ok); }
-.te-student .te-st-working .te-skill__status, .te-student .te-st-open .te-skill__status { position: static; margin-top: .1rem; color: var(--go); }
-.te-student .te-st-locked .te-skill__word { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
-.te-student .te-node.is-next .te-skill { box-shadow: none; }
-.te-student .te-node.is-next .te-skill__name { text-decoration: underline; text-decoration-color: var(--here); text-decoration-thickness: 3px; text-underline-offset: .25em; }
-.te-student .te-node.is-selected .te-skill, .te-student .te-node.is-goal .te-skill { background: var(--go-soft); color: var(--ink); }
-.te-student .te-node.is-opens .te-skill, .te-student .te-node.is-need .te-skill, .te-student .te-node.is-route .te-skill, .te-student .te-node.is-also .te-skill, .te-student .te-node.is-main .te-skill { border-style: solid; border-color: var(--rule); background: none; }
-.te-student .te-node.is-match .te-skill { outline: 0; }
-.te-student .te-tag, .te-student .te-tag--selected, .te-student .te-tag--goal, .te-student .te-tag--need, .te-student .te-tag--route, .te-student .te-tag--opens, .te-student .te-tag--next, .te-student .te-tag--quest, .te-student .te-tag--used {
-  background: none; border: 0; border-radius: 0; padding: 0; color: var(--ink-2); font-weight: 600; font-style: normal; }
-.te-student .te-tag .te-ico, .te-student .te-tag svg { display: none; }
-.te-student .te-tag--selected, .te-student .te-tag--goal { color: var(--go); }
-.te-student .te-chips { padding-left: 1.6rem; }
-.te-student .te-chip, .te-student .te-chip--text { display: block; border: 0; border-radius: 0; background: none; padding: .15rem 0 0; color: var(--ink-2); font-size: var(--t-xs); line-height: 1.4; }
-.te-student .te-chip .te-icon { display: none; }
-.te-student .te-chip--text.is-lit { border: 0; font-weight: 600; color: var(--ink); }
-.te-student .te-chip__where { color: var(--ink-3); }
-.te-student .te-line { stroke: var(--rule-strong); stroke-width: 1; }
-.te-student .te-line.is-lit { stroke: var(--go); stroke-width: 1.5; }
-.te-student .te-road__bed.is-lit { stroke-width: 1.5; }
-.te-student .tree-status, .te-student .tree-status--locked { background: none; border: 0; border-radius: 0; padding: 0; }
-.te-student .tree-status ul { padding: 0; }
-.te-student .tree-go { width: 100%; background: none; border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; padding: .45rem 0; box-shadow: none; text-align: left; }
-.te-student .tree-go:hover { background: none; text-decoration: underline; }
-.te-student .tree-go .tree-go__arrow { display: none; }
-.te-student .tree-go__st { color: var(--ink-3); }
-.te-student .diag.unl, .te-student .tree-find, .te-student .tree-find[data-find] { background: none; border: 0; border-top: 1px solid var(--rule); border-radius: 0; padding: var(--space-3, .75rem) 0 0; box-shadow: none; }
-.te-student .tree-details__lists > div { border-top: 1px solid var(--rule); padding-top: .5rem; }
-@media (min-width: 1000px) { .te-student .te-panel__top { position: relative; top: auto; } }
-@media (forced-colors: active) {
-  .te-student .te-skill { border-bottom-color: CanvasText; }
-  .te-student .te-node.is-selected .te-skill { outline: 2px solid Highlight; outline-offset: -2px; }
-  .te-student .te-line { stroke: CanvasText; }
+@media (prefers-reduced-motion: no-preference) {
+  .te-student .te-card, .te-student .te-skill { transition: border-color var(--dur-quick) var(--ease-out), box-shadow var(--dur-quick) var(--ease-out), background-color var(--dur-quick) var(--ease-out); }
 }
-@container (max-width: 520px) { .te-student .te-skill, .te-student .te-st-locked .te-skill, .te-student .te-st-done .te-skill, .te-student .te-st-refresh .te-skill { font-size: var(--t-sm); } }
-.te-student .te-badge--here { border-left: 0; padding: 0; font-style: normal; font-weight: 600; color: var(--ink-2); }
-.te-student .te-badge--here :is(svg, .te-ico) { display: none; }
-.te-student .te-row__label { font-style: normal; }
+.ready { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; padding: var(--space-4) var(--space-5); background: var(--sheet); border: 1px solid var(--edge); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); }
+.ready[hidden], .ready [data-zero="true"] { display: none; }
+.ready .hud-ready { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.ready .hud-ready p { margin: 0; }
+.page--app .ready .hud-ready__label { margin: 0; font-size: var(--t-md); font-weight: 700; }
+.page--app .ready .hud-ready__bar { width: 100%; max-width: 32rem; height: .75rem; margin: var(--space-1) 0; border-radius: var(--radius-pill); }
+.page--app .ready .hud-ready__bar span { border-radius: var(--radius-pill); }
+.ready .hud-ready__note { max-width: 44rem; }
+.ready .rg-entry { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-1) var(--space-5); margin: 0; padding-top: var(--space-4); border-top: 1px solid var(--rule); }
+.ready .hud-ready[data-zero="true"] + .rg-entry { padding-top: 0; border-top: 0; }
+@container app (min-width: 62rem) {
+  .ready .rg-entry { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
+  .ready .rg-entry > .rg-entry__btn, .ready .rg-entry > #rg-open-note { grid-column: 1; }
+  .ready .rg-entry > .rg-entry__btn { grid-row: 1; }
+  .ready .rg-entry > #rg-open-note { grid-row: 2; }
+  .ready .rg-entry > label[for="rg-mix"], .ready .rg-entry > #rg-mix-note { grid-column: 2; }
+  .ready .rg-entry > label[for="rg-day"], .ready .rg-entry > #rg-day-note { grid-column: 3; }
+  .ready .rg-entry > .rg-switch { grid-row: 1; }
+  .ready .rg-entry > :is(#rg-mix-note, #rg-day-note) { grid-row: 2; }
+  .ready .rg-entry > .rg-entry__line { grid-column: 1 / -1; }
+}
+.page--app #tree-name.nm-bar { padding: var(--space-4) var(--space-5); border: 2px solid var(--go); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); }
+.page--app #tree-more.tree-fold, .page--app #tree-save.save { padding: var(--space-2) var(--space-5); background: var(--sheet); border: 1px solid var(--edge); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); }
+.page--app #tree-more.tree-fold[open] { padding-bottom: var(--space-5); }
+.page--app #tree-save.save { padding-block: var(--space-4) var(--space-5); }
+.page--app #tree-more .missions-box, .page--app #tree-more .tools-box { border-top: 0; padding-top: 0; }
 
 </style>
 <div class="page page--app">
@@ -3501,18 +3728,19 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
       <p class="tree-intro" data-i18n="tree-intro">Each region on the map is one part of Algebra 1. Open a region to climb it one skill at a time, from the bottom up.</p>
       <p class="tree-scroll-note" data-i18n="tree-scroll">Pick a skill to see what it needs first and what it opens up.</p>
       <section class="diag" id="tree-diag" aria-label="Check-up" data-i18n-aria="diag-aria" hidden></section>
-      <section class="ss ss--tree" id="ss-tree" aria-label="Today's session" data-i18n-aria="ss-aria" hidden></section>
-      <div class="game-row game-row--today">
-        <section class="quest" id="tree-quest" aria-label="Today's quest" data-i18n-aria="quest-aria" hidden></section>
+      <div class="you" id="tree-you" hidden>
+        <section class="hud" id="tree-hud" aria-label="Your rocket and score" data-i18n-aria="hud-aria" hidden></section>
+        <div class="you__go">
+          <section class="ss ss--tree" id="ss-tree" aria-label="Today's session" data-i18n-aria="ss-aria" hidden></section>
+          <div class="you__act" id="tree-you-act" hidden></div>
+          <div class="you__checkup qc" id="tree-you-checkup" role="group" aria-label="Quick check-up" data-i18n-aria="qc-aria" hidden></div>
+          <div class="you__path hud-next" id="tree-you-path" hidden></div>
+        </div>
       </div>
-      <details class="tree-fold tree-legend-box" id="tree-legend-box" hidden>
-        <summary class="tree-fold__summary" data-i18n="tree-legend">What the marks mean</summary>
-        <ul class="tree-legend" id="tree-legend" aria-label="What the marks mean" data-i18n-aria="tree-legend"></ul>
-      </details>
       <div class="tree-tutor-summary" id="tree-tutor-summary" lang="en" hidden></div>
       <section class="nm-bar" id="tree-name" aria-labelledby="nm-bar-title" hidden></section>
       <div class="te-student" id="tree-explorer"></div>
-      <section class="hud" id="tree-hud" aria-label="Your rocket and score" data-i18n-aria="hud-aria" hidden></section>
+      <section class="ready" id="tree-ready" aria-label="Regents ready" data-i18n-aria="hud-ready-aria" hidden></section>
       <details class="tree-fold tree-more" id="tree-more" hidden>
         <summary class="tree-fold__summary" data-i18n="tree-more">Missions and tools</summary>
         <div class="game-row tree-more__body">
@@ -16967,6 +17195,7 @@ StepCheckBoot.add("strings.js", (function () {
     'stuck-warm': 'Try a smaller step first',
     'tree-suggest-mark': 'Try this', 'tree-suggest-aria': 'A good next step.',
     'tree-explained-yes': 'You explained a step in your own words.', 'tree-explained-no': 'Still to do: explain one step in your own words.',
+    'tree-key-sum': 'What these mean',
     'tree-practice': 'Practice this skill',
     'tree-fb-progress': 'Skill tree: {skill}, {n} of {need} problems with no hints.', 'tree-fb-explain': 'To finish the skill “{skill}”, explain one step below.',
     'tree-fb-done': 'You finished “{skill}”!', 'tree-fb-opened': 'New skill open: {skill}.', 'tree-fb-see': 'See it on the tree',
@@ -17185,7 +17414,7 @@ StepCheckBoot.add("strings.js", (function () {
     'hud-ready-count': '{n} skills done toward the Regents',
     'hud-ready-count-one': '1 skill done toward the Regents',
     'hud-ready-later': 'Your Regents bar shows up once you finish {n} Algebra 1 skills.',
-    'hud-rocket': 'Your rocket: {parts} of {all} parts.', 'hud-rocket-start': 'Each skill you finish adds a part to your rocket.',
+    'hud-rocket': 'Rocket: {parts} of {all} parts', 'hud-rocket-start': 'Each skill you finish adds a part to your rocket.',
     'rk-aria': 'Your rocket: {parts} of {all} parts built, {upgrades}, {trail}, {decorations}. Launches: {launches} of {missions}, now at {stop}.',
     'rk-upgrades': '{n} upgrades', 'rk-upgrades-one': '1 upgrade', 'rk-decorations': '{n} decorations', 'rk-decorations-one': '1 decoration',
     'rk-flames': '{n} flames on the trail', 'rk-flames-one': '1 flame on the trail',
@@ -17314,8 +17543,9 @@ StepCheckBoot.add("strings.js", (function () {
     'tx-needs': 'Needs:', 'tx-chips-aria': 'Needs from other regions',
     'tx-regions': 'Regions', 'tx-back-map': 'World map', 'tx-prev': 'Before: {name}', 'tx-next': 'Next: {name}',
     'tx-climb': '{n} skills, climbing from the bottom up.', 'tx-climb-one': '{n} skill, climbing from the bottom up.',
-    'tx-climb-help': '“Needs” under a skill names what it needs from another region. Arrow keys move between skills.',
-    'tx-climb-help-touch': 'Tap a skill to open it. “Needs” under a skill names what it needs from another region.',
+    'tx-climb-help': 'Arrow keys move between skills.',
+    'tx-climb-help-touch': 'Tap a skill to open it.',
+    'tx-row': 'Row {n}', 'tx-near-one': '1 skill to go', 'tx-near': '{n} skills to go',
     'tx-soon-hidden': 'Coming soon hidden: {n}.',
     'tx-close': 'Close', 'tx-close-aria': 'Close (Escape)',
     'tx-goal-set': 'Set as goal', 'tx-goal-clear': 'Goal set: clear it', 'tx-goal-said': 'Goal set. Its route is lit and listed below.', 'tx-goal-cleared': 'Goal cleared.',
@@ -18617,6 +18847,7 @@ StepCheckBoot.add("strings.js", (function () {
     'stuck-warm': 'Intenta primero un paso más pequeño',
     'tree-suggest-mark': 'Intenta esta', 'tree-suggest-aria': 'Un buen paso siguiente.',
     'tree-explained-yes': 'Explicaste un paso con tus propias palabras.', 'tree-explained-no': 'Falta: explica un paso con tus propias palabras.',
+    'tree-key-sum': 'Qué significan',
     'tree-practice': 'Practicar esta habilidad',
     'tree-fb-progress': 'Árbol de habilidades: {skill}, {n} de {need} problemas sin pistas.', 'tree-fb-explain': 'Para terminar la habilidad «{skill}», explica un paso abajo.',
     'tree-fb-done': '¡Terminaste «{skill}»!', 'tree-fb-opened': 'Nueva habilidad abierta: {skill}.', 'tree-fb-see': 'Verla en el árbol',
@@ -18835,7 +19066,7 @@ StepCheckBoot.add("strings.js", (function () {
     'hud-ready-count': '{n} habilidades hechas para el Regents',
     'hud-ready-count-one': '1 habilidad hecha para el Regents',
     'hud-ready-later': 'Tu barra del Regents aparece cuando termines {n} habilidades de Álgebra 1.',
-    'hud-rocket': 'Tu cohete: {parts} de {all} piezas.', 'hud-rocket-start': 'Cada habilidad que termines le suma una pieza a tu cohete.',
+    'hud-rocket': 'Cohete: {parts} de {all} piezas', 'hud-rocket-start': 'Cada habilidad que termines le suma una pieza a tu cohete.',
     'rk-aria': 'Tu cohete: {parts} de {all} piezas armadas, {upgrades}, {trail}, {decorations}. Lanzamientos: {launches} de {missions}, ahora en {stop}.',
     'rk-upgrades': '{n} mejoras', 'rk-upgrades-one': '1 mejora', 'rk-decorations': '{n} adornos', 'rk-decorations-one': '1 adorno',
     'rk-flames': '{n} llamas en la estela', 'rk-flames-one': '1 llama en la estela',
@@ -18964,8 +19195,9 @@ StepCheckBoot.add("strings.js", (function () {
     'tx-needs': 'Necesita:', 'tx-chips-aria': 'Lo que necesita de otras regiones',
     'tx-regions': 'Regiones', 'tx-back-map': 'Mapa del mundo', 'tx-prev': 'Antes: {name}', 'tx-next': 'Siguiente: {name}',
     'tx-climb': '{n} habilidades, subiendo desde abajo.', 'tx-climb-one': '{n} habilidad, subiendo desde abajo.',
-    'tx-climb-help': '“Necesita” bajo una habilidad nombra lo que necesita de otra región. Las flechas te mueven entre habilidades.',
-    'tx-climb-help-touch': 'Toca una habilidad para abrirla. “Necesita” bajo una habilidad nombra lo que necesita de otra región.',
+    'tx-climb-help': 'Las flechas te mueven entre habilidades.',
+    'tx-climb-help-touch': 'Toca una habilidad para abrirla.',
+    'tx-row': 'Fila {n}', 'tx-near-one': 'Falta 1 habilidad', 'tx-near': 'Faltan {n} habilidades',
     'tx-soon-hidden': 'Ocultas porque llegan pronto: {n}.',
     'tx-close': 'Cerrar', 'tx-close-aria': 'Cerrar (Escape)',
     'tx-goal-set': 'Elegir como meta', 'tx-goal-clear': 'Meta elegida: quitarla', 'tx-goal-said': 'Meta elegida. Su camino está iluminado y en la lista de abajo.', 'tx-goal-cleared': 'Meta quitada.',
@@ -22910,6 +23142,14 @@ StepCheckBoot.add("tree-explorer-config.js", (function () {
       statistics: { token: '--r-statistics', color: 'cyan', icon: { bars: [[4, 12], [9, 6], [14, 15], [19, 9]] } }
     },
 
+    student: {
+      chips: ['lit', 'here', 'mission-ready', 'quest', 'mission-launched', 'done', 'locked'],
+      flags: ['used', 'role', 'start', 'here', 'next'],
+      marks: ['justused', 'named', 'suggest', 'bonus'],
+      pageFlags: { 'tree-node__start': 'start' },
+      pageMarks: { 'tree-node__justused': 'justused', 'tree-node__named': 'named', 'tree-node__suggest': 'suggest' }
+    },
+
     problemsPage: 40,
     searchResults: 8,
 
@@ -23477,6 +23717,33 @@ StepCheckBoot.add("tree-explorer.js", (function () {
     var c = S ? S.counts[unit] : { done: 0, total: R.skills.length, soon: 0 };
     return { unit: unit, rows: rows, hidden: hidden, done: c.done, total: showSoon ? c.total : c.total - (c.soon || 0) };
   }
+  function regionState(M, S, unit, showSoon) {
+    var SR = studentRegion(M, S, unit, showSoon), ids = [];
+    if (!SR) return null;
+    SR.rows.forEach(function (row) { ids = ids.concat(row); });
+    var live = S ? ids.filter(function (id) { var c = S.status[id]; return c === 'open' || c === 'working' || c === 'done' || c === 'refresh'; }).length : ids.length;
+    return { unit: unit, done: SR.done, total: SR.total, state: SR.total > 0 && SR.done >= SR.total ? 'done' : live ? 'open' : 'locked', here: !!S && S.hereUnit === unit };
+  }
+  function nearCount(M, S, id) {
+    if (!S || !M.skills[id] || S.status[id] !== 'locked') return 0;
+    var left = M.skills[id].prereqs.filter(function (p) { var c = S.status[p]; return !!M.skills[p] && c !== 'done' && c !== 'refresh' && c !== 'soon'; });
+    return left.length && left.every(function (p) { return S.status[p] === 'open' || S.status[p] === 'working'; }) ? left.length : 0;
+  }
+  function trail(rows, here, isDone) {
+    var walked = true;
+    return rows.map(function (row) {
+      walked = walked && row.every(isDone);
+      return here !== null && here !== undefined && has(row, here) ? 'here' : walked && row.length ? 'walked' : 'ahead';
+    });
+  }
+  function trailLead(states, a, b) { return states[b] === 'walked' ? 'walked' : states[b] === 'here' && states[a] === 'walked' ? 'here' : 'ahead'; }
+  function linkState(S, from, to) {
+    var done = function (id) { return !!S && (S.status[id] === 'done' || S.status[id] === 'refresh'); };
+    if (done(from) && done(to)) return 'walked';
+    return done(from) && !!S && (S.here === to || S.status[to] === 'working') ? 'here' : 'ahead';
+  }
+  function firstOf(list, has) { for (var i = 0; i < (list || []).length; i++) if (has[list[i]]) return list[i]; return null; }
+
   function pageData(src) {
     src = src || {};
     var mistakes = {};
@@ -23526,6 +23793,7 @@ StepCheckBoot.add("tree-explorer.js", (function () {
 
   var API = { model: model, ancestors: ancestors, descendants: descendants, route: route, light: light, filter: filter, search: search, searchProblems: searchProblems,
     miniMap: miniMap, studentStates: studentStates, realStates: realStates, leftToDo: leftToDo, startedOn: startedOn, studentRegion: studentRegion, pageData: pageData, notesText: notesText, parseHash: parseHash,
+    regionState: regionState, nearCount: nearCount, trail: trail, trailLead: trailLead, linkState: linkState, firstOf: firstOf,
     practiceWords: practiceWords, config: CONFIG };
   function mount(doc, data, opts) {
     opts = opts || {};
@@ -23650,15 +23918,27 @@ StepCheckBoot.add("tree-explorer.js", (function () {
     ]);
     if (head) rootEl.appendChild(head);
     els.bar = h('div', { 'class': 'te-bar', role: 'region', 'aria-label': student ? W('tx-bar-aria') : 'Find, filter and modes' });
-    rootEl.appendChild(els.bar);
     els.results = h('div', { 'class': 'te-results', 'aria-live': 'polite' });
-    rootEl.appendChild(els.results);
     els.body = h('div', { 'class': 'te-body' });
-    els.view = h('main', { 'class': 'te-view', id: 'te-view', tabindex: '-1' });
     els.panel = h('aside', { 'class': 'te-panel panel', id: 'te-panel', 'aria-labelledby': 'te-panel-title', 'aria-label': student ? W('tx-panel-aria') : null, hidden: true });
-    els.body.appendChild(els.view);
-    els.body.appendChild(els.panel);
-    rootEl.appendChild(els.body);
+    if (student) {
+      els.lead = h('div', { 'class': 'te-top__lead' });
+      els.tools = h('div', { 'class': 'te-top__tools' }, [opts.tools ? opts.tools() : null, els.bar]);
+      els.zone = h('div', { 'class': 'te-zone' });
+      els.stage = h('div', { 'class': 'te-stage' });
+      els.body.appendChild(els.stage);
+      els.body.appendChild(els.panel);
+      els.sec = h('section', { 'class': 'te-map' }, [h('div', { 'class': 'te-top' }, [els.lead, els.tools]), els.zone, els.body]);
+      els.view = h('div', { 'class': 'te-view', id: 'te-view', tabindex: '-1' }, [els.sec]);
+      rootEl.appendChild(els.view);
+    } else {
+      rootEl.appendChild(els.bar);
+      rootEl.appendChild(els.results);
+      els.view = h('main', { 'class': 'te-view', id: 'te-view', tabindex: '-1' });
+      els.body.appendChild(els.view);
+      els.body.appendChild(els.panel);
+      rootEl.appendChild(els.body);
+    }
     els.live = h('p', { 'class': 'sr-only', 'aria-live': 'polite', id: 'te-live' });
     rootEl.appendChild(els.live);
 
@@ -23761,9 +24041,19 @@ StepCheckBoot.add("tree-explorer.js", (function () {
     function renderView() {
       var active = doc.activeElement, key = active && active.getAttribute ? active.getAttribute('data-key') : null;
       if (linesObserver) { linesObserver.disconnect(); linesObserver = null; }
-      clear(els.view);
+      var hold = student && els.sec.offsetHeight ? els.sec.offsetHeight : 0;
+      if (hold) els.sec.style.minHeight = hold + 'px';
+      if (student) { clear(els.lead); clear(els.zone); clear(els.stage); } else clear(els.view);
       if (st.view === 'branch' && M.regions[st.unit]) renderBranch(st.unit); else renderMap();
+      if (hold) els.sec.style.minHeight = '';
       if (key && rootEl.contains(active) === false) focusKey(key);
+    }
+    function studentSection(cls, titleId, u) {
+      els.sec.className = cls;
+      els.sec.setAttribute('aria-labelledby', titleId);
+      if (u) els.sec.setAttribute('data-unit', u); else els.sec.removeAttribute('data-unit');
+      ['--rc', '--rc-soft'].forEach(function (p) { els.sec.style.removeProperty(p); });
+      if (u) { var o = regionStyle(u); keys(o).forEach(function (p) { els.sec.style.setProperty(p, o[p]); }); }
     }
 
     function regionInfo(u, L, F) {
@@ -23775,25 +24065,59 @@ StepCheckBoot.add("tree-explorer.js", (function () {
       if (R.boss) bits.push('boss mission');
       return { bits: bits, lit: lit, matches: matches };
     }
-    function studentCard(u, L) {
-      var S = students(), R = M.regions[u], SR = studentRegion(M, S, u, st.showSoon), mk = markers(), kids = [], words = [];
-      var lit = L ? (L.regions[u] || 0) : 0, done = SR.done, total = SR.total, frac = total ? done / total : 0, r = 9, len = 2 * Math.PI * r;
-      kids.push(h('span', { 'class': 'te-card__head' }, [icon(u), h('span', { 'class': 'te-card__name' }, [regionName(u)])]));
-      var ring = s('svg', { 'class': 'te-ring', viewBox: '0 0 24 24', width: 24, height: 24, 'aria-hidden': 'true', focusable: 'false' }, [
-        s('circle', { cx: 12, cy: 12, r: r, 'class': 'te-ring__track' }),
-        frac > 0 ? s('circle', { cx: 12, cy: 12, r: r, 'class': 'te-ring__fill', 'stroke-dasharray': (len * frac).toFixed(2) + ' ' + len.toFixed(2), transform: 'rotate(-90 12 12)' }) : null]);
-      kids.push(h('span', { 'class': 'te-card__ring' }, [ring, h('span', { text: W('tx-card-done', { n: done, total: total }) })]));
-      words.push(endDot(W('tx-card-done', { n: done, total: total })));
-      if (S && S.hereUnit === u) { kids.push(h('span', { 'class': 'te-badge te-badge--here', 'data-here': 'true' }, [rocketIcon(), ' ' + W('tx-here')])); words.push(endDot(W('tx-here'))); }
+    function studentCard(u, L, S, RS, mk) {
+      var R = M.regions[u], kids = [], words = [], lit = L ? (L.regions[u] || 0) : 0;
+      var pct = RS.total ? Math.round(RS.done / RS.total * 100) : 0, doneWords = W('tx-card-done', { n: RS.done, total: RS.total });
       var quest = (mk.quest || []).filter(function (id) { return M.skills[id] && M.skills[id].unit === u; });
-      if (quest.length) { kids.push(h('span', { 'class': 'te-badge te-badge--quest', 'data-quest': 'true' }, [lineIcon('target', '◆'), W('quest-aria')])); words.push(endDot(W('quest-aria'))); }
       var ms = (mk.missions || {})[u];
-      if (ms && ms.status !== 'locked') { kids.push(h('span', { 'class': 'te-card__boss te-mission te-mission--' + ms.status, 'data-mission': ms.status }, [lineIcon(ms.status === 'launched' ? 'check' : ms.status === 'ready' ? 'rocket' : 'lock', ms.status === 'launched' ? '✓' : ms.status === 'ready' ? '➚' : '♛'), ms.short])); words.push(endDot(ms.short)); }
-      if (lit) { kids.push(h('span', { 'class': 'te-badge te-badge--lit' }, [lineIcon('star', '★'), W('tx-lit', { n: lit })])); words.push(endDot(W('tx-lit', { n: lit }))); }
+      if (ms && ms.status === 'locked') ms = null;
+      var on = { lit: !!lit, here: RS.here, quest: quest.length > 0, done: RS.state === 'done', locked: RS.state === 'locked' };
+      if (ms) on['mission-' + ms.status] = true;
+      var top = firstOf(C.student.chips, on), chips = h('span', { 'class': 'te-card__chips' });
+      var chip = function (key, cls, attrs, inner) {
+        var a = { 'class': 'te-badge ' + cls + (key === top ? ' is-top' : ''), hidden: key === top ? null : true };
+        keys(attrs || {}).forEach(function (x) { a[x] = attrs[x]; });
+        chips.appendChild(h('span', a, inner));
+      };
+      kids.push(h('span', { 'class': 'te-card__head' }, [icon(u), h('span', { 'class': 'te-card__name' }, [regionName(u)])]));
+      kids.push(h('span', { 'class': 'te-card__progress' }, [h('span', { 'class': 'te-card__bar', 'aria-hidden': 'true' }, [h('span', { 'class': 'te-card__fill', style: { width: pct + '%' } })]), h('span', { 'class': 'te-card__count', text: doneWords })]));
+      words.push(endDot(doneWords));
+      if (on.here) { chip('here', 'te-badge--here', { 'data-here': 'true' }, [rocketIcon(), ' ' + W('tx-here')]); words.push(endDot(W('tx-here'))); }
+      if (on.quest) { chip('quest', 'te-badge--quest', { 'data-quest': 'true' }, [lineIcon('target', '◆'), W('quest-aria')]); words.push(endDot(W('quest-aria'))); }
+      if (ms) { chip('mission-' + ms.status, 'te-card__boss te-mission te-mission--' + ms.status, { 'data-mission': ms.status }, [lineIcon(ms.status === 'launched' ? 'check' : 'rocket', ms.status === 'launched' ? '✓' : '➚'), ms.short]); words.push(endDot(ms.short)); }
+      if (lit) { chip('lit', 'te-badge--lit', null, [lineIcon('star', '★'), W('tx-lit', { n: lit })]); words.push(endDot(W('tx-lit', { n: lit }))); }
+      if (on.done) chip('done', 'te-badge--done', null, [lineIcon('check', '✓'), W('tree-st-done')]);
+      if (on.locked) { chip('locked', 'te-badge--locked', null, [lineIcon('lock', '🔒︎'), W('tree-st-locked')]); words.push(endDot(W('tree-st-locked'))); }
+      if (chips.firstChild) kids.push(chips);
       return { kids: kids, info: { lit: lit, matches: 0 }, label: R.name + '. ' + words.join(' ') + ' ' + W('tx-open-region') };
     }
+    function studentMapCard(u, L, S, RS, mk) {
+      var body = studentCard(u, L, S, RS, mk), root = M.units[0];
+      return h('button', { type: 'button', 'class': 'te-card te-card--' + RS.state + (RS.here ? ' te-card--here' : '') + (u === root ? ' te-card--ground' : '') + (L ? (body.info.lit ? ' is-lit' : ' is-dim') : ''),
+        'data-unit': u, 'data-key': 'card-' + u, 'data-state': RS.state, 'aria-label': body.label + (u === root ? ' ' + W('tx-ground') : ''), style: regionStyle(u),
+        on: { click: function () { if (opts.onRegionTap) opts.onRegionTap(u); go('#branch-' + u); } } }, body.kids);
+    }
+    function studentMap(wrap, L) {
+      var S = students(), root = M.units[0], mk = markers(), states = {}, tiers = [], t;
+      for (t = 0; t < C.tiers.length; t++) tiers.push(M.units.filter(function (u) { return M.regions[u].tier === t; }));
+      M.units.forEach(function (u) { states[u] = regionState(M, S, u, st.showSoon); });
+      var path = trail(tiers, S ? S.hereUnit : null, function (u) { return states[u].state === 'done'; });
+      var board = h('div', { 'class': 'te-board te-tiers' }), shown = [];
+      tiers.forEach(function (units, k) { if (units.length) shown.push(k); });
+      tiers.forEach(function (units, k) {
+        if (!units.length) return;
+        var tierName = W('tx-tier-' + k), nextUp = shown[shown.indexOf(k) + 1];
+        var sec = h('section', { 'class': 'te-tier te-trail te-trail--' + path[k], 'aria-label': tierName, 'data-tier': k, 'data-trail': path[k], 'data-lead': nextUp === undefined ? 'end' : trailLead(path, k, nextUp) },
+          [h('h4', { 'class': 'te-tier__name te-trail__label' }, [h('span', { 'class': 'te-trail__node', 'aria-hidden': 'true' }), h('span', { text: tierName })])]);
+        var ul = h('ul', { 'class': 'te-tier__list' });
+        units.forEach(function (u) { ul.appendChild(h('li', {}, [studentMapCard(u, L, S, states[u], mk)])); });
+        sec.appendChild(ul);
+        if (has(units, root)) sec.appendChild(h('p', { 'class': 'te-tier__note', text: W('tx-ground') }));
+        board.appendChild(sec);
+      });
+      wrap.appendChild(board);
+    }
     function cardBody(u, L, F, S) {
-      if (student) return studentCard(u, L);
       var R = M.regions[u], info = regionInfo(u, L, F), kids = [];
       kids.push(h('span', { 'class': 'te-card__head' }, [icon(u), h('span', { 'class': 'te-card__name' }, [regionName(u)])]));
       if (S) {
@@ -23813,8 +24137,7 @@ StepCheckBoot.add("tree-explorer.js", (function () {
       if (st.filter && info.matches) kids.push(h('span', { 'class': 'te-badge te-badge--match', text: '⚑ ' + info.matches + ' match' }));
       return { kids: kids, info: info };
     }
-    function cardLabel(u, info, S, body) {
-      if (student) return body.label;
+    function cardLabel(u, info, S) {
       var R = M.regions[u], t = R.name + ': ' + info.bits.join(', ') + '.';
       if (S) t += ' ' + S.counts[u].done + ' of ' + S.counts[u].total + ' done' + (S.hereUnit === u ? ', you are here' : '') + '.';
       if (info.lit) t += ' ' + info.lit + ' lit.';
@@ -23823,10 +24146,17 @@ StepCheckBoot.add("tree-explorer.js", (function () {
     }
     function renderMap() {
       var L = currentLight(), F = filterSet(), S = st.student ? students() : null, root = M.units[0], G = M.map;
+      if (student) {
+        studentSection('te-map', 'te-map-title', null);
+        els.lead.appendChild(h('div', { 'class': 'te-view__head' }, [h('h3', { id: 'te-map-title', 'class': 'step-title te-map__title' }, [lineIcon('map', ''), W('tx-map')])]));
+        if (L) els.zone.appendChild(lightNote(L));
+        studentMap(els.stage, L);
+        return;
+      }
       var wrap = h('section', { 'class': 'te-map', 'aria-labelledby': 'te-map-title' });
       wrap.appendChild(h('div', { 'class': 'te-view__head' }, [
-        h(student ? 'h3' : 'h2', { id: 'te-map-title', 'class': 'step-title', text: student ? W('tx-map') : 'World map' }),
-        student ? null : h('p', { 'class': 'te-note', text: student ? W('tx-map-note') : 'Tap a region to climb it. Roads join regions with ' + C.roads.main + ' or more prerequisite links (the number on the road); a region with no such road gets its strongest one. Every region also builds on Ground work.' })
+        h('h2', { id: 'te-map-title', 'class': 'step-title', text: 'World map' }),
+        h('p', { 'class': 'te-note', text: 'Tap a region to climb it. Roads join regions with ' + C.roads.main + ' or more prerequisite links (the number on the road); a region with no such road gets its strongest one. Every region also builds on Ground work.' })
       ]));
       if (L) wrap.appendChild(lightNote(L));
       var board = h('div', { 'class': 'te-board' });
@@ -23837,35 +24167,34 @@ StepCheckBoot.add("tree-explorer.js", (function () {
         svg.appendChild(s('path', { d: r.d, 'class': 'te-road' + (lit ? ' is-lit' : '') + (r.why === 'strongest' ? ' te-road--minor' : ''), 'data-a': r.a, 'data-b': r.b, 'data-count': r.count }));
       });
       board.appendChild(svg);
-      if (!student) G.roads.forEach(function (r) {
+      G.roads.forEach(function (r) {
         board.appendChild(h('span', { 'class': 'te-road__n', 'aria-hidden': 'true', style: { left: (r.mid[0] / G.width * 100) + '%', top: (r.mid[1] / G.height * 100) + '%' }, text: String(r.count) }));
       });
       M.units.slice().sort(function (a, b) { return (G.cards[a].tier - G.cards[b].tier) || (G.cards[a].x - G.cards[b].x); }).forEach(function (u) {
         var c = G.cards[u], body = cardBody(u, L, F, S);
         var b = h('button', { type: 'button', 'class': 'te-card' + (u === root ? ' te-card--ground' : '') + (L ? (body.info.lit ? ' is-lit' : ' is-dim') : '') + (st.filter && !body.info.matches ? ' is-filtered-out' : ''),
-          'data-unit': u, 'data-key': 'card-' + u, 'aria-label': cardLabel(u, body.info, S, body) + (u === root ? ' ' + (student ? W('tx-ground') : 'Everything starts here.') : ''),
+          'data-unit': u, 'data-key': 'card-' + u, 'aria-label': cardLabel(u, body.info, S) + (u === root ? ' Everything starts here.' : ''),
           style: merge(regionStyle(u), { left: (c.x / G.width * 100) + '%', top: (c.y / G.height * 100) + '%', width: (c.w / G.width * 100) + '%', height: (c.h / G.height * 100) + '%' }),
-          on: { click: function () { if (student && opts.onRegionTap) opts.onRegionTap(u); go('#branch-' + u); } } }, body.kids);
-        if (u === root) b.appendChild(h('span', { 'class': 'te-card__ground-note', text: student ? W('tx-ground') : 'Everything starts here. Direct links into it: ' + M.branchOrder.map(function (x) { return M.regions[x].name + ' ' + (M.roads.ground[x] || 0); }).join(' · ') + ' links.' }));
+          on: { click: function () { go('#branch-' + u); } } }, body.kids);
+        if (u === root) b.appendChild(h('span', { 'class': 'te-card__ground-note', text: 'Everything starts here. Direct links into it: ' + M.branchOrder.map(function (x) { return M.regions[x].name + ' ' + (M.roads.ground[x] || 0); }).join(' · ') + ' links.' }));
         board.appendChild(b);
       });
       wrap.appendChild(board);
-      if (!student) wrap.appendChild(h('p', { 'class': 'sr-only te-roadlist', text: 'Roads: ' + G.roads.map(function (r) { return M.regions[r.a].name + ' and ' + M.regions[r.b].name + ', ' + plural(r.count, 'link') + (r.why === 'strongest' ? ' (the strongest road of ' + M.regions[r.for || r.a].name + ')' : ''); }).join('; ') + '.' }));
+      wrap.appendChild(h('p', { 'class': 'sr-only te-roadlist', text: 'Roads: ' + G.roads.map(function (r) { return M.regions[r.a].name + ' and ' + M.regions[r.b].name + ', ' + plural(r.count, 'link') + (r.why === 'strongest' ? ' (the strongest road of ' + M.regions[r.for || r.a].name + ')' : ''); }).join('; ') + '.' }));
       var list = h('div', { 'class': 'te-list' }), tierOrder = [];
       for (var tt0 = 0; tt0 < C.tiers.length; tt0++) tierOrder.push(tt0);
-      if (!student) tierOrder.reverse();
+      tierOrder.reverse();
       tierOrder.forEach(function (t) {
         var units = M.units.filter(function (u) { return M.regions[u].tier === t; });
         if (!units.length) return;
-        var tierName = student ? W('tx-tier-' + t) : C.tierNames[t] || ('Tier ' + t);
-        var sec = h('section', { 'class': 'te-tier', 'aria-label': tierName }, [h(student ? 'h4' : 'h3', { 'class': 'te-tier__name', text: tierName })]);
+        var tierName = C.tierNames[t] || ('Tier ' + t);
+        var sec = h('section', { 'class': 'te-tier', 'aria-label': tierName }, [h('h3', { 'class': 'te-tier__name', text: tierName })]);
         var ul = h('ul', { 'class': 'te-tier__list' });
         units.forEach(function (u) {
           var body = cardBody(u, L, F, S), rd = G.roads.filter(function (r) { return r.a === u || r.b === u; });
-          if (!student) body.kids.push(h('span', { 'class': 'te-card__stat te-card__roads', text: u === root ? 'Everything starts here.' : 'Roads: ' + (rd.length ? rd.map(function (r) { return M.regions[r.a === u ? r.b : r.a].name + ' (' + r.count + ')'; }).join(', ') : 'none') }));
-          else if (u === root) body.kids.push(h('span', { 'class': 'te-card__stat', text: W('tx-ground') }));
+          body.kids.push(h('span', { 'class': 'te-card__stat te-card__roads', text: u === root ? 'Everything starts here.' : 'Roads: ' + (rd.length ? rd.map(function (r) { return M.regions[r.a === u ? r.b : r.a].name + ' (' + r.count + ')'; }).join(', ') : 'none') }));
           ul.appendChild(h('li', {}, [h('button', { type: 'button', 'class': 'te-card te-lcard' + (L ? (body.info.lit ? ' is-lit' : ' is-dim') : '') + (st.filter && !body.info.matches ? ' is-filtered-out' : ''), 'data-unit': u, 'data-key': 'lcard-' + u,
-            'aria-label': cardLabel(u, body.info, S, body), style: regionStyle(u), on: { click: function () { if (student && opts.onRegionTap) opts.onRegionTap(u); go('#branch-' + u); } } }, body.kids)]));
+            'aria-label': cardLabel(u, body.info, S), style: regionStyle(u), on: { click: function () { go('#branch-' + u); } } }, body.kids)]));
         });
         sec.appendChild(ul);
         list.appendChild(sec);
@@ -23905,45 +24234,29 @@ StepCheckBoot.add("tree-explorer.js", (function () {
       var k = M.skills[id], role = L ? L.roles[id] : null, sb = statusBits(id, S), isNext = S && S.next === id;
       var cls = 'te-node ' + sb.cls + (role ? ' is-' + role : (L ? ' is-dim' : '')) + (st.filter && !F[id] ? ' is-filtered-out' : '') + (st.filter && F[id] ? ' is-match' : '') + (isNext ? ' is-next' : '') + (st.skill === id ? ' is-current' : '');
       var node = h('div', { 'class': cls, 'data-id': id, style: regionStyle(k.unit) });
-      var bits = [h('span', { 'class': 'te-skill__name tree-node__name' }, [skillName(id)]), h('span', { 'class': 'te-skill__status tree-node__status' }, [student && sb.svg ? lineIcon(sb.svg, sb.icon, 'te-skill__icon') : h('span', { 'class': 'te-skill__icon', 'aria-hidden': 'true', text: sb.icon }), h('span', { 'class': 'te-skill__word', text: ' ' + sb.words })])];
+      var bits = [h('span', { 'class': 'te-skill__name tree-node__name' }, [skillName(id)]), h('span', { 'class': 'te-skill__status tree-node__status' }, [h('span', { 'class': 'te-skill__icon', 'aria-hidden': 'true', text: sb.icon }), h('span', { 'class': 'te-skill__word', text: ' ' + sb.words })])];
       var label = nameOf(id) + '. ' + sb.words + '.';
-      if (S && (sb.code === 'working' || student && sb.code === 'open' && leftToDo(S.view[id]).length)) {
-        var v = S.view[id], dots = h('span', { 'class': 'te-dots', 'aria-hidden': 'true' }), mine = student ? W('tx-own', { n: Math.min(v.clean, v.need), need: v.need }) : v.clean + ' of ' + v.need + ' on your own';
-        for (var d = 0; d < v.need; d++) dots.appendChild(h('span', { 'class': (student ? 'te-dot' : '') + (d < v.clean ? (student ? ' ' : '') + 'is-on' : ''), text: student ? null : d < v.clean ? '●' : '○' }));
+      if (S && sb.code === 'working') {
+        var v = S.view[id], dots = h('span', { 'class': 'te-dots', 'aria-hidden': 'true' }), mine = v.clean + ' of ' + v.need + ' on your own';
+        for (var d = 0; d < v.need; d++) dots.appendChild(h('span', { 'class': d < v.clean ? 'is-on' : '', text: d < v.clean ? '●' : '○' }));
         bits.push(h('span', { 'class': 'te-skill__progress' }, [dots, ' ' + mine]));
         label += ' ' + mine + '.';
-        var left = student ? leftToDo(v) : [];
-        if (left.length) {
-          var leftWords = left.map(function (k) { return W('tx-left-' + k); });
-          bits.push(h('span', { 'class': 'te-skill__left', 'data-left': left.join(' ') }, [leftWords.map(function (w) { return '+ ' + w; }).join(' · ')]));
-          label += ' ' + W('tx-left-aria', { list: leftWords.join(', ') });
-        }
       }
-      if (isNext) { var nx = student ? W('hud-next').replace(/[:：]\s*$/, '') : 'Recommended next'; bits.push(student ? h('span', { 'class': 'te-tag te-tag--next' }, [lineIcon('star', '★'), nx]) : h('span', { 'class': 'te-tag te-tag--next', text: '★ ' + nx })); label += ' ' + nx + '.'; }
+      if (isNext) { bits.push(h('span', { 'class': 'te-tag te-tag--next', text: '★ Recommended next' })); label += ' Recommended next.'; }
       if (!S && k.engine === 'partial') bits.push(h('span', { 'class': 'te-tag te-tag--quiet', text: 'engine: partial' }));
       if (!S && M.flags.flaggedSkills[id]) { bits.push(h('span', { 'class': 'te-tag te-tag--flag', text: '⚑ Audit flag' })); label += ' Has an audit flag.'; }
-      if (k.enrichment) { bits.push(h('span', { 'class': 'te-tag te-tag--quiet' + (student ? ' te-tag--bonus' : ''), text: student ? W('tree-bonus') : 'enrichment' })); if (student) label += ' ' + W('tree-bonus') + '.'; }
-      if (student && has(markers().quest || [], id)) { bits.push(h('span', { 'class': 'te-tag te-tag--quest' }, [lineIcon('target', '◆'), W('quest-aria')])); label += ' ' + W('quest-aria') + '.'; }
-      var pk = student && st.pick ? st.pick : null;
-      if (pk && has(pk.used || [], id) && pk.usedText) { bits.push(h('span', { 'class': 'te-tag te-tag--used', text: pk.usedText })); label += ' ' + pk.usedText + '.'; }
+      if (k.enrichment) bits.push(h('span', { 'class': 'te-tag te-tag--quiet', text: 'enrichment' }));
       var n = steps ? steps[id] : 0, tag = roleTag(role, n);
       if (tag) { bits.push(tag); label += ' ' + tag.textContent + '.'; }
       if (st.filter && F[id]) label += ' Matches the filter.';
-      if (!student) label += ' Needs ' + k.prereqs.length + ', opens ' + k.opens.length + '.';
-      var btn = h('button', { type: 'button', 'class': 'te-skill' + (student ? ' tree-node' + (k.enrichment ? ' tree-node--bonus' : '') : ''), 'data-key': 'skill-' + id, 'data-id': id, 'data-status': student && sb.code ? sb.code : null,
-        'aria-label': label, 'aria-current': st.skill === id ? 'true' : null, 'aria-pressed': pk ? (has(pk.picked || [], id) ? 'true' : 'false') : null, tabindex: student ? -1 : null,
-        on: { click: function () { if (pk) { pk.onPick(id); return; } st.opener = 'skill-' + id; go('#skill-' + id); }, keydown: climbKeys, focus: function () { if (student) rove(id); } } }, bits);
-      if (student && opts.decorate) opts.decorate(btn, id);
+      label += ' Needs ' + k.prereqs.length + ', opens ' + k.opens.length + '.';
+      var btn = h('button', { type: 'button', 'class': 'te-skill', 'data-key': 'skill-' + id, 'data-id': id, 'aria-label': label, 'aria-current': st.skill === id ? 'true' : null,
+        on: { click: function () { st.opener = 'skill-' + id; go('#skill-' + id); }, keydown: climbKeys } }, bits);
       node.appendChild(btn);
       if (k.chips.length) {
-        var ul = h('ul', { 'class': 'te-chips', 'aria-label': student ? W('tx-chips-aria') : 'Needs from other branches' });
+        var ul = h('ul', { 'class': 'te-chips', 'aria-label': 'Needs from other branches' });
         k.chips.forEach(function (c) {
           var lit = L && L.roles[c.needs];
-          if (student) {
-            ul.appendChild(h('li', { 'class': 'te-chip te-chip--text' + (lit ? ' is-lit' : ''), 'data-key': 'chip-' + id + '-' + c.needs, 'data-needs': c.needs, style: regionStyle(c.unit) },
-              [icon(c.unit, 'te-icon--sm'), h('span', { text: W('tx-needs') + ' ' }), skillName(c.needs), h('span', { 'class': 'te-chip__where' }, [' · ', regionName(c.unit)])]));
-            return;
-          }
           ul.appendChild(h('li', {}, [h('button', { type: 'button', 'class': 'te-chip' + (lit ? ' is-lit' : ''), 'data-key': 'chip-' + id + '-' + c.needs, 'data-needs': c.needs, style: regionStyle(c.unit),
             'aria-label': 'Needs: ' + M.skills[c.needs].name + ', in ' + M.regions[c.unit].name + (lit ? ' (lit)' : '') + '. Go there.',
             on: { click: function () { st.opener = 'skill-' + c.needs; go('#skill-' + c.needs); } } }, [icon(c.unit, 'te-icon--sm'), h('span', { text: 'Needs: ' }), skillName(c.needs), h('span', { 'class': 'te-chip__where' }, [' · ', regionName(c.unit)])])]));
@@ -23952,63 +24265,155 @@ StepCheckBoot.add("tree-explorer.js", (function () {
       }
       return node;
     }
+    function showOne(box, attr, order) {
+      var on = {}, kids = Array.prototype.slice.call(box.children);
+      kids.forEach(function (c) { on[c.getAttribute(attr)] = true; });
+      var top = firstOf(order, on);
+      kids.forEach(function (c) { c.hidden = c.getAttribute(attr) !== top; });
+      return top;
+    }
+    function studentNode(id, L, S, steps, mk) {
+      var k = M.skills[id], role = L ? L.roles[id] : null, sb = statusBits(id, S), isNext = !!S && S.next === id, isHere = !!S && S.here === id, near = nearCount(M, S, id), pk = st.pick || null;
+      var node = h('div', { 'class': 'te-node ' + sb.cls + (role ? ' is-' + role : (L ? ' is-dim' : '')) + (isNext ? ' is-next' : '') + (isHere ? ' is-here' : '') + (near ? ' is-near' : '') + (st.skill === id ? ' is-current' : ''), 'data-id': id, style: regionStyle(k.unit) });
+      var label = nameOf(id) + '. ' + sb.words + '.';
+      var state = h('span', { 'class': 'te-skill__state' }, [h('span', { 'class': 'te-skill__status tree-node__status' }, [h('span', { 'class': 'te-skill__word', text: sb.words })])]);
+      var body = h('span', { 'class': 'te-skill__body' }, [h('span', { 'class': 'te-skill__name tree-node__name' }, [skillName(id)]), state]);
+      var flags = h('span', { 'class': 'te-skill__flags' }), marks = h('span', { 'class': 'te-skill__marks' });
+      var flag = function (key, el) { el.setAttribute('data-flag', key); flags.appendChild(el); }, mark = function (key, el) { el.setAttribute('data-mark', key); marks.appendChild(el); };
+      if (near) { var nearWords = W(near === 1 ? 'tx-near-one' : 'tx-near', { n: near }); state.appendChild(h('span', { 'class': 'te-skill__near', 'data-near': near, text: nearWords })); label += ' ' + nearWords + '.'; }
+      if (S && (sb.code === 'working' || sb.code === 'open' && leftToDo(S.view[id]).length)) {
+        var v = S.view[id], dots = h('span', { 'class': 'te-dots', 'aria-hidden': 'true' }), mine = W('tx-own', { n: Math.min(v.clean, v.need), need: v.need });
+        for (var d = 0; d < v.need; d++) dots.appendChild(h('span', { 'class': 'te-dot' + (d < v.clean ? ' is-on' : '') }));
+        state.appendChild(h('span', { 'class': 'te-skill__progress' }, [dots, ' ' + mine]));
+        label += ' ' + mine + '.';
+        var left = leftToDo(v);
+        if (left.length) {
+          var leftWords = left.map(function (x) { return W('tx-left-' + x); });
+          body.appendChild(h('span', { 'class': 'te-skill__left', 'data-left': left.join(' ') }, [leftWords.map(function (w) { return '+ ' + w; }).join(' · ')]));
+          label += ' ' + W('tx-left-aria', { list: leftWords.join(', ') });
+        }
+      }
+      if (isHere) { flag('here', h('span', { 'class': 'te-tag te-tag--here' }, [lineIcon('pin', '●'), W('tx-here')])); label += ' ' + W('tx-here') + '.'; }
+      if (isNext) { var nx = W('hud-next').replace(/[:：]\s*$/, ''); flag('next', h('span', { 'class': 'te-tag te-tag--next' }, [lineIcon('star', '★'), nx])); label += ' ' + nx + '.'; }
+      if (k.enrichment) { mark('bonus', h('span', { 'class': 'te-tag te-tag--quiet te-tag--bonus', text: W('tree-bonus') })); label += ' ' + W('tree-bonus') + '.'; }
+      if (has(mk.quest || [], id)) label += ' ' + W('quest-aria') + '.';
+      if (pk && has(pk.used || [], id) && pk.usedText) { flag('used', h('span', { 'class': 'te-tag te-tag--used', text: pk.usedText })); label += ' ' + pk.usedText + '.'; }
+      var n = steps ? steps[id] : 0, tag = roleTag(role, n);
+      if (tag) { flag('role', tag); label += ' ' + tag.textContent + '.'; }
+      var btn = h('button', { type: 'button', 'class': 'te-skill tree-node' + (k.enrichment ? ' tree-node--bonus' : ''), 'data-key': 'skill-' + id, 'data-id': id, 'data-status': sb.code || null,
+        'aria-label': label, 'aria-current': st.skill === id ? 'true' : null, 'aria-pressed': pk ? (has(pk.picked || [], id) ? 'true' : 'false') : null, tabindex: -1,
+        on: { click: function () { if (pk) { pk.onPick(id); return; } st.opener = 'skill-' + id; go('#skill-' + id); }, keydown: climbKeys, focus: function () { rove(id); } } },
+        [h('span', { 'class': 'te-skill__disc', 'aria-hidden': 'true' }, [sb.svg ? lineIcon(sb.svg, sb.icon, 'te-skill__icon') : h('span', { 'class': 'te-skill__icon', text: sb.icon })]), body]);
+      if (opts.decorate) opts.decorate(btn, id);
+      var rest = [];
+      Array.prototype.slice.call(btn.children).forEach(function (c) {
+        if (c === body || c === btn.firstChild) return;
+        var f1 = null, m1 = null;
+        String(c.getAttribute('class') || '').split(/\s+/).forEach(function (x) { f1 = f1 || C.student.pageFlags[x] || null; m1 = m1 || C.student.pageMarks[x] || null; });
+        if (f1) flag(f1, c); else if (m1) mark(m1, c); else rest.push(c);
+      });
+      if (marks.firstChild) body.appendChild(marks);
+      rest.forEach(function (c) { body.appendChild(c); });
+      if (flags.firstChild) btn.appendChild(flags);
+      var shownFlag = showOne(flags, 'data-flag', C.student.flags);
+      showOne(marks, 'data-mark', C.student.marks);
+      if (shownFlag) node.className += ' has-flag';
+      node.appendChild(btn);
+      var same = k.prereqs.filter(function (p) { return !!M.skills[p] && M.skills[p].unit === k.unit; }), told = [];
+      if (same.length) {
+        var ul0 = h('ul', { 'class': 'te-needs', id: 'te-needs-' + id, 'aria-label': W('tree-needs') });
+        told.push('te-needs-' + id);
+        same.forEach(function (p) {
+          var nm0 = skillName(p); nm0.className = 'te-need__name';
+          ul0.appendChild(h('li', { 'class': 'te-need' + (L && L.roles[p] ? ' is-lit' : ''), 'data-needs': p }, [h('span', { text: W('tx-needs') + ' ' }), nm0]));
+        });
+        node.appendChild(ul0);
+      }
+      if (k.chips.length) {
+        var ul = h('ul', { 'class': 'te-chips', id: 'te-chips-' + id, 'aria-label': W('tx-chips-aria') });
+        told.push('te-chips-' + id);
+        k.chips.forEach(function (c) {
+          var nm = skillName(c.needs); nm.className = 'te-need__name';
+          ul.appendChild(h('li', { 'class': 'te-chip te-chip--text' + (L && L.roles[c.needs] ? ' is-lit' : ''), 'data-key': 'chip-' + id + '-' + c.needs, 'data-needs': c.needs, style: regionStyle(c.unit) },
+            [icon(c.unit, 'te-icon--sm'), h('span', { text: W('tx-needs') + ' ' }), nm, h('span', { 'class': 'te-chip__where' }, [' · ', regionName(c.unit)])]));
+        });
+        node.appendChild(ul);
+      }
+      if (told.length) btn.setAttribute('aria-describedby', (btn.getAttribute('aria-describedby') ? btn.getAttribute('aria-describedby') + ' ' : '') + told.join(' '));
+      return node;
+    }
     function renderBranch(u) {
       var R = M.regions[u], L = currentLight(), F = filterSet(), S = st.student ? students() : null, at = M.units.indexOf(u);
       var prev = M.units[(at - 1 + M.units.length) % M.units.length], next = M.units[(at + 1) % M.units.length];
       var steps = null;
       if (L && L.kind === 'goal') { steps = {}; route(M, L.id).forEach(function (id, k) { steps[id] = k + 1; }); }
-      var sec = h('section', { 'class': 'te-branch', 'aria-labelledby': 'te-branch-title', style: regionStyle(u), 'data-unit': u });
-      sec.appendChild(h('nav', { 'class': 'te-branch__nav', 'aria-label': student ? W('tx-regions') : 'Regions' }, student ? [
-        h('button', { type: 'button', 'class': 'btn btn--ghost', 'data-key': 'nav-map', on: { click: function () { go('#map'); } } }, [lineIcon('map', '←'), W('tx-back-map')]),
-        h('button', { type: 'button', 'class': 'btn btn--quiet', 'data-key': 'nav-prev', on: { click: function () { go('#branch-' + prev); } } }, [lineIcon('back', '←'), W('tx-prev', { name: M.regions[prev].name })]),
-        h('button', { type: 'button', 'class': 'btn btn--quiet', 'data-key': 'nav-next', on: { click: function () { go('#branch-' + next); } } }, [W('tx-next', { name: M.regions[next].name }), lineIcon('next', '→')])
-      ] : [
-        h('button', { type: 'button', 'class': 'btn btn--ghost', 'data-key': 'nav-map', text: '← World map', on: { click: function () { go('#map'); } } }),
-        h('button', { type: 'button', 'class': 'btn btn--quiet', 'data-key': 'nav-prev', on: { click: function () { go('#branch-' + prev); } } }, ['← Previous region: ', regionName(prev)]),
-        h('button', { type: 'button', 'class': 'btn btn--quiet', 'data-key': 'nav-next', on: { click: function () { go('#branch-' + next); } } }, ['Next region: ', regionName(next), ' →'])
-      ]));
+      var sec = student ? null : h('section', { 'class': 'te-branch', 'aria-labelledby': 'te-branch-title', style: regionStyle(u), 'data-unit': u });
+      var headBox = student ? els.zone : sec;
+      if (student) studentSection('te-branch', 'te-branch-title', u);
       var hidden = R.skills.filter(hiddenSoon).length;
-      sec.appendChild(h('div', { 'class': 'te-view__head' }, [
-        h(student ? 'h3' : 'h2', { id: 'te-branch-title', 'class': 'step-title te-branch__title' }, [icon(u), regionName(u)]),
-        student ? h('p', { 'class': 'te-note', 'data-help': touchScreen() ? 'touch' : 'keys', text: W(R.skills.length === 1 ? 'tx-climb-one' : 'tx-climb', { n: R.skills.length - hidden }) + ' ' + W(touchScreen() ? 'tx-climb-help-touch' : 'tx-climb-help') + (hidden ? ' ' + W('tx-soon-hidden', { n: hidden }) : '') }) :
-        h('p', { 'class': 'te-note', text: plural(R.skills.length, 'skill') + ' in ' + plural(R.rows.length, 'row') + ', climbing from the bottom up. Lines join skills in this branch; a chip names a skill it needs from another branch (tap it to go there). Arrow keys move between skills.' + (hidden ? ' ' + plural(hidden, 'coming-soon skill') + ' hidden.' : '') })
-      ]));
+      if (student) {
+        var pagerWords = function (key, name) {
+          var parts = W(key, { name: '\u0001' }).split('\u0001'), cut = parts[0].lastIndexOf(':');
+          return cut > 0 ? [h('span', { text: parts[0].slice(0, cut) }), h('span', { 'class': 'te-pager__name', text: parts[0].slice(cut) + name + (parts[1] || '') })] : [h('span', { text: parts[0] + name + (parts[1] || '') })];
+        };
+        els.lead.appendChild(h('button', { type: 'button', 'class': 'btn btn--ghost te-branch__back', 'data-key': 'nav-map', on: { click: function () { go('#map'); } } }, [lineIcon('map', '←'), W('tx-back-map')]));
+        headBox.appendChild(h('div', { 'class': 'te-view__head' }, [
+          h('div', { 'class': 'te-view__name' }, [
+            h('h3', { id: 'te-branch-title', 'class': 'step-title te-branch__title' }, [icon(u), regionName(u)]),
+            h('p', { 'class': 'te-note', 'data-help': touchScreen() ? 'touch' : 'keys', text: W(R.skills.length === 1 ? 'tx-climb-one' : 'tx-climb', { n: R.skills.length - hidden }) + ' ' + W(touchScreen() ? 'tx-climb-help-touch' : 'tx-climb-help') + (hidden ? ' ' + W('tx-soon-hidden', { n: hidden }) : '') })]),
+          h('nav', { 'class': 'te-branch__nav', 'aria-label': W('tx-regions') }, [
+            h('button', { type: 'button', 'class': 'btn btn--quiet', 'data-key': 'nav-prev', 'aria-label': W('tx-prev', { name: M.regions[prev].name }), on: { click: function () { go('#branch-' + prev); } } }, [lineIcon('back', '←')].concat(pagerWords('tx-prev', M.regions[prev].name))),
+            h('button', { type: 'button', 'class': 'btn btn--quiet', 'data-key': 'nav-next', 'aria-label': W('tx-next', { name: M.regions[next].name }), on: { click: function () { go('#branch-' + next); } } }, pagerWords('tx-next', M.regions[next].name).concat([lineIcon('next', '→')]))])]));
+      } else {
+        sec.appendChild(h('nav', { 'class': 'te-branch__nav', 'aria-label': 'Regions' }, [
+          h('button', { type: 'button', 'class': 'btn btn--ghost', 'data-key': 'nav-map', text: '← World map', on: { click: function () { go('#map'); } } }),
+          h('button', { type: 'button', 'class': 'btn btn--quiet', 'data-key': 'nav-prev', on: { click: function () { go('#branch-' + prev); } } }, ['← Previous region: ', regionName(prev)]),
+          h('button', { type: 'button', 'class': 'btn btn--quiet', 'data-key': 'nav-next', on: { click: function () { go('#branch-' + next); } } }, ['Next region: ', regionName(next), ' →'])]));
+        sec.appendChild(h('div', { 'class': 'te-view__head' }, [
+          h('h2', { id: 'te-branch-title', 'class': 'step-title te-branch__title' }, [icon(u), regionName(u)]),
+          h('p', { 'class': 'te-note', text: plural(R.skills.length, 'skill') + ' in ' + plural(R.rows.length, 'row') + ', climbing from the bottom up. Lines join skills in this branch; a chip names a skill it needs from another branch (tap it to go there). Arrow keys move between skills.' + (hidden ? ' ' + plural(hidden, 'coming-soon skill') + ' hidden.' : '') })]));
+      }
       var rnote = student && opts.regionNote ? opts.regionNote(u) : null;
-      if (rnote) sec.appendChild(rnote);
-      if (L) sec.appendChild(lightNote(L));
+      if (rnote) headBox.appendChild(rnote);
+      if (student) headBox.appendChild(h('div', { 'class': 'te-slot' }, [L ? lightNote(L) : h('p', { 'class': 'te-hint', text: W('tree-scroll') })]));
+      else if (L) sec.appendChild(lightNote(L));
       var climb = h('div', { 'class': 'te-climb' });
       var lines = s('svg', { 'class': 'te-lines', 'aria-hidden': 'true', focusable: 'false' });
       climb.appendChild(lines);
       var rows = h('div', { 'class': 'te-rows' });
-      var ms = student ? (markers().missions || {})[u] : null;
+      var mk = student ? markers() : null, ms = student ? (mk.missions || {})[u] : null;
       if (ms && ms.near === false) ms = null;
       if (ms) {
         rows.appendChild(h('div', { 'class': 'te-boss te-mission te-mission--' + ms.status, 'data-mission': ms.status }, [lineIcon('rocket', '♛', 'te-boss__crown'),
           h('span', { 'class': 'te-boss__words' }, [h('strong', { text: W('tx-mission-top') }), ' ' + ms.words]),
           ms.go ? h('button', { type: 'button', 'class': 'btn btn--ghost te-boss__go', 'data-key': 'mission-go-' + u, text: W('mission-go'), on: { click: function () { ms.go(); } } }) : null]));
       } else if (R.boss && !student) rows.appendChild(h('div', { 'class': 'te-boss' }, [h('span', { 'class': 'te-boss__crown', 'aria-hidden': 'true', text: '♛' }), h('span', {}, [h('strong', { text: 'Boss mission' }), ' at the top of the climb: ', h('span', { 'class': 'te-boss__problem', text: R.boss.problem })])]));
+      var shownRows = R.rows.map(function (row) { return row.filter(function (x) { return !hiddenSoon(x); }); });
+      var path = student ? trail(shownRows, S ? S.here : null, function (x) { return !!S && (S.status[x] === 'done' || S.status[x] === 'refresh'); }) : [], rowNo = shownRows.filter(function (row) { return row.length; }).length;
+      var under = function (x) { for (var y = x - 1; y >= 0; y--) if (shownRows[y].length) return y; return -1; };
       for (var d = R.rows.length - 1; d >= 0; d--) {
-        if (student && !R.rows[d].some(function (x) { return !hiddenSoon(x); })) continue;
-        var row = h('div', { 'class': 'te-row', 'data-depth': d }, [student ? null : h('span', { 'class': 'te-row__label', 'aria-hidden': 'true', text: 'Row ' + (d + 1) })]);
+        if (student && !shownRows[d].length) continue;
+        var row = student ? h('div', { 'class': 'te-row te-trail te-trail--' + path[d], role: 'group', 'aria-labelledby': 'te-row-' + d, 'data-depth': d, 'data-trail': path[d], 'data-lead': under(d) < 0 ? 'end' : trailLead(path, under(d), d) }, [h('span', { 'class': 'te-row__label te-trail__label', id: 'te-row-' + d }, [h('span', { 'class': 'te-trail__node', 'aria-hidden': 'true' }), h('span', { text: W('tx-row', { n: rowNo-- }) })])]) :
+          h('div', { 'class': 'te-row', 'data-depth': d }, [h('span', { 'class': 'te-row__label', 'aria-hidden': 'true', text: 'Row ' + (d + 1) })]);
         var list = h('div', { 'class': 'te-row__nodes' });
-        R.rows[d].forEach(function (id) { if (!hiddenSoon(id)) list.appendChild(nodeFor(id, L, F, S, steps)); });
+        R.rows[d].forEach(function (id) { if (!hiddenSoon(id)) list.appendChild(student ? studentNode(id, L, S, steps, mk) : nodeFor(id, L, F, S, steps)); });
         row.appendChild(list);
         rows.appendChild(row);
       }
       climb.appendChild(rows);
-      sec.appendChild(climb);
-      els.view.appendChild(sec);
+      if (student) els.stage.appendChild(climb);
+      else { sec.appendChild(climb); els.view.appendChild(sec); }
       if (student) {
         var inClimb = function (x) { return !!x && !!rows.querySelector('.te-skill[data-id="' + x + '"]'); }, lastRow = rows.querySelector('.te-row:last-child .te-skill');
         rove(inClimb(st.rove) ? st.rove : inClimb(st.skill) ? st.skill : lastRow ? lastRow.getAttribute('data-id') : null);
       }
-      var draw = function () { drawLines(u, climb, lines, L); };
+      var draw = function () { drawLines(u, climb, lines, L, S); };
       draw();
       if (win.requestAnimationFrame) win.requestAnimationFrame(draw);
       if (win.ResizeObserver) { linesObserver = new win.ResizeObserver(function () { draw(); }); linesObserver.observe(climb); }
       if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(draw);
     }
-    function drawLines(u, climb, svg, L) {
+    function drawLines(u, climb, svg, L, S) {
       if (!climb.isConnected) return;
       clear(svg);
       var box = climb.getBoundingClientRect();
@@ -24041,12 +24446,22 @@ StepCheckBoot.add("tree-explorer.js", (function () {
       }
       M.edges.forEach(function (e) {
         if (e.unit !== u) return;
+        if (student && !(L && L.roles[e.from] && L.roles[e.to])) return;
         var A = at[e.from], B = at[e.to];
         if (!A || !B) return;
-        var ia = rowsOf.indexOf(A.line), ib = rowsOf.indexOf(B.line), x = A.mid, d = 'M' + f(x) + ' ' + f(A.top), routed = ib < ia;
+        var ia = rowsOf.indexOf(A.line), ib = rowsOf.indexOf(B.line), x = A.mid, routed = ib < ia, via = {}, landX = B.mid;
+        if (student && routed) {
+          var inset = function (o) { return Math.min(18, (o.r - o.l) / 2); };
+          var near = function (v, o) { return Math.max(o.l + inset(o), Math.min(o.r - inset(o), v)); };
+          var cur = near(B.mid, A), first = null;
+          for (var k2 = ia - 1; k2 > ib; k2--) { var gx = freeX(rowsOf[k2], near(cur, B)); if (gx === null) { routed = false; break; } via[k2] = gx; if (first === null) first = gx; cur = gx; }
+          landX = near(cur, B);
+          x = near(first === null ? landX : first, A);
+        }
+        var d = 'M' + f(x) + ' ' + f(A.top);
         for (var k = ia - 1; routed && k >= ib; k--) {
           var up = rowsOf[k], bandTop = up.b, ym = (bandTop + rowsOf[k + 1].t) / 2, last = k === ib;
-          var nx = last ? B.mid : freeX(up, B.mid);
+          var nx = last ? landX : student ? via[k] : freeX(up, B.mid);
           if (nx === null) { routed = false; break; }
           var end = last ? Math.max(bandTop, B.b + 2) : bandTop;
           d += 'C' + f(x) + ' ' + f(ym) + ' ' + f(nx) + ' ' + f(ym) + ' ' + f(nx) + ' ' + f(end);
@@ -24055,7 +24470,7 @@ StepCheckBoot.add("tree-explorer.js", (function () {
           else if (end > B.b + 2) d += 'L' + f(x) + ' ' + f(B.b + 2);
         }
         var lit = L && L.roles[e.from] && L.roles[e.to];
-        svg.appendChild(s('path', { d: routed ? d : 'M0 0', 'class': 'te-line' + (lit ? ' is-lit' : '') + (L && !lit ? ' is-dim' : '') + (routed ? '' : ' is-off'), 'data-from': e.from, 'data-to': e.to }));
+        svg.appendChild(s('path', { d: routed ? d : 'M0 0', 'class': 'te-line' + (lit ? ' is-lit' : '') + (L && !lit ? ' is-dim' : '') + (routed ? '' : ' is-off') + (student ? ' te-line--' + linkState(S, e.from, e.to) : ''), 'data-from': e.from, 'data-to': e.to }));
       });
     }
     function rove(id) {
@@ -43767,6 +44182,7 @@ StepCheckBoot.add("app.js", (function () {
   function renderQuick(focus) {
     topUpdate();
     var el = clear($('tree-diag'));
+    youCheckupSlot(null);
     qcFocusSet();
     el.hidden = !qcReady();
     if (el.hidden) return;
@@ -43777,6 +44193,7 @@ StepCheckBoot.add("app.js", (function () {
     if (!Gq || (Gq.finished && Gq.closed)) {
       var any = !!tree.qcTaken;
       if (OPEN.state === 'code' && OPEN.loaded) el.appendChild(h('p', { class: 'field-note save-note qc-open-loaded', id: 'qc-open-loaded', role: 'status', tabindex: '-1', text: t(OPEN.loaded.key, { n: OPEN.loaded.n }) }));
+      el = youCheckupSlot(el) || el;
       el.appendChild(h('h3', { text: any ? t('qc-again-title') : t('qc-title') }));
       if (any) el.appendChild(h('p', { text: t('qc-again-text') }));
       var paused = qcResumable();
@@ -44484,63 +44901,100 @@ StepCheckBoot.add("app.js", (function () {
     if (IC && IC.svg(name)) return iconAs(name, 'tool__icon');
     return h('span', { class: 'tool__icon tool__icon--sign', 'aria-hidden': 'true', text: name });
   }
+  function youSync() {
+    var y = $('tree-you');
+    if (y) y.hidden = !['tree-hud', 'ss-tree', 'tree-you-act', 'tree-you-checkup', 'tree-you-path'].some(function (id) { var e = $(id); return !!e && !e.hidden; });
+  }
+  function youHere() { return progReady() ? TE.realStates(treeModel(), treeStateFns(null)).here || null : null; }
+  function youCheckupSlot(card) {
+    var slot = $('tree-you-checkup');
+    if (!slot) return null;
+    clear(slot);
+    slot.hidden = !card;
+    if (card) card.hidden = !card.firstChild;
+    youSync();
+    return card ? slot : null;
+  }
+  var questBox = null;
   function renderGame() {
-    var hud = clear($('tree-hud')), qel = clear($('tree-quest')), mel = clear($('tree-missions')), tel = clear($('tree-tools'));
-    hud.hidden = qel.hidden = mel.hidden = tel.hidden = !gameReady();
+    var hud = $('tree-hud'), mel = clear($('tree-missions')), tel = clear($('tree-tools')), rdy = clear($('tree-ready')), act = clear($('tree-you-act')), pathEl = clear($('tree-you-path'));
+    var a = document.activeElement, keep = a && a.id && hud.contains(a) ? a.id : null;
+    clear(hud);
+    hud.hidden = mel.hidden = tel.hidden = rdy.hidden = act.hidden = pathEl.hidden = !gameReady();
     if ($('tree-more')) $('tree-more').hidden = hud.hidden;
+    youSync();
     if (hud.hidden) return;
     gameAbilities();
     var w = gameWeights(), ready = GM.regentsReady(w, isDoneId), doneCount = tree.cat.ids.filter(function (id) { return isDoneId(id) && tree.cat.byId[id].canFinish; }).length;
     var B = GM.bosses(tree.cat, unitOf, isDoneId, tree.meta), launches = B.filter(function (b) { return b.status === 'launched'; }).length;
-    var streak = GM.streakNow(tree.meta, today()), next = gamePath()[0];
+    var streak = GM.streakNow(tree.meta, today()), path = gamePath(), next = path[0], hereId = youHere() || next || null;
     var R = GM.rocket(tree.meta, doneCount, launches, streak), parts = R.parts;
-    var zero = function (n) { return n ? null : 'true'; };
-    var stats = h('ul', { class: 'hud-stats' },
-      h('li', { 'data-zero': zero(tree.meta.xp) }, iconAs('star', 'hud-icon'), h('strong', { id: 'hud-xp', text: String(tree.meta.xp) }), ' ' + t('hud-xp'),
-        h('span', { class: 'field-note hud-xp-note', id: 'hud-xp-note', text: t('hud-xp-note', { attempt: GM.config.xp.attempt, alone: GM.config.xp.solvedAlone, help: GM.config.xp.solvedWithHelp }) })),
-      h('li', { 'data-zero': zero(streak) }, iconAs('flame', 'hud-icon'), h('strong', { id: 'hud-streak', text: String(streak) }), ' ' + t(streak === 1 ? 'hud-streak-one' : 'hud-streak')),
-      h('li', { 'data-zero': zero(tree.meta.freezes) }, iconAs('snow', 'hud-icon'), h('strong', { id: 'hud-freezes', text: String(tree.meta.freezes) }), ' ' + t(tree.meta.freezes === 1 ? 'hud-freezes-one' : 'hud-freezes')));
-    var RV = GM.readyView(w, isDoneId), bar = RV.bar ? h('div', { class: 'hud-ready', id: 'hud-ready' },
-      h('p', { class: 'hud-ready__label' }, h('strong', { text: t('hud-ready', { n: ready }) })),
-      h('div', { class: 'hud-ready__bar', role: 'progressbar', 'aria-valuenow': String(ready), 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-label': t('hud-ready-aria') },
-        h('span', { style: 'width:' + ready + '%' })),
-      h('p', { class: 'field-note hud-ready__note', text: t('hud-ready-note') })) : h('div', { class: 'hud-ready hud-ready--count', id: 'hud-ready', 'data-zero': RV.n ? null : 'true' },
-      h('p', { class: 'hud-ready__label' }, h('strong', { text: !RV.n ? t('hud-ready-start') : t(RV.n === 1 ? 'hud-ready-count-one' : 'hud-ready-count', { n: RV.n }) })),
-      h('p', { class: 'field-note hud-ready__note', text: t('hud-ready-later', { n: RV.from }) }));
-    var rocket = h('div', { class: 'hud-rocket' + (parts ? '' : ' hud-rocket--empty') }, rocketSvg(R, launches, B.length),
-      h('p', { class: 'hud-rocket__words', id: 'hud-rocket', text: parts ? t('hud-rocket', { parts: parts, all: R.partsAll }) : t('hud-rocket-start') }),
-      h('p', { class: 'hud-rocket__next', id: 'hud-rocket-next', text: rocketNextText(R, R.next) }),
-      rocketSecond(R) && h('p', { class: 'hud-rocket__next', id: 'hud-rocket-part', text: rocketNextText(R, rocketSecond(R)) }),
-      rocketMap(R));
-    var wayNow = ssWay(), way = wayNow.way, nextBox = h('div', { class: 'hud-next' });
-    if (next) {
-      nextBox.appendChild(h('p', null, h('strong', { text: t('hud-next') + ' ' }), h('span', { text: skillName(next) })));
-      if (way !== 'session') {
-        var hp = paceLine('hud-unit');
-        if (hp) nextBox.appendChild(hp);
-        if (PG.status(tree.cat, tree.prog, next, today()) !== 'locked') nextBox.appendChild(h('button', { type: 'button', class: way ? 'btn btn--ghost' : 'btn btn--primary', id: 'hud-practice', onclick: function () { practiceSkill(next); } }, t('tree-practice')));
-        else nextBox.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', onclick: function () { selectSkill(next, true); } }, t('hud-see')));
-      }
-    }
-    hud.appendChild(h('div', { class: 'hud-main' }, rocket, h('div', { class: 'hud-side' }, stats, bar, rgEntry(), nextBox)));
-    tree.justLaunched = false;
-    var Q = gameQuest();
+    var wayNow = ssWay(), way = wayNow.way, Q = gameQuest();
     if (way === 'session' && wayNow.target && !Q.done && !Q.solved && Q.skill !== wayNow.target) Q.skill = wayNow.target;
-    qel.appendChild(h('h3', { class: 'game-title' }, iconAs('target', 'game-title__icon'), h('span', { text: t('quest-title') })));
+    var zero = function (n) { return n ? null : 'true'; };
+    var qDone = !!Q.done || (!!Q.skill && Q.solved >= Q.need && (!Q.refresh || !!Q.refreshed)), qCount = Q.skill ? t('quest-count', { n: Math.min(Q.solved, Q.need), need: Q.need }) : Q.refresh ? t('quest-count', { n: Q.refreshed ? 1 : 0, need: 1 }) : '';
+    if (!questBox) questBox = h('details', { class: 'quest you-quest', id: 'tree-quest' });
+    var qel = clear(questBox), qBody = h('div', { class: 'you-quest__body' });
+    qel.appendChild(h('summary', { class: 'you-quest__sum', id: 'tree-quest-sum' },
+      h('h3', { class: 'game-title' }, iconAs(Q.done ? 'check' : 'target', 'game-title__icon'), h('span', { text: t('quest-title') })),
+      h('span', { class: 'you-quest__count' + (Q.done ? ' is-done' : ''), text: Q.done ? t('tree-st-done') : qCount })));
+    qel.setAttribute('data-done', qDone ? 'true' : 'false');
     var ql = h('ul', { class: 'quest-list' });
     if (Q.skill) ql.appendChild(h('li', { class: Q.solved >= Q.need || Q.done ? 'is-done' : '' }, iconAs(Q.solved >= Q.need || Q.done ? 'check' : 'pending', 'quest-mark'),
       t('quest-skill', { n: Q.need, skill: skillName(Q.skill) }) + ' ' + t('quest-count', { n: Q.solved, need: Q.need })));
     if (Q.refresh) ql.appendChild(h('li', { class: Q.refreshed || Q.done ? 'is-done' : '' }, iconAs(Q.refreshed || Q.done ? 'check' : 'pending', 'quest-mark'),
       t('quest-refresh', { skill: skillName(Q.refresh) })));
     if (!Q.skill && !Q.refresh) ql.appendChild(h('li', { text: t('quest-none') }));
-    qel.appendChild(ql);
-    qel.appendChild(h('p', { class: 'field-note ' + (Q.done ? 'quest-note--done' : 'quest-note--reward'), text: Q.done ? t('quest-done', { xp: GM.config.xp.quest }) : t('quest-reward', { xp: GM.config.xp.quest }) }));
-    if ($('how-xp')) $('how-xp').textContent = t('hud-xp-note', { attempt: GM.config.xp.attempt, alone: GM.config.xp.solvedAlone, help: GM.config.xp.solvedWithHelp }) + ' ' + t('quest-reward', { xp: GM.config.xp.quest });
-    if ($('how-xp')) $('how-xp').hidden = false;
+    qBody.appendChild(ql);
+    qBody.appendChild(h('p', { class: 'field-note ' + (Q.done ? 'quest-note--done' : 'quest-note--reward'), text: Q.done ? t('quest-done', { xp: GM.config.xp.quest }) : t('quest-reward', { xp: GM.config.xp.quest }) }));
     if (!Q.done && way !== 'session' && (Q.skill || Q.refresh)) {
       var target = Q.skill && Q.solved < Q.need ? Q.skill : Q.refresh;
-      if (target && PG.status(tree.cat, tree.prog, target, today()) !== 'locked') qel.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'quest-go', onclick: function () { practiceSkill(target); } }, t('quest-go')));
+      if (target && PG.status(tree.cat, tree.prog, target, today()) !== 'locked') qBody.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'quest-go', onclick: function () { practiceSkill(target); } }, t('quest-go')));
     }
+    qel.appendChild(qBody);
+    var stats = h('ul', { class: 'hud-stats' },
+      h('li', { class: 'hud-chip hud-chip--xp' }, iconAs('star', 'hud-icon'), h('strong', { id: 'hud-xp', text: String(tree.meta.xp) }), ' ' + t('hud-xp'),
+        h('span', { class: 'field-note hud-xp-note', id: 'hud-xp-note', text: t('hud-xp-note', { attempt: GM.config.xp.attempt, alone: GM.config.xp.solvedAlone, help: GM.config.xp.solvedWithHelp }) })),
+      h('li', { class: 'hud-chip hud-chip--streak', 'data-zero': zero(streak) }, iconAs('flame', 'hud-icon'), h('strong', { id: 'hud-streak', text: String(streak) }), ' ' + t(streak === 1 ? 'hud-streak-one' : 'hud-streak')),
+      h('li', { class: 'hud-chip hud-chip--freeze', 'data-zero': zero(tree.meta.freezes) }, iconAs('snow', 'hud-icon'), h('strong', { id: 'hud-freezes', text: String(tree.meta.freezes) }), ' ' + t(tree.meta.freezes === 1 ? 'hud-freezes-one' : 'hud-freezes')),
+      h('li', { class: 'hud-chip hud-chip--rocket', 'data-zero': zero(parts) }, iconAs('rocket', 'hud-icon'), h('span', { class: 'hud-rocket__words', id: 'hud-rocket', text: parts ? t('hud-rocket', { parts: parts, all: R.partsAll }) : t('hud-rocket-start') })),
+      h('li', { class: 'hud-chip hud-chip--quest' }, qel));
+    var goals = h('div', { class: 'you__goals' },
+      h('p', { class: 'hud-rocket__next', id: 'hud-rocket-next', text: rocketNextText(R, R.next) }),
+      rocketSecond(R) && h('p', { class: 'hud-rocket__next hud-rocket__next--more', id: 'hud-rocket-part', text: rocketNextText(R, rocketSecond(R)) }));
+    hud.appendChild(h('div', { class: 'hud-rocket' + (parts ? '' : ' hud-rocket--empty') }, rocketSvg(R, launches, B.length), rocketMap(R)));
+    hud.appendChild(h('div', { class: 'you__main' },
+      hereId ? h('div', { class: 'you__where' },
+        h('p', { class: 'you__kicker' }, iconAs('pin', 'you__pin'), h('span', { text: t('tx-here') })),
+        h('h3', { class: 'you__skill', id: 'you-skill', 'data-skill': hereId, text: skillName(hereId) })) : null,
+      stats, goals));
+    tree.justLaunched = false;
+    if (keep && $(keep) && document.activeElement !== $(keep)) $(keep).focus({ preventScroll: true });
+    if (next && way !== 'session') {
+      var hp = paceLine('hud-unit');
+      if (PG.status(tree.cat, tree.prog, next, today()) !== 'locked') act.appendChild(h('button', { type: 'button', class: way ? 'btn btn--ghost' : 'btn btn--primary', id: 'hud-practice', 'aria-describedby': 'you-skill', onclick: function () { practiceSkill(next); } }, t('tree-practice')));
+      else act.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', onclick: function () { selectSkill(next, true); } }, t('hud-see')));
+      if (hp) act.appendChild(hp);
+    }
+    act.hidden = !act.firstChild;
+    var after = path.filter(function (id) { return id !== hereId; })[0] || null;
+    if (after) pathEl.appendChild(h('p', { class: 'you__next' }, h('span', { class: 'you__next-label', text: t('hud-next') + ' ' }),
+      h('button', { type: 'button', class: 'btn btn--quiet you__next-go', id: 'you-next', 'data-skill': after, onclick: function () { selectSkill(after); } }, h('span', { text: skillName(after) }))));
+    pathEl.hidden = !after;
+    var RV = GM.readyView(w, isDoneId), bar = RV.bar ? h('div', { class: 'hud-ready', id: 'hud-ready' },
+      h('h3', { class: 'hud-ready__label', text: t('hud-ready', { n: ready }) }),
+      h('div', { class: 'hud-ready__bar', role: 'progressbar', 'aria-valuenow': String(ready), 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-label': t('hud-ready-aria') },
+        h('span', { style: 'width:' + ready + '%' })),
+      h('p', { class: 'field-note hud-ready__note', text: t('hud-ready-note') })) : h('div', { class: 'hud-ready hud-ready--count', id: 'hud-ready', 'data-zero': RV.n ? null : 'true' },
+      h('h3', { class: 'hud-ready__label', text: !RV.n ? t('hud-ready-start') : t(RV.n === 1 ? 'hud-ready-count-one' : 'hud-ready-count', { n: RV.n }) }),
+      h('p', { class: 'field-note hud-ready__note', text: t('hud-ready-later', { n: RV.from }) }));
+    var entry = rgEntry();
+    rdy.appendChild(bar);
+    if (entry) rdy.appendChild(entry);
+    rdy.hidden = !(RV.bar || RV.n || entry);
+    youSync();
+    if ($('how-xp')) $('how-xp').textContent = t('hud-xp-note', { attempt: GM.config.xp.attempt, alone: GM.config.xp.solvedAlone, help: GM.config.xp.solvedWithHelp }) + ' ' + t('quest-reward', { xp: GM.config.xp.quest });
+    if ($('how-xp')) $('how-xp').hidden = false;
     mel.appendChild(h('h3', { class: 'game-title' }, iconAs('rocket', 'game-title__icon'), h('span', { text: t('missions-title') })));
     var ml = h('ul', { class: 'missions' });
     B.forEach(function (b) {
@@ -45514,10 +45968,12 @@ StepCheckBoot.add("app.js", (function () {
     }
     if (!H || !vzFigure(wrap, H)) parent.removeChild(wrap);
   }
-  function findTreeBox(el, id) {
+  function findTreeBox(el, id, locked) {
     if (helpOff('find')) return;
     if (!findReady() || !fmHas(id)) return;
-    var open = fmOffered(id), n = fmSpotted(id), box = h('div', { class: 'tree-find', id: 'tree-find', 'data-find': open ? 'open' : 'wait' }, h('h4', { text: t('find-title') }));
+    var open = fmOffered(id);
+    if (locked && !open) return;
+    var n = fmSpotted(id), box = h('div', { class: 'tree-find', id: 'tree-find', 'data-find': open ? 'open' : 'wait' }, h('h4', { text: t('find-title') }));
     box.appendChild(h('p', { class: 'tree-find__note', text: t(open ? 'find-lede' : 'find-tree-wait') }));
     if (n) box.appendChild(h('p', { class: 'tree-find__n', id: 'tree-find-n', 'data-n': String(n) }, iconAs('star', 'tree-find__icon'), ' ', t('find-spotted-count', { n: n })));
     if (open) box.appendChild(h('button', { type: 'button', class: 'btn btn--ghost tree-find__go', id: 'tree-find-go', onclick: function () { findGo(id); } }, t('find-btn')));
@@ -46558,10 +47014,12 @@ StepCheckBoot.add("app.js", (function () {
     var W = ssWay(), full = qcMode() === 'full' || !QK;
     var busy = full ? !!(tree.diag && !(tree.diag.finished && tree.diag.closed)) : !!(tree.qc && !(tree.qc.finished && tree.qc.closed));
     el.hidden = W.way !== 'session' || busy;
+    youSync();
     if (el.hidden) return;
     var v = ssView();
-    el.appendChild(h('h3', { class: 'ss-title', id: 'ss-tree-title', text: t('ss-aria') }));
-    el.appendChild(h('p', { class: 'ss-note', id: 'ss-tree-note', 'data-skill': W.target, text: v && v.paused ? t('ss-stopped') : t(W.full && !v ? 'ss-intro' : 'ss-intro-short', { skill: skillName(W.target) }) }));
+    var said = !(v && v.paused) && W.target === youHere();
+    el.appendChild(h('h3', { class: 'ss-title sr-only', id: 'ss-tree-title', text: t('ss-aria') }));
+    el.appendChild(h('p', { class: 'ss-note' + (said ? ' sr-only' : ''), id: 'ss-tree-note', 'data-skill': W.target, text: v && v.paused ? t('ss-stopped') : t(W.full && !v ? 'ss-intro' : 'ss-intro-short', { skill: skillName(W.target) }) }));
     var pl = v ? null : paceLine('ss-tree-unit');
     if (pl) el.appendChild(pl);
     var b = ssBtn('ss-start-tree', 'btn--primary', t(v ? 'ss-keep-going' : 'ss-start'), ssGo, 'next');
@@ -48461,7 +48919,7 @@ StepCheckBoot.add("app.js", (function () {
     var start = tree.start || (paceOpensRegion() ? '#branch-' + paceUnit() : null);
     tree.start = null;
     tree.x = TE.mount(document, null, { mode: 'student', root: $('tree-explorer'), escapeRoot: treeEscapeRoot(), model: treeModel(), lang: lang, t: t, start: start,
-      states: treeStates, details: renderTreeDetails, decorate: treeDecorate, markers: treeMarkers,
+      states: treeStates, details: renderTreeDetails, decorate: treeDecorate, markers: treeMarkers, tools: treeLegendBox,
       onShow: function () { if (tree.view !== 'tree') showView('tree', false, true); },
       onSelect: function (id) { tree.selected = id; },
       onRegionTap: function (u) { tree.qcTapped = u; tree.qcTapNow = true; }, regionNote: treeRegionNote,
@@ -48486,13 +48944,22 @@ StepCheckBoot.add("app.js", (function () {
     renderNameBar();
     renderGame();
     ssRenderTree();
+    if (qcMode() === 'full' || !QK) youCheckupSlot(null);
     var typingCode = !!(document.activeElement && document.activeElement.id === 'qc-open-input');
     if (qcMode() === 'full' || !QK ? !tree.diag || tree.diag.finished : !(qcRunning() && tree.qc.st.screen.kind === 'question') && !typingCode) renderDiag();
     if (!document.activeElement || !$('tree-save').contains(document.activeElement)) renderSave();
   }
+  var legendBox = null;
+  function treeLegendBox() {
+    if (!legendBox) legendBox = h('details', { class: 'tree-fold tree-legend-box', id: 'tree-legend-box', hidden: true },
+      h('summary', { class: 'tree-fold__summary' }), h('ul', { class: 'tree-legend', id: 'tree-legend' }));
+    return legendBox;
+  }
   function renderTreeLegend() {
-    var el = clear($('tree-legend'));
-    if ($('tree-legend-box')) $('tree-legend-box').hidden = !progReady();
+    var box = treeLegendBox(), el = clear(box.lastChild);
+    box.firstChild.textContent = t('tree-legend');
+    el.setAttribute('aria-label', t('tree-legend'));
+    box.hidden = !progReady();
     if (!progReady()) return;
     var icons = (TE.config && TE.config.states) || {};
     var soon = tree.cat.ids.some(function (id) { return !tree.cat.byId[id].canFinish; });
@@ -48533,20 +49000,36 @@ StepCheckBoot.add("app.js", (function () {
     var closeBtn = tree.drawerClose && $('te-panel') && $('te-panel').contains(el) ? tree.drawerClose : null;
     var head = closeBtn ? h('div', { class: 'te-panel__top tree-head' }, h('div', { class: 'tree-head__name' }, title, closeBtn)) : null;
     el.appendChild(head || title);
-    var nick = t('nick-' + n.id);
-    if (nick !== 'nick-' + n.id) el.appendChild(h('p', { class: 'tree-details__nick' }, h('span', { text: t('tree-nickname') + ' ' }), h('strong', { text: nick })));
+    var locked = !!v && v.status === 'locked' && !v.unlocked;
+    if (sk.studentDescription) el.appendChild(glMark(h('p', { class: 'tree-desc', id: 'tree-desc' }, mathKeep(skillDescription(sk))), glReady() && GL.dataSkill(sk)));
     el.appendChild(h('p', { class: 'tree-details__branch', text: branchName(n.unit) + (n.bonus ? ' · ' + t('tree-bonus-note') : '') }));
+    var marks = h('ul', { class: 'tree-marks', id: 'tree-marks' }), mark = function (icon, words, key) { marks.appendChild(h('li', { class: 'tree-marks__item', 'data-mark': key }, iconAs(icon, 'tree-marks__icon'), h('span', { text: words }))); };
+    var startHere = progReady() && QK && qcMode() === 'quick' && qcShownIds().indexOf(n.id) >= 0;
+    if (startHere) mark('pin', t('qc-tag'), 'start');
+    else if (youHere() === n.id) mark('pin', t('tx-here'), 'here');
+    if (gameReady() && gamePath()[0] === n.id) mark('star', t('hud-next').replace(/[:：]\s*$/, ''), 'next');
+    if (gameReady() && treeMarkers().quest.indexOf(n.id) >= 0) mark('target', t('quest-aria'), 'quest');
+    if (marks.firstChild) el.appendChild(marks);
+    var nick = t('nick-' + n.id);
+    if (nick !== 'nick-' + n.id && !locked) el.appendChild(h('p', { class: 'tree-details__nick' }, h('span', { text: t('tree-nickname') + ' ' }), h('strong', { text: nick })));
     if (v) {
       var stBox = h('div', { class: 'tree-status tree-status--' + v.status },
         h('p', { class: 'tree-status__title' }, h('strong', { text: t(ST_ICON[v.status]) + '. ' }),
           t(v.status === 'locked' && !v.unlocked && TE.startedOn && TE.startedOn(v) ? 'tree-note-locked-started' : 'tree-note-' + v.status)));
       if (v.unlocked && v.status !== 'done' && v.status !== 'refresh') stBox.appendChild(h('p', { text: t(v.unlockedBy === 'check' ? 'tree-unlocked-check' : 'tree-unlocked-note') }));
       if (v.status === 'open' || v.status === 'working' || v.status === 'locked' && v.unlocked) {
-        if (v.interpret) { stBox.appendChild(h('p', { class: 'tree-status__progress', 'data-interpret': 'true', text: t('tree-in-count', { n: Math.min(v.clean, v.need), need: v.need }) })); stBox.appendChild(h('p', { class: 'tree-status__note', text: t('tree-in-rule') })); }
-        else stBox.appendChild(h('p', { class: 'tree-status__progress', text: t('tree-progress', { n: Math.min(v.clean, v.need), need: v.need, m: v.varied || 0, k: v.spaced || 0 }) }));
+        var tick = function (ok, words) { return h('span', { class: 'tree-check' + (ok ? ' is-done' : ''), 'data-done': ok ? 'true' : 'false' }, iconAs(ok ? 'check' : 'pending', 'tree-check__icon'), h('span', { text: words })); };
+        if (v.interpret) { stBox.appendChild(h('p', { class: 'tree-status__progress tree-checks', 'data-interpret': 'true' }, tick(v.clean >= v.need, t('tree-in-count', { n: Math.min(v.clean, v.need), need: v.need })))); stBox.appendChild(h('p', { class: 'tree-status__note', text: t('tree-in-rule') })); }
+        else {
+          var parts = t('tree-progress', { n: Math.min(v.clean, v.need), need: v.need, m: v.varied || 0, k: v.spaced || 0 }).split(' · ');
+          var met = [v.clean >= v.need, (v.varied || 0) >= (v.needVaried || 0), (v.spaced || 0) >= (v.needSpaced || 0)], line = h('p', { class: 'tree-status__progress tree-checks' });
+          parts.forEach(function (words, i) { if (i) line.appendChild(h('span', { class: 'tree-check__sep', text: ' · ' })); line.appendChild(tick(!!met[i], words)); });
+          stBox.appendChild(line);
+        }
+        if (v.needExplanation) stBox.appendChild(h('p', { class: 'tree-checks tree-checks--explain' }, tick(!!v.explained, v.explained ? t('tree-explained-yes') : t('tree-explained-no'))));
         var mixedHere = !!(WMC && (WMC.mixedSkills || []).indexOf(n.id) >= 0);
-        if (!v.interpret && v.clean < v.need && ((v.needVaried || 0) > 0 || (v.needSpaced || 0) > 0)) stBox.appendChild(h('p', { class: 'tree-status__key', text: t(mixedHere ? 'tree-progress-key' : 'tree-progress-key-move', { others: (PG.config.done.spaced || {}).others || 0 }) }));
-        if (v.needExplanation) stBox.appendChild(h('p', { text: v.explained ? t('tree-explained-yes') : t('tree-explained-no') }));
+        if (!v.interpret && v.clean < v.need && ((v.needVaried || 0) > 0 || (v.needSpaced || 0) > 0)) stBox.appendChild(h('details', { class: 'tree-key' }, h('summary', { class: 'tree-key__sum', text: t('tree-key-sum') }),
+          h('p', { class: 'tree-status__key', text: t(mixedHere ? 'tree-progress-key' : 'tree-progress-key-move', { others: (PG.config.done.spaced || {}).others || 0 }) })));
         if (v.clean >= v.need && (v.varied || 0) < (v.needVaried || 0)) stBox.appendChild(h('p', { class: 'tree-status__note', 'data-need': 'varied', text: t(mixedHere ? 'tree-need-varied' : 'tree-need-varied-move') }));
         if (v.clean >= v.need && (v.spaced || 0) < (v.needSpaced || 0)) stBox.appendChild(h('p', { class: 'tree-status__note', 'data-need': 'spaced', text: t('tree-need-spaced', { others: (PG.config.done.spaced || {}).others || 0 }) }));
         msStuckBox(stBox, n.id);
@@ -48568,18 +49051,17 @@ StepCheckBoot.add("app.js", (function () {
       el.appendChild(stBox);
       if (v.named > 0) el.appendChild(h('p', { class: 'tree-named', 'data-named': nmNumber(v.named) }, iconAs('star', 'tree-named__icon'), ' ', t('nm-node', { n: nmNumber(v.named) })));
     }
-    if (sk.studentDescription) el.appendChild(glMark(h('p', { class: 'tree-desc', id: 'tree-desc' }, mathKeep(skillDescription(sk))), glReady() && GL.dataSkill(sk)));
     var list = function (title, ids, none) { return h('div', null, h('h4', { text: title }), ids.length ? goList(ids) : h('p', { text: none })); };
     var above = v && v.status === 'locked' && !v.unlocked && v.missing && v.missing.length ? v.missing : [];
     var doneNeeds = n.prerequisites.filter(function (id) { return above.indexOf(id) < 0; });
-    var needs = above.length ? h('div', null, h('h4', { text: t('tree-needs') }), doneNeeds.length ? goList(doneNeeds) : null,
-      h('p', { class: 'tree-needs-above', text: t('tree-needs-above') })) : list(t('tree-needs'), n.prerequisites, t('tree-needs-none'));
+    var needs = above.length ? (doneNeeds.length ? h('div', null, h('h4', { text: t('tree-needs') }), goList(doneNeeds),
+      h('p', { class: 'tree-needs-above', text: t('tree-needs-above') })) : null) : list(t('tree-needs'), n.prerequisites, t('tree-needs-none'));
     var opens = n.needs.length ? h('details', { class: 'tree-opens' }, h('summary', { class: 'tree-opens__sum' }, h('span', { text: t('tree-opens') + ' (' + n.needs.length + ')' })), goList(n.needs)) :
       list(t('tree-opens'), n.needs, t('tree-opens-none'));
     el.appendChild(h('div', { class: 'tree-details__lists' }, needs, opens));
     cameUpBox(el, n.id);
     whichTreeBox(el, n.id);
-    findTreeBox(el, n.id);
+    findTreeBox(el, n.id, locked);
     ctTreePanel(el, n.id);
     if (tree.tutor && v) el.appendChild(tutorDetails(n, v));
     if (!tree.review) return;

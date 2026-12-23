@@ -1,0 +1,24 @@
+- region "Your rocket and score":
+  - 'img "Your rocket: 0 of 12 parts built, 0 upgrades, 0 flames on the trail, 0 decorations. Launches: 0 of 6, now at the launch pad."'
+  - paragraph: You are here
+  - heading "Add and subtract integers" [level=3]
+  - list:
+    - listitem:
+      - strong: "0"
+      - text: XP
+    - listitem:
+      - group:
+        - heading "Today’s quest" [level=3]
+        - text: (0 of 2)
+  - paragraph: "Next upgrade: solve 2 more problems for a paint stripe."
+  - paragraph: "Next part: finish one more skill for the launch pad."
+- region "Today’s session":
+  - heading "Today’s session" [level=3]
+  - paragraph: "Today’s skill: Add and subtract integers. First an example, then some practice, then one more on your own."
+  - button "Start today’s session"
+- group "Quick check-up":
+  - button "Find where I start"
+  - paragraph: A few quick cards.
+- paragraph:
+  - text: "Next on your path:"
+  - button "Plot and read points on a number line and the coordinate plane"

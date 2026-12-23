@@ -65,6 +65,21 @@
       statistics: { token: '--r-statistics', color: 'cyan', icon: { bars: [[4, 12], [9, 6], [14, 15], [19, 9]] } }
     },
 
+    // The student page's tree tab ("Trail", step R7; src/tree-explorer.js in student mode). A card shows ONE of each kind
+    // of marker, the first in its list that applies; the others stay in the card's label and in the skill's drawer.
+    student: {
+      // a region's card on the world map: one state chip
+      chips: ['lit', 'here', 'mission-ready', 'quest', 'mission-launched', 'done', 'locked'],
+      // a skill's card: one flag on its top edge (while the tree is a picker or a skill is lit, the tag that says so
+      // comes first; else where the student is) ...
+      flags: ['used', 'role', 'start', 'here', 'next'],
+      // ... and one mark under its status (a thing that just happened comes before a standing fact)
+      marks: ['justused', 'named', 'suggest', 'bonus'],
+      // the page's own marks (opts.decorate adds them to the button): which class is which flag or mark
+      pageFlags: { 'tree-node__start': 'start' },
+      pageMarks: { 'tree-node__justused': 'justused', 'tree-node__named': 'named', 'tree-node__suggest': 'suggest' }
+    },
+
     // Problems panel: rows shown at a time (then "Show more")
     problemsPage: 40,
     // Search: results shown under the box

@@ -450,6 +450,36 @@ add({ name: 'tree-drawer', focus: '#tree-details', screen: 'Skill tree tab', sta
     await page.waitForSelector('#tree-details'); await page.waitForTimeout(300);
   } });
 
+// ---- the tree tab's other states ("Trail", step R7): real progress, the largest regions, an open and a locked drawer,
+// the check-up's starting points, the tree as the skill picker, the Regents card, the quest opened
+const toHash = async (page, hash) => { await page.evaluate((x) => { location.hash = x; }, hash); await page.waitForFunction((x) => document.getElementById('tree-explorer').getAttribute('data-shown') === x, hash); await page.waitForTimeout(200); };
+add({ name: 'tree-map-progress', screen: 'Skill tree tab', state: 'the world map with real progress (a save code with 10 done skills): the strip with its chips, the map, the Regents card', how: 'NO_OPEN_CHECKUP; save code ' + CODE_10 + ' loaded; #map; scrolled to the top', looks: MAP_LOOKS,
+  run: async (page) => { await loadCode(page, CODE_10); await toHash(page, '#map'); await page.evaluate(() => window.scrollTo(0, 0)); } });
+add({ name: 'tree-region-big', screen: 'Skill tree tab', state: 'the largest climb (Ground work: 21 skills in 5 rows) for a new student', how: 'NO_OPEN_CHECKUP; #view-tab-tree; #branch-foundations',
+  run: async (page) => { await showTree(page); await toHash(page, '#branch-foundations'); await page.evaluate(() => window.scrollTo(0, 0)); } });
+add({ name: 'tree-region-quadratics', screen: 'Skill tree tab', state: 'a climb with a row of 7 skills and 20 needs from other regions (Quadratics, 18 skills), all locked', how: 'NO_OPEN_CHECKUP; #view-tab-tree; #branch-quadratics',
+  run: async (page) => { await showTree(page); await toHash(page, '#branch-quadratics'); await page.evaluate(() => window.scrollTo(0, 0)); } });
+add({ name: 'tree-region-progress', screen: 'Skill tree tab', state: 'a climb with done, open and locked skills (Numbers and roots, after the save code with 10 done skills)', how: 'NO_OPEN_CHECKUP; save code loaded; #branch-number',
+  run: async (page) => { await loadCode(page, CODE_10); await toHash(page, '#branch-number'); await page.evaluate(() => window.scrollTo(0, 0)); } });
+add({ name: 'tree-drawer-open', focus: '#tree-details', screen: 'Skill tree tab', state: 'an open skill\'s drawer (found-integer-add-sub): its sentence, "Practice this skill", the checklist', how: 'NO_OPEN_CHECKUP; #view-tab-tree; #skill-found-integer-add-sub',
+  run: async (page) => { await showTree(page); await toHash(page, '#skill-found-integer-add-sub'); await page.waitForSelector('#tree-details'); } });
+add({ name: 'tree-start-here', screen: 'Skill tree tab', state: 'after the opening check-up ("New to me" on every card): the map with "Your starting point"', how: 'the page as it opens; the check-up walked to its done screen; #qc-close ("See my tree")', opts: { openCheckup: true },
+  run: async (page) => { await page.waitForSelector('#qc-can'); await checkupToDone(page); await page.click('#qc-close'); await page.waitForTimeout(400); } });
+add({ name: 'tree-picker', screen: 'Skill tree tab, naming the skills', state: 'the tree as the skill picker: "Which skills did you use?" after a typed problem, a skill\'s drawer open while picking', how: 'NO_OPEN_CHECKUP + NO_ASKING; "My own problem": 3x + 5x + 4 = 20 solved; #nm-open; the region of lin-combine-first; that skill tapped', opts: { noAsking: true },
+  run: async (page) => {
+    await openDetails(page, 'pick-fold'); await openDetails(page, 'mode-fold'); await page.click('#tab-custom'); await page.fill('#custom-problem', 'Solve 3x + 5x + 4 = 20'); await page.click('#own-use');
+    if (await page.$('#own-box[data-stage="confirm"] #own-reading')) await page.click('#own-use');
+    await page.waitForFunction(() => { const l = document.getElementById('line-0'); return !!l && l.getClientRects().length > 0; });
+    await typeLines(page, ['8x + 4 = 20', '8x = 16', 'x = 2']); await check(page);
+    await page.waitForSelector('#nm-open'); await page.click('#nm-open'); await page.waitForSelector('#tree-name:not([hidden])');
+    await toHash(page, '#branch-linear-equations');
+    await page.click('#tree-explorer .tree-node[data-id="lin-combine-first"]'); await page.waitForSelector('#tree-details #nm-use'); await page.waitForTimeout(300);
+  } });
+add({ name: 'tree-regents', focus: '#tree-ready', screen: 'Skill tree tab', state: 'the "Regents ready" card: the bar, "Regents practice" under it and its switches (10 done skills)', how: 'NO_OPEN_CHECKUP; save code loaded; #tree-ready',
+  run: async (page) => { await loadCode(page, CODE_10); await page.waitForSelector('#tree-ready:not([hidden]) #rg-start'); } });
+add({ name: 'tree-quest', screen: 'Skill tree tab', state: 'the strip with today\'s quest opened', how: 'NO_OPEN_CHECKUP; #view-tab-tree; #tree-quest-sum',
+  run: async (page) => { await showTree(page); await page.click('#tree-quest-sum'); await page.evaluate(() => window.scrollTo(0, 0)); } });
+
 add({ name: 'session-learn', screen: 'Practice tab, "Today\'s session"', state: 'today\'s session started: its Learn step', how: 'NO_OPEN_CHECKUP; #ss-start',
   run: async (page) => { await page.click('#ss-start'); await page.waitForSelector('#ss-line'); await page.waitForTimeout(300); } });
 add({ name: 'session-closing', focus: '#ss-close-title', screen: 'Practice tab, "Today\'s session"', state: 'today\'s session\'s closing screen', how: 'NO_OPEN_CHECKUP + NO_ASKING (its story problems go straight to the sheet); #ss-start; each step: #ss-learn-go / #ss-next / #ss-finish, or the bank solution typed + Check + #ss-next-fb, until #ss-close-title (90 s budget)',
