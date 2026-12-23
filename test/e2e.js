@@ -24007,7 +24007,9 @@ let browser;
 
   // A fake clock: the quiet offer, hints at 30 s and 60 s, a break that stops them, a hidden page that stops them
   {
-    const { page, ctx, errors } = await newPage(browser, { clock: true });
+    // ('still': only runFor moves the clock. With a clock that also ran on by itself, one slow second between picking the
+    // problem and this look was the 60th, and the offer was there: December 23, 2026, on a busy computer)
+    const { page, ctx, errors } = await newPage(browser, { clock: 'still' });
     await pickProblem(page, '2x − 5x + 4 − 6');
     await page.clock.runFor(59000);
     ok('clock: no offer before 60 s on an empty sheet', (await exView(page)).offer === null);

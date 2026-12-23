@@ -18,7 +18,7 @@ const ROOT = path.join(__dirname, '..'), PART = path.join('test', 'e2e-part.js')
 const LIMIT = 45 * 60000;   // a part that hangs is stopped; none takes a third of this
 
 // The longest ones start first, so the run does not end waiting for one of them. A name that is not here takes its turn.
-const LONG = ['fixes2026Checks', 'main', 'test/core.js', 'trailChecks', 'usedChecks', 'selfhostChecks', 'sessionChecks', 'shippedChecks', 'test/examples.js',
+const LONG = ['main', 'test/core.js', 'trailChecks', 'usedChecks', 'selfhostChecks', 'sessionChecks', 'test/examples.js', 'fixes2026Look', 'fixes2026Words',
   'treeReviewChecks', 'test/steps.js', 'lookSizesChecks', 'quickChecks', 'test/glossary.js'];
 
 function units() {
