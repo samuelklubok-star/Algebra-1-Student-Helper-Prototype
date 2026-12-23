@@ -1631,6 +1631,7 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .in-words__label { display: block; font-weight: 700; }
 .in-words__text { display: block; width: 100%; box-sizing: border-box; min-height: 4.2em; margin: .35rem 0 0; font: inherit; color: inherit; background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--radius); padding: .55rem .7rem; resize: vertical; }
 .in-words.is-saved .in-words__text { color: var(--ink-2); }
+.page--app .in-words > .coach-actions { margin-top: var(--space-3); }   /* (step Q2: the text box has the focus here, and its ring is clear of the button) */
 .in-words__status { margin: .4rem 0 0; }
 .in-words__status:empty { display: none; }
 @media (forced-colors: active) { .in-words, .in-words__text { border-color: CanvasText; } }
@@ -3396,6 +3397,12 @@ a { color: var(--go-ink); }
   .page--app #work.is-solved:not(.is-warm):not(.is-asking) #feedback-body > .band-next { display: block; margin-top: calc(var(--space-3) - var(--pin-reach, 0px)); pointer-events: none; }
   .page--app #work.is-solved:not(.is-warm):not(.is-asking) #feedback-body > .band-next::before { content: ''; display: block; height: var(--pin-reach, 0px); }
   .page--app #work.is-solved:not(.is-warm):not(.is-asking) #feedback-body > .band-next > .btn--primary { pointer-events: auto; position: sticky; bottom: var(--space-3); z-index: 6; width: 100%; box-shadow: 0 3px 0 var(--go-edge), 0 0 0 6px var(--sheet); }
+}
+/* ---- a wide screen: a finished skill's tall block is between the band and Next, and Next was under a laptop's window. Its
+   row stays at the window's bottom on the sheet's ground while its own place is below it, as Check my work's row does
+   (step Q2; src/app.js pinRow) */
+@media (min-width: 40rem) and (min-height: 30rem) {
+  .page--app #work.is-solved:not(.is-warm):not(.is-asking) #feedback-body:has(> .skill-block) > .band-next { position: sticky; bottom: 0; z-index: 6; margin-top: 0; padding-block: var(--space-3); background: var(--sheet); border-top: 1px solid var(--pin-edge, transparent); }
 }
 /* ---- a finished skill's own block: the bigger moment */
 .page--app .tree-note.skill-block { display: block; padding: 0; margin-top: var(--space-3); font-size: var(--t-sm); color: var(--ink); background: var(--ok-soft); border: 3px solid var(--celebrate); border-radius: var(--radius-lg); min-width: 0; }

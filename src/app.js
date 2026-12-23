@@ -2135,7 +2135,7 @@
     if (!host || !window.scrollBy || !document.createRange) return;
     pinSync();
     var ih = window.innerHeight || document.documentElement.clientHeight, foot = work && work.classList.contains('is-pinned') ? footCover() : 0, lo = topCover(), hi = ih - foot, boxes = [], keep = [], i;
-    var pinned = checkOrNext(), prow = pinned && foot ? pinned.closest('.check-row') || pinned : null, near = function (r) { return r.height > 1 && r.width > 1 && r.bottom > lo - 100 && r.top < hi + 100; };
+    var pinned = checkOrNext(), prow = pinned && foot ? pinned.closest('.check-row') || pinRow(pinned) || pinned : null, near = function (r) { return r.height > 1 && r.width > 1 && r.bottom > lo - 100 && r.top < hi + 100; };
     var skip = function (e) { return !e.getClientRects().length || (prow && (prow === e || prow.contains(e))) || !!e.closest('.sr-only, svg'); };
     Array.prototype.forEach.call(host.querySelectorAll('button:not(.gl-term):not(.row-del), input, textarea, summary, .row'), function (e) {
       if (skip(e)) return;
@@ -2314,8 +2314,9 @@
     var b = work.hidden ? null : checkOrNext(), on = false, foot = '', rowPx = '';
     if (b && b.getClientRects().length) {
       var cs = getComputedStyle(b);
-      // (step R6: in a session on a wide screen the whole check row is pinned, not the button alone)
-      var pb = cs.position === 'sticky' ? b : b.closest('.check-row'), pcs = pb === b ? cs : pb ? getComputedStyle(pb) : null;
+      // (step R6: in a session on a wide screen the whole check row is pinned, not the button alone; step Q2: so is Next's
+      // row under a finished skill's block)
+      var pb = cs.position === 'sticky' ? b : b.closest('.check-row, .band-next'), pcs = pb === b ? cs : pb ? getComputedStyle(pb) : null;
       if (pcs && pcs.position === 'sticky') { var r = pb.getBoundingClientRect(), off = parseFloat(pcs.bottom) || 0; on = Math.abs(r.bottom - ((window.innerHeight || document.documentElement.clientHeight) - off)) <= 1.5; foot = pb === b ? '' : Math.ceil(r.height + 8 + sureCover()) + 'px'; rowPx = pb === b ? '' : Math.floor(r.height) + 'px'; }
     }
     if (on !== work.classList.contains('is-pinned')) work.classList.toggle('is-pinned', on);
@@ -4452,8 +4453,9 @@
   function saveLineIntoView() {
     var el = $('save-line'), box = el && el.closest ? el.closest('.tree-note') : null;
     if (!box || !el.getClientRects().length || !window.scrollBy) return;
-    var ih = window.innerHeight || document.documentElement.clientHeight, pad = 8;
+    var ih = window.innerHeight || document.documentElement.clientHeight, pad = 8, nx = checkOrNext();
     if (!ih) return;
+    if (nx && nx.closest('.band-next') && pinRow(nx)) ih -= footCover();   // (step Q2: Next's row at the window's bottom covers no part of the code)
     var over = topCover(), top = box.getBoundingClientRect().top - over, bottom = el.getBoundingClientRect().bottom, dy = 0;
     if (top < 0) dy = top - pad;
     else if (bottom > ih) {
@@ -5121,7 +5123,8 @@
     var body = $('feedback-body'), said = body && body.querySelector(sel), b = bandOn() && body ? $('next-win') || body.querySelector(':scope > .band-next #ss-next-fb, :scope > .band-next #ss-finish') : null;
     if (!b || !said) { pmLand(sel); return; }
     if (!said.id) said.id = 'reason-said';
-    b.setAttribute('aria-describedby', said.id);
+    var more = b.getAttribute('aria-describedby');   // ("One more thing to finish this skill." is heard too: moreRender)
+    b.setAttribute('aria-describedby', said.id + (more ? ' ' + more : ''));
     nextWinFocus(state.result);
   }
   // Where the page lands after the Check that solves (step R5), by its own arithmetic, never the browser's scroll
@@ -5137,7 +5140,8 @@
     var over = topCover();   // (step R6: a session's bar covers the window's top)
     var top = band.getBoundingClientRect().top - over, must = (head || band).getBoundingClientRect().bottom - over;
     ih -= over;
-    var sticky = !!b && window.getComputedStyle && getComputedStyle(b).position === 'sticky', keep = sticky ? Math.ceil(b.getBoundingClientRect().height + (parseFloat(getComputedStyle(b).bottom) || 0) + 12) : 0;
+    var alone = !!b && window.getComputedStyle && getComputedStyle(b).position === 'sticky', row = b && !alone ? pinRow(b) : null, sticky = alone || !!row;
+    var keep = alone ? Math.ceil(b.getBoundingClientRect().height + (parseFloat(getComputedStyle(b).bottom) || 0) + 12) : row ? Math.ceil(row.getBoundingClientRect().height) : 0;
     var holder = b ? b.closest('.band-next') : null, prev = holder ? holder.previousElementSibling : null;
     // Next's own place (a pinned button is not at it: its place is under what comes before it)
     var nextBottom = b ? (sticky && prev ? prev.getBoundingClientRect().bottom + 12 + b.getBoundingClientRect().height : b.getBoundingClientRect().bottom) - over : must;
@@ -9143,13 +9147,15 @@
   // what is pinned over the bottom of the window, in px: Check my work's row on a wide screen; on a phone the button with
   // the strip of sheet behind it (src/style.css: 4.75rem)
   function pinnedEl() {
-    var b = $('work') && !$('work').hidden ? checkOrNext() : null, row = b ? b.closest('.check-row') : null, el = b && getComputedStyle(b).position === 'sticky' ? b : row && getComputedStyle(row).position === 'sticky' ? row : null;
+    var b = $('work') && !$('work').hidden ? checkOrNext() : null, row = b ? pinRow(b) : null, el = b && getComputedStyle(b).position === 'sticky' ? b : row;
     return el && el.getClientRects().length ? el : null;
   }
+  // the row that is pinned around a button on a wide screen: Check my work's, or Next's under a finished skill's block
+  function pinRow(b) { var row = b.closest('.check-row, .band-next'); return row && getComputedStyle(row).position === 'sticky' ? row : null; }
   // on the last question "How sure are you about this answer?" is pinned on top of the row (step Q2; src/style.css)
   function sureCover() { var s = $('ss-sure'); return s && s.getClientRects().length && getComputedStyle(s).position === 'sticky' ? Math.ceil(s.getBoundingClientRect().height) : 0; }
   function footCover() {
-    var el = pinnedEl(), alone = !!el && !el.classList.contains('check-row');
+    var el = pinnedEl(), alone = !!el && el.tagName === 'BUTTON';
     if (!el) return 0;
     var px = Math.ceil(el.getBoundingClientRect().height + (parseFloat(getComputedStyle(el).bottom) || 0)) + (alone ? 0 : sureCover());
     return alone ? Math.max(px, Math.ceil(4.75 * 16 * textScale())) : px;
