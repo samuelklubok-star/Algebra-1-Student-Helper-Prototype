@@ -22809,6 +22809,7 @@ let browser;
   if (process.env.E2E_ONLY === 'es-lines') { await esLinesChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'trail') { await trailChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'shipped') { await shippedChecks(browser); await finish(); return; }
+  if (process.env.E2E_ONLY === 'short-names') { await shortNamesChecks(browser); await finish(); return; }
 
   // ------------------------------------------------ 1. No AI available
   {
@@ -29137,6 +29138,7 @@ let browser;
   await feel411Checks(browser);
   await treeTrailChecks(browser);   // "Trail", step R7: the Skill tree tab
   await treeReviewChecks(browser);   // step R7 after its design review
+  await shortNamesChecks(browser);   // step Q16: the short student names
   // ------------------------------------------------ December 2026 review, 4.12: a clearer "Look again" mark
   await feel412Checks(browser);
   // ------------------------------------------------ review 4.13: keep the student's place (docs/review-2026-12-feel.md)
@@ -30736,6 +30738,90 @@ async function shippedChecks(browser) {
     await moreClick(page, '#ss-next'); await page.waitForFunction((k) => document.getElementById('ss-step-title').getAttribute('data-key') !== k, k0); await settle(page);
     const e = await page.evaluate(() => { const x = (q) => { const el = document.querySelector(q); if (!el) return null; const r = document.createRange(); r.selectNodeContents(el); return Math.round(r.getBoundingClientRect().left); }; return { note: x('#feedback-body .verdict--info h3'), problem: x('#problem-line'), here: x('#here-skill'), bar: x('#ss-step-title .ss-title__count') !== null && document.querySelector('#ss-step-title').getBoundingClientRect().left }; });
     ok('trail (sheet, ' + vp.width + ' px): a plain note starts at the problem\'s own edge, and "' + STR.en['tx-here'] + '" at the bar\'s', e.note !== null && Math.abs(e.note - e.problem) <= 1 && Math.abs(e.here - e.bar) <= 1, JSON.stringify(e));
+    await ctx.close();
+  }
+}
+
+// Step Q16, short student names (tree.shortNames in src/tree-config.js, default on). Every card of the skill tree shows
+// the short name and is called by it for a screen reader, in both languages; the drawer has the short name as its title
+// and the long one on its "Full name" line, once; the search finds a skill by either name; "What you just practiced"
+// reads the short name while the teacher's card and the tutor view keep the long English one; no name is cut or runs out
+// of its card at 1366 px, on a phone, at 320 px and with Extra large text; with the switch off the long names are back
+// everywhere and the "Full name" line is gone. Nothing stored or sent. E2E_ONLY=short-names runs these alone.
+async function shortNamesChecks(browser) {
+  const STR = require('../src/strings.js'), PDATA = require('../src/problems.js'), MAPJ = require('../data/skills.json'), UNITS = Array.from(new Set(MAPJ.map((s) => s.unit)));
+  const TAG = /\s*\[enrichment\]\s*$/, sq = (x) => String(x).replace(/[\s⁠ ]+/g, ' ').trim();
+  const shortOf = (es, id) => (es ? ES_SKILLS[id].name : SKILL_NAME[id]), longOf = (es, id) => (es ? ES_SKILLS[id].long : SKILL_LONG[id]).replace(TAG, '');
+  const OFF = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckTreeConfig"); let c; Object.defineProperty(window, "StepCheckTreeConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v) v.tree = { shortNames: false }; if (prev && prev.set) prev.set(v); else c = v; } }); })();';
+  const ID = 'lin-vars-both-sides', PROB = PDATA.problems.find((p) => p.id === 'lin-2');
+  // every card of every region: its name, its label, how it sits in the card
+  const cards = async (page) => {
+    const out = [];
+    for (const u of UNITS) {
+      await treeShow(page, MAPJ.find((s) => s.unit === u).id);
+      (await page.$$eval('#tree-explorer .tree-node', (els) => els.map((e) => {
+        const n = e.querySelector('.tree-node__name'), a = n.getBoundingClientRect(), k = e.getBoundingClientRect(), lh = parseFloat(getComputedStyle(n).lineHeight);
+        return { id: e.dataset.id, name: n.textContent, label: e.getAttribute('aria-label') || e.textContent, lines: Math.round(a.height / lh), out: a.right > k.right + 1 || a.bottom > k.bottom + 1 || n.scrollWidth > n.clientWidth + 1 };
+      }))).forEach((x) => out.push(x));
+    }
+    return out;
+  };
+  const drawer = (page) => page.evaluate(() => { const t = document.querySelector('#tree-details h3, #tree-details h2, #tree-details-title'), f = document.querySelectorAll('#tree-details [data-full]'); const p = document.getElementById('tree-details');
+    return { title: t ? t.textContent : '', full: Array.from(f).map((x) => x.textContent), text: p.innerText }; });
+  const watch = (page) => { const sent = []; page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u)) sent.push(r.method() + ' ' + u.slice(0, 80)); }); return sent; };
+  const stored = (page) => page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0 && document.cookie === '');
+  for (const c of [{ name: 'English, 1366 px', w: 1366, h: 768 }, { name: 'Spanish, 1366 px', w: 1366, h: 768, es: true }, { name: 'English, phone, Extra large text', w: 390, h: 844, xl: true },
+    { name: 'Spanish, phone, Extra large text', w: 390, h: 844, es: true, xl: true }, { name: 'Spanish, 320 px', w: 320, h: 640, es: true }]) {
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: c.w, height: c.h }, query: c.es ? '?lang=es' : '' }), sent = watch(page), tag = 'short names (' + c.name + '): ';
+    if (c.xl) await page.evaluate(() => document.documentElement.setAttribute('data-text', 'xl'));
+    const all = await cards(page), bad = all.filter((x) => sq(x.name) !== shortOf(c.es, x.id) || sq(x.label).indexOf(shortOf(c.es, x.id)) !== 0);
+    ok(tag + 'all 141 cards show the short name and are called by it for a screen reader', all.length === 141 && bad.length === 0, all.length + ' ' + JSON.stringify(bad.slice(0, 4)));
+    const tight = all.filter((x) => x.out || x.lines > 3);
+    ok(tag + 'no name is cut, runs out of its card or takes more than three lines; the page does not scroll sideways', tight.length === 0 && await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), JSON.stringify(tight.slice(0, 4)));
+    await treeOpen(page, ID);
+    const d = await drawer(page), L = STR[c.es ? 'es' : 'en'];
+    ok(tag + 'the drawer has the short name as its title and the long one once, on the "' + L['tree-full-name'] + '" line', sq(d.title) === shortOf(c.es, ID) && d.full.length === 1 && sq(d.full[0]) === L['tree-full-name'] + ' ' + longOf(c.es, ID) && sq(d.text).split(longOf(c.es, ID)).length === 2, JSON.stringify(d).slice(0, 400));
+    await treeOpen(page, 'found-integer-add-sub');
+    const d2 = await drawer(page);
+    ok(tag + 'a skill whose two names are the same has no "' + L['tree-full-name'] + '" line', sq(d2.title) === shortOf(c.es, 'found-integer-add-sub') && d2.full.length === 0, JSON.stringify(d2).slice(0, 300));
+    ok(tag + 'nothing stored or sent, no page errors', sent.length === 0 && await stored(page) && errors.length === 0, sent.concat(errors).join(' | '));
+    await ctx.close();
+  }
+  for (const es of [false, true]) {
+    const { page, ctx, errors } = await newPage(browser, { query: es ? '?lang=es' : '' }), tag = 'short names (' + (es ? 'Spanish' : 'English') + '): ', L = STR[es ? 'es' : 'en'];
+    await page.click('#tab-' + PROB.topic);
+    if (!(await page.$('.problem-btn[data-id="' + PROB.id + '"]'))) await page.click('#more-practice');
+    await page.click('.problem-btn[data-id="' + PROB.id + '"]');
+    await solveOnPage(page, PROB);
+    await page.waitForSelector('#tree-strip .tree-strip__go', { state: 'attached' });
+    const strip = sq(await text(page, '#tree-strip')), aria = await page.$eval('#tree-strip .tree-strip__go', (b) => b.getAttribute('aria-label'));
+    ok(tag + '"' + L['tx-practiced'] + '" reads the short name, in its line and on its button', strip.includes(shortOf(es, ID)) && !strip.includes(longOf(es, ID)) && sq(aria) === L['strip-go-aria'].replace('{skill}', shortOf(es, ID)), strip.slice(0, 300) + ' | ' + aria);
+    await page.click('#ho-show');
+    await page.waitForSelector('#ho-card');
+    const card = sq(await text(page, '#ho-card'));
+    ok(tag + 'the teacher\'s card keeps the long English name, never the short one', card.includes(LONG(ID)) && !card.includes(SKILL_NAME[ID]) && !card.includes(ES_SKILLS[ID].name), card.slice(0, 500));
+    // the search: a word of the long name only, then one of the short name only
+    await page.click('#view-tab-tree');
+    const hit = async (w) => { await page.fill('#te-search', w); await page.waitForTimeout(60); return page.$$eval('#te-search-list .te-search__hit', (bs) => bs.map((b) => [b.dataset.id, b.textContent])); };
+    const byLong = await hit(es ? 'variables en ambos lados' : 'variables on both sides'), byShort = await hit(es ? 'x en los dos lados' : 'x on both sides');
+    ok(tag + 'the search finds the skill by its long name and by its short one, and lists it by the short one', [byLong, byShort].every((h) => h.some((x) => x[0] === ID && sq(x[1]).indexOf(shortOf(es, ID)) === 0)), JSON.stringify([byLong, byShort]));
+    ok(tag + 'no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  for (const es of [false, true]) {
+    const { page, ctx, errors } = await newPage(browser, { query: es ? '?lang=es' : '', init: OFF }), tag = 'short names, the switch off (' + (es ? 'Spanish' : 'English') + '): ';
+    const all = await cards(page), bad = all.filter((x) => sq(x.name) !== longOf(es, x.id));
+    ok(tag + 'every card is back to the long name', all.length === 141 && bad.length === 0, JSON.stringify(bad.slice(0, 4)));
+    await treeOpen(page, ID);
+    const d = await drawer(page);
+    ok(tag + 'the drawer\'s title is the long name and there is no second line for it', sq(d.title) === longOf(es, ID) && d.full.length === 0, JSON.stringify(d).slice(0, 300));
+    await page.click('#view-tab-practice');
+    await page.click('#tab-' + PROB.topic);
+    if (!(await page.$('.problem-btn[data-id="' + PROB.id + '"]'))) await page.click('#more-practice');
+    await page.click('.problem-btn[data-id="' + PROB.id + '"]');
+    await solveOnPage(page, PROB);
+    await page.waitForSelector('#tree-strip .tree-strip__go', { state: 'attached' });
+    ok(tag + '"What you just practiced" reads the long name; no page errors', sq(await text(page, '#tree-strip')).includes(longOf(es, ID)) && errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
 }
