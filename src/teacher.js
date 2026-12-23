@@ -18,7 +18,7 @@
  * totals with the catalog's question and warm-up questions for each (src/reteach.js, window.StepCheckReteachData), and a
  * sheet to print for the board ("Warm-ups", in the student page's words) with the answers on a page of their own; while
  * it prints, the page's title and address hold no class code or key. It reads only the counts the dashboard already
- * shows. "Make a link for my class" (ideas step 2): a link to the student page that opens one skill's problems, a
+ * shows. "Make a link to a standard, a worksheet or a unit" (ideas step 2): a link to the student page that opens one skill's problems, a
  * standard's, problems by id, or the teacher's own worksheet (one problem per line, read by the engine here, in the
  * browser, so the lines it can't read are named before the link is shared), with the class code if there is one, and
  * (ideas step 5) the unit the class is on ("Unit", ?unit=). The rules of a link are src/links.js's, the lists
@@ -43,6 +43,11 @@
  * empty class leads with "No practice counted today yet" over the code and the link. "Start at problem" in "Make a link
  * to one skill" takes the place of a hand-edited &from=. The print sheets did not join the page (they need the whole
  * problem bank with its answers, which this page, open to anyone, never carries), and no list of read cards is kept.
+ * After the design review: the band's code and link are large enough for the back of the room and the band says "For your
+ * screen, not the board."; the tables are Mistakes, Problems, "How students finished"; on a phone each problem is lines;
+ * a student's card has "Clear card"; the new class's filled button is "Copy the code and key" until they are copied; the
+ * second link maker is named for what only it does; "Print sheets for a skill" is a closed fold with three steps; the
+ * page says "mistake" and "problems started"; a printed dashboard is headed "Class totals", never the class code.
  */
 (function () {
   'use strict';
@@ -299,7 +304,7 @@
   }
   function makerPanel(cls) {
     var P = state.pick;
-    // (its own name, so it reads apart from "Make a link for my class" further down: the fixer's review of version 1)
+    // (its own name, so it reads apart from the other link maker beside it: the fixer's review of version 1)
     var sec = panel('maker-title', cls ? 'Make a link to one skill for class ' + cls : 'Make a link to one skill',
       'Pick a topic and a skill; students who open the link start on its first problem.' + (cls ? '' : ' This page shows no answers.'), 3);
     sec.id = 'mk';
@@ -1345,7 +1350,7 @@
     sec.appendChild(h('div', { class: 't-box t-box--students', role: 'group', 'aria-labelledby': 't-made-students' }, h('h3', { id: 't-made-students', text: 'For students' }),
       h('div', { class: 't-join' },
         h('div', { class: 't-join__code' }, h('p', { class: 't-join__label', text: 'Class code' }), h('p', { class: 't-code t-code--band', id: 'made-code-students', text: m.code })),
-        copyField('student-link', 'Link for students', studentLink(m.code), null)),
+        joinWay(m.code, false)),
       h('p', { class: 'field-note', text: 'Students can also press “Join a class” on the student app and type the code. At home they can use the app without it.' }), warningEl()));
     sec.appendChild(h('div', { class: 'check-row' }, h('button', { type: 'button', class: 'btn', id: 'open-dashboard', onclick: function () {
       openClass(m.code, m.key, 'memory', null);
@@ -1447,17 +1452,21 @@
   // The class code at the size of the totals and the link in large letters, to read from the back of the room. The link is
   // plain words that wrap at a dot or a slash, the "?class=CODE" part kept whole, so all of it shows at any width; "Copy
   // link" copies it.
-  function joinRow() {
-    var url = studentLink(state.code), at = url.indexOf('?');
+  // (joinWay: the link's half, on the dashboard's band and on the new class's screen; filled: the band's "Copy link")
+  function joinWay(code, filled) {
+    var url = studentLink(code), at = url.indexOf('?');
     var words = h('p', { class: 't-join__link', id: 'student-link' });
     url.slice(0, at).split(/([.\/:]+)/).forEach(function (part) { if (part) { words.appendChild(document.createTextNode(part)); if (/^[.\/:]/.test(part)) words.appendChild(h('wbr')); } });
     words.appendChild(h('span', { class: 't-join__end', text: url.slice(at) }));
+    return h('div', { class: 't-join__way', role: 'group', 'aria-labelledby': 't-link-label' }, h('p', { class: 't-join__label', id: 't-link-label', text: 'Students join with the code or this link' }),
+      h('div', { class: 't-join__row' }, words, copyBtn('student-link', 'Copy link', filled, function () { return url; }, function () { if ($('student-link')) selectWords($('student-link')); })),
+      copyOff('student-link'));
+  }
+  function joinRow() {
     return h('div', { class: 't-join t-noprint', id: 't-join' },
       h('div', { class: 't-join__code' }, h('p', { class: 't-join__label', id: 't-code-label', text: 'Class code' }),
         h('p', { class: 't-code t-code--band', id: 't-class-code', text: state.code })),
-      h('div', { class: 't-join__way', role: 'group', 'aria-labelledby': 't-link-label' }, h('p', { class: 't-join__label', id: 't-link-label', text: 'Students join with the code or this link' }),
-        h('div', { class: 't-join__row' }, words, copyBtn('student-link', 'Copy link', true, function () { return studentLink(state.code); }, function () { if ($('student-link')) selectWords($('student-link')); })),
-        copyOff('student-link')));
+      joinWay(state.code, true));
   }
   // a choice of days; the last practice day's date is a part of its own, so a phone sets it on a second line
   function dayWord(p) {

@@ -10579,7 +10579,7 @@ async function fixes2026Teachers(browser) {
     await T.page.waitForSelector('#btn-make');
     await T.page.click('#btn-make');
     await T.page.waitForSelector('#private-link');
-    const privateUrl = await T.page.inputValue('#private-link'), code = /class=([A-Z0-9]+)/.exec(await T.page.inputValue('#student-link'))[1];
+    const privateUrl = await T.page.inputValue('#private-link'), code = /class=([A-Z0-9]+)/.exec(await text(T.page, '#student-link'))[1];
     for (const [problem, outcome] of [['lin-1', 'finished'], ['lin-2', 'unfinished'], ['lin-3', 'unfinished']]) {
       await fetch(base + '/api/class/event', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: code, problem: problem, outcome: outcome }) });
     }
@@ -14697,7 +14697,7 @@ async function classTotalsChecks(browser) {
   await tp.click('#btn-make');
   await tp.waitForSelector('#made-code');
   const code = (await text(tp, '#made-code')).trim();
-  const studentUrl = await tp.inputValue('#student-link');
+  const studentUrl = await text(tp, '#student-link');   // (large words that wrap, not a field, since step R9)
   const privateUrl = await tp.inputValue('#private-link');
   const key = decodeURIComponent(privateUrl.split('&k=')[1] || '');
   ok('class: a 6-character code, a student link and a private dashboard link', /^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{6}$/.test(code) &&
@@ -14955,7 +14955,7 @@ async function teacherAppChecks(browser) {
     await p.waitForSelector('#made-code');
     const made = await p.evaluate(() => ({ code: document.getElementById('made-code').textContent, key: document.getElementById('made-key').textContent, save: document.getElementById('made-save').textContent,
       priv: document.getElementById('private-link').value, privLabel: document.querySelector('label[for="private-link"]').textContent, privBtn: document.getElementById('private-link-copy').textContent,
-      privNote: document.getElementById('private-link-note').textContent, student: document.getElementById('student-link').value, url: String(location.href), focus: document.activeElement && document.activeElement.id,
+      privNote: document.getElementById('private-link-note').textContent, student: document.getElementById('student-link').textContent, url: String(location.href), focus: document.activeElement && document.activeElement.id,
       lede: document.getElementById('t-lede').textContent }));
     const code = made.code, key = made.key.replace(/\s+/g, '');
     ok('new class: the class code and the teacher key once, the key in groups of four, "Save these. You need them to sign in. We can’t show the key again."',
@@ -15389,6 +15389,7 @@ async function teacherReviewChecks(browser) {
       await p.emulateMedia({ media: 'print' });
       const pr = await p.evaluate(() => ({ t: document.body.innerText, title: document.title, day: (document.getElementById('t-paper-title') || {}).textContent }));
       ok('review 12, print: no closed "Warm-ups (3)" rows, no "updates by itself", nothing about the board; the totals, the tables and the time they are from are there', !/Warm-ups \(3\)/.test(pr.t) && !/updates by itself|not the board/.test(pr.t) && /Updated \d/.test(pr.t) && /Problems finished/.test(pr.t) && /What to reteach tomorrow/.test(pr.t), pr.t.slice(0, 500));
+      ok('review 12, print: the bars and the shares keep their fill on paper, so their numbers never stand alone', await p.evaluate(() => ['.t-bar', '.t-meter__fill'].every((s) => getComputedStyle(document.querySelector(s)).printColorAdjust === 'exact')));
       ok('review 12, print: the sheet is headed "Class totals" with the day, and the class code and the key are nowhere on the paper', /^Class totals · [A-Z][a-z]{2}, [A-Z][a-z]{2} \d+$/.test(pr.day) && pr.t.includes(pr.day) && pr.t.indexOf(W.code) < 0 && pr.t.indexOf(W.key) < 0, JSON.stringify([pr.day, pr.t.slice(0, 200)]));
       await p.emulateMedia({ media: 'screen' });
       await p.evaluate(() => { document.querySelector('.rt-warm-box').open = true; });
@@ -15401,6 +15402,17 @@ async function teacherReviewChecks(browser) {
       await p.waitForFunction(() => !!window.__p);
       const hd = await p.evaluate(() => window.__p);
       ok('review 12, print: the browser\'s own header and footer (the title and the address) hold no class code or key', hd.title.indexOf(W.code) < 0 && hd.href.indexOf(W.code) < 0 && hd.href.indexOf('#') < 0, JSON.stringify(hd));
+      await T.ctx.close();
+    }
+    // 8 in other widths: a smaller laptop, large text, a tall skill list: never a tall card beside a short one
+    for (const c of [{ tag: '1024 px', viewport: { width: 1024, height: 768 } }, { tag: '1366 px, Extra large text', xl: true }, { tag: '1280 px, letters 8% wider', viewport: { width: 1280, height: 720 }, css: WIDE }]) {
+      const T = await dash(W, c), off = [];
+      for (const pick of [null, '#t-unit-linear-equations', '#t-skill-lin-distribute']) {
+        if (pick) { await T.page.click(pick); await T.page.waitForFunction((s) => { const e = document.querySelector(s); return !!e && e.getAttribute('aria-pressed') === 'true'; }, pick); }
+        const x = await T.page.evaluate(() => { const a = document.getElementById('mk').getBoundingClientRect(), b = document.getElementById('lk').getBoundingClientRect(); return { beside: b.top < a.bottom, gap: Math.round(Math.abs(a.bottom - b.bottom)), side: document.documentElement.scrollWidth - innerWidth }; });
+        if ((x.beside && x.gap > 110) || x.side > 0) off.push([pick, x]);
+      }
+      ok('review 8 (' + c.tag + '): with nothing picked, a topic picked and a skill picked, the two cards are under one another or end near each other; no page scroll sideways', off.length === 0, JSON.stringify(off));
       await T.ctx.close();
     }
     // 4 on a phone: the same order
@@ -15668,7 +15680,7 @@ async function teacherLookChecks(browser) {
           '#t-links-title', '#maker-title', '#mk .t-sub', '#lk-print summary', '.mk-label', '#t-unit .mk-pick', '#lk-title', '.lk-kinds legend', '.lk-kind label', '#cc-title', '.cc-intro', '#use-title', '#t-foot-line', '#t-foot-more summary']);
         await C.page.click('#btn-make');
         await C.page.waitForSelector('#made-code');
-        const c1 = await contrastOf(C.page, ['#made-title', '#t-made-only', '.t-cred dt', '#made-code', '#made-key', '#made-save', '.t-keep .field-note', '#made-copy', 'label[for="private-link"]', '#private-link', '#private-link-note', '#t-made-students', '#made-code-students', 'label[for="student-link"]', '#student-link', '.t-box--students > .field-note', '#open-dashboard']);
+        const c1 = await contrastOf(C.page, ['#made-title', '#t-made-only', '.t-cred dt', '#made-code', '#made-key', '#made-save', '.t-keep .field-note', '#made-copy', 'label[for="private-link"]', '#private-link', '#private-link-note', '#t-made-students', '#made-code-students', '#t-link-label', '#student-link', '#student-link-copy', '.t-box--students > .field-note', '#open-dashboard']);
         const low = c0.concat(c1).filter((x) => x.c === null || x.c < 4.5);
         ok('teacher look (' + (dark ? 'dark' : 'light') + '): on the sign-in screen and the new class\'s screen every kind of text reads at 4.5:1 or more on what is behind it, the teacher\'s tinted box too (' + (c0.length + c1.length) + ' places)', low.length === 0, JSON.stringify(low));
         errors.push(...C.errors);
@@ -16598,6 +16610,7 @@ async function pacingChecks(browser) {
       await tp.waitForSelector('#lk-error');
       ok('maker: "Problems from the app" with none pasted and a unit: its own line, no link', (await text(tp, '#lk-error')) === 'Paste at least one problem id or link first.' && !(await tp.$('#lk-link')), await text(tp, '#lk-error'));
       await tp.check('#lk-kind-skill');
+      await tp.selectOption('#lk-skill', '');
       await tp.click('#lk-make');
       await tp.waitForSelector('#lk-error');
       ok('maker: "One skill" with none picked, even with a unit: "Pick a skill first.", no link', (await text(tp, '#lk-error')) === 'Pick a skill first.' && !(await tp.$('#lk-link')), await text(tp, '#lk-error'));

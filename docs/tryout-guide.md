@@ -42,14 +42,13 @@ keep it private). The class code counts problems for the whole class. It never h
 
 ### 3. Make the week's link
 
-Sign in to your class in the Teacher app (or open `dist/teacher.html` with no server) and go to **Make a link for my
-class**, under **More tools**, **Links for students** (on a laptop it is the right one of the two link makers). It is
-not on the screen that shows a new class code.
+Sign in to your class in the Teacher app (or open `dist/teacher.html` with no server) and go to **Make a link to a
+standard, a worksheet or a unit**, under **Links for students** (on a laptop it is the right one of the two link
+makers). It is not on the screen that shows a new class code.
 
 1. Check that your class code is in **Class code (optional)**. On your dashboard it is there already.
-2. Pick the unit you are teaching in **Unit (optional)**. This is the pacing link. Each student's "Today's session"
-   then picks skills from that unit, or the skills that lead into it first. Leave the kind on **One skill** with no
-   skill picked: the link then only sets the unit.
+2. Under **What the link opens**, choose **A unit only** and pick the unit you are teaching. This is the pacing link.
+   Each student's "Today's session" then picks skills from that unit, or the skills that lead into it first.
 3. Press **Make the link**, then **Copy link**. Post it where students will find it, like your class page or class
    chat.
 
@@ -57,7 +56,8 @@ not on the screen that shows a new class code.
 and the dashboard and "What to reteach tomorrow" read those counts. For your own devices (steps 4 to 6, and Day 3),
 make one more link the same way with **Class code (optional)** left empty, or press **Leave class** on the page.
 
-For Day 4 you need a second link with your own problems. Pick **My own worksheet** and type one problem per line, as
+For Day 4 you need a second link with your own problems. Choose **My own worksheet**, pick the unit in **Unit
+(optional)**, and type one problem per line, as
 on the board ("Solve 3x + 5 = 20"), up to 12. The checker names any line it can't read before you share. Keep the
 class code and the unit in this link too.
 
@@ -68,8 +68,10 @@ On your own device, open the student page (your link with no class code) with `?
 
 ### 5. Print the week's sheets
 
-Make a **One skill** link for the skill you want on paper, with **Class code (optional)** left empty, open it with
-`&teacher=1` added at the end, and turn on the teacher view. Its first problem is on the sheet. Then, in the teacher view:
+In the Teacher app, open **Print sheets for a skill** (under the two link makers) and follow its three steps: pick the
+skill in **Make a link to one skill** and press **Open it as a student**; in the new tab, add `&teacher=1` at the end of
+the address and press Enter; turn on the teacher view in "For teachers" at the bottom. That tab has no class code, so
+nothing you do there is counted. Its first problem is on the sheet. Then, in the teacher view:
 
 - the **Print** row: **Print fresh problems of this skill** (six problems), or **Fresh problems with the answer key**;
 - the **More to print** row: **Print an exit ticket** (three short problems, printed twice on one page to cut in half)
@@ -179,7 +181,7 @@ Sign in to your class in the Teacher app. **Plan the next class** is on the dash
 laptop it is on the right, on a phone under the tables. In it, **What to reteach tomorrow** shows the three
 mistakes that came up most in the last 7 days. Each has one question to ask the class and three warm-ups, easiest first
 (open **Warm-ups (3)**). **Print for the board** prints them for Monday; the answers come last, on a page of their own.
-With fewer than 5 slips in the week, the box says so in one line. Under it, **Make a warm-up link** gives a link to
+With fewer than 5 mistakes in the week, the box says so in one line. Under it, **Make a warm-up link** gives a link to
 three fresh problems for the start of the next class, picked from the last day with practice.
 
 ### Card codes
@@ -188,7 +190,7 @@ Type each card code into **Read a card code** on `/teacher` (on your dashboard i
 the one at the end of your teacher view). The student's card
 comes back: problems finished alone and with help, the skill that needs you most, and mistakes that came up twice or
 more. Capitals, spaces and dashes don't matter. If a character is off, the box says so: ask the student to read it
-again, one letter at a time. Write down, by slip number, the "Needs you most" skill and anything that "came up twice or
+again, one letter at a time. Press **Clear card** when you are done with a card. Write down, by slip number, the "Needs you most" skill and anything that "came up twice or
 more". Compare a student's Day 2 and Day 5 cards.
 
 ### What to collect

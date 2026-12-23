@@ -755,13 +755,13 @@ are in `src/teacher.css`, scoped to `.page--teacher` (the student page's are sco
 one page never moves the other. `src/teacher.css` declares no color of its own.
 
 - **The bar.** The night top bar, edge to edge: the app's name small, then the page's name in the heading face at
-  22 px ("Teacher app", or "Class K7M2QX" on a dashboard), then the two tools at the right ("Student app", "Sign
-  out"). On a phone the page's name takes a row of its own under the tools.
+  22 px ("Teacher app"; on a dashboard "Class K7M2QX" at 18 px, because the band under it shows the code large), then
+  the two tools at the right ("Student app", "Sign out"). On a phone the page's name takes a row of its own under the tools.
 - **Cards.** Every panel is the sheet on the desk: an `--edge` border, 22 px corners, `--shadow-1`, 24 px padding
   (16 px on a phone). A box inside a card has a plain `--rule` edge; a box that is only for the teacher (the key, the
   answers, a private link) and a student's card read from a code sit on the teacher's tint, `--teacher-soft`.
-- **One filled button on a screen:** "Sign in" on the first screen, "Open my dashboard" on the new class's screen,
-  "Copy link" on a dashboard. Every other action is outlined (`.btn--ghost`) or a quiet link (`.btn--quiet`). "Delete
+- **One filled button on a screen:** "Sign in" on the first screen; on the new class's screen "Copy the code and key"
+  until they are copied, then "Open my dashboard"; "Copy link" on a dashboard. Every other action is outlined (`.btn--ghost`) or a quiet link (`.btn--quiet`). "Delete
   all class data" is outlined in the reading ink and its "Yes, delete everything" is filled in it: Trail has no red,
   amber means "look again" and nothing else, and the go violet means "this is the next thing to do".
 - **Choices.** The days to show, a topic and a skill are pills with a 1 px `--rule-strong` edge; the chosen one has a
@@ -769,16 +769,31 @@ one page never moves the other. `src/teacher.css` declares no color of its own.
 - **Headings.** The page's name is the h1. A section is an h2 at 22 px, a part of a section an h3 at 18 px ("What to
   reteach tomorrow" and "A warm-up for the next class" in "Plan the next class"; the two link makers in "Links for
   students"), a mistake in the reteach list an h4 at 16 px. No level is skipped.
-- **The dashboard.** One compact band (the class code in the math face at 30 px with `slashed-zero`, the students'
-  link with the filled "Copy link", then the days) and, right under it in every state, the totals in one full-width
+- **The dashboard.** One compact band, read from the back of the room: the class code in the math face at the display
+  size of the totals with `slashed-zero`; the students' link at 22 px (16 px on a phone) as plain words in a box as wide
+  as they are, 560 px at most, wrapping at a dot or a slash with "?class=CODE" kept whole; the filled "Copy link"; then
+  the days, with "Updated …" and "For your screen, not the board." small at the right. And, right under it in every state, the totals in one full-width
   row: each number in the heading face at the display size with its words beside it (under it on a phone). Then, in
   the page's order, "Read a card code", the tables of the days shown and "Plan the next class". From 64rem the tables
   are the left column and the two tools the right one (22rem; from 80rem 440 px, like the student page's right
-  column); each column runs on by itself. On a phone the four choices of days are two rows of two. With nothing counted, the band leads with that in words and the two tools sit side by side.
+  column); each column runs on by itself. On a phone the choices of days fill their rows, and the last practice
+  day is two set lines (its name, its date) with the tick in a place of its own. With nothing counted, the band leads with that in words and the two tools sit side by side.
+- **The Problems table** follows the width of its own card (`@container problems`): under 44rem the share column steps
+  aside; under 32rem each problem is lines: its name in bold, "3 finished · 1 not finished yet", the meter with its
+  number, then "Came up most: …" when there is one. No table scrolls sideways at any width.
+- **Folds.** One disclosure mark on the page, the student page's drawn triangle; a closed fold that is a card of its own
+  has the same room above and below its line. **Unticked boxes and radio buttons** are the sheet with a 2 px
+  `--rule-strong` edge, in light and dark. "Needs you most" on a student's card is a plain box with that edge: the go
+  fill is a chosen button's.
+- **The two link makers** sit side by side from 75rem, 2 to 3, the second with its fields in two columns, so they end
+  near each other; with a topic picked the first takes the row and its problems and its link sit side by side.
+- **Paper.** Headed "Class totals" with the day, never the class code; the totals and the tables; no controls, no closed
+  folds, nothing about the screen.
 - **Charts.** A bar that counts mistakes is the quiet grey-violet (`--neutral`): a count of mistakes is neither
   "done" nor "look again". The share-finished meter is green (`--ok`) and always has its number beside it.
-- **The foot.** The note about who should see the screen, then one line and a closed fold with the rest.
-- Checked in the browser by `E2E_ONLY=teacher-look` (one filled button on every screen, the band and the totals row
+- **The foot.** One sentence or two, said once: on a dashboard who should see the screen and what is kept; on the other
+  screens what is kept. Then a closed fold with the rest.
+- Checked in the browser by `E2E_ONLY=teacher-app` (each fix of the design review) and `E2E_ONLY=teacher-look` (one filled button on every screen, the band and the totals row
   at 1366, 1024 and 390 px, heading levels and sizes, 44 px targets, 4.5:1 text in light and dark, 320 px with letters
   8% wider, Extra large text).
 

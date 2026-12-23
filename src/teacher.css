@@ -134,11 +134,10 @@
 .t-join { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3) var(--space-6); align-items: start; }
 @media (min-width: 40rem) { .t-join { grid-template-columns: auto minmax(0, 1fr); } }
 .t-join__code, .t-join__way { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
-.t-join__label, .t-join .t-field label { font-size: var(--t-xs); font-weight: 700; color: var(--ink-2); }
+.t-join__label { font-size: var(--t-xs); font-weight: 700; color: var(--ink-2); }
 .t-code--band { white-space: nowrap; }
 /* (the link's row is as tall as the code beside it, so the two labels and the two lines each sit level) */
-.t-join__row, .t-join .t-field .custom-row { min-height: calc(var(--t-display) * 1.1); align-items: center; align-content: center; }
-.t-join__row { display: flex; gap: var(--space-3); min-width: 0; }
+.t-join__row { display: flex; align-items: center; gap: var(--space-3); min-width: 0; min-height: calc(var(--t-display) * 1.1); }
 .t-join__row .btn { flex: none; }
 .t-join__link { flex: 0 1 auto; min-width: 0; max-width: 35rem; box-sizing: border-box; padding: var(--space-2) var(--space-3); border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); background: var(--sheet-2);
   color: var(--ink); font-size: var(--t-lg); font-weight: 600; font-variant-numeric: slashed-zero; line-height: 1.3; overflow-wrap: anywhere; user-select: all; }
@@ -146,9 +145,8 @@
 .t-copy-off:empty { display: none; }
 .t-copy-off { color: var(--ink); }
 @media (max-width: 40rem) {
-  .t-join__row { flex-direction: column; align-items: stretch; gap: var(--space-2); }
+  .t-join__row { flex-direction: column; align-items: stretch; gap: var(--space-2); min-height: 0; }
   .t-join__link { font-size: var(--t-sm); }
-  .t-join__row, .t-join .t-field .custom-row { min-height: 0; }
 }
 /* the days, then Refresh and Pause, then when the totals are from and who should see them */
 .t-filter { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); border-top: 1px solid var(--rule); padding-top: var(--space-3); }
@@ -323,11 +321,12 @@
 /* ---------------------------------------------------------------- the other tools: "Links for students" and what follows */
 .t-more { display: flex; flex-direction: column; gap: var(--gap-3); margin-top: var(--space-5); padding-top: var(--space-5); border-top: 1px solid var(--edge); min-width: 0; }
 .t-links-group { display: flex; flex-direction: column; gap: var(--gap-2); min-width: 0; }
-/* the two link makers: one under the other; from 75rem side by side, the second one wider with its fields in two columns,
+/* the two link makers: one under the other; from 75rem (of their own width, so large text counts) side by side, the second one wider with its fields in two columns,
    so the two cards end near each other. With a topic picked the first one takes the whole row (its lists get long) and
    the other sits under it: no tall card beside a short one, whatever is picked. */
 .t-links-pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap-3); align-items: start; min-width: 0; }
-@media (min-width: 75rem) {
+.t-links-group { container: links / inline-size; }
+@container links (min-width: 75rem) {
   .t-links-pair { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
   .t-links-pair:has(> .is-picking) { grid-template-columns: minmax(0, 1fr); }
 }
@@ -436,6 +435,8 @@
   .page--teacher.is-dash .foot { display: none; }
   .t-cols > * + *, .t-data > * + * { margin-top: var(--gap-2); }
   .t-table tbody tr, .rt-item, .t-tile { break-inside: avoid; }
+  /* a browser leaves fills out of a print: the bars and the shares keep theirs, or their numbers stand alone */
+  .t-bar, .t-meter, .t-meter__fill { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 @media print {
   body.t-printing .page > *:not(.t-print) { display: none !important; }
