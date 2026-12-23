@@ -19016,9 +19016,9 @@ async function lookDisplayChecks(browser) {
       await isOpen(page) && v.title === STR.en['dp-title'] && v.close.trim() === STR.en['dp-close'] && v.note === STR.en['dp-note'] && v.groups.map((g) => g.g).join() === 'accent,theme,text,sound' &&
       v.groups.every((g) => g.legend === STR.en['dp-' + g.g] && g.opts.length >= 2 && g.opts.every((o) => o.type === 'radio' && o.name === 'dp-' + g.g && o.words === STR.en['dp-' + g.g + '-' + o.c] && o.h >= 44 && o.w >= 44)), JSON.stringify(v));
     const acc = v.groups[0];
-    ok('look-display: the five accents in the config\'s order, each a color dot (aria-hidden) and its name in words; teal, the device, default and sound on are checked',
+    ok('look-display: the five accents in the config\'s order, each a color dot (aria-hidden) and its name in words; teal, the device, default and sound off are checked (sound starts off since step Q10, on before)',
       acc.opts.map((o) => o.c).join() === DC.accent.choices.join() && acc.opts.every((o) => o.dot && o.dotHidden) && new Set(acc.opts.map((o) => o.dot)).size === 5 &&
-      v.groups.map((g) => g.opts.filter((o) => o.checked).map((o) => o.c).join()).join() === 'teal,device,default,on', JSON.stringify(v.groups.map((g) => g.opts.map((o) => o.c + (o.checked ? '*' : '')))));
+      v.groups.map((g) => g.opts.filter((o) => o.checked).map((o) => o.c).join()).join() === 'teal,device,default,off', JSON.stringify(v.groups.map((g) => g.opts.map((o) => o.c + (o.checked ? '*' : '')))));
     ok('look-display: the checked choice shows a check icon AND a 2 px edge and bold words; the others have neither (never color alone)',
       v.groups.every((g) => g.opts.every((o) => o.checked ? o.check && o.edge === 2 && o.bold : !o.check && o.edge === 1 && !o.bold)), JSON.stringify(v.groups.map((g) => g.opts.map((o) => [o.c, o.check, o.edge, o.bold]))));
     // each pen: the attribute and the colour of the student's own line. (Changed on purpose in step R1, "Trail": a pen
