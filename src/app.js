@@ -8296,7 +8296,7 @@
   // One exception, the owner's rule until the done rule changes: when explaining a step is the only thing the problem's
   // skill still lacks, the box opens by itself with one line that says so, on a one-line solve too, and what is asked
   // for comes first. While the work is edited, flagged or not finished the box is away.
-  var MORE = { key: null, open: false, need: false };
+  var MORE = { key: null, open: false, need: false, asked: false };
   function solvedNow() { var r = state.result; return !!r && !!r.ok && r.state === 'complete' && !state.stale; }
   function moreLong(r) { return nmLineIdx(r).length >= (((NXC || {}).more || {}).minLines || 1); }
   // explaining a step is the last thing left for the problem's skill (the tree note's old rule: ideas step 9 review)
@@ -8314,20 +8314,23 @@
     if (!box || !body) return null;
     body.setAttribute('aria-live', feedbackLiveValue());
     clear(body);
-    var on = bandOn() && solvedNow(), need = on && explainHere(r) && explainLeft();
+    var on = bandOn() && solvedNow(), need = on && explainHere(r) && explainLeft(), key = problemKey(), fresh = MORE.key !== key;
+    if (fresh || !on) { MORE.key = on ? key : null; MORE.open = MORE.need = MORE.asked = false; }
+    // asked for by the exception: the explaining stays first in the box for this work, so after "Done explaining" its
+    // words ("Thanks for explaining …") and the focus are where the student was
+    if (need) MORE.asked = true;
     line.hidden = !need;
     line.textContent = need ? t('more-need') : '';
     if (on) {
-      if (need) renderExplain(body, r);
+      if (MORE.asked) renderExplain(body, r);
       if (moreLong(r)) {
         nmOfferBox(body, r);
-        if (!need && explainHere(r)) renderExplain(body, r);
+        if (!MORE.asked && explainHere(r)) renderExplain(body, r);
       }
     }
-    var show = on && (!!body.firstChild || !!$('tree-strip').firstChild), key = problemKey();
-    if (!show) { box.hidden = true; if (!on) { MORE.open = box.open = false; MORE.need = false; } return body; }
-    if (MORE.key !== key) { MORE.key = key; MORE.open = false; MORE.need = false; }
-    else if (!box.hidden) MORE.open = box.open;   // (as it is now: its toggle event may not have run yet)
+    var show = on && (!!body.firstChild || !!$('tree-strip').firstChild);
+    if (!show) { box.hidden = true; if (!on) box.open = false; return body; }
+    if (!fresh && !box.hidden) MORE.open = box.open;   // (as it is now: its toggle event may not have run yet)
     if (need && !MORE.need) MORE.open = true;
     MORE.need = need;
     box.hidden = false;
@@ -14237,7 +14240,7 @@
     showView('practice');
     renderFeedback();
     var b = $('nm-open'), mf = $('more-fold');
-    if (b && mf) mf.open = MORE.open = true;   // (the button she pressed is in "More for this problem")
+    if (b && mf) mf.open = MORE.open = true;   // (the button the student pressed is in "More for this problem")
     if (b) { b.focus(); b.scrollIntoView({ block: 'center' }); }
   }
   // the student's own terms when a step put like terms together ("3x and 5x"), read exactly with StepCheck.terms; null
