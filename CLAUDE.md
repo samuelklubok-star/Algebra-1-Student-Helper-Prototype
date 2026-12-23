@@ -536,14 +536,18 @@ this one describes the layout at more length, file by file. If they disagree, th
   (3) A check-up question's focus is in `#qc-answer`, whose description is the whole screen in order (`qc-end-note`,
   `qc-head`, `qc-problem`, `qc-prompt`): put a new line of that screen in it too. Cards keep the focus on their heading.
   (4) After the student's own Check with every line right and more to do, `nextLineFor(r)` puts the empty next line there
-  (not on the core page, and not while the picture helper is open), `nextLineFocus(i)` gives it the focus with the card in the same window, and `nextLineWords(r)` says
-  `incomplete-next`, or `incomplete-line` and what the engine says is missing. An empty line is no change to the work:
-  `lastWritten()` is the line everything else goes by (`marginRow`).
+  (not on the core page, and not while the picture helper is open), `nextLineFocus(i)` gives it the focus with the card in
+  the same window, and `nextLineWords(r)` says `incomplete-next`, or `incomplete-line` and what the engine says is missing. An empty line is no change to the work:
+  `lastWritten()` is the line everything else goes by (`marginRow`). On a session's last question `ssExitCheck` adds the
+  line too when the work is right and not finished; the focus stays on the note that says so and nothing is marked.
   (5) `ownNote(P, text)`: `ownShape` tells a story (`own.storyWords` words, no math) and "find x: …" from a slip in the
   math; only the first two get the fixed notes `own-note-story` / `own-note-verb`. (6) `placeholder-word` says "The story
-  as math, with {v}". (7) `session.plainFirst` (`src/steps-config.js`): `src/session.js` `plan()` asks a skill's plain
-  problems before its stories, the Finish problem too when a plain one is long enough. Tested by `test/session.js`,
-  `test/visuals.js` and `test/e2e.js` (`E2E_ONLY=dead-ends`, `open-only`, `quick`, `own`), all on the page as it ships.
+  as math, with {v}"; on a phone (`narrowSheet`) `placeholder-word-short`, so the letter is never cut off.
+  (7) `session.plainFirst` (`src/steps-config.js`): `src/session.js` `plan()` asks a skill's plain problems before its stories, the Finish problem too when a plain one is long enough. Tested by `test/session.js`,
+  `test/visuals.js` and `test/e2e.js` (`E2E_ONLY=dead-ends`, `open-only`, `quick`, `own`, and the walk with no opt-out in `trail`).
+- `scripts/live-page.js` – the page to publish at the live link: `dist/algebra-step-checker.html` with the outer HTML around
+  it (`wrap()`), written to a file outside the repository. Node only; it publishes nothing. The steps are in
+  `docs/handoff.md`, "How the live page is published". Tested by `test/build.js`.
 - `src/unlock.js` – the unlock check for a locked skill (small steps, part 2, section 6): `plan(cat, state, id, {items, used,
   problems})` (the target, then its prerequisites not done, nearest first; questions from the check-up item pool, the keys
   asked skipped on a retake), `next()`, `question()`, `answer()`, `stop()`, `result()` (passed when every target question
@@ -1924,7 +1928,7 @@ this one describes the layout at more length, file by file. If they disagree, th
   the same solves inside and outside a session giving the same save code, XP, teacher rows and five-field class
   messages, Spanish, 320 px, dark, forced colors, nothing stored or sent).
 - `test/aria/`, screen readers (six improvements, Part 4, item 7b; `test/e2e.js` section 4ac, `E2E_ONLY=aria`, about 15
-  seconds): 27 YAML files (step R5 added `1-solved`, the solved band, and `6-session-closing`; step R6 the notes at the top of a session's sheet, `6-session-practice-note` and `6-session-one-more-notes`; step R7 added `3-you-are-here`, the strip over the map, and recorded flow 3 again), one per snapshot, named for its flow (1 type a problem and check it, 2 the hint ladder, 3 the
+  seconds): 28 YAML files (step Q1 added `1-so-far`, the empty next line after "So far, so good"; step R5 added `1-solved`, the solved band, and `6-session-closing`; step R6 the notes at the top of a session's sheet, `6-session-practice-note` and `6-session-one-more-notes`; step R7 added `3-you-are-here`, the strip over the map, and recorded flow 3 again), one per snapshot, named for its flow (1 type a problem and check it, 2 the hint ladder, 3 the
   tree's world map and one region, 4 a quick check-up card and its question, 5 "Find the mistake", 6 "Today's
   session", 7 a Regents-format question, 8 the teacher's card). Each is `locator.ariaSnapshot()` of the smallest region
   that holds the flow (plain Playwright; no `@playwright/test`), on a page with a fixed run of random numbers and a
