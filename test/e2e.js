@@ -30802,8 +30802,10 @@ async function shippedChecks(browser) {
     for (let i = 0; i < 12 && (await page.getAttribute('#ss-step-title', 'data-step')) !== 'exit'; i++) {
       if (await vis('#ss-next-fb')) await page.click('#ss-next-fb'); else { await toSheet(); await moreClick(page, '#ss-next'); }
       await settle(page);
-      const o1 = await stop('problem ' + (i + 2) + ' as it opens', (await vis('#ask-pick-title')) ? 0 : 1);
-      if (await vis('#ask-words')) ok(N + ': problem ' + (i + 2) + ' is a story: no coach\'s card while its asking steps hold the sheet back', o1.card === '', o1.card);
+      await stop('problem ' + (i + 2) + ' as it opens', (await vis('#ask-pick-title')) ? 0 : 1);
+      // (what can be read there: the page's quiet card is in the document and not on screen until the sheet opens)
+      const said = await page.evaluate(() => document.getElementById('feedback-body').innerText.trim());
+      if (await vis('#ask-words')) ok(N + ': problem ' + (i + 2) + ' is a story: no coach\'s card while its asking steps hold the sheet back', said === '', said);
     }
     await toSheet();
     const ex = byId[await page.getAttribute('#ss-step-title', 'data-key')], last = ex.solution.length - 1;
@@ -30890,8 +30892,9 @@ async function shippedChecks(browser) {
     await ctx.close(); await two.ctx.close();
   }
   // Extra large text on a phone: the first card's third answer is in the window, or cut where it can be seen; an equation is whole
+  // (step Q1: STORY_FIRST, for the sheet that opens after "What is it asking?")
   for (const lang of ['en', 'es']) {
-    const { page, ctx } = await newPage(browser, Object.assign({}, SHIPPED, first(lang), { viewport: { width: 390, height: 844 } }));
+    const { page, ctx } = await newPage(browser, Object.assign({}, SHIPPED, first(lang), { viewport: { width: 390, height: 844 }, init: STORY_FIRST + SHIPPED.init }));
     await page.waitForSelector('#qc-can');
     await page.click('#display-toggle'); await page.waitForSelector('#dp-text-xl, [name="dp-text"][value="xl"]', { state: 'attached' });
     await page.evaluate(() => { const r = document.querySelector('#dp-text-xl, [name="dp-text"][value="xl"]'); r.click(); });
