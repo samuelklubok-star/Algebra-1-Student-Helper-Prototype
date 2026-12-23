@@ -3,7 +3,7 @@
  * failure, so one run says which files pass and which do not. The order matters: test/run.js writes
  * test/REPORT.md, and test/size.js and test/build.js read dist/ (run `npm run build` first).
  * Not in the list: test/cases.js, test/terms-check.js and test/quick-sim.js (helpers the tests load) and
- * test/e2e.js (the browser suite, `npm run check`).
+ * test/e2e.js (the browser suite, `npm run check`), test/check.js and test/e2e-part.js (they run both, in parts).
  * Prints one line per file (its time and exit code) and a summary with the first failure on top; exits 1
  * when any file failed. `node test/all.js find steps` runs only the files whose path holds one of the words.
  */
@@ -18,7 +18,7 @@ var FILES = [
   'test/savecode.js', 'test/cardcode.js', 'test/game.js', 'test/regents.js', 'test/regents-items.js', 'test/pilot.js', 'test/locate.js', 'test/messy.js', 'test/answer-only.js',
   'test/warmups.js', 'test/steps.js', 'test/celebrate-move.js', 'test/which.js', 'test/find.js', 'test/lost.js', 'test/review.js', 'test/session.js', 'test/learn.js',
   'test/speak.js', 'test/links.js', 'test/printpack.js', 'test/reteach.js', 'test/brief.js', 'test/readability.js', 'test/glossary.js', 'test/visuals.js', 'test/examples.js', 'test/content.js', 'test/wording.js', 'test/hint-words.js',
-  'test/look-pieces.js', 'test/tokens.js', 'test/size.js', 'test/build.js', 'test/selfhost.js', 'test/coach-eval.js', 'test/server.js', 'test/warmup.js'
+  'test/look-pieces.js', 'test/tokens.js', 'test/size.js', 'test/build.js', 'test/selfhost.js', 'test/coach-eval.js', 'test/server.js', 'test/warmup.js', 'test/check-selftest.js'
 ];
 
 function secs(ms) { return (ms / 1000).toFixed(1) + ' s'; }
