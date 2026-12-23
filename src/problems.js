@@ -494,6 +494,12 @@
     { id: 'inverse-inside-side', label: 'Took a term away inside one side instead of combining', skill: 'lin-combine-first', errorType: 'conceptual',
       question: 'Are the two x-terms on the same side of the equals sign? If they are, putting them together only rewrites that side.',
       nudge: 'In {n}, one side lost a term; the other did not. Put the like terms on that side together instead.' },
+    // Step Q3 (help-1): the plain numbers of one side put together to another total, the letter terms right and the
+    // other side as it was (4x − 4 − 2x − 6 = 0 as 2x − 2 = 0). An equation's slip in combining: its home is combining
+    // first. The words point at the numbers and their signs and never say the total.
+    { id: 'combine-numbers', label: 'Got a different total for the plain numbers on one side', skill: 'lin-combine-first', errorType: 'computational',
+      question: 'Find the numbers with no letter on one side of {p}. What do they add up to, each with its sign?',
+      nudge: 'In {n}, one side’s plain numbers have a new total. Add the plain numbers of {p} again, each with its sign.' },
     // slope from two points (A3, plan item 7): (y2 − y1)/(x2 − x1) worked upside down, or the change in y left alone.
     // Kept ahead of 'other', which stays the last entry (mistakeById falls back to it).
     { id: 'slope-flipped', label: 'Put the change in x over the change in y', skill: 'linf-slope-points', errorType: 'conceptual',
@@ -689,6 +695,7 @@
     'added-across': 'add-across-fractions',
     'no-reciprocal': 'fraction-divide-flip',
     'inverse-inside-side': 'inverse-inside-side',
+    'combine-numbers': 'combine-numbers',
     'slope-flipped': 'slope-flipped',
     'rate-ignores-x-step': 'rate-ignores-x-step',
     'variable-canceled-to-zero': 'variable-canceled-to-zero',

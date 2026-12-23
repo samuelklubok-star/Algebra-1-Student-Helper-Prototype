@@ -13,14 +13,14 @@ average of each kind of text (weighted by words) to grade 6 or below, in both la
 | checker messages | Spanish | 155 | 2437 | 2.7 | 0 |
 | glossary | English | 96 | 1232 | 2.6 | 0 |
 | glossary | Spanish | 96 | 1214 | 1.4 | 0 |
-| hints | English | 168 | 2661 | 1.4 | 0 |
-| hints | Spanish | 168 | 2481 | 1.5 | 0 |
+| hints | English | 170 | 2704 | 1.4 | 0 |
+| hints | Spanish | 170 | 2518 | 1.5 | 0 |
 | learn lines | English | 141 | 4253 | 2.1 | 0 |
 | learn lines | Spanish | 141 | 4224 | 2.2 | 0 |
 | moves said another way | English | 30 | 629 | 1.6 | 0 |
 | moves said another way | Spanish | 30 | 615 | 2.3 | 0 |
-| page words | English | 2320 | 16193 | 1.1 | 0 |
-| page words | Spanish | 2320 | 16123 | 1.6 | 0 |
+| page words | English | 2338 | 16231 | 1.1 | 0 |
+| page words | Spanish | 2338 | 16167 | 1.6 | 0 |
 | stories (Regents practice) | English | 422 | 6108 | 1.5 | 0 |
 | stories (Regents practice) | Spanish | 422 | 6069 | 1.6 | 0 |
 | stories (check-up) | English | 197 | 4659 | 1.4 | 0 |

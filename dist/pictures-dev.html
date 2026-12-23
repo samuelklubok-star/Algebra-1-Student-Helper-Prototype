@@ -2539,6 +2539,8 @@ a { color: var(--go-ink); }
 .page--app .here__kicker { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--t-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--here-ink); }
 .page--app .here__icon { display: inline-grid; flex: none; color: var(--here); }
 .page--app .here__icon svg { width: 1.1rem; height: 1.1rem; }
+.page--app #here[data-here="false"] .here__kicker { color: var(--ink-2); }
+.page--app #here[data-here="false"] .here__icon { color: var(--go-ink); }
 .page--app .here__skill { margin: var(--space-1) 0 0; font-family: var(--font-heading); font-weight: 700; font-size: var(--t-lg); line-height: 1.2; letter-spacing: -.01em; color: var(--ink); text-wrap: balance; }
 .page--app .pips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: var(--space-2) 0 0; font-size: var(--t-xs); font-weight: 700; color: var(--ink-2); }
 .page--app .pips__pip { flex: none; width: 1.375rem; height: .625rem; border-radius: .3125rem; border: 2px solid var(--rule-strong); }
@@ -7022,6 +7024,62 @@ html { scrollbar-gutter: stable; }
     return out;
   }
 
+  // Step Q3 (help-1). Two lines that are each one equation or inequality in one letter, side by side as polynomials:
+  // { a, b, pa, pb } (the two chains and their sides' coefficients), or null when either line is something else (a
+  // special answer, a compound inequality, a system's line, a side that is no polynomial, several letters: a formula's
+  // letters all take one value in evalAt, so its sides can't be told apart here).
+  function sidePairs(prev, W) {
+    if (!prev || !W || prev.kind !== 'statement' || W.kind !== 'statement' || prev.special || W.special) return null;
+    if (prev.parts.length !== 1 || W.parts.length !== 1) return null;
+    var a = prev.parts[0], b = W.parts[0];
+    if (a.sides.length !== 2 || b.sides.length !== 2 || a.ops.length !== 1 || b.ops.length !== 1) return null;
+    if (unionVars(a.sides.concat(b.sides)).length !== 1) return null;
+    var pa = a.sides.map(exprPoly), pb = b.sides.map(exprPoly);
+    if (!pa[0] || !pa[1] || !pb[0] || !pb[1]) return null;
+    return { a: a, b: b, pa: pa, pb: pb };
+  }
+  function samePoly(u, v) {
+    for (var q = 0; q < Math.max(u.length, v.length); q++) if (!near(u[q] || 0, v[q] || 0, 1e-9)) return false;
+    return true;
+  }
+  // One whole side of the line is worth what a side of the line before is worth (the same side, or the other one when
+  // the sides of an equation were swapped): no term was added to it or taken from it, so no term changed sides.
+  function sideKept(prev, W) {
+    var Q = sidePairs(prev, W);
+    if (!Q) return false;
+    var eq = Q.a.ops[0] === '=' && Q.b.ops[0] === '=';
+    for (var i = 0; i < 2; i++) for (var j = 0; j < 2; j++) {
+      if (i !== j && !eq) continue;
+      if (samePoly(Q.pa[i], Q.pb[j])) return true;
+    }
+    return false;
+  }
+  // The plain numbers of one side put together to another total (4x − 4 − 2x − 6 = 0 as 2x − 2 = 0): the same symbol
+  // between the sides, one side as it was, and on the other side every letter term still adds up to what the line
+  // before has while the plain numbers do not. That side of the line before is written with no parentheses and with
+  // two or more plain-number terms, so there was something to put together: one number copied with another sign
+  // (3 = −5 + b as 3 = 5 + b), a product worked out (−4(4) as 16) and a slip in opening parentheses are not this slip,
+  // and neither is a side that lost its numbers altogether (3x + 5 + 4 = 20 as 3x = 20: dropped, not totaled).
+  // The sides of an equation may be swapped. True or false; nothing about the right total is kept.
+  function numbersCombined(prev, W) {
+    var Q = sidePairs(prev, W);
+    if (!Q || Q.a.ops[0] !== Q.b.ops[0]) return false;
+    var eq = Q.a.ops[0] === '=';
+    for (var i = 0; i < 2; i++) for (var j = 0; j < 2; j++) {
+      if (i !== j && !eq) continue;
+      if (!samePoly(Q.pa[1 - i], Q.pb[1 - j])) continue;                       // the other side as it was
+      var mine = Q.pa[i], theirs = Q.pb[j], letters = true;
+      for (var q = 1; q < Math.max(mine.length, theirs.length); q++) if (!near(mine[q] || 0, theirs[q] || 0, 1e-9)) letters = false;
+      if (!letters || near(mine[0] || 0, theirs[0] || 0, 1e-9)) continue;       // the letter terms add up, the numbers do not
+      if (near(theirs[0] || 0, 0, 1e-9)) continue;                              // no number left: they were dropped, not totaled
+      var T = ltTerms(Q.a.sides[i]);
+      if (!T || T.sides.length !== 1 || T.sides[0].groups.length) continue;     // as written: no parentheses on that side
+      var numbers = T.sides[0].terms.filter(function (tm) { return !tm.variable && tm.power === 0; }).length;
+      if (numbers >= 2) return true;
+    }
+    return false;
+  }
+
   function mistakeRules(P, prev, W, facts) {
     var rules = [];
     var add = function (r) { if (rules.indexOf(r) < 0) rules.push(r); };
@@ -7115,6 +7173,19 @@ html { scrollbar-gutter: stable; }
       if (written) { if (exact.indexOf(c.rule) < 0) exact.push(c.rule); } else add(c.rule);
     });
     exact.forEach(function (r) { var k = rules.indexOf(r); if (k >= 0) rules.splice(k, 1); rules.push(r); });
+    // Step Q3 (help-1): one side's plain numbers put together to another total, read from the two lines as written
+    // (numbersCombined). The other side is as it was, so no term changed sides: move-term-sign fits such a line only
+    // by its solutions (−4 moved over unchanged also gives x = 1 for 2x − 2 = 0) and is taken out. The new rule goes
+    // behind a rule that is the student's line as written (3x + 5 + 4 = 20 as 3x + 5 = 20 stays a term taken off one
+    // side) and ahead of the rules that only share the line's solutions.
+    var cn = false;
+    try { cn = numbersCombined(prev, W); } catch (ec) { cn = false; }
+    if (cn) {
+      var km = rules.indexOf('move-term-sign');
+      if (km >= 0) rules.splice(km, 1);
+      var kept = exact.filter(function (r) { return r !== 'move-term-sign' && rules.indexOf(r) >= 0; }).length;
+      rules.splice(rules.length - kept, 0, 'combine-numbers');
+    }
     // a compound inequality, half by half: a flip goes first (a line with no solutions can match a divided-part
     // candidate by chance); the other slips only when no whole-line candidate named one
     try {
@@ -7295,6 +7366,11 @@ html { scrollbar-gutter: stable; }
     try {
       mistakeRules(P, prev, W, d.facts).forEach(function (r) { if (d.tags.indexOf(r) < 0) d.tags.unshift(r); });
     } catch (e) { /* best effort */ }
+    // Step Q3: one whole side of the line is as it was in the line before, so no term changed sides (the page gives
+    // move-term-sign no name then: that tag fits such a line only by its solutions). A yes or no, nothing else.
+    var sk = false;
+    try { sk = sideKept(prev, W); } catch (e13) { sk = false; }
+    if (sk) d.facts.sideKept = true;
     var nr = [];
     try { nr = negRootRules(P, prev, W); } catch (e3) { nr = []; }
     try {
@@ -17505,14 +17581,14 @@ html { scrollbar-gutter: stable; }
     // the Practice / Skill tree tabs and the skill tree (T1); skill names and descriptions stay English until T6
     'aria-views': 'Sections', 'view-practice': 'Practice', 'view-tree': 'Skill tree',
     'tree-title': 'Your skill tree',
-    'tree-intro': 'Each region on the map is one part of Algebra 1. Open a region to climb it one skill at a time, from the bottom up.',
+    'tree-intro': 'Each region on the map is one part of Algebra 1. Open a region to work through it one skill at a time, from the top down.',
     'tree-scroll': 'Pick a skill to see what it needs first and what it opens up.',
     // progress on the tree (T2)
     'tree-legend': 'What the marks mean',
     'tree-more': 'Missions and tools',
     'tree-st-locked': 'Locked', 'tree-st-open': 'Open', 'tree-st-working': 'Working on it', 'tree-st-done': 'Done',
     'tree-st-refresh': 'Ready for a refresh', 'tree-st-soon': 'Coming soon',
-    'tree-note-open': 'Ready to practice.', 'tree-note-working': 'You’re working on this one. Every try helps.',
+    'tree-note-open': 'Ready to practice.', 'tree-note-working': 'Every try helps.',
     'tree-note-done': 'This skill stays done.', 'tree-note-refresh': 'Solve one problem with no hints to keep it fresh.',
     'tree-note-locked': 'It opens when these skills are done:',
     // a locked skill the student has worked on (review of December 2026, proposal 1.1): the work is kept, and what opens it
@@ -17521,22 +17597,24 @@ html { scrollbar-gutter: stable; }
     'tree-unlocked-note': 'Your teacher opened this skill for today.',
     // mastery within a visit (Algebra 1 plan, Part 2, item 4a): the node panel's progress line, the two notes when the
     // count is there but a condition is missing, the smaller-step box of a stuck skill and the marker on the skills it points to
-    'tree-progress': '{n} of {need} solved on your own · {m} solved a new way · {k} solved later in this visit',
+    'tree-todo': 'To finish this skill:',
+    'tree-do-own': 'Solve {need} on your own: {n} of {need}', 'tree-do-varied': 'Solve one a new way', 'tree-do-varied-n': 'Solve {n} a new way',
+    'tree-do-spaced': 'Solve one later in this visit', 'tree-do-spaced-n': 'Solve {n} later in this visit', 'tree-do-explain': 'Explain one step in your own words', 'tree-do-met': 'done',
     'tree-progress-key': 'A new way: from the mixed set, or with a different first move than the problem before. Later: after {others} problems of other skills.',
     'tree-progress-key-move': 'A new way: with a different first move than the problem before. Later: after {others} problems of other skills.',
     'tree-need-varied': 'One more solve from the mixed set, or starting with a different first move, finishes this.',
     'tree-need-varied-move': 'One more solve that starts with a different first move than the problem before finishes this.',
     'tree-need-spaced': 'One more solve later in this visit, after {others} problems of other skills, finishes this.',
     'stuck-title': 'A smaller step',
-    'stuck-both': 'Let’s try a smaller step first. “{prereq}” is one skill down your tree; “{sibling}” is a good one to mix in.',
-    'stuck-prereq': 'Let’s try a smaller step first. “{prereq}” is one skill down your tree.',
+    'stuck-both': 'Let’s try a smaller step first. “{prereq}” comes right before this one on your tree; “{sibling}” is a good one to mix in.',
+    'stuck-prereq': 'Let’s try a smaller step first. “{prereq}” comes right before this one on your tree.',
     'stuck-sibling': 'This one is hard right now. Try “{sibling}” for a while.',
     'stuck-none': 'This one is hard right now. Any other open skill on your tree is a good place to go for a while.',
     'stuck-title-break': 'Take a break from this one',
     'stuck-teacher': 'Your teacher can go over this one with you, so it’s a good time to ask.',
     'stuck-warm': 'Try a smaller step first',
     'tree-suggest-mark': 'Try this', 'tree-suggest-aria': 'A good next step.',
-    'tree-explained-yes': 'You explained a step in your own words.', 'tree-explained-no': 'Still to do: explain one step in your own words.',
+    'tree-key-sum': 'What these mean',
     'tree-practice': 'Practice this skill',
     'tree-fb-progress': 'Skill tree: {skill}, {n} of {need} problems with no hints.', 'tree-fb-explain': 'To finish the skill “{skill}”, explain one step below.',
     'tree-fb-done': 'You finished “{skill}”!', 'tree-fb-opened': 'New skill open: {skill}.', 'tree-fb-see': 'See it on the tree',
@@ -17722,7 +17800,7 @@ html { scrollbar-gutter: stable; }
     // the unlock check for a locked skill (part 2, section 6)
     'unl-offer': 'Unlock with a quick check',
     'unl-offer-title': 'Want to open this skill now?',
-    'unl-text': 'A few typed questions on this skill and the ones under it. Get them right and the skill opens today.',
+    'unl-text': 'A few typed questions on this skill and the ones before it. Get them right and the skill opens today.',
     'unl-aria': 'Unlock check',
     'unl-title': 'Quick check: {skill}',
     'unl-q': 'Question {n} of up to {max}',
@@ -17775,7 +17853,7 @@ html { scrollbar-gutter: stable; }
     'hud-ready-count': '{n} skills done toward the Regents',
     'hud-ready-count-one': '1 skill done toward the Regents',
     'hud-ready-later': 'Your Regents bar shows up once you finish {n} Algebra 1 skills.',
-    'hud-rocket': 'Your rocket: {parts} of {all} parts.', 'hud-rocket-start': 'Each skill you finish adds a part to your rocket.',
+    'hud-rocket': 'Rocket: {parts} of {all} parts', 'hud-rocket-start': 'Each skill you finish adds a part to your rocket.',
     // the rocket (part 2, section 7): parts, upgrades, decorations, stops on the journey, and the next upgrade
     'rk-aria': 'Your rocket: {parts} of {all} parts built, {upgrades}, {trail}, {decorations}. Launches: {launches} of {missions}, now at {stop}.',
     // the rocket's counts, each with its singular (filled into hud-rocket and rk-aria)
@@ -17795,7 +17873,7 @@ html { scrollbar-gutter: stable; }
     'rk-up-lights': 'landing lights', 'rk-up-fin-paint': 'painted fins', 'rk-up-hatch': 'a hatch', 'rk-up-name-plate': 'a name plate',
     'rk-dec-star': 'a gold star', 'rk-dec-moon-sticker': 'a moon sticker', 'rk-dec-ribbon': 'a ribbon', 'rk-dec-medal': 'a medal', 'rk-dec-comet': 'a comet', 'rk-dec-planet-sticker': 'a planet sticker',
     'rk-stop-pad': 'the launch pad', 'rk-stop-orbit': 'orbit', 'rk-stop-moon': 'the Moon', 'rk-stop-mars': 'Mars', 'rk-stop-asteroids': 'the asteroid belt', 'rk-stop-jupiter': 'Jupiter', 'rk-stop-saturn': 'Saturn',
-    'hud-next': 'Next on your path:',
+    'hud-next': 'Next on your path:', 'hud-also': 'Also open:', 'tx-next-tag': 'Next on your path',
     'hud-see': 'See it on the tree',
     'quest-aria': 'Today’s quest',
     'quest-title': 'Today’s quest',
@@ -17901,26 +17979,28 @@ html { scrollbar-gutter: stable; }
     'tx-search': 'Find a skill', 'tx-search-try': 'Try “slope” or “factor”', 'tx-search-list': 'Skills that match', 'tx-search-none': 'No skill matches that. Try a shorter word.',
     'tx-search-help': 'Type part of a skill name. Press Enter to go to the first one, or the down arrow to pick one.',
     'tx-show-soon': 'Show coming soon',
-    'tx-map': 'World map', 'tx-map-note': 'Tap a region to climb it. Every region builds on Ground work.',
-    'tx-card-done': '{n} of {total} done', 'tx-here': 'You are here', 'tx-lit': '{n} lit', 'tx-open-region': 'Open this region.', 'tx-ground': 'Everything starts here.',
+    'tx-map': 'World map',
+    'tx-card-done': '{n} of {total} done', 'tx-here': 'You are here', 'tx-today': 'Start here today', 'you-all': 'Every skill on your map is done.', 'here-other': 'This problem practices', 'tx-lit': '{n} lit', 'tx-open-region': 'Open this region.', 'tx-ground': 'Everything starts here.',
     'tx-tier-0': 'Start here', 'tx-tier-1': 'First level', 'tx-tier-2': 'Second level', 'tx-tier-3': 'Top level',
-    'tx-mission-card': 'Mission: {state}', 'tx-mission-top': 'Mission at the top:',
-    'tx-lit-skill': '{skill} is lit, with what it needs (↓) and what it opens (↑).', 'tx-lit-goal': 'Your goal: {skill}. Its route is lit, step by step from the bottom up.',
+    'tx-mission-card': 'Mission: {state}', 'tx-mission-top': 'Mission for this region:',
+    'tx-lit-goal': 'Your goal: {skill}. Its route is lit, step by step.',
     'tx-lit-clear': 'Clear the highlight',
     'tx-role-selected': 'Picked', 'tx-role-need': 'Needed first', 'tx-role-opens': 'Opens up', 'tx-role-step': 'Step {n}', 'tx-role-goal': 'Goal',
     'tx-own': '{n} of {need} on your own',
     // a card whose count is met but whose skill is not done names what is left (proposal 1.1)
     'tx-left-explain': 'explain one step', 'tx-left-varied': 'one solved a new way', 'tx-left-spaced': 'one more later in this visit', 'tx-left-aria': 'Still to do: {list}.',
-    'tx-needs': 'Needs:', 'tx-chips-aria': 'Needs from other regions',
+    'tx-needs': 'Needs:',
     'tx-regions': 'Regions', 'tx-back-map': 'World map', 'tx-prev': 'Before: {name}', 'tx-next': 'Next: {name}',
-    'tx-climb': '{n} skills, climbing from the bottom up.', 'tx-climb-one': '{n} skill, climbing from the bottom up.',
-    'tx-climb-help': '“Needs” under a skill names what it needs from another region. Arrow keys move between skills.',
-    'tx-climb-help-touch': 'Tap a skill to open it. “Needs” under a skill names what it needs from another region.',
+    'tx-climb': '{n} skills. Start at the top and work your way down.', 'tx-climb-one': '{n} skill in this region.',
+    'tx-way-in': 'Opens after:', 'tx-way-in-many': 'Opens after {n} skills. Start with:',
+    'tx-climb-help': 'Arrow keys move between skills.',
+    'tx-climb-help-touch': 'Tap a skill to open it.',
+    'tx-row': 'Row {n}', 'tx-near-one': '1 skill to go', 'tx-near': '{n} skills to go',
     'tx-soon-hidden': 'Coming soon hidden: {n}.',
     'tx-close': 'Close', 'tx-close-aria': 'Close (Escape)',
     'tx-goal-set': 'Set as goal', 'tx-goal-clear': 'Goal set: clear it', 'tx-goal-said': 'Goal set. Its route is lit and listed below.', 'tx-goal-cleared': 'Goal cleared.',
-    'tx-route': 'Route to this goal: {n} steps, from the bottom up',
-    'tx-route-one': 'Route to this goal: 1 step, from the bottom up',
+    'tx-route': 'Route to this goal: {n} steps, in order',
+    'tx-route-one': 'Route to this goal: 1 step',
     'tx-practiced': 'What you just practiced', 'tx-mini-aria': 'Map of {branch}. {skill} is lit.',
     'branch-foundations': 'Ground work (grades 6–8)', 'branch-number': 'Numbers and roots', 'branch-expressions': 'Expressions and polynomials',
     'branch-linear-equations': 'Equations and inequalities', 'branch-systems': 'Systems', 'branch-functions': 'Functions',
@@ -17991,6 +18071,8 @@ html { scrollbar-gutter: stable; }
     'kh-seq-other-q': 'Look at the list again, then at {n}. What happens from each number to the next?',
     'kh-seq-other-n': 'In {n}, check every step of the list, not just one.',
     'kh-part': 'In {n}, look at {part}. Check that part against the problem again.',
+    // Step Q3 (student-persona-6): a sign slip on a number-only step, asked from the number the student wrote
+    'kh-number-sign-q': 'In {n}, you wrote {part}. Does {p} come out above zero or below zero?',
     'ex-word': 'Read the story one sentence at a time and write what each number means, like “$25 at the start” or “$8 each week”. Then build {n} again from those parts.',
     'ex-none': 'There is no example for this one yet. Show your teacher {n}, or try a different problem.',
     'hint-1': 'Hint 1', 'hint-2': 'Hint 2', 'hint-3': 'Hint 3', 'hint-4': 'Hint 4', 'hint-5': 'Hint 5',
@@ -18004,7 +18086,11 @@ html { scrollbar-gutter: stable; }
     'coach': 'Coach', 'thinking-example': 'Making a new example and checking each step…', 'thinking-question': 'Writing a question for you…',
     // the ladder's levels 4 (a guided step: the move, never the line) and 5 (the bank problem's own worked solution)
     'guide-step': 'Guide me through this step', 'show-solution': 'Show the full solution',
-    'guided': 'Use this move on {from}: {move}. {desc}',
+    // (Step Q3: the move's name ends this sentence; what comes after it is its own piece: the move's description, or on
+    // a number-only line one sentence built from the line as written, guided-from-left / guided-from-right)
+    'guided': 'Use this move on {from}: {move}.',
+    'guided-from-left': 'Start at {a} on a number line and move {b} to the left.',
+    'guided-from-right': 'Start at {a} on a number line and move {b} to the right.',
     'guided-none': 'Start from {from} and make one small change that keeps both sides equal.',
     'guided-note': 'Write only that one change as line {n}, then press Check my work.',
     'solution-intro': 'Here is this problem worked out, one change per line.',
@@ -18435,7 +18521,9 @@ html { scrollbar-gutter: stable; }
     'sr-look-after': 'Line {n} doesn’t follow from the line before it. Take another look.',
     'look-mark': 'look here',
     'look-t': 'Line {n}: look again.',
-    'look-named': 'The slip: {what}.',
+    // Step Q3 (help-2): a pointer, not a verdict. "The slip: dividing every term." named the right action as the slip;
+    // "Look at: dividing every term." says where to look. Every mt- phrase below is read after these words.
+    'look-named': 'Look at: {what}.',
     'look-named-help': 'The picture and the example below show the move.',
     'look-tries': 'Change the line, then check again.',
     'mt-distribute-partial': 'the distributive property', 'mt-distribute-negative': 'a minus sign before parentheses',
@@ -18448,11 +18536,12 @@ html { scrollbar-gutter: stable; }
     'mt-changed-type': 'an equals sign that doesn’t belong', 'mt-substituted-same-equation': 'which equation to substitute into',
     'mt-elimination-alignment': 'lining up the terms', 'mt-special-case-mixup': '“no solution” and “all real numbers”', 'mt-forgot-plus-minus': 'the ± after a square root',
     'mt-negative-square': 'squaring a negative number', 'mt-discriminant-sign': 'the signs in b² − 4ac', 'mt-neg-b-dropped': 'the −b in the formula', 'mt-formula-denominator': 'the 2a under the formula',
-    'mt-complete-square-unbalanced': 'adding to both sides', 'mt-word-setup': 'matching the equation to the story', 'mt-rate-start-swap': 'the starting amount',
+    'mt-complete-square-unbalanced': 'adding to both sides', 'mt-word-setup': 'matching the equation to the story', 'mt-word-setup-number': 'the numbers the question needs', 'mt-rate-start-swap': 'the starting amount',
     'mt-add-vs-multiply': 'adding or multiplying', 'mt-setup-wrong-operation': 'going up or going down', 'mt-growth-factor-rate': 'the growth factor',
     'mt-inequality-words': '“at least” and “at most”', 'mt-one-side-only': 'doing the same to both sides', 'mt-order-of-operations': 'the order of operations',
     'mt-dropped-variable': 'keeping the letter', 'mt-add-across-fractions': 'adding fractions', 'mt-fraction-divide-flip': 'dividing fractions', 'mt-other': 'this step',
     'mt-inverse-inside-side': 'combining terms on one side',   // Algebra 1 plan, item 1
+    'mt-combine-numbers': 'the plain numbers on one side',   // Step Q3 (help-1)
     'mt-slope-flipped': 'the top and bottom of slope', 'mt-rate-ignores-x-step': 'dividing by the change in x',
     'mt-variable-canceled-to-zero': 'what is left after x cancels',
     // Simplify review K06: the new catalog entry, and six ids pickMistake can return that had no phrase
@@ -19174,7 +19263,7 @@ html { scrollbar-gutter: stable; }
     'in-not-first': 'This one took more than one pick, so it doesn’t count toward the skill. Try another one like it.',
     'in-first': 'You picked it on your first try.',
     'in-line': 'the choice in line {n}',
-    'tree-in-count': 'Right on the first pick, with your own words: {n} of {need}',
+    'tree-in-count': 'Pick right on the first try, then write the meaning in your own words: {n} of {need}',
     'tree-in-rule': 'A choice can be a lucky guess, so only a first pick that is right counts, with the meaning in your own words.',
     'mt-input-output-swap': 'the input and the output',
     'mt-non-viable-answer': 'values the story allows',
@@ -19306,34 +19395,36 @@ html { scrollbar-gutter: stable; }
     'pk-waiting-none': 'Estos problemas se abren cuando terminas habilidades en tu árbol.',
     'aria-views': 'Secciones', 'view-practice': 'Práctica', 'view-tree': 'Árbol de habilidades',
     'tree-title': 'Tu árbol de habilidades',
-    'tree-intro': 'Cada región del mapa es una parte de Álgebra 1. Abre una región para subirla habilidad por habilidad, desde abajo.',
+    'tree-intro': 'Cada región del mapa es una parte de Álgebra 1. Abre una región y avanza habilidad por habilidad, de arriba hacia abajo.',
     'tree-scroll': 'Elige una habilidad para ver qué necesita antes y qué abre.',
     'tree-legend': 'Qué significan las marcas',
     'tree-more': 'Misiones y herramientas',
     'tree-st-locked': 'Cerrada', 'tree-st-open': 'Abierta', 'tree-st-working': 'Trabajando en ella', 'tree-st-done': 'Hecha',
     'tree-st-refresh': 'Lista para repasar', 'tree-st-soon': 'Muy pronto',
-    'tree-note-open': 'Lista para practicar.', 'tree-note-working': 'Estás trabajando en esta. Cada intento ayuda.',
+    'tree-note-open': 'Lista para practicar.', 'tree-note-working': 'Cada intento ayuda.',
     'tree-note-done': 'Esta habilidad queda hecha.', 'tree-note-refresh': 'Resuelve un problema sin pistas para mantenerla fresca.',
     'tree-note-locked': 'Se abre cuando termines estas habilidades:',
     'tree-note-locked-started': 'Ya empezaste esta habilidad, y tu trabajo en ella no se pierde. Se abre cuando termines estas habilidades:',
     'tree-note-soon': 'La práctica de esta habilidad llega pronto. No bloquea las habilidades que siguen.',
     'tree-unlocked-note': 'Tu maestra o maestro abrió esta habilidad por hoy.',
-    'tree-progress': '{n} de {need} resueltos por tu cuenta · {m} resueltos de otra manera · {k} resueltos más tarde en esta visita',
+    'tree-todo': 'Para terminar esta habilidad:',
+    'tree-do-own': 'Resuelve {need} por tu cuenta: {n} de {need}', 'tree-do-varied': 'Resuelve uno de otra manera', 'tree-do-varied-n': 'Resuelve {n} de otra manera',
+    'tree-do-spaced': 'Más tarde en esta visita, resuelve uno', 'tree-do-spaced-n': 'Más tarde en esta visita, resuelve {n}', 'tree-do-explain': 'Explica un paso con tus propias palabras', 'tree-do-met': 'hecho',
     'tree-progress-key': 'De otra manera: del grupo mixto, o con un primer movimiento distinto al del problema anterior. Más tarde: después de {others} problemas de otras habilidades.',
     'tree-progress-key-move': 'De otra manera: con un primer movimiento distinto al del problema anterior. Más tarde: después de {others} problemas de otras habilidades.',
     'tree-need-varied': 'Resuelve uno más del grupo mixto, o uno que empiece con un primer movimiento distinto, y queda terminada.',
     'tree-need-varied-move': 'Resuelve uno más que empiece con un primer movimiento distinto al del problema anterior, y queda terminada.',
     'tree-need-spaced': 'Resuelve uno más, más adelante en esta visita y después de {others} problemas de otras habilidades, y queda terminada.',
     'stuck-title': 'Un paso más pequeño',
-    'stuck-both': 'Probemos primero un paso más pequeño. «{prereq}» está un nivel abajo en tu árbol; «{sibling}» es buena para mezclar.',
-    'stuck-prereq': 'Probemos primero un paso más pequeño. «{prereq}» está un nivel abajo en tu árbol.',
+    'stuck-both': 'Probemos primero un paso más pequeño. «{prereq}» va justo antes de esta en tu árbol; «{sibling}» es buena para mezclar.',
+    'stuck-prereq': 'Probemos primero un paso más pequeño. «{prereq}» va justo antes de esta en tu árbol.',
     'stuck-sibling': 'Esta cuesta trabajo ahora. Practica «{sibling}» por un rato.',
     'stuck-none': 'Esta cuesta trabajo ahora. Cualquier otra habilidad abierta de tu árbol es un buen lugar por un rato.',
     'stuck-title-break': 'Toma un descanso de esta',
     'stuck-teacher': 'Tu maestra o maestro puede repasar esta contigo, así que es un buen momento para preguntar.',
     'stuck-warm': 'Intenta primero un paso más pequeño',
     'tree-suggest-mark': 'Intenta esta', 'tree-suggest-aria': 'Un buen paso siguiente.',
-    'tree-explained-yes': 'Explicaste un paso con tus propias palabras.', 'tree-explained-no': 'Falta: explica un paso con tus propias palabras.',
+    'tree-key-sum': 'Qué significan',
     'tree-practice': 'Practicar esta habilidad',
     'tree-fb-progress': 'Árbol de habilidades: {skill}, {n} de {need} problemas sin pistas.', 'tree-fb-explain': 'Para terminar la habilidad «{skill}», explica un paso abajo.',
     'tree-fb-done': '¡Terminaste «{skill}»!', 'tree-fb-opened': 'Nueva habilidad abierta: {skill}.', 'tree-fb-see': 'Verla en el árbol',
@@ -19507,7 +19598,7 @@ html { scrollbar-gutter: stable; }
     'ask-q-temperature': 'una temperatura',
     'unl-offer': 'Desbloquear con unas preguntas',
     'unl-offer-title': '¿Quieres abrir esta habilidad ahora?',
-    'unl-text': 'Unas pocas preguntas escritas sobre esta habilidad y las de abajo. Acierta y la habilidad se abre hoy.',
+    'unl-text': 'Unas pocas preguntas escritas sobre esta habilidad y las anteriores. Acierta y la habilidad se abre hoy.',
     'unl-aria': 'Revisión para desbloquear',
     'unl-title': 'Preguntas para desbloquear: {skill}',
     'unl-q': 'Pregunta {n} de {max} como máximo',
@@ -19555,7 +19646,7 @@ html { scrollbar-gutter: stable; }
     'hud-ready-count': '{n} habilidades hechas para el Regents',
     'hud-ready-count-one': '1 habilidad hecha para el Regents',
     'hud-ready-later': 'Tu barra del Regents aparece cuando termines {n} habilidades de Álgebra 1.',
-    'hud-rocket': 'Tu cohete: {parts} de {all} piezas.', 'hud-rocket-start': 'Cada habilidad que termines le suma una pieza a tu cohete.',
+    'hud-rocket': 'Cohete: {parts} de {all} piezas', 'hud-rocket-start': 'Cada habilidad que termines le suma una pieza a tu cohete.',
     'rk-aria': 'Tu cohete: {parts} de {all} piezas armadas, {upgrades}, {trail}, {decorations}. Lanzamientos: {launches} de {missions}, ahora en {stop}.',
     'rk-upgrades': '{n} mejoras', 'rk-upgrades-one': '1 mejora', 'rk-decorations': '{n} adornos', 'rk-decorations-one': '1 adorno',
     'rk-flames': '{n} llamas en la estela', 'rk-flames-one': '1 llama en la estela',
@@ -19573,7 +19664,7 @@ html { scrollbar-gutter: stable; }
     'rk-up-lights': 'luces de aterrizaje', 'rk-up-fin-paint': 'aletas pintadas', 'rk-up-hatch': 'una escotilla', 'rk-up-name-plate': 'una placa con el nombre',
     'rk-dec-star': 'una estrella dorada', 'rk-dec-moon-sticker': 'una calcomanía de luna', 'rk-dec-ribbon': 'un listón', 'rk-dec-medal': 'una medalla', 'rk-dec-comet': 'un cometa', 'rk-dec-planet-sticker': 'una calcomanía de planeta',
     'rk-stop-pad': 'la plataforma', 'rk-stop-orbit': 'la órbita', 'rk-stop-moon': 'la Luna', 'rk-stop-mars': 'Marte', 'rk-stop-asteroids': 'el cinturón de asteroides', 'rk-stop-jupiter': 'Júpiter', 'rk-stop-saturn': 'Saturno',
-    'hud-next': 'Lo siguiente en tu camino:',
+    'hud-next': 'Lo siguiente en tu camino:', 'hud-also': 'También abierta:', 'tx-next-tag': 'Lo siguiente',
     'hud-see': 'Verla en el árbol',
     'quest-aria': 'Reto de hoy',
     'quest-title': 'Reto de hoy',
@@ -19678,25 +19769,27 @@ html { scrollbar-gutter: stable; }
     'tx-search': 'Busca una habilidad', 'tx-search-try': 'Intenta «pendiente» o «factorizar»', 'tx-search-list': 'Habilidades que coinciden', 'tx-search-none': 'Ninguna habilidad coincide. Intenta con una palabra más corta.',
     'tx-search-help': 'Escribe parte del nombre de una habilidad. Presiona Enter para ir a la primera, o la flecha hacia abajo para elegir una.',
     'tx-show-soon': 'Mostrar las que llegan pronto',
-    'tx-map': 'Mapa del mundo', 'tx-map-note': 'Toca una región para subirla. Cada región se apoya en las Bases.',
-    'tx-card-done': '{n} de {total} hechas', 'tx-here': 'Estás aquí', 'tx-lit': '{n} iluminadas', 'tx-open-region': 'Abre esta región.', 'tx-ground': 'Todo empieza aquí.',
+    'tx-map': 'Mapa del mundo',
+    'tx-card-done': '{n} de {total} hechas', 'tx-here': 'Estás aquí', 'tx-today': 'Empieza aquí hoy', 'you-all': 'Terminaste todas las habilidades de tu mapa.', 'here-other': 'Con este problema practicas', 'tx-lit': '{n} iluminadas', 'tx-open-region': 'Abre esta región.', 'tx-ground': 'Todo empieza aquí.',
     'tx-tier-0': 'Empieza aquí', 'tx-tier-1': 'Primer nivel', 'tx-tier-2': 'Segundo nivel', 'tx-tier-3': 'Nivel más alto',
-    'tx-mission-card': 'Misión: {state}', 'tx-mission-top': 'Misión en la cima:',
-    'tx-lit-skill': '{skill} está iluminada, con lo que necesita (↓) y lo que abre (↑).', 'tx-lit-goal': 'Tu meta: {skill}. Su camino está iluminado, paso a paso desde abajo.',
+    'tx-mission-card': 'Misión: {state}', 'tx-mission-top': 'Misión de esta región:',
+    'tx-lit-goal': 'Tu meta: {skill}. Su camino está iluminado, paso a paso.',
     'tx-lit-clear': 'Quitar el resaltado',
     'tx-role-selected': 'Elegida', 'tx-role-need': 'Se necesita antes', 'tx-role-opens': 'Abre', 'tx-role-step': 'Paso {n}', 'tx-role-goal': 'Meta',
     'tx-own': '{n} de {need} por tu cuenta',
     'tx-left-explain': 'explica un paso', 'tx-left-varied': 'uno resuelto de otra manera', 'tx-left-spaced': 'uno más, más tarde en esta visita', 'tx-left-aria': 'Falta: {list}.',
-    'tx-needs': 'Necesita:', 'tx-chips-aria': 'Lo que necesita de otras regiones',
+    'tx-needs': 'Necesita:',
     'tx-regions': 'Regiones', 'tx-back-map': 'Mapa del mundo', 'tx-prev': 'Antes: {name}', 'tx-next': 'Siguiente: {name}',
-    'tx-climb': '{n} habilidades, subiendo desde abajo.', 'tx-climb-one': '{n} habilidad, subiendo desde abajo.',
-    'tx-climb-help': '“Necesita” bajo una habilidad nombra lo que necesita de otra región. Las flechas te mueven entre habilidades.',
-    'tx-climb-help-touch': 'Toca una habilidad para abrirla. “Necesita” bajo una habilidad nombra lo que necesita de otra región.',
+    'tx-climb': '{n} habilidades. Empieza arriba y ve bajando.', 'tx-climb-one': '{n} habilidad en esta región.',
+    'tx-way-in': 'Se abre después de:', 'tx-way-in-many': 'Se abre después de {n} habilidades. Empieza con:',
+    'tx-climb-help': 'Las flechas te mueven entre habilidades.',
+    'tx-climb-help-touch': 'Toca una habilidad para abrirla.',
+    'tx-row': 'Fila {n}', 'tx-near-one': 'Falta 1 habilidad', 'tx-near': 'Faltan {n} habilidades',
     'tx-soon-hidden': 'Ocultas porque llegan pronto: {n}.',
     'tx-close': 'Cerrar', 'tx-close-aria': 'Cerrar (Escape)',
     'tx-goal-set': 'Elegir como meta', 'tx-goal-clear': 'Meta elegida: quitarla', 'tx-goal-said': 'Meta elegida. Su camino está iluminado y en la lista de abajo.', 'tx-goal-cleared': 'Meta quitada.',
-    'tx-route': 'Camino a esta meta: {n} pasos, desde abajo',
-    'tx-route-one': 'Camino a esta meta: 1 paso, desde abajo',
+    'tx-route': 'Camino a esta meta: {n} pasos, en orden',
+    'tx-route-one': 'Camino a esta meta: 1 paso',
     'tx-practiced': 'Lo que acabas de practicar', 'tx-mini-aria': 'Mapa de {branch}. {skill} está iluminada.',
     'branch-foundations': 'Bases (grados 6–8)', 'branch-number': 'Números y raíces', 'branch-expressions': 'Expresiones y polinomios',
     'branch-linear-equations': 'Ecuaciones y desigualdades', 'branch-systems': 'Sistemas', 'branch-functions': 'Funciones',
@@ -19763,6 +19856,7 @@ html { scrollbar-gutter: stable; }
     'kh-seq-other-q': 'Mira la lista otra vez y luego {n}. ¿Qué pasa de cada número al siguiente?',
     'kh-seq-other-n': 'En {n}, revisa cada paso de la lista. No mires solo el primero.',
     'kh-part': 'En {n}, mira {part}. Compara esa parte con el problema otra vez.',
+    'kh-number-sign-q': 'En {n} escribiste {part}. ¿El resultado de {p} queda arriba o abajo de cero?',
     'ex-word': 'Lee la historia una oración a la vez y escribe qué significa cada número, como “$25 al principio” o “$8 cada semana”. Luego arma {n} otra vez con esas partes.',
     'ex-none': 'Todavía no hay un ejemplo para este. Muéstrale {n} a tu maestra o maestro, o elige otro.',
     'hint-1': 'Pista 1', 'hint-2': 'Pista 2', 'hint-3': 'Pista 3', 'hint-4': 'Pista 4', 'hint-5': 'Pista 5',
@@ -19775,7 +19869,9 @@ html { scrollbar-gutter: stable; }
     'src-ai': 'Del tutor de IA, revisada para que no dé la respuesta', 'src-ai-example': 'Del tutor de IA: sin la respuesta y revisado paso a paso', 'src-builtin': 'Pista del programa',
     'coach': 'Tutor', 'thinking-example': 'Haciendo un ejemplo nuevo y revisando cada paso…', 'thinking-question': 'Escribiendo una pregunta para ti…',
     'guide-step': 'Guíame en este paso', 'show-solution': 'Mostrar la solución completa',
-    'guided': 'Usa este movimiento en {from}: {move}. {desc}',
+    'guided': 'Usa este movimiento en {from}: {move}.',
+    'guided-from-left': 'Empieza en {a} en una recta numérica y muévete {b} a la izquierda.',
+    'guided-from-right': 'Empieza en {a} en una recta numérica y muévete {b} a la derecha.',
     'guided-none': 'Empieza desde {from} y haz un cambio pequeño que mantenga los dos lados iguales.',
     'guided-note': 'Escribe solo ese cambio como la línea {n} y luego presiona Revisar mi trabajo.',
     'solution-intro': 'Aquí está este problema resuelto, un cambio por línea.',
@@ -20189,7 +20285,7 @@ html { scrollbar-gutter: stable; }
     'sr-look-after': 'La línea {n} no sale de la línea anterior. Vuelve a mirarla.',
     'look-mark': 'mira aquí',
     'look-t': 'Línea {n}: vuelve a mirar.',
-    'look-named': 'El desliz: {what}.',
+    'look-named': 'Mira: {what}.',
     'look-named-help': 'El dibujo y el ejemplo de abajo muestran qué hacer.',
     'look-tries': 'Cambia la línea y revisa otra vez.',
     'mt-distribute-partial': 'la propiedad distributiva', 'mt-distribute-negative': 'un signo menos delante de un paréntesis',
@@ -20202,11 +20298,12 @@ html { scrollbar-gutter: stable; }
     'mt-changed-type': 'un signo igual que no va', 'mt-substituted-same-equation': 'en qué ecuación sustituir',
     'mt-elimination-alignment': 'alinear los términos', 'mt-special-case-mixup': '“sin solución” y “todos los números reales”', 'mt-forgot-plus-minus': 'el ± después de una raíz cuadrada',
     'mt-negative-square': 'elevar un número negativo al cuadrado', 'mt-discriminant-sign': 'los signos en b² − 4ac', 'mt-neg-b-dropped': 'el −b de la fórmula', 'mt-formula-denominator': 'el 2a debajo de la fórmula',
-    'mt-complete-square-unbalanced': 'sumar en los dos lados', 'mt-word-setup': 'hacer que la ecuación coincida con la historia', 'mt-rate-start-swap': 'la cantidad inicial',
+    'mt-complete-square-unbalanced': 'sumar en los dos lados', 'mt-word-setup': 'hacer que la ecuación coincida con la historia', 'mt-word-setup-number': 'los números que necesita la pregunta', 'mt-rate-start-swap': 'la cantidad inicial',
     'mt-add-vs-multiply': 'sumar o multiplicar', 'mt-setup-wrong-operation': 'subir o bajar', 'mt-growth-factor-rate': 'el factor de crecimiento',
     'mt-inequality-words': '“por lo menos” y “como máximo”', 'mt-one-side-only': 'hacer lo mismo en los dos lados', 'mt-order-of-operations': 'el orden de las operaciones',
     'mt-dropped-variable': 'conservar la letra', 'mt-add-across-fractions': 'sumar fracciones', 'mt-fraction-divide-flip': 'dividir fracciones', 'mt-other': 'este paso',
     'mt-inverse-inside-side': 'juntar los términos de un mismo lado',   // Algebra 1 plan, item 1
+    'mt-combine-numbers': 'los números solos de un lado',   // Step Q3 (help-1)
     'mt-slope-flipped': 'arriba y abajo de la pendiente', 'mt-rate-ignores-x-step': 'dividir entre el cambio en x',
     'mt-variable-canceled-to-zero': 'lo que queda al cancelar la x',
     'mt-divided-other-order': 'qué número va abajo',
@@ -20487,7 +20584,7 @@ html { scrollbar-gutter: stable; }
     'in-not-first': 'Esta necesitó más de un intento, así que no cuenta para la habilidad. Intenta otra parecida.',
     'in-first': 'La elegiste en tu primer intento.',
     'in-line': 'la opción de la línea {n}',
-    'tree-in-count': 'Bien en la primera elección, con tus palabras: {n} de {need}',
+    'tree-in-count': 'Elige bien a la primera y escribe el significado con tus palabras: {n} de {need}',
     'tree-in-rule': 'Una opción puede salir bien por suerte, así que solo cuenta una primera elección correcta, con el significado en tus palabras.',
     'mt-input-output-swap': 'la entrada y la salida',
     'mt-non-viable-answer': 'los valores que pueden pasar en la historia',
@@ -20958,6 +21055,8 @@ html { scrollbar-gutter: stable; }
       'fraction-divide-flip': ['Dividió fracciones sin voltear la segunda', 'Dividir entre una fracción es lo mismo que multiplicar por otra. ¿Por cuál?', 'En {n}, voltea la segunda fracción y luego multiplica.'],
       // Algebra 1 plan, item 1
       'inverse-inside-side': ['Quitó un término dentro de un solo lado en vez de combinar', '¿Los dos términos con x están del mismo lado del signo igual? Si es así, juntarlos solo reescribe ese lado.', 'En {n}, solo un lado perdió un término. Junta los términos semejantes de ese lado.'],
+      // Step Q3 (help-1)
+      'combine-numbers': ['Obtuvo otro total al juntar los números solos de un lado', 'Busca los números sin letra en un lado de {p}. ¿Cuánto suman, cada uno con su signo?', 'En {n}, los números solos de un lado suman distinto. Suma otra vez los números solos de {p}, con signos.'],
       // Part 3, extension 2
       'less-than-order': ['Escribió una resta con “menos que” en el orden contrario', 'Con “menos que” o “restado de”, se quita el primer número. ¿Qué número se quita en {n}?', '“5 menos que un número” significa el número, y luego quitar 5. Revisa el orden en {n}.'],
       // rounding (extension 8, Part 3 item 9)
@@ -21786,7 +21885,14 @@ html { scrollbar-gutter: stable; }
       // refuses (a minus, a solution that isn't positive).
       // zero-product, forgot-plus-minus and inequality-flip: their home skills map to the area model and the balance,
       // pictures of another move (multiplying out, "do the same to both pans") that say nothing about the slip, so none.
-      byMistake: { 'inverse-inside-side': ['contrast'], 'zero-product': [], 'forgot-plus-minus': [], 'inequality-flip': [] },
+      // Step Q3 (help-1, decision b): combine-numbers (one side's plain numbers put together to another total): its home
+      // skill's balance shows "do the same to both pans", which says nothing about adding signed numbers inside one pan,
+      // so none: the hint ladder only.
+      byMistake: { 'inverse-inside-side': ['contrast'], 'zero-product': [], 'forgot-plus-minus': [], 'inequality-flip': [], 'combine-numbers': [] },
+      // Step Q3 (help-3b): in the coach box these pictures are never drawn from a line with a negative term (a minus in
+      // front of a term or a group): a level balance with −4, −2x and −6 chips shows weights that are not there. Such a
+      // slip gets the hint ladder only. "What's next?" level 3 keeps its own rules.
+      coachNoNegative: ['balance'],
       // core mode (resolved K18): in the coach box, with the feature `balance-auto` off, the models in coachLast are tried
       // only after every other picture of the slip refused (the balance last, not never); the contrast keeps its own rules
       coachLast: ['balance'],

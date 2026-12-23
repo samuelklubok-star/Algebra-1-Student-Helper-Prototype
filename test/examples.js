@@ -628,6 +628,71 @@ Object.keys(T.en).filter((k) => /^exm-/.test(k)).forEach((k) => {
   ok(X.shapeOf('Solve 2x + 3 = 11') === null && X.shapeOf('Solve (2/3)x − 4 = 6').frac && X.shapeOf('Tiene al menos $5').atLeast && X.shapeOf('Tiene a lo sumo 5').atMost && X.shapeOf('at most 5 hours').atMost, 'K07: shapeOf reads a fraction coefficient, "at least" and "at most" from words');
 }
 
+// Step Q3 (student-persona-6): on a flagged line the card never opens on the harder example (opts.cap), and integer
+// examples are picked by the shape of the line that went off (22 − 62 gets a "bigger number taken away" example, not
+// "5 − (−2)"); the extra example shows only for its shape, and the list keeps one example per level.
+{
+  const EXRAW = require('../data/examples.json');
+  const INT = 'found-integer-add-sub', pickInt = (text, o) => X.pick([INT], S.analyzeProblem(text), Object.assign({ level: 'typical' }, o));
+  const shown = (pk) => pk && pk.items[pk.at];
+  // the shapes, read from the expression as written (a verb in front left off), never from an answer
+  [['Simplify 22 − 62', 'takeMore'], ['22 - 62', 'takeMore'], ['Simplifica 3 − 8', 'takeMore'], ['Simplify 5 − (−2)', 'subNeg'], ['Simplify −7 + 3', 'negStart'], ['(−7) + 3', 'negStart'], ['Simplify −8 − 5', 'negStart']]
+    .forEach(([t, k]) => ok(X.shapeOf(t) && X.shapeOf(t)[k] === true && ['takeMore', 'subNeg', 'negStart'].filter((q) => X.shapeOf(t)[q]).join() === k, `Q3: shapeOf("${t}") is ${k}`));
+  ['Simplify 14 − 5', 'Simplify 7 + 15', 'Simplify −8 − 5 + 6', 'Simplify 2 + 3 · 4', 'Solve 2x + 3 = 11', 'Simplify 3x − 8x', 'Simplify 12 ÷ 4', '40'].forEach((t) => ok(X.shapeOf(t) === null, `Q3: shapeOf("${t}") is no shape`));
+  ok(X.shapeOf('Solve (2/3)x − 4 = 6').frac && !X.shapeOf('Solve (2/3)x − 4 = 6').takeMore, 'Q3: a fraction coefficient keeps its own shape');
+  // the extra example: one, for the takeMore shape, and its numbers are its own
+  const extra = (EXRAW.extra[INT] || [])[0];
+  ok((EXRAW.extra[INT] || []).length === 1 && extra.level === 'typical' && X.shapeOf(extra.problem).takeMore === true, 'Q3: one extra integer example, of the "bigger number taken away" shape');
+  // 22 − 62 (the audit's case): the example of its shape, with the shape; today's example without
+  const a = pickInt('Simplify 22 − 62', { shape: X.shapeOf('Simplify 22 − 62'), cap: 'typical' });
+  ok(shown(a) && shown(a).problem === extra.problem && shown(a).level === 'typical', `Q3: 22 − 62 opens on ${extra.problem} (${shown(a) && shown(a).problem})`);
+  ok(a && new Set(a.items.map((ex) => ex.level)).size === a.items.length, `Q3: the list keeps one example per level (${a && a.items.map((ex) => ex.level + ' ' + ex.problem).join(' ; ')})`);
+  ok(shown(pickInt('Simplify 22 − 62', {})).problem === 'Simplify 5 − (−2)', 'Q3: without a shape the first card is as it was');
+  // answer-blind: another hidden answer picks the same example
+  const flipped = Object.assign({}, S.analyzeProblem('Simplify 22 − 62'), { answerText: '999' });
+  ok(shown(X.pick([INT], flipped, { level: 'typical', shape: X.shapeOf('Simplify 22 − 62'), cap: 'typical' })).problem === extra.problem, 'Q3: the shape choice does not read the answer');
+  // a start below zero opens on the example that starts below zero; subtracting a negative keeps its example
+  const b = pickInt('Simplify −9 + 4', { shape: X.shapeOf('Simplify −9 + 4'), cap: 'typical' });
+  ok(shown(b).problem === 'Simplify −7 + 3' && b.items.every((ex) => ex.problem !== extra.problem) && new Set(b.items.map((ex) => ex.level)).size === b.items.length, `Q3: −9 + 4 opens on −7 + 3, the extra example stays out (${b.items.map((ex) => ex.problem).join(' ; ')})`);
+  ok(shown(pickInt('Simplify 9 − (−4)', { shape: X.shapeOf('Simplify 9 − (−4)'), cap: 'typical' })).problem === 'Simplify 5 − (−2)', 'Q3: 9 − (−4) keeps 5 − (−2)');
+  // a shape no example has: the extras leave the list (the choice as without a shape)
+  const c = pickInt('Simplify 14 − 5', { shape: { frac: true }, cap: 'typical' });
+  ok(shown(c).problem === 'Simplify 5 − (−2)' && c.items.every((ex) => ex.problem !== extra.problem), 'Q3: with a shape no example has, the extra example is not in the list');
+  // the student's own problem is never its example, and an example that holds the student's answer is refused
+  ok(shown(pickInt(extra.problem, { shape: X.shapeOf(extra.problem), cap: 'typical' })).problem !== extra.problem, 'Q3: the extra example is never shown for its own problem');
+  ok(shown(pickInt('Simplify 7 − 32', { shape: X.shapeOf('Simplify 7 − 32'), cap: 'typical' })).problem !== extra.problem, 'Q3: an example that holds the student\'s answer (−25) is refused');
+  // the cap: never the harder example first, whatever level is asked and whatever was seen
+  const P22 = S.analyzeProblem('Simplify 22 − 62');
+  ok(shown(X.pick([INT], P22, { level: 'harder', cap: 'typical' })).level === 'typical', 'Q3 cap: asked for the harder one on a flagged line, the usual one opens');
+  ok(shown(X.pick([INT], P22, { level: 'typical', cap: 'typical', seen: ['Simplify 5 − (−2)'] })).level === 'easy', 'Q3 cap: the usual one seen, the easier one opens');
+  ok(shown(X.pick([INT], P22, { level: 'typical', cap: 'typical', seen: ['Simplify 5 − (−2)', 'Simplify −7 + 3'] })).level !== 'harder', 'Q3 cap: both seen, still not the harder one');
+  ok(shown(X.pick([INT], P22, { level: 'typical', seen: ['Simplify 5 − (−2)', 'Simplify −7 + 3'] })).level === 'harder', 'Q3 cap: without the cap the unseen harder one opens, as before');
+  ok(X.pick([INT], P22, { level: 'typical', cap: 'typical' }).items.some((ex) => ex.level === 'harder'), 'Q3 cap: the harder example stays in the list ("Show a harder one" steps to it)');
+  // over the bank: with the cap, no skill's first card is its harder example; without it the pick is as it was
+  let capped = 0, harderFirst = 0, sameFirst = 0, passed = 0;
+  D.problems.forEach((p) => {
+    const P = S.analyzeProblem(p.text || p.target);
+    if (!P.ok || P.kind === 'classify' || (P.kind === 'data' && P.guessAs)) return;
+    const leak = p.story ? { model: p.target } : undefined;
+    const plain = X.pick(p.skills, P, { level: 'typical', leak }), cap1 = X.pick(p.skills, P, { level: 'typical', leak, cap: 'typical' });
+    if (!plain) return;
+    if (!cap1) { passed++; return; }
+    capped++;
+    if (shown(cap1).level === 'harder') harderFirst++;
+    if (shown(plain).level !== 'harder' && shown(plain).problem === shown(cap1).problem) sameFirst++;
+  });
+  ok(capped > 500 && harderFirst === 0, `Q3 cap: over the bank no first card is the harder example (${capped} problems, ${harderFirst} harder)`);
+  console.log(`  Step Q3: with the cap ${capped} bank and pool problems get a first card, none the harder one; ${sameFirst} the same card as without it, ${passed} with only a harder example that fits get none from that skill`);
+  // the config's move for the plain-numbers slip is a real move, and the home skill's examples show it
+  const NXC = require('../src/steps-config.js'), MOVES = require('../data/moves.json');
+  const moveIds = (MOVES.moves || MOVES).map((m) => m.id);
+  Object.keys(NXC.slipMoves || {}).forEach((mid) => {
+    ok(D.mistakes.some((m) => m.id === mid) && NXC.slipMoves[mid].every((mv) => moveIds.indexOf(mv) >= 0), `Q3: slipMoves.${mid} names a mistake of the catalog and real moves`);
+    const home = D.skillOfMistake(mid), list = EXRAW.skills[home] || [];
+    ok(list.some((ex) => ex.level !== 'harder' && X.showsMove(ex, { moves: NXC.slipMoves[mid] })), `Q3: ${home} has an example below "harder" that shows ${NXC.slipMoves[mid].join(', ')}`);
+  });
+}
+
 fails.slice(0, 40).forEach((f) => console.log('FAIL examples: ' + f));
 console.log(`Worked examples: ${total} examples over ${Object.keys(EX.skills).length} skills (${generated} generated; ${engineChecked} finished by the engine, ${secondChecked} by the second check, ${stories} with a story), ${picks} practice problems get one; ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
 process.exitCode = fails.length ? 1 : 0;

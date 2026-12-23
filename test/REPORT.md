@@ -3,11 +3,11 @@
 Engine version 0.13.0, run 2026-12-23.
 
 ```
-Step cases: 1901
-  First wrong step found in the right place: 1901/1901 (100%)
-  Finished / unfinished state correct: 1901/1901 (100%)
-  Mistake type detected (where specified): 588/588 (100%)
-  Cases fully passing: 1901/1901 (100%)
+Step cases: 1924
+  First wrong step found in the right place: 1924/1924 (100%)
+  Finished / unfinished state correct: 1924/1924 (100%)
+  Mistake type detected (where specified): 610/610 (100%)
+  Cases fully passing: 1924/1924 (100%)
 Rounding switches (Step A1): 151 rounding cases as they were before the step with strictLast: false and exactFinishes: true (28 of them with another verdict as shipped), each switch alone, and no config: all pass
 Answer-leak guard: 615/615; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
@@ -899,6 +899,29 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | OS8 | linear | the slip, then the work continued to "no solution": the first line is the wrong one | line 1 | line 1 (wrong) | one-side-only | pass |
 | OS9 | linear | guard: another line with no solution is not the slip's line (strict test), so it stays unnamed | line 1 | line 1 (wrong) |  | pass |
 | OS10 | linear | guard: like terms taken apart on the same side (3x + 5x as 2x) is not this slip (plan item 1 names it) | line 1 | line 1 (wrong) | inverse-inside-side, move-term-sign | pass |
+| CN1 | linear | lin-5: −4 − 6 written as −2, the x terms right, the other side as it was (was: move-term-sign, by its solution alone) | line 2 | line 2 (wrong) | combine-numbers | pass |
+| CN2 | linear | 5 + 4 written as 8 (was: no name) | line 1 | line 1 (wrong) | combine-numbers | pass |
+| CN3 | linear | the numbers on the side with no letter: 20 − 5 − 3 written as 18 (was: move-term-sign, by its solution alone) | line 1 | line 1 (wrong) | combine-numbers | pass |
+| CN4 | inequality | an inequality: 5 − 2 written as 7 (was: move-term-sign) | line 1 | line 1 (wrong) | combine-numbers | pass |
+| CN5 | linear | the sides swapped as well: 20 − 5 − 3 = 3x written as 3x = 13 (was: no name) | line 1 | line 1 (wrong) | combine-numbers | pass |
+| CN6 | linear | a letter on both sides: 3 − 7 written as −10, the right side as it was (was: move-term-sign) | line 1 | line 1 (wrong) | combine-numbers | pass |
+| CN7 | linear | the total with the other sign: −4 − 6 written as +10 (was: one-side-only, by its solution alone: no term was taken off) | line 2 | line 2 (wrong) | combine-numbers, one-side-only, sign | pass |
+| CN8 | linear | the second line of the work: 8 − 3 written as 11 (was: move-term-sign) | line 2 | line 2 (wrong) | combine-numbers | pass |
+| CN9 | quadratic | a squared term: 3 + 4 written as 8 (was: no name) | line 1 | line 1 (wrong) | combine-numbers | pass |
+| CN10 | linear | a fraction in front of x: 3 + 4 written as 12 (was: no name) | line 1 | line 1 (wrong) | combine-numbers | pass |
+| CN11 | linear | the x terms put together right and the numbers copied, one with another sign: the numbers no longer add up to what they did (was: move-term-sign) | line 2 | line 2 (wrong) | combine-numbers | pass |
+| CN12 | linear | guard: a number term taken off one side is the line as written of one-side-only, which keeps its name | line 1 | line 1 (wrong) | one-side-only, combine-numbers | pass |
+| CN13 | linear | guard: the other side's number taken off this side only (x + 4 + 3 = 10 as x − 3 = 10) keeps one-side-only | line 1 | line 1 (wrong) | one-side-only, combine-numbers | pass |
+| CN14 | linear | guard: parentheses on that side of the line before: a distributing slip keeps its name (lin-6's sample) | line 1 | line 1 (wrong) | distribute-partial, move-term-sign | pass |
+| CN15 | linear | guard: one plain number only, so nothing was put together: no name, as before | line 1 | line 1 (wrong) |  | pass |
+| CN16 | linear | guard: one number copied with the other sign keeps the tag it had (move-term-sign); the fact sideKept says no term changed sides, so the page gives it no name | line 1 | line 1 (wrong) | move-term-sign | pass |
+| CN17 | linear | guard: a term that did change sides is move-term-sign as before, with no sideKept fact | line 1 | line 1 (wrong) | move-term-sign | pass |
+| CN18 | linear | guard: the x terms no longer add up (2x + x as 2x): not this slip | line 1 | line 1 (wrong) | one-side-only, move-term-sign | pass |
+| CN19 | linear | guard: both sides changed: not this slip, and no sideKept fact | line 1 | line 1 (wrong) |  | pass |
+| CN20 | linear | guard: a dropped minus before parentheses keeps the tag it had (L134); the fact sideKept says the right side is as it was | line 1 | line 1 (wrong) | move-term-sign | pass |
+| CN21 | literal | guard: a formula with several letters is left alone (no sideKept fact, the tag it had) | line 1 | line 1 (wrong) | move-term-sign | pass |
+| CN22 | expression | guard: a Simplify problem keeps its own like-terms tags (22 − 62 as 40 is combine-sign) | line 1 | line 1 (wrong) | combine-sign, sign | pass |
+| CN23 | linear | guard: the right step from the same line is still right | none | none (complete) |  | pass |
 | OS11 | linear | an inequality: took the right side's 2x off the left side only | line 1 | line 1 (wrong) | one-side-only | pass |
 | OS12 | system | guard: in a system, a number moved without changing its sign stays move-term-sign (the one-variable slips come in the same order as for one equation) | line 5 | line 5 (wrong) | move-term-sign | pass |
 | OS13 | linear | guard: a line that only shares the solution (3(0) read as 3, then 3 added to both sides) is not one-side-only | line 1 | line 1 (wrong) |  | pass |

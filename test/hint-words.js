@@ -159,7 +159,7 @@ D.problems.forEach((p) => {
     const m = D.mistakeById(mid); if (!m) return;
     const es = T.es.mistakes[mid] || [];
     // on "arithmetic or geometric?" the page gives a catch-all slip its own words (src/app.js hintShape 'seq', slipName; step A2)
-    const seq = P.kind === 'classify' && P.classify.type === 'sequence' && CATCH.has(mid), mt = seq && mid === 'arithmetic' ? 'mt-arithmetic-seq' : 'mt-' + mid;
+    const seq = P.kind === 'classify' && P.classify.type === 'sequence' && CATCH.has(mid), mt = seq && mid === 'arithmetic' ? 'mt-arithmetic-seq' : mid === 'word-setup' && P.kind === 'expr' && P.numeric ? 'mt-word-setup-number' : 'mt-' + mid;
     const slip = (lg) => (T[lg]['look-named'] || '').replace('{what}', T[lg][mt] || ''), own = (lg, f, other) => (seq ? T[lg]['kh-seq-' + mid + '-' + f] : other);
     [['q', 'en', own('en', 'q', m.question)], ['n', 'en', own('en', 'n', m.nudge)], ['q', 'es', own('es', 'q', es[1])], ['n', 'es', own('es', 'n', es[2])], ['s', 'en', T.en['mt-' + mid] ? slip('en') : ''], ['s', 'es', T.es['mt-' + mid] ? slip('es') : '']].forEach(([f, lg, txt]) => {
       if (!txt) return; pairs++;

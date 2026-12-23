@@ -1005,6 +1005,34 @@ let shapeLeaks = 0;
   if (P.ok) { const pl = ST.plan(P, '4x - 8 - 6 = g(x)', {}); ok(!pl.ok ? pl.reason !== 'swap' : true, 'K14: without the lines the plan does not guess a swap'); }
 }
 
+// Step Q3 (student-persona-6): numberStep, the number-line reading of a number-only line of two numbers for hint 4
+// ("Start at 22 on a number line and move 62 to the left."): the two numbers as written and the direction, never where
+// the walk lands; null for anything else. And the hint-4 switches of src/steps-config.js.
+{
+  const NXC = require('../src/steps-config.js'), TT = require('../src/strings.js');
+  [['Simplify 22 − 62', '22', '62', 'left'], ['22 - 62', '22', '62', 'left'], ['Simplifica −7 + 3', '−7', '3', 'right'], ['(−7) + 3', '−7', '3', 'right'], ['3.5 − 9', '3.5', '9', 'left'], ['Evaluate 7 + 15', '7', '15', 'right']]
+    .forEach(([t, a, b, dir]) => { const ns = ST.numberStep(t); ok(ns && ns.a === a && ns.b === b && ns.dir === dir && Object.keys(ns).sort().join() === 'a,b,dir', `Q3 numberStep: "${t}" is ${a}, ${b}, ${dir} (${JSON.stringify(ns)})`); });
+  ['5 − (−2)', '−8 − 5 + 6', '2x + 3', '12 ÷ 4', '3 · 4', 'Solve 2x = 4', '40', '', '22 − 62 = −40', 'x − 5'].forEach((t) => ok(ST.numberStep(t) === null, `Q3 numberStep: "${t}" is not read (${JSON.stringify(ST.numberStep(t))})`));
+  ok(ST.numberStep(null) === null && ST.numberStep(undefined) === null, 'Q3 numberStep: no text, no reading');
+  const moveIds = (require('../data/moves.json').moves || require('../data/moves.json')).map((m) => m.id);
+  ok(NXC.guided && Array.isArray(NXC.guided.nameOnly) && NXC.guided.nameOnly.every((m) => moveIds.indexOf(m) >= 0) && NXC.guided.fromLine === true, 'Q3: the hint-4 switches name real moves');
+  // the sentence built from the line passes the leak guard on its own problem, in both languages, and never says where it lands
+  let walks = 0;
+  D.problems.forEach((p) => {
+    if (p.story) return;
+    const P = S.analyzeProblem(p.text), ns = P.ok && P.numeric ? ST.numberStep(P.body || P.raw) : null;
+    if (!ns) return;
+    ['en', 'es'].forEach((lg) => {
+      const text = S.fillMessage(TT[lg]['guided-from-' + ns.dir], { a: ns.a, b: ns.b });
+      walks++;
+      ok(!S.leakCheck(text, P, undefined), `Q3 numberStep: ${p.id} "${text}" passes the leak guard`);
+      ok(text.indexOf(String(P.answerText)) < 0 || ns.a === String(P.answerText) || ns.b === String(P.answerText), `Q3 numberStep: ${p.id} "${text}" does not say ${P.answerText}`);
+    });
+  });
+  ok(walks >= 6, `Q3 numberStep: the bank has number-only lines of two numbers to walk (${walks})`);
+  console.log(`  Step Q3: hint 4's number-line sentence: ${walks} bank and pool sentences (English and Spanish) through the leak guard`);
+}
+
 fails.slice(0, 30).forEach((f) => console.log('FAIL steps: ' + f));
 console.log(`What's next?: ${plans} plans over ${D.problems.length} problems (${finished} finished, ${onlyRound} with only the rounding left), ${examples} examples finished by the engine, ${leakChecks} words through the leak guard in English and Spanish, moves: ${Object.keys(byMove).map((k) => k + ' ' + byMove[k]).join(', ')}; sameProblem: ${samePairs} hand pairs, ${sameBankCompared} bank pairs compared (${sameBank} the same problem), ${templateSummary}; 4.4: ${graphParts} of ${graphPlans} graph problems mark one part, ${shapeLeaks} shape hints through the leak guard; ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
 process.exitCode = fails.length ? 1 : 0;

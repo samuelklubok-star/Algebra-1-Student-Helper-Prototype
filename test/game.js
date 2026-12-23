@@ -12,6 +12,7 @@
  *  - every ability and launch has a bit in the save code;
  *  - class pacing (ideas step 5): pace() on four records and every unit ('unit', 'route', 'none'), the nearest first,
  *    the session's target and the quest from the paced path;
+ *  - "Next on your path" beside "You are here" (step R7): nextUp() on hand cases and every open skill of four records;
  *  - ES5, no DOM, storage, network or clock.
  */
 'use strict';
@@ -462,7 +463,48 @@ let paceTable = '', paceUnits = 0;
   ok(!/=>|\blet\b|\bconst\b|`/.test(src.replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '')), 'src/game.js is still plain ES5');
 }
 
+// ------------------------------------------------------------------ 10. "Next on your path" beside "You are here" (step R7): nextUp()
+let nextTable = '';
+{
+  const PRE = (id) => cat.byId[id].prerequisites, unitOf = (id) => cat.byId[id].unit;
+  const past = (s) => s === 'done' || s === 'refresh' || s === 'soon', now = (s) => s === 'open' || s === 'working';
+  // hand cases on a small catalog: a opens b (alone) and c (with x); d and x are the region's other open skills; z is another region's
+  const small = { ids: ['a', 'b', 'c', 'd', 'x', 'z', 'y'], byId: {} };
+  [['a', 'one', []], ['b', 'one', ['a']], ['c', 'one', ['a', 'x']], ['d', 'one', []], ['x', 'one', []], ['z', 'two', []], ['y', 'two', ['a']]].forEach(([id, unit, prerequisites]) => { small.byId[id] = { id, unit, prerequisites }; });
+  const st0 = { a: 'open', b: 'locked', c: 'locked', d: 'open', x: 'open', z: 'open', y: 'locked' }, up = (cur, st, pth, o) => GM.nextUp(cur, Object.assign({ cat: small, statusOf: (id) => st[id], path: pth || ['z', 'd', 'x', 'a'] }, o || {}));
+  const is = (r, id, kind) => !!r && r.id === id && r.kind === kind;
+  ok(is(up('a', st0), 'b', 'opens'), 'nextUp: the skill this one opens, its own region first');
+  ok(is(up('a', st0, ['y', 'a'], { steer: true }), 'y', 'opens'), 'nextUp: a class unit steers it to the unit\'s skill');
+  ok(is(up('a', Object.assign({}, st0, { b: 'done', y: 'done' })), 'd', 'region'), 'nextUp: c needs another skill too, so it is not "next": the region\'s next open skill in the path\'s order');
+  ok(is(up('a', Object.assign({}, st0, { b: 'done', y: 'done', x: 'done' })), 'c', 'opens'), 'nextUp: once the other need is done, c is what this one opens');
+  ok(is(up('d', { a: 'done', b: 'done', c: 'done', d: 'open', x: 'done', z: 'open', y: 'open' }), 'z', 'also'), 'nextUp: nothing left in the region: another open skill, said as "also open"');
+  ok(up('a', { a: 'open', b: 'done', c: 'done', d: 'done', x: 'done', z: 'done', y: 'done' }, ['a']) === null && up(null, st0) === null && up('nope', st0) === null, 'nextUp: nothing left, no skill, an unknown skill: null');
+  // the real map: for every skill a student can be on, from four records, the rule holds
+  const w0 = GM.weights(skills), count = { opens: 0, region: 0, also: 0, none: 0 };
+  let bad = 0;
+  const records = [[], ['foundations'], ['foundations', 'number', 'linear-equations'], ['foundations', 'number', 'expressions', 'linear-equations', 'functions', 'systems']].map((units) => {
+    let st = P.init();
+    cat.ids.filter((id) => units.includes(unitOf(id))).forEach((id) => { st = P.step(cat, st, { type: 'mark-done', id, source: 'practice', today: DAY }); });
+    return st;
+  });
+  records.forEach((st) => {
+    const statusOf = (id) => P.status(cat, st, id, DAY), pth = GM.path(cat.ids, w0, statusOf);
+    cat.ids.filter((id) => now(statusOf(id))).forEach((cur) => {
+      const r = GM.nextUp(cur, { cat, statusOf, path: pth });
+      count[r ? r.kind : 'none']++;
+      const canOpen = cat.ids.some((id) => PRE(id).includes(cur) && !past(statusOf(id)) && PRE(id).every((p) => p === cur || past(statusOf(p))));
+      const inRegion = pth.some((id) => id !== cur && unitOf(id) === unitOf(cur) && now(statusOf(id)));
+      const right = !r ? !canOpen && !pth.some((id) => id !== cur && now(statusOf(id))) : r.id !== cur && !past(statusOf(r.id)) &&
+        (r.kind === 'opens' ? canOpen && PRE(r.id).includes(cur) && PRE(r.id).every((p) => p === cur || past(statusOf(p))) : r.kind === 'region' ? !canOpen && unitOf(r.id) === unitOf(cur) && now(statusOf(r.id)) : !canOpen && !inRegion && now(statusOf(r.id)));
+      if (!right) bad++;
+    });
+  });
+  ok(bad === 0 && count.opens > 0 && count.region > 0, 'nextUp: on the real map, four records, every skill a student can be on (' + bad + ' off)');
+  nextTable = Object.keys(count).map((k) => k + ' ' + count[k]).join(', ');
+}
+
 fails.slice(0, 30).forEach((f) => console.log('FAIL game: ' + f));
+console.log('"Next on your path" beside "You are here", four records: ' + nextTable);
 console.log('Class pacing over 4 records × ' + paceUnits + ' units: ' + paceTable);
 console.log(`Game layer: Regents weights from NYSED (N ${(mids.N / midTotal * 100).toFixed(1)}%, A ${(mids.A / midTotal * 100).toFixed(1)}%, F ${(mids.F / midTotal * 100).toFixed(1)}%, S ${(mids.S / midTotal * 100).toFixed(1)}%), streaks, abilities, 5 boss problems; ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
 process.exitCode = fails.length ? 1 : 0;

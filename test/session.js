@@ -61,6 +61,11 @@ ok(SS.config === R, 'the module reads the session section of src/steps-config.js
   ok(SS.target({ startHere: ['a', 'e'], path: ['g', 'b'], statusOf }) === 'g', 'target: every starting point done -> the next skill on the path');
   ok(SS.targetSource({ startHere: ['a', 'e'], path: ['g', 'b'], statusOf }) === 'path', 'target: says it came from the path');
   ok(SS.target({ startHere: [], path: ['d', 'f', 'c'], statusOf }) === 'c', 'target: never a locked or coming-soon skill');
+  // step R7: the skill last worked on this visit comes after the check-up's starting point and before the path, while it
+  // is open and not done (the last one first)
+  ok(SS.target({ startHere: ['b'], worked: ['g'], path: ['c'], statusOf }) === 'b' && SS.target({ startHere: ['a'], worked: ['g'], path: ['c'], statusOf }) === 'g', 'target: the check-up first, then the skill last worked on, then the path');
+  ok(SS.targetSource({ startHere: ['a'], worked: ['g'], path: ['c'], statusOf }) === 'worked', 'target: says it came from the work of this visit');
+  ok(SS.target({ startHere: [], worked: ['a', 'd', 'c'], path: ['b'], statusOf }) === 'c' && SS.target({ startHere: [], worked: ['a', 'd', 'e'], path: ['b'], statusOf }) === 'b', 'target: a skill worked on that is done or locked is passed over; none left -> the path');
   ok(SS.target({ startHere: ['d'], path: ['d', 'f'], statusOf }) === null, 'target: none -> null (no session is offered)');
   ok(SS.target({ startHere: ['a'], path: [], statusOf }) === null && SS.target({}) === null && SS.target() === null, 'target: nothing given -> null');
   ok(SS.target({ path: ['x', 'y'] }) === 'x', 'target: with no status function, the first on the path');

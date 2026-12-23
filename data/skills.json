@@ -1439,7 +1439,8 @@
       "arithmetic",
       "one-side-only",
       "dropped-variable",
-      "inverse-inside-side"
+      "inverse-inside-side",
+      "combine-numbers"
     ],
     "moves": [
       "combine-like-terms",
