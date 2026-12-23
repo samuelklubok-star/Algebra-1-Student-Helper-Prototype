@@ -315,3 +315,13 @@ Decided in the brief, for the steps still to come (each takes effect when its st
 - **Q1, on a phone line 1 of a story says "Story as math, with w" ("En matemáticas, con w").** The full words do not fit a phone's line in Spanish, and the letter to use, at the end, was the part that was cut off. A computer shows the full words.
 - **Q1, on a session's last question a right but unfinished Check also leaves an empty next line.** The focus stays on "This is not finished yet. Keep going …", as before, and no line gets a mark.
 - **Q1, a sentence that cannot take the line's number stays as it is:** "x is by itself. Now simplify the number on the other side." The new empty line is under it all the same, and a hint box never has more than two sentences.
+- **Q11, the teachers' review page (`dist/tree-explorer.html`) keeps its old search and its old drawer.** The step says that page must not change, so everything new is for the student's tree only.
+- **Q11, a search that names a whole region ("statistics") shows the region first, then its skills.** Pressing that row opens the region.
+- **Q11, when nothing matches exactly, Enter does not open the first suggestion.** It moves to it, so a student sees what it is before it opens. When something does match, Enter opens the first one, as before.
+- **Q11, both languages are searched at once.** A student on the Spanish page may copy a word from an English worksheet, and the other way round.
+- **Q11, a problem typed into the search ("2x+3=11") finds the skill for problems of that shape.** It is not checked or solved there.
+- **Q11, some topics are not on the map, so the search says so:** the Pythagorean theorem, triangles, scientific notation, half-life and parallel lines are not Algebra I skills here. The box offers the closest skills or says that none matches.
+- **Q11, in a small window the skill's drawer covers everything and the keyboard stays in it until it is closed.** Otherwise Tab would move to buttons nobody can see. On a phone held upright and on a wide screen it is as it was.
+- **Q11, the two tabs in Windows high contrast.** They are pills now (step R2 drew them), and the open one was already filled. What was missing is the weight: the open tab is bold and the closed one is not. The rule about the line under a tab is there too, for the older shape.
+- **Q11, the lines of a worked example did not get taller.** The room for a finger is see-through and lies over the words around the line, so an example is as short on a phone as before.
+- **Q11, a repair that was not asked for: in Spanish the note's "Línea 1" was not a button at all.** The page looked for "la línea 1" in a heading that starts with "Línea 1". Now it goes to the line, as in English.

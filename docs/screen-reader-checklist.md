@@ -163,6 +163,7 @@ Snapshots: `3-you-are-here.yml`, `3-world-map.yml`, `3-region-equations.yml`.
 | 3.5 | Press **Equations and inequalities**. | You land on a skill of that region. Its button says its name and its state in words, for example **Solve a two-step linear equation. Locked.**, and then, as its description, what it needs: **Needs:** and a skill's name, with its region when that skill is in another one. | ☐ | |
 | 3.6 | Read the region from its top. | The button **World map**, **What the marks mean**, **Find a skill**, the heading **Equations and inequalities**, **15 skills. Start at the top and work your way down. Arrow keys move between skills.**, two buttons in a part named **Regions** (**Before: Expressions and polynomials**, **Next: Systems**; their arrows are icons a screen reader skips), **Opens after 3 skills. Start with:** and a button with a skill's name (only while nothing in the region can be practiced yet), a short offer that may come after a region is opened from the map (**Check this region**, **Not now**), **Pick a skill to see what it needs first and what it opens up.**, then the skills in groups named **Row 1** to **Row 4** (the number is not on the screen). | ☐ | |
 | 3.7 | Press **World map**. | You are back on the map, on the region you came from. | ☐ | |
+| 3.8 | In the search box **Find a skill**, type: parallel lines. | **Nothing matches that exactly. These are the closest:** and then how many results there are. The down arrow goes through them; Escape goes back to the box. | ☐ | |
 
 ### Flow 4: the quick check-up (3 minutes)
 

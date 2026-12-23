@@ -110,7 +110,7 @@
       softly: .1,        // ... and a `skip` word, a lone letter or a number, which never has to match
       whole: .2,         // extra for a name that holds the words as typed (twice that when the name starts with them)
       skip: {
-        en: 'a an the of to in on at for from with and or is are be it its this that my me i you we do does did dont doesnt cant im get understand how what when where why which can need want help find finding calculate make use using work learn study practice problem problems question questions law laws method methods way math algebra homework worksheet example examples',
+        en: 'a an the of to in on at for from with and or is are be it its this that my me i you we do does did dont doesnt cant im get understand how what when where why which can need want get help find finding calculate make use using work learn study practice problem problems question questions law laws method methods way math algebra homework worksheet example examples',
         es: 'el la los las lo un una unos unas de del al a en con por para y o u e que se su mi me yo tu como cuando donde cual es son hacer hago hace hallar calcular encontrar encuentro entiendo sacar saco usar quiero necesito ayuda aprender practicar problema problemas ejercicio ejercicios ley leyes metodo metodos tarea matematicas algebra ejemplo ejemplos'
       },
       // a sign typed alone, or math that no description has: the words for it (the first one found)
@@ -121,16 +121,17 @@
         { say: 'steepness | steep | gradient | inclinacion | inclinada', skills: 'linf-slope-graph linf-slope-points' },
         { say: 'slope formula | formula de la pendiente', skills: 'linf-slope-points linf-slope-graph' },
         { say: 'linear equation | ecuacion lineal', skills: '#linear-equations found-one-step-equation lin-two-step lin-vars-both-sides' },
+        { say: 'point slope | punto pendiente', skills: 'linf-write-equation linf-slope-points' },
         { say: 'multi step', skills: 'lin-combine-first lin-distribute lin-vars-both-sides' },
         { say: 'foil', skills: 'expr-binomial-product expr-square-binomial' },
         { say: 'producto notable', skills: 'expr-square-binomial expr-binomial-product expr-factor-dos' },
         { say: 'expand | bracket', skills: 'found-distribute expr-mono-times-poly expr-binomial-product' },
         { say: 'simplify expression | simplificar expresion', skills: 'found-combine-like-terms found-order-of-operations' },
-        { say: 'mean | average | promedio', skills: 'stat-mean-median' },
+        { say: 'mean | average | promedio | mode | moda', skills: 'stat-mean-median' },
         { say: 'factoring | factorizacion', skills: 'expr-factor-gcf expr-factor-trinomial expr-factor-dos expr-factor-completely quad-factor-solve' },
         { say: 'percent off | discount | sale | tax | descuento | rebaja | impuesto', skills: 'found-percent-change found-percent-of' },
         { say: 'por ciento', skills: 'found-percent-of found-percent-change' },
-        { say: 'solve for x | find x | isolate | despejar x | hallar x | encontrar x | resolver x', skills: 'found-one-step-equation lin-two-step lin-vars-both-sides lin-combine-first lin-distribute' },
+        { say: 'solve for x | find x | isolate | despejar x | hallar x | encontrar x', skills: 'found-one-step-equation lin-two-step lin-vars-both-sides lin-combine-first lin-distribute' },
         { say: 'two sides | dos lados', skills: 'lin-vars-both-sides' },
         { say: 'plug in | sustituir valores', skills: 'found-evaluate-expression func-evaluate' },
         { say: 'negatives | negative numbers | numeros negativos | negativos', skills: 'found-integer-add-sub found-integer-mult-div' },
@@ -146,7 +147,6 @@
         { say: 'gcf | mcd | maximo comun divisor', skills: 'found-gcf expr-factor-gcf' },
         { say: 'proportion | proporcion | regla de tres', skills: 'found-unit-rate' },
         { say: 'addition', skills: 'found-integer-add-sub found-fraction-add-sub' },
-        { say: '1 step | un paso', skills: 'found-one-step-equation' },
         { say: '2 step | 2 pasos', skills: 'lin-two-step lin-ineq-two-step' },
         { say: 'f(x)', skills: 'func-evaluate func-interpret-notation' },
         { say: 'is it a function | function or not', skills: 'func-is-function' },

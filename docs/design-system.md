@@ -504,7 +504,9 @@ are named for their job: `--gap-1` (8 px) inside a group, `--gap-2` (16 px) betw
 sections; the page, its views and its panels use them, and each rebuilt screen moves its own gaps onto them. A written
 line is `--row` (3rem). Related things sit close, unrelated things far apart. The page keeps a 16 px side gutter and
 never scrolls sideways at 320 px with default and large text, or at 360 px with extra large text. Touch targets are at
-least 44 by 44 px.
+least 44 by 44 px. Two controls that look as small as the words they are ("Line 1" in the note, a line of a worked
+example) get that room from a see-through `::before` 44 px tall; it may lie over plain words, never over another control's
+letters, and the lines of an example keep 44 px each and a gap (step Q11, `E2E_ONLY=access`).
 
 ## Shape
 

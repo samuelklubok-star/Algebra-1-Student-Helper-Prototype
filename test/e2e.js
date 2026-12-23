@@ -1167,12 +1167,13 @@ async function explorerChecks(browser) {
     await page.keyboard.press('Enter');
     await shown(page);
     await page.waitForFunction((id) => location.hash === '#skill-' + id && document.querySelector('.te-node.is-selected[data-id="' + id + '"]'), onHit);
-    ok('explorer, keyboard: typing "slope" lists the slope skills, the down arrow picks one and Enter jumps to it', hits.join() === TE.search(XM, 'slope').join() && onHit === hits[0], JSON.stringify(hits));
+    // (changed on purpose in step Q11: the audit page keeps its search by names, now TE.searchNames; the student's reads words)
+    ok('explorer, keyboard: typing "slope" lists the slope skills, the down arrow picks one and Enter jumps to it', hits.join() === TE.searchNames(XM, 'slope').join() && onHit === hits[0], JSON.stringify(hits));
     await page.focus('#te-search');
     await page.keyboard.type('factor');
     await page.keyboard.press('Enter');
     await shown(page);
-    const fac = TE.search(XM, 'factor')[0];
+    const fac = TE.searchNames(XM, 'factor')[0];
     await page.waitForFunction((id) => location.hash === '#skill-' + id && document.querySelector('.te-node.is-selected[data-id="' + id + '"]'), fac);
     ok('explorer, keyboard: "factor" then Enter jumps to the first factoring skill', (await hashNow(page)) === '#skill-' + fac);
     // filters by keyboard
@@ -23268,6 +23269,8 @@ let browser;
   if (process.env.E2E_ONLY === 'open-only') { await openOnlyChecks(browser); await finish(); return; }
   // E2E_ONLY=dead-ends runs step Q1's checks alone (the next line after "So far, so good", points no line has yet, a story's line 1)
   if (process.env.E2E_ONLY === 'dead-ends') { await deadEndChecks(browser); await finish(); return; }
+  // E2E_ONLY=access runs step Q11's checks alone (the drawer in a small window, forced-colors tabs, room for a finger, "Find a skill")
+  if (process.env.E2E_ONLY === 'access') { await accessChecks(browser); await finish(); return; }
   // E2E_ONLY=lost runs "I get lost here" alone (the line where a worked example stops making sense, December 21, 2026)
   if (process.env.E2E_ONLY === 'lost') { await lostChecks(browser); await finish(); return; }
   // E2E_ONLY=margin runs the note in the sheet's margin alone (the "Marked Work" redesign's second pass)
@@ -29527,6 +29530,7 @@ let browser;
   await openCheckupChecks(browser);   // the opening check-up (the owner's decision of December 20, 2026)
   await openOnlyChecks(browser);   // practice follows the skill tree, open skills only (the same day)
   await deadEndChecks(browser);   // step Q1: no dead ends in the first ten minutes
+  await accessChecks(browser);   // step Q11: accessibility repairs, and a search that reads what students type
   await lostChecks(browser);   // "I get lost here" in worked examples (December 21, 2026)
   await marginChecks(browser);   // the note in the sheet's margin, level with its line ("Marked Work", second pass)
   await controlsChecks(browser);   // "Trail", step R2: the button looks, Check's fixed look, states, headings, the calm sample
@@ -32452,6 +32456,202 @@ async function controlsChecks(browser) {
     ok(N + ': each "Read ... aloud" button shows the speaker and its words, at the start of its own row, 44 px tall (' + ic.sp.length + ' on screen)',
       ic.sp.length >= 2 && ic.sp.every((s) => s.seen && s.icon && s.h >= 44 && s.fromLeft <= 40 && s.name === s.words), JSON.stringify(ic.sp));
     ok(N + ': no sideways scroll', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    ok(N + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+}
+
+// ------------------------------------------------------------------ step Q11: a skill's drawer in a small window, one
+// main part per page, the tabs in forced colors, room for a finger on "Line 1" and an example's lines, and a
+// "Find a skill" that reads what students type. E2E_ONLY=access runs these checks alone.
+async function accessChecks(browser) {
+  const STR = require('../src/strings.js'), TX = require('../src/tree-explorer.js'), CF = require('../src/tree-explorer-config.js').find;
+  const say = (lang, k, o) => String(STR[lang][k]).replace(/\{(\w+)\}/g, (m, n) => (o && n in o ? o[n] : m));
+  // ---- the drawer
+  const drawer = (page) => page.evaluate(() => {
+    const p = document.getElementById('te-panel'), b = p.getBoundingClientRect(), c = p.querySelector('.te-panel__close'), t = document.getElementById('te-panel-title'), a = document.activeElement, r = a.getBoundingClientRect();
+    const mid = document.elementFromPoint(r.left + r.width / 2, r.top + Math.min(r.height / 2, 22));
+    return { hidden: p.hidden, role: p.getAttribute('role'), modal: p.getAttribute('aria-modal'), name: (document.getElementById(p.getAttribute('aria-labelledby')) || {}).textContent || p.getAttribute('aria-label') || '', top: Math.round(b.top), bottom: Math.round(b.bottom), w: Math.round(b.width), iw: innerWidth, ih: innerHeight,
+      wide: p.scrollWidth - p.clientWidth, side: document.documentElement.scrollWidth - innerWidth, long: p.scrollHeight - p.clientHeight, at: Math.round(p.scrollTop),
+      close: c ? [Math.round(c.getBoundingClientRect().top), Math.round(c.getBoundingClientRect().bottom)] : null, title: t ? [Math.round(t.getBoundingClientRect().top), Math.round(t.getBoundingClientRect().bottom)] : null,
+      stuck: Array.from(p.querySelectorAll('*')).filter((e) => e.getClientRects().length && /sticky|fixed/.test(getComputedStyle(e).position)).map((e) => String(e.className).split(' ')[0]),
+      focus: a.id || a.getAttribute('data-key') || String(a.className).split(' ')[0], words: a.textContent.trim().slice(0, 30), inside: p.contains(a), spot: [Math.round(r.top), Math.round(r.bottom)], seen: !!mid && (mid === a || a.contains(mid)) };
+  });
+  for (const [lang, vp] of [['en', { width: 342, height: 192 }], ['es', { width: 342, height: 192 }], ['en', { width: 683, height: 384 }], ['es', { width: 683, height: 384 }]]) {
+    const N = 'access (drawer, ' + lang + ' ' + vp.width + 'x' + vp.height + ')', id = 'lin-distribute';
+    const { page, ctx, errors } = await newPage(browser, { viewport: vp, touch: true, query: '?lang=' + lang });
+    await treeShow(page, id);
+    await page.focus('#tree-explorer .tree-node[data-id="' + id + '"]');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => !document.getElementById('te-panel').hidden && document.activeElement.id === 'te-panel-title');
+    let d = await drawer(page);
+    const name = await page.evaluate(() => document.getElementById('te-panel-title').textContent);
+    ok(N + ': the drawer covers the whole window, edge to edge, and nothing slides sideways', d.top === 0 && d.bottom === d.ih && d.w >= d.iw - 1 && d.wide <= 0 && d.side <= 0, JSON.stringify(d));
+    ok(N + ': it is a dialog by the skill\'s name, its title has the focus and is on screen under the Close row', d.role === 'dialog' && d.modal === 'true' && d.name === name && d.close[0] === 0 && d.close[1] >= 44 && d.title[0] >= d.close[1] && d.title[1] <= d.ih && d.seen, JSON.stringify(d));
+    ok(N + ': one row stays when it scrolls, and it is Close', d.stuck.join() === 'te-panel__close', d.stuck.join());
+    // Tab from the title: every control in turn is whole and on top, between the Close row and the window's edge
+    const seen = [];
+    for (let i = 0; i < 30; i++) {
+      await page.keyboard.press('Tab');
+      await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+      d = await drawer(page);
+      if (seen.length && d.focus === 'panel-close') break;
+      seen.push(d);
+    }
+    const under = seen.filter((x) => x.focus !== 'panel-close' && (x.spot[0] < x.close[1] - 1 && x.spot[1] - x.spot[0] <= x.ih - x.close[1] || !x.seen));
+    ok(N + ': Tab goes round inside the drawer, from Close through every control and back to Close (' + seen.length + ')', d.focus === 'panel-close' && seen.length >= 5 && seen[0].focus === 'panel-close' && seen.every((x) => x.inside), seen.map((x) => x.focus).join());
+    ok(N + ': each control it stops on is on screen, never under the Close row', !under.length, JSON.stringify(under.map((x) => [x.focus, x.words, x.spot, x.close])));
+    await page.keyboard.press('Shift+Tab');
+    const back = await drawer(page);
+    ok(N + ': Shift and Tab from Close goes to the last control', back.inside && back.focus === seen[seen.length - 1].focus && back.focus !== 'panel-close', back.focus);
+    await page.evaluate(() => { const p = document.getElementById('te-panel'); p.scrollTop = p.scrollHeight; });
+    d = await drawer(page);
+    ok(N + ': at the end of the drawer the title has scrolled away and Close is still at the top', d.at > 100 && d.title[1] <= d.close[1] && d.close[0] === 0, JSON.stringify(d));
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => document.getElementById('te-panel').hidden);
+    let after = await page.evaluate(() => { const a = document.activeElement, r = a.getBoundingClientRect(); return { id: a.dataset.id, top: r.top, bottom: r.bottom, h: innerHeight, role: document.getElementById('te-panel').getAttribute('role') }; });
+    ok(N + ': Escape closes it, and the focus is on the skill, on screen', after.id === id && after.bottom > 0 && after.top < after.h, JSON.stringify(after));
+    // by touch
+    await page.tap('#tree-explorer .tree-node[data-id="' + id + '"]');
+    await page.waitForFunction(() => !document.getElementById('te-panel').hidden);
+    await page.tap('#unl-offer');
+    await page.waitForSelector('#te-panel #unl-answer');
+    d = await drawer(page);
+    ok(N + ': a tap on its button starts the skill\'s questions in the drawer, the answer box on screen', d.role === 'dialog' && d.focus === 'unl-answer' && d.spot[0] >= d.close[1] && d.spot[1] <= d.ih, JSON.stringify(d));
+    await page.tap('#te-panel .te-panel__close');
+    await page.waitForFunction(() => document.getElementById('te-panel').hidden);
+    ok(N + ': a tap on Close closes it', true);
+    ok(N + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // a phone held upright and a wide window keep the drawer they had; turning the phone changes it while it is open
+  {
+    const N = 'access (drawer, other windows)', { page, ctx, errors } = await newPage(browser, { viewport: { width: 390, height: 844 } });
+    await treeOpen(page, 'lin-distribute');
+    let d = await drawer(page);
+    ok(N + ': on an upright phone it is still a sheet with the climb over it, and no dialog', d.top > 100 && d.bottom === d.ih && !d.role && !d.modal && d.stuck.join() === 'te-panel__top', JSON.stringify(d));
+    await page.setViewportSize({ width: 844, height: 390 });
+    await page.waitForFunction(() => document.getElementById('te-panel').getAttribute('role') === 'dialog');
+    d = await drawer(page);
+    ok(N + ': the phone turned on its side: the open drawer takes the whole window and is a dialog', d.top === 0 && d.bottom === d.ih && d.modal === 'true', JSON.stringify(d));
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForFunction(() => !document.getElementById('te-panel').hasAttribute('role'));
+    ok(N + ': turned back, it is a sheet again', (await drawer(page)).top > 100);
+    await page.setViewportSize({ width: 1000, height: 500 });
+    await page.waitForFunction(() => getComputedStyle(document.getElementById('te-panel')).position !== 'fixed');
+    d = await drawer(page);
+    ok(N + ': from 1000 px it sits beside the climb, however low the window', !d.role && d.w < 500, JSON.stringify(d));
+    ok(N + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // the tree as a picker ("Which skills did you use?") has a drawer of its own kind: the audit page's drawer is unchanged
+  {
+    const { page, ctx, errors } = await explorerPage(browser, { viewport: { width: 683, height: 384 }, hash: '#skill-lin-distribute' });
+    const d = await page.evaluate(() => { const p = document.getElementById('te-panel'); return { role: p.getAttribute('role'), top: p.getBoundingClientRect().top, mains: Array.from(document.querySelectorAll('main, [role="main"]')).map((x) => x.id) }; });
+    ok('access (the audit page): its drawer and its one main part are as they were', !d.role && d.top > 0 && d.mains.join() === 'te-view', JSON.stringify(d));
+    ok('access (the audit page): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- one main part on the student page, with the tree drawn
+  {
+    const { page, ctx } = await newPage(browser, {});
+    await treeShow(page, 'lin-distribute');
+    const m = await page.evaluate(() => ({ mains: Array.from(document.querySelectorAll('main, [role="main"]')).map((x) => x.id), inside: document.querySelectorAll('main main, main [role="main"]').length, view: document.getElementById('te-view').tagName, holds: !!document.getElementById('te-view').closest('main') }));
+    ok('access: the student page has one main part, and the tree is inside it, never a second one', m.mains.length === 1 && m.inside === 0 && m.view === 'DIV' && m.holds, JSON.stringify(m));
+    await ctx.close();
+  }
+
+  // ---- forced colors: the open tab differs by its fill and its weight; a closed one shows no line that looks open
+  for (const dark of [false, true]) {
+    const N = 'access (forced colors, ' + (dark ? 'dark' : 'light') + ')', { page, ctx } = await newPage(browser, { forced: true, dark });
+    for (const open of ['view-tab-tree', 'view-tab-practice']) {
+      await page.click('#' + open);
+      const t = await page.evaluate(() => {
+        const ref = (c, p) => { const x = document.createElement('i'); x.style.cssText = 'forced-color-adjust:none;' + p + ':' + c; document.body.appendChild(x); const v = getComputedStyle(x)[p === 'color' ? 'color' : 'backgroundColor']; x.remove(); return v; };
+        const see = (c) => /^rgba\(.*, 0\)$/.test(c) || c === 'transparent' ? 'none' : c;
+        return { canvas: ref('Canvas', 'background-color'), hl: ref('Highlight', 'background-color'), hlt: ref('HighlightText', 'color'), tabs: Array.from(document.querySelectorAll('.view-tab')).map((b) => { const c = getComputedStyle(b); return { id: b.id, on: b.getAttribute('aria-selected') === 'true', weight: Number(c.fontWeight), line: parseFloat(c.borderBottomWidth) > 0 && c.borderBottomStyle !== 'none' ? c.borderBottomColor : 'none', fill: see(c.backgroundColor), color: c.color }; }) };
+      });
+      const on = t.tabs.filter((x) => x.on), off = t.tabs.filter((x) => !x.on);
+      ok(N + ', ' + open + ': the open tab is filled with the system highlight, its words in the highlight\'s text color, and bold', on.length === 1 && on[0].id === open && on[0].fill === t.hl && on[0].color === t.hlt && on[0].weight === 700, JSON.stringify(t));
+      ok(N + ', ' + open + ': a closed tab is lighter than the open one, with no fill and no line of its own', off.length >= 1 && off.every((x) => x.weight <= 500 && x.fill === 'none' && (x.line === 'none' || x.line === t.canvas)), JSON.stringify(t));
+    }
+    await ctx.close();
+  }
+
+  // ---- a finger's room: "Line 1" in the note, the lines of an example
+  // from the middle of a control up and down (and left and right): how far a tap still lands on it, and whether its room
+  // takes the middle of anything else that can be pressed
+  const room = (page, sel) => page.evaluate((s) => Array.from(document.querySelectorAll(s)).filter((e) => e.getClientRects().length).map((e) => {
+    e.scrollIntoView({ block: 'center', behavior: 'instant' });
+    const r = e.getBoundingClientRect(), x = r.left + Math.min(r.width / 2, 30), y = r.top + r.height / 2, mine = (xx, yy) => { const h = document.elementFromPoint(xx, yy); return !!h && (h === e || e.contains(h)); };
+    let a = y, b = y; while (mine(x, a - 1)) a--; while (mine(x, b + 1)) b++;
+    const near = Array.from(document.querySelectorAll('button, a[href], summary, input, textarea')).filter((k) => k !== e && !e.contains(k) && k.getClientRects().length).map((k) => ({ k, q: (k.querySelector('.gl-term__w') || k).getClientRects()[0] })).filter((o) => o.q.bottom > r.top - 80 && o.q.top < r.bottom + 80);
+    const taken = near.filter((o) => { const h = document.elementFromPoint(o.q.left + o.q.width / 2, o.q.top + o.q.height / 2); return h === e || (h && e.contains(h)); }).map((o) => o.k.textContent.trim());
+    return { t: e.textContent.trim(), tall: Math.round(b - a + 1), wide: Math.round(r.width), near: near.length, taken, top: Math.round(a + scrollY), bottom: Math.round(b + scrollY) };
+  }), sel);
+  for (const [lang, vp, big] of [['en', { width: 390, height: 844 }], ['es', { width: 320, height: 640 }], ['en', { width: 1366, height: 768 }], ['es', { width: 390, height: 844 }, 'xl']]) {
+    const N = 'access (room for a finger, ' + lang + ' ' + vp.width + ' px' + (big ? ', Extra large' : '') + ')';
+    const { page, ctx, errors } = await newPage(browser, { viewport: vp, query: '?lang=' + lang });
+    if (big) await page.evaluate((b) => document.documentElement.setAttribute('data-text', b), big);
+    await page.fill('#line-0', '2x + 5 = 14');
+    await page.click('#btn-check');
+    await page.waitForSelector('#feedback-body .verdict--wrong');
+    let r = await room(page, '#feedback-body .go-line');
+    // (the Spanish heading had no button at all before this step: it says "Línea 1", and the page looked for "la línea 1")
+    ok(N + ': the note\'s heading has its one "' + say(lang, 'line', { n: 1 }).split(' ').slice(-2).join(' ') + '" button', r.length === 1 && r[0].t.toLowerCase() === say(lang, 'line', { n: 1 }).split(' ').slice(-2).join(' ').toLowerCase(), JSON.stringify(r));
+    ok(N + ': it takes a tap 44 px tall and wide, and takes none from what is near it', r.length === 1 && r[0].tall >= 44 && r[0].wide >= 44 && !r[0].taken.length, JSON.stringify(r));
+    await page.click('#feedback-body .go-line');
+    ok(N + ': pressing it goes to line 1', await page.evaluate(() => document.activeElement.id === 'line-0'));
+    await page.click('#btn-example');
+    await page.waitForSelector('.exm .lost-line');
+    r = await room(page, '.exm .lost-line');
+    ok(N + ': each line of the example takes a tap 44 px tall and takes none from what is near it (' + r.length + ')', r.length >= 2 && r.every((x) => x.tall >= 44 && x.wide >= 44 && !x.taken.length), JSON.stringify(r));
+    // the closest two lines can ever be: with nothing written between them
+    await page.evaluate(() => document.querySelectorAll('.exm .exm-steps > li > :not(.lost-line)').forEach((x) => { x.style.display = 'none'; }));
+    r = await room(page, '.exm .lost-line');
+    ok(N + ': two lines right under each other keep 44 px each, one never over the other', r.every((x) => x.tall >= 44) && r.every((x, i) => !i || x.top > r[i - 1].bottom), JSON.stringify(r));
+    ok(N + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- "Find a skill"
+  for (const [lang, vp] of [['en', { width: 1366, height: 768 }], ['es', { width: 390, height: 844 }], ['en', { width: 320, height: 640 }]]) {
+    const N = 'access (Find a skill, ' + lang + ' ' + vp.width + ' px)', { page, ctx, errors } = await newPage(browser, { viewport: vp, query: '?lang=' + lang + '#map' });
+    await page.waitForSelector('#te-search');
+    const list = () => page.evaluate(() => { const l = document.getElementById('te-search-list'), b = l.getBoundingClientRect(); return { hidden: l.hidden, near: l.getAttribute('data-near'), note: (l.querySelector('.te-search__none') || { textContent: '' }).textContent, first: l.firstElementChild ? l.firstElementChild.className : '', rows: Array.from(l.querySelectorAll('button')).map((x) => ({ id: x.dataset.id || '#' + x.dataset.unit, t: x.textContent, h: Math.round(x.getBoundingClientRect().height) })), side: Math.max(document.documentElement.scrollWidth - innerWidth, Math.ceil(b.right - innerWidth)), live: Array.from(document.querySelectorAll('#tree-explorer [aria-live]')).map((x) => x.textContent).join(' ').trim() }; });
+    const type = async (w) => { await page.fill('#te-search', w); return list(); };
+    const Q = lang === 'es' ? { find: 'sumar numeros negativos', id: 'found-integer-add-sub', region: 'estadistica', unit: 'statistics', near: 'exponentes negativos zz', none: 'zzzz', typo: 'ecuasiones' } : { find: 'percent off', id: 'found-percent-change', region: 'statistics', unit: 'statistics', near: 'parallel lines', none: 'zzzz', typo: 'quadradic formula' };
+    let l = await type(Q.find);
+    ok(N + ': "' + Q.find + '" shows the skill it is about among the first three', l.rows.slice(0, 3).some((x) => x.id === Q.id) && l.near === 'false' && !l.note, JSON.stringify(l.rows.slice(0, 4)));
+    ok(N + ': each row is 44 px tall or more, and nothing slides sideways', l.rows.every((x) => x.h >= 44) && l.side <= 0, JSON.stringify([l.side, l.rows.map((x) => x.h)]));
+    ok(N + ': a screen reader hears how many there are', l.live.includes(say(lang, 'tx-search-count', { n: l.rows.length })), l.live);
+    l = await type(Q.typo);
+    ok(N + ': a slip of the keys ("' + Q.typo + '") still finds skills', l.rows.length > 0 && l.near === 'false', JSON.stringify(l.rows.slice(0, 3)));
+    l = await type(Q.near);
+    ok(N + ': "' + Q.near + '" matches nothing, says so in kind words, and offers up to ' + CF.near + ' of the closest', l.near === 'true' && l.note === say(lang, 'tx-search-near') && l.first === 'te-search__none' && l.rows.length > 0 && l.rows.length <= CF.near && l.live.includes(say(lang, 'tx-search-near')), JSON.stringify(l));
+    const hash = await page.evaluate(() => location.hash);
+    await page.press('#te-search', 'Enter');
+    const on = await page.evaluate(() => ({ hash: location.hash, id: document.activeElement.dataset.id || '', open: !document.getElementById('te-panel').hidden }));
+    ok(N + ': Enter then goes to the first of them and opens nothing by itself', on.hash === hash && on.id === l.rows[0].id && !on.open, JSON.stringify(on));
+    await page.keyboard.press('Escape');
+    ok(N + ': Escape goes back to the box', await page.evaluate(() => document.activeElement.id === 'te-search'));
+    l = await type(Q.none);
+    ok(N + ': "' + Q.none + '" shows one kind line and no rows', !l.rows.length && l.note === say(lang, 'tx-search-none') && l.live.includes(say(lang, 'tx-search-none')), JSON.stringify(l));
+    l = await type('   ');
+    ok(N + ': spaces alone show nothing', l.hidden);
+    l = await type(Q.region);
+    ok(N + ': a region\'s name offers the whole region first, in words', l.rows[0].id === '#' + Q.unit && l.rows[0].t.includes(say(lang, 'tx-search-region')), JSON.stringify(l.rows.slice(0, 2)));
+    await page.press('#te-search', 'ArrowDown');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction((u) => location.hash === '#branch-' + u, Q.unit);
+    ok(N + ': its row opens that region', !!(await page.$('#tree-explorer .te-branch[data-unit="' + Q.unit + '"]')));
+    await type(Q.find);
+    await page.press('#te-search', 'Enter');
+    await page.waitForFunction(() => /^#skill-/.test(location.hash) && !document.getElementById('te-panel').hidden);
+    const M = TX.model(require('../scripts/tree-explorer-data.js').build(), { lang });
+    ok(N + ': Enter opens the first skill of a search that matched', await page.evaluate((x) => location.hash === '#skill-' + x, TX.find(M, Q.find).ids[0]));
+    ok(N + ': what was typed is in no address and in nothing the browser keeps', await page.evaluate((w) => { const all = location.href + JSON.stringify(localStorage) + JSON.stringify(sessionStorage) + document.cookie; return all.indexOf(w) < 0 && all.indexOf(encodeURIComponent(w)) < 0; }, Q.find));
     ok(N + ': no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }

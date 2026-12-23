@@ -692,15 +692,17 @@
       var want = terms.filter(function (t) { return t.need; }).length;
       return keys(got).map(function (id) { return got[id]; }).filter(function (g) { return all ? g.n === want : g.n > 0; });
     };
-    var hits = rank(true);
-    out.near = !hits.some(function (g) { return g.id.charAt(0) !== '#'; });
+    var hits = rank(true), whole = M.ids.filter(function (id) { return namesOf(M.skills[id]).some(function (n) { return norm(n) === typed; }); });
+    out.near = !whole.length && !hits.some(function (g) { return g.id.charAt(0) !== '#'; });
+    if (out.near && alone) { out.near = false; return out; }   // ("i dont get it" is about no skill: nothing is close to it)
     if (out.near) {
       singles.forEach(function (t) { if (t.need && !keys(t.map).length) t.map = fits(t.q, t.q === lastWord, true); });
       hits = rank(false);
     }
     var regions = hits.filter(function (g) { return g.id.charAt(0) === '#'; }), skills = hits.filter(function (g) { return g.id.charAt(0) !== '#'; });
-    // a name that starts with what was typed, or holds the whole of it, goes first
-    skills.forEach(function (g) { var n = nameHolds(M.skills[g.id], typed); g.score += n === 3 ? 2 * F.whole : n > 0 && / /.test(typed) ? F.whole : 0; });
+    whole.forEach(function (id) { if (!skills.some(function (g) { return g.id === id; })) skills.push({ id: id, score: 0, n: 0 }); });
+    // a name typed whole goes first, then one that starts with what was typed or holds all of it
+    skills.forEach(function (g) { var n = nameHolds(M.skills[g.id], typed); g.score += whole.indexOf(g.id) >= 0 ? 100 : n === 3 ? 2 * F.whole : n > 0 && / /.test(typed) ? F.whole : 0; });
     out.ids = byScore(M, skills).slice(0, max || (out.near ? F.near : M.C.searchResults)).map(function (g) { return g.id; });
     if (!out.near && typed.length > 2) out.regions = regions.sort(function (a, b) { return b.score - a.score || M.regions[a.id.slice(1)].index - M.regions[b.id.slice(1)].index; }).slice(0, F.regions).map(function (g) { return g.id.slice(1); });
     out.near = out.near && out.ids.length > 0;

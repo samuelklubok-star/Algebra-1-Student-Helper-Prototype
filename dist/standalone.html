@@ -23935,7 +23935,7 @@ StepCheckBoot.add("tree-explorer-config.js", (function () {
       softly: .1,
       whole: .2,
       skip: {
-        en: 'a an the of to in on at for from with and or is are be it its this that my me i you we do does did dont doesnt cant im get understand how what when where why which can need want help find finding calculate make use using work learn study practice problem problems question questions law laws method methods way math algebra homework worksheet example examples',
+        en: 'a an the of to in on at for from with and or is are be it its this that my me i you we do does did dont doesnt cant im get understand how what when where why which can need want get help find finding calculate make use using work learn study practice problem problems question questions law laws method methods way math algebra homework worksheet example examples',
         es: 'el la los las lo un una unos unas de del al a en con por para y o u e que se su mi me yo tu como cuando donde cual es son hacer hago hace hallar calcular encontrar encuentro entiendo sacar saco usar quiero necesito ayuda aprender practicar problema problemas ejercicio ejercicios ley leyes metodo metodos tarea matematicas algebra ejemplo ejemplos'
       },
       signs: [['√', 'square root'], ['%', 'percent'], ['<', 'inequality'], ['>', 'inequality'], ['≤', 'inequality'], ['≥', 'inequality'], ['=', 'equation'], ['^', 'exponent'], ['/', 'fraction']],
@@ -23943,16 +23943,17 @@ StepCheckBoot.add("tree-explorer-config.js", (function () {
         { say: 'steepness | steep | gradient | inclinacion | inclinada', skills: 'linf-slope-graph linf-slope-points' },
         { say: 'slope formula | formula de la pendiente', skills: 'linf-slope-points linf-slope-graph' },
         { say: 'linear equation | ecuacion lineal', skills: '#linear-equations found-one-step-equation lin-two-step lin-vars-both-sides' },
+        { say: 'point slope | punto pendiente', skills: 'linf-write-equation linf-slope-points' },
         { say: 'multi step', skills: 'lin-combine-first lin-distribute lin-vars-both-sides' },
         { say: 'foil', skills: 'expr-binomial-product expr-square-binomial' },
         { say: 'producto notable', skills: 'expr-square-binomial expr-binomial-product expr-factor-dos' },
         { say: 'expand | bracket', skills: 'found-distribute expr-mono-times-poly expr-binomial-product' },
         { say: 'simplify expression | simplificar expresion', skills: 'found-combine-like-terms found-order-of-operations' },
-        { say: 'mean | average | promedio', skills: 'stat-mean-median' },
+        { say: 'mean | average | promedio | mode | moda', skills: 'stat-mean-median' },
         { say: 'factoring | factorizacion', skills: 'expr-factor-gcf expr-factor-trinomial expr-factor-dos expr-factor-completely quad-factor-solve' },
         { say: 'percent off | discount | sale | tax | descuento | rebaja | impuesto', skills: 'found-percent-change found-percent-of' },
         { say: 'por ciento', skills: 'found-percent-of found-percent-change' },
-        { say: 'solve for x | find x | isolate | despejar x | hallar x | encontrar x | resolver x', skills: 'found-one-step-equation lin-two-step lin-vars-both-sides lin-combine-first lin-distribute' },
+        { say: 'solve for x | find x | isolate | despejar x | hallar x | encontrar x', skills: 'found-one-step-equation lin-two-step lin-vars-both-sides lin-combine-first lin-distribute' },
         { say: 'two sides | dos lados', skills: 'lin-vars-both-sides' },
         { say: 'plug in | sustituir valores', skills: 'found-evaluate-expression func-evaluate' },
         { say: 'negatives | negative numbers | numeros negativos | negativos', skills: 'found-integer-add-sub found-integer-mult-div' },
@@ -23968,7 +23969,6 @@ StepCheckBoot.add("tree-explorer-config.js", (function () {
         { say: 'gcf | mcd | maximo comun divisor', skills: 'found-gcf expr-factor-gcf' },
         { say: 'proportion | proporcion | regla de tres', skills: 'found-unit-rate' },
         { say: 'addition', skills: 'found-integer-add-sub found-fraction-add-sub' },
-        { say: '1 step | un paso', skills: 'found-one-step-equation' },
         { say: '2 step | 2 pasos', skills: 'lin-two-step lin-ineq-two-step' },
         { say: 'f(x)', skills: 'func-evaluate func-interpret-notation' },
         { say: 'is it a function | function or not', skills: 'func-is-function' },
@@ -24611,14 +24611,16 @@ StepCheckBoot.add("tree-explorer.js", (function () {
       var want = terms.filter(function (t) { return t.need; }).length;
       return keys(got).map(function (id) { return got[id]; }).filter(function (g) { return all ? g.n === want : g.n > 0; });
     };
-    var hits = rank(true);
-    out.near = !hits.some(function (g) { return g.id.charAt(0) !== '#'; });
+    var hits = rank(true), whole = M.ids.filter(function (id) { return namesOf(M.skills[id]).some(function (n) { return norm(n) === typed; }); });
+    out.near = !whole.length && !hits.some(function (g) { return g.id.charAt(0) !== '#'; });
+    if (out.near && alone) { out.near = false; return out; }
     if (out.near) {
       singles.forEach(function (t) { if (t.need && !keys(t.map).length) t.map = fits(t.q, t.q === lastWord, true); });
       hits = rank(false);
     }
     var regions = hits.filter(function (g) { return g.id.charAt(0) === '#'; }), skills = hits.filter(function (g) { return g.id.charAt(0) !== '#'; });
-    skills.forEach(function (g) { var n = nameHolds(M.skills[g.id], typed); g.score += n === 3 ? 2 * F.whole : n > 0 && / /.test(typed) ? F.whole : 0; });
+    whole.forEach(function (id) { if (!skills.some(function (g) { return g.id === id; })) skills.push({ id: id, score: 0, n: 0 }); });
+    skills.forEach(function (g) { var n = nameHolds(M.skills[g.id], typed); g.score += whole.indexOf(g.id) >= 0 ? 100 : n === 3 ? 2 * F.whole : n > 0 && / /.test(typed) ? F.whole : 0; });
     out.ids = byScore(M, skills).slice(0, max || (out.near ? F.near : M.C.searchResults)).map(function (g) { return g.id; });
     if (!out.near && typed.length > 2) out.regions = regions.sort(function (a, b) { return b.score - a.score || M.regions[a.id.slice(1)].index - M.regions[b.id.slice(1)].index; }).slice(0, F.regions).map(function (g) { return g.id.slice(1); });
     out.near = out.near && out.ids.length > 0;
