@@ -382,6 +382,12 @@
       ancestors(M, id).forEach(function (x) { roles[x] = 'need'; });
       descendants(M, id).forEach(function (x) { roles[x] = 'opens'; });
       roles[id] = 'selected';
+    } else if (kind === 'pick' && M.skills[id]) {
+      // the student's pick (step R7, after review): only the skills it needs directly and the ones it opens directly, as
+      // the drawer lists them; with everything under and over it, most of a region was lit
+      M.skills[id].prereqs.forEach(function (x) { if (M.skills[x]) roles[x] = 'need'; });
+      M.skills[id].opens.forEach(function (x) { if (M.skills[x]) roles[x] = 'opens'; });
+      roles[id] = 'selected';
     } else if (kind === 'goal' && M.skills[id]) {
       route(M, id).forEach(function (x) { roles[x] = 'route'; });
       roles[id] = 'goal';
@@ -532,13 +538,14 @@
 
   // ------------------------------------------------------------------ "What you just practiced": the mini-map
   // The branch's climb as dots (rows bottom up), its lines, the skill lit
-  function miniMap(M, unit, id) {
+  // o.down: the first row at the top, as the student's climbs are drawn (step R7, after review)
+  function miniMap(M, unit, id, o) {
     var R = M.regions[unit], W = 260, rowH = 26, pad = 12, dots = [], lines = [];
     if (!R) return null;
     var H = pad * 2 + Math.max(0, R.rows.length - 1) * rowH, pos = {};
     R.rows.forEach(function (row, d) {
       row.forEach(function (sid, k) {
-        var x = pad + (W - 2 * pad) * (k + 1) / (row.length + 1), y = H - pad - d * rowH;
+        var x = pad + (W - 2 * pad) * (k + 1) / (row.length + 1), y = o && o.down ? pad + d * rowH : H - pad - d * rowH;
         pos[sid] = [x, y];
         dots.push({ id: sid, x: Math.round(x * 10) / 10, y: y, lit: sid === id });
       });
@@ -577,7 +584,9 @@
   // The states the page shows, from the page's own record: fns.status(id) and fns.view(id) (src/progress.js status() and
   // view() on the visit's record), fns.next (next on the path: src/game.js path()'s first). Each region's done count;
   // `here`, the first skill being worked on, else next on the path (the rocket's region on the world map); fns.start (step
-  // N, the quick check-up's first Start here skill) comes before both.
+  // N, the quick check-up's first Start here skill) comes before both. The student page decides `here` itself (fns.here:
+  // src/app.js youNow, the one answer the strip, the map, the session and the quest share), and says with fns.calm that
+  // nothing this visit shows it yet: the page then says "Start here today", not "You are here".
   function realStates(M, fns) {
     var status = {}, view = {}, i;
     M.ids.forEach(function (id) { status[id] = fns.status(id); view[id] = fns.view ? fns.view(id) : null; });
@@ -591,7 +600,8 @@
     for (i = 0; i < M.ids.length && !here; i++) if (status[M.ids[i]] === 'working') here = M.ids[i];
     var next = fns.next && M.skills[fns.next] ? fns.next : null;
     if (fns.start && M.skills[fns.start]) here = fns.start;
-    return { status: status, view: view, next: next, here: here || next, hereUnit: (here || next) ? M.skills[here || next].unit : null, counts: counts };
+    if (fns.here !== undefined) here = fns.here && M.skills[fns.here] ? fns.here : null; else here = here || next;
+    return { status: status, view: view, next: next, here: here, hereUnit: here ? M.skills[here].unit : null, calm: !!fns.calm, counts: counts };
   }
   // What a skill's progress record still needs once its count on your own is met (the review of December 2026,
   // proposal 1.1): a "3 of 3" card names what is left, so it never reads as finished, or as work that didn't count.
@@ -623,6 +633,74 @@
     var c = S ? S.counts[unit] : { done: 0, total: R.skills.length, soon: 0 };
     return { unit: unit, rows: rows, hidden: hidden, done: c.done, total: showSoon ? c.total : c.total - (c.soon || 0) };
   }
+  // ---- the student's world map and climbs ("Trail", step R7): plain data, the page draws it (mount, student mode)
+  // regionState(M, S, unit, showSoon): where a region stands for the student. Its done count (studentRegion); state
+  // 'done' when every skill is, 'locked' when none can be practiced yet (none open, in progress or done), else 'open';
+  // here: "You are here" is in it.
+  function regionState(M, S, unit, showSoon) {
+    var SR = studentRegion(M, S, unit, showSoon), ids = [];
+    if (!SR) return null;
+    SR.rows.forEach(function (row) { ids = ids.concat(row); });
+    var live = S ? ids.filter(function (id) { var c = S.status[id]; return c === 'open' || c === 'working' || c === 'done' || c === 'refresh'; }).length : ids.length;
+    return { unit: unit, done: SR.done, total: SR.total, state: SR.total > 0 && SR.done >= SR.total ? 'done' : live ? 'open' : 'locked', here: !!S && S.hereUnit === unit };
+  }
+  // nearCount(M, S, id): for a locked skill, how many of the skills it needs are still to do when every one of them
+  // can be practiced now (open or in progress): the skill is that many skills away. 0 when it is deeper than that (a
+  // skill it needs is itself locked) or not locked. A coming-soon skill never blocks (src/progress.js), so it is not
+  // counted.
+  function nearCount(M, S, id) {
+    if (!S || !M.skills[id] || S.status[id] !== 'locked') return 0;
+    var left = M.skills[id].prereqs.filter(function (p) { var c = S.status[p]; return !!M.skills[p] && c !== 'done' && c !== 'refresh' && c !== 'soon'; });
+    return left.length && left.every(function (p) { return S.status[p] === 'open' || S.status[p] === 'working'; }) ? left.length : 0;
+  }
+  // wayIn(M, S, unit): the way into a region where nothing can be practiced yet (step R7, after review): { id, n, skill } or
+  // null. skill: the region's skill with the fewest skills left under it (what opens the region); n: how many skills are
+  // left under it; id: the one of them the student can practice now that is nearest to it (the fewest links down, then
+  // the map's order). A coming-soon skill never blocks, so it is not counted.
+  function wayIn(M, S, unit) {
+    var R = M.regions[unit], best = null;
+    if (!R || !S) return null;
+    var past = function (id) { var c = S.status[id]; return c === 'done' || c === 'refresh' || c === 'soon'; };
+    var now = function (id) { return S.status[id] === 'open' || S.status[id] === 'working'; };
+    R.skills.forEach(function (id) {
+      if (S.status[id] !== 'locked') return;
+      var seen = {}, level = [id], id0 = null, n = 0;
+      seen[id] = true;
+      while (level.length) {
+        var up = [];
+        level.forEach(function (x) { M.skills[x].prereqs.forEach(function (p) { if (M.skills[p] && !seen[p] && !past(p)) { seen[p] = true; n++; up.push(p); } }); });
+        up.sort(function (a, b) { return M.ids.indexOf(a) - M.ids.indexOf(b); });
+        if (!id0) id0 = up.filter(now)[0] || null;
+        level = up;
+      }
+      if (id0 && (!best || n < best.n)) best = { id: id0, n: n, skill: id };
+    });
+    return best;
+  }
+  // trail(rows, here, isDone): the path so far through rows listed from the bottom up, for the rail drawn beside them
+  // (the world map's tiers, a climb's rows). Each row is 'here' ("You are here" is in it), 'walked' (it and every row
+  // under it is done) or 'ahead'. An empty row breaks nothing.
+  function trail(rows, here, isDone) {
+    var walked = true;
+    return rows.map(function (row) {
+      walked = walked && row.every(isDone);
+      return here !== null && here !== undefined && has(row, here) ? 'here' : walked && row.length ? 'walked' : 'ahead';
+    });
+  }
+  // trailLead(states, a, b): the piece of the rail that leads from row a on to row b (the next one on the way), from
+  // trail()'s states: 'walked' (b is walked too), 'here' (a is walked and the student is in b) or 'ahead'.
+  function trailLead(states, a, b) { return states[b] === 'walked' ? 'walked' : states[b] === 'here' && states[a] === 'walked' ? 'here' : 'ahead'; }
+  // linkState(S, from, to): how a link from a skill to one that needs it is drawn while it is lit: 'walked' (both
+  // done), 'here' (the skill under it is done and the one over it is where the student is or what they work on),
+  // else 'ahead'.
+  function linkState(S, from, to) {
+    var done = function (id) { return !!S && (S.status[id] === 'done' || S.status[id] === 'refresh'); };
+    if (done(from) && done(to)) return 'walked';
+    return done(from) && !!S && (S.here === to || S.status[to] === 'working') ? 'here' : 'ahead';
+  }
+  // firstOf(list, has): the first key of a config list that applies (the ONE chip, flag or mark a card shows)
+  function firstOf(list, has) { for (var i = 0; i < (list || []).length; i++) if (has[list[i]]) return list[i]; return null; }
+
   // The page's data blob from what the student page already has (src/app.js passes window.StepCheckSkillMap,
   // StepCheckSkillMapEs, StepCheckData's problems and catalog, and the branch names from src/strings.js): the fields
   // model() reads, nothing more. The audit-only parts (content counts, the content report, the standards) stay empty.
@@ -679,6 +757,7 @@
 
   var API = { model: model, ancestors: ancestors, descendants: descendants, route: route, light: light, filter: filter, search: search, searchProblems: searchProblems,
     miniMap: miniMap, studentStates: studentStates, realStates: realStates, leftToDo: leftToDo, startedOn: startedOn, studentRegion: studentRegion, pageData: pageData, notesText: notesText, parseHash: parseHash,
+    regionState: regionState, nearCount: nearCount, wayIn: wayIn, trail: trail, trailLead: trailLead, linkState: linkState, firstOf: firstOf,
     practiceWords: practiceWords, config: CONFIG };
   // ------------------------------------------------------------------ the page (the only DOM code)
   // mount(doc, data, opts): builds the explorer into #te-root. opts.config merges into src/tree-explorer-config.js.
@@ -702,7 +781,7 @@
   // It returns { model, state, render, show(hash), select(id), focusSkill(id), pick(p), setModel(M) }. pick(p) opens the
   // tree as a skill picker for a later caller: p = { onPick(id), used: [ids], usedText, picked: [ids] }; a tap on a skill
   // calls onPick instead of opening the drawer, and a skill in `used` carries a chip with usedText; pick(null) ends it.
-  // p.details(el, id), when given, fills the drawer of a skill shown while picking (Part B: the skill's description, a
+  // p.details(el, id, { close }), when given, fills the drawer of a skill shown while picking (Part B: the skill's description, a
   // short example and "Use this skill for line n") in place of opts.details and the goal box.
   function mount(doc, data, opts) {
     opts = opts || {};
@@ -716,6 +795,7 @@
       panel: null, opener: null, notes: { skills: {}, standards: {} }, pq: '', pu: '', pf: false, shown: C.problemsPage, demo: false, copyText: '', pick: null, shownHash: null };
     var studentCache = {}, linesObserver = null, els = {}, live = null, api = null;
     var W = function (k, v) { return opts.t ? opts.t(k, v) : k; };
+    var PICK = student ? 'pick' : 'skill';   // what picking a skill lights: a student's pick, its direct needs and openings; the audit page, everything under and over it
     M.api = API;
 
     // ---------------------------------------------------------------- little builders
@@ -835,15 +915,32 @@
     ]);
     if (head) rootEl.appendChild(head);
     els.bar = h('div', { 'class': 'te-bar', role: 'region', 'aria-label': student ? W('tx-bar-aria') : 'Find, filter and modes' });
-    rootEl.appendChild(els.bar);
     els.results = h('div', { 'class': 'te-results', 'aria-live': 'polite' });
-    rootEl.appendChild(els.results);
     els.body = h('div', { 'class': 'te-body' });
-    els.view = h('main', { 'class': 'te-view', id: 'te-view', tabindex: '-1' });
     els.panel = h('aside', { 'class': 'te-panel panel', id: 'te-panel', 'aria-labelledby': 'te-panel-title', 'aria-label': student ? W('tx-panel-aria') : null, hidden: true });
-    els.body.appendChild(els.view);
-    els.body.appendChild(els.panel);
-    rootEl.appendChild(els.body);
+    if (student) {
+      // The student's frame ("Trail", step R7): one section for the view that shows (the world map or a region). Its top
+      // row: what leads the view (the map's title; a region's way back), then what the page adds (opts.tools: the key
+      // to the marks) and the search, which stay put from view to view. Then the view's head (a region's name, its
+      // one line and its neighbours), and under it the map, or the region's climb with the skill's drawer beside it:
+      // the head keeps the sheet's whole width, so nothing over the climb moves when the drawer opens.
+      els.lead = h('div', { 'class': 'te-top__lead' });
+      els.tools = h('div', { 'class': 'te-top__tools' }, [opts.tools ? opts.tools() : null, els.bar]);
+      els.zone = h('div', { 'class': 'te-zone' });
+      els.stage = h('div', { 'class': 'te-stage' });
+      els.body.appendChild(els.stage);
+      els.body.appendChild(els.panel);
+      els.sec = h('section', { 'class': 'te-map' }, [h('div', { 'class': 'te-top' }, [els.lead, els.tools]), els.zone, els.body]);
+      els.view = h('div', { 'class': 'te-view', id: 'te-view', tabindex: '-1' }, [els.sec]);
+      rootEl.appendChild(els.view);
+    } else {
+      rootEl.appendChild(els.bar);
+      rootEl.appendChild(els.results);
+      els.view = h('main', { 'class': 'te-view', id: 'te-view', tabindex: '-1' });
+      els.body.appendChild(els.view);
+      els.body.appendChild(els.panel);
+      rootEl.appendChild(els.body);
+    }
     els.live = h('p', { 'class': 'sr-only', 'aria-live': 'polite', id: 'te-live' });
     rootEl.appendChild(els.live);
 
@@ -951,9 +1048,24 @@
     function renderView() {
       var active = doc.activeElement, key = active && active.getAttribute ? active.getAttribute('data-key') : null;
       if (linesObserver) { linesObserver.disconnect(); linesObserver = null; }
-      clear(els.view);
+      // (the student's view is drawn again in place for a pick, a mark or a language: the sheet keeps its height while
+      // its parts are empty, so the page is never shorter for a moment and the browser never moves the scroll to fit
+      // it. Scroll anchoring is not relied on.)
+      var hold = student && els.sec.offsetHeight ? els.sec.offsetHeight : 0;
+      if (hold) els.sec.style.minHeight = hold + 'px';
+      if (student) { clear(els.lead); clear(els.zone); clear(els.stage); } else clear(els.view);
+      if (student) { var S1 = students(); els.sec.setAttribute('data-calm', S1 && S1.calm ? 'true' : 'false'); }
       if (st.view === 'branch' && M.regions[st.unit]) renderBranch(st.unit); else renderMap();
+      if (hold) els.sec.style.minHeight = '';
       if (key && rootEl.contains(active) === false) focusKey(key);
+    }
+    // the student's section says which view it holds (its class, its name, the region and the region's colors)
+    function studentSection(cls, titleId, u) {
+      els.sec.className = cls;
+      els.sec.setAttribute('aria-labelledby', titleId);
+      if (u) els.sec.setAttribute('data-unit', u); else els.sec.removeAttribute('data-unit');
+      ['--rc', '--rc-soft'].forEach(function (p) { els.sec.style.removeProperty(p); });
+      if (u) { var o = regionStyle(u); keys(o).forEach(function (p) { els.sec.style.setProperty(p, o[p]); }); }
     }
 
     function regionInfo(u, L, F) {
@@ -965,27 +1077,69 @@
       if (R.boss) bits.push('boss mission');
       return { bits: bits, lit: lit, matches: matches };
     }
-    // a region card as a student sees it: done of total, the rocket where the student is, the mission, today's quest
-    function studentCard(u, L) {
-      var S = students(), R = M.regions[u], SR = studentRegion(M, S, u, st.showSoon), mk = markers(), kids = [], words = [];
-      var lit = L ? (L.regions[u] || 0) : 0, done = SR.done, total = SR.total, frac = total ? done / total : 0, r = 9, len = 2 * Math.PI * r;
-      kids.push(h('span', { 'class': 'te-card__head' }, [icon(u), h('span', { 'class': 'te-card__name' }, [regionName(u)])]));
-      var ring = s('svg', { 'class': 'te-ring', viewBox: '0 0 24 24', width: 24, height: 24, 'aria-hidden': 'true', focusable: 'false' }, [
-        s('circle', { cx: 12, cy: 12, r: r, 'class': 'te-ring__track' }),
-        frac > 0 ? s('circle', { cx: 12, cy: 12, r: r, 'class': 'te-ring__fill', 'stroke-dasharray': (len * frac).toFixed(2) + ' ' + len.toFixed(2), transform: 'rotate(-90 12 12)' }) : null]);
-      kids.push(h('span', { 'class': 'te-card__ring' }, [ring, h('span', { text: W('tx-card-done', { n: done, total: total }) })]));
-      words.push(endDot(W('tx-card-done', { n: done, total: total })));
-      if (S && S.hereUnit === u) { kids.push(h('span', { 'class': 'te-badge te-badge--here', 'data-here': 'true' }, [rocketIcon(), ' ' + W('tx-here')])); words.push(endDot(W('tx-here'))); }
+    // a region card as a student sees it: done of total, and its markers (the rocket where the student is, today's
+    // quest, the mission once it can be flown, "Locked" while nothing in it can be practiced yet). Every marker is in
+    // the label; the card shows the first of C.student.chips that applies. A region that is done always shows the green
+    // tick and "Done", and under it one line more (C.student.doneLine: its mission).
+    function studentCard(u, L, S, RS, mk) {
+      var R = M.regions[u], kids = [], words = [], lit = L ? (L.regions[u] || 0) : 0;
+      var pct = RS.total ? Math.round(RS.done / RS.total * 100) : 0, doneWords = W('tx-card-done', { n: RS.done, total: RS.total });
       var quest = (mk.quest || []).filter(function (id) { return M.skills[id] && M.skills[id].unit === u; });
-      if (quest.length) { kids.push(h('span', { 'class': 'te-badge te-badge--quest', 'data-quest': 'true' }, [lineIcon('target', '◆'), W('quest-aria')])); words.push(endDot(W('quest-aria'))); }
-      var ms = (mk.missions || {})[u];
       // a region's mission is on its card only once it can be flown or was flown, never "Locked" (second pass of the redesign)
-      if (ms && ms.status !== 'locked') { kids.push(h('span', { 'class': 'te-card__boss te-mission te-mission--' + ms.status, 'data-mission': ms.status }, [lineIcon(ms.status === 'launched' ? 'check' : ms.status === 'ready' ? 'rocket' : 'lock', ms.status === 'launched' ? '✓' : ms.status === 'ready' ? '➚' : '♛'), ms.short])); words.push(endDot(ms.short)); }
-      if (lit) { kids.push(h('span', { 'class': 'te-badge te-badge--lit' }, [lineIcon('star', '★'), W('tx-lit', { n: lit })])); words.push(endDot(W('tx-lit', { n: lit }))); }
+      var ms = (mk.missions || {})[u];
+      if (ms && ms.status === 'locked') ms = null;
+      var on = { lit: !!lit, here: RS.here, quest: quest.length > 0, done: RS.state === 'done', locked: RS.state === 'locked' };
+      if (ms) on['mission-' + ms.status] = true;
+      var top = firstOf(C.student.chips, on), under = on.done ? firstOf(C.student.doneLine, on) : null, chips = h('span', { 'class': 'te-card__chips' });
+      var chip = function (key, cls, attrs, inner) {
+        var a = { 'class': 'te-badge ' + cls + (key === top ? ' is-top' : key === under ? ' is-under' : ''), hidden: key === top || key === under ? null : true };
+        keys(attrs || {}).forEach(function (x) { a[x] = attrs[x]; });
+        chips.appendChild(h('span', a, inner));
+      };
+      kids.push(h('span', { 'class': 'te-card__head' }, [icon(u), h('span', { 'class': 'te-card__name' }, [regionName(u)])]));
+      if (on.done) chip('done', 'te-badge--done', null, [h('span', { 'class': 'te-badge__disc' }, [lineIcon('check', '✓')]), W('tree-st-done')]);   // (the count in the label says it)
+      kids.push(h('span', { 'class': 'te-card__progress' }, [h('span', { 'class': 'te-card__bar', 'aria-hidden': 'true' }, [h('span', { 'class': 'te-card__fill', style: { width: pct + '%' } })]), h('span', { 'class': 'te-card__count', text: doneWords })]));
+      words.push(endDot(doneWords));
+      var hereWords = W(S && S.calm ? 'tx-today' : 'tx-here');   // nothing this visit shows it yet: "Start here today"
+      if (on.here) { chip('here', 'te-badge--here', { 'data-here': 'true' }, [S && S.calm ? lineIcon('star', '★') : rocketIcon(), ' ' + hereWords]); words.push(endDot(hereWords)); }
+      if (on.quest) { chip('quest', 'te-badge--quest', { 'data-quest': 'true' }, [lineIcon('target', '◆'), W('quest-aria')]); words.push(endDot(W('quest-aria'))); }
+      if (ms) { chip('mission-' + ms.status, 'te-card__boss te-mission te-mission--' + ms.status, { 'data-mission': ms.status }, [lineIcon(ms.status === 'launched' ? 'check' : 'rocket', ms.status === 'launched' ? '✓' : '➚'), ms.short]); words.push(endDot(ms.short)); }
+      if (lit) { chip('lit', 'te-badge--lit', null, [lineIcon('star', '★'), W('tx-lit', { n: lit })]); words.push(endDot(W('tx-lit', { n: lit }))); }
+      if (on.locked) { chip('locked', 'te-badge--locked', null, [lineIcon('lock', '🔒︎'), W('tree-st-locked')]); words.push(endDot(W('tree-st-locked'))); }
+      if (chips.firstChild) kids.push(chips);
       return { kids: kids, info: { lit: lit, matches: 0 }, label: R.name + '. ' + words.join(' ') + ' ' + W('tx-open-region') };
     }
+    // ---- the student's world map ("Trail", step R7): labelled tier rows of real cards at every width, the start row
+    // first; the roads are gone (the rail beside the rows says the order, and where the student is on it). A card: the
+    // region's glyph on its tint, its name, a bar with "n of m done" and ONE chip (C.student.chips: the first that
+    // applies; the others stay in the card for its label and are not shown).
+    function studentMapCard(u, L, S, RS, mk) {
+      var body = studentCard(u, L, S, RS, mk), root = M.units[0];
+      return h('button', { type: 'button', 'class': 'te-card te-card--' + RS.state + (RS.here ? ' te-card--here' : '') + (u === root ? ' te-card--ground' : '') + (L ? (body.info.lit ? ' is-lit' : ' is-dim') : ''),
+        'data-unit': u, 'data-key': 'card-' + u, 'data-state': RS.state, 'aria-label': body.label + (u === root ? ' ' + W('tx-ground') : ''), style: regionStyle(u),
+        on: { click: function () { if (opts.onRegionTap) opts.onRegionTap(u); go('#branch-' + u); } } }, body.kids);
+    }
+    function studentMap(wrap, L) {
+      var S = students(), root = M.units[0], mk = markers(), states = {}, tiers = [], t;
+      for (t = 0; t < C.tiers.length; t++) tiers.push(M.units.filter(function (u) { return M.regions[u].tier === t; }));
+      M.units.forEach(function (u) { states[u] = regionState(M, S, u, st.showSoon); });
+      var path = trail(tiers, S ? S.hereUnit : null, function (u) { return states[u].state === 'done'; });
+      var board = h('div', { 'class': 'te-board te-tiers' }), shown = [];
+      tiers.forEach(function (units, k) { if (units.length) shown.push(k); });
+      tiers.forEach(function (units, k) {
+        if (!units.length) return;
+        var tierName = W('tx-tier-' + k), nextUp = shown[shown.indexOf(k) + 1];
+        var sec = h('section', { 'class': 'te-tier te-trail te-trail--' + path[k], 'aria-label': tierName, 'data-tier': k, 'data-trail': path[k], 'data-lead': nextUp === undefined ? 'end' : trailLead(path, k, nextUp) },
+          [h('h4', { 'class': 'te-tier__name te-trail__label' }, [h('span', { 'class': 'te-trail__node', 'aria-hidden': 'true' }), h('span', { text: tierName })])]);
+        var ul = h('ul', { 'class': 'te-tier__list' });
+        units.forEach(function (u) { ul.appendChild(h('li', {}, [studentMapCard(u, L, S, states[u], mk)])); });
+        sec.appendChild(ul);
+        if (has(units, root)) sec.appendChild(h('p', { 'class': 'te-tier__note', text: W('tx-ground') }));
+        board.appendChild(sec);
+      });
+      wrap.appendChild(board);
+    }
     function cardBody(u, L, F, S) {
-      if (student) return studentCard(u, L);
       var R = M.regions[u], info = regionInfo(u, L, F), kids = [];
       kids.push(h('span', { 'class': 'te-card__head' }, [icon(u), h('span', { 'class': 'te-card__name' }, [regionName(u)])]));
       if (S) {
@@ -1005,8 +1159,7 @@
       if (st.filter && info.matches) kids.push(h('span', { 'class': 'te-badge te-badge--match', text: '⚑ ' + info.matches + ' match' }));
       return { kids: kids, info: info };
     }
-    function cardLabel(u, info, S, body) {
-      if (student) return body.label;
+    function cardLabel(u, info, S) {
       var R = M.regions[u], t = R.name + ': ' + info.bits.join(', ') + '.';
       if (S) t += ' ' + S.counts[u].done + ' of ' + S.counts[u].total + ' done' + (S.hereUnit === u ? ', you are here' : '') + '.';
       if (info.lit) t += ' ' + info.lit + ' lit.';
@@ -1015,10 +1168,18 @@
     }
     function renderMap() {
       var L = currentLight(), F = filterSet(), S = st.student ? students() : null, root = M.units[0], G = M.map;
+      if (student) {
+        // the student's map: its title leads the top row (the search is beside it), then the tier rows (studentMap)
+        studentSection('te-map', 'te-map-title', null);
+        els.lead.appendChild(h('div', { 'class': 'te-view__head' }, [h('h3', { id: 'te-map-title', 'class': 'step-title te-map__title' }, [lineIcon('map', ''), W('tx-map')])]));
+        if (L) els.zone.appendChild(lightNote(L));
+        studentMap(els.stage, L);
+        return;
+      }
       var wrap = h('section', { 'class': 'te-map', 'aria-labelledby': 'te-map-title' });
       wrap.appendChild(h('div', { 'class': 'te-view__head' }, [
-        h(student ? 'h3' : 'h2', { id: 'te-map-title', 'class': 'step-title', text: student ? W('tx-map') : 'World map' }),
-        student ? null : h('p', { 'class': 'te-note', text: student ? W('tx-map-note') : 'Tap a region to climb it. Roads join regions with ' + C.roads.main + ' or more prerequisite links (the number on the road); a region with no such road gets its strongest one. Every region also builds on Ground work.' })
+        h('h2', { id: 'te-map-title', 'class': 'step-title', text: 'World map' }),
+        h('p', { 'class': 'te-note', text: 'Tap a region to climb it. Roads join regions with ' + C.roads.main + ' or more prerequisite links (the number on the road); a region with no such road gets its strongest one. Every region also builds on Ground work.' })
       ]));
       if (L) wrap.appendChild(lightNote(L));
       // the board (wide views)
@@ -1030,7 +1191,7 @@
         svg.appendChild(s('path', { d: r.d, 'class': 'te-road' + (lit ? ' is-lit' : '') + (r.why === 'strongest' ? ' te-road--minor' : ''), 'data-a': r.a, 'data-b': r.b, 'data-count': r.count }));
       });
       board.appendChild(svg);
-      if (!student) G.roads.forEach(function (r) {
+      G.roads.forEach(function (r) {
         board.appendChild(h('span', { 'class': 'te-road__n', 'aria-hidden': 'true', style: { left: (r.mid[0] / G.width * 100) + '%', top: (r.mid[1] / G.height * 100) + '%' }, text: String(r.count) }));
       });
       // the cards go in the order they are drawn (bottom tier up, left to right), so Tab follows the map; M.units keeps
@@ -1038,31 +1199,30 @@
       M.units.slice().sort(function (a, b) { return (G.cards[a].tier - G.cards[b].tier) || (G.cards[a].x - G.cards[b].x); }).forEach(function (u) {
         var c = G.cards[u], body = cardBody(u, L, F, S);
         var b = h('button', { type: 'button', 'class': 'te-card' + (u === root ? ' te-card--ground' : '') + (L ? (body.info.lit ? ' is-lit' : ' is-dim') : '') + (st.filter && !body.info.matches ? ' is-filtered-out' : ''),
-          'data-unit': u, 'data-key': 'card-' + u, 'aria-label': cardLabel(u, body.info, S, body) + (u === root ? ' ' + (student ? W('tx-ground') : 'Everything starts here.') : ''),
+          'data-unit': u, 'data-key': 'card-' + u, 'aria-label': cardLabel(u, body.info, S) + (u === root ? ' Everything starts here.' : ''),
           style: merge(regionStyle(u), { left: (c.x / G.width * 100) + '%', top: (c.y / G.height * 100) + '%', width: (c.w / G.width * 100) + '%', height: (c.h / G.height * 100) + '%' }),
-          on: { click: function () { if (student && opts.onRegionTap) opts.onRegionTap(u); go('#branch-' + u); } } }, body.kids);
-        if (u === root) b.appendChild(h('span', { 'class': 'te-card__ground-note', text: student ? W('tx-ground') : 'Everything starts here. Direct links into it: ' + M.branchOrder.map(function (x) { return M.regions[x].name + ' ' + (M.roads.ground[x] || 0); }).join(' · ') + ' links.' }));
+          on: { click: function () { go('#branch-' + u); } } }, body.kids);
+        if (u === root) b.appendChild(h('span', { 'class': 'te-card__ground-note', text: 'Everything starts here. Direct links into it: ' + M.branchOrder.map(function (x) { return M.regions[x].name + ' ' + (M.roads.ground[x] || 0); }).join(' · ') + ' links.' }));
         board.appendChild(b);
       });
       wrap.appendChild(board);
-      if (!student) wrap.appendChild(h('p', { 'class': 'sr-only te-roadlist', text: 'Roads: ' + G.roads.map(function (r) { return M.regions[r.a].name + ' and ' + M.regions[r.b].name + ', ' + plural(r.count, 'link') + (r.why === 'strongest' ? ' (the strongest road of ' + M.regions[r.for || r.a].name + ')' : ''); }).join('; ') + '.' }));
-      // the list (phones and narrow views): grouped by tier, the top tier first for the audit; a student reads it from
-      // where they start (Ground work, "Start here") up, so the rocket is near the top for a new student
+      wrap.appendChild(h('p', { 'class': 'sr-only te-roadlist', text: 'Roads: ' + G.roads.map(function (r) { return M.regions[r.a].name + ' and ' + M.regions[r.b].name + ', ' + plural(r.count, 'link') + (r.why === 'strongest' ? ' (the strongest road of ' + M.regions[r.for || r.a].name + ')' : ''); }).join('; ') + '.' }));
+      // the list (phones and narrow views): grouped by tier, the top tier first (the student's map, studentMap, reads
+      // from where they start up, at every width)
       var list = h('div', { 'class': 'te-list' }), tierOrder = [];
       for (var tt0 = 0; tt0 < C.tiers.length; tt0++) tierOrder.push(tt0);
-      if (!student) tierOrder.reverse();
+      tierOrder.reverse();
       tierOrder.forEach(function (t) {
         var units = M.units.filter(function (u) { return M.regions[u].tier === t; });
         if (!units.length) return;
-        var tierName = student ? W('tx-tier-' + t) : C.tierNames[t] || ('Tier ' + t);
-        var sec = h('section', { 'class': 'te-tier', 'aria-label': tierName }, [h(student ? 'h4' : 'h3', { 'class': 'te-tier__name', text: tierName })]);
+        var tierName = C.tierNames[t] || ('Tier ' + t);
+        var sec = h('section', { 'class': 'te-tier', 'aria-label': tierName }, [h('h3', { 'class': 'te-tier__name', text: tierName })]);
         var ul = h('ul', { 'class': 'te-tier__list' });
         units.forEach(function (u) {
           var body = cardBody(u, L, F, S), rd = G.roads.filter(function (r) { return r.a === u || r.b === u; });
-          if (!student) body.kids.push(h('span', { 'class': 'te-card__stat te-card__roads', text: u === root ? 'Everything starts here.' : 'Roads: ' + (rd.length ? rd.map(function (r) { return M.regions[r.a === u ? r.b : r.a].name + ' (' + r.count + ')'; }).join(', ') : 'none') }));
-          else if (u === root) body.kids.push(h('span', { 'class': 'te-card__stat', text: W('tx-ground') }));
+          body.kids.push(h('span', { 'class': 'te-card__stat te-card__roads', text: u === root ? 'Everything starts here.' : 'Roads: ' + (rd.length ? rd.map(function (r) { return M.regions[r.a === u ? r.b : r.a].name + ' (' + r.count + ')'; }).join(', ') : 'none') }));
           ul.appendChild(h('li', {}, [h('button', { type: 'button', 'class': 'te-card te-lcard' + (L ? (body.info.lit ? ' is-lit' : ' is-dim') : '') + (st.filter && !body.info.matches ? ' is-filtered-out' : ''), 'data-unit': u, 'data-key': 'lcard-' + u,
-            'aria-label': cardLabel(u, body.info, S, body), style: regionStyle(u), on: { click: function () { if (student && opts.onRegionTap) opts.onRegionTap(u); go('#branch-' + u); } } }, body.kids)]));
+            'aria-label': cardLabel(u, body.info, S), style: regionStyle(u), on: { click: function () { go('#branch-' + u); } } }, body.kids)]));
         });
         sec.appendChild(ul);
         list.appendChild(sec);
@@ -1072,14 +1232,13 @@
     }
     function lightNote(L) {
       var t = '', p = h('div', { 'class': 'te-lightnote', role: 'status' });
-      if (student && L.kind === 'skill') t = W('tx-lit-skill', { skill: nameOf(L.id) });
-      else if (student && L.kind === 'goal') t = W('tx-lit-goal', { skill: nameOf(L.id) });
+      if (student && L.kind === 'goal') t = W('tx-lit-goal', { skill: nameOf(L.id) });
       else if (L.kind === 'skill') t = 'Lit: ' + M.skills[L.id].name + ', what it needs (↓) and what it opens (↑). The rest is faded.';
       else if (L.kind === 'goal') t = 'Goal: ' + M.skills[L.id].name + '. Its route is lit, numbered from the bottom of the map up.';
       else if (L.kind === 'problem') t = L.words + ' The route under them is lit.';
       else if (L.kind === 'standard') t = 'Lit: the skills tagged ' + L.id + '.';
       p.appendChild(h('p', { text: t }));
-      p.appendChild(h('button', { type: 'button', 'class': 'btn btn--quiet', 'data-key': 'light-clear', text: student ? W('tx-lit-clear') : 'Clear the highlight', on: { click: function () { st.light = null; if (L.kind === 'goal') st.goal = null; renderView(); if (st.panel) renderPanel(); focusKey('light-clear') || els.view.focus(); } } }));
+      p.appendChild(h('button', { type: 'button', 'class': 'btn btn--quiet', 'data-key': 'light-clear', text: student ? W('tx-lit-clear') : 'Clear the highlight', on: { click: function () { st.light = student && st.panel === 'skill' && st.skill ? { kind: PICK, id: st.skill } : null; if (L.kind === 'goal') st.goal = null; renderView(); if (st.panel) renderPanel(); focusKey('light-clear') || els.view.focus(); } } }));
       return p;
     }
 
@@ -1087,8 +1246,8 @@
     // the student's tags: a line icon (aria-hidden) and the words; the audit page keeps its glyphs
     function roleTag(role, n) {
       if (student) {
-        var sd = { selected: ['current', '●', W('tx-role-selected')], need: ['down', '↓', W('tx-role-need')], opens: ['up', '↑', W('tx-role-opens')],
-          route: n ? [null, '', W('tx-role-step', { n: n })] : ['down', '↓', W('tx-role-need')], goal: ['star', '★', W('tx-role-goal') + (n ? ', ' + W('tx-role-step', { n: n }) : '')] }[role];
+        var sd = { selected: ['current', '●', W('tx-role-selected')], need: ['up', '↑', W('tx-role-need')], opens: ['down', '↓', W('tx-role-opens')],   // (the first row is at the top)
+          route: n ? [null, '', W('tx-role-step', { n: n })] : ['up', '↑', W('tx-role-need')], goal: ['star', '★', W('tx-role-goal') + (n ? ', ' + W('tx-role-step', { n: n }) : '')] }[role];
         return sd ? h('span', { 'class': 'te-tag te-tag--' + role }, [sd[0] ? lineIcon(sd[0], sd[1]) : null, sd[2]]) : null;
       }
       var t = { selected: '● Selected', need: '↓ Needed', opens: '↑ Opens', main: '◆ Main skill', also: '◇ Also', route: n ? 'Step ' + n : '↓ Route', goal: '★ Goal' + (n ? ', step ' + n : ''), standard: '§ Tagged' }[role];
@@ -1100,55 +1259,35 @@
       var code = S.status[id], def = C.states[code] || { label: code, icon: '' };
       return { cls: 'te-st-' + code, icon: def.icon, svg: def.svg, words: student ? W('tree-st-' + code) : def.label, code: code };
     }
+    // one skill in a branch's climb on the audit page (the student's card is studentNode): its button and its chips
     function nodeFor(id, L, F, S, steps) {
       var k = M.skills[id], role = L ? L.roles[id] : null, sb = statusBits(id, S), isNext = S && S.next === id;
       var cls = 'te-node ' + sb.cls + (role ? ' is-' + role : (L ? ' is-dim' : '')) + (st.filter && !F[id] ? ' is-filtered-out' : '') + (st.filter && F[id] ? ' is-match' : '') + (isNext ? ' is-next' : '') + (st.skill === id ? ' is-current' : '');
       var node = h('div', { 'class': cls, 'data-id': id, style: regionStyle(k.unit) });
-      var bits = [h('span', { 'class': 'te-skill__name tree-node__name' }, [skillName(id)]), h('span', { 'class': 'te-skill__status tree-node__status' }, [student && sb.svg ? lineIcon(sb.svg, sb.icon, 'te-skill__icon') : h('span', { 'class': 'te-skill__icon', 'aria-hidden': 'true', text: sb.icon }), h('span', { 'class': 'te-skill__word', text: ' ' + sb.words })])];
+      var bits = [h('span', { 'class': 'te-skill__name tree-node__name' }, [skillName(id)]), h('span', { 'class': 'te-skill__status tree-node__status' }, [h('span', { 'class': 'te-skill__icon', 'aria-hidden': 'true', text: sb.icon }), h('span', { 'class': 'te-skill__word', text: ' ' + sb.words })])];
       var label = nameOf(id) + '. ' + sb.words + '.';
-      // the count on a working card; on the student's page also on an open card whose count is met but which is not
-      // done yet (no flag or help made it "working"), so its "+ …" line below has its count (proposal 1.1)
-      if (S && (sb.code === 'working' || student && sb.code === 'open' && leftToDo(S.view[id]).length)) {
-        var v = S.view[id], dots = h('span', { 'class': 'te-dots', 'aria-hidden': 'true' }), mine = student ? W('tx-own', { n: Math.min(v.clean, v.need), need: v.need }) : v.clean + ' of ' + v.need + ' on your own';
-        // the student's dots are drawn (filled for each one done on her own, a ring for each to go); the audit page keeps ● ○
-        for (var d = 0; d < v.need; d++) dots.appendChild(h('span', { 'class': (student ? 'te-dot' : '') + (d < v.clean ? (student ? ' ' : '') + 'is-on' : ''), text: student ? null : d < v.clean ? '●' : '○' }));
+      // the count on a working card (the student preview)
+      if (S && sb.code === 'working') {
+        var v = S.view[id], dots = h('span', { 'class': 'te-dots', 'aria-hidden': 'true' }), mine = v.clean + ' of ' + v.need + ' on your own';
+        for (var d = 0; d < v.need; d++) dots.appendChild(h('span', { 'class': d < v.clean ? 'is-on' : '', text: d < v.clean ? '●' : '○' }));
         bits.push(h('span', { 'class': 'te-skill__progress' }, [dots, ' ' + mine]));
         label += ' ' + mine + '.';
-        // the count is met but the skill is not done: name what is left (proposal 1.1), so "3 of 3" never reads as finished
-        var left = student ? leftToDo(v) : [];
-        if (left.length) {
-          var leftWords = left.map(function (k) { return W('tx-left-' + k); });
-          bits.push(h('span', { 'class': 'te-skill__left', 'data-left': left.join(' ') }, [leftWords.map(function (w) { return '+ ' + w; }).join(' · ')]));
-          label += ' ' + W('tx-left-aria', { list: leftWords.join(', ') });
-        }
       }
-      if (isNext) { var nx = student ? W('hud-next').replace(/[:：]\s*$/, '') : 'Recommended next'; bits.push(student ? h('span', { 'class': 'te-tag te-tag--next' }, [lineIcon('star', '★'), nx]) : h('span', { 'class': 'te-tag te-tag--next', text: '★ ' + nx })); label += ' ' + nx + '.'; }
+      if (isNext) { bits.push(h('span', { 'class': 'te-tag te-tag--next', text: '★ Recommended next' })); label += ' Recommended next.'; }
       if (!S && k.engine === 'partial') bits.push(h('span', { 'class': 'te-tag te-tag--quiet', text: 'engine: partial' }));
       if (!S && M.flags.flaggedSkills[id]) { bits.push(h('span', { 'class': 'te-tag te-tag--flag', text: '⚑ Audit flag' })); label += ' Has an audit flag.'; }
-      if (k.enrichment) { bits.push(h('span', { 'class': 'te-tag te-tag--quiet' + (student ? ' te-tag--bonus' : ''), text: student ? W('tree-bonus') : 'enrichment' })); if (student) label += ' ' + W('tree-bonus') + '.'; }
-      if (student && has(markers().quest || [], id)) { bits.push(h('span', { 'class': 'te-tag te-tag--quest' }, [lineIcon('target', '◆'), W('quest-aria')])); label += ' ' + W('quest-aria') + '.'; }
-      var pk = student && st.pick ? st.pick : null;
-      if (pk && has(pk.used || [], id) && pk.usedText) { bits.push(h('span', { 'class': 'te-tag te-tag--used', text: pk.usedText })); label += ' ' + pk.usedText + '.'; }
+      if (k.enrichment) bits.push(h('span', { 'class': 'te-tag te-tag--quiet', text: 'enrichment' }));
       var n = steps ? steps[id] : 0, tag = roleTag(role, n);
       if (tag) { bits.push(tag); label += ' ' + tag.textContent + '.'; }
       if (st.filter && F[id]) label += ' Matches the filter.';
-      if (!student) label += ' Needs ' + k.prereqs.length + ', opens ' + k.opens.length + '.';
-      var btn = h('button', { type: 'button', 'class': 'te-skill' + (student ? ' tree-node' + (k.enrichment ? ' tree-node--bonus' : '') : ''), 'data-key': 'skill-' + id, 'data-id': id, 'data-status': student && sb.code ? sb.code : null,
-        'aria-label': label, 'aria-current': st.skill === id ? 'true' : null, 'aria-pressed': pk ? (has(pk.picked || [], id) ? 'true' : 'false') : null, tabindex: student ? -1 : null,
-        on: { click: function () { if (pk) { pk.onPick(id); return; } st.opener = 'skill-' + id; go('#skill-' + id); }, keydown: climbKeys, focus: function () { if (student) rove(id); } } }, bits);
-      if (student && opts.decorate) opts.decorate(btn, id);
+      label += ' Needs ' + k.prereqs.length + ', opens ' + k.opens.length + '.';
+      var btn = h('button', { type: 'button', 'class': 'te-skill', 'data-key': 'skill-' + id, 'data-id': id, 'aria-label': label, 'aria-current': st.skill === id ? 'true' : null,
+        on: { click: function () { st.opener = 'skill-' + id; go('#skill-' + id); }, keydown: climbKeys } }, bits);
       node.appendChild(btn);
       if (k.chips.length) {
-        var ul = h('ul', { 'class': 'te-chips', 'aria-label': student ? W('tx-chips-aria') : 'Needs from other branches' });
+        var ul = h('ul', { 'class': 'te-chips', 'aria-label': 'Needs from other branches' });
         k.chips.forEach(function (c) {
           var lit = L && L.roles[c.needs];
-          // the student's card says what it needs from another region in plain text (review 4.9): no tab stop of its own;
-          // the drawer's "Needs first" list still goes there
-          if (student) {
-            ul.appendChild(h('li', { 'class': 'te-chip te-chip--text' + (lit ? ' is-lit' : ''), 'data-key': 'chip-' + id + '-' + c.needs, 'data-needs': c.needs, style: regionStyle(c.unit) },
-              [icon(c.unit, 'te-icon--sm'), h('span', { text: W('tx-needs') + ' ' }), skillName(c.needs), h('span', { 'class': 'te-chip__where' }, [' · ', regionName(c.unit)])]));
-            return;
-          }
           ul.appendChild(h('li', {}, [h('button', { type: 'button', 'class': 'te-chip' + (lit ? ' is-lit' : ''), 'data-key': 'chip-' + id + '-' + c.needs, 'data-needs': c.needs, style: regionStyle(c.unit),
             'aria-label': 'Needs: ' + M.skills[c.needs].name + ', in ' + M.regions[c.unit].name + (lit ? ' (lit)' : '') + '. Go there.',
             on: { click: function () { st.opener = 'skill-' + c.needs; go('#skill-' + c.needs); } } }, [icon(c.unit, 'te-icon--sm'), h('span', { text: 'Needs: ' }), skillName(c.needs), h('span', { 'class': 'te-chip__where' }, [' · ', regionName(c.unit)])])]));
@@ -1157,59 +1296,188 @@
       }
       return node;
     }
+    // ---- the student's skill card ("Trail", step R7): a disc with the state's icon; the name on two lines (the whole
+    // name is the button's label and the drawer's title); ONE status in words, with the count while the skill is being
+    // worked on and, on a locked skill that is close, how many skills away it is (nearCount); at most one flag on its
+    // top edge and one mark under its status (C.student.flags and .marks: the first of each that applies). Every
+    // marker is in the button's label, and the drawer names them. The page's own marks (opts.decorate) land in the
+    // same two places. Under the button, in words, what the skill needs: shown on a one-column climb, where no line
+    // can be drawn (src/tree-explorer.css); a wide climb draws the picked skill's links instead (drawLines).
+    function showOne(box, attr, order) {
+      var on = {}, kids = Array.prototype.slice.call(box.children);
+      kids.forEach(function (c) { on[c.getAttribute(attr)] = true; });
+      var top = firstOf(order, on);
+      kids.forEach(function (c) { c.hidden = c.getAttribute(attr) !== top; });
+      return top;
+    }
+    function studentNode(id, L, S, steps, mk) {
+      var k = M.skills[id], role = L ? L.roles[id] : null, sb = statusBits(id, S), isNext = !!S && S.next === id, isHere = !!S && S.here === id, near = nearCount(M, S, id), pk = st.pick || null;
+      var picked = st.panel === 'skill' && st.skill === id;   // its drawer is open
+      var calm = isHere && S.calm;   // nothing this visit shows it yet: "Start here today", in the calm look
+      var node = h('div', { 'class': 'te-node ' + sb.cls + (role ? ' is-' + role : (L ? ' is-dim' : '')) + (isNext ? ' is-next' : '') + (isHere ? ' is-here' : '') + (calm ? ' is-calm' : '') + (near ? ' is-near' : '') + (picked ? ' is-current' : ''), 'data-id': id, style: regionStyle(k.unit) });
+      var label = nameOf(id) + '. ' + sb.words + '.';
+      var state = h('span', { 'class': 'te-skill__state' }, [h('span', { 'class': 'te-skill__status tree-node__status' }, [h('span', { 'class': 'te-skill__word', text: sb.words })])]);
+      var body = h('span', { 'class': 'te-skill__body' }, [h('span', { 'class': 'te-skill__name tree-node__name' }, [skillName(id)]), state]);
+      var flags = h('span', { 'class': 'te-skill__flags' }), marks = h('span', { 'class': 'te-skill__marks' });
+      var flag = function (key, el) { el.setAttribute('data-flag', key); flags.appendChild(el); }, mark = function (key, el) { el.setAttribute('data-mark', key); marks.appendChild(el); };
+      // a locked skill whose every missing skill can be practiced now says how close it is
+      if (near) { var nearWords = W(near === 1 ? 'tx-near-one' : 'tx-near', { n: near }); state.appendChild(h('span', { 'class': 'te-skill__near', 'data-near': near, text: nearWords })); label += ' ' + nearWords + '.'; }
+      // the count on a card in progress, and on any card not done yet with a solve that counts (step R7, after review: a
+      // first solve showed nowhere): the same pips and words as Practice's card. With the count met and something still
+      // left, the "+ …" line below names it (proposal 1.1)
+      var v0 = S ? S.view[id] : null;
+      if (v0 && (sb.code === 'working' || (sb.code === 'open' || sb.code === 'locked') && v0.clean > 0)) {
+        var v = v0, dots = h('span', { 'class': 'te-dots', 'aria-hidden': 'true' }), mine = W('tx-own', { n: Math.min(v.clean, v.need), need: v.need });
+        // a pip for each problem to solve on her own, filled for each one done (the words beside them say it)
+        for (var d = 0; d < v.need; d++) dots.appendChild(h('span', { 'class': 'te-dot' + (d < v.clean ? ' is-on' : '') }));
+        state.appendChild(h('span', { 'class': 'te-skill__progress' }, [dots, ' ' + mine]));
+        label += ' ' + mine + '.';
+        // the count is met but the skill is not done: name what is left (proposal 1.1), so "3 of 3" never reads as finished
+        var left = leftToDo(v);
+        if (left.length) {
+          var leftWords = left.map(function (x) { return W('tx-left-' + x); });
+          body.appendChild(h('span', { 'class': 'te-skill__left', 'data-left': left.join(' ') }, [leftWords.map(function (w) { return '+ ' + w; }).join(' · ')]));
+          label += ' ' + W('tx-left-aria', { list: leftWords.join(', ') });
+        }
+      }
+      // where the student is: "You are here" (the states' `here`), and "Next on your path"
+      if (isHere) { var hw = W(calm ? 'tx-today' : 'tx-here'); flag('here', h('span', { 'class': 'te-tag te-tag--here' }, [lineIcon(calm ? 'star' : 'pin', '●'), hw])); label += ' ' + hw + '.'; }
+      if (isNext) { var nx = W('hud-next').replace(/[:：]\s*$/, ''); flag('next', h('span', { 'class': 'te-tag te-tag--next' }, [lineIcon('star', '★'), W('tx-next-tag')])); label += ' ' + nx + '.'; }
+      if (k.enrichment) { mark('bonus', h('span', { 'class': 'te-tag te-tag--quiet te-tag--bonus', text: W('tree-bonus') })); label += ' ' + W('tree-bonus') + '.'; }
+      if (has(mk.quest || [], id)) label += ' ' + W('quest-aria') + '.';   // in the label and the drawer (the strip over the map has the quest)
+      if (pk && has(pk.used || [], id) && pk.usedText) { flag('used', h('span', { 'class': 'te-tag te-tag--used', text: pk.usedText })); label += ' ' + pk.usedText + '.'; }
+      var n = steps ? steps[id] : 0, tag = roleTag(role, n);
+      if (tag) { flag('role', tag); label += ' ' + tag.textContent + '.'; }
+      var btn = h('button', { type: 'button', 'class': 'te-skill tree-node' + (k.enrichment ? ' tree-node--bonus' : ''), 'data-key': 'skill-' + id, 'data-id': id, 'data-status': sb.code || null,
+        'aria-label': label, 'aria-current': picked ? 'true' : null, 'aria-pressed': pk ? (has(pk.picked || [], id) ? 'true' : 'false') : null, tabindex: -1,
+        on: { click: function () { if (pk) { pk.onPick(id); return; } st.opener = 'skill-' + id; go('#skill-' + id); }, keydown: climbKeys, focus: function () { rove(id); } } },
+        [h('span', { 'class': 'te-skill__disc', 'aria-hidden': 'true' }, [sb.svg ? lineIcon(sb.svg, sb.icon, 'te-skill__icon') : h('span', { 'class': 'te-skill__icon', text: sb.icon })]), body]);
+      if (opts.decorate) opts.decorate(btn, id);
+      // the page's marks go to the card's two places (C.student.pageFlags and .pageMarks name them); anything else it
+      // added (the teacher's line of ids and counts) stays under everything, always shown
+      var rest = [];
+      Array.prototype.slice.call(btn.children).forEach(function (c) {
+        if (c === body || c === btn.firstChild) return;
+        var f1 = null, m1 = null;
+        String(c.getAttribute('class') || '').split(/\s+/).forEach(function (x) { f1 = f1 || C.student.pageFlags[x] || null; m1 = m1 || C.student.pageMarks[x] || null; });
+        if (f1) flag(f1, c); else if (m1) mark(m1, c); else rest.push(c);
+      });
+      if (marks.firstChild) body.appendChild(marks);
+      rest.forEach(function (c) { body.appendChild(c); });
+      if (flags.firstChild) btn.appendChild(flags);
+      var shownFlag = showOne(flags, 'data-flag', C.student.flags);
+      showOne(marks, 'data-mark', C.student.marks);
+      if (shownFlag) node.className += ' has-flag';
+      node.appendChild(btn);
+      // what it needs, in words (no tab stop: the drawer's "Needs first" list goes there, review 4.9): "Needs:" once,
+      // then one list, the skills of this region first and then the ones of other regions with the region's name. It
+      // shows on a one-column climb only (src/tree-explorer.css); the button is described by it at every width, so a
+      // screen reader hears what a skill needs with its name, whether the words are on the screen or not.
+      var same = k.prereqs.filter(function (p) { return !!M.skills[p] && M.skills[p].unit === k.unit; });
+      if (same.length || k.chips.length) {
+        var ul = h('ul', { 'class': 'te-needs__list' });
+        same.forEach(function (p) {
+          var nm0 = skillName(p); nm0.className = 'te-need__name';
+          ul.appendChild(h('li', { 'class': 'te-need' + (L && L.roles[p] ? ' is-lit' : ''), 'data-needs': p }, [nm0]));
+        });
+        k.chips.forEach(function (c) {
+          var nm = skillName(c.needs); nm.className = 'te-need__name';
+          ul.appendChild(h('li', { 'class': 'te-chip te-chip--text' + (L && L.roles[c.needs] ? ' is-lit' : ''), 'data-key': 'chip-' + id + '-' + c.needs, 'data-needs': c.needs }, [nm, h('span', { 'class': 'te-chip__where' }, [' · ', regionName(c.unit)])]));
+        });
+        node.appendChild(h('div', { 'class': 'te-needs', id: 'te-needs-' + id }, [h('span', { 'class': 'te-needs__t', text: W('tx-needs') + ' ' }), ul]));
+        btn.setAttribute('aria-describedby', (btn.getAttribute('aria-describedby') ? btn.getAttribute('aria-describedby') + ' ' : '') + 'te-needs-' + id);
+      }
+      return node;
+    }
     function renderBranch(u) {
       var R = M.regions[u], L = currentLight(), F = filterSet(), S = st.student ? students() : null, at = M.units.indexOf(u);
       var prev = M.units[(at - 1 + M.units.length) % M.units.length], next = M.units[(at + 1) % M.units.length];
       var steps = null;
       if (L && L.kind === 'goal') { steps = {}; route(M, L.id).forEach(function (id, k) { steps[id] = k + 1; }); }
-      var sec = h('section', { 'class': 'te-branch', 'aria-labelledby': 'te-branch-title', style: regionStyle(u), 'data-unit': u });
-      sec.appendChild(h('nav', { 'class': 'te-branch__nav', 'aria-label': student ? W('tx-regions') : 'Regions' }, student ? [
-        h('button', { type: 'button', 'class': 'btn btn--ghost', 'data-key': 'nav-map', on: { click: function () { go('#map'); } } }, [lineIcon('map', '←'), W('tx-back-map')]),
-        h('button', { type: 'button', 'class': 'btn btn--quiet', 'data-key': 'nav-prev', on: { click: function () { go('#branch-' + prev); } } }, [lineIcon('back', '←'), W('tx-prev', { name: M.regions[prev].name })]),
-        h('button', { type: 'button', 'class': 'btn btn--quiet', 'data-key': 'nav-next', on: { click: function () { go('#branch-' + next); } } }, [W('tx-next', { name: M.regions[next].name }), lineIcon('next', '→')])
-      ] : [
-        h('button', { type: 'button', 'class': 'btn btn--ghost', 'data-key': 'nav-map', text: '← World map', on: { click: function () { go('#map'); } } }),
-        h('button', { type: 'button', 'class': 'btn btn--quiet', 'data-key': 'nav-prev', on: { click: function () { go('#branch-' + prev); } } }, ['← Previous region: ', regionName(prev)]),
-        h('button', { type: 'button', 'class': 'btn btn--quiet', 'data-key': 'nav-next', on: { click: function () { go('#branch-' + next); } } }, ['Next region: ', regionName(next), ' →'])
-      ]));
+      // the student's view is drawn into its frame (the top row's lead, the head, the stage); the audit page's into one section
+      var sec = student ? null : h('section', { 'class': 'te-branch', 'aria-labelledby': 'te-branch-title', style: regionStyle(u), 'data-unit': u });
+      var headBox = student ? els.zone : sec;
+      if (student) studentSection('te-branch', 'te-branch-title', u);
       var hidden = R.skills.filter(hiddenSoon).length;
-      sec.appendChild(h('div', { 'class': 'te-view__head' }, [
-        h(student ? 'h3' : 'h2', { id: 'te-branch-title', 'class': 'step-title te-branch__title' }, [icon(u), regionName(u)]),
-        student ? h('p', { 'class': 'te-note', 'data-help': touchScreen() ? 'touch' : 'keys', text: W(R.skills.length === 1 ? 'tx-climb-one' : 'tx-climb', { n: R.skills.length - hidden }) + ' ' + W(touchScreen() ? 'tx-climb-help-touch' : 'tx-climb-help') + (hidden ? ' ' + W('tx-soon-hidden', { n: hidden }) : '') }) :
-        h('p', { 'class': 'te-note', text: plural(R.skills.length, 'skill') + ' in ' + plural(R.rows.length, 'row') + ', climbing from the bottom up. Lines join skills in this branch; a chip names a skill it needs from another branch (tap it to go there). Arrow keys move between skills.' + (hidden ? ' ' + plural(hidden, 'coming-soon skill') + ' hidden.' : '') })
-      ]));
+      if (student) {
+        // the student's region: the way back leads the top row; the head has the region's name, one line about the
+        // climb, and its two neighbours (their names step back on a narrow screen; the buttons keep them)
+        var pagerWords = function (key, name) {
+          var parts = W(key, { name: '\u0001' }).split('\u0001'), cut = parts[0].lastIndexOf(':');
+          // (one box for the words, so "Before: Expressions" reads as one piece with no gap before the colon)
+          return cut > 0 ? [h('span', { 'class': 'te-pager__words' }, [parts[0].slice(0, cut), h('span', { 'class': 'te-pager__name', text: parts[0].slice(cut) + name + (parts[1] || '') })])] : [h('span', { text: parts[0] + name + (parts[1] || '') })];
+        };
+        els.lead.appendChild(h('button', { type: 'button', 'class': 'btn btn--ghost te-branch__back', 'data-key': 'nav-map', on: { click: function () { go('#map'); } } }, [lineIcon('map', '←'), W('tx-back-map')]));
+        headBox.appendChild(h('div', { 'class': 'te-view__head' }, [
+          h('div', { 'class': 'te-view__name' }, [
+            h('h3', { id: 'te-branch-title', 'class': 'step-title te-branch__title' }, [icon(u), regionName(u)]),
+            h('p', { 'class': 'te-note', 'data-help': touchScreen() ? 'touch' : 'keys', text: W(R.skills.length === 1 ? 'tx-climb-one' : 'tx-climb', { n: R.skills.length - hidden }) + ' ' + W(touchScreen() ? 'tx-climb-help-touch' : 'tx-climb-help') + (hidden ? ' ' + W('tx-soon-hidden', { n: hidden }) : '') })]),
+          // (the regions are in a line, from Ground work on: the first has none before it, the last none after it)
+          h('nav', { 'class': 'te-branch__nav', 'aria-label': W('tx-regions') }, [
+            // (the button's name is the whole sentence, "Before: Expressions and polynomials": its two parts are boxes of
+            // their own, which a screen reader would read with a gap before the colon)
+            at === 0 ? null : h('button', { type: 'button', 'class': 'btn btn--quiet', 'data-key': 'nav-prev', 'aria-label': W('tx-prev', { name: M.regions[prev].name }), on: { click: function () { go('#branch-' + prev); } } }, [lineIcon('back', '←')].concat(pagerWords('tx-prev', M.regions[prev].name))),
+            at === M.units.length - 1 ? null : h('button', { type: 'button', 'class': 'btn btn--quiet', 'data-key': 'nav-next', 'aria-label': W('tx-next', { name: M.regions[next].name }), on: { click: function () { go('#branch-' + next); } } }, pagerWords('tx-next', M.regions[next].name).concat([lineIcon('next', '→')]))])]));
+      } else {
+        sec.appendChild(h('nav', { 'class': 'te-branch__nav', 'aria-label': 'Regions' }, [
+          h('button', { type: 'button', 'class': 'btn btn--ghost', 'data-key': 'nav-map', text: '← World map', on: { click: function () { go('#map'); } } }),
+          h('button', { type: 'button', 'class': 'btn btn--quiet', 'data-key': 'nav-prev', on: { click: function () { go('#branch-' + prev); } } }, ['← Previous region: ', regionName(prev)]),
+          h('button', { type: 'button', 'class': 'btn btn--quiet', 'data-key': 'nav-next', on: { click: function () { go('#branch-' + next); } } }, ['Next region: ', regionName(next), ' →'])]));
+        sec.appendChild(h('div', { 'class': 'te-view__head' }, [
+          h('h2', { id: 'te-branch-title', 'class': 'step-title te-branch__title' }, [icon(u), regionName(u)]),
+          h('p', { 'class': 'te-note', text: plural(R.skills.length, 'skill') + ' in ' + plural(R.rows.length, 'row') + ', climbing from the bottom up. Lines join skills in this branch; a chip names a skill it needs from another branch (tap it to go there). Arrow keys move between skills.' + (hidden ? ' ' + plural(hidden, 'coming-soon skill') + ' hidden.' : '') })]));
+      }
+      // a region where nothing can be practiced yet says what opens it, with a way to the nearest skill the student can
+      // work on now (step R7, after review: a wall of locks with no way in)
+      var way = student && S && regionState(M, S, u, st.showSoon).state === 'locked' ? wayIn(M, S, u) : null;
+      if (way) headBox.appendChild(h('p', { 'class': 'te-way', 'data-left': way.n }, [lineIcon('unlock', ''), h('span', { 'class': 'te-way__t', text: way.n === 1 ? W('tx-way-in') : W('tx-way-in-many', { n: way.n }) }), ' ',
+        h('button', { type: 'button', 'class': 'btn btn--quiet te-way__go', 'data-key': 'way-in', 'data-id': way.id, on: { click: function () { st.opener = 'skill-' + way.id; go('#skill-' + way.id); } } }, [skillName(way.id)])]));
       // step N: the page's quiet line in the region's header (the region check's offer), never a pop-up
       var rnote = student && opts.regionNote ? opts.regionNote(u) : null;
-      if (rnote) sec.appendChild(rnote);
-      if (L) sec.appendChild(lightNote(L));
+      if (rnote) headBox.appendChild(rnote);
+      // the student's climb keeps one line over it at all times, so picking a skill moves nothing: what a tap on a skill
+      // shows, or, with a goal set, the goal and how to clear it (a picked skill's marks go with its drawer)
+      if (student) headBox.appendChild(h('div', { 'class': 'te-slot' }, [L && L.kind !== 'pick' ? lightNote(L) : h('p', { 'class': 'te-hint', text: W('tree-scroll') })]));
+      else if (L) sec.appendChild(lightNote(L));
       var climb = h('div', { 'class': 'te-climb' });
       var lines = s('svg', { 'class': 'te-lines', 'aria-hidden': 'true', focusable: 'false' });
       climb.appendChild(lines);
       var rows = h('div', { 'class': 'te-rows' });
-      var ms = student ? (markers().missions || {})[u] : null;
+      var mk = student ? markers() : null, ms = student ? (mk.missions || {})[u] : null;
       if (ms && ms.near === false) ms = null;   // the feel review, 4.11: a locked mission shows only once it is within reach
       if (ms) {
         rows.appendChild(h('div', { 'class': 'te-boss te-mission te-mission--' + ms.status, 'data-mission': ms.status }, [lineIcon('rocket', '♛', 'te-boss__crown'),
           h('span', { 'class': 'te-boss__words' }, [h('strong', { text: W('tx-mission-top') }), ' ' + ms.words]),
           ms.go ? h('button', { type: 'button', 'class': 'btn btn--ghost te-boss__go', 'data-key': 'mission-go-' + u, text: W('mission-go'), on: { click: function () { ms.go(); } } }) : null]));
       } else if (R.boss && !student) rows.appendChild(h('div', { 'class': 'te-boss' }, [h('span', { 'class': 'te-boss__crown', 'aria-hidden': 'true', text: '♛' }), h('span', {}, [h('strong', { text: 'Boss mission' }), ' at the top of the climb: ', h('span', { 'class': 'te-boss__problem', text: R.boss.problem })])]));
-      for (var d = R.rows.length - 1; d >= 0; d--) {
-        if (student && !R.rows[d].some(function (x) { return !hiddenSoon(x); })) continue;
-        var row = h('div', { 'class': 'te-row', 'data-depth': d }, [student ? null : h('span', { 'class': 'te-row__label', 'aria-hidden': 'true', text: 'Row ' + (d + 1) })]);
+      // the student's rows carry the path so far ("Trail", step R7): a rail beside them, solid through the rows that are
+      // done from the first one on, a pin at the row where the student is, dotted after it. One direction (after review):
+      // the map runs down from "Start here", so a climb lists its first row at the top and the trail walks down. A row's
+      // number is for a screen reader (the group's name); on screen the rail says the order. The audit page keeps its
+      // rows from the bottom up.
+      var shownRows = R.rows.map(function (row) { return row.filter(function (x) { return !hiddenSoon(x); }); });
+      var path = student ? trail(shownRows, S ? S.here : null, function (x) { return !!S && (S.status[x] === 'done' || S.status[x] === 'refresh'); }) : [], rowNo = 0;
+      var after = function (x) { for (var y = x + 1; y < shownRows.length; y++) if (shownRows[y].length) return y; return -1; };   // the next row on the way that shows
+      for (var q = 0; q < R.rows.length; q++) {
+        var d = student ? q : R.rows.length - 1 - q;
+        if (student && !shownRows[d].length) continue;
+        var row = student ? h('div', { 'class': 'te-row te-trail te-trail--' + path[d], role: 'group', 'aria-labelledby': 'te-row-' + d, 'data-depth': d, 'data-trail': path[d], 'data-lead': after(d) < 0 ? 'end' : trailLead(path, d, after(d)) },
+          [h('span', { 'class': 'te-trail__node', 'aria-hidden': 'true' }), h('span', { 'class': 'te-row__label sr-only', id: 'te-row-' + d, text: W('tx-row', { n: ++rowNo }) })]) :
+          h('div', { 'class': 'te-row', 'data-depth': d }, [h('span', { 'class': 'te-row__label', 'aria-hidden': 'true', text: 'Row ' + (d + 1) })]);
         var list = h('div', { 'class': 'te-row__nodes' });
-        R.rows[d].forEach(function (id) { if (!hiddenSoon(id)) list.appendChild(nodeFor(id, L, F, S, steps)); });
+        R.rows[d].forEach(function (id) { if (!hiddenSoon(id)) list.appendChild(student ? studentNode(id, L, S, steps, mk) : nodeFor(id, L, F, S, steps)); });
         row.appendChild(list);
         rows.appendChild(row);
       }
       climb.appendChild(rows);
-      sec.appendChild(climb);
-      els.view.appendChild(sec);
+      if (student) els.stage.appendChild(climb);
+      else { sec.appendChild(climb); els.view.appendChild(sec); }
       if (student) {
-        // the climb's one Tab stop: the skill last focused or picked here, else the first skill at the bottom
-        var inClimb = function (x) { return !!x && !!rows.querySelector('.te-skill[data-id="' + x + '"]'); }, lastRow = rows.querySelector('.te-row:last-child .te-skill');
-        rove(inClimb(st.rove) ? st.rove : inClimb(st.skill) ? st.skill : lastRow ? lastRow.getAttribute('data-id') : null);
+        // the climb's one Tab stop: the skill last focused or picked here, else the first skill
+        var inClimb = function (x) { return !!x && !!rows.querySelector('.te-skill[data-id="' + x + '"]'); }, firstSkill = rows.querySelector('.te-skill');
+        rove(inClimb(st.rove) ? st.rove : inClimb(st.skill) ? st.skill : firstSkill ? firstSkill.getAttribute('data-id') : null);
       }
-      var draw = function () { drawLines(u, climb, lines, L); };
+      var draw = function () { if (student) { fitNames(climb); drawLinks(climb, lines, L, S); } else drawLines(u, climb, lines, L, S); };
       draw();
       if (win.requestAnimationFrame) win.requestAnimationFrame(draw);
       if (win.ResizeObserver) { linesObserver = new win.ResizeObserver(function () { draw(); }); linesObserver.observe(climb); }
@@ -1273,6 +1541,147 @@
         svg.appendChild(s('path', { d: routed ? d : 'M0 0', 'class': 'te-line' + (lit ? ' is-lit' : '') + (L && !lit ? ' is-dim' : '') + (routed ? '' : ' is-off'), 'data-from': e.from, 'data-to': e.to }));
       });
     }
+    // The student's climb ("Trail", step R7) draws a link only while it is lit: the picked skill to the ones it needs
+    // directly and the ones it opens directly, or, with a goal set, the links along its route. A link is a trail of its
+    // own from disc to disc: down from the card's edge, along the empty band under it, and down onto the next card; past
+    // a line of cards it goes through an empty place or in the gap between two columns. So it never crosses a card, a word or a flag, and links
+    // that share a way share one line. In the look of the path so far (linkState): solid green where both ends are done,
+    // solid pink into the skill the student is on, dotted for the rest. A one-column climb draws none (each card says
+    // what it needs in words), and links to other regions are the drawer's.
+    function drawLinks(climb, svg, L, S) {
+      if (!climb.isConnected) return;
+      clear(svg);
+      if (!L) return;
+      var box = climb.getBoundingClientRect(), at = {}, lines = [], cols = {};
+      svg.setAttribute('width', Math.round(box.width));
+      svg.setAttribute('height', Math.round(box.height));
+      svg.setAttribute('viewBox', '0 0 ' + Math.round(box.width) + ' ' + Math.round(box.height));
+      Array.prototype.forEach.call(climb.querySelectorAll('.te-node'), function (n) {
+        var sk = n.querySelector('.te-skill'), r = sk.getBoundingClientRect(), disc = sk.querySelector('.te-skill__disc').getBoundingClientRect(), port = disc.left + disc.width / 2 - box.left, flagL = null, i;
+        Array.prototype.forEach.call(sk.querySelectorAll('.te-skill__flags > *'), function (fl) { var fr = fl.getBoundingClientRect(); if (fr.width && (flagL === null || fr.left - box.left < flagL)) flagL = fr.left - box.left; });
+        var o = { l: r.left - box.left, r: r.right - box.left, t: r.top - box.top, b: r.bottom - box.top, out: port, into: flagL === null ? port : Math.max(r.left - box.left + 14, Math.min(port, flagL - 8)) };
+        for (i = 0; i < lines.length; i++) if (Math.abs(lines[i].t - o.t) < 3) break;
+        if (i === lines.length) lines.push({ t: o.t, b: o.b, cards: [] });
+        o.line = lines[i];
+        o.line.cards.push(o);
+        o.line.b = Math.max(o.line.b, o.b);
+        cols[Math.round(o.l)] = true;
+        at[n.getAttribute('data-id')] = o;
+      });
+      if (keys(cols).length < 2) return;
+      lines.sort(function (p, q) { return p.t - q.t; });
+      var FLAG = 13;   // how far a flag stands over its card's edge (src/tree-explorer.css .te-skill__flags)
+      var runY = function (k) { var gap = lines[k + 1].t - lines[k].b; return lines[k].b + Math.max(4, (gap - FLAG) / 2); };   // the clear part of the band under line k
+      var f = function (v) { return String(Math.round(v * 10) / 10); };
+      // a way through points, its corners rounded
+      function wayOf(pts) {
+        var d = 'M' + f(pts[0][0]) + ' ' + f(pts[0][1]);
+        for (var i = 1; i < pts.length; i++) {
+          var p = pts[i - 1], c = pts[i], n = pts[i + 1];
+          if (!n) { d += 'L' + f(c[0]) + ' ' + f(c[1]); break; }
+          var la = Math.abs(c[0] - p[0]) + Math.abs(c[1] - p[1]), lb = Math.abs(n[0] - c[0]) + Math.abs(n[1] - c[1]), r = Math.min(7, la / 2, lb / 2);
+          var toward = function (q) { var len = Math.abs(q[0] - c[0]) + Math.abs(q[1] - c[1]) || 1; return [c[0] + (q[0] - c[0]) * r / len, c[1] + (q[1] - c[1]) * r / len]; };
+          var u1 = toward(p), u2 = toward(n);
+          d += 'L' + f(u1[0]) + ' ' + f(u1[1]) + 'Q' + f(c[0]) + ' ' + f(c[1]) + ' ' + f(u2[0]) + ' ' + f(u2[1]);
+        }
+        return d;
+      }
+      var drawn = [], order = { ahead: 0, here: 1, walked: 2 };
+      M.edges.forEach(function (e) {
+        var A = at[e.from], B = at[e.to];
+        if (!A || !B || !L.roles[e.from] || !L.roles[e.to] || (L.kind === 'pick' && e.from !== L.id && e.to !== L.id)) return;
+        var ia = lines.indexOf(A.line), ib = lines.indexOf(B.line);
+        if (ib <= ia) return;
+        var pts = [[A.out, A.b + 1], [A.out, runY(ia)]];
+        if (ib > ia + 1) {
+          // past the lines of cards in between: straight on where nothing is in the way, else in the gap beside B's column
+          var clearAt = function (x) { for (var k = ia + 1; k < ib; k++) if (lines[k].cards.some(function (c) { return x > c.l - 6 && x < c.r + 6; })) return false; return true; };
+          var lane = clearAt(B.into) ? B.into : clearAt(A.out) ? A.out : B.l - 12;
+          pts.push([lane, runY(ia)], [lane, runY(ib - 1)]);
+        }
+        pts.push([B.into, runY(ib - 1)], [B.into, B.t - 2]);
+        pts = pts.filter(function (p, i) { return !i || Math.abs(p[0] - pts[i - 1][0]) > .5 || Math.abs(p[1] - pts[i - 1][1]) > .5; });
+        pts = pts.filter(function (p, i) { var a = pts[i - 1], c = pts[i + 1]; return !a || !c || !(Math.abs(a[0] - p[0]) < .5 && Math.abs(c[0] - p[0]) < .5 || Math.abs(a[1] - p[1]) < .5 && Math.abs(c[1] - p[1]) < .5); });
+        if (L.kind === 'pick' && e.to === L.id) pts.reverse();   // from the picked skill outward
+        drawn.push({ e: e, pts: pts, how: linkState(S, e.from, e.to) });
+      });
+      drawn.sort(function (p, q) { return order[p.how] - order[q.how]; });
+      // where line q leaves the way it shares with line p from the same start: the rest of q from there on (null: they
+      // share nothing). So two links that leave a card together are one line until they part, never two rows of dots
+      function rest(p, q) {
+        var at = p[0], i = 1, j = 1, shared = 0;
+        if (Math.abs(p[0][0] - q[0][0]) > .5 || Math.abs(p[0][1] - q[0][1]) > .5) return null;
+        while (p[i] && q[j]) {
+          var a = [p[i][0] - at[0], p[i][1] - at[1]], b = [q[j][0] - at[0], q[j][1] - at[1]], la = Math.abs(a[0]) + Math.abs(a[1]), lb = Math.abs(b[0]) + Math.abs(b[1]);
+          if ((Math.abs(a[0]) > .5) !== (Math.abs(b[0]) > .5) || a[0] * b[0] < 0 || a[1] * b[1] < 0) break;
+          var l = Math.min(la, lb);
+          at = [at[0] + a[0] * l / la, at[1] + a[1] * l / la];
+          shared += l;
+          if (la - l < .5) i++;
+          if (lb - l < .5) j++;
+        }
+        return shared > .5 && q[j] ? [at].concat(q.slice(j)) : null;
+      }
+      drawn.forEach(function (x, n) {
+        x.d = wayOf(x.pts);
+        var len = function (pts) { return pts.reduce(function (sum, p, i) { return i ? sum + Math.abs(p[0] - pts[i - 1][0]) + Math.abs(p[1] - pts[i - 1][1]) : 0; }, 0); }, best = null;
+        drawn.slice(0, n).forEach(function (y) { if (y.how !== x.how) return; var r = rest(y.pts, x.pts); if (r && (!best || len(r) < len(best))) best = r; });
+        if (best) x.d = wayOf(best);
+      });
+      drawn.forEach(function (x) { svg.appendChild(s('path', { d: x.d, 'class': 'te-line is-lit te-line--' + x.how, 'data-from': x.e.from, 'data-to': x.e.to })); });
+    }
+    // The names on a climb's cards (step R7, after review): a name takes up to C.student.nameLines lines (more at a large
+    // text size); a longer one is cut between two words and ends in "…", never inside a word, and two cards of the
+    // region never read the same (the cut ones that would take more lines until they differ). The words cut off stay in
+    // the card for a screen reader; the drawer's title and the card's label have the whole name. Measured again when
+    // the cards' width or the text size changes.
+    function nameWords(id) {
+      var words = [[]];
+      keepMath(String(nameOf(id))).forEach(function (x) {
+        if (typeof x !== 'string') { words[words.length - 1].push({ keep: x.textContent }); return; }
+        x.split(/\s+/).forEach(function (w, i) { if (i) words.push([]); if (w) words[words.length - 1].push({ text: w }); });
+      });
+      return words.filter(function (w) { return w.length; });
+    }
+    function wordNodes(words) {
+      var out = [];
+      words.forEach(function (w, i) { if (i) out.push(' '); w.forEach(function (x) { out.push(x.keep ? h('span', { 'class': 'te-keep', text: x.keep }) : x.text); }); });
+      return out;
+    }
+    function fitNames(climb) {
+      var els0 = climb.querySelectorAll('.te-skill__name'), first = els0[0];
+      if (!first || !first.clientWidth || !win.getComputedStyle) return;
+      var N = C.student.nameLines, root = parseFloat(win.getComputedStyle(doc.documentElement).fontSize) || 16, max = root >= N.largePx ? N.large : N.normal;
+      var key = [first.closest('.te-skill').clientWidth, root, els0.length, doc.fonts ? doc.fonts.status : ''].join('|');
+      if (climb.getAttribute('data-fit') === key) return;
+      climb.setAttribute('data-fit', key);
+      var lh = parseFloat(win.getComputedStyle(first).lineHeight) || 18;
+      var cards = Array.prototype.map.call(els0, function (el) { var id = el.closest('.te-skill').getAttribute('data-id'); return { el: el, words: nameWords(id), n: 0, max: max }; });
+      var show = function (c, n) {
+        c.n = n;
+        clear(c.el);
+        if (n >= c.words.length) wordNodes(c.words).forEach(function (x) { c.el.appendChild(typeof x === 'string' ? doc.createTextNode(x) : x); });
+        else { c.el.appendChild(h('span', { 'class': 'te-cut' }, wordNodes(c.words.slice(0, n)))); c.el.appendChild(h('span', { 'class': 'sr-only' }, [' '].concat(wordNodes(c.words.slice(n))))); }
+      };
+      var tall = function (c) { return Math.round(c.el.getBoundingClientRect().height / lh) > c.max; };
+      var cut = function (c) {
+        show(c, c.words.length);
+        if (!tall(c)) return;
+        var lo = 1, hi = c.words.length - 1;
+        while (lo < hi) { var mid = Math.ceil((lo + hi) / 2); show(c, mid); if (tall(c)) hi = mid - 1; else lo = mid; }
+        if (c.n !== lo) show(c, lo);
+      };
+      cards.forEach(function (c) { if (c.el.querySelector('.te-cut')) show(c, c.words.length); else c.n = c.words.length; });   // (a card drawn a moment ago has its whole name)
+      cards.filter(tall).forEach(cut);
+      // two cut names that read the same: both take a line more, until they differ
+      for (var again = 0; again < 8; again++) {
+        var seen = {}, same = [];
+        cards.forEach(function (c) { if (c.n < c.words.length) { var k = JSON.stringify(c.words.slice(0, c.n)); (seen[k] = seen[k] || []).push(c); } });
+        keys(seen).forEach(function (k) { if (seen[k].length > 1) same = same.concat(seen[k]); });
+        if (!same.length) break;
+        same.forEach(function (c) { c.max++; cut(c); });
+      }
+    }
     // student mode: a climb is one Tab stop (a roving tabindex): only one skill has tabindex 0, the one last focused or
     // picked; the arrow keys (climbKeys) move between the skills, and Tab from that skill goes out of the climb (its
     // "Needs" chips are plain text since review 4.9)
@@ -1282,7 +1691,7 @@
       st.rove = id;
       Array.prototype.forEach.call(climb.querySelectorAll('.te-skill'), function (b) { b.tabIndex = b.getAttribute('data-id') === id ? 0 : -1; });
     }
-    // arrow keys in the climb: left and right along a row, up and down to the nearest skill in the row above or below
+    // arrow keys in the climb: left and right along a row, up and down to the nearest skill drawn above or below
     function climbKeys(e) {
       var btn = e.currentTarget, climb = btn.closest ? btn.closest('.te-climb') : null;
       if (!climb || ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].indexOf(e.key) < 0) return;
@@ -1290,13 +1699,20 @@
       var rowOf = function (b) { return Number(b.closest('.te-row').getAttribute('data-depth')); };
       var mid = function (b) { var r = b.getBoundingClientRect(); return r.left + r.width / 2; };
       var me = rowOf(btn), target = null;
-      if (e.key === 'Home') target = all[all.length - 1] && all.filter(function (b) { return rowOf(b) === 0; })[0];
-      else if (e.key === 'End') target = all[0];
+      if (e.key === 'Home') target = student ? all[0] : all[all.length - 1] && all.filter(function (b) { return rowOf(b) === 0; })[0];
+      else if (e.key === 'End') target = student ? all[all.length - 1] : all[0];
       else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
         var same = all.filter(function (b) { return rowOf(b) === me; }), i = same.indexOf(btn);
         target = same[i + (e.key === 'ArrowLeft' ? -1 : 1)] || null;
+      } else if (student) {
+        // the student's climb: what is drawn right above or below, the nearest card of the next line of cards (a long row
+        // takes more than one line)
+        var topOf = function (b) { return b.getBoundingClientRect().top; }, y0 = topOf(btn), x0 = mid(btn), down = e.key === 'ArrowDown', line = null, near = null;
+        all.forEach(function (b) { var y = topOf(b); if ((down ? y > y0 + 3 : y < y0 - 3) && (line === null || (down ? y < line : y > line))) line = y; });
+        all.forEach(function (b) { if (line !== null && Math.abs(topOf(b) - line) <= 3 && (!near || Math.abs(mid(b) - x0) < Math.abs(mid(near) - x0))) near = b; });
+        target = near;
       } else {
-        // the nearest row above or below that has a skill in it (a student's climb leaves out a row of coming-soon skills)
+        // the nearest row above or below that has a skill in it
         var up = e.key === 'ArrowUp', want = null;
         all.forEach(function (b) { var r = rowOf(b); if ((up ? r > me : r < me) && (want === null || (up ? r < want : r > want))) want = r; });
         var cands = all.filter(function (b) { return rowOf(b) === want; }), x = mid(btn), best = null;
@@ -1321,8 +1737,12 @@
       var back = st.opener, quiet = !!(o && o.quiet);
       st.panel = null;
       st.demo = false;
-      els.panel.hidden = true;
-      els.body.classList.remove('has-panel');
+      if (student) {
+        // the picked skill's marks and links go with its drawer (a goal stays lit until it is cleared), and the card it
+        // was about stays where it is on the screen
+        if (st.light && st.light.kind === PICK) st.light = st.goal ? { kind: 'goal', id: st.goal } : null;
+        keepCard(st.skill, function () { els.panel.hidden = true; els.body.classList.remove('has-panel'); renderView(); });
+      } else { els.panel.hidden = true; els.body.classList.remove('has-panel'); }
       buildBar();
       if (student) {
         // the address follows: the region stays, the skill is let go
@@ -1332,7 +1752,7 @@
         if (opts.onSelect) opts.onSelect(null);
       }
       if (quiet) return;
-      if (!focusKey(back) && !(st.skill && focusKey('skill-' + st.skill))) els.view.focus();
+      if (!focusKey(back, student && inWindow(back)) && !(st.skill && focusKey('skill-' + st.skill, student && inWindow('skill-' + st.skill)))) els.view.focus();
     }
     // student mode: the drawer holds the page's own panel for the skill (#tree-details, filled by opts.details), then
     // "Set as goal" and the goal's route
@@ -1349,14 +1769,15 @@
         if (det.contains(closeBtn)) return;
         els.panel.insertBefore(h('div', { 'class': 'te-panel__top' }, [h('span', { 'class': 'te-panel__where', style: regionStyle(M.skills[id].unit) }, [icon(M.skills[id].unit, 'te-icon--sm'), regionName(M.skills[id].unit)]), closeBtn]), body);
       };
-      // a skill picker (Part B) fills the drawer itself (pick.details): its own panel, and no goal box
-      if (st.pick && typeof st.pick.details === 'function') { bar(); st.pick.details(det, id); return; }
+      // a skill picker (Part B) fills the drawer itself (pick.details): its own panel, which may take the Close button into
+      // its title bar the same way, and no goal box
+      if (st.pick && typeof st.pick.details === 'function') { st.pick.details(det, id, { close: closeBtn }); bar(); return; }
       if (opts.details) opts.details(det, id, { close: closeBtn });
       bar();
       var goalOn = st.light && st.light.kind === 'goal' && st.light.id === id;
       var box = h('div', { 'class': 'te-goalbox' });
       box.appendChild(h('div', { 'class': 'te-actions' }, [h('button', { type: 'button', 'class': 'btn btn--ghost te-goal', 'data-key': 'goal', 'aria-pressed': goalOn ? 'true' : 'false',
-        on: { click: function () { if (goalOn) { st.goal = null; st.light = { kind: 'skill', id: id }; } else { st.goal = id; st.light = { kind: 'goal', id: id }; } renderView(); renderPanel(); focusKey('goal'); say(goalOn ? W('tx-goal-cleared') : W('tx-goal-said')); } } }, [lineIcon('star', goalOn ? '★' : '☆', goalOn ? 'te-goal__star is-on' : 'te-goal__star'), W(goalOn ? 'tx-goal-clear' : 'tx-goal-set')])]));
+        on: { click: function () { if (goalOn) { st.goal = null; st.light = { kind: PICK, id: id }; } else { st.goal = id; st.light = { kind: 'goal', id: id }; } keepCard(id, function () { renderView(); renderPanel(); }); focusKey('goal'); say(goalOn ? W('tx-goal-cleared') : W('tx-goal-said')); } } }, [lineIcon('star', goalOn ? '★' : '☆', goalOn ? 'te-goal__star is-on' : 'te-goal__star'), W(goalOn ? 'tx-goal-clear' : 'tx-goal-set')])]));
       if (goalOn) {
         var rt = route(M, id), ol = h('ol', { 'class': 'te-route' }), S = students();
         rt.forEach(function (x) {
@@ -1634,16 +2055,24 @@
       else if (r.standard) { st.light = { kind: 'standard', id: r.standard }; st.panel = 'standards'; }
       else if (r.skill) {
         st.view = 'branch'; st.unit = r.unit; st.skill = r.skill; st.panel = 'skill'; st.rove = r.skill;
-        if (!(st.light && st.light.kind === 'goal' && st.light.id === r.skill)) st.light = { kind: 'skill', id: r.skill };
+        if (!(st.light && st.light.kind === 'goal' && st.light.id === r.skill)) st.light = { kind: PICK, id: r.skill };
       } else if (r.view === 'branch') { st.view = 'branch'; st.unit = r.unit; if (st.skill && (student || M.skills[st.skill].unit !== r.unit) && st.panel === 'skill') st.panel = null; }   // student: a region's link has no drawer
       else { st.view = 'map'; st.unit = null; if (st.panel === 'skill') st.panel = null; }
-      if (r.view === 'map' || r.view === 'branch') { if (!r.skill && st.light && st.light.kind === 'skill') st.light = null; }
+      if (r.view === 'map' || r.view === 'branch') { if (!r.skill && st.light && st.light.kind === PICK) st.light = student && st.goal ? { kind: 'goal', id: st.goal } : null; }   // (a student's goal stays lit until it is cleared)
       if (student && opts.onSelect) opts.onSelect(st.panel === 'skill' ? st.skill : null);
       buildBar();
       renderResults();
-      renderView();
-      renderPanel();
-      if (r.skill) {
+      if (student) {
+        keepCard(r.skill || null, function () { renderView(); renderPanel(); });
+        if (r.skill) els.panel.scrollTop = 0;
+      } else { renderView(); renderPanel(); }
+      if (r.skill && student) {
+        // the picked card in the window, and the drawer's title and button with it; once more when the page has added its
+        // own marks to the drawer and the cards (the next frame), and when the tree's fonts have swapped in
+        placePick(r.skill);
+        if (win.requestAnimationFrame) win.requestAnimationFrame(function () { if (st.panel && st.skill === r.skill) placePick(r.skill); });
+        if (doc.fonts && doc.fonts.status !== 'loaded' && doc.fonts.ready && typeof doc.fonts.ready.then === 'function') doc.fonts.ready.then(function () { if (st.panel && st.skill === r.skill) placePick(r.skill); });
+      } else if (r.skill) {
         // keep the skill in view: above the bottom sheet on a phone, nearest on a wide screen
         var nb = rootEl.querySelector('.te-node[data-id="' + r.skill + '"]');
         var sheet = win.getComputedStyle && win.getComputedStyle(els.panel).position === 'fixed';
@@ -1674,9 +2103,59 @@
       else if (st.unit === null && st.lastUnit) focusKey('card-' + st.lastUnit) || focusKey('lcard-' + st.lastUnit) || els.view.focus();
       st.lastUnit = r.view === 'branch' ? r.unit : st.lastUnit;
     }
+    // ---- the picked card and the drawer beside it (step R7, after review). Nothing here leans on the browser's scroll
+    // anchoring: the page measures and scrolls by itself.
+    function cardBox(id) { var e = id ? rootEl.querySelector('.te-skill[data-id="' + id + '"]') : null; return e && e.getClientRects().length ? e.getBoundingClientRect() : null; }
+    function winH() { return win.innerHeight || doc.documentElement.clientHeight; }
+    function isSheet() { return !!(win.getComputedStyle && win.getComputedStyle(els.panel).position === 'fixed'); }
+    function inWindow(key) { var e = rootEl.querySelector('[data-key="' + key + '"]'), r = e && e.getClientRects().length ? e.getBoundingClientRect() : null; return !!r && r.top >= 0 && r.bottom <= winH(); }
+    // draw again (fn) and keep a skill's card where it is on the screen: with the drawer open the columns are narrower,
+    // so a name takes more lines and the cards over it grow
+    function keepCard(id, fn) {
+      var a = cardBox(id), seen = !!a && a.bottom > 0 && a.top < winH();
+      fn();
+      var b = seen ? cardBox(id) : null;
+      if (b && Math.abs(b.top - a.top) >= 1) win.scrollBy(0, b.top - a.top);
+      fitDrawer();
+    }
+    // The drawer beside the climb sticks to the window's top while the climb is there, and is only as tall as the room
+    // there is: from its top to the window's end or the climb's end, whichever comes first. So near the end of a region
+    // it gets shorter and scrolls inside, instead of being pushed up over the window's top with its title and button.
+    function drawerRoom() {
+      var body = els.body.getBoundingClientRect(), edge = rem(C.student.drawer.edge), high = Math.max(els.stage.offsetHeight, parseFloat(win.getComputedStyle(els.body).minHeight) || 0), top = Math.max(edge, body.top), end = body.top + high;
+      return { top: body.top, end: end, edge: edge, high: high, room: Math.min(winH() - edge, end) - top };
+    }
+    function rem(n) { return n * (parseFloat(win.getComputedStyle(doc.documentElement).fontSize) || 16); }
+    function fitDrawer() {
+      if (!student || !win.getComputedStyle) return;
+      if (els.panel.hidden || isSheet()) { els.panel.style.maxHeight = ''; return; }
+      var R = drawerRoom();
+      els.panel.style.maxHeight = Math.round(Math.max(Math.min(rem(12), R.high), R.room)) + 'px';
+    }
+    // after a pick: the card in the window, then the drawer with at least C.student.drawer.room rem of it (its title and
+    // its button lead it). Where there is less room the page scrolls by what is missing; the card stays in the window
+    function placePick(id) {
+      var node = rootEl.querySelector('.te-node[data-id="' + id + '"]');
+      if (!node || !node.scrollIntoView) return;
+      if (isSheet()) {   // a bottom sheet (a phone, a tablet upright): the card above it
+        var b0 = node.getBoundingClientRect(), lid = els.panel.getBoundingClientRect().top;
+        if (b0.top < 0 || b0.bottom > lid) node.scrollIntoView({ block: 'start' });
+        return;
+      }
+      var b = node.getBoundingClientRect(), edge = rem(C.student.drawer.edge), vh = winH();
+      if (b.top < edge) win.scrollBy(0, b.top - 2 * edge); else if (b.bottom > vh - edge) win.scrollBy(0, b.bottom - vh + 2 * edge);
+      fitDrawer();
+      var R = drawerRoom(), want = Math.min(rem(C.student.drawer.room), els.panel.scrollHeight, vh - 2 * edge, R.high), short = want - R.room;
+      if (short >= 1) { win.scrollBy(0, R.top > edge ? Math.min(short, R.top - edge) : -short); fitDrawer(); }
+    }
+    if (student && win.addEventListener) {
+      var fitting = false, later = function () { if (fitting || els.panel.hidden) return; fitting = true; (win.requestAnimationFrame || win.setTimeout)(function () { fitting = false; fitDrawer(); }); };
+      win.addEventListener('scroll', later, { passive: true });
+      win.addEventListener('resize', later);
+    }
     // the feel review, 4.11: a region opens at "You are here" (the states' `here`: the starting point, the skill being
     // worked on, else next on the path) when that skill is in it: the climb's Tab stop moves there, it takes focus and
-    // is scrolled to the middle of the screen, so a phone doesn't open on a wall of locks at the top of the climb
+    // is scrolled to the middle of the screen, so a phone doesn't open far from it
     function focusHere(u) {
       var S = students(), id = S && S.here;
       if (!id || !M.skills[id] || M.skills[id].unit !== u) return false;
@@ -1715,7 +2194,7 @@
       return { model: M, state: st, render: function () { buildBar(); renderResults(); renderView(); renderPanel(); }, notes: function () { return notesText(M, st.notes); } };
     }
     // student mode: the page decides the first view (a tree link it was opened with, else the world map)
-    function redraw() { live = null; renderView(); renderPanel(); if (student && opts.onSelect) opts.onSelect(st.panel === 'skill' ? st.skill : null); }
+    function redraw() { live = null; keepCard(st.panel === 'skill' ? st.skill : null, function () { renderView(); renderPanel(); }); if (student && opts.onSelect) opts.onSelect(st.panel === 'skill' ? st.skill : null); }
     showHash(opts.start && parseHash(M, opts.start, true).view ? opts.start : '#map');
     st.shownHash = opts.start || '#map';
     rootEl.setAttribute('data-shown', st.shownHash);

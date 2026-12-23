@@ -2486,6 +2486,10 @@ a { color: var(--go-ink); }
 .page--app .here__kicker { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--t-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--here-ink); }
 .page--app .here__icon { display: inline-grid; flex: none; color: var(--here); }
 .page--app .here__icon svg { width: 1.1rem; height: 1.1rem; }
+.page--app .here__kicker[data-calm="true"] { color: var(--go-ink); }
+.page--app .here__kicker[data-calm="true"] .here__icon { color: var(--go); }
+.page--app #here[data-here="false"] .here__kicker { color: var(--ink-2); }
+.page--app #here[data-here="false"] .here__icon { color: var(--go-ink); }
 .page--app .here__skill { margin: var(--space-1) 0 0; font-family: var(--font-heading); font-weight: 700; font-size: var(--t-lg); line-height: 1.2; letter-spacing: -.01em; color: var(--ink); text-wrap: balance; }
 .page--app .pips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: var(--space-2) 0 0; font-size: var(--t-xs); font-weight: 700; color: var(--ink-2); }
 .page--app .pips__pip { flex: none; width: 1.375rem; height: .625rem; border-radius: .3125rem; border: 2px solid var(--rule-strong); }
