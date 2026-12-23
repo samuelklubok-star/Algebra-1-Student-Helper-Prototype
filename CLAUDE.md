@@ -825,7 +825,11 @@ this one describes the layout at more length, file by file. If they disagree, th
   `solveMs` / `skillMs`, equal to the `--dur-solve` / `--dur-skill` tokens) and `sound` (on, volume, the three cues'
   notes, passed to `StepCheckSound.create`) and `display` (the Display panel's accents, themes and text sizes: `choices`,
   `start` = the look with nothing picked, `plain` = the stylesheet's own, no attribute). Never hard-code these in
-  `src/app.js`. The header's Display button and its panel (`dpInit`, `dpRender`, `dpPick`: radio groups for the accent,
+  `src/app.js`. `boot.mathWaitMs` (step Q10) is how long `src/boot.js` waits for math.js. Sound starts OFF
+  (`sound.on: false`, step Q10: how a visit starts, no longer a switch that takes the choice away): one press in the
+  Display panel turns it on. `sound=off` in a link (`src/links.js` `soundOff`; the Teacher app's link maker has the box
+  "Keep sound off", `#lk-quiet`) keeps it off for the visit: the Sound group is disabled with `dp-sound-link`
+  (`LOOK.linkSound`), and the tutor view's switch goes over it. The header's Display button and its panel (`dpInit`, `dpRender`, `dpPick`: radio groups for the accent,
   light or dark, the text size and sound, applied as `data-accent` / `data-theme` / `data-text` on `<html>`; sound is on or off
   only here since feel review 4.5 (the header's sound button is gone); `picRelayout` redraws the pictures on screen at a new text size) keep the choices in
   `LOOK.display`, memory only, never stored or sent. Tested by `test/look-pieces.js` and `test/e2e.js` (`look-display`). The page's
@@ -852,6 +856,10 @@ this one describes the layout at more length, file by file. If they disagree, th
   and the `/api/class` routes. Since Part 4 of the six
   improvements it sends its pages gzipped (Node's own `zlib`) to a client whose `Accept-Encoding` takes gzip
   (`readsGzip`: "gzip;q=0" refuses it) and plain to any other; the page is the same after unzipping.
+  The coach's limit (step Q10) counts each class at an address apart (`coachKey`: the address and the class code of the
+  request's `x-class-code` header, only for a class this server has; else the address), `COACH_RATE_LIMIT` (30) each per 5
+  minutes, with `COACH_ADDRESS_LIMIT` (five times that) for the address as a whole. The code is read for the limit only:
+  never logged, never sent to the model.
 - `server/classes.js` – class totals for the teacher dashboard: counts per class code
   per day in one JSON file, deleted after 30 days, dashboard key stored as a hash.
   A day holds five kinds of count and no other key (`DAY_KEYS`: `finished`, `unfinished`, `mistakes`, `slips`,
@@ -1012,11 +1020,20 @@ this one describes the layout at more length, file by file. If they disagree, th
   when it does not). `StepCheckBoot.ready` is true once every module has run; a browser test that opens the page waits
   for the first row (`#row-0`), as `newPage` does. A browser without `DecompressionStream`, or data that does not
   unpack, gets the plain message `boot-old` / `boot-load` of `src/strings.js` in English or Spanish (`build.js` writes
-  the words into the start script), never a blank page. (3) The comments are taken out of the page's own code by
+  the words into the start script), never a blank page. Until the first screen is drawn the page shows its title and one
+  centred "Loading…" line and nothing else (step Q10: `is-booting` on `<html>`, the `boot-css` block of `build.js`;
+  `StepCheckBoot.shown()`, called by `src/app.js` at the start of its own start, takes it away in the same paint as the
+  first screen). The web fonts' stylesheet never holds the page up (`media="print"` until it is there). With no math.js
+  after `boot.mathWaitMs` (`src/look-config.js`, 15 s) the page says "The math checker didn't load" with a Reload
+  button; a math.js that comes later still starts the page. A problem's `kind` (what the engine reads it as) is written
+  at build time by `scripts/content-gen.js` only: on each check-up item and pool problem, and in `data/bank-kinds.json`
+  for the hand-written ones, so the start asks the engine about none of them (`src/diagnostic.js` `kindOf`; a problem
+  with no stored kind is read by the engine, as before; `test/content.js` compares every one with the engine). (3) The comments are taken out of the page's own code by
   `scripts/strip-comments.js`, which never trusts its own reading of the code: V8 must compile the code with the
   comments blanked to the very same program, file by file, or the file goes into the page as it is (the build prints a
   warning). The code is not compressed or minified. `scripts/size-report.js` prints what the page is made of;
-  `scripts/load-time.js` times a cold load on a slow phone connection. `dist/teacher.html`, `dist/pictures-dev.html` and
+  `scripts/load-time.js` times a cold load on a slow phone connection (the first words, the first screen usable, the
+  longest single piece of work). `dist/teacher.html`, `dist/pictures-dev.html` and
   `dist/tree-explorer.html` are built as before.
 - No third party (trial step 1): `scripts/self-host.js` turns a built page into one that loads nothing from another host:
   `page(html, { fonts, mathjs })` puts the @fontsource packages' faces (Atkinson Hyperlegible Next, Lexend, Nunito; the
@@ -1241,7 +1258,8 @@ this one describes the layout at more length, file by file. If they disagree, th
   problem" follows the set; the problems are bank problems in every other way (progress, class totals by their id). A
   link it can't use opens the page as usual with `#link-none` (role status). The teacher view's "Teacher link" row copies a
   link (`?set=` for the open problem, `?skill=` for its main skill; `linkCopyRow`, `linkUrl`, keeping `class=`) and shows
-  no problem id (review 12-6). `scripts/teacher-links.js` writes
+  no problem id (review 12-6). `sound=off` anywhere in the address keeps the page's soft sounds off (`soundOff`, step Q10;
+  it opens nothing by itself). `scripts/teacher-links.js` writes
   `docs/teacher-links.md` (every standard and skill with its link and problem count); `test/links.js` (in `npm test`)
   fails while it is out of date. Words: `tab-link` and the `link-` keys. Tested by `test/links.js` and `test/e2e.js`
   (`E2E_ONLY=links`).

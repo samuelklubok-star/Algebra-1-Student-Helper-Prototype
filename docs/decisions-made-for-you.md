@@ -30,6 +30,11 @@ Decided in the brief, for the steps still to come (each takes effect when its st
 - **Q7: hints stay on screen after an edit, behind a switch.** The verdict and line marks are still withdrawn at the first keystroke.
 - **Q9: the check-up's accuracy bars are not lowered.** It may end early only after an answer, never by a skip.
 - **Q10: sound starts off, and the AI coach's limit is not raised.** A classroom is the safer default, and the limit sets the cost.
+- **Q10: the class code goes to the coach in a header, not with the student's work,** so it can't reach the model or a log. A code the server does not know counts as no code, so making codes up gives no extra requests.
+- **Q10: one internet address still has a limit of its own, five times one class's (150 in 5 minutes).** Without it, making more classes would lift the limit that caps the cost. `COACH_ADDRESS_LIMIT` changes it.
+- **Q10: while the page loads, a phone shows only the title and "Loading…".** The Display and language buttons come with the first screen, so the title does not move.
+- **Q10: if math.js comes after the 15 seconds, the page starts anyway.** The message goes away by itself, and nobody has to press Reload.
+- **Q10: `sound=off` in a link turns the Sound choice off for that student page,** with a sentence that says the link did it. The teacher's own switch on the page still wins. The link maker has a box for it, not pressed at the start.
 - **Q12: no second way into Regents practice.** `CLAUDE.md` says there is one.
 - **Q13: a teacher's link may open a locked skill's "Find the mistake" rounds,** as a teacher's link already opens the teacher's problems.
 - **Q14: the card is "Card for your teacher" everywhere,** and Spanish terms follow the teacher's picks in `docs/spanish-terms.md` where filled in. Every changed Spanish string is listed for a Spanish-speaking teacher to read.

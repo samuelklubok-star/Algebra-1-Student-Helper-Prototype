@@ -906,6 +906,19 @@ problem: finished or not finished yet. Nothing says that it was a warm-up.
 **What it shows the teacher:** the new problems in the same lists and counts. In the teacher's own problem list a
 warm-up's name ends in "(practice only)".
 
+## Loading, sound and the coach's limit (step Q10, December 2026)
+
+The page starts faster, sound starts off, and each class has its own share of the AI coach.
+
+**What stays in memory, for the visit only:** whether a link said "sound off" (`sound=off` in the teacher's link). It is
+read from the address each time, like the rest of a teacher's link, and says nothing about a student.
+
+**What is sent:** the coach request now carries the class code, in a header (`x-class-code`), when the student is in a
+class: it is used only for the limit and never logged. It is not in what goes to the model, and it is not kept: the
+count for an address and a class is in memory only and is dropped when its 5 minutes end. Nothing else is new.
+
+**What it shows the teacher:** nothing new. The link maker has one more box, "Keep sound off".
+
 ## Risks and what was done about them
 
 | Risk | What the prototype does | What is left |
@@ -916,7 +929,7 @@ warm-up's name ends in "(practice only)".
 | **Too many classes fill the server.** | At most 500 classes (`CLASS_MAX`), and at most 5 new classes per hour from one address. | – |
 | **The data file is stolen.** | It holds only codes, key hashes, dates and counts. | Real use needs HTTPS and an encrypted disk (see the checklist). |
 | **Another site tricks a teacher into pressing Delete.** | Other sites can't put the teacher page inside a frame. | – |
-| **A whole school shares one internet address.** | The class message limit (300 per 5 minutes) fits a full class. | The AI coach limit (30 requests per 5 minutes per address) may be too low for a class on one network. Raise `COACH_RATE_LIMIT`, and set `COACH_TRUST_PROXY=1` behind a proxy you run. |
+| **A whole school shares one internet address.** | The class message limit (300 per 5 minutes) fits a full class. | The AI coach limit counts each class apart (30 requests per 5 minutes per class at an address, and five times that for the whole address), so one class can't use up another's; it may still be low for a whole class. Raise `COACH_RATE_LIMIT` ([`docs/hosting.md`](../hosting.md)), and set `COACH_TRUST_PROXY=1` behind a proxy you run. |
 
 ## The laws, in plain words
 
