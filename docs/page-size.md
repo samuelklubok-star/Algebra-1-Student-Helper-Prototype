@@ -22,7 +22,7 @@ a stricter leak guard, new words in both languages, clearer screens) the page wa
 (Part way through those fixes it was 2,751.5 KB raw and 905.2 KB gzipped.) The friendly look (a new design system on
 every student screen: the tokens, three web fonts by link, line icons and small drawings in code, the restyled
 components, and the fixes from its review before the pull request) brought it to 2,888.9 KB raw (2958284 bytes) and
-941.3 KB gzipped (963902 bytes). The December 2026 feel review's proposals up to 4.7 brought it to 2,992.2 KB raw (3064049 bytes) and 968.6 KB gzipped (991830 bytes). Build steps 1 to 6 of December 2026 (messy lines, answer only, "Check my work", school mode, teacher links, the print pack) brought it to 3,042.3 KB raw (3115344 bytes) and 982.1 KB gzipped (1005698 bytes). Build steps 7 to 10 and ideas steps 1 and 2 (the adult brief, "Like the real day", readability, the small items, natural work, the teacher's typed problems in a link) brought it to 3,078.7 KB raw (3152613 bytes) and 992.2 KB gzipped (1016006 bytes). Ideas step 3 (the exit ticket and the "Find the mistake" worksheet, with the fixes from its review) brought it to 3,099.1 KB raw (3173518 bytes) and 997.5 KB gzipped (1021426 bytes). Ideas steps 4 and 5 ("What to reteach tomorrow", on the teacher page only, and class pacing, the ?unit= link key) brought it to 3,106.4 KB raw (3180945 bytes) and 999.4 KB gzipped (1023338 bytes). Ideas step 6 (card codes: `src/cardcode.js`, the closed hand-off card as a short code, its renderer and the "Read a card code" box, with the fixes from its review) brought it to 3,128.5 KB raw (3203612 bytes). Ideas step 7 (the save code's line under "You finished …!", with the fixes from its review) brought it to 3,131.4 KB raw (3206538 bytes) and 1,006.2 KB gzipped (1030360 bytes). Ideas step 8 (the Learn lines of "Today's session": `data/learn.json`, packed as `StepCheckLearn`, and the page code that shows them) brought it to 3,142.0 KB raw (3217385 bytes) and 1,012.3 KB gzipped (1036552 bytes) with the lines of 44 of the 141 skills; with the lines of all 141 skills and the fixes from its review it was 3,157.8 KB raw (3233609 bytes) and 1,024.2 KB gzipped (1048747 bytes). The Simplify review's version 1 prototype (branch `proto/v1`: the core switch with `dist/full.html`, the teacher's links and card, the hint and engine fixes; 3,210.5 KB raw and 1,026.5 KB gzipped on its own) merged with all of the above brought it to 3,362.0 KB raw (3442645 bytes) and 1,077.9 KB gzipped (1103728 bytes). Main's later changes of December 18, 2026 and "What is it asking?" (step-asking: `src/asking.js`, its `ask-` words in both languages, the page's section and styles, and the `lines` of each check-up item) brought it to 3,423.2 KB raw (3505307 bytes) and 1,094.3 KB gzipped (1120532 bytes); the student-side polish of the same day (the tape picture, the climb lines, the grey examples, the rocket and the other fixes of its review) brought it to 3,445.8 KB raw (3528524 bytes) and 1,101.7 KB gzipped (1128108 bytes). The opening check-up, the Teacher app's sign-in (December 20, 2026) and "I get lost here" (December 21, 2026: `src/lost.js`, the panel's code, words and styles in `src/app.js`, `src/strings.js` and `src/style.css`, and each move's second sentence in `data/moves.json`) bring it to 3,497.4 KB raw (3581357 bytes) and 1,118.3 KB gzipped (1145164 bytes). The "Marked Work" redesign's second pass (the layout by the room the lines need, one sheet for every task screen, the printed chart of the tree, the compacted game layer, the Teacher app's "More tools", and the words) brought it to 3,541.6 KB raw (3626563 bytes) and 1,114.0 KB gzipped (1140745 bytes). The "Trail" rebuild's steps R1 to R5 (December 2026: the tokens and type, the controls, the practice sheet, the help ladder, and the solved, finished and closing moments; mostly styles and the page code for the new layouts), with the rounding step A1 (about 2.5 KB in the engine), brought it to 3,603.1 KB raw (3689528 bytes) and 1,126.9 KB gzipped (1153969 bytes): the target of 1,800 KB is not met by 1,804 KB. The rest of the "Trail" rebuild so far (the win moments after review, the rounding follow-ups, and step R6: the check-up's trail and card, the session's bar, the lesson's pictures; about 34 KB of it R6) brought it to 3,652.5 KB raw (3740115 bytes) and 1,138.7 KB gzipped (1166050 bytes): the target of 1,800 KB is not met by 1,852 KB. The recorded size
+941.3 KB gzipped (963902 bytes). The December 2026 feel review's proposals up to 4.7 brought it to 2,992.2 KB raw (3064049 bytes) and 968.6 KB gzipped (991830 bytes). Build steps 1 to 6 of December 2026 (messy lines, answer only, "Check my work", school mode, teacher links, the print pack) brought it to 3,042.3 KB raw (3115344 bytes) and 982.1 KB gzipped (1005698 bytes). Build steps 7 to 10 and ideas steps 1 and 2 (the adult brief, "Like the real day", readability, the small items, natural work, the teacher's typed problems in a link) brought it to 3,078.7 KB raw (3152613 bytes) and 992.2 KB gzipped (1016006 bytes). Ideas step 3 (the exit ticket and the "Find the mistake" worksheet, with the fixes from its review) brought it to 3,099.1 KB raw (3173518 bytes) and 997.5 KB gzipped (1021426 bytes). Ideas steps 4 and 5 ("What to reteach tomorrow", on the teacher page only, and class pacing, the ?unit= link key) brought it to 3,106.4 KB raw (3180945 bytes) and 999.4 KB gzipped (1023338 bytes). Ideas step 6 (card codes: `src/cardcode.js`, the closed hand-off card as a short code, its renderer and the "Read a card code" box, with the fixes from its review) brought it to 3,128.5 KB raw (3203612 bytes). Ideas step 7 (the save code's line under "You finished …!", with the fixes from its review) brought it to 3,131.4 KB raw (3206538 bytes) and 1,006.2 KB gzipped (1030360 bytes). Ideas step 8 (the Learn lines of "Today's session": `data/learn.json`, packed as `StepCheckLearn`, and the page code that shows them) brought it to 3,142.0 KB raw (3217385 bytes) and 1,012.3 KB gzipped (1036552 bytes) with the lines of 44 of the 141 skills; with the lines of all 141 skills and the fixes from its review it was 3,157.8 KB raw (3233609 bytes) and 1,024.2 KB gzipped (1048747 bytes). The Simplify review's version 1 prototype (branch `proto/v1`: the core switch with `dist/full.html`, the teacher's links and card, the hint and engine fixes; 3,210.5 KB raw and 1,026.5 KB gzipped on its own) merged with all of the above brought it to 3,362.0 KB raw (3442645 bytes) and 1,077.9 KB gzipped (1103728 bytes). Main's later changes of December 18, 2026 and "What is it asking?" (step-asking: `src/asking.js`, its `ask-` words in both languages, the page's section and styles, and the `lines` of each check-up item) brought it to 3,423.2 KB raw (3505307 bytes) and 1,094.3 KB gzipped (1120532 bytes); the student-side polish of the same day (the tape picture, the climb lines, the grey examples, the rocket and the other fixes of its review) brought it to 3,445.8 KB raw (3528524 bytes) and 1,101.7 KB gzipped (1128108 bytes). The opening check-up, the Teacher app's sign-in (December 20, 2026) and "I get lost here" (December 21, 2026: `src/lost.js`, the panel's code, words and styles in `src/app.js`, `src/strings.js` and `src/style.css`, and each move's second sentence in `data/moves.json`) bring it to 3,497.4 KB raw (3581357 bytes) and 1,118.3 KB gzipped (1145164 bytes). The "Marked Work" redesign's second pass (the layout by the room the lines need, one sheet for every task screen, the printed chart of the tree, the compacted game layer, the Teacher app's "More tools", and the words) brought it to 3,541.6 KB raw (3626563 bytes) and 1,114.0 KB gzipped (1140745 bytes). The "Trail" rebuild's steps R1 to R5 (December 2026: the tokens and type, the controls, the practice sheet, the help ladder, and the solved, finished and closing moments; mostly styles and the page code for the new layouts), with the rounding step A1 (about 2.5 KB in the engine), brought it to 3,603.1 KB raw (3689528 bytes) and 1,126.9 KB gzipped (1153969 bytes): the target of 1,800 KB is not met by 1,804 KB. The rest of the "Trail" rebuild so far (the win moments after review, the rounding follow-ups, and step R6: the check-up's trail and card, the session's bar, the lesson's pictures; about 34 KB of it R6) brought it to 3,652.5 KB raw (3740115 bytes) and 1,138.7 KB gzipped (1166050 bytes): the target of 1,800 KB is not met by 1,853 KB. The recorded size
 (`test/size-budget.json`) is that one; the table of pieces below is for that page. The waits were not measured again.
 
 "After" is the page as it stands at the end of Part 4, with Regents practice (Part 3), the screen-reader step and
@@ -81,25 +81,25 @@ itself, about what it adds to the download; "unpacked" is a data piece's size as
 
 | Piece | Kind | In the file (KB) | Gzipped alone (KB) | Unpacked (KB) | Share of the file |
 |---|---|---:|---:|---:|---:|
-| app.js | code | 811.6 | 213.3 |  | 22.5% |
-| engine.js | code | 694.7 | 188.0 |  | 19.3% |
-| strings.js | code | 321.7 | 89.2 |  | 8.9% |
-| styles (other) | styles | 302.8 | 47.3 |  | 8.4% |
+| app.js | code | 835.5 | 220.6 |  | 22.9% |
+| engine.js | code | 696.4 | 188.4 |  | 19.1% |
+| strings.js | code | 323.3 | 89.7 |  | 8.9% |
+| styles (other) | styles | 323.2 | 50.2 |  | 8.8% |
 | StepCheckProblemPool (packed) | data | 137.4 | 103.5 | 610.9 | 3.8% |
-| visuals.js | code | 131.4 | 35.7 |  | 3.6% |
+| visuals.js | code | 132.1 | 35.9 |  | 3.6% |
 | tree-explorer.js | code | 112.0 | 29.7 |  | 3.1% |
-| steps.js | code | 92.6 | 23.8 |  | 2.6% |
+| steps.js | code | 92.6 | 23.8 |  | 2.5% |
 | explore.js | code | 78.7 | 21.1 |  | 2.2% |
 | problems.js | code | 73.7 | 18.2 |  | 2.0% |
 | StepCheckRegentsItems (packed) | data | 70.2 | 52.9 | 445.4 | 1.9% |
 | pictures.js | code | 61.3 | 17.3 |  | 1.7% |
 | StepCheckDiagnosticItems (packed) | data | 48.1 | 36.2 | 215.4 | 1.3% |
-| speak.js | code | 45.4 | 13.0 |  | 1.3% |
-| regents.js | code | 38.6 | 10.9 |  | 1.1% |
+| speak.js | code | 45.4 | 13.0 |  | 1.2% |
+| regents.js | code | 39.4 | 11.2 |  | 1.1% |
 | session.js | code | 33.7 | 9.4 |  | 0.9% |
 | StepCheckSkillMap (packed) | data | 31.8 | 24.0 | 98.9 | 0.9% |
 | progress.js | code | 31.6 | 8.6 |  | 0.9% |
-| examples.js | code | 31.0 | 8.6 |  | 0.9% |
+| examples.js | code | 31.0 | 8.6 |  | 0.8% |
 | diagnostic.js | code | 30.2 | 7.9 |  | 0.8% |
 | StepCheckExamplesPool (packed) | data | 27.4 | 20.7 | 170.8 | 0.8% |
 | find.js | code | 25.5 | 7.3 |  | 0.7% |
@@ -108,13 +108,13 @@ itself, about what it adds to the download; "unpacked" is a data piece's size as
 | cardcode.js | code | 21.9 | 7.2 |  | 0.6% |
 | asking.js | code | 20.5 | 6.4 |  | 0.6% |
 | StepCheckExamplesData (packed) | data | 19.3 | 14.5 | 54.1 | 0.5% |
+| the page's own HTML (frame, tags) | html | 19.0 | 4.9 |  | 0.5% |
 | links.js | code | 18.9 | 6.0 |  | 0.5% |
-| the page's own HTML (frame, tags) | html | 18.9 | 4.9 |  | 0.5% |
 | which.js | code | 17.5 | 5.1 |  | 0.5% |
 | review.js | code | 17.1 | 5.0 |  | 0.5% |
 | lost.js | code | 16.1 | 5.3 |  | 0.4% |
 | StepCheckWarmups (packed) | data | 14.8 | 11.2 | 40.2 | 0.4% |
-| StepCheckSkillMapEs (packed) | data | 12.6 | 9.5 | 33.7 | 0.4% |
+| StepCheckSkillMapEs (packed) | data | 12.6 | 9.5 | 33.7 | 0.3% |
 | glossary.js | code | 12.4 | 3.8 |  | 0.3% |
 | clicked.js | code | 12.0 | 4.1 |  | 0.3% |
 | game.js | code | 11.0 | 3.4 |  | 0.3% |
@@ -124,7 +124,7 @@ itself, about what it adds to the download; "unpacked" is a data piece's size as
 | pictures-config.js | code | 8.9 | 3.0 |  | 0.2% |
 | StepCheckGlossaryData (packed) | data | 8.8 | 6.7 | 23.3 | 0.2% |
 | unlock.js | code | 8.0 | 2.4 |  | 0.2% |
-| look-icons.js | code | 7.4 | 2.9 |  | 0.2% |
+| look-icons.js | code | 7.8 | 3.0 |  | 0.2% |
 | printpack.js | code | 6.9 | 2.2 |  | 0.2% |
 | look-art.js | code | 6.5 | 2.1 |  | 0.2% |
 | brief.js | code | 6.3 | 2.5 |  | 0.2% |
