@@ -62,6 +62,12 @@ function build() {
   lines.push('code alone does not, so share the link with the unit in place of the plain join link. "Make a link to a standard, a');
   lines.push('worksheet or a unit" has a "Unit" picker for it, and the choice "A unit only" for a link that sets nothing else.');
   lines.push('');
+  // sound=off (step Q10)
+  lines.push('**Sound off.** The app\'s soft sounds start off, and a student can turn them on under "Display". Add `sound=off` to any of');
+  lines.push('these, or to the join link (`/?class=K7M2QX&sound=off`), and they stay off for everyone who opens it: "Display" says so.');
+  lines.push('"Make a link to a standard, a worksheet or a unit" has a "Keep sound off" box for it. "Read aloud" is a student\'s own');
+  lines.push('press on a button and is not changed.');
+  lines.push('');
   // the core page (the Simplify review's version 1, merged with main): the same keys and src/links.js, its own landing
   const core = config.core || {};
   lines.push('## On the core page (version 1)');

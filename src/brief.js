@@ -72,6 +72,16 @@
     return out;
   }
 
+  // onSheet(x, t): the piece t is written in the line x as math of its own: "8x + 4 = 20" is in no "18x + 4 = 20" and
+  // "x = 2" in no "8x = 24" (step Q7: a line the student is changing often holds the right one with a character more).
+  function onSheet(x, t) {
+    var i = x.indexOf(t);
+    for (; i >= 0; i = x.indexOf(t, i + 1)) {
+      if (!/[0-9.a-z]/.test(x.charAt(i - 1)) && !/[0-9.]/.test(x.charAt(i + t.length))) return true;
+    }
+    return false;
+  }
+
   // tellsFix(S, text, problem, before, flagged, opts): the first piece of math in the text that the engine accepts in
   // place of the flagged line (the corrected line), else null. Pieces that are the problem or a line already on the
   // sheet are skipped (saying a line the student wrote gives nothing away).
@@ -79,7 +89,7 @@
     var pieces = mathPieces(text), i, r;
     for (i = 0; i < pieces.length; i++) {
       var c = pieces[i], t = tight(S, c);
-      if (seen.some(function (x) { return x.indexOf(t) >= 0; })) continue;
+      if (seen.some(function (x) { return onSheet(x, t); })) continue;
       try { r = S.check(problem, before.concat([c]), opts); } catch (e) { r = null; }
       if (r && r.ok && r.lines && r.lines[flagged] && r.lines[flagged].status === 'ok') return c;
     }
@@ -95,6 +105,19 @@
     for (k = 0; k < n; k++) before.push(lineText(S, r.lines[k]));
     r.lines.forEach(function (l) { if (l && l.raw) seen.push(tight(S, l.raw)); });
     return tellsFix(S, text, problem, before, seen, n, opts);
+  }
+
+  // Step Q7 (a hint that stays on screen while the work is edited, src/app.js helpKeepWhileEditing): the same question for
+  // the sheet as it is now. r is the last check, lines the sheet's lines now. The first piece of math in the text that is
+  // no longer on the sheet and that the engine accepts at the first line that changed, else null: a hint that quoted a
+  // right line says that line's answer once the student changes or takes away the line it quoted.
+  function fixEdited(S, text, r, lines, opts) {
+    if (!S || !r || !r.ok || !r.lines || !r.problem || !r.problem.raw || !lines) return null;
+    var problem = r.problem.raw, same = function (a, b) { return String(a == null ? '' : a).replace(/\s+/g, '') === String(b == null ? '' : b).replace(/\s+/g, ''); };
+    var at = 0, seen = [tight(S, problem)];
+    while (at < lines.length && at < r.lines.length && same(lines[at], r.lines[at].raw)) at++;
+    lines.forEach(function (l) { if (l && /\S/.test(l)) seen.push(tight(S, l)); });
+    return tellsFix(S, text, problem, lines.slice(0, at), seen, at, opts);
   }
 
   function make(r, ctx) {
@@ -171,5 +194,5 @@
     return rows;
   }
 
-  return { make: make, words: words, mathPieces: mathPieces, tellsFix: tellsFix, fixIn: fixIn, WHERE: WHERE };
+  return { make: make, words: words, mathPieces: mathPieces, tellsFix: tellsFix, fixIn: fixIn, fixEdited: fixEdited, WHERE: WHERE };
 });

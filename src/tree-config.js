@@ -438,6 +438,10 @@
       // The closed card (the short card a student shows a teacher; handoff().short): at most five items. Everything else
       // (one row per skill, the full check-up row, the line to copy) sits under "Details", which starts closed.
       short: {
+        // the first line of item 1, "Started, not finished: n" with the mistake that came up on the most of them (Step
+        // Q15; show: false leaves it off the card and out of the card code). An id in `last` is named only when no other
+        // mistake came up on those problems ("other": a slip the checker could not name)
+        unfinished: { show: true, last: ['other'] },
         // item 4, "mistakes that came up twice or more": a mistake id that came up `times` or more this visit (every
         // skill together); at most `show` are named, most often first; an id in `skip` is never listed (two slips the
         // checker could not name are not one mistake)

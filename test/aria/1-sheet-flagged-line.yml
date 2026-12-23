@@ -29,7 +29,7 @@
   - button "Check my work"
   - button "What’s next? One small step of help, never the next line.": What’s next?
   - button "See an example"
-  - text: Press Enter for a new line.
+  - text: Press Enter for a new line. Ctrl+Enter checks your work.
   - region "Feedback":
     - heading "Feedback" [level=2]
     - 'heading "Line 1: look again." [level=3]':

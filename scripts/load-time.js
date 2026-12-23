@@ -1,5 +1,5 @@
 /*
- * How long a student on a slow phone waits before "Check my work" can be used (page size and speed, item 7a).
+ * How long a student on a slow phone waits before the first screen can be used (page size and speed, item 7a; step Q10).
  * Usage: node scripts/load-time.js [--page <file>] [--runs 5] [--no-throttle] [--json]
  *   --page   the built page to time (default dist/standalone.html); a page built from an older commit works too
  *   --runs   how many cold loads of each kind (default 5; the median and the range are printed)
@@ -13,9 +13,12 @@
  *    ("Slow 4G"), and the processor slowed 4 times;
  *  - math.js and the font list are not part of the page file. A stand-in on this machine sends math.js gzipped, as the
  *    CDN does, and an empty font list, through the same slow network, so their wait is in the number;
- *  - the clock runs from the start of the navigation to the first moment when the app has started (the first line of the
- *    work sheet is there), the Check button is visible and enabled, and the browser is free to answer a tap. Then the
- *    script presses Check and waits for the feedback, to be sure the button really works; that press is not timed.
+ *  - the clock runs from the start of the navigation to the first moment when the first screen is there, its main button is
+ *    visible and enabled, and the browser is free to answer a tap. The first screen is the quick check-up's first card
+ *    ("I can do this") since December 2026; on a page built before that it is the work sheet (its first line and the Check
+ *    button), so an older build can still be timed beside a new one. Then the script presses that button and waits for what
+ *    it opens, to be sure it really works; that press is not timed;
+ *  - the longest task: the longest time the browser could not answer a tap, from the start until that moment.
  *
  * It also prints the bytes that crossed the network for the page each way. Nothing is stored or sent anywhere else: both
  * servers listen on 127.0.0.1 only and are closed at the end. No AI key is used (the coach is off).
@@ -52,9 +55,12 @@ const kb = (n) => (n / 1024).toFixed(0) + ' KB';
 const listen = (server) => new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(server.address().port)));
 const close = (server) => new Promise((resolve) => server.close(resolve));
 
-// Runs in the page before any of its scripts: notes the moment the app is usable.
+// Runs in the page before any of its scripts: notes the moment the first screen is usable, and the longest task before it.
 const WATCH = `(() => {
-  const usable = () => { const b = document.getElementById('btn-check'); return !!(document.getElementById('row-0') && b && !b.disabled && b.offsetParent !== null); };
+  const on = (id) => { const b = document.getElementById(id); return !!(b && !b.disabled && b.offsetParent !== null); };
+  const usable = () => on('qc-can') || (!!document.getElementById('row-0') && on('btn-check'));
+  window.__longest = 0;
+  try { new PerformanceObserver((l) => l.getEntries().forEach((e) => { window.__longest = Math.max(window.__longest, e.duration); })).observe({ type: 'longtask', buffered: true }); } catch (e) { /* no long tasks in this browser */ }
   const mo = new MutationObserver(() => {
     if (!usable()) return;
     mo.disconnect();
@@ -87,14 +93,21 @@ async function oneLoad(browser, url, standIn, o) {
   await page.addInitScript(WATCH);
   await page.goto(url, { waitUntil: 'commit', timeout: 180000 });
   await page.waitForFunction(() => typeof window.__usableAt === 'number', null, { timeout: 180000, polling: 100 });
+  await page.waitForTimeout(50);   // the last long task is reported a moment after it ends
   const t = await page.evaluate(() => {
     const nav = performance.getEntriesByType('navigation')[0] || {};
     const paint = performance.getEntriesByType('paint').find((p) => p.name === 'first-contentful-paint');
-    return { usable: window.__usableAt, frame: paint ? paint.startTime : null, pageArrived: nav.responseEnd || null };
+    return { usable: window.__usableAt, frame: paint ? paint.startTime : null, pageArrived: nav.responseEnd || null, longest: Math.round(window.__longest), card: !!document.getElementById('qc-can') };
   });
-  // the button really works: press it, the feedback answers (not timed)
-  await page.click('#btn-check', { timeout: 60000 });
-  await page.waitForFunction(() => (document.getElementById('feedback-body').textContent || '').trim().length > 0, null, { timeout: 60000 });
+  // the button really works: press it, and what it opens comes (not timed)
+  if (t.card) {
+    const was = await page.evaluate(() => document.getElementById('qc-head').textContent);
+    await page.click('#qc-can', { timeout: 60000 });
+    await page.waitForFunction((x) => { const e = document.getElementById('qc-head'); return !!e && e.textContent !== x; }, was, { timeout: 60000 });   // the next card, or its question
+  } else {
+    await page.click('#btn-check', { timeout: 60000 });
+    await page.waitForFunction(() => (document.getElementById('feedback-body').textContent || '').trim().length > 0, null, { timeout: 60000 });
+  }
   await ctx.close();
   return Object.assign(t, { pageBytes: pageBytes, errors: errors });
 }
@@ -125,12 +138,12 @@ async function main(argv) {
     for (let i = 0; i < o.runs; i++) {
       const r = await oneLoad(browser, url, standInBase, o);
       runs.push(r);
-      if (!o.json) console.log('  ' + kind.id + ' run ' + (i + 1) + ': usable at ' + secs(r.usable) + (r.frame !== null ? ', frame on screen at ' + secs(r.frame) : '') + (r.pageArrived ? ', page arrived at ' + secs(r.pageArrived) : '') + (r.errors.length ? '  ERRORS: ' + r.errors.join(' | ') : ''));
+      if (!o.json) console.log('  ' + kind.id + ' run ' + (i + 1) + ': usable at ' + secs(r.usable) + (r.frame !== null ? ', first words at ' + secs(r.frame) : '') + (r.pageArrived ? ', page arrived at ' + secs(r.pageArrived) : '') + ', longest task ' + r.longest + ' ms' + (r.errors.length ? '  ERRORS: ' + r.errors.join(' | ') : ''));
     }
     await close(server);
     const u = runs.map((r) => r.usable), f = runs.map((r) => r.frame).filter((x) => x !== null);
     out.kinds.push({ id: kind.id, label: kind.label, transferBytes: runs[0].pageBytes, usableMs: u, medianMs: median(u), minMs: Math.min.apply(null, u), maxMs: Math.max.apply(null, u),
-      frameMedianMs: f.length ? median(f) : null, errors: runs.reduce((n, r) => n + r.errors.length, 0) });
+      frameMedianMs: f.length ? median(f) : null, longestMedianMs: median(runs.map((r) => r.longest)), firstScreen: runs[0].card ? 'the check-up\'s first card' : 'the work sheet', errors: runs.reduce((n, r) => n + r.errors.length, 0) });
   }
   await close(standIn);
   await browser.close();
@@ -141,12 +154,12 @@ async function main(argv) {
     (o.throttle ? ', network ' + (NET.downKbps / 1000) + ' Mbps down / ' + NET.upKbps + ' kbps up / ' + NET.latencyMs + ' ms delay, processor slowed ' + CPU_SLOWDOWN + ' times' : ', no slowdown'));
   console.log('math.js (' + kb(mathGz.length) + ' gzipped) comes through the same slow network from a stand-in for the CDN.');
   out.kinds.forEach((k) => {
-    console.log('- ' + k.label + ': ' + kb(k.transferBytes) + ' over the network; Check usable after ' + secs(k.medianMs) + ' (median; ' + secs(k.minMs) + ' to ' + secs(k.maxMs) + ')' +
-      (k.frameMedianMs !== null ? '; the page frame is on screen after ' + secs(k.frameMedianMs) : '') + (k.errors ? '; ' + k.errors + ' page errors' : ''));
+    console.log('- ' + k.label + ': ' + kb(k.transferBytes) + ' over the network; ' + k.firstScreen + ' usable after ' + secs(k.medianMs) + ' (median; ' + secs(k.minMs) + ' to ' + secs(k.maxMs) + ')' +
+      (k.frameMedianMs !== null ? '; the first words are on screen after ' + secs(k.frameMedianMs) : '') + '; longest task ' + Math.round(k.longestMedianMs) + ' ms' + (k.errors ? '; ' + k.errors + ' page errors' : ''));
   });
-  console.log('target: Check usable within 3.0 s: ' + (out.kinds[0].medianMs <= 3000 ? 'met' : 'not met by ' + secs(out.kinds[0].medianMs - 3000)) + ' (gzip on)');
+  console.log('target: the first screen usable within 3.0 s: ' + (out.kinds[0].medianMs <= 3000 ? 'met' : 'not met by ' + secs(out.kinds[0].medianMs - 3000)) + ' (gzip on)');
   return 0;
 }
 
-if (require.main === module) main(process.argv.slice(2)).then((code) => { process.exitCode = code; }, (e) => { console.error(e); process.exitCode = 1; });
+if (require.main === module) main(process.argv.slice(2)).then((code) => { process.exitCode = code; }, (e) => { console.error(e); process.exit(1); });   // (exit: a run that broke leaves its browser and servers open)
 module.exports = { NET: NET, CPU_SLOWDOWN: CPU_SLOWDOWN, median: median };

@@ -43,6 +43,16 @@ and `/fonts/…`), the teacher dashboard at `/teacher` and the class totals at `
    | `CLASS_DATA_FILE` | a path on the persistent disk, like `/data/classes.json` | the totals survive a restart |
    | `COACH_TRUST_PROXY` | `1`, only behind the host's own proxy | each student's address is the one the proxy saw (rate limits) |
    | `ANTHROPIC_API_KEY` | leave it out | the coach stays off |
+   | `COACH_RATE_LIMIT` | only with the coach on; `30` when left out | coach requests per 5 minutes for one class at one internet address (see below) |
+   | `COACH_ADDRESS_LIMIT` | only with the coach on; five times `COACH_RATE_LIMIT` when left out (150) | coach requests per 5 minutes for one internet address, all its classes together |
+
+   **The coach's limit and a whole class.** A school usually reaches the internet from one address, so a class counts
+   together: with a class code on, every class has its own `COACH_RATE_LIMIT`, and classes of the same school no longer
+   use up each other's. Pages with no class code share one count per address. The default, 30 requests in 5 minutes,
+   is about one hint per student for a class of 30, and it is kept low on purpose: the limit is what caps the cost.
+   Past it the page says to wait a minute and shows the checker's own hints, so no one is stuck. If you turn the coach
+   on for classes, `COACH_RATE_LIMIT=120` gives each student of a class of 30 about four hints in 5 minutes; the most
+   it can cost goes up in the same step. A made-up class code does not get a count of its own.
 
 4. **HTTPS** comes from the host (its own address or a custom domain).
 5. **Make the class code** in the Teacher app at `/teacher`, keep the class code and the teacher key (the teacher signs

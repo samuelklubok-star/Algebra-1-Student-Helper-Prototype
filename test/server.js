@@ -445,6 +445,46 @@ const PNG = Buffer.from('89504e470d0a1a0a', 'hex').toString('base64');
     });
   }
 
+  // ---------------------------------------------------------------- the coach's limit per address and class code (step Q10)
+  // Two classes behind one school address used to share 30 requests per 5 minutes. The page sends its class code in a
+  // header for the limit alone: it is never logged and never reaches the coach's request.
+  {
+    let clock = 1000000;
+    const m = mockClient();
+    const as = (base, code) => fetch(base + '/api/coach', { method: 'POST', headers: Object.assign({ 'content-type': 'application/json' }, code ? { 'x-class-code': code } : {}), body: JSON.stringify({ task: 'hint', prompt: PROMPT }) }).then((r) => r.status);
+    await withServer({ client: m, rateLimit: { max: 3, windowMs: 60000 }, now: () => clock }, async (base, logs) => {
+      const A = (await call(base, 'POST', '/api/class')).body.code, B = (await call(base, 'POST', '/api/class')).body.code;
+      const s = [];
+      for (let i = 0; i < 4; i++) s.push(await as(base, A));
+      ok('coach limit: one class at one address has the limit it had (the 4th request is 429)', s.join() === '200,200,200,429', s);
+      ok('coach limit: another class at the same address still gets its hints', (await as(base, B)) === 200);
+      ok('coach limit: so does a page in no class', (await as(base, '')) === 200);
+      ok('coach limit: the code counts in any capitals, as it does everywhere', (await as(base, A.toLowerCase())) === 429);
+      // a code no class has, or something that is no code, buys nothing: it counts by the address alone (one used above)
+      const fake = [];
+      for (const c of ['ZZZZZZ', '222222', 'x'.repeat(4000), 'constructor']) fake.push(await as(base, c));
+      ok('coach limit: made-up codes share the address\'s own budget', fake.join() === '200,200,429,429', fake);
+      const all = logs.join('\n');
+      ok('coach limit: the class code is in no log line', logs.filter((l) => l.path === '/api/coach' || /api\/coach/.test(JSON.stringify(l))).length >= 10 && [A, B, 'ZZZZZZ'].every((c) => JSON.stringify(logs).toUpperCase().indexOf(c) < 0 && all.toUpperCase().indexOf(c) < 0), JSON.stringify(logs).slice(0, 300));
+      ok('coach limit: nor in anything sent to the coach', m.calls.length > 0 && [A, B].every((c) => JSON.stringify(m.calls.map((k) => [k.params, Object.keys(k.opts || {})])).toUpperCase().indexOf(c) < 0));
+      clock += 60000;
+      ok('coach limit: a new window for every class', (await as(base, A)) === 200 && (await as(base, B)) === 200);
+    });
+    // the address as a whole has a limit too, so making class codes never lifts the cost without end
+    await withServer({ client: mockClient(), rateLimit: { max: 3, windowMs: 60000, addressMax: 5 }, now: () => clock }, async (base) => {
+      const codes = [];
+      for (let i = 0; i < 3; i++) codes.push((await call(base, 'POST', '/api/class')).body.code);
+      const s = [];
+      for (const c of [codes[0], codes[0], codes[1], codes[1], codes[2], codes[2]]) s.push(await as(base, c));
+      ok('coach limit: all the classes of one address together stop at the address\'s limit', s.join() === '200,200,200,200,200,429', s);
+    });
+    await withServer({ client: mockClient(), rateLimit: { max: 3, windowMs: 60000 }, classes: false, now: () => clock }, async (base) => {
+      const s = [];
+      for (const c of ['ABCDEF', 'BCDEFG', '', 'CDEFGH']) s.push(await as(base, c));
+      ok('coach limit: with class totals off the address alone counts, as before', s.join() === '200,200,200,429', s);
+    });
+  }
+
   // ---------------------------------------------------------------- COACH_TRUST_PROXY: the address the proxy appended
   {
     let clock = 1000000;
@@ -854,6 +894,7 @@ const PNG = Buffer.from('89504e470d0a1a0a', 'hex').toString('base64');
     d.classes.file.endsWith(path.join('server', '.data', 'classes.json')), d.classes);
   ok('settings: defaults are Haiku 4.5 / Sonnet 5.5, 10 s / 30 s, 30 requests per 5 minutes, localhost only', d.models.quick === 'claude-haiku-4-5' && d.models.default === 'claude-sonnet-5-5' &&
     d.timeouts.quick === 10000 && d.timeouts.slow === 30000 && d.rateLimit.max === 30 && d.rateLimit.windowMs === 300000 && d.host === '127.0.0.1' && d.apiKey === '', d);
+  ok('settings: one address\'s coach requests stop at five classes\' worth, or at COACH_ADDRESS_LIMIT', d.rateLimit.addressMax === 150 && s.rateLimit.addressMax === 50 && settingsFromEnv({ COACH_ADDRESS_LIMIT: '400' }).rateLimit.addressMax === 400, [d.rateLimit, s.rateLimit]);
 
   tempDirs.forEach((d) => fs.rmSync(d, { recursive: true, force: true }));
   console.log(`AI coach server: ${pass}/${pass + fail}`);

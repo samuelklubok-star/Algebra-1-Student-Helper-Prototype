@@ -27,7 +27,7 @@
     'dp-accent': 'Pen color', 'dp-accent-teal': 'Indigo', 'dp-accent-coral': 'Brown', 'dp-accent-violet': 'Purple', 'dp-accent-blue': 'Blue', 'dp-accent-green': 'Teal',
     'dp-theme': 'Light or dark', 'dp-theme-device': 'Same as my device', 'dp-theme-light': 'Light', 'dp-theme-dark': 'Dark',
     'dp-text': 'Text size', 'dp-text-default': 'Default', 'dp-text-large': 'Large', 'dp-text-xl': 'Extra large',
-    'dp-sound': 'Sound', 'dp-sound-on': 'On', 'dp-sound-off': 'Off', 'dp-sound-teacher': 'Your teacher turned sound off on this device.',
+    'dp-sound': 'Sound', 'dp-sound-on': 'On', 'dp-sound-off': 'Off', 'dp-sound-teacher': 'Your teacher turned sound off on this device.', 'dp-sound-link': 'Your teacher’s link keeps sound off.',
     // the one kind line under a solve (friendly look, step 4): on your own, on your own after a look at an example
     // (proposal 1.3), with help, with line 1 done for you
     'cele-alone': 'You did every step on your own.',
@@ -59,7 +59,9 @@
     'btn-sample-undo': 'Bring back my lines', 'sample-undo-note': 'The sample took the place of your lines.', 'btn-add': '+ Add a line',
     'photo-label': 'Take or upload a photo of your work', 'btn-read': 'Read my work', 'btn-stop': 'Stop', 'btn-undo': 'Undo',
     'photo-alt': 'Your photo', 'photo-privacy': 'Use practice work only. Leave names and personal details out of the photo.',
-    'btn-check': 'Check my work', 'check-hint': 'Press Enter for a new line.',
+    'btn-check': 'Check my work', 'check-hint': 'Press Enter for a new line.', 'check-hint-key': 'Ctrl+Enter checks your work.',   // Step Q7
+    'how-keys': 'On a keyboard, Enter makes a new line and Ctrl+Enter checks your work. To take a line away, clear it, then press Backspace.',
+    'pic-fold': 'Picture of line {n}', 'pic-fold-problem': 'Picture of the problem', 'quote-problem': 'Problem', 'note-after': 'look here next', 'ex-here': 'Look at this step',
     'how-summary': 'How it works',
     'how-1a': 'The math checker decides what’s right.', 'how-1b': 'It compares every line with the problem by exact computation: equations and inequalities must keep the same solutions, and expressions must keep the same value for every x. It runs in your browser and doesn’t use AI.',
     'how-2a': 'AI only helps with words and pictures.', 'how-2b': 'When the AI coach is on, Claude reads photos of handwritten work and writes the hint questions. Every hint is checked before you see it, and a hint that gives away the answer is blocked. AI-written examples are checked step by step by the math checker.',
@@ -103,6 +105,9 @@
     // practice follows the skill tree (December 20, 2026): problems of skills not open yet are left out of the lists
     'pk-waiting': 'More problems here open as you finish skills on your skill tree.',
     'pk-waiting-none': 'These problems open as you finish skills on your skill tree.',
+    // step Q1: "Next problem" left a kind of problem that is not open yet for the skill the path has next: one line under the
+    // problem says so; pk-went-on: the same after the last problem of a skill
+    'pk-went': 'Problems like that one open later on your path. Next up: {skill}.', 'pk-went-on': 'Next up: {skill}.',
     // the Practice / Skill tree tabs and the skill tree (T1); skill names and descriptions stay English until T6
     'aria-views': 'Sections', 'view-practice': 'Practice', 'view-tree': 'Skill tree',
     'tree-title': 'Your skill tree',
@@ -546,7 +551,7 @@
     'method-complete-square': 'by completing the square', 'system-label': 'the system:', 'system-and': ' and ',
     'sr-ok': 'This step checks out', 'sr-side': 'Side work, set apart from your steps', 'sr-wrong': 'This step needs another look',
     'sr-unreadable': 'This line could not be read', 'sr-unchecked': 'Not checked yet',
-    'placeholder-first': 'First step, like 7x = 28', 'placeholder-word': 'An equation with {v}', 'placeholder-next': 'Next step',
+    'placeholder-first': 'First step, like 7x = 28', 'placeholder-word': 'The story as math, with {v}', 'placeholder-word-short': 'Story as math, with {v}', 'placeholder-next': 'Next step',
     'placeholder-ineq': 'First step, like 4x < 24', 'placeholder-expr': 'First step, like 4x + 3', 'placeholder-num': 'First step, like 8 − 3', 'placeholder-factor': 'First step, like 3(x + 2)',
     'placeholder-word-num': 'Math for the story', 'placeholder-word-expr': 'An expression with {v}',
     // line 1's grey text on a problem whose lines are not equations (the December 2026 review, 4.4): words only
@@ -558,7 +563,7 @@
     'placeholder-type': 'Type {sign} as {typed}',
     'aria-step': 'Step {n}', 'del-title': 'Delete this line', 'aria-del': 'Delete step {n}',
     'note-wrong': 'check this step', 'note-unreadable': 'I can’t read this line.', 'note-side-one': 'side work: one side only', 'note-side-line': 'the equation of one line',
-    'note-side': 'side calculation', 'note-rounded': 'a rounded value of your answer', 'note-words': 'a note about the step', 'ao-nudge': 'Try writing one step before your answer. Then press Check my work.', 'school-note': 'Your school turned off the AI coach. The checker and its own hints still work.', 'tab-link': 'From your teacher', 'link-intro': 'Your teacher picked these {n} problems for you.', 'link-intro-1': 'Your teacher picked this problem for you.', 'link-none': 'This link has no problems to open here. You can pick a problem below.', 'link-skipped-1': 'One problem from your teacher could not open.', 'link-skipped': '{n} problems from your teacher could not open.', 'link-done': 'That was the last problem from your teacher.', 'unit-none': 'This link names a unit the app doesn’t have. You can practice as usual.', 'pace-route': 'Your class is on {unit}. This skill comes first.', 'pace-none': 'You are done with {unit} for now, so this skill comes next.', 'pace-region': 'Your class is on {unit}.', 'pr-title': 'Practice on paper', 'pr-recheck-title': 'Check again on paper', 'pr-note': 'Show each step on its own line.', 'pr-part': '{skill}', 'pr-exit-title': 'Exit ticket', 'pr-find-note': 'Each problem shows a student’s work. Find the first slip in it.', 'pr-line': 'Line {n}:', 'pr-find-which': 'Which line has the slip?', 'pr-find-what': 'What happened?', 'pr-find-write': 'Write the line it should be.', 'cw-open': 'Check work I already did', 'cw-label': 'Your steps, one per line (if you already have them)', 'cw-note': 'Paste or type them. They are checked when you use the problem.', 'note-unclear': 'Hard to read in the photo. Check this line.',
+    'note-side': 'side calculation', 'note-rounded': 'a rounded value of your answer', 'note-words': 'a note about the step', 'ao-nudge': 'Try writing one step before your answer. Then press Check my work.', 'school-note': 'Your school turned off the AI coach. The checker and its own hints still work.', 'tab-link': 'From your teacher', 'link-intro': 'Your teacher picked these {n} problems for you.', 'link-intro-1': 'Your teacher picked this problem for you.', 'link-none': 'This link has no problems to open here. You can pick a problem below.', 'link-skipped-1': 'One problem from your teacher could not open.', 'link-skipped': '{n} problems from your teacher could not open.', 'link-done': 'That was the last problem from your teacher.', 'unit-none': 'This link names a unit the app doesn’t have. You can practice as usual.', 'pace-route': 'Your class is on {unit}. This skill comes first.', 'pace-none': 'You are done with {unit} for now, so this skill comes next.', 'pace-region': 'Your class is on {unit}.', 'pr-title': 'Practice on paper', 'pr-recheck-title': 'Check again on paper', 'pr-note': 'Show each step on its own line.', 'pr-part': '{skill}', 'pr-exit-title': 'Exit ticket', 'pr-name': 'Name', 'pr-date': 'Date', 'pr-find-note': 'Each problem shows a student’s work. Find the first slip in it.', 'pr-line': 'Line {n}:', 'pr-find-which': 'Which line has the slip?', 'pr-find-what': 'What happened?', 'pr-find-write': 'Write the line it should be.', 'cw-open': 'Check work I already did', 'cw-label': 'Your steps, one per line (if you already have them)', 'cw-note': 'Paste or type them. They are checked when you use the problem.', 'note-unclear': 'Hard to read in the photo. Check this line.',
     'key-insert': 'Insert {k}', 'key-or': 'or',
     'pick-first': 'Pick a practice problem or type your own first.',
     'line': 'line {n}', 'the-problem': 'the problem',
@@ -635,6 +640,7 @@
     'next-problem': 'Try another problem', 'fb-partly': 'Almost there. ', 'fb-not': 'Not quite yet. ',
     'explain-offline': 'Write your reason, then compare it with your class notes.', 'explain-empty': 'Write a sentence first.',
     'ready-t': 'One step per line', 'ready-b': 'Then press Check my work. Each line is read in order, from line 1.',
+    'help-from-last': 'Help from your last check', 'help-put-away': 'The full solution is put away while you write.',   // Step Q7: the help that stays while the work is edited
     'stale-t': 'You changed your work', 'stale-b': 'Press Check my work when you’re ready.', 'problem-t': 'Check the problem',
     'lead': 'Your work through line {n} checks out. ',
     'why-false': 'Line {n} isn’t a true statement.', 'why-dead': 'Line {n} is true, but it can’t help you find a value.',
@@ -642,6 +648,7 @@
     'why-follow': 'Line {n} doesn’t follow from {p}.', 'why-excluded': 'Line {n} includes a number that doesn’t work in the original problem.', 'why-undefined': 'Line {n} has a side that doesn’t work out to a number, like a division by 0.', 'wrong-t': 'Line {n} needs another look', 'wrong-end': ' Fix that line, then check again.',
     'unread-t': 'I can’t read line {n} yet', 'unread-default': 'Check for a typo.', 'unread-end': ' Then check again.',
     'incomplete-t': 'So far, so good', 'incomplete-default': 'Every step is correct so far. Keep going.',
+    'incomplete-line': 'Line {n} checks out.', 'incomplete-next': 'Line {n} checks out. Write your next step on line {m}.',   // step Q1: the page has put the empty line {m} there
     'done-t': 'Every step checks out', 'done-sys-one': 'You found both {a} and {b}, so you solved it.',
     'done-sys-special': 'You named the system’s kind of answer, so you solved it.',
     'done-factor': 'It’s factored, and that finishes it.', 'done-simplify': 'It’s fully simplified, and that finishes it.',
@@ -668,7 +675,7 @@
     'photo-check-unclear': 'Check that each line matches your paper (some lines say “Hard to read in the photo”). Then press Check my work.',
     'photo-stopped': 'Stopped.', 'photo-back': 'Your typed lines are back.', 'photo-back-sample': 'The sample work is back.',
     'photo-cut': 'Only the first {n} lines of the photo fit on the sheet. Check that each one matches your paper, then add the rest.',
-    'no-math': 'The math checker didn’t load. Check your internet connection and reload the page.',
+    'no-math': 'The math checker didn’t load. Check your internet connection and reload the page, or tell your teacher: the school network may be blocking it.',
     'no-math-reload': 'Load the page again',
 
     // Visual models (src/pictures.js): the kinds of terms, terms in words, the words for each picture (also read
@@ -1675,6 +1682,9 @@
     'own-ex-2': 'Simplify 2(x + 4) − x',
     'own-ex-3': 'Factor x^2 + 5x + 6',
     'own-ex-use': 'Use this form',
+    // step Q1: under the three forms, for a story typed in and for "find x: …" / "what is …" (src/app.js ownNote)
+    'own-note-story': 'That looks like a word problem. Write the equation from the story, then type it here.',
+    'own-note-verb': 'Start with Solve, Simplify or Factor.',
     'own-or': 'or',
     'own-photo': 'Take or upload a photo of your problem',
     'own-photo-read': 'Read my problem',
@@ -1828,6 +1838,9 @@
     'gd-lab-endpoint': 'Endpoint', 'gd-lab-open': 'Open dot', 'gd-lab-closed': 'Closed dot', 'gd-lab-axis': 'Axis of symmetry', 'gd-lab-asymptote': 'Asymptote',
     'gd-wrote': 'Line {n} written: {line}.', 'gd-need-empty': 'Place a point on the grid first.', 'gd-need-two': 'Place two points for the line first.',
     'gd-cleared': 'The grid is clear.', 'gd-cleared-line': 'The number line is clear.', 'gd-need-empty-line': 'Place a point on the number line first.',
+    // step Q1: Check pressed with points on the grid that no line has yet ({btn}: the button's own words)
+    'gd-unwritten': 'You put {n} points on the grid. Press {btn} to add them.', 'gd-unwritten-1': 'You put 1 point on the grid. Press {btn} to add it.',
+    'gd-unwritten-line': 'You put {n} points on the number line. Press {btn} to add them.', 'gd-unwritten-line-1': 'You put 1 point on the number line. Press {btn} to add it.',
     'gd-grid': 'A grid with x from {xmin} to {xmax} and y from {ymin} to {ymax}.', 'gd-grid-step': 'One square is {xs} across and {ys} up.',
     'gd-numline': 'A number line from {xmin} to {xmax}.', 'gd-numline-step': 'One mark is {xs}.',
     'gd-grid-plain': 'A grid for your graph.', 'gd-numline-plain': 'A number line for your graph.',
@@ -1858,7 +1871,7 @@
     'dp-accent': 'Color de la tinta', 'dp-accent-teal': 'Índigo', 'dp-accent-coral': 'Marrón', 'dp-accent-violet': 'Morado', 'dp-accent-blue': 'Azul', 'dp-accent-green': 'Verde azulado',
     'dp-theme': 'Claro u oscuro', 'dp-theme-device': 'Como mi dispositivo', 'dp-theme-light': 'Claro', 'dp-theme-dark': 'Oscuro',
     'dp-text': 'Tamaño del texto', 'dp-text-default': 'Normal', 'dp-text-large': 'Grande', 'dp-text-xl': 'Muy grande',
-    'dp-sound': 'Sonido', 'dp-sound-on': 'Activado', 'dp-sound-off': 'Desactivado', 'dp-sound-teacher': 'Tu maestra o maestro apagó el sonido en este dispositivo.',
+    'dp-sound': 'Sonido', 'dp-sound-on': 'Activado', 'dp-sound-off': 'Desactivado', 'dp-sound-teacher': 'Tu maestra o maestro apagó el sonido en este dispositivo.', 'dp-sound-link': 'El enlace de tu maestra o maestro deja el sonido apagado.',
     'cele-alone': 'Hiciste cada paso por tu cuenta.',
     'cele-example': 'Hiciste cada paso tú, después de mirar un ejemplo.',
     'cele-help': 'Llegaste con un poco de ayuda, y eso también cuenta como práctica.',
@@ -1925,6 +1938,7 @@
     'pk-note': 'Ecuaciones, problemas verbales, gráficas y más, o un problema tuyo.',
     'pk-waiting': 'Más problemas de aquí se abren cuando terminas habilidades en tu árbol.',
     'pk-waiting-none': 'Estos problemas se abren cuando terminas habilidades en tu árbol.',
+    'pk-went': 'Los problemas como ese se abren más adelante en tu camino. Ahora sigue: {skill}.', 'pk-went-on': 'Ahora sigue: {skill}.',
     'aria-views': 'Secciones', 'view-practice': 'Práctica', 'view-tree': 'Árbol de habilidades',
     'tree-title': 'Tu árbol de habilidades',
     'tree-intro': 'Cada región del mapa es una parte de Álgebra 1. Abre una región y avanza habilidad por habilidad, de arriba hacia abajo.',
@@ -2342,7 +2356,7 @@
     'method-complete-square': 'completando el cuadrado', 'system-label': 'el sistema:', 'system-and': ', ',
     'sr-ok': 'Este paso está bien', 'sr-side': 'Cálculo aparte, separado de tus pasos', 'sr-wrong': 'Este paso necesita otra mirada',
     'sr-unreadable': 'No se pudo leer esta línea', 'sr-unchecked': 'Todavía sin revisar',
-    'placeholder-first': 'Primero, como 7x = 28', 'placeholder-word': 'Una ecuación con {v}', 'placeholder-next': 'Siguiente paso',
+    'placeholder-first': 'Primero, como 7x = 28', 'placeholder-word': 'La historia en matemáticas, con {v}', 'placeholder-word-short': 'En matemáticas, con {v}', 'placeholder-next': 'Siguiente paso',
     'placeholder-ineq': 'Primero, como 4x < 24', 'placeholder-expr': 'Primero, como 4x + 3', 'placeholder-num': 'Primero, como 8 − 3', 'placeholder-factor': 'Primero, como 3(x + 2)',
     'placeholder-word-num': 'Cálculo de la historia', 'placeholder-word-expr': 'Una expresión con {v}',
     'placeholder-point': 'Un punto, como (x, y)', 'placeholder-number-line': 'Un número a marcar',
@@ -2353,7 +2367,7 @@
     'placeholder-type': 'Escribe {sign} como {typed}',
     'aria-step': 'Paso {n}', 'del-title': 'Borrar esta línea', 'aria-del': 'Borrar el paso {n}',
     'note-wrong': 'revisa este paso', 'note-unreadable': 'No puedo leer esta línea.', 'note-side-one': 'trabajo aparte: un solo lado', 'note-side-line': 'la ecuación de una recta',
-    'note-side': 'cálculo aparte', 'note-rounded': 'un valor redondeado de tu respuesta', 'note-words': 'un apunte sobre el paso', 'ao-nudge': 'Escribe un paso antes de tu respuesta. Luego presiona Revisar mi trabajo.', 'school-note': 'Tu escuela apagó el tutor de IA. La revisión y sus propias pistas siguen funcionando.', 'tab-link': 'De tu docente', 'link-intro': 'Tu docente eligió estos {n} problemas para ti.', 'link-intro-1': 'Tu docente eligió este problema para ti.', 'link-none': 'Este enlace no trae problemas para abrir aquí. Puedes elegir un problema abajo.', 'link-skipped-1': 'Un problema de tu docente no se pudo abrir.', 'link-skipped': '{n} problemas de tu docente no se pudieron abrir.', 'link-done': 'Ese fue el último problema de tu docente.', 'unit-none': 'Este enlace nombra una unidad que la app no tiene. Puedes practicar como siempre.', 'pace-route': 'Tu clase está en {unit}. Esta habilidad va primero.', 'pace-none': 'Por ahora terminaste {unit}, así que sigue esta habilidad.', 'pace-region': 'Tu clase está en {unit}.', 'pr-title': 'Práctica en papel', 'pr-recheck-title': 'Repasa otra vez en papel', 'pr-note': 'Escribe cada paso en su propia línea.', 'pr-part': '{skill}', 'pr-exit-title': 'Boleto de salida', 'pr-find-note': 'Cada problema muestra el trabajo de un estudiante. Encuentra el primer desliz.', 'pr-line': 'Línea {n}:', 'pr-find-which': '¿Qué línea tiene el desliz?', 'pr-find-what': '¿Qué pasó?', 'pr-find-write': 'Escribe la línea como debe ser.', 'cw-open': 'Revisar trabajo que ya hice', 'cw-label': 'Tus pasos, uno por línea (si ya los tienes)', 'cw-note': 'Pégalos o escríbelos. Se revisan cuando usas el problema.', 'note-unclear': 'Difícil de leer en la foto. Revisa esta línea.',
+    'note-side': 'cálculo aparte', 'note-rounded': 'un valor redondeado de tu respuesta', 'note-words': 'un apunte sobre el paso', 'ao-nudge': 'Escribe un paso antes de tu respuesta. Luego presiona Revisar mi trabajo.', 'school-note': 'Tu escuela apagó el tutor de IA. La revisión y sus propias pistas siguen funcionando.', 'tab-link': 'De tu docente', 'link-intro': 'Tu docente eligió estos {n} problemas para ti.', 'link-intro-1': 'Tu docente eligió este problema para ti.', 'link-none': 'Este enlace no trae problemas para abrir aquí. Puedes elegir un problema abajo.', 'link-skipped-1': 'Un problema de tu docente no se pudo abrir.', 'link-skipped': '{n} problemas de tu docente no se pudieron abrir.', 'link-done': 'Ese fue el último problema de tu docente.', 'unit-none': 'Este enlace nombra una unidad que la app no tiene. Puedes practicar como siempre.', 'pace-route': 'Tu clase está en {unit}. Esta habilidad va primero.', 'pace-none': 'Por ahora terminaste {unit}, así que sigue esta habilidad.', 'pace-region': 'Tu clase está en {unit}.', 'pr-title': 'Práctica en papel', 'pr-recheck-title': 'Repasa otra vez en papel', 'pr-note': 'Escribe cada paso en su propia línea.', 'pr-part': '{skill}', 'pr-exit-title': 'Boleto de salida', 'pr-name': 'Nombre', 'pr-date': 'Fecha', 'pr-find-note': 'Cada problema muestra el trabajo de un estudiante. Encuentra el primer desliz.', 'pr-line': 'Línea {n}:', 'pr-find-which': '¿Qué línea tiene el desliz?', 'pr-find-what': '¿Qué pasó?', 'pr-find-write': 'Escribe la línea como debe ser.', 'cw-open': 'Revisar trabajo que ya hice', 'cw-label': 'Tus pasos, uno por línea (si ya los tienes)', 'cw-note': 'Pégalos o escríbelos. Se revisan cuando usas el problema.', 'note-unclear': 'Difícil de leer en la foto. Revisa esta línea.',
     'key-insert': 'Insertar {k}', 'key-or': 'o',
     'pick-first': 'Primero elige un problema de práctica o escribe el tuyo.',
     'line': 'la línea {n}', 'the-problem': 'el problema',
@@ -2423,6 +2437,10 @@
     'next-problem': 'Probar otro problema', 'fb-partly': 'Casi. ', 'fb-not': 'Todavía no. ',
     'explain-offline': 'Escribe tu razón y compárala con tus apuntes de clase.', 'explain-empty': 'Primero escribe una oración.',
     'ready-t': 'Un paso por línea', 'ready-b': 'Luego presiona Revisar mi trabajo. Cada línea se lee en orden, desde la línea 1.',
+    'check-hint-key': 'Ctrl+Enter revisa tu trabajo.',
+    'how-keys': 'Con el teclado, Enter abre una línea nueva y Ctrl+Enter revisa tu trabajo. Para quitar una línea, bórrala y luego presiona Retroceso.',
+    'pic-fold': 'Dibujo de la línea {n}', 'pic-fold-problem': 'Dibujo del problema', 'quote-problem': 'Problema', 'note-after': 'mira aquí después', 'ex-here': 'Mira este paso',
+    'help-from-last': 'Ayuda de tu última revisión', 'help-put-away': 'La solución completa se guarda mientras escribes.',
     'stale-t': 'Cambiaste tu trabajo', 'stale-b': 'Presiona Revisar mi trabajo cuando quieras.', 'problem-t': 'Revisa el problema',
     'lead': 'Tu trabajo hasta la línea {n} está bien. ',
     'why-false': 'La línea {n} no es una afirmación verdadera.', 'why-dead': 'La línea {n} es verdadera, pero no te ayuda a encontrar un valor.',
@@ -2430,6 +2448,7 @@
     'why-follow': 'La línea {n} no sale de {p}.', 'why-excluded': 'La línea {n} incluye un número que no funciona en el problema original.', 'why-undefined': 'La línea {n} tiene un lado que no da un número, como una división entre 0.', 'wrong-t': 'La línea {n} necesita otra mirada', 'wrong-end': ' Arregla esa línea y revisa otra vez.',
     'unread-t': 'Todavía no puedo leer la línea {n}', 'unread-default': 'Busca un error al escribir.', 'unread-end': ' Luego revisa otra vez.',
     'incomplete-t': 'Hasta ahora, todo bien', 'incomplete-default': 'Todos los pasos están bien hasta ahora. Sigue adelante.',
+    'incomplete-line': 'La línea {n} está bien.', 'incomplete-next': 'La línea {n} está bien. Escribe tu siguiente paso en la línea {m}.',
     'done-t': 'Todos los pasos están bien', 'done-sys-one': 'Encontraste {a} y {b}, así que lo resolviste.',
     'done-sys-special': 'Dijiste qué tipo de respuesta tiene el sistema, así que lo resolviste.',
     'done-factor': 'Está factorizado, y con eso terminaste.', 'done-simplify': 'Está simplificado del todo, y con eso terminaste.',
@@ -2456,7 +2475,7 @@
     'photo-check-unclear': 'Revisa que cada línea sea igual a tu hoja (algunas líneas dicen “Difícil de leer en la foto”). Luego presiona Revisar mi trabajo.',
     'photo-stopped': 'Detenido.', 'photo-back': 'Volvieron tus líneas escritas.', 'photo-back-sample': 'Volvió el trabajo de ejemplo.',
     'photo-cut': 'Solo las primeras {n} líneas de la foto caben en la hoja. Revisa que cada una sea igual a tu hoja y luego agrega las demás.',
-    'no-math': 'El revisor de matemáticas no cargó. Revisa tu conexión a internet y vuelve a cargar la página.',
+    'no-math': 'El revisor de matemáticas no cargó. Revisa tu conexión a internet y vuelve a cargar la página, o dile a tu maestra o maestro: la red de la escuela puede estar bloqueándolo.',
     'no-math-reload': 'Volver a cargar la página',
 
     'pic-kind-1': 'Términos numéricos', 'pic-kind-x': 'Términos con {letter}', 'pic-kind-x2': 'Términos con {letter} al cuadrado',
@@ -3537,6 +3556,8 @@
     'own-ex-2': 'Simplifica 2(x + 4) − x',
     'own-ex-3': 'Factoriza x^2 + 5x + 6',
     'own-ex-use': 'Usar esta forma',
+    'own-note-story': 'Eso parece un problema verbal. Escribe la ecuación de la historia y ponla aquí.',
+    'own-note-verb': 'Empieza con Resuelve, Simplifica o Factoriza.',
     'own-or': 'o',
     'own-photo': 'Toma o sube una foto de tu problema',
     'own-photo-read': 'Leer mi problema',
@@ -3798,6 +3819,8 @@
     'gd-lab-endpoint': 'Extremo', 'gd-lab-open': 'Punto abierto', 'gd-lab-closed': 'Punto cerrado', 'gd-lab-axis': 'Eje de simetría', 'gd-lab-asymptote': 'Asíntota',
     'gd-wrote': 'Línea {n} escrita: {line}.', 'gd-need-empty': 'Primero pon un punto en la cuadrícula.', 'gd-need-two': 'Primero pon dos puntos para la línea.',
     'gd-cleared': 'La cuadrícula está vacía.', 'gd-cleared-line': 'La recta numérica está vacía.', 'gd-need-empty-line': 'Primero pon un punto en la recta numérica.',
+    'gd-unwritten': 'Pusiste {n} puntos en la cuadrícula. Presiona {btn} para agregarlos.', 'gd-unwritten-1': 'Pusiste 1 punto en la cuadrícula. Presiona {btn} para agregarlo.',
+    'gd-unwritten-line': 'Pusiste {n} puntos en la recta numérica. Presiona {btn} para agregarlos.', 'gd-unwritten-line-1': 'Pusiste 1 punto en la recta numérica. Presiona {btn} para agregarlo.',
     'gd-grid': 'Una cuadrícula con x de {xmin} a {xmax} e y de {ymin} a {ymax}.', 'gd-grid-step': 'Un cuadro mide {xs} de ancho y {ys} de alto.',
     'gd-numline': 'Una recta numérica de {xmin} a {xmax}.', 'gd-numline-step': 'Cada marca vale {xs}.',
     'gd-grid-plain': 'Una cuadrícula para tu gráfica.', 'gd-numline-plain': 'Una recta numérica para tu gráfica.',

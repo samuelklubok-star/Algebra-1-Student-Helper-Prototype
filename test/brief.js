@@ -121,6 +121,26 @@ ok(B.mathPieces('Compare line 2 with the problem.').length === 0, 'mathPieces: n
   ok(B.fixIn(S, 'x = 2', S.check(PROB, ['−3x + 12 + 2x = 10']), undefined) === null && B.fixIn(S, 'x = 2', null, undefined) === null, 'Q3 fixIn: no flagged line, nothing to tell');
 }
 
+// Step Q7: fixEdited, the question every hint that stays on screen is put to again at each edit (src/app.js hintStays):
+// the sheet as it is now, at the first line that changed. A quoted line is only a quote while it is on the sheet; once the
+// student changes it or takes it away it is that line's answer.
+{
+  const PROB = 'Solve 3x + 5x + 4 = 20', L = ['8x + 4 = 20', '8x = 24', 'x = 3'], r = S.check(PROB, L), H = 'Put 8x + 4 = 20 beside line 2. What did you do to each side?';
+  const at = (text, lines) => B.fixEdited(S, text, r, lines, undefined);
+  ok(r.firstWrong === 1 && B.fixIn(S, H, r, undefined) === null, 'Q7 fixEdited: the hint quotes line 1, which is on the sheet (fixIn lets it show)');
+  ok(at(H, L) === null && at(H, ['8x + 4 = 20', '8x = 2', 'x = 3']) === null && at(H, ['8x + 4 = 20', '8x = 16', 'x = 3']) === null, 'Q7 fixEdited: it stays while the flagged line is edited, also once that line is right');
+  ok(at(H, ['8x + 4 = 2', '8x = 24', 'x = 3']) === '8x + 4 = 20' && at(H, ['', '8x = 24', 'x = 3']) === '8x + 4 = 20' && at(H, ['8x = 24', 'x = 3']) === '8x + 4 = 20', 'Q7 fixEdited: line 1 changed, emptied or taken away: the quote is its answer now');
+  ok(at(H, ['8x + 4 = 20 ', '8x = 24', 'x = 3']) === null && at(H, ['8x+4=20', '8x = 24', 'x = 3']) === null, 'Q7 fixEdited: spacing alone changes nothing');
+  ok(at('Line 2 should be 8x = 16.', ['8x + 4 = 20', '8x = 2']) === '8x = 16' && at('So x = 2.', ['8x + 4 = 20', '8x = 2']) === 'x = 2', 'Q7 fixEdited: a line that works where the student writes is caught');
+  ok(at(H, ['18x + 4 = 20', '8x = 24', 'x = 3']) === '8x + 4 = 20' && at(H, ['8x + 4 = 205', '8x = 24', 'x = 3']) === '8x + 4 = 20', 'Q7 fixEdited: a line with a character more is not the quoted line any more (the right one is inside it)');
+  // the built-in hints are words: every one of them stays on every edit of these lines
+  const D = require('../src/problems.js');
+  const texts = D.mistakes.reduce((out, m) => out.concat([m.question, m.nudge]), []).filter(Boolean).map((t) => t.replace(/\{n\}/g, 'line 2').replace(/\{p\}/g, 'line 1'));
+  const went = texts.filter((t) => at(t, ['8x + 4 = 2', '8x = 24']) !== null || at(t, ['8x + 4 = 20', '8x = 2']) !== null);
+  ok(texts.length > 100 && went.length === 0, `Q7 fixEdited: none of the ${texts.length} built-in hints goes at an edit (${went.slice(0, 3).join(' | ')})`);
+  ok(at('x = 2', null) === null && B.fixEdited(S, 'x = 2', null, L, undefined) === null && at('', L) === null, 'Q7 fixEdited: nothing to ask, nothing to tell');
+}
+
 const code = fs.readFileSync(path.join(__dirname, '..', 'src', 'brief.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
 ok(!/=>|\blet\b|\bconst\b|`|\.\.\.[A-Za-z_\[]|\bclass\b|\basync\b|\(\?<[=!]/.test(code.replace(/'(?:[^'\\\n]|\\.)*'/g, "''").replace(/\/(?:[^\/\\\n]|\\.)+\/[gimuy]*/g, '0')), 'brief.js is plain ES5');
 ok(!/document|window|localStorage|sessionStorage|fetch|XMLHttpRequest|Date\b|setTimeout|Math\.random/.test(code), 'brief.js has no DOM, storage, clock, network or randomness');
