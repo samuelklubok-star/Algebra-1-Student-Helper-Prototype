@@ -349,7 +349,7 @@ npm test             # math engine: the step cases (1,573 today, see test/REPORT
                      #   and the pictures and explore mode tests
                      #   and the coach server tests (Anthropic API mocked, no key needed)
 npm run serve        # the page plus the AI coach on http://127.0.0.1:3000 (see "AI coach server")
-npm run check        # build + engine tests + browser tests (needs: npx playwright install chromium; about 15 min)
+npm run check        # build + every Node test file + every browser check, several at a time (needs: npx playwright install chromium; about 30 min)
 npm run test:e2e     # build + browser tests only
 E2E_ONLY=find node test/e2e.js   # one browser section alone (seconds to a few minutes; build first)
 ```
