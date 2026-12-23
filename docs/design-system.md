@@ -1046,6 +1046,18 @@ stay signs, in the math face. The skill tree's states take their icon from `svg`
 audit page (`dist/tree-explorer.html`) keeps its glyphs. An icon always comes with words (visible, or as the button's name when space is short); `aria-hidden` on
 the icon itself. Drawn in code as inline SVG.
 
+### While the page loads (step Q10)
+
+From the first bytes until the first screen is drawn the page shows two things: its title in the top bar and one line in
+the middle of the window, "Loading…" ("Cargando…"; both until the language is known), in `--ink` on `--desk`. No
+tab, panel, sheet, button or footer shows before the page knows its first screen, so nothing can be pressed that does
+nothing yet and nothing jumps. The rules are the small `boot-css` block `build.js` writes at the top of the page (it
+takes the values of those tokens, light and dark, from `src/style.css` when the page is built); the class `is-booting` on
+`<html>` goes when `src/app.js` has drawn the screen. On a phone the top bar's buttons wait too, so the title stands
+still. With no math.js after `boot.mathWaitMs` (15 s, `src/look-config.js`) the message card "The math checker didn't
+load" with a Reload button takes the line's place (`.boot-msg`: the reading column, 46rem at most, the button at its own
+width from 40rem up).
+
 ### Celebrations and sound
 
 **"Marked Work" (December 2026):** one mark only. A solve's kind line keeps its small tick in the teacher's green (no
@@ -1090,17 +1102,15 @@ built. In forced colors the badges keep a 1 px `CanvasText` edge and the drawing
 two-note chime), `skill` (a warm three-note rise; it takes the place of the chime when a skill is finished) and `tick` (one
 very short soft note when a check-up card or question, or a review question, is answered: the same tick for every answer,
 so it never says right or wrong). There is no cue for a flagged line or any mistake. `sound.volume` is soft (0.12);
-`sound.on` is the page's own switch.
+`sound.on` says how a visit starts: `false`, so a page is quiet until the student turns sound on (step Q10; it was `true`).
 
 - Nothing plays before the student's first real press on a control (browsers' autoplay rule), while Read aloud speaks,
   or while the page is hidden.
-- **The sound button** sits in the header on every tab and screen: a quiet outlined pill (never filled, so it never
-  counts against the "one way in" rule), 44 px, with the `speaker-on` / `speaker-off` icon and words that say the state:
-  "Sound on" / "Sound off". Its name adds what a press does ("Sound on. Press to turn it off."). Muting lasts for the
-  visit (memory only).
+- **Sound is a choice in the Display panel** (the header's own sound button is gone since the feel review, 4.5): "On" /
+  "Off", for the visit (memory only). A visit starts with it off (`sound.on`, step Q10).
 - **The teacher's switch** in the tutor view (English only): "Sounds off for everyone on this device", for the visit,
-  memory only. While it is on, the header button says "Sound off (teacher)" in words, is dashed and `aria-disabled`, and
-  its name says the teacher turned sound off.
+  memory only. While it is on, the panel's Sound group shows Off, is disabled and says so in words. A teacher's link with
+  `sound=off` does the same with its own sentence (`dp-sound-link`); the teacher's switch goes over it.
 - Nothing is stored or sent: no storage, no network.
 
 | Config key | Default | What it does |
@@ -1108,7 +1118,7 @@ so it never says right or wrong). There is no cue for a flagged line or any mist
 | `celebrate.on` | `true` | the celebrations (the verdict's words stay either way) |
 | `celebrate.solveMs` | `600` | how long a solve moves; equals `--dur-solve` |
 | `celebrate.skillMs` | `1400` | how long a finished skill moves; equals `--dur-skill` |
-| `sound.on` | `true` | the soft sounds |
+| `sound.on` | `false` | whether a visit starts with the soft sounds on; the student turns them on in one press either way |
 | `sound.volume` | `0.12` | the peak of every note (0..1) |
 | `sound.attackMs` | `10` | each note's quick start |
 | `sound.cues.solve` / `.skill` / `.tick` | notes, `noteMs`, `gapMs`, `type`, `level` | each cue's notes |
@@ -1119,9 +1129,9 @@ so it never says right or wrong). There is no cue for a flagged line or any mist
 ### Display settings
 
 Each student can pick a pen color (indigo, brown, purple, blue, teal; the ids are teal, coral, violet, blue, green), light or dark, a text size, and sound on or off. With
-nothing picked everyone gets the same default look (the indigo pen, the device's light or dark, the default text size, sound on).
+nothing picked everyone gets the same default look (the indigo pen, the device's light or dark, the default text size, sound off).
 
-- **The Display button** sits in the header on every tab and screen, right before the sound button: a quiet outlined
+- **The Display button** sits in the header on every tab and screen: a quiet outlined
   pill (never filled, so it never counts against the "one way in" rule), 44 px, the `settings` icon and the word
   "Display" ("Pantalla"), `aria-expanded` and `aria-controls="display-panel"`. While the panel is open it has the
   `--night-pill` fill.
@@ -1134,8 +1144,9 @@ nothing picked everyone gets the same default look (the indigo pen, the device's
     accent's `--pen` in light and dark, checked by `test/tokens.js`) and its name in words.
   - **Light or dark**: "Same as my device" (no `data-theme`), "Light", "Dark".
   - **Text size**: "Default" (no `data-text`), "Large", "Extra large".
-  - **Sound**: "On", "Off": the header's sound button's own state, so the two always agree. While the teacher's switch is
-    on, the group shows Off, is disabled and says "Your teacher turned sound off on this device." (`aria-describedby`).
+  - **Sound**: "On", "Off" (Off at the start). While the teacher's switch is on, the group shows Off, is disabled and
+    says "Your teacher turned sound off on this device." (`aria-describedby`); with a link that says `sound=off`, "Your
+    teacher’s link keeps sound off."
 - **Pills.** A choice is a soft pill (44 px, `--rule-strong` edge). The checked one shows a check icon, bold words, a 2 px
   `--ink` edge and the `--pen-soft` fill: never color alone. Keyboard focus is the page's 3 px `--focus` ring around the
   pill. In forced colors the edges are `ButtonText`, the checked edge `Highlight`, a disabled group `GrayText`; the dots
@@ -1161,7 +1172,7 @@ nothing picked everyone gets the same default look (the indigo pen, the device's
 | `text.choices` | `default, large, xl` | the three text sizes |
 | `text.start` / `text.plain` | `default` / `default` | |
 
-Sound on / off has no key of its own: it is `sound.on` and the header's button. `test/look-pieces.js` checks that every
+Sound on / off has no key of its own: it starts as `sound.on` says. `test/look-pieces.js` checks that every
 choice has its rules in `src/style.css` and its words in both languages; the browser checks are the `look-display` group
 of `test/e2e.js` (`E2E_ONLY=look-display`): each choice applies (the attribute and a computed color or size), keyboard
 only, Close and Escape, a press outside, nothing stored or sent, the hand-off card and the class totals unchanged,

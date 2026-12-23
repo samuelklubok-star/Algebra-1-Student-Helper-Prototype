@@ -7,7 +7,7 @@
 <title>Pictures (dev) · Algebra Step Checker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&display=swap">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&display=swap">
 <style>
 :root {
   --desk: #e4e1f5;
@@ -336,6 +336,12 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .row.is-after .row-note { font-size: var(--t-md); color: var(--ink-3); line-height: 1.3; }
 .look-box { border: 1px dashed var(--rule-strong); border-radius: var(--radius); padding: var(--space-3) var(--space-4); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; }
 .look-box__note { color: var(--ink-2); }
+.print-btns { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.print-rows { display: flex; flex-direction: column; gap: var(--space-2); }
+.print-rows > p { margin: 0; }
+.print-rows > .print-btns + .print-btns { margin-top: var(--space-2); }
+.kv .print-rows { margin-bottom: var(--space-3); }
+.ho-details > .print-btns, .ho-card > .print-btns { margin-block: var(--space-4) var(--space-2); }
 .print-sheet { display: none; }
 @media print {
   html.is-printing body > *:not(.print-sheet) { display: none !important; }
@@ -348,7 +354,12 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
   html:root.is-printing { color-scheme: light; }
   html.is-printing, html.is-printing body { background: Canvas; }
   .print-exit .print-copy { min-height: 4.7in; display: flex; flex-direction: column; break-inside: avoid; }
-  .print-exit h1 { font-size: 14pt; }
+  .print-exit h1 { font-size: 14pt; margin: 0; }
+  .print-exit .print-head { display: flex; align-items: flex-end; justify-content: space-between; gap: .3in; min-height: .36in; margin-bottom: 4pt; }
+  .print-exit .print-head h1 { flex: none; }
+  .print-exit .print-name { flex: 0 1 5in; display: flex; align-items: flex-end; gap: .08in; min-width: 0; white-space: nowrap; }
+  .print-exit .print-name .print-blank { flex: 1 1 auto; min-width: 1in; border-bottom: 1px solid CanvasText; }
+  .print-exit .print-name .print-blank--date { flex: 0 0 1.2in; }
   .print-exit .print-copy > ol { flex: 1 1 auto; display: flex; flex-direction: column; margin: 0; padding-left: 0; list-style: none; counter-reset: exit-q; }
   .print-exit .print-copy > ol > li { flex: 1 1 0; display: flex; flex-direction: column; counter-increment: exit-q; }
   .print-exit .print-q { padding-left: 1.6em; text-indent: -1.6em; }
@@ -556,7 +567,8 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .foot details[open] { padding-bottom: var(--space-4); }
 .foot details[open] summary { margin-bottom: var(--space-1); }
 .foot details p + p { margin-top: var(--space-2); }
-.teacher-link { align-self: flex-start; color: var(--go); font-weight: 700; text-underline-offset: .2em; }
+.teacher-link { align-self: flex-start; color: var(--go-ink); font-weight: 700; text-underline-offset: .2em; }
+.teacher-link a { display: inline-flex; align-items: center; min-height: 44px; color: var(--go-ink); }
 .teacher-toggle { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; font-weight: 700; color: var(--ink); cursor: pointer; align-self: flex-start; }
 .teacher-toggle input { width: 1.25rem; height: 1.25rem; accent-color: var(--go); }
 .for-teachers .teacher-toggle, .for-teachers .teacher-link { display: flex; margin-top: var(--space-1); }
@@ -901,9 +913,6 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .save-note--bad { color: var(--warn); font-weight: 700; }
 .save-note:focus { outline: none; }
 .hud { border: 1px solid var(--rule); border-radius: var(--radius); padding: var(--space-4) var(--space-5); background: var(--sheet); box-shadow: var(--shadow-1); }
-.hud-main { display: grid; grid-template-columns: minmax(12rem, 20rem) minmax(0, 1fr); gap: var(--space-4) var(--space-5); align-items: center; }
-.hud-side { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
-.hud-side p { margin: 0; }
 .hud-stats { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-2); font-size: var(--t-xs); color: var(--ink-2); }
 .hud-stats > li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-1); padding: var(--space-1) var(--space-3) var(--space-1) var(--space-2); border: 1px solid var(--rule); border-radius: var(--radius); background: var(--desk); max-width: 100%; }
 .hud-stats strong { color: var(--ink); font-family: var(--font-heading); font-weight: 700; font-size: var(--t-lg); line-height: 1.2; }
@@ -973,7 +982,6 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .tree-node.just-opened { animation: node-open 1.2s ease-out 1; position: relative; z-index: 2; }
 @keyframes node-open { 0% { transform: scale(.85); box-shadow: 0 0 0 0 var(--go); } 50% { transform: scale(1.06); box-shadow: 0 0 0 8px var(--go-soft); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .rocket--launch, .tree-node.just-opened { animation: none; } .tree-node.just-opened { outline: 3px solid var(--go); outline-offset: 2px; } }
-@media (max-width: 30rem) { .hud-main { grid-template-columns: minmax(0, 1fr); } }
 @media (forced-colors: active) { .rocket__part, .rocket-map__line, .rocket-map__stop { stroke: GrayText; } .rocket__part.is-built { stroke: CanvasText; } .rocket__up, .rocket__trail { stroke: CanvasText; } .rocket__deco, .rocket-map__here { fill: CanvasText; } .rocket-map__stop.is-passed { fill: CanvasText; } .rocket-map__stop.is-here { stroke: Highlight; } .hud-ready__bar span { background: Highlight; } .tool.is-earned { border-color: Highlight; } }
 @media (forced-colors: active) {
   .hud, .hud-stats > li, .hud-rocket, .quest, .missions-box, .tools-box, .save, .tree-details, .tree-status, .tree-legend__item { border: 1px solid CanvasText; }
@@ -1030,12 +1038,13 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .ho-card { flex: 1 1 100%; margin-top: var(--space-2); border: 1px solid var(--rule-strong); border-radius: var(--radius); padding: var(--space-4) var(--space-5); color: var(--ink); background: var(--sheet); box-shadow: var(--shadow-1); font-size: var(--t-xs); display: flex; flex-direction: column; gap: var(--space-2); }
 .ho-card h3, .ho-card__title { font-size: var(--t-md); font-weight: 700; margin: 0; }
 .ho-card p { margin: 0; }
-.ho-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.ho-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-4); }
 .ho-rows li { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); align-items: baseline; }
 .ho-rows .tree-go { width: auto; max-width: 100%; flex-wrap: nowrap; }
 .ho-rows .tree-go > :not(.tree-go__arrow) { min-width: 0; }
 .ho-show, .ho-rows .tree-go { min-height: 44px; }
-.ho-row__words { flex: 1 1 14rem; min-width: 0; overflow-wrap: anywhere; }
+.ho-row__words { flex: 1 1 100%; min-width: 0; overflow-wrap: anywhere; }
+.ho-row__words .ho-line { display: block; text-wrap: pretty; }
 .ho-rows li[data-flags]:not([data-flags=""]) .tree-go { border-left: 4px solid var(--go); }
 .ho-short { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .35rem; }
 .ho-short li { overflow-wrap: anywhere; }
@@ -1049,7 +1058,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
   .ho-card.ho-card--short > #ho-close { grid-column: 2; align-self: center; }
 }
 .ho-details { border-top: 1px solid var(--rule); }
-.ho-details > summary { min-height: 44px; box-sizing: border-box; padding: .65rem 0; cursor: pointer; font-weight: 700; color: var(--ink); }
+.ho-details > summary, .tutor-more > summary { min-height: 44px; box-sizing: border-box; padding: .65rem 0; cursor: pointer; font-weight: 700; color: var(--ink); }
 .ho-details > * + * { margin-top: .45rem; }
 .ho-details h4 { font-size: var(--t-xs); margin-bottom: 0; color: var(--ink-2); }
 .ho-details .ho-copy, .ho-details p { overflow-wrap: anywhere; }
@@ -1502,7 +1511,6 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .ss-acts { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: flex-start; }
 .ss-btn { min-height: 44px; display: inline-flex; align-items: center; gap: var(--space-2); text-align: left; }
 .ss-pace { display: flex; flex-direction: column; gap: var(--space-2); padding-top: var(--space-3); border-top: 1px dashed var(--rule); min-width: 0; }
-.ss-go { min-height: 44px; }
 .ss[data-folded="true"] .ss-head { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); }
 .ss[data-folded="true"] .ss-title { font-size: var(--t-md); }
 .ss[data-folded="true"] { padding: var(--space-3) var(--space-4); }
@@ -1543,7 +1551,7 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 @media (max-width: 30rem) { .ss .btn--primary, .ss-sure .btn--primary { width: auto; } }
 @media (forced-colors: active) {
   .ss, .ss-sure, .ss-practiced { border-color: CanvasText; }
-  .ss-btn, .ss-go { border: 1px solid ButtonText; }
+  .ss-btn { border: 1px solid ButtonText; }
   .ss-sure__btn.is-picked { border: 3px solid Highlight; }
   .ss-sure__verdict[data-ok="true"] > span:first-child, .ss-sure__verdict[data-ok="true"] .ss-sure__icon { color: CanvasText; }
   .ss-sure { border-left-color: Highlight; }
@@ -2127,7 +2135,6 @@ body:has(> .page--app) { background: var(--desk); }
 .page--app .tree-legend__item { border-radius: var(--radius); background: none; }
 .page--app .tree-legend__icon { background: none !important; border-radius: 0; }
 .page--app .hud { background: none; border: 0; border-top: 1px solid var(--rule); border-radius: 0; box-shadow: none; padding: var(--space-4) 0 0; }
-.page--app .hud-main { grid-template-columns: minmax(13rem, 17rem) minmax(0, 1fr); align-items: start; }
 .page--app .hud-rocket { background: none; padding: 0; }
 .page--app .rocket { width: 4rem; }
 .page--app .hud-stats { gap: var(--space-1) var(--space-5); align-items: baseline; }
@@ -2229,7 +2236,6 @@ body:has(> .page--app) { background: var(--desk); }
   .page--app #tree-diag.diag { border-inline: 0; margin-inline: -16px; padding: var(--space-4) 16px var(--space-5); max-width: none; }
 }
 @media (forced-colors: active) { .page--app .pm-demo.is-on, .page--app .btn.pm-demo.is-on:hover:not([disabled]), .page--app .btn.pm-demo.is-on:active:not([disabled]) { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; filter: none; } .page--app .pm-demo.is-on:focus-visible { outline-color: CanvasText; } }
-@media (max-width: 30rem) { .page--app .hud-main { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 39.99rem) { #work > .gl-pop { width: auto; max-width: min(22rem, calc(100% - 32px)); } }
 .page--app :is(.eyebrow, .explore-label, .find-side__title, .own-or, .rv-worked__n, .rg-ref__group, .rg-tasks__h, .rg-credit__h) { text-transform: none; letter-spacing: 0; }
 .page--app .eyebrow:not(.masthead .eyebrow) { font-family: var(--font-body); font-weight: 400; font-size: var(--t-xs); color: var(--ink-2); }
@@ -2275,11 +2281,9 @@ body:has(> .page--app) { background: var(--desk); }
 .page--app .rg-ref__entry { border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; background: none; padding: var(--space-2) 0; }
 @media (max-width: 39.99rem) { .page--app .rg-ref__list { grid-template-columns: minmax(0, 1fr); } }
 @media (forced-colors: active) { .page--app .rg-ref__entry { border-bottom-color: CanvasText; } }
-.page--app .hud-main { grid-template-columns: auto minmax(0, 1fr); gap: var(--space-2) var(--space-5); align-items: center; }
 .page--app .hud-rocket { flex-direction: row; align-items: center; gap: var(--space-3); max-width: 22rem; }
 .page--app .hud-rocket svg:first-child { flex: none; }
 .page--app .hud-rocket .hud-rocket__next, .page--app .hud-rocket .rocket-map, .page--app .hud-rocket--empty .hud-rocket__words { display: none; }
-.page--app .hud-side { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-5); }
 .page--app .hud-next { order: 0; border-top: 0; padding-top: 0; }
 .page--app .hud-stats { flex: 0 1 auto; }
 .page--app .hud-stats strong { font-size: var(--t-lg); }
@@ -2287,24 +2291,17 @@ body:has(> .page--app) { background: var(--desk); }
 .page--app .hud-ready { flex: 1 1 100%; }
 .page--app .hud-ready--count { flex: 0 1 auto; }
 .page--app .hud-ready--count .hud-ready__note { display: none; }
-@media (max-width: 30rem) { .page--app .hud-main { grid-template-columns: minmax(0, 1fr); } .page--app .hud-side { flex-direction: column; } }
-.page--app .game-row--today { display: block; margin-top: calc(-1 * var(--space-3)); }
-.page--app .game-row--today .quest { border-top: 0; padding: 0 0 var(--space-3); flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); }
-.page--app .game-row--today .quest h3 { font-size: var(--t-md); font-weight: 700; }
-.page--app .game-row--today .quest h3::after { content: ':'; content: ':' / ''; }
-.page--app .game-row--today .quest-list { margin: 0; padding: 0; list-style: none; }
-.page--app .game-row--today .quest-list li { display: inline; }
-.page--app .game-row--today .quest .quest-mark, .page--app .quest-note--reward { display: none; }
-.page--app .game-row--today .quest-list li.is-done { color: var(--ok); }
+.page--app .quest-note--reward { display: none; }
 .te-student .te-card .te-mission--locked { display: none; }
 .page--app .save { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
 .page--app .save h3 { font-size: var(--t-md); }
 .page--app .save > p:not(.save-note) { font-size: var(--t-xs); color: var(--ink-2); margin: 0; }
 .page--app #tree-diag.diag:not(:has(.qc-head, .diag-answer)) { background: none; border: 0; border-top: 1px solid var(--rule); padding: var(--space-3) 0; margin: 0; max-width: none; }
 .page--app #tree-diag.diag:not(:has(.qc-head, .diag-answer)) h3 { font-size: var(--t-lg); border-left: 0; padding-left: 0; }
-.page--app .game-row--today .quest h3 { display: block; }
 .te-student .te-badge--quest { background: none; border: 0; padding: 0; font-weight: 600; color: var(--ink-2); }
 .te-student .te-badge--quest svg, .te-student .te-badge--quest .te-ico { display: none; }
+.page--app .boot-msg { width: 100%; max-width: 46rem; margin-inline: auto; }
+@media (min-width: 40rem) { .page--app .boot-msg .btn { align-self: flex-start; justify-self: start; } }
 .page--app .ss-opt, .page--app .pr-save { margin: 0; }
 #work:has(#feedback-body > .verdict--ok):not(:has(#lines.is-stale)) > .check-row .check-hint { display: none; }
 .page--app :is(.hint-tag, .ex-tag, .story-tag, .example-note, .row-badge, .look-box__note, .pm-of, .found__title, .exm-level,
@@ -17701,7 +17698,7 @@ html { scrollbar-gutter: stable; }
     'dp-accent': 'Pen color', 'dp-accent-teal': 'Indigo', 'dp-accent-coral': 'Brown', 'dp-accent-violet': 'Purple', 'dp-accent-blue': 'Blue', 'dp-accent-green': 'Teal',
     'dp-theme': 'Light or dark', 'dp-theme-device': 'Same as my device', 'dp-theme-light': 'Light', 'dp-theme-dark': 'Dark',
     'dp-text': 'Text size', 'dp-text-default': 'Default', 'dp-text-large': 'Large', 'dp-text-xl': 'Extra large',
-    'dp-sound': 'Sound', 'dp-sound-on': 'On', 'dp-sound-off': 'Off', 'dp-sound-teacher': 'Your teacher turned sound off on this device.',
+    'dp-sound': 'Sound', 'dp-sound-on': 'On', 'dp-sound-off': 'Off', 'dp-sound-teacher': 'Your teacher turned sound off on this device.', 'dp-sound-link': 'Your teacher’s link keeps sound off.',
     // the one kind line under a solve (friendly look, step 4): on your own, on your own after a look at an example
     // (proposal 1.3), with help, with line 1 done for you
     'cele-alone': 'You did every step on your own.',
@@ -18234,7 +18231,7 @@ html { scrollbar-gutter: stable; }
     'placeholder-type': 'Type {sign} as {typed}',
     'aria-step': 'Step {n}', 'del-title': 'Delete this line', 'aria-del': 'Delete step {n}',
     'note-wrong': 'check this step', 'note-unreadable': 'I can’t read this line.', 'note-side-one': 'side work: one side only', 'note-side-line': 'the equation of one line',
-    'note-side': 'side calculation', 'note-rounded': 'a rounded value of your answer', 'note-words': 'a note about the step', 'ao-nudge': 'Try writing one step before your answer. Then press Check my work.', 'school-note': 'Your school turned off the AI coach. The checker and its own hints still work.', 'tab-link': 'From your teacher', 'link-intro': 'Your teacher picked these {n} problems for you.', 'link-intro-1': 'Your teacher picked this problem for you.', 'link-none': 'This link has no problems to open here. You can pick a problem below.', 'link-skipped-1': 'One problem from your teacher could not open.', 'link-skipped': '{n} problems from your teacher could not open.', 'link-done': 'That was the last problem from your teacher.', 'unit-none': 'This link names a unit the app doesn’t have. You can practice as usual.', 'pace-route': 'Your class is on {unit}. This skill comes first.', 'pace-none': 'You are done with {unit} for now, so this skill comes next.', 'pace-region': 'Your class is on {unit}.', 'pr-title': 'Practice on paper', 'pr-recheck-title': 'Check again on paper', 'pr-note': 'Show each step on its own line.', 'pr-part': '{skill}', 'pr-exit-title': 'Exit ticket', 'pr-find-note': 'Each problem shows a student’s work. Find the first slip in it.', 'pr-line': 'Line {n}:', 'pr-find-which': 'Which line has the slip?', 'pr-find-what': 'What happened?', 'pr-find-write': 'Write the line it should be.', 'cw-open': 'Check work I already did', 'cw-label': 'Your steps, one per line (if you already have them)', 'cw-note': 'Paste or type them. They are checked when you use the problem.', 'note-unclear': 'Hard to read in the photo. Check this line.',
+    'note-side': 'side calculation', 'note-rounded': 'a rounded value of your answer', 'note-words': 'a note about the step', 'ao-nudge': 'Try writing one step before your answer. Then press Check my work.', 'school-note': 'Your school turned off the AI coach. The checker and its own hints still work.', 'tab-link': 'From your teacher', 'link-intro': 'Your teacher picked these {n} problems for you.', 'link-intro-1': 'Your teacher picked this problem for you.', 'link-none': 'This link has no problems to open here. You can pick a problem below.', 'link-skipped-1': 'One problem from your teacher could not open.', 'link-skipped': '{n} problems from your teacher could not open.', 'link-done': 'That was the last problem from your teacher.', 'unit-none': 'This link names a unit the app doesn’t have. You can practice as usual.', 'pace-route': 'Your class is on {unit}. This skill comes first.', 'pace-none': 'You are done with {unit} for now, so this skill comes next.', 'pace-region': 'Your class is on {unit}.', 'pr-title': 'Practice on paper', 'pr-recheck-title': 'Check again on paper', 'pr-note': 'Show each step on its own line.', 'pr-part': '{skill}', 'pr-exit-title': 'Exit ticket', 'pr-name': 'Name', 'pr-date': 'Date', 'pr-find-note': 'Each problem shows a student’s work. Find the first slip in it.', 'pr-line': 'Line {n}:', 'pr-find-which': 'Which line has the slip?', 'pr-find-what': 'What happened?', 'pr-find-write': 'Write the line it should be.', 'cw-open': 'Check work I already did', 'cw-label': 'Your steps, one per line (if you already have them)', 'cw-note': 'Paste or type them. They are checked when you use the problem.', 'note-unclear': 'Hard to read in the photo. Check this line.',
     'key-insert': 'Insert {k}', 'key-or': 'or',
     'pick-first': 'Pick a practice problem or type your own first.',
     'line': 'line {n}', 'the-problem': 'the problem',
@@ -19541,7 +19538,7 @@ html { scrollbar-gutter: stable; }
     'dp-accent': 'Color de la tinta', 'dp-accent-teal': 'Índigo', 'dp-accent-coral': 'Marrón', 'dp-accent-violet': 'Morado', 'dp-accent-blue': 'Azul', 'dp-accent-green': 'Verde azulado',
     'dp-theme': 'Claro u oscuro', 'dp-theme-device': 'Como mi dispositivo', 'dp-theme-light': 'Claro', 'dp-theme-dark': 'Oscuro',
     'dp-text': 'Tamaño del texto', 'dp-text-default': 'Normal', 'dp-text-large': 'Grande', 'dp-text-xl': 'Muy grande',
-    'dp-sound': 'Sonido', 'dp-sound-on': 'Activado', 'dp-sound-off': 'Desactivado', 'dp-sound-teacher': 'Tu maestra o maestro apagó el sonido en este dispositivo.',
+    'dp-sound': 'Sonido', 'dp-sound-on': 'Activado', 'dp-sound-off': 'Desactivado', 'dp-sound-teacher': 'Tu maestra o maestro apagó el sonido en este dispositivo.', 'dp-sound-link': 'El enlace de tu maestra o maestro deja el sonido apagado.',
     'cele-alone': 'Hiciste cada paso por tu cuenta.',
     'cele-example': 'Hiciste cada paso tú, después de mirar un ejemplo.',
     'cele-help': 'Llegaste con un poco de ayuda, y eso también cuenta como práctica.',
@@ -20036,7 +20033,7 @@ html { scrollbar-gutter: stable; }
     'placeholder-type': 'Escribe {sign} como {typed}',
     'aria-step': 'Paso {n}', 'del-title': 'Borrar esta línea', 'aria-del': 'Borrar el paso {n}',
     'note-wrong': 'revisa este paso', 'note-unreadable': 'No puedo leer esta línea.', 'note-side-one': 'trabajo aparte: un solo lado', 'note-side-line': 'la ecuación de una recta',
-    'note-side': 'cálculo aparte', 'note-rounded': 'un valor redondeado de tu respuesta', 'note-words': 'un apunte sobre el paso', 'ao-nudge': 'Escribe un paso antes de tu respuesta. Luego presiona Revisar mi trabajo.', 'school-note': 'Tu escuela apagó el tutor de IA. La revisión y sus propias pistas siguen funcionando.', 'tab-link': 'De tu docente', 'link-intro': 'Tu docente eligió estos {n} problemas para ti.', 'link-intro-1': 'Tu docente eligió este problema para ti.', 'link-none': 'Este enlace no trae problemas para abrir aquí. Puedes elegir un problema abajo.', 'link-skipped-1': 'Un problema de tu docente no se pudo abrir.', 'link-skipped': '{n} problemas de tu docente no se pudieron abrir.', 'link-done': 'Ese fue el último problema de tu docente.', 'unit-none': 'Este enlace nombra una unidad que la app no tiene. Puedes practicar como siempre.', 'pace-route': 'Tu clase está en {unit}. Esta habilidad va primero.', 'pace-none': 'Por ahora terminaste {unit}, así que sigue esta habilidad.', 'pace-region': 'Tu clase está en {unit}.', 'pr-title': 'Práctica en papel', 'pr-recheck-title': 'Repasa otra vez en papel', 'pr-note': 'Escribe cada paso en su propia línea.', 'pr-part': '{skill}', 'pr-exit-title': 'Boleto de salida', 'pr-find-note': 'Cada problema muestra el trabajo de un estudiante. Encuentra el primer desliz.', 'pr-line': 'Línea {n}:', 'pr-find-which': '¿Qué línea tiene el desliz?', 'pr-find-what': '¿Qué pasó?', 'pr-find-write': 'Escribe la línea como debe ser.', 'cw-open': 'Revisar trabajo que ya hice', 'cw-label': 'Tus pasos, uno por línea (si ya los tienes)', 'cw-note': 'Pégalos o escríbelos. Se revisan cuando usas el problema.', 'note-unclear': 'Difícil de leer en la foto. Revisa esta línea.',
+    'note-side': 'cálculo aparte', 'note-rounded': 'un valor redondeado de tu respuesta', 'note-words': 'un apunte sobre el paso', 'ao-nudge': 'Escribe un paso antes de tu respuesta. Luego presiona Revisar mi trabajo.', 'school-note': 'Tu escuela apagó el tutor de IA. La revisión y sus propias pistas siguen funcionando.', 'tab-link': 'De tu docente', 'link-intro': 'Tu docente eligió estos {n} problemas para ti.', 'link-intro-1': 'Tu docente eligió este problema para ti.', 'link-none': 'Este enlace no trae problemas para abrir aquí. Puedes elegir un problema abajo.', 'link-skipped-1': 'Un problema de tu docente no se pudo abrir.', 'link-skipped': '{n} problemas de tu docente no se pudieron abrir.', 'link-done': 'Ese fue el último problema de tu docente.', 'unit-none': 'Este enlace nombra una unidad que la app no tiene. Puedes practicar como siempre.', 'pace-route': 'Tu clase está en {unit}. Esta habilidad va primero.', 'pace-none': 'Por ahora terminaste {unit}, así que sigue esta habilidad.', 'pace-region': 'Tu clase está en {unit}.', 'pr-title': 'Práctica en papel', 'pr-recheck-title': 'Repasa otra vez en papel', 'pr-note': 'Escribe cada paso en su propia línea.', 'pr-part': '{skill}', 'pr-exit-title': 'Boleto de salida', 'pr-name': 'Nombre', 'pr-date': 'Fecha', 'pr-find-note': 'Cada problema muestra el trabajo de un estudiante. Encuentra el primer desliz.', 'pr-line': 'Línea {n}:', 'pr-find-which': '¿Qué línea tiene el desliz?', 'pr-find-what': '¿Qué pasó?', 'pr-find-write': 'Escribe la línea como debe ser.', 'cw-open': 'Revisar trabajo que ya hice', 'cw-label': 'Tus pasos, uno por línea (si ya los tienes)', 'cw-note': 'Pégalos o escríbelos. Se revisan cuando usas el problema.', 'note-unclear': 'Difícil de leer en la foto. Revisa esta línea.',
     'key-insert': 'Insertar {k}', 'key-or': 'o',
     'pick-first': 'Primero elige un problema de práctica o escribe el tuyo.',
     'line': 'la línea {n}', 'the-problem': 'el problema',

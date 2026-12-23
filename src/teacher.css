@@ -237,7 +237,7 @@
 .t-bar-cell { width: 42%; min-width: 7rem; }
 .t-bar-track { display: flex; align-items: center; gap: var(--space-2); }
 .t-bar { display: block; flex: none; height: var(--space-3); min-width: 2px; background: var(--chart-1); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
-.t-bar-value { font-weight: 700; color: var(--ink); }
+.t-bar-value { flex: none; min-width: 2.5rem; text-align: right; font-weight: 700; color: var(--ink); }   /* the counts line up on the right, whatever the bar's length */
 .t-share { white-space: nowrap; }
 .t-share .t-num { display: inline-block; min-width: 2.6rem; margin-left: var(--space-2); text-align: right; }
 .t-meter { display: inline-block; vertical-align: middle; width: 4.5rem; height: var(--space-2); border-radius: var(--radius-pill); background: var(--rule); overflow: hidden; }
@@ -434,7 +434,11 @@
   .t-cols, .t-data { display: block; }
   .page--teacher.is-dash .foot { display: none; }
   .t-cols > * + *, .t-data > * + * { margin-top: var(--gap-2); }
-  .t-table tbody tr, .rt-item, .t-tile { break-inside: avoid; }
+  .t-table tbody tr, .rt-item, .t-tile, .page--teacher .t-sub { break-inside: avoid; }
+  .t-plan, .t-plan > .panel { display: block; }   /* (as a flex column a heading could be left at a page's end) */
+  .page--teacher :is(.t-plan, .t-plan > .panel) > * + * { margin-top: var(--gap-2); }
+  /* a heading stays with what it names, and a table never leaves its first or its last row alone on a page (Step Q15) */
+  .page--teacher .panel :is(h2, h3, .t-sub), .page--teacher .t-plan :is(h2, h3, .t-sub), .t-table thead, .t-table tbody tr:first-child:not(:last-child), .t-table tbody tr:nth-last-child(2) { break-after: avoid; }
   /* a browser leaves fills out of a print: the bars and the shares keep theirs, or their numbers stand alone */
   .t-bar, .t-meter, .t-meter__fill { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }

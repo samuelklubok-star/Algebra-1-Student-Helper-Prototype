@@ -7,7 +7,7 @@
 <title>Skill tree explorer · Algebra Step Checker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&display=swap">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&display=swap">
 <style>
 :root {
   --desk: #e4e1f5;
@@ -336,6 +336,12 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .row.is-after .row-note { font-size: var(--t-md); color: var(--ink-3); line-height: 1.3; }
 .look-box { border: 1px dashed var(--rule-strong); border-radius: var(--radius); padding: var(--space-3) var(--space-4); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; }
 .look-box__note { color: var(--ink-2); }
+.print-btns { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.print-rows { display: flex; flex-direction: column; gap: var(--space-2); }
+.print-rows > p { margin: 0; }
+.print-rows > .print-btns + .print-btns { margin-top: var(--space-2); }
+.kv .print-rows { margin-bottom: var(--space-3); }
+.ho-details > .print-btns, .ho-card > .print-btns { margin-block: var(--space-4) var(--space-2); }
 .print-sheet { display: none; }
 @media print {
   html.is-printing body > *:not(.print-sheet) { display: none !important; }
@@ -348,7 +354,12 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
   html:root.is-printing { color-scheme: light; }
   html.is-printing, html.is-printing body { background: Canvas; }
   .print-exit .print-copy { min-height: 4.7in; display: flex; flex-direction: column; break-inside: avoid; }
-  .print-exit h1 { font-size: 14pt; }
+  .print-exit h1 { font-size: 14pt; margin: 0; }
+  .print-exit .print-head { display: flex; align-items: flex-end; justify-content: space-between; gap: .3in; min-height: .36in; margin-bottom: 4pt; }
+  .print-exit .print-head h1 { flex: none; }
+  .print-exit .print-name { flex: 0 1 5in; display: flex; align-items: flex-end; gap: .08in; min-width: 0; white-space: nowrap; }
+  .print-exit .print-name .print-blank { flex: 1 1 auto; min-width: 1in; border-bottom: 1px solid CanvasText; }
+  .print-exit .print-name .print-blank--date { flex: 0 0 1.2in; }
   .print-exit .print-copy > ol { flex: 1 1 auto; display: flex; flex-direction: column; margin: 0; padding-left: 0; list-style: none; counter-reset: exit-q; }
   .print-exit .print-copy > ol > li { flex: 1 1 0; display: flex; flex-direction: column; counter-increment: exit-q; }
   .print-exit .print-q { padding-left: 1.6em; text-indent: -1.6em; }
@@ -556,7 +567,8 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .foot details[open] { padding-bottom: var(--space-4); }
 .foot details[open] summary { margin-bottom: var(--space-1); }
 .foot details p + p { margin-top: var(--space-2); }
-.teacher-link { align-self: flex-start; color: var(--go); font-weight: 700; text-underline-offset: .2em; }
+.teacher-link { align-self: flex-start; color: var(--go-ink); font-weight: 700; text-underline-offset: .2em; }
+.teacher-link a { display: inline-flex; align-items: center; min-height: 44px; color: var(--go-ink); }
 .teacher-toggle { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; font-weight: 700; color: var(--ink); cursor: pointer; align-self: flex-start; }
 .teacher-toggle input { width: 1.25rem; height: 1.25rem; accent-color: var(--go); }
 .for-teachers .teacher-toggle, .for-teachers .teacher-link { display: flex; margin-top: var(--space-1); }
@@ -901,9 +913,6 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .save-note--bad { color: var(--warn); font-weight: 700; }
 .save-note:focus { outline: none; }
 .hud { border: 1px solid var(--rule); border-radius: var(--radius); padding: var(--space-4) var(--space-5); background: var(--sheet); box-shadow: var(--shadow-1); }
-.hud-main { display: grid; grid-template-columns: minmax(12rem, 20rem) minmax(0, 1fr); gap: var(--space-4) var(--space-5); align-items: center; }
-.hud-side { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
-.hud-side p { margin: 0; }
 .hud-stats { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-2); font-size: var(--t-xs); color: var(--ink-2); }
 .hud-stats > li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-1); padding: var(--space-1) var(--space-3) var(--space-1) var(--space-2); border: 1px solid var(--rule); border-radius: var(--radius); background: var(--desk); max-width: 100%; }
 .hud-stats strong { color: var(--ink); font-family: var(--font-heading); font-weight: 700; font-size: var(--t-lg); line-height: 1.2; }
@@ -973,7 +982,6 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .tree-node.just-opened { animation: node-open 1.2s ease-out 1; position: relative; z-index: 2; }
 @keyframes node-open { 0% { transform: scale(.85); box-shadow: 0 0 0 0 var(--go); } 50% { transform: scale(1.06); box-shadow: 0 0 0 8px var(--go-soft); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .rocket--launch, .tree-node.just-opened { animation: none; } .tree-node.just-opened { outline: 3px solid var(--go); outline-offset: 2px; } }
-@media (max-width: 30rem) { .hud-main { grid-template-columns: minmax(0, 1fr); } }
 @media (forced-colors: active) { .rocket__part, .rocket-map__line, .rocket-map__stop { stroke: GrayText; } .rocket__part.is-built { stroke: CanvasText; } .rocket__up, .rocket__trail { stroke: CanvasText; } .rocket__deco, .rocket-map__here { fill: CanvasText; } .rocket-map__stop.is-passed { fill: CanvasText; } .rocket-map__stop.is-here { stroke: Highlight; } .hud-ready__bar span { background: Highlight; } .tool.is-earned { border-color: Highlight; } }
 @media (forced-colors: active) {
   .hud, .hud-stats > li, .hud-rocket, .quest, .missions-box, .tools-box, .save, .tree-details, .tree-status, .tree-legend__item { border: 1px solid CanvasText; }
@@ -1030,12 +1038,13 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .ho-card { flex: 1 1 100%; margin-top: var(--space-2); border: 1px solid var(--rule-strong); border-radius: var(--radius); padding: var(--space-4) var(--space-5); color: var(--ink); background: var(--sheet); box-shadow: var(--shadow-1); font-size: var(--t-xs); display: flex; flex-direction: column; gap: var(--space-2); }
 .ho-card h3, .ho-card__title { font-size: var(--t-md); font-weight: 700; margin: 0; }
 .ho-card p { margin: 0; }
-.ho-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.ho-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-4); }
 .ho-rows li { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); align-items: baseline; }
 .ho-rows .tree-go { width: auto; max-width: 100%; flex-wrap: nowrap; }
 .ho-rows .tree-go > :not(.tree-go__arrow) { min-width: 0; }
 .ho-show, .ho-rows .tree-go { min-height: 44px; }
-.ho-row__words { flex: 1 1 14rem; min-width: 0; overflow-wrap: anywhere; }
+.ho-row__words { flex: 1 1 100%; min-width: 0; overflow-wrap: anywhere; }
+.ho-row__words .ho-line { display: block; text-wrap: pretty; }
 .ho-rows li[data-flags]:not([data-flags=""]) .tree-go { border-left: 4px solid var(--go); }
 .ho-short { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .35rem; }
 .ho-short li { overflow-wrap: anywhere; }
@@ -1049,7 +1058,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
   .ho-card.ho-card--short > #ho-close { grid-column: 2; align-self: center; }
 }
 .ho-details { border-top: 1px solid var(--rule); }
-.ho-details > summary { min-height: 44px; box-sizing: border-box; padding: .65rem 0; cursor: pointer; font-weight: 700; color: var(--ink); }
+.ho-details > summary, .tutor-more > summary { min-height: 44px; box-sizing: border-box; padding: .65rem 0; cursor: pointer; font-weight: 700; color: var(--ink); }
 .ho-details > * + * { margin-top: .45rem; }
 .ho-details h4 { font-size: var(--t-xs); margin-bottom: 0; color: var(--ink-2); }
 .ho-details .ho-copy, .ho-details p { overflow-wrap: anywhere; }
@@ -1502,7 +1511,6 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .ss-acts { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: flex-start; }
 .ss-btn { min-height: 44px; display: inline-flex; align-items: center; gap: var(--space-2); text-align: left; }
 .ss-pace { display: flex; flex-direction: column; gap: var(--space-2); padding-top: var(--space-3); border-top: 1px dashed var(--rule); min-width: 0; }
-.ss-go { min-height: 44px; }
 .ss[data-folded="true"] .ss-head { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); }
 .ss[data-folded="true"] .ss-title { font-size: var(--t-md); }
 .ss[data-folded="true"] { padding: var(--space-3) var(--space-4); }
@@ -1543,7 +1551,7 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 @media (max-width: 30rem) { .ss .btn--primary, .ss-sure .btn--primary { width: auto; } }
 @media (forced-colors: active) {
   .ss, .ss-sure, .ss-practiced { border-color: CanvasText; }
-  .ss-btn, .ss-go { border: 1px solid ButtonText; }
+  .ss-btn { border: 1px solid ButtonText; }
   .ss-sure__btn.is-picked { border: 3px solid Highlight; }
   .ss-sure__verdict[data-ok="true"] > span:first-child, .ss-sure__verdict[data-ok="true"] .ss-sure__icon { color: CanvasText; }
   .ss-sure { border-left-color: Highlight; }
@@ -2127,7 +2135,6 @@ body:has(> .page--app) { background: var(--desk); }
 .page--app .tree-legend__item { border-radius: var(--radius); background: none; }
 .page--app .tree-legend__icon { background: none !important; border-radius: 0; }
 .page--app .hud { background: none; border: 0; border-top: 1px solid var(--rule); border-radius: 0; box-shadow: none; padding: var(--space-4) 0 0; }
-.page--app .hud-main { grid-template-columns: minmax(13rem, 17rem) minmax(0, 1fr); align-items: start; }
 .page--app .hud-rocket { background: none; padding: 0; }
 .page--app .rocket { width: 4rem; }
 .page--app .hud-stats { gap: var(--space-1) var(--space-5); align-items: baseline; }
@@ -2229,7 +2236,6 @@ body:has(> .page--app) { background: var(--desk); }
   .page--app #tree-diag.diag { border-inline: 0; margin-inline: -16px; padding: var(--space-4) 16px var(--space-5); max-width: none; }
 }
 @media (forced-colors: active) { .page--app .pm-demo.is-on, .page--app .btn.pm-demo.is-on:hover:not([disabled]), .page--app .btn.pm-demo.is-on:active:not([disabled]) { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; filter: none; } .page--app .pm-demo.is-on:focus-visible { outline-color: CanvasText; } }
-@media (max-width: 30rem) { .page--app .hud-main { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 39.99rem) { #work > .gl-pop { width: auto; max-width: min(22rem, calc(100% - 32px)); } }
 .page--app :is(.eyebrow, .explore-label, .find-side__title, .own-or, .rv-worked__n, .rg-ref__group, .rg-tasks__h, .rg-credit__h) { text-transform: none; letter-spacing: 0; }
 .page--app .eyebrow:not(.masthead .eyebrow) { font-family: var(--font-body); font-weight: 400; font-size: var(--t-xs); color: var(--ink-2); }
@@ -2275,11 +2281,9 @@ body:has(> .page--app) { background: var(--desk); }
 .page--app .rg-ref__entry { border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; background: none; padding: var(--space-2) 0; }
 @media (max-width: 39.99rem) { .page--app .rg-ref__list { grid-template-columns: minmax(0, 1fr); } }
 @media (forced-colors: active) { .page--app .rg-ref__entry { border-bottom-color: CanvasText; } }
-.page--app .hud-main { grid-template-columns: auto minmax(0, 1fr); gap: var(--space-2) var(--space-5); align-items: center; }
 .page--app .hud-rocket { flex-direction: row; align-items: center; gap: var(--space-3); max-width: 22rem; }
 .page--app .hud-rocket svg:first-child { flex: none; }
 .page--app .hud-rocket .hud-rocket__next, .page--app .hud-rocket .rocket-map, .page--app .hud-rocket--empty .hud-rocket__words { display: none; }
-.page--app .hud-side { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-5); }
 .page--app .hud-next { order: 0; border-top: 0; padding-top: 0; }
 .page--app .hud-stats { flex: 0 1 auto; }
 .page--app .hud-stats strong { font-size: var(--t-lg); }
@@ -2287,24 +2291,17 @@ body:has(> .page--app) { background: var(--desk); }
 .page--app .hud-ready { flex: 1 1 100%; }
 .page--app .hud-ready--count { flex: 0 1 auto; }
 .page--app .hud-ready--count .hud-ready__note { display: none; }
-@media (max-width: 30rem) { .page--app .hud-main { grid-template-columns: minmax(0, 1fr); } .page--app .hud-side { flex-direction: column; } }
-.page--app .game-row--today { display: block; margin-top: calc(-1 * var(--space-3)); }
-.page--app .game-row--today .quest { border-top: 0; padding: 0 0 var(--space-3); flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); }
-.page--app .game-row--today .quest h3 { font-size: var(--t-md); font-weight: 700; }
-.page--app .game-row--today .quest h3::after { content: ':'; content: ':' / ''; }
-.page--app .game-row--today .quest-list { margin: 0; padding: 0; list-style: none; }
-.page--app .game-row--today .quest-list li { display: inline; }
-.page--app .game-row--today .quest .quest-mark, .page--app .quest-note--reward { display: none; }
-.page--app .game-row--today .quest-list li.is-done { color: var(--ok); }
+.page--app .quest-note--reward { display: none; }
 .te-student .te-card .te-mission--locked { display: none; }
 .page--app .save { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
 .page--app .save h3 { font-size: var(--t-md); }
 .page--app .save > p:not(.save-note) { font-size: var(--t-xs); color: var(--ink-2); margin: 0; }
 .page--app #tree-diag.diag:not(:has(.qc-head, .diag-answer)) { background: none; border: 0; border-top: 1px solid var(--rule); padding: var(--space-3) 0; margin: 0; max-width: none; }
 .page--app #tree-diag.diag:not(:has(.qc-head, .diag-answer)) h3 { font-size: var(--t-lg); border-left: 0; padding-left: 0; }
-.page--app .game-row--today .quest h3 { display: block; }
 .te-student .te-badge--quest { background: none; border: 0; padding: 0; font-weight: 600; color: var(--ink-2); }
 .te-student .te-badge--quest svg, .te-student .te-badge--quest .te-ico { display: none; }
+.page--app .boot-msg { width: 100%; max-width: 46rem; margin-inline: auto; }
+@media (min-width: 40rem) { .page--app .boot-msg .btn { align-self: flex-start; justify-self: start; } }
 .page--app .ss-opt, .page--app .pr-save { margin: 0; }
 #work:has(#feedback-body > .verdict--ok):not(:has(#lines.is-stale)) > .check-row .check-hint { display: none; }
 .page--app :is(.hint-tag, .ex-tag, .story-tag, .example-note, .row-badge, .look-box__note, .pm-of, .found__title, .exm-level,
@@ -3038,7 +3035,7 @@ html:has(.te-page) { scrollbar-gutter: stable; }
 .te-results { display: flex; flex-direction: column; gap: .35rem; }
 .te-results:empty { display: none; }
 .te-results__line { font-size: var(--t-sm); }
-.te-results__list summary { cursor: pointer; font-weight: 700; color: var(--go); width: max-content; max-width: 100%; }
+.te-results__list summary { cursor: pointer; font-weight: 700; color: var(--go); width: max-content; max-width: 100%; min-height: 44px; box-sizing: border-box; padding: .65rem 0; }
 .te-chiplist { list-style: none; margin: .3rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .3rem; }
 .te-plain { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: .25rem; font-size: var(--t-xs); }
 .te-link { display: inline-flex; align-items: center; gap: .3rem; text-align: left; border: 1px solid var(--rule); border-left: 4px solid var(--rc, var(--rule)); background: var(--sheet); border-radius: 8px; padding: .25rem .5rem; font-size: var(--t-xs); cursor: pointer; min-height: 2rem; max-width: 100%; overflow-wrap: anywhere; }
@@ -4152,6 +4149,10 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
       // The closed card (the short card a student shows a teacher; handoff().short): at most five items. Everything else
       // (one row per skill, the full check-up row, the line to copy) sits under "Details", which starts closed.
       short: {
+        // the first line of item 1, "Started, not finished: n" with the mistake that came up on the most of them (Step
+        // Q15; show: false leaves it off the card and out of the card code). An id in `last` is named only when no other
+        // mistake came up on those problems ("other": a slip the checker could not name)
+        unfinished: { show: true, last: ['other'] },
         // item 4, "mistakes that came up twice or more": a mistake id that came up `times` or more this visit (every
         // skill together); at most `show` are named, most often first; an id in `skip` is never listed (two slips the
         // checker could not name are not one mistake)
@@ -4636,6 +4637,9 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
   //     recheck: [skillId]                                        skills to put on "Recheck on paper another day" whatever their
   //              record says ("Today's session": its target skill, first seen in the app today or not); ids in the
   //              catalog only, each once, in front of the skills done today
+  //     unfinished: [{ skill, mistakes: [ids] }]                  the problems checked this visit and not finished, in the order
+  //              the student came to them: the problem's main skill and the mistakes that came up on it, most often first
+  //              (Step Q15; shortCard below; a row counts the ones of its skill as `unfinished`, only when there is one)
   //   A row: { id, alone, helped, flagged, mistakes: [{ id, n, alone }], deepest (0..rungs: the deepest hint rung asked),
   //   fulls (full solutions shown), flags: [codes], suggest: code, and on a node named this visit (Part B) named: { match,
   //   close, different, notsure, score, pairs: [{ picked, move, seen }] } }. Flags: 'stuck' (the record's stuck mark, set by the
@@ -4736,6 +4740,9 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
       // "answer only" (build step 2): of the problems finished alone, how many had only the answer line (only when some did)
       var aoN = r && r.answerOnly instanceof Array ? r.answerOnly.filter(function (key) { return has(r.clean, key); }).length : 0;
       if (aoN) rows[rows.length - 1].answerOnly = aoN;
+      // Step Q15: problems of this skill started and not finished (only when there is one)
+      var ufN = (X.unfinished instanceof Array ? X.unfinished : []).filter(function (u) { return u && u.skill === id; }).length;
+      if (ufN) rows[rows.length - 1].unfinished = ufN;
       // naming the skills (Part B): "Named it: matched / close / different / not sure", and each different pick as ids
       // (the skill picked, the move and skill the checker saw); only on a node named this visit
       if (r && r.named) rows[rows.length - 1].named = { match: r.named.match, close: r.named.close, different: r.named.different, notsure: r.named.notsure, score: namedScore(r.named), pairs: copy(r.named.pairs) };
@@ -4752,13 +4759,17 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
     for (i = 0; i < rows.length; i++) if ((has(rows[i].flags, 'same-mistake') || has(rows[i].flags, 'unnamed-repeat')) && !has(asked, rows[i].id)) asked.push(rows[i].id);
     if (asked.length) recheck = asked.concat(recheck.filter(function (x) { return !has(asked, x); }));
     var checkup = checkupRow(cat, state, X.checkup, H, recheck);
-    return { rows: rows, recheck: recheck, totals: totals, checkup: checkup, short: shortCard(cat, H, rows, recheck, totals, checkup, X.exit) };
+    return { rows: rows, recheck: recheck, totals: totals, checkup: checkup, short: shortCard(cat, H, rows, recheck, totals, checkup, X.exit, X.unfinished) };
   }
   // The closed card (Reviewer 5, point B: "the hand-off card stays short"): the at most five items a teacher reads first,
   // as plain data. The page puts everything else (the rows, the full check-up row, the line to copy) under "Details".
-  //   short: { totals, exit, focus, repeats, repeatsMore, recheck, recheckMore, items }
+  //   short: { totals, unfinished, exit, focus, repeats, repeatsMore, recheck, recheckMore, items }
   //   1 totals   { alone, helped, answerOnly }: problems finished alone and with help (always shown); answerOnly: of
   //              the alone ones, those whose only line was the answer (build step 2)
+  //     unfinished  null, or { n, mistake }: how many problems were started and not finished (extra.unfinished), and the
+  //              mistake that came up on the most of them (null when none came up). It is the first line of item 1, over
+  //              the totals, so the card keeps to five items (Step Q15). On a tie, the one of the problem worked on last;
+  //              an id in short.unfinished.last ("other") only when no other mistake came up.
   //   2 exit     the exit question's result, or null. "Today's session" (src/session.js teacherSummary().exit) passes
   //              extra.exit = { id: the session's target skill, ok: true | false, as first checked } and it comes back
   //              here as { id, ok }; anything else (no id in the catalog, no true / false) is null.
@@ -4769,7 +4780,28 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
   //              together, most often first, at most .show of them (repeatsMore counts the rest; an id in .skip never)
   //   5 recheck  the first short.recheck.show ids of `recheck` (recheckMore counts the rest; always shown, "none yet")
   //   items      how many of the five the closed card shows: totals and recheck always, the others when they hold something
-  function shortCard(cat, H, rows, recheck, totals, checkup, exit) {
+  function unfinishedOf(list, U) {
+    var on = {}, order = [], last = U.last instanceof Array ? U.last : [], best = null, n = 0, i;
+    if (U.show === false || !(list instanceof Array)) return null;
+    for (i = 0; i < list.length; i++) {
+      if (!list[i]) continue;
+      n++;
+      (list[i].mistakes instanceof Array ? list[i].mistakes : []).forEach(function (id, k) {
+        if (typeof id !== 'string') return;
+        if (!on[id]) { on[id] = { id: id, n: 0 }; order.push(id); }
+        on[id].n++; on[id].at = i; on[id].place = k;   // the last problem it came up on, and its place there (0: most often)
+      });
+    }
+    if (!n) return null;
+    order.forEach(function (id) {
+      var a = on[id];
+      if (!best) { best = a; return; }
+      var la = has(last, a.id), lb = has(last, best.id);
+      if (la !== lb ? lb : a.n !== best.n ? a.n > best.n : a.at !== best.at ? a.at > best.at : a.place < best.place) best = a;
+    });
+    return { n: n, mistake: best ? best.id : null };
+  }
+  function shortCard(cat, H, rows, recheck, totals, checkup, exit, unfinished) {
     var S = H.short || {}, RM = S.repeatMistake || {}, RC = S.recheck || {}, skip = RM.skip instanceof Array ? RM.skip : [];
     var cap = function (list, n) { return typeof n === 'number' && n >= 0 ? list.slice(0, n) : list.slice(); };
     var focus = null, byId = {}, order = [], repeats = [], i, j;
@@ -4795,7 +4827,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
     repeats = repeats.sort(function (a, b) { return (b.item.n - a.item.n) || (a.idx - b.idx); }).map(function (x) { return x.item; });
     var shownRepeats = cap(repeats, RM.show), shownRecheck = cap(recheck, RC.show);
     var ex = exit && typeof exit.id === 'string' && cat.byId[exit.id] && typeof exit.ok === 'boolean' ? { id: exit.id, ok: exit.ok } : null;
-    return { totals: { alone: totals.alone, helped: totals.helped, answerOnly: totals.answerOnly || 0 }, exit: ex, focus: focus,
+    return { totals: { alone: totals.alone, helped: totals.helped, answerOnly: totals.answerOnly || 0 }, unfinished: unfinishedOf(unfinished, S.unfinished || {}), exit: ex, focus: focus,
       repeats: shownRepeats, repeatsMore: repeats.length - shownRepeats.length,
       recheck: shownRecheck, recheckMore: recheck.length - shownRecheck.length,
       items: 2 + (ex ? 1 : 0) + (focus ? 1 : 0) + (shownRepeats.length ? 1 : 0) };
