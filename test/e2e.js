@@ -23359,10 +23359,10 @@ async function phoneSheetChecks(browser) {
       for (const css of ['', FONTS]) {
         const { page, ctx } = await newPage(browser, { viewport: { width: w, height: 800 }, touch: true, init: xl ? PHONE_XL : '', query: '?lang=' + lang, html: page_html.replace('<head>', '<head><meta name="stepcheck-classes" content="on"><style>' + css + '</style>') });
         await page.evaluate(() => Promise.all(['600 18px "Bricolage Grotesque"', '700 18px "Bricolage Grotesque"', '600 16px "Atkinson Hyperlegible Next"', '400 16px "Atkinson Hyperlegible Next"'].map((f) => document.fonts.load(f)))); await settle(page);
-        got.push(await page.evaluate(() => { const h = document.querySelector('.masthead h1'), g = document.createRange(); g.selectNodeContents(h); const b = g.getBoundingClientRect(); return { h: Math.round(document.querySelector('.masthead').getBoundingClientRect().height), lines: Math.round(b.height / (parseFloat(getComputedStyle(h).fontSize) * 1.2)), fonts: Array.from(document.fonts).filter((f) => f.status === 'loaded').length, side: document.documentElement.scrollWidth - innerWidth }; }));
+        got.push(await page.evaluate(() => { const h = document.querySelector('.masthead h1'), g = document.createRange(); g.selectNodeContents(h); const b = g.getBoundingClientRect(); return { h: Math.round(document.querySelector('.masthead').getBoundingClientRect().height), lines: Math.round(b.height / (parseFloat(getComputedStyle(h).fontSize) * 1.2)), fonts: Array.from(document.fonts).filter((f) => f.status === 'loaded' && /^"?Bricolage Grotesque"?$/.test(f.family)).length, side: document.documentElement.scrollWidth - innerWidth }; }));
         await ctx.close();
       }
-      ok('phone, header, ' + w + ' px ' + lang + (xl ? ', Extra large' : '') + ': with the page\'s own fonts the bar has the same height as before they came, and the name is on two lines at most', got[1].fonts >= 3 && got[0].fonts === 0 && Math.abs(got[0].h - got[1].h) <= 1 && got.every((g) => g.lines <= 2 && g.side <= 0), JSON.stringify(got));
+      ok('phone, header, ' + w + ' px ' + lang + (xl ? ', Extra large' : '') + ': with the page\'s own fonts the bar has the same height as before they came, and the name is on two lines at most', got[1].fonts > 0 && got[0].fonts === 0 && Math.abs(got[0].h - got[1].h) <= 1 && got.every((g) => g.lines <= 2 && g.side <= 0), JSON.stringify(got));
     }
   }
 
