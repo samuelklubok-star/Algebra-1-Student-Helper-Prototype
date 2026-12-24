@@ -1606,7 +1606,7 @@ this one describes the layout at more length, file by file. If they disagree, th
   the question is asking"; the quick check-up and word problems only, a plain equation stays as it is): `src/asking.js`
   (UMD `window.StepCheckAsking`, plain ES5, after `src/steps.js`; reads the engine, `src/strings.js`, `src/steps.js` and
   the `asking` section of `src/steps-config.js`, the one place for its switches and numbers: `on`, `where` ('checkup',
-  'word'), `skipKinds` (interpret, classify: already a pick), `ownWords` (`minChars` 3, `maxChars`), `pick` (`tries` 2),
+  'word'), `skipKinds` (interpret, classify: already a pick), `ownWords` (`minChars` 3, `maxChars`, `skipBoth`: step Q6), `pick` (`tries` 2),
   `findLine`, `proof` (`minSteps` 1); `on: false` is the page as it was). In the quick check-up and its region checks a
   plain question skips own words and the pick (the owner's choice of December 19, 2026, to keep the check-up short, the
   minutes unchanged): `plainCheckup(P, cfg, { story })` is true when its engine kind is in `checkupPlain` ('expr',

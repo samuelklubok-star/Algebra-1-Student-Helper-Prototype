@@ -97,9 +97,10 @@ be taken again (it only adds done skills), for example when a save code is lost.
 quick check-up lost its two steps and its step proof, so it does not feel like a test (below). A word problem (and, as
 first built, a quick check-up question) starts with
 the question itself: the student says in a few words what it wants ("In your own words", never graded, with a quiet
-**Skip** that skips both steps), then picks what the answer will be from three choices ("What is it asking?": the right one comes from the
-math engine's reading of the problem, the other two are misreadings of the same problem; a miss gets one hint and one
-more try, then the right one is shown). The work then opens with the student's words and **Find: …** over it. In the
+**Skip** that skips both steps), then picks what the answer will be from three choices ("What is it asking?": the
+right one comes from the math engine's reading of the problem, the other two are misreadings of the same problem; a
+miss gets one hint and one more try, then the right one is shown). A story whose line 1 is done for the student has
+neither step. The work then opens with the student's words and **Find: …** over it. In the
 check-up a right answer counts only with one step of the student's own before it (a one-line question needs only the
 answer); the answer alone is asked once for a step. To keep the check-up short (the owner's choice of December 19,
 2026), a plain check-up question (a Simplify, an Evaluate, a Factor, one equation or inequality to solve) skips the
@@ -211,8 +212,8 @@ answer?" beside Check (picking is up to the student) and no hints, examples, pic
 its first Check, which decides and stays as first checked. **I'd like hints** brings the help back; with lines typed it
 is that first Check. The closing screen shows what was practiced and one sentence about the last problem, never a
 count. After **Done for today** the card says the session is done and to come back tomorrow, over a clean sheet, with a
-quiet **Do one more session**. **Stop for now** keeps the place for the visit. Session problems count toward progress, XP and
-class totals exactly like the same problems outside a session. The **Quick review** asks a few typed final answers on
+quiet **Do one more session**. **Stop for now** keeps the place for the visit. Session problems count toward progress,
+XP and class totals exactly like the same problems outside a session. The **Quick review** asks a few typed final answers on
 skills finished before (in practice after a save code from an earlier day is loaded: as the session's first step, or
 as a card beside the code): "Still got it." makes the skill fresh today and earns 2 XP; a miss shows the worked lines
 with their move names, marks the skill "ready for a refresh" and brings one more problem of it back at the end. Done

@@ -206,6 +206,8 @@ This flow stops before the session's last screen (`6-session-closing.yml`). A st
 heading **You finished today’s session**, one sentence about the last question, **What you just practiced** with the
 skill as a button and how many of its problems are solved on your own, **Your save code** with the button
 **Save my progress**, then **Card for your teacher** and **Done for today**. No XP number and no streak is read there.
+After **Done for today** you land on one sentence at the top of the Practice tab, **You finished today’s session. Come
+back tomorrow for the next one.**, and the button after it is **Do one more session**.
 
 ### Flow 7: a Regents-format question (4 minutes)
 
