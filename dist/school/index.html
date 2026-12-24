@@ -29175,6 +29175,11 @@ StepCheckBoot.add("printpack.js", (function () {
     return a;
   }
 
+  function oldestFirst(list, later) {
+    return list.map(function (p, i) { return { p: p, at: Number(later[p.id]) || 0, i: i }; })
+      .sort(function (a, b) { return a.at - b.at || a.i - b.i; }).map(function (x) { return x.p; });
+  }
+
   function printable(p, opts, c) {
     if (!p || !p.solution || !p.solution.length || p.warmOnly) return false;
     var kind = opts && opts.kindOf ? opts.kindOf(p) : null;
@@ -29189,7 +29194,7 @@ StepCheckBoot.add("printpack.js", (function () {
       var fresh = own.filter(function (p) { return !avoid[p.id] && !later[p.id]; }), seen = own.filter(function (p) { return avoid[p.id]; });
       var again = own.filter(function (p) { return !avoid[p.id] && later[p.id]; });
       var pool = shuffle(fresh.filter(function (p) { return p.pool; }), rand), hand = shuffle(fresh.filter(function (p) { return !p.pool; }), rand);
-      var ids = pool.concat(hand, shuffle(again, rand), shuffle(seen, rand)).slice(0, n).map(function (p) { used[p.id] = true; return p.id; });
+      var ids = pool.concat(hand, oldestFirst(shuffle(again, rand), later), shuffle(seen, rand)).slice(0, n).map(function (p) { used[p.id] = true; return p.id; });
       if (ids.length) out.push({ skill: id, ids: ids, seen: ids.filter(function (x) { return avoid[x]; }).length });
     });
     return out;
@@ -29224,12 +29229,12 @@ StepCheckBoot.add("printpack.js", (function () {
         return p.skills && p.skills[0] === id && !avoid[p.id] && printable(p, o, c) && fitsHalf(p, e);
       });
       if (!mine.length) return;
-      var order = function (list) {
-        return shuffle(list.filter(function (p) { return p.pool; }), rand).concat(shuffle(list.filter(function (p) { return !p.pool; }), rand))
-          .map(function (p) { return { skill: id, id: p.id }; });
+      var order = function (list, printed) {
+        var all = shuffle(list.filter(function (p) { return p.pool; }), rand).concat(shuffle(list.filter(function (p) { return !p.pool; }), rand));
+        return (printed ? oldestFirst(all, later) : all).map(function (p) { return { skill: id, id: p.id }; });
       };
       fresh.push(order(mine.filter(function (p) { return !later[p.id]; })));
-      again.push(order(mine.filter(function (p) { return later[p.id]; })));
+      again.push(order(mine.filter(function (p) { return later[p.id]; }), true));
     });
     var out = turns(fresh.slice(0, e.maxSkills), e.problems);
     if (out.length < e.problems) out = out.concat(turns(again.slice(0, e.maxSkills), e.problems - out.length));
@@ -46708,7 +46713,7 @@ StepCheckBoot.add("app.js", (function () {
     if (!QCG.on) {
       QCG.on = true;
       document.addEventListener('keydown', function (e) {
-        if (e.repeat && (e.key === 'Enter' || e.key === ' ') && qcFresh() && $('tree-diag').contains(e.target)) e.preventDefault();
+        if (e.repeat && (e.key === 'Enter' || e.key === ' ') && $('tree-diag').contains(e.target) && (qcFresh() || (e.target.closest && e.target.closest('button, a, summary')))) e.preventDefault();
       }, true);
       document.addEventListener('pointerdown', function (e) { QCG.x = e.clientX; QCG.y = e.clientY; }, true);
       document.addEventListener('pointermove', function (e) {
@@ -53267,7 +53272,7 @@ StepCheckBoot.add("app.js", (function () {
     var LKS = window.StepCheckLinks;
     return !!(text && LKS && LKS.typedCheck(text, function (tx) { return S.analyzeProblem(tx); }, window.StepCheckStepsConfig && window.StepCheckStepsConfig.links).ok);
   }
-  var PRN = { seen: {}, last: null, kinds: {}, findN: 0, findPlan: null, printed: {}, kept: {} };
+  var PRN = { seen: {}, last: null, kinds: {}, findN: 0, findPlan: null, printed: {}, nth: 0, kept: {} };
   function prnConfig() { var c = window.StepCheckStepsConfig; return (c && c.print) || null; }
   function prnKind(p) {
     if (p.id && Object.prototype.hasOwnProperty.call(PRN.kinds, p.id)) return PRN.kinds[p.id];
@@ -53322,7 +53327,8 @@ StepCheckBoot.add("app.js", (function () {
     if (old) old.parentNode.removeChild(old);
     document.body.appendChild(sheet);
     PRN.last = { count: n, key: !!key, kind: kind };
-    Array.prototype.forEach.call(sheet.querySelectorAll('[data-id]'), function (el) { PRN.printed[el.getAttribute('data-id')] = true; });
+    PRN.nth++;
+    Array.prototype.forEach.call(sheet.querySelectorAll('[data-id]'), function (el) { PRN.printed[el.getAttribute('data-id')] = PRN.nth; });
     var root = document.documentElement;
     root.classList.add('is-printing');
     var done = function () { root.classList.remove('is-printing'); window.removeEventListener('afterprint', done); };

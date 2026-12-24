@@ -1233,7 +1233,7 @@ this one describes the layout at more length, file by file. If they disagree, th
   this visit, from what the page already keeps (`warmAvoid`: `rvUsed()`, so the check-ups' and unlock checks' questions,
   the Quick review's questions and the worked lines or answers it showed, the problems solved, `FMS.seen`, and "Today's
   session"'s problems and review questions; `PRN.seen`; every `state.session.warmSeen` "problem:" id; `ssPlanKeys()`);
-  `PRN.printed` (the ids put on any sheet this visit, read from the sheet's `[data-id]` in `prnOut`) is every picker's
+  `PRN.printed` (the ids put on any sheet this visit, each with the number of its last sheet: the oldest come back first, step Q2, read from the sheet's `[data-id]` in `prnOut`) is every picker's
   `later`, so a ticket and a worksheet printed one after the other share no problem while others are left. The skills
   (`prnPracticed`): the hand-off card's rows, the main skill of the problem opened last first (`PRN.seen` keeps the
   order of opening), else the open problem's main skill. `prnExit` draws the ticket twice on one page (`.print-exit`,

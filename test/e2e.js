@@ -15675,7 +15675,7 @@ async function printMoreChecks(browser) {
       await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
     }
     ok('print more, ' + c.lang + ' stories (' + byId[c.id].skills[0] + '): three tickets of stories, each copy in its half at Letter and A4 width, every room to write at least 0.5 in, one page each (' + c.format + ' PDF)',
-      stories.every(Boolean) && new Set(drawn).size === 3 && fits.every(fitsPaper) && pages.every((n) => n === 1), JSON.stringify({ stories, pages, fits: fits.map((f) => f.map((x) => x.copies.map((y) => y.h + (y.over ? ' cut off' : '') + ':' + y.work.join('/')))) }));
+      stories.every(Boolean) && drawn.every((d, k) => !k || d.split(',').sort().join() !== drawn[k - 1].split(',').sort().join()) && fits.every(fitsPaper) && pages.every((n) => n === 1), JSON.stringify({ stories, pages, drawn, fits: fits.map((f) => f.map((x) => x.copies.map((y) => y.h + (y.over ? ' cut off' : '') + ':' + y.work.join('/')))) }));
     ok('print more, ' + c.lang + ' stories: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
@@ -32953,7 +32953,9 @@ async function trailChecks(browser) {
 // The rest of `trail`, by itself with E2E_ONLY=shipped: the page as a student gets it, from the opening card on.
 async function shippedChecks(browser) {
   const STR = require('../src/strings.js'), byId = Object.fromEntries(require('../src/problems.js').problems.map((p) => [p.id, p]));
-  const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  // (two frames, and the end of the short pause after a press, step R8's modeTurn: while no control takes the pointer, what
+  // lies under a point of the window is not the button that is drawn there)
+  const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))).then(() => page.waitForFunction(() => !document.documentElement.classList.contains('is-turning')));
   const VPS = [{ width: 1366, height: 768 }, { width: 390, height: 844 }];
   const branches = (list) => '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckTreeConfig"); let c; Object.defineProperty(window, "StepCheckTreeConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { v.diagnostic.quick.branches = ' + JSON.stringify(list) + '; if (prev && prev.set) prev.set(v); else c = v; } }); })();';
   // ---- F. The page exactly as it ships (after R6's review: every check above opens the session with the asking steps
@@ -33115,6 +33117,15 @@ async function shippedChecks(browser) {
     await K.page.keyboard.up('Enter');
     const k1 = await look(K.page);
     ok(N + ': a key held down on "' + STR.en['qc-can'] + '" answers one card', k1.kind === 'card' && k1.card === 2, JSON.stringify(k1));
+    // (held past the guard's 400 ms too: a slow hand, or a slow computer, must not answer the next card)
+    await K.page.focus('#qc-can'); await K.page.waitForTimeout(500);
+    await K.page.keyboard.down('Enter'); await K.page.waitForSelector('#qc-answer'); await K.page.waitForTimeout(500);
+    const asked = () => K.page.evaluate(() => document.getElementById('tree-diag').textContent), t1 = await asked(), q1 = await look(K.page);
+    await K.page.evaluate(() => { document.getElementById('qc-notsure-yet').focus(); });
+    for (let k = 0; k < 4; k++) { await K.page.keyboard.down('Enter'); await K.page.waitForTimeout(40); }
+    await K.page.keyboard.up('Enter');
+    const q2 = await look(K.page), t2 = await asked();
+    ok(N + ': ... however long it is held: the question it opened is still there, not answered', q1.kind === 'question' && q2.kind === 'question' && t2 === t1, JSON.stringify([t1.slice(0, 200), t2.slice(0, 200)]));
     await K.ctx.close();
   }
   for (const vp of VPS) for (const lang of ['en', 'es']) {

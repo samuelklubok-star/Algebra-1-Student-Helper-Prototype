@@ -400,3 +400,4 @@ Decided in the brief, for the steps still to come (each takes effect when its st
 - **Q2, on a session's last question "How sure are you" and Check my work are pinned together on a computer.** With five lines or more they were under the window.
 - **Q2, the last problem of a teacher's link has no Next, so the focus goes to "That was the last problem from your teacher."**
 - **Q2, "One quick question: why do these go together?" on the like-terms path stays on the screen.** The step names only the naming and the explaining.
+- **Q2, two older faults fixed on the way.** In the check-up a key held down for more than 0.4 seconds could answer the next card before it was read: a held key is one press now. And "New problems" on an exit ticket could print the ticket it had just printed, when few problems of the skill fit on half a page: the problems printed longest ago come first now.
