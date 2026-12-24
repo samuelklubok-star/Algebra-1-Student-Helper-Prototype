@@ -1537,8 +1537,9 @@ this one describes the layout at more length, file by file. If they disagree, th
   the tree's "You are here"; `leastFresh()` (the quest's refresh) prefers the unit's least fresh done skill. In 'route'
   and 'none' one line says why (`paceWords`, `paceLine`, class `unit-pace`, never `.ss-pace`, the session's "change of
   pace" box): `#ss-unit` under the Practice session card's note (and in the start button's `aria-describedby`),
-  `#ss-tree-unit` on the world map's session box, and `#hud-unit` under "Next on your path" when no session is offered;
-  never while a session runs. The words: 'route' "Your class is on {unit}. This skill comes first." (the skill named just
+  `#ss-tree-unit` on the world map's session box, `#qc-unit` on the check-up's done screen (under `#qc-why`, in `#qc-go`'s
+  description) and `#ss-learn-unit` on the lesson (step Q6), and `#hud-unit` under "Next on your path" when no session is offered;
+  not on the session's other steps. The words: 'route' "Your class is on {unit}. This skill comes first." (the skill named just
   above is one of the route's), 'none' "You are done with {unit} for now, so this skill comes next."; the unit is named
   without its grade band (`paceName`: "Ground work"). The tree tab's first mount opens on `#branch-<unit>` only when the
   student can practice a skill of the unit now and "You are here" is in it (`paceOpensRegion`, `treeMount`; `treeStateFns`
@@ -1605,7 +1606,7 @@ this one describes the layout at more length, file by file. If they disagree, th
   the question is asking"; the quick check-up and word problems only, a plain equation stays as it is): `src/asking.js`
   (UMD `window.StepCheckAsking`, plain ES5, after `src/steps.js`; reads the engine, `src/strings.js`, `src/steps.js` and
   the `asking` section of `src/steps-config.js`, the one place for its switches and numbers: `on`, `where` ('checkup',
-  'word'), `skipKinds` (interpret, classify: already a pick), `ownWords` (`minChars` 3, `maxChars`), `pick` (`tries` 2),
+  'word'), `skipKinds` (interpret, classify: already a pick), `ownWords` (`minChars` 3, `maxChars`, `skipBoth`: step Q6), `pick` (`tries` 2),
   `findLine`, `proof` (`minSteps` 1); `on: false` is the page as it was). In the quick check-up and its region checks a
   plain question skips own words and the pick (the owner's choice of December 19, 2026, to keep the check-up short, the
   minutes unchanged): `plainCheckup(P, cfg, { story })` is true when its engine kind is in `checkupPlain` ('expr',
@@ -1859,6 +1860,24 @@ this one describes the layout at more length, file by file. If they disagree, th
   say "Your starting point" (`qc-tag`, `qc-start-here`; `tx-tier-0` keeps "Start here"). Words: `ss-` keys. Memory
   only; nothing is stored or sent. Tested by `test/session.js` (in `npm test`, about 7 seconds) and `test/e2e.js`
   (4zb, `E2E_ONLY=session`).
+- Step Q6, the session's steps say true things and ask less. (1) Line 1 done for the student brings no asking steps
+  (`asking.whenGiven` false; `src/asking.js` `firstStage` / `nextStage`, `askFresh`'s `given`; the "Find: …" line stays),
+  one Skip skips both (`asking.ownWords.skipBoth`), and the feedback box is empty while they show (`quietReady` asks
+  `askHold`); `askRender` draws the feedback and the step's notes again when the sheet opens. A story is still a skill's
+  Finish problem when it has no plain one (`session.plainFirst`). `teacherSummary` says 'given' ("not asked (line 1 was
+  done by the app)") and 'skipped', out of the count. (2) `session.exit.ask` is 'optional': the first Check of the last
+  question counts with "How sure are you?" blank. `ssExitSkip` ("I'd like hints") over typed lines sends the engine's
+  verdict with `exit-skip` and runs that Check (`ssExitRan`, shared with `ssExitCheck`); with nothing typed the result is
+  "not yet (the student asked for hints first)"; "Write your work first …" goes once something is written
+  (`ssExitTyped`). (3) `SSN.doneDay` (memory only; the day a session was finished, dropped
+  when a code from another visit is loaded) and `ssDoneToday()`: the strip and the tree's box say `ss-done-today` with an
+  outlined "Do one more session" (`ss-more`, `ssStartWords`; never in `LOOK_START`'s filling), no "Not today", stops,
+  pips or pace line; `ssCleanSheet` puts a fresh plain problem of the "You are here" skill on empty lines, and
+  `ssClose` lands at the page's top with the focus on `#ss-note`. (4) `ssDrawLearn` starts with the skill's name
+  (`h3#ss-learn-skill`, the step title's description; "The idea" and "An example" are h4). (5) `paceLine` on the
+  check-up's done screen and the lesson. Tests: `test/session.js`, `test/asking.js`, and in `test/e2e.js`
+  `sessionTruthChecks` (in `E2E_ONLY=session`: whole sessions with no opt-outs; every button and line a session note
+  names is on the page while the note is), with checks in `asking`, `learn` and `pacing`.
 - The Learn lines (ideas step 8): `data/learn.json` holds, for every skill, 2 or 3 short lines in English and Spanish
   that explain the idea of the skill before its worked example (`skills: { id: { en: [...], es: [...] } }`, the
   writers' rules in its `about`: at most 12 words a line, a piece of math counting as one, one sentence, grade 6, no
@@ -2083,7 +2102,7 @@ this one describes the layout at more length, file by file. If they disagree, th
   the same solves inside and outside a session giving the same save code, XP, teacher rows and five-field class
   messages, Spanish, 320 px, dark, forced colors, nothing stored or sent).
 - `test/aria/`, screen readers (six improvements, Part 4, item 7b; `test/e2e.js` section 4ac, `E2E_ONLY=aria`, about 15
-  seconds): 29 YAML files (step Q2 added `1-solved-more`, the box "More for this problem" opened; step Q1 added `1-so-far`, the empty next line after "So far, so good"; step R5 added `1-solved`, the solved band, and `6-session-closing`; step R6 the notes at the top of a session's sheet, `6-session-practice-note` and `6-session-one-more-notes`; step R7 added `3-you-are-here`, the strip over the map, and recorded flow 3 again), one per snapshot, named for its flow (1 type a problem and check it, 2 the hint ladder, 3 the
+  seconds): 31 YAML files (step Q6 added `6-session-learn`, the lesson with its skill's name first, and `6-session-done-today`, the card after "Done for today"; step Q2 added `1-solved-more`, the box "More for this problem" opened; step Q1 added `1-so-far`, the empty next line after "So far, so good"; step R5 added `1-solved`, the solved band, and `6-session-closing`; step R6 the notes at the top of a session's sheet, `6-session-practice-note` and `6-session-one-more-notes`; step R7 added `3-you-are-here`, the strip over the map, and recorded flow 3 again), one per snapshot, named for its flow (1 type a problem and check it, 2 the hint ladder, 3 the
   tree's world map and one region, 4 a quick check-up card and its question, 5 "Find the mistake", 6 "Today's
   session", 7 a Regents-format question, 8 the teacher's card). Each is `locator.ariaSnapshot()` of the smallest region
   that holds the flow (plain Playwright; no `@playwright/test`), on a page with a fixed run of random numbers and a

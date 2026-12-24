@@ -2220,6 +2220,11 @@ a { color: var(--go-ink); }
 .page--app #ss-box:not([data-mode="run"]) .ss-stops { grid-column: 2; grid-row: 1 / 3; }
 .page--app #ss-box:not([data-mode="run"]) .ss-acts { grid-column: 3; grid-row: 1 / 3; display: flex; flex-wrap: nowrap; align-items: center; gap: var(--space-2); margin: 0; }
 .page--app #ss-box[data-form="strip"] :is(.ss-kicker, .ss-pips) { display: none; }
+.page--app :is(#ss-box:not([data-mode="run"]), .you .ss--tree) .ss-note--done { order: 0; display: flex; align-items: flex-start; gap: var(--space-2); font-size: var(--t-sm); color: var(--ink); }
+.page--app .ss-note--done.sr-only { display: block; }
+.page--app .ss-note--done > span:not(.ss-note__icon) { text-wrap: pretty; }
+.page--app .ss-note__icon { flex: none; display: inline-grid; margin-top: .15em; color: var(--ok); }
+.page--app .ss-note__icon svg { width: 1.1rem; height: 1.1rem; }
 .page--app .ss-stops { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) 0; list-style: none; margin: 0; padding: 0; font-size: var(--t-xs); font-weight: 700; color: var(--ink-2); }
 .page--app .ss-stops__stop { display: flex; align-items: center; gap: var(--space-2); white-space: nowrap; }
 .page--app .ss-stops__stop:not(:last-child)::after { content: ''; width: 1.25rem; margin: 0 var(--space-2) 0 0; border-top: 2px dashed var(--rule-strong); }
@@ -2235,6 +2240,7 @@ a { color: var(--go-ink); }
   .page--app #ss-box[data-form="strip"]:not([data-mode="run"]) :is(#ss-start, #ss-keep-going) { grid-column: 2; grid-row: 1; justify-self: end; margin: 0; min-height: 44px; padding-block: 0; }
   .page--app #ss-box[data-form="strip"]:not([data-mode="run"]) #ss-not-today { grid-column: 2; grid-row: 2; justify-self: end; min-height: 44px; padding-inline: var(--space-2); }
   .page--app #ss-box[data-form="strip"]:not([data-mode="run"]) .ss-note { align-self: center; }
+  .page--app #ss-box[data-form="strip"]:not([data-mode="run"]) .ss-note--done { grid-column: 1 / -1; }
 }
 .page--app #ss-box[data-form="card"] { padding: var(--space-4) var(--space-4) var(--space-4); background: var(--sheet); border: 1px solid var(--edge); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); }
 .page--app #ss-box[data-form="card"] > .ss-head { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-2); min-height: 0; }
@@ -2719,6 +2725,8 @@ a { color: var(--go-ink); }
   .page--app.is-session #work { border-top: 0; }
 }
 .page--app .ss-stage > .ss-learn__label { margin: var(--space-1) 0 0; }
+.page--app .ss-stage > .ss-learn__skill { margin: 0; font-family: var(--font-heading); font-weight: 700; font-size: var(--t-lg); line-height: 1.2; letter-spacing: -.01em; color: var(--ink); text-wrap: balance; }
+.page--app .ss-stage > .unit-pace { margin: 0; }
 .page--app .ss-stage .ss-idea { padding-left: 1.25rem; }
 .page--app .ss-stage .ss-idea__line { font-size: var(--t-md); }
 .page--app .ss-learn__idea { display: flex; flex-direction: column; gap: var(--space-3); }
@@ -3600,7 +3608,8 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 .you__go { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-2) var(--space-3); min-width: 0; }
 .page--app .you .ss--tree { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; padding: 0; background: none; border: 0; }
 .page--app .you .ss--tree .ss-acts { margin: 0; }
-.page--app .you .ss--tree .ss-note, .you .unit-pace { order: 2; margin: 0; font-size: var(--t-xs); color: var(--ink-2); }
+.page--app .you .ss--tree .ss-note, .you .unit-pace { order: 2; margin: 0; text-wrap: pretty; font-size: var(--t-xs); color: var(--ink-2); }
+.page--app .you .ss--tree .ss-note--done { margin-bottom: var(--space-2); }
 .page--app .you :is(#ss-start-tree, #hud-practice) { width: 100%; min-height: 3rem; }
 .you__act { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 .you__checkup { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
@@ -19089,7 +19098,9 @@ StepCheckBoot.add("strings.js", (function () {
     'ss-aria': 'Today’s session',
     'ss-start': 'Start today’s session', 'ss-start-short': 'Start', 'ss-stops-aria': 'The steps of today’s session',
     'ss-intro': 'Today’s skill: {skill}. First an example, then some practice, then one more on your own.',
-    'ss-intro-short': 'Today’s skill: {skill}. The steps are listed below.',
+    'ss-intro-short': 'Today’s skill: {skill}.',
+    'ss-done-today': 'You finished today’s session. Come back tomorrow for the next one.',
+    'ss-more': 'Do one more session', 'ss-more-short': 'Do one more',
     'ss-not-today': 'Not today',
     'ss-put-away': 'Okay. Today’s session can wait.',
     'ss-step-review': 'Review',
@@ -20927,7 +20938,9 @@ StepCheckBoot.add("strings.js", (function () {
     'ss-aria': 'Sesión de hoy',
     'ss-start': 'Empezar la sesión de hoy', 'ss-start-short': 'Empezar', 'ss-stops-aria': 'Los pasos de la sesión de hoy',
     'ss-intro': 'La habilidad de hoy: {skill}. Primero un ejemplo, luego práctica y al final uno más por tu cuenta.',
-    'ss-intro-short': 'La habilidad de hoy: {skill}. Los pasos están abajo.',
+    'ss-intro-short': 'La habilidad de hoy: {skill}.',
+    'ss-done-today': 'Terminaste la sesión de hoy. Vuelve mañana para la siguiente.',
+    'ss-more': 'Hacer otra sesión', 'ss-more-short': 'Hacer otra',
     'ss-not-today': 'Hoy no',
     'ss-put-away': 'Está bien. La sesión de hoy puede esperar.',
     'ss-step-review': 'Repaso',
@@ -26371,8 +26384,8 @@ StepCheckBoot.add("steps-config.js", (function () {
     answerOnly: { minSolutionLines: 2, guessTries: 2, kinds: ['statement', 'literal', 'expr'] },
     asking: { on: true, where: ['word'], skipKinds: ['interpret', 'classify'],
       checkupPlain: ['expr', 'statement'], checkupPlainSteps: false,
-      ownWords: { on: true, minChars: 3, maxChars: 200 },
-      pick: { on: true, tries: 2 },
+      ownWords: { on: true, minChars: 3, maxChars: 200, skipBoth: true },
+      pick: { on: true, tries: 2 }, whenGiven: false,
       findLine: { on: true },
       proof: { on: false, minSteps: 1 } },
     links: { maxProblems: 10, maxSet: 12, maxSkills: 3, maxChars: 400, maxTyped: 12, maxTypedChars: 200,
@@ -26397,7 +26410,7 @@ StepCheckBoot.add("steps-config.js", (function () {
       levels: { practice: [1, 2, 2, 3], exit: 2, mixed: 2 },
       finish: { minLines: 2 },
       plainFirst: true,
-      exit: { ask: 'once', unfinishedTries: 1, guessable: 'last',
+      exit: { ask: 'optional', unfinishedTries: 1, guessable: 'last',
         hide: ['hint', 'example', 'whats-next', 'whats-next-idle', 'explore', 'picture-cards', 'coach', 'find'],
         keep: ['glossary', 'read-aloud'] },
       confidence: ['very', 'kind', 'not-very'],
@@ -28164,6 +28177,13 @@ StepCheckBoot.add("asking.js", (function () {
     return out;
   }
 
+  function firstStage(has0, cfg) {
+    var C = config(cfg);
+    if (has0.plain || (has0.given && !C.whenGiven)) return 'work';
+    return has0.words ? 'words' : has0.pick ? 'pick' : 'work';
+  }
+  function nextStage(has0, cfg) { return has0.pick && !(has0.skipped && config(cfg).ownWords.skipBoth) ? 'pick' : 'work'; }
+
   function pickInit(built, cfg) {
     var C = cfg && cfg.pick ? cfg : config(cfg);
     return { right: built.right, n: built.choices.length, tries: C.pick.tries, picks: 0, off: [], done: false, firstTry: null, shown: false, hint: false, last: null };
@@ -28211,12 +28231,13 @@ StepCheckBoot.add("asking.js", (function () {
   }
 
   var PICK_WORDS = { first: 'right first time', second: 'right on the second try', shown: 'shown after two tries', none: 'no pick (no three safe choices)',
-    plain: 'not asked (a plain question)' };
+    plain: 'not asked (a plain question)', skipped: 'skipped', given: 'not asked (line 1 was done by the app)' };
+  var NO_PICK = { none: 1, plain: 1, skipped: 1, given: 1 };
   var WORDS_WORDS = { typed: 'typed', skipped: 'skipped', off: 'not asked' };
   var PROOF_WORDS = { step: 'showed a step', asked: 'showed a step when asked', 'answer-only': 'answer only twice (counted as a miss)', single: 'one-line question (answer only is fine)' };
   function teacherSummary(rows) {
     rows = (rows || []).filter(function (r) { return !!r; });
-    var picks = rows.filter(function (r) { return r.pick && r.pick !== 'none' && r.pick !== 'plain'; }), first = picks.filter(function (r) { return r.pick === 'first'; }).length;
+    var picks = rows.filter(function (r) { return r.pick && !NO_PICK[r.pick]; }), first = picks.filter(function (r) { return r.pick === 'first'; }).length;
     return { picks: picks.length, first: first, line: picks.length ? 'Read the question: ' + first + ' of ' + picks.length + ' right first time.' : '',
       rows: rows.map(function (r) {
         return { where: r.where === 'checkup' ? 'check-up' : 'word problem', skill: r.skill || null, goal: r.goal || null,
@@ -28225,6 +28246,7 @@ StepCheckBoot.add("asking.js", (function () {
   }
 
   return { applies: applies, plainCheckup: plainCheckup, build: build, plan: plan, questionOf: questionOf, letOf: letOf, askedUnit: askedUnit, unitsOf: unitsOf,
+    firstStage: firstStage, nextStage: nextStage,
     pickInit: pickInit, pickStep: pickStep, pickView: pickView, ownWordsOk: ownWordsOk, proof: proof, teacherSummary: teacherSummary,
     fill: fill, config: config, UNITS: UNITS.map(function (u) { return u.id; }), GOALS: Object.keys(GOALS), STATS: Object.keys(STATS) };
 }));
@@ -28645,7 +28667,7 @@ StepCheckBoot.add("session.js", (function () {
         else decide(st, eff, verdict === 'right', false);
       }
     } else if (type === 'exit-skip') {
-      if (onExit(st) && !st.exit.decided) decide(st, eff, false, true);
+      if (onExit(st) && !st.exit.decided) decide(st, eff, ev.verdict === 'right', ev.verdict !== 'right' && ev.verdict !== 'not-yet');
     }
     return { state: st, effects: eff };
   }
@@ -28738,7 +28760,7 @@ StepCheckBoot.add("session.js", (function () {
   function teacherWords(sum, nameOf) {
     if (!sum || !isObj(sum.practice)) return { details: '', tutor: [] };
     var name = function (id) { var n = typeof nameOf === 'function' ? nameOf(id) : null; return n || id; };
-    var exitWords = sum.exit ? (sum.exit.ok ? 'solved on the first check' : sum.exitSkipped ? 'not yet (the student chose "Not sure yet")' : 'not yet on the first check') : sum.exitPlanned ? (sum.exitLeftOut ? 'left out' : 'not reached') : 'none';
+    var exitWords = sum.exit ? (sum.exit.ok ? 'solved on the first check' : sum.exitSkipped ? 'not yet (the student asked for hints first)' : 'not yet on the first check') : sum.exitPlanned ? (sum.exitLeftOut ? 'left out' : 'not reached') : 'none';
     var p = sum.practice, lines = [];
     var details = 'Today\'s session on ' + name(sum.target) + (sum.firstSeenToday ? ' (first seen in the app today)' : '') + ': ' +
       (sum.review && sum.review.done && sum.review.results.length ? 'review: still got it ' + sum.review.stillGotIt + ', needs a refresh ' + sum.review.needsRefresh + '; ' : '') + 'practice alone ' + p.alone + ', with help ' + p.helped +
@@ -40550,6 +40572,7 @@ StepCheckBoot.add("app.js", (function () {
     if (state.prefilled[i]) { delete state.prefilled[i]; applyStatuses(); }
     if (state.sampleShown) { state.sampleShown = false; renderProblemLine(); }
     markStale();
+    ssExitTyped(input.value);
     helpKeptSync();
     exploreSheetEdited();
     gdTypedSync();
@@ -43515,7 +43538,7 @@ StepCheckBoot.add("app.js", (function () {
     return b && b.getClientRects().length ? b : nx || b;
   }
   function quietStart() { return bandOn() && ssOnSheet() && !!state.pageCheck && !!(SSN.given && SSN.given[state.problemId]); }
-  function quietReady() { return bandOn() && !state.result && (ssExitPending() || ownWaiting() || rgDay()); }
+  function quietReady() { return bandOn() && (askHold() || (!state.result && (ssExitPending() || ownWaiting() || rgDay()))); }
   function feedbackLiveValue() { return state.liveQuiet || (exploreIsOpen() && !state.feedbackLive) ? 'off' : 'polite'; }
   function renderFeedbackBox(body) {
     var r = state.result;
@@ -46356,15 +46379,17 @@ StepCheckBoot.add("app.js", (function () {
   function askFresh(key, built, meta, opts) {
     var plain = !!(opts && opts.plain);
     var words = !plain && !!(ASKC.ownWords && ASKC.ownWords.on), pick = !plain && !!(ASKC.pick && ASKC.pick.on && built.ok);
-    return { key: key, built: built, meta: meta, stage: words ? 'words' : pick ? 'pick' : 'work', words: '', wordsOutcome: words ? null : 'off',
-      pick: pick ? ASKM.pickInit(built, ASKC) : null, plain: plain, note: '', yes: false, logged: false, proofAsked: false };
+    var given = !!(opts && opts.given), at = ASKM.firstStage({ words: words, pick: pick, plain: plain, given: given }, ASKC), off = at === 'work';
+    return { key: key, built: built, meta: meta, stage: at, words: '', wordsOutcome: words && !off ? null : 'off',
+      pick: pick && !off ? ASKM.pickInit(built, ASKC) : null, plain: plain, given: given && off, skipped: false, note: '', yes: false, logged: false, proofAsked: false };
   }
   function askWord() {
     var wp = askWordProblem(), key = wp ? problemKey() : null;
     if (!wp) { ASK.word = null; return null; }
-    if (ASK.word && ASK.word.key === key) return ASK.word;
+    var given = !!(state.prefilled && state.prefilled[0]);
+    if (ASK.word && ASK.word.key === key && !(given && ASK.word.stage !== 'work' && !ASKC.whenGiven)) return ASK.word;
     var built = ASKM.build({ text: wp.target, story: wp.story, storyEs: askStoryEs(wp), where: 'word' }, ASKC);
-    ASK.word = askFresh(key, built, { where: 'word', id: wp.id, skill: (wp.skills || [])[0] || null });
+    ASK.word = askFresh(key, built, { where: 'word', id: wp.id, skill: (wp.skills || [])[0] || null }, { given: given });
     return ASK.word;
   }
   function askHold() { var A = askWord(); return !!(A && A.stage !== 'work'); }
@@ -46382,7 +46407,7 @@ StepCheckBoot.add("app.js", (function () {
     if (!A || A.logged) return;
     A.logged = true;
     var pv = A.pick ? ASKM.pickView(A.pick) : null;
-    ASK.log.push({ where: A.meta.where, skill: A.meta.skill, goal: A.built && A.built.goal || null, words: A.wordsOutcome || 'off', pick: A.plain ? 'plain' : pv && pv.outcome ? pv.outcome : 'none', proof: proof || null });
+    ASK.log.push({ where: A.meta.where, skill: A.meta.skill, goal: A.built && A.built.goal || null, words: A.wordsOutcome || 'off', pick: A.plain ? 'plain' : A.given ? 'given' : A.skipped ? 'skipped' : pv && pv.outcome ? pv.outcome : 'none', proof: proof || null });
   }
   function askChoiceWords(c) { return lang === 'es' ? c.es : c.en; }
   function askTextOf(w) { return w ? (lang === 'es' ? w.es : w.en) : ''; }
@@ -46397,7 +46422,7 @@ StepCheckBoot.add("app.js", (function () {
       var next = function () {
         A.words = inp.value;
         if (!ASKM.ownWordsOk(A.words, C)) { A.note = 'short'; go(A, pre + 'words'); return; }
-        A.wordsOutcome = 'typed'; A.note = ''; A.stage = A.pick ? 'pick' : 'work';
+        A.wordsOutcome = 'typed'; A.note = ''; A.stage = ASKM.nextStage({ pick: !!A.pick }, C);
         go(A);
       };
       inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); next(); } });
@@ -46407,7 +46432,8 @@ StepCheckBoot.add("app.js", (function () {
         modeActs(
           h('button', { type: 'button', class: 'btn btn--primary ask__go', id: pre + 'words-go', onclick: next }, t('ask-words-go')),
           h('button', { type: 'button', class: 'btn btn--quiet ask__skip', id: pre + 'words-skip', onclick: function () {
-            A.words = ''; A.wordsOutcome = 'skipped'; A.note = ''; A.stage = A.pick ? 'pick' : 'work'; go(A);
+            A.words = ''; A.wordsOutcome = 'skipped'; A.note = ''; A.stage = ASKM.nextStage({ pick: !!A.pick, skipped: true }, C);
+            A.skipped = !!A.pick && A.stage === 'work'; go(A);
           } }, t('ask-words-skip')))));
       return;
     }
@@ -46460,6 +46486,8 @@ StepCheckBoot.add("app.js", (function () {
       checkLook();
       if (B.stage === 'work') {
         askLog(B, null);
+        liveQuiet(renderFeedback);
+        if (ssHasTab()) ssRender();
         modeTurn();
         var li = Math.max(0, state.lines.length - 1), box1 = $('line-' + li);
         if (!ssHasTab() || !box1) { sheetLand(li); return; }
@@ -46990,18 +47018,21 @@ StepCheckBoot.add("app.js", (function () {
     var gapIds = qcGapNamed().filter(function (id) { return id !== (ssGoal || first); });
     var also = gapIds.length ? h('p', { class: 'field-note qc-also', id: 'qc-also', 'data-skills': gapIds.join(' '),
       text: t('qc-also', { skills: gapIds.length > 1 ? gapIds.map(function (id) { return t('qc-quote', { skill: skillName(id) }); }).join(t('nm-and')) : skillName(gapIds[0]) }) }) : null;
+    var unitLine = why ? paceLine('qc-unit') : null;
     if (ssGoal) {
       el.appendChild(why);
+      if (unitLine) el.appendChild(unitLine);
       if (also) el.appendChild(also);
-      acts.appendChild(qcBtn('qc-go', 'btn--primary qc-go', 'next', t('ss-start'), function () { tree.qc.closed = true; renderQuick(false); ssStart(); }));
+      acts.appendChild(qcBtn('qc-go', 'btn--primary qc-go', 'next', t(ssDoneToday() ? 'ss-more' : 'ss-start'), function () { tree.qc.closed = true; renderQuick(false); ssStart(); }));
     } else if (first) {
       acts.appendChild(qcBtn('qc-go', 'btn--primary qc-go', 'next', t('qc-start-here', { skill: skillName(first) }), function () { tree.qc.closed = true; renderQuick(false); practiceSkill(first); }));
     }
     var go0 = acts.querySelector('#qc-go');
-    if (why && go0) go0.setAttribute('aria-describedby', 'qc-why');
+    if (why && go0) go0.setAttribute('aria-describedby', unitLine ? 'qc-why qc-unit' : 'qc-why');
     if (Gq.stopped) acts.appendChild(qcBtn('qc-resume', 'btn--ghost', 'next', t('qc-keep-going'), function () { qcResume(Gq); }));
     el.appendChild(acts);
     if (why && !ssGoal) el.appendChild(why);
+    if (unitLine && !ssGoal) el.appendChild(unitLine);
     if (also && !ssGoal) el.appendChild(also);
     if (shown.filter(function (sh) { return sh.id !== (ssGoal || first); }).length) {
       var det = h('details', { class: 'qc-others', id: 'qc-others' }, h('summary', { text: t('qc-others') }));
@@ -47257,7 +47288,8 @@ StepCheckBoot.add("app.js", (function () {
     var loaded = { key: V.xp > 0 ? 'save-loaded-kept' : sn.done.length === 1 ? 'save-loaded-one' : sn.done.length ? 'save-loaded' : 'save-loaded-none', n: sn.done.length };
     tree.saveNote = opening ? null : loaded;
     if (opening) { qcOpenEnd('code'); OPEN.loaded = loaded; } else OPEN.loaded = null;
-    tree.startHere = []; tree.qcMissed = []; tree.worked = []; tree.youOld = { key: problemKey(), found: qcFoundCount() }; tree.codeLoaded = true; saveSeen();
+    tree.startHere = []; tree.qcMissed = []; tree.worked = []; tree.youOld = { key: problemKey(), found: qcFoundCount() }; tree.codeLoaded = true; if (SSN && !(canon && tree.codesMade && tree.codesMade[canon])) SSN.doneDay = null;
+    saveSeen();
     tree.saveTyped = '';
     if (tree.onLoaded) tree.onLoaded(sn);
     if (ssReviewCard('tree', true)) reviewOnCode(sn);
@@ -49292,7 +49324,7 @@ StepCheckBoot.add("app.js", (function () {
 
   var SS = featureOn('session') ? window.StepCheckSession : null, SSC = NXC.session || null;
   var SSN = { st: null, past: [], seed: 0, declined: false, opening: false, given: {}, keep: null, note: null, verdict: null, learn: null, rv: null, rvQs: null, rvDone: null, drawn: '', questDone: false, teacher: false, saveShown: false, photoHid: false, unread: 1, engine: null,
-    pace: null, slips: {}, paceKeep: null, paceFind: {} };
+    pace: null, slips: {}, paceKeep: null, paceFind: {}, doneDay: null };
   function ssReady() { return !!(SS && SSC && progReady() && GM); }
   function ssView() { return SSN.st && SS ? SS.view(SSN.st) : null; }
   function ssBankTopic() { return bankTopic() && state.topic !== 'regents'; }
@@ -49438,10 +49470,35 @@ StepCheckBoot.add("app.js", (function () {
   }
   function ssKeepGoing() { if (ssView() && ssView().canKeepGoing) { if (tree.view !== 'practice') showView('practice'); ssLeaveRegents(); ssSend({ type: 'keep-going' }); } }
   function ssNext() { var v = ssView(); if (v && v.canNext) { raCancel(); glClose(false); ssSend({ type: 'next' }); } }
-  function ssClose() { ssSend({ type: 'close' }); }
+  function ssClose() { ssSend({ type: 'close' }); if (window.scrollTo) window.scrollTo(0, 0); }
+  function ssDoneToday() { return !SSN.st && !!SSN.doneDay && SSN.doneDay === today(); }
+  function ssStartWords(b) {
+    var key = ssDoneToday() ? 'ss-more' : 'ss-start', all = t(key), first = t(key + '-short'), span = b.lastChild;
+    if (first && all.indexOf(first + ' ') === 0) { span.textContent = first; span.appendChild(h('span', { class: 'ss-start__rest', text: all.slice(first.length) })); }
+    return b;
+  }
+  function ssCleanSheet() {
+    var Y = youNow(), id = Y.open && Y.id ? skillProblem(Y.id, { skip: walkSkip(), plain: true }) : null, p = null;
+    id = id || pathProblem();
+    p = id ? practice(id) : null;
+    if (p) ssOpen(p, ['']); else resetWork(['']);
+  }
   function ssPickSure(level) { ssSend({ type: 'confidence', level: level }); }
   function ssExitPress() { ssSend({ type: 'exit-press' }); }
-  function ssExitSkip() { if (ssExitPending()) ssSend({ type: 'exit-skip' }); }
+  function ssExitTyped(text) {
+    if (!SSN.note || SSN.note.key !== 'ss-exit-empty' || !String(text).trim()) return;
+    SSN.note = null;
+    var n = $('ss-exit-note');
+    if (n) n.remove();
+  }
+  function ssExitSkip() {
+    if (!ssExitPending()) return;
+    var r = null;
+    try { r = S.check(problemText(), linesToCheck(), checkOpts()); } catch (e) { r = null; }
+    var verdict = SS.exitVerdict(r);
+    ssSend({ type: 'exit-skip', verdict: verdict });
+    if (verdict !== 'empty') ssExitRan();
+  }
   function ssExitCheck() {
     var r = null;
     try { r = S.check(problemText(), linesToCheck(), checkOpts()); } catch (e) { r = null; }
@@ -49453,6 +49510,9 @@ StepCheckBoot.add("app.js", (function () {
       if (verdict === 'unfinished' && nextLineFor(r) >= 0) { renderSheet(); landClean([$('ss-exit-note'), $('ss-sure')]); }
       return;
     }
+    ssExitRan();
+  }
+  function ssExitRan() {
     runCheck();
     if (ssExitSolved()) return;
     ssFocus('ss-exit-verdict');
@@ -49461,7 +49521,7 @@ StepCheckBoot.add("app.js", (function () {
   function ssLeft() {
     if (!SSN.st || SSN.opening) return;
     var v = ssView();
-    if (v.phase === 'done') { SSN.past.push(SS.step(SSN.st, { type: 'close' }).state); SSN.st = null; SSN.drawn = ''; SSN.keep = null; return; }
+    if (v.phase === 'done') { SSN.past.push(SS.step(SSN.st, { type: 'close' }).state); SSN.doneDay = today(); SSN.st = null; SSN.drawn = ''; SSN.keep = null; return; }
     if (v.phase !== 'running') return;
     if (v.step === 'exit' && v.exit && !v.exit.decided && ssOnSheet()) SSN.keep = { key: v.exit.key, lines: state.lines.slice() };
     SSN.st = SS.step(SSN.st, { type: 'stop' }).state;
@@ -49493,14 +49553,14 @@ StepCheckBoot.add("app.js", (function () {
     SSN.st = r.state;
     r.effects.forEach(function (e) { ssEffect(e, A); });
     if (A.resumed || A.closed) SSN.keep = null;
-    if (A.closed) { SSN.past.push(SSN.st); SSN.st = null; SSN.drawn = ''; }
+    if (A.closed) { SSN.past.push(SSN.st); if (SSN.st.finished) SSN.doneDay = today(); SSN.st = null; SSN.drawn = ''; ssCleanSheet(); }
     if (A.all) renderAll(); else ssRender();
     if (A.auto) runCheck({ auto: true });
     if (A.review) { ssRunReview(A.review); return r.effects; }
     if (A.none) { ssSend({ type: 'example-seen', none: true }); return r.effects; }
     if (A.check) { ssExitCheck(); return r.effects; }
     if (A.focus) {
-      ssFocus(A.focus);
+      ssFocus(A.closed && !$(A.focus) ? 'pick-title' : A.focus);
       if (A.focus === 'ss-exit-note' || A.focus === 'ss-sure-ask') landClean([$(A.focus), $('ss-sure')]);
     }
     return r.effects;
@@ -49528,7 +49588,7 @@ StepCheckBoot.add("app.js", (function () {
       if (!Q.done && q.finished && q.problems > 0) { Q.done = true; gameXp('quest'); tree.meta.quests = (tree.meta.quests || 0) + 1; SSN.questDone = true; }
       SSN.teacher = false; SSN.saveShown = false; hoDetailsOpen['ho-card-ss'] = false;
       A.all = true; A.focus = 'ss-close-title';
-    } else if (e.type === 'closed') { A.closed = true; A.all = true; A.focus = 'pick-title'; }
+    } else if (e.type === 'closed') { A.closed = true; A.all = true; A.focus = 'ss-note'; }
   }
   function ssOpen(p, lines) {
     SSN.opening = true;
@@ -49769,6 +49829,9 @@ StepCheckBoot.add("app.js", (function () {
     if (v && v.paused) {
       head.appendChild(h('p', { class: noteCls, id: 'ss-note', text: t('ss-stopped') }));
       acts.appendChild(ssBtn('ss-keep-going', fold ? 'btn--ghost' : 'btn--primary', t('ss-keep-going'), ssKeepGoing, 'next'));
+    } else if (ssDoneToday()) {
+      head.appendChild(h('p', { class: noteCls + ' ss-note--done', id: 'ss-note', tabindex: '-1' }, iconAs('check', 'ss-note__icon'), h('span', { text: t('ss-done-today') })));
+      acts.appendChild(ssStartWords(ssBtn('ss-start', 'btn--ghost', t('ss-more'), ssStart, 'next')));
     } else {
       var ssName = skillName(W.target), ssWords = SSN.declined ? t('ss-put-away') : t(W.full ? 'ss-intro' : 'ss-intro-short', { skill: ssName });
       var ssCut = SSN.declined ? -1 : ssWords.indexOf(ssName + '. '), ssNote = h('p', { class: noteCls, id: 'ss-note', tabindex: '-1', 'data-skill': W.target });
@@ -49778,10 +49841,7 @@ StepCheckBoot.add("app.js", (function () {
       var pl = SSN.declined || fold ? null : paceLine('ss-unit');
       if (pl) head.appendChild(pl);
       if (!SSN.declined && !fold) { add(head, ssStops(W.line)); add(head, ownPips(W.target, 'ss-pips')); }
-      var ssGo = ssBtn('ss-start', fold ? 'btn--ghost' : 'btn--primary', t('ss-start'), ssStart, 'next');
-      var ssShort = t('ss-start-short'), ssSpan = ssGo.lastChild;
-      if (ssShort && t('ss-start').indexOf(ssShort + ' ') === 0) { ssSpan.textContent = ssShort; ssSpan.appendChild(h('span', { class: 'ss-start__rest', text: t('ss-start').slice(ssShort.length) })); }
-      acts.appendChild(ssGo);
+      acts.appendChild(ssStartWords(ssBtn('ss-start', fold ? 'btn--ghost' : 'btn--primary', t('ss-start'), ssStart, 'next')));
       if (!SSN.declined && !fold) acts.appendChild(ssBtn('ss-not-today', 'btn--quiet', t('ss-not-today'), ssNotToday));
     }
     acts.firstChild.setAttribute('aria-describedby', pl ? 'ss-note ss-unit' : 'ss-note');
@@ -49815,11 +49875,12 @@ StepCheckBoot.add("app.js", (function () {
     var title = h('h2', { class: 'ss-title', id: 'ss-step-title', tabindex: '-1', 'data-step': v.step, 'data-key': P ? P.key : null, 'data-skill': P ? P.skill : v.target });
     if (isProblem) { title.appendChild(h('span', { class: 'ss-title__step', text: t('ss-step-practice') + ': ' })); title.appendChild(h('span', { class: 'ss-title__count', text: t('ss-count', { n: v.n, m: v.m }) })); }
     else title.textContent = v.step === 'learn' ? t('ss-learn-title') : t(SS.keys.steps[v.step] || 'ss-aria');
+    if (v.step === 'learn') title.setAttribute('aria-describedby', paceWords() ? 'ss-learn-skill ss-learn-unit' : 'ss-learn-skill');
     bar.appendChild(title);
     bar.appendChild(ssLine(v));
     var onSheet = ssOnSheet() && !!notes && bandOn(), host = onSheet ? notes : head;
     if (v.step === 'mixed') host.appendChild(h('p', { class: 'ss-note', id: 'ss-mixed-note', text: t('ss-mixed-note') }));
-    if (isProblem && P.finish && SSN.given[P.key] && !P.finished && state.prefilled[0] && ssOnSheet()) host.appendChild(h('p', { class: 'ss-note', id: 'ss-finish-note', text: t('fd-partial-start') }));
+    if (isProblem && P.finish && SSN.given[P.key] && !P.finished && state.prefilled[0] && ssOnSheet() && !askHold()) host.appendChild(h('p', { class: 'ss-note', id: 'ss-finish-note', text: t('fd-partial-start') }));
     if (v.step === 'exit' && v.exit && !v.exit.decided) {
       host.appendChild(h('p', { class: 'ss-note', id: 'ss-exit-intro', text: t('ss-exit-intro') }));
     }
@@ -49943,10 +50004,12 @@ StepCheckBoot.add("app.js", (function () {
   }
   function ssDrawLearn(stage) {
     var L = SSN.learn, plan = SSN.st.plan, keys = Object.keys(ssPlanKeys()), idea = ssIdeaFor(plan.target, keys);
+    stage.appendChild(h('h3', { class: 'ss-learn__skill', id: 'ss-learn-skill', 'data-skill': plan.target, text: skillName(plan.target) }));
+    add(stage, paceLine('ss-learn-unit'));
     if (L || idea.length) add(stage, raSlot('session', L && idea.length ? 'speak-learn' : idea.length ? 'speak-idea' : 'speak-example'));
     if (idea.length) {
       var sk = tree.cat && tree.cat.byId ? tree.cat.byId[plan.target] : null, data = !!(sk && glReady() && GL.dataSkill(sk));
-      stage.appendChild(h('h3', { class: 'eyebrow ss-learn__label', id: 'ss-idea-label', text: t('ss-learn-idea') }));
+      stage.appendChild(h('h4', { class: 'eyebrow ss-learn__label', id: 'ss-idea-label', text: t('ss-learn-idea') }));
       var ul = h('ul', { class: 'ss-idea', id: 'ss-idea', 'data-skill': plan.target }), seen = {};
       idea.forEach(function (pieces, i) {
         var p = h('p', { class: 'ss-idea__text' });
@@ -49963,7 +50026,7 @@ StepCheckBoot.add("app.js", (function () {
       }).filter(function (x) { return !!x; });
       var named = ssIdeaModel(plan.target), cards = (L.balanced ? L.items : [L.items[L.at]]).map(function (ex) { exSeenNote(ex); return exampleCard(ex, { skill: L.skill, against: against, where: 'learn', named: named }); });
       if (named && idea.length && !cards.some(function (c) { return c.getAttribute('data-pic') === named; })) add($('ss-idea').parentNode, ssIdeaPicture(plan.target, named, against));
-      stage.appendChild(h('h3', { class: 'eyebrow ss-learn__label', id: 'ss-example-label', text: t(L.balanced && L.items.length > 1 ? 'ss-learn-examples' : 'ss-learn-example') }));
+      stage.appendChild(h('h4', { class: 'eyebrow ss-learn__label', id: 'ss-example-label', text: t(L.balanced && L.items.length > 1 ? 'ss-learn-examples' : 'ss-learn-example') }));
       cards.forEach(function (c) { stage.appendChild(c); });
     }
     stage.appendChild(h('div', { class: 'ss-acts' }, ssBtn('ss-learn-go', 'btn--primary', t(plan.practice.length ? 'ss-learn-go' : 'ss-learn-on'), function () { raCancel(); ssSend({ type: 'example-seen' }); }, 'next')));
@@ -50067,12 +50130,13 @@ StepCheckBoot.add("app.js", (function () {
     youSync();
     if (el.hidden) return;
     var v = ssView();
-    var said = !(v && v.paused) && W.target === youHere();
+    var over = ssDoneToday(), said = !(v && v.paused) && !over && W.target === youHere();
     el.appendChild(h('h3', { class: 'ss-title sr-only', id: 'ss-tree-title', text: t('ss-aria') }));
-    el.appendChild(h('p', { class: 'ss-note' + (said ? ' sr-only' : ''), id: 'ss-tree-note', 'data-skill': W.target, text: v && v.paused ? t('ss-stopped') : t(W.full && !v ? 'ss-intro' : 'ss-intro-short', { skill: skillName(W.target) }) }));
-    var pl = v ? null : paceLine('ss-tree-unit');
+    if (over) el.appendChild(h('p', { class: 'ss-note ss-note--done', id: 'ss-tree-note', 'data-skill': W.target }, iconAs('check', 'ss-note__icon'), h('span', { text: t('ss-done-today') })));
+    else el.appendChild(h('p', { class: 'ss-note' + (said ? ' sr-only' : ''), id: 'ss-tree-note', 'data-skill': W.target, text: v && v.paused ? t('ss-stopped') : t(W.full && !v ? 'ss-intro' : 'ss-intro-short', { skill: skillName(W.target) }) }));
+    var pl = v || over ? null : paceLine('ss-tree-unit');
     if (pl) el.appendChild(pl);
-    var b = ssBtn('ss-start-tree', 'btn--primary', t(v ? 'ss-keep-going' : 'ss-start'), ssGo, 'next');
+    var b = ssBtn('ss-start-tree', over ? 'btn--ghost' : 'btn--primary', t(v ? 'ss-keep-going' : over ? 'ss-more' : 'ss-start'), ssGo, 'next');
     b.setAttribute('aria-describedby', pl ? 'ss-tree-note ss-tree-unit' : 'ss-tree-note');
     el.appendChild(h('div', { class: 'ss-acts' }, b));
   }
@@ -52475,7 +52539,7 @@ StepCheckBoot.add("app.js", (function () {
       var rest = Array.prototype.filter.call(view.querySelectorAll('.btn--primary, [data-look-out]'), function (x) { return x !== b && starts.indexOf(x) < 0; });
       rest.forEach(function (x) { if (!checkOn) outline(x, false); else if (lookShown(x)) outline(x, true); });
       var busy = rest.some(function (x) { return x.classList.contains('btn--primary') && lookShown(x); });
-      starts.forEach(function (x) { outline(x, checkOn || busy || rgOn() || pfIsMode(state.topic) || askHold()); });
+      starts.forEach(function (x) { outline(x, checkOn || busy || rgOn() || pfIsMode(state.topic) || askHold() || ssDoneToday()); });
     } finally { lookBusy = false; }
   }
   function treeLook() {

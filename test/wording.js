@@ -227,6 +227,11 @@ ok(newStrings >= 2 * (50 + 12 + 4 + 2 * 46 + 37 + 46), `the new features' string
   const ssEn = Object.keys(T.en).filter((k) => /^ss-/.test(k)), ssEs = Object.keys(T.es).filter((k) => /^ss-/.test(k));
   ok(ssEn.length >= 46 && ssEn.every((k) => typeof T.es[k] === 'string' && T.es[k].trim()) && ssEs.every((k) => typeof T.en[k] === 'string'), `every "Today's session" string is in English and Spanish (${ssEn.length} keys)`);
   ssEn.concat(['quest-title', 'quest-go']).forEach((k) => ['en', 'es'].forEach((lg) => ok(!/\b(minutes?|minutos?|min)\b/i.test(T[lg][k]), `${lg}:${k}: no minutes on a session or quest button or title: "${T[lg][k]}"`)));
+  // step Q6: the session's words are true where they show: nothing is "listed below", no word names the skip by its old name,
+  // the card after "Done for today" says when to come back, and its button's short part is the start of the whole
+  ssEn.forEach((k) => { ok(!/\blisted below\b|\bsteps are\b|Not sure yet/i.test(T.en[k]), `en:${k} points at a list or a button that is not there: "${T.en[k]}"`); ok(!/est\u00e1n abajo/i.test(T.es[k]), `es:${k} points at a list that is not there: "${T.es[k]}"`); });
+  ok(/\btomorrow\b/.test(T.en['ss-done-today']) && /\bma\u00f1ana\b/.test(T.es['ss-done-today']), 'the card after a finished session says to come back tomorrow, in both languages');
+  ['ss-start', 'ss-more'].forEach((k) => ['en', 'es'].forEach((lg) => ok(!!T[lg][k + '-short'] && T[lg][k].indexOf(T[lg][k + '-short'] + ' ') === 0, `${lg}:${k}-short is the start of ${k}: "${T[lg][k + '-short']}"`)));
   ['ss-close-right', 'ss-close-notyet'].forEach((k) => { ok(/\btoday\b/i.test(T.en[k]), `en:${k} says "today": "${T.en[k]}"`); ok(/\bhoy\b/i.test(T.es[k]), `es:${k} says "hoy": "${T.es[k]}"`); });
   ssEn.forEach((k) => ['en', 'es'].forEach((lg) => ok(!/\d+\s*(of|de|\/)\s*\d+\s*(right|correct|bien|correct[ao]s)/i.test(T[lg][k]) && !/\b(right answers|respuestas correctas)\b/i.test(T[lg][k]), `${lg}:${k}: never a count of right answers: "${T[lg][k]}"`)));
   // the check-up's markers say "Your starting point" (the tree's lowest tier keeps "Start here")

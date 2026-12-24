@@ -2859,6 +2859,12 @@ a { color: var(--go-ink); }
 .page--app #ss-box:not([data-mode="run"]) .ss-stops { grid-column: 2; grid-row: 1 / 3; }
 .page--app #ss-box:not([data-mode="run"]) .ss-acts { grid-column: 3; grid-row: 1 / 3; display: flex; flex-wrap: nowrap; align-items: center; gap: var(--space-2); margin: 0; }
 .page--app #ss-box[data-form="strip"] :is(.ss-kicker, .ss-pips) { display: none; }
+/* step Q6: finished for today: the tick and what is true now, in ink (it is the strip's news); "Do one more session" is outlined */
+.page--app :is(#ss-box:not([data-mode="run"]), .you .ss--tree) .ss-note--done { order: 0; display: flex; align-items: flex-start; gap: var(--space-2); font-size: var(--t-sm); color: var(--ink); }
+.page--app .ss-note--done.sr-only { display: block; }
+.page--app .ss-note--done > span:not(.ss-note__icon) { text-wrap: pretty; }
+.page--app .ss-note__icon { flex: none; display: inline-grid; margin-top: .15em; color: var(--ok); }
+.page--app .ss-note__icon svg { width: 1.1rem; height: 1.1rem; }
 .page--app .ss-stops { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) 0; list-style: none; margin: 0; padding: 0; font-size: var(--t-xs); font-weight: 700; color: var(--ink-2); }
 .page--app .ss-stops__stop { display: flex; align-items: center; gap: var(--space-2); white-space: nowrap; }
 .page--app .ss-stops__stop:not(:last-child)::after { content: ''; width: 1.25rem; margin: 0 var(--space-2) 0 0; border-top: 2px dashed var(--rule-strong); }
@@ -2875,6 +2881,7 @@ a { color: var(--go-ink); }
   .page--app #ss-box[data-form="strip"]:not([data-mode="run"]) :is(#ss-start, #ss-keep-going) { grid-column: 2; grid-row: 1; justify-self: end; margin: 0; min-height: 44px; padding-block: 0; }
   .page--app #ss-box[data-form="strip"]:not([data-mode="run"]) #ss-not-today { grid-column: 2; grid-row: 2; justify-self: end; min-height: 44px; padding-inline: var(--space-2); }
   .page--app #ss-box[data-form="strip"]:not([data-mode="run"]) .ss-note { align-self: center; }
+  .page--app #ss-box[data-form="strip"]:not([data-mode="run"]) .ss-note--done { grid-column: 1 / -1; }
 }
 /* ... and, at the opening, the "You are here" card that leads the view */
 .page--app #ss-box[data-form="card"] { padding: var(--space-4) var(--space-4) var(--space-4); background: var(--sheet); border: 1px solid var(--edge); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); }
@@ -3497,6 +3504,8 @@ a { color: var(--go-ink); }
 /* ---- the lesson (Learn): "The idea" and "An example"; its lines inside the card; Move and Why at reading size; the way
    on stays at the bottom of the window while the lesson scrolls */
 .page--app .ss-stage > .ss-learn__label { margin: var(--space-1) 0 0; }
+.page--app .ss-stage > .ss-learn__skill { margin: 0; font-family: var(--font-heading); font-weight: 700; font-size: var(--t-lg); line-height: 1.2; letter-spacing: -.01em; color: var(--ink); text-wrap: balance; }   /* step Q6: the lesson's skill, as on the "You are here" card */
+.page--app .ss-stage > .unit-pace { margin: 0; }
 .page--app .ss-stage .ss-idea { padding-left: 1.25rem; }
 .page--app .ss-stage .ss-idea__line { font-size: var(--t-md); }
 .page--app .ss-learn__idea { display: flex; flex-direction: column; gap: var(--space-3); }

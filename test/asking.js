@@ -49,6 +49,16 @@ const storyEs = (p) => (T.es.problems[p.id] ? T.es.problems[p.id][1] : p.storyEs
 ok(C && C.on === true && C.where.join() === 'word', 'the asking section is on, for word problems only (the check-up lost its two steps, December 20, 2026)');
 ok(C.ownWords.on && C.ownWords.minChars === 3 && C.ownWords.maxChars === 200, 'own words: on, 3 characters to go on, at most 200');
 ok(C.pick.on && C.pick.tries === 2, 'the pick: on, two picks in all');
+// step Q6: one Skip, one screen less; and no asking over a line 1 the page wrote
+ok(C.ownWords.skipBoth === true && C.whenGiven === false, '"Skip" skips both steps, and a problem whose line 1 is done for the student has neither');
+{
+  const st = (o) => A.firstStage(Object.assign({ words: true, pick: true }, o || {}), C), nx = (o, cfg) => A.nextStage(o, cfg || C);
+  ok(st() === 'words' && st({ words: false }) === 'pick' && st({ words: false, pick: false }) === 'work', 'the first screen: own words, else the pick, else the work');
+  ok(st({ given: true }) === 'work' && st({ plain: true }) === 'work', 'line 1 done by the page, or a plain check-up question: straight to the work');
+  ok(A.firstStage({ words: true, pick: true, given: true }, Object.assign({}, C, { whenGiven: true })) === 'words', 'whenGiven true: the two steps over a given line again (the switch back)');
+  ok(nx({ pick: true, skipped: false }) === 'pick' && nx({ pick: true, skipped: true }) === 'work' && nx({ pick: false, skipped: false }) === 'work', 'after own words: the pick, after Skip: the work');
+  ok(nx({ pick: true, skipped: true }, Object.assign({}, C, { ownWords: Object.assign({}, C.ownWords, { skipBoth: false }) })) === 'pick', 'skipBoth false: Skip goes on to the pick (the switch back)');
+}
 ok(C.findLine.on, 'the Find line is on');
 ok(!C.proof.on && C.proof.minSteps === 1, 'the proof: off in the check-up (December 20, 2026); one step of the student\'s own when it is turned on');
 ok(C.skipKinds.join() === 'interpret,classify', 'the kinds whose answer is already a pick have no asking steps');
@@ -294,6 +304,9 @@ ok(positions.every((n) => n > words.length / 10), 'the right choice is first, se
   ok(ts.line === 'Read the question: 1 of 3 right first time.' && ts.picks === 3 && ts.first === 1, 'the clause: "Read the question: n of m right first time", only the questions that had the pick (' + ts.line + ')');
   ok(ts.rows.length === 6 && ts.rows[2].proof === 'showed a step when asked' && ts.rows[3].proof === 'answer only twice (counted as a miss)' && ts.rows[3].pick === 'no pick (no three safe choices)', 'a row per problem, in words');
   ok(ts.rows[4].pick === 'not asked (a plain question)' && ts.rows[4].words === 'not asked' && ts.rows[4].proof === 'showed a step' && ts.rows[5].proof === 'one-line question (answer only is fine)', 'a plain question\'s row: own words and the pick not asked, the step proof as before', JSON.stringify(ts.rows.slice(4)));
+  // step Q6: the pick skipped with the own words, or never asked because the app had done line 1: said so, and not counted
+  const q6 = A.teacherSummary([{ where: 'word', skill: 'lin-two-step', goal: 'value', words: 'skipped', pick: 'skipped', proof: null }, { where: 'word', skill: 'lin-two-step', goal: 'value', words: 'off', pick: 'given', proof: null }, rows[0]]);
+  ok(q6.picks === 1 && q6.line === 'Read the question: 1 of 1 right first time.' && q6.rows[0].pick === 'skipped' && q6.rows[1].pick === 'not asked (line 1 was done by the app)' && q6.rows[1].words === 'not asked', 'a skipped pick and a given line 1 are in words and never in the count: ' + JSON.stringify(q6));
   ok(A.teacherSummary(rows.slice(4)).line === '' && A.teacherSummary(rows.slice(4)).picks === 0, 'plain questions alone: no "Read the question" clause');
   ok(JSON.stringify(ts.rows).indexOf('weeks') < 0 && ts.rows.every((r) => Object.keys(r).join() === 'where,skill,goal,words,pick,proof'), 'the rows hold where, the skill, the goal and outcomes only');
   ok(A.teacherSummary([]).line === '', 'nothing yet: no clause');

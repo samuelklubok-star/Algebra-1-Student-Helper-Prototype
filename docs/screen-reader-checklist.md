@@ -6,7 +6,7 @@ switch, the Learn lines of "Today's session", a link from a teacher and the save
 35 minutes. Written for a teacher or a tester who has never used a screen reader.*
 
 **A person has to run this.** A screen reader is the program a blind student uses: it reads the page aloud and is
-driven from the keyboard or by touch. The project has automated checks for it (`test/aria/`, 28 recorded "snapshots"
+driven from the keyboard or by touch. The project has automated checks for it (`test/aria/`, 31 recorded "snapshots"
 of 8 key screens), but those only prove that each button, box and heading has the right **name**, the right **kind**
 (button, heading, list) and the right **order**. They cannot hear. Only a person can say whether the page makes sense
 by ear, whether anything is read twice or not at all, and whether you can always tell where you are.
@@ -182,15 +182,15 @@ Snapshots: `4-check-up-card.yml`, `4-check-up-question.yml`.
 
 ### Flow 6: "Today’s session" (5 minutes)
 
-Snapshots: `6-session-start.yml`, `6-session-review-question.yml`, `6-session-practice.yml`,
+Snapshots: `6-session-start.yml`, `6-session-review-question.yml`, `6-session-learn.yml`, `6-session-practice.yml`,
 `6-session-practice-note.yml`, `6-session-practice-lines.yml`, `6-session-one-more.yml`, `6-session-one-more-notes.yml`,
-`6-session-how-sure.yml`, `6-session-closing.yml`.
+`6-session-how-sure.yml`, `6-session-closing.yml`, `6-session-done-today.yml`.
 
 | # | Do | You should hear | OK? | Notes |
 |---|---|---|---|---|
-| 6.1 | Press **Start today’s session**. | The Practice tab opens and you land on a heading: **Learn the idea**. | ☐ | |
+| 6.1 | Press **Start today’s session**. | The Practice tab opens and you land on a heading: **Learn the idea**, and then, as its description, the name of the skill. | ☐ | |
 | 6.2 | Read on. | A list named **Today’s session, step 1 of 4: Learn.** with four items: Learn **(you are here)**, then **Practice (coming up)**, **One more on your own (coming up)**, **Done (coming up)**. Where you are is said in words. | ☐ | |
-| 6.3 | Read the lesson. | The heading **The idea**, a list of 2 or 3 short lines, sometimes a picture described in words; the heading **An example**, then a problem, then each line of work with its **Move** and its **Why**, then the button **I read it. Start practicing**. (**Stop for now** comes before the lesson, after the list of steps, as on every step.) | ☐ | |
+| 6.3 | Read the lesson. | A heading with the name of the skill, the heading **The idea**, a list of 2 or 3 short lines, sometimes a picture described in words; the heading **An example**, then a problem, then each line of work with its **Move** and its **Why**, then the button **I read it. Start practicing**. (**Stop for now** comes before the lesson, after the list of steps, as on every step.) | ☐ | |
 | 6.4 | Press **I read it. Start practicing**. | The heading **Practice: Problem 1 of 4** (the number can differ), with it (its description, and again at the top of the sheet) **Line 1 is done for you. Finish the problem, then press Check my work.**, then the list of steps and the button **Stop for now**. **Skip this one** is not here: it is in **More**, the closed line under the lines, after **+ Add a line** and **Math keys**. | ☐ | |
 | 6.5 | Move to the box **Step 1**. | **Step 1**, a line that is already filled in, **This step checks out** and **Done for you**. | ☐ | |
 | 6.6 | Jump to the heading **Show your work**, go on past the lines to **More** and press it (it opens), then **Skip this one**. Do it again (open **More** each time) until the heading says **One more on your own**. | The list at the top now says **Practice (done)** and **One more on your own (you are here)**. Then, at the top of the sheet, one line: **Try this one without hints first. They come back after you check.** | ☐ | |
@@ -206,6 +206,8 @@ This flow stops before the session's last screen (`6-session-closing.yml`). A st
 heading **You finished today’s session**, one sentence about the last question, **What you just practiced** with the
 skill as a button and how many of its problems are solved on your own, **Your save code** with the button
 **Save my progress**, then **Card for your teacher** and **Done for today**. No XP number and no streak is read there.
+After **Done for today** you land on one sentence at the top of the Practice tab, **You finished today’s session. Come
+back tomorrow for the next one.**, and the button after it is **Do one more session** (`6-session-done-today.yml`).
 
 ### Flow 7: a Regents-format question (4 minutes)
 

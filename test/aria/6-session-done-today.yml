@@ -1,0 +1,4 @@
+- region "Today’s session":
+  - heading "Today’s session" [level=2]
+  - paragraph: You finished today’s session. Come back tomorrow for the next one.
+  - button "Do one more session"
