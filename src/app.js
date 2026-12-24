@@ -9350,7 +9350,7 @@
   }
   // ---- One press answers one card (step R6's review: a double click on "I can do this" also answered the next card, "Not
   // sure", before anyone had read it). For diagnostic.quick.pressGuardMs after the screen changes a press is not taken:
-  // the buttons take no pointer (.is-fresh, src/style.css), and a key held down is not a press (a key pressed anew is: the
+  // the buttons take no pointer (.is-fresh, src/style.css). A key held down is one press, however long it is held (a key pressed anew is one too: the
   // focus is on the new card's heading, so it was moved there on purpose). The new screen's
   // buttons show no hover look until the pointer really moves (.is-still): it is only where the last press was.
   var QCG = { sig: null, at: 0, timer: 0, x: 0, y: 0, on: false };
@@ -9361,7 +9361,7 @@
     if (!QCG.on) {
       QCG.on = true;
       document.addEventListener('keydown', function (e) {
-        if (e.repeat && (e.key === 'Enter' || e.key === ' ') && qcFresh() && $('tree-diag').contains(e.target)) e.preventDefault();
+        if (e.repeat && (e.key === 'Enter' || e.key === ' ') && $('tree-diag').contains(e.target) && (qcFresh() || (e.target.closest && e.target.closest('button, a, summary')))) e.preventDefault();
       }, true);
       document.addEventListener('pointerdown', function (e) { QCG.x = e.clientX; QCG.y = e.clientY; }, true);
       document.addEventListener('pointermove', function (e) {
@@ -17379,7 +17379,7 @@
   // are left, so an exit ticket and the worksheet printed after it share no problem)
   // kept: the last sheet of each kind (Step Q15: "with the answer key" prints the key for the sheet just printed, and the
   // plain button the same sheet again; "New problems" draws a new one). Ids and skills only, for this visit
-  var PRN = { seen: {}, last: null, kinds: {}, findN: 0, findPlan: null, printed: {}, kept: {} };
+  var PRN = { seen: {}, last: null, kinds: {}, findN: 0, findPlan: null, printed: {}, nth: 0, kept: {} };   // (printed: a problem's id, then the number of the last sheet it was on)
   function prnConfig() { var c = window.StepCheckStepsConfig; return (c && c.print) || null; }
   function prnKind(p) {   // (kept by problem id: the bank never changes on a page)
     if (p.id && Object.prototype.hasOwnProperty.call(PRN.kinds, p.id)) return PRN.kinds[p.id];
@@ -17441,7 +17441,8 @@
     if (old) old.parentNode.removeChild(old);
     document.body.appendChild(sheet);
     PRN.last = { count: n, key: !!key, kind: kind };
-    Array.prototype.forEach.call(sheet.querySelectorAll('[data-id]'), function (el) { PRN.printed[el.getAttribute('data-id')] = true; });
+    PRN.nth++;
+    Array.prototype.forEach.call(sheet.querySelectorAll('[data-id]'), function (el) { PRN.printed[el.getAttribute('data-id')] = PRN.nth; });
     var root = document.documentElement;
     root.classList.add('is-printing');
     var done = function () { root.classList.remove('is-printing'); window.removeEventListener('afterprint', done); };

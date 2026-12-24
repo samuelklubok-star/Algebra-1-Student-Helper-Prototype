@@ -12,7 +12,7 @@
  *     skill after another (the first exit.maxSkills skills given that have a problem to print), each a printable problem
  *     of that main skill that fits on half a page (its words at most exit.maxChars characters, its worked solution at
  *     most exit.maxLines lines) and is fresh: never one in opts.avoid, never one twice, one in opts.later (already on a
- *     sheet this visit) only when no other is left. opts: { avoid, later, seed, kindOf } as for pick().
+ *     sheet this visit) only when no other is left, the oldest sheet's first. opts: { avoid, later, seed, kindOf } as for pick().
  *   findPick(skills, F, opts, config) -> [{ id, skill, choices }]: the "Find the mistake" worksheet. F is src/find.js
  *     (window.StepCheckFind): only items its item() offers whose problem's kind is not in skipKinds (opts.kindOf(item)),
  *     never a problem in opts.avoid, never one twice; up to find.items items, one skill after another (the skills given
@@ -63,6 +63,13 @@
     return a;
   }
 
+  // problems already on a sheet: the ones printed longest ago first (opts.later's numbers, one per sheet; `true` counts as
+  // 1), so "New problems" never prints the sheet it printed last while the skill has another problem (step Q2)
+  function oldestFirst(list, later) {
+    return list.map(function (p, i) { return { p: p, at: Number(later[p.id]) || 0, i: i }; })
+      .sort(function (a, b) { return a.at - b.at || a.i - b.i; }).map(function (x) { return x.p; });
+  }
+
   // a problem fits on paper: it has a worked solution and its kind needs nothing on screen (opts.kindOf reads the kind)
   function printable(p, opts, c) {
     if (!p || !p.solution || !p.solution.length || p.warmOnly) return false;   // (never a warm-up on paper, step A2: it is not the skill's own question)
@@ -71,8 +78,8 @@
   }
 
   // [{ skill, ids }] for each skill (in the order given, at most maxSkills), n problems each: opts.n (else perSkill),
-  // opts.avoid { id: true } (the problems seen this visit), opts.later { id: true } (already on a sheet this visit: after
-  // the fresh ones, before the seen ones), opts.seed, opts.kindOf(p)
+  // opts.avoid { id: true } (the problems seen this visit), opts.later { id: true, or the number of the sheet it was on }
+  // (already on a sheet this visit: after the fresh ones, before the seen ones, the oldest sheet's first), opts.seed, opts.kindOf(p)
   function pick(skills, problems, opts, config) {
     var c = cfg(config), o = opts || {}, n = o.n || c.perSkill, avoid = o.avoid || {}, later = o.later || {}, rand = rng(o.seed || 1);
     var out = [], used = {};
@@ -81,7 +88,7 @@
       var fresh = own.filter(function (p) { return !avoid[p.id] && !later[p.id]; }), seen = own.filter(function (p) { return avoid[p.id]; });
       var again = own.filter(function (p) { return !avoid[p.id] && later[p.id]; });
       var pool = shuffle(fresh.filter(function (p) { return p.pool; }), rand), hand = shuffle(fresh.filter(function (p) { return !p.pool; }), rand);
-      var ids = pool.concat(hand, shuffle(again, rand), shuffle(seen, rand)).slice(0, n).map(function (p) { used[p.id] = true; return p.id; });
+      var ids = pool.concat(hand, oldestFirst(shuffle(again, rand), later), shuffle(seen, rand)).slice(0, n).map(function (p) { used[p.id] = true; return p.id; });
       if (ids.length) out.push({ skill: id, ids: ids, seen: ids.filter(function (x) { return avoid[x]; }).length });
     });
     return out;
@@ -121,12 +128,12 @@
       });
       if (!mine.length) return;   // a skill with nothing to print (graphs and the like) takes no place on the ticket
       // the generated pool first, as on the other sheets
-      var order = function (list) {
-        return shuffle(list.filter(function (p) { return p.pool; }), rand).concat(shuffle(list.filter(function (p) { return !p.pool; }), rand))
-          .map(function (p) { return { skill: id, id: p.id }; });
+      var order = function (list, printed) {
+        var all = shuffle(list.filter(function (p) { return p.pool; }), rand).concat(shuffle(list.filter(function (p) { return !p.pool; }), rand));
+        return (printed ? oldestFirst(all, later) : all).map(function (p) { return { skill: id, id: p.id }; });
       };
       fresh.push(order(mine.filter(function (p) { return !later[p.id]; })));
-      again.push(order(mine.filter(function (p) { return later[p.id]; })));
+      again.push(order(mine.filter(function (p) { return later[p.id]; }), true));
     });
     var out = turns(fresh.slice(0, e.maxSkills), e.problems);
     // a problem already on a sheet this visit (opts.later) only when no other is left
