@@ -22,7 +22,7 @@ Built for a research grant on using AI to help kids learn, starting with the NY 
 2. Type each step on its own line, or upload a photo and confirm how it was read.
 3. Press **Check my work**. Correct lines get a check mark, the first wrong line is highlighted, and later lines wait.
 4. Read the coach's question. If still stuck: a more specific nudge, then a worked example of a *different* problem, then a guided step (the move to make, never the line). Last of all, on a built-in practice problem only, **Show the full solution** lists the problem's own solution, checked by the math engine; a problem finished after it counts as solved with help.
-5. Fix the line and check again. When every step checks out, the page says so and **Next problem** is right there, inside the window. Under it one closed line, **More for this problem**, holds the extras: naming the skills the problem used, explaining one step in their own words, and what they just practiced. It opens by itself when explaining a step is the last thing a skill needs.
+5. Fix the line and check again. When every step checks out, the page says so and **Next problem** is right there, inside the window. Under it one closed line, **More for this problem**, holds the extras: naming the skills the problem used, explaining one step in their own words, and what they just practiced. It opens by itself when naming one step is the last thing a skill needs.
 
 **I get lost here (worked examples).** In any worked example ("See an example", the hint ladder's example, "What's next?", Today's session), each line is a button. A student presses the line where it stops making sense, and a small panel opens under it: the line before and this line with what changed marked, the move said another way, a picture of that step, and the same move with other numbers. "That helps" closes it; "I'm still lost" offers an easier example or the next hint (never the full solution). Every word goes through the leak guard, pressing a line is not counted as help, and the teacher sees only which moves students got lost at; nothing is saved or sent.
 
@@ -70,8 +70,11 @@ map. Switching tabs never loses the work in progress.
 
 **Progress on the tree (T2).** Each skill shows its state with an icon and words: **Open**, **Working on it**,
 **Done**, **Ready for a refresh**, **Locked** or **Coming soon**. A skill opens when the skills it needs are done. It
-is done after three different problems solved with no hints and one step explained in the student's own words, and,
-since Algebra 1 plan Part 2, at least one of those solves varied (from the mixed set of "Which move comes first?", or
+is done after three different problems solved with no hints and with their steps written down, and one step named on the
+tree ("Which skills did you use?"; writing about a step is welcome and never counts). The right answer alone is practice
+until a step is shown (`progress.answerOnlyCounts` in `src/tree-config.js` brings the older counting back). A skill whose
+questions can be guessed asks for more: five of the last seven first picks right for the meaning questions, three in a
+row for one-word questions, the word and its reason together. Since Algebra 1 plan Part 2, at least one of those solves varied (from the mixed set of "Which move comes first?", or
 starting with a different first move than the problem before) and at least one spaced (after two or more problems of
 other skills); the node reads "2 of 3 on your own · 1 mixed · 1 later in this visit" (the rule is in
 `src/tree-config.js`), and it stays done. A skill tried 8 times with no solve alone, or with 2 full solutions shown,

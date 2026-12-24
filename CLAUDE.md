@@ -390,6 +390,21 @@ this one describes the layout at more length, file by file. If they disagree, th
   the Practice tab (`noteHelp`, `progressCheck`, the explanation; the sample the page opens with is not help) and opens
   a skill's problems from the tree ("Practice this skill"; none left: "Your own" with an example). The tutor view
   (English only) shows gaps and help and can unlock a skill for the visit. Tested by `test/progress.js`.
+  Step C1, what counts toward done: (item 1) `progress.answerOnlyCounts` (false; true is the counting before it, exactly:
+  `test/progress.js` compares a record of the old code): the answer alone on a problem with steps goes to `helped` and
+  `answerOnly`, never `clean`, and a `work-shown` event counts it as a solve; it neither clears nor feeds the stuck guard.
+  (item 2) The miss rule, for a skill whose every counting problem a guess can answer (`rowRule`, `rowNow`, `firsts`:
+  problem keys, right or missed, memory only, never in the save code): meaning questions need `interpret.firstTryRight` 5
+  of the last `window` 7 first tries, one-word questions `done.problems` in a row with `guess.reason` (the word and its
+  first reason together; a first reason that does not fit sends `missed`); `guessable(cat, state, id, { seen })` says where
+  it stands (left, back, wait, over): with every question used, one missed question comes back after `comeBack.after` 5
+  other problems. A skill with both kinds and no naming (func-compare, func-graph-story) needs `guess.worked` 1 solve a
+  guess can't give. `test/progress.js` works out the chances on the real questions and prints them: a guesser under 5%, a
+  student right 80% of the time over 85%; `stat-scatter-association` can't meet both and is listed there. (item 3) The
+  explanation is a step named on the tree (`identifyCountsAsExplained` true, an `explained` event with `named: true`);
+  the free-text box never counts (`done.explanation.written` false), and a skill whose problems never offer naming
+  (`done.explanation.noNaming`, which `nmOffered` reads too) needs none. The older rule in full is the four switches in
+  the comment of `src/tree-config.js`. A done skill never goes back.
   Credit (step K, `progress.done.credit`): `'used'` (the default) counts a solve, and the step explained after it, for
   the skills the problem lists and the step skills the page sends (`used`: `src/steps.js` `skillsUsed` on the student's
   own correct lines, the set "What you just practiced" lights, never a step it wasn't sure of); `'all'` the listed
@@ -430,8 +445,8 @@ this one describes the layout at more length, file by file. If they disagree, th
   clears it. The save code and `snapshot()` are unchanged.
   Naming the skills (Part B): a `named` event (`id`, `result`: match / close / different / notsure, `scope`, `key`,
   `step`, and for different `picked`, `move`, `seen`, ids only) counts "Named it on your own" per node for the visit
-  (`view().named`, a close pick half; once per key and step); with `progress.identifyCountsAsExplained` (default false) a
-  step's match counts as a step explained, off the done rule is unchanged; a named node's hand-off row carries `named`
+  (`view().named`, a close pick half; once per key and step); with `progress.identifyCountsAsExplained` (true since step C1) a
+  step's match is the done rule's explanation, for the skills of that problem; a named node's hand-off row carries `named`
   (the counts and the different picks as id pairs). `src/game.js` `namedXp(meta, comparisons, given)`: `game.xp.named`
   per match, `game.xp.namedClose` per close pick, at most `game.namedCap` per problem. The save code is unchanged.
   Six improvements, Part 2: a `reviewed` event (`id`, `ok`, `today`; the "Quick review") on a done skill only: ok makes
@@ -737,9 +752,11 @@ this one describes the layout at more length, file by file. If they disagree, th
   and "What you just practiced" (`#tree-strip`). A new thing to offer after a solve goes in that box, never loose under Next.
   (1) The box: closed for each newly finished work, away while the work is edited, flagged or not finished; `MORE` (memory
   only) keeps it as the student left it. A solve of fewer than `more.minLines` lines (`src/steps-config.js`) offers neither
-  naming nor explaining. The one exception, until the done rule changes: `explainLeft()` (explaining a step is all the
-  skill still lacks) opens it with one line, `#more-need` ("One more thing to finish this skill."), on a one-line solve too,
-  the explaining first. Opening or closing the box is no reveal, no help and no naming left open: `usHold`, `usLeave` and
+  naming nor explaining. The one exception: `explainLeft()` (naming a step, step C1, is all the skill still lacks and this
+  problem offers it: `explainWay()`, 'name' or, with the older rule, 'words') opens it with one line, `#more-need` ("One
+  more thing to finish this skill."), the naming first with its own note (`nm-open-need`). Where a problem offers no naming
+  nothing is said to be missing. A naming that finishes the skill says so in its results, and "Back to my work" lands on
+  the finished skill's block (`nmBack`), with a ledger row for the naming (`lg-named`). Opening or closing the box is no reveal, no help and no naming left open: `usHold`, `usLeave` and
   the naming XP never look at it.
   (2) The focus: `nextWinFocus(r)` puts it on the filled Next after every student Check that solves, without the browser's
   scroll, then `solvedLanding` puts the band's top and Next in the window (`saveLineIntoView` and `landClean` never take
@@ -1012,8 +1029,8 @@ this one describes the layout at more length, file by file. If they disagree, th
   date as the Practice tab comes back (still hidden, so nothing is read again) and `saveLineResync()` (the same, the
   feedback quiet through `liveQuiet`) when a "Quick review" answer under the feedback changes the record (`rvSend`);
   `saveLineIntoView()` scrolls just enough to show the tree note's top to the line's bottom after the student's own Check
-  (never taking the verdict off the top) and after the explanation that finished the skill (`progressExplained` returns
-  true); not a control, no focus move, no pop-up or leave prompt, nothing stored or sent
+  (never taking the verdict off the top) and after the named step that finished the skill (`nmBack`; with the older rule
+  the written explanation, `progressExplained` returns true); not a control, no focus move, no pop-up or leave prompt, nothing stored or sent
   (`E2E_ONLY=save-line`); the help notion is `solveHelp()`, the tree's own; a clean solve after a warm-up answer on screen says `cele-example`,
   feel review 1.3; an example from "See an example" or "What's next?" level 4 is help since owner decision 3) and the tutor view's "Sounds off for everyone on this device" switch (memory only) are in `src/app.js`. UMD, plain ES5.
   Tested by `test/look-pieces.js` and `test/e2e.js` (`E2E_ONLY=look-celebrate`, Web Audio replaced by a recorder).
@@ -1613,8 +1630,11 @@ this one describes the layout at more length, file by file. If they disagree, th
   check: not empty, not a note, not a copy of the problem), `answerOnly(r, solution)` (finished with one own line, on a
   problem whose worked solution has `answerOnly.minSolutionLines` lines or more) and `guessTried(r)` (a flagged answer
   alone, "x = 7" or "7", as the engine read it). The numbers are `answerOnly` in `src/steps-config.js` (`guessTries` 2,
-  before the warm-up's third try; `kinds`). A bank solve that is answer only still counts (the owner's choice): the solved
-  event carries `answerOnly`, `src/progress.js` keeps the key on the skill (`r.answerOnly`, memory only, not in the save
+  before the warm-up's third try; `kinds`). Since step C1 a bank solve that is answer only is practice
+  (`progress.answerOnlyCounts` false; the page says `strip-answer`, `band-why-answer` and `tree-do-answer`), and
+  `noStep(r, solution)` holds back a problem said again in other words after answers were tried with no work (`guessSaid`,
+  `saidAgain`): a step is a line the checker is sure is a move, and nobody is asked for one on a problem where it is sure
+  of none in the worked solution. The solved event carries `answerOnly`, `src/progress.js` keeps the key on the skill (`r.answerOnly`, memory only, not in the save
   code), and a later check of the same problem with work sends `work-shown`, which takes it off. `handoff()` gives
   `totals.answerOnly` and a row's `answerOnly`; the card reads "Finished alone: 3 (1 with the answer only)". Two different
   answers tried with no work on one problem (`state.aoTried`, memory only) show the `ao-nudge` line over the feedback;
@@ -1624,8 +1644,8 @@ this one describes the layout at more length, file by file. If they disagree, th
   answer, `guessTried`) in `src/app.js`. A guess names no slip: `D.pickMistake` is replaced by `'other'` for the look, the
   coach box and the class totals, and the verdict says `look-guess` ("Line 1 doesn’t work yet. Write one step first,
   then check."); the answer alone (`answerOnly`) earns the with-help
-  amount (`gameSolved(skills, clean && !ao, …)`, `why: 'answer'`, the line `game-xp-answer`) and still counts on the
-  tree as the owner chose (no fix earns XP of its own since step D2, a bare answer after a guess included). `test/e2e.js` `E2E_ONLY=guess` (the review's 5x − 7 = 3x + 9 with x = 2, 4, 8, in English and
+  amount (`gameSolved(skills, clean && !ao, …)`, `why: 'answer'`, the line `game-xp-answer`) and counts on the
+  tree once a step is shown (step C1; no second solve XP; no fix earns XP of its own since step D2, a bare answer after a guess included). `test/e2e.js` `E2E_ONLY=guess` (the review's 5x − 7 = 3x + 9 with x = 2, 4, 8, in English and
   Spanish, on a class server).
 - "What is it asking?" (step-asking; the owner: "make the questions and diagnostic ensure that the kid truly knows what
   the question is asking"; the quick check-up and word problems only, a plain equation stays as it is): `src/asking.js`
@@ -2091,7 +2111,7 @@ this one describes the layout at more length, file by file. If they disagree, th
   `treeShow`/`treeOpen`/`treeStatus` show a skill's region through its hash link first), "My own problem" and naming the skills (Part B,
   section 4s, `E2E_ONLY=own`: the box, the kind note and its forms, the photo path with the mock and hidden with the AI off, type → solve
   → each step named on the tree → the whole → check, the picker never opening on the checker's region, the feedback, counts, XP, the lit
-  skill, the done rule unchanged, the teacher card rows, keyboard only, Spanish, 320 and 390 px, dark, forced colors, nothing stored or
+  skill, the named step as the explained one, the teacher card rows, keyboard only, Spanish, 320 and 390 px, dark, forced colors, nothing stored or
   sent, five-field "custom" class bodies), used skills on "What you just practiced" (section 4t, `E2E_ONLY=used`: the main skill
   alone and the note while naming is offered, the full set after "Check my skills", "Show the skills it used" ending the naming
   with no XP even after Clear, a bank problem named before, "Just used" on the tree and cleared with the card, the progress
@@ -2101,7 +2121,7 @@ this one describes the layout at more length, file by file. If they disagree, th
   its line changes, the same problem typed again (`sameProblem`: twelve bypasses blocked, four different problems still
   offered), the named skills following the finished work, the naming box agreeing with the card), the used skills counting
   toward finishing them (section 4u, `E2E_ONLY=usedcredit`: with naming offered every word, label, live region, status, the
-  teacher card, tutor view, XP and save code the same as credit `'all'`, also with a step explained and with the tree as
+  teacher card, tutor view, XP and save code the same as credit `'all'`, also with a step written about and with the tree as
   the picker, in English and Spanish; the credit landing on "Check my skills", "Show the skills it used" and moving on;
   a naming left open keeping it; at once when naming isn't offered; help counting for none; nothing stored or sent)
   and the skill tree explorer (the map and each branch against the model,
@@ -2143,9 +2163,9 @@ this one describes the layout at more length, file by file. If they disagree, th
   words in bold that are in no snapshot and in no string of `src/strings.js`, or holds a save code that no longer
   loads, or when a step the review found unfollowable no longer says what the page does (4.5 and R.6 are driven on the
   page as written; 2.6 and the two key tables are read). Flow 9 (ideas step 9: a `?p=` link from a teacher, five easy
-  problems and an explanation that finish "Add and subtract integers", so the tester hears "That was the last problem
+  problems and a named step that finish "Add and subtract integers", so the tester hears "That was the last problem
   from your teacher." and the save code under "You finished …!") has no snapshot: the section drives it on a fresh page
-  from the sheet's own code spans (the address, the lines, the explanation) and checks the page says the sheet's bold
+  from the sheet's own code spans (the address, the lines) and the buttons it names, and checks the page says the sheet's bold
   words in the sheet's order. A change that moves those words, the done rule or the problems' skills updates flow 9. What the first reading fixed in `src/app.js` (each with its own check there): a line's text box is described
   by its status (`aria-describedby`: the mark, then a note of its own, the copy note, the badge; once the work is
   edited after a check, `state.stale`, every mark's words are `sr-unchecked`, "Not checked yet", because the old verdict
@@ -2299,7 +2319,7 @@ this one describes the layout at more length, file by file. If they disagree, th
   grid of points wait for r and the association; `V.scene` refuses `dataPlot` / `tableGraph` with reason `waits` unless
   `opts.done` or `opts.example`; a waiting plot shows one `dp-wait-<plot>` line), a scatter plot never shows a fit line or r), `interpret` (extension 9: a meaning question with 3 or 4 written
   choices; the problem text carries its key in markup the page never shows; after the right pick the student writes
-  the meaning in their own words, kept on the page only, never graded or sent; done rule `progress.interpret`) and
+  the meaning in their own words, kept on the page only, never graded or sent; done rule `progress.interpret`, the miss rule of step C1) and
   `graph` (extension 6: plot, line, number line, inequality, crossing, curve, read, compare, choose and move problems;
   `StepCheck.graphPhrase`; the `graph` section of `src/steps-config.js`). The grid on the page (`StepCheckVisuals.grid*`,
   the `grid` section of `src/pictures-config.js`, the "4q grid" checks in `test/e2e.js`) writes the student's own line
@@ -2541,7 +2561,7 @@ npm run check        # build + every Node test file + every browser check, in pa
                      # (first: npx playwright install --with-deps chromium)
 npm run test:e2e                               # build + browser tests only (about 15 minutes)
 E2E_ONLY=find node test/e2e.js                 # one browser section alone, after a build. The names: aria, both,
-                     # asking, cardcode, es-lines, classes, explorer, find, frame, frame-press, pick-else, lost, gloss, handoff, inview, natural, own, pacing, q2, quick, regents, review, school, links, links-plus, dead-ends, access, print, print-more, reteach, brief, regents-day, save-line, learn, small, selfhost, guess, keep, regents-link, measure, session, shipped, size, speak, teacher-app, teacher-look, trail, used, win,
+                     # asking, cardcode, counting (step C1: what counts toward done), es-lines, classes, explorer, find, frame, frame-press, pick-else, lost, gloss, handoff, inview, natural, own, pacing, q2, quick, regents, review, school, links, links-plus, dead-ends, access, print, print-more, reteach, brief, regents-day, save-line, learn, small, selfhost, guess, keep, regents-link, measure, session, shipped, size, speak, teacher-app, teacher-look, trail, used, win,
                      # usedcredit, tree-trail, tree-review, fixes and fixes-…, look-…, feel-1-1 to feel-1-5, feel-2-1 to feel-2-5, feel-3-1
                      # to feel-3-4, feel-4-1 to feel-4-15, dec-1, dec-3, dec-6, dec-7, dec-9 (the E2E_ONLY === lines near the end of
                      # test/e2e.js are the list)
