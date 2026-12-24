@@ -10,7 +10,7 @@
   - paragraph: Today’s quest is done.
   - paragraph: Your save code
   - paragraph: Write this code down or copy it. Next time, press “I have a save code” to get your progress back.
-  - code: 0H74-00D8-0401-ZE1C-G619-H8EJ-G6F5-8KT
+  - text: "Save code: 0 H 7 4, 0 0 D 8, 0 4 0 1, Z E 1 C, G 6 1 9, H 8 E J, G 6 F 5, 8 K T."
   - button "Copy code"
   - status
   - button "Done for today"
