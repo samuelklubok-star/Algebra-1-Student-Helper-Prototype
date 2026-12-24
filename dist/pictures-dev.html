@@ -818,11 +818,15 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .tree-strip__line { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1rem; min-width: 0; }
 .tree-strip__head { margin: 0; flex: 1 1 14rem; min-width: 0; overflow-wrap: anywhere; }
 .tree-strip__head .tree-strip__title { display: inline; margin: 0 .35rem 0 0; }
-.tree-strip__more > summary { min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: var(--space-2); cursor: pointer; font-weight: 700; color: var(--ink); list-style: none; }
-.tree-strip__more > summary::-webkit-details-marker { display: none; }
-.tree-strip__more > summary::before { content: ''; flex: none; width: .5rem; height: .5rem; margin: 0 var(--space-1); border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); }
-.tree-strip__more[open] > summary::before { transform: rotate(45deg); }
-.tree-strip__more[open] > summary { margin-bottom: var(--space-2); }
+.more-fold > summary { min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: var(--space-2); cursor: pointer; font-weight: 700; color: var(--ink); list-style: none; width: fit-content; max-width: 100%; }
+.more-fold > summary::-webkit-details-marker { display: none; }
+.more-fold > summary::before { content: ''; flex: none; width: .5rem; height: .5rem; margin: 0 var(--space-1); border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); }
+.more-fold[open] > summary::before { transform: rotate(45deg); }
+.more-fold__in { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; padding-top: var(--space-1); }
+.more-fold__need { margin: 0; font-weight: 700; }
+.more-fold__body { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--space-4) var(--space-6); align-items: start; min-width: 0; }
+.more-fold__body:empty { display: none; }
+.more-fold__body > * { min-width: 0; }
 .next-win { margin-top: var(--space-3); }
 .link-done { margin-bottom: 0; font-weight: 600; }
 .next-win__btn { min-height: 44px; display: inline-flex; align-items: center; gap: var(--space-2); max-width: 100%; }
@@ -1183,6 +1187,7 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .in-words__label { display: block; font-weight: 700; }
 .in-words__text { display: block; width: 100%; box-sizing: border-box; min-height: 4.2em; margin: .35rem 0 0; font: inherit; color: inherit; background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--radius); padding: .55rem .7rem; resize: vertical; }
 .in-words.is-saved .in-words__text { color: var(--ink-2); }
+.page--app .in-words > .coach-actions { margin-top: var(--space-3); }
 .in-words__status { margin: .4rem 0 0; }
 .in-words__status:empty { display: none; }
 @media (forced-colors: active) { .in-words, .in-words__text { border-color: CanvasText; } }
@@ -1689,9 +1694,9 @@ body:has(> .page--app) { background: var(--desk); }
 .page--app .speak-btn .ico, .page--app .speak-btn__ico { color: inherit; }
 .page--app .speak-btn[data-speaking="true"] { background: transparent; border-color: var(--go); box-shadow: none; color: var(--go); }
 .page--app .speak-area { min-height: 0; margin-top: 0; }
-.page--app :is(.pick-fold, .help-earlier, .tree-strip__more, .foot details, .pr-save__box) > summary::before { width: 0; height: 0; margin: 0 var(--space-1) 0 0; border: 0; border-right: .4em solid currentColor; border-block: .28em solid transparent; border-radius: 0; transform: rotate(180deg); }
-.page--app :is(.pick-fold, .help-earlier, .tree-strip__more, .foot details, .pr-save__box)[open] > summary::before { transform: rotate(270deg); }
-@media (forced-colors: active) { .page--app :is(.pick-fold, .help-earlier, .tree-strip__more, .foot details, .pr-save__box) > summary::before { border-right-color: CanvasText; } }
+.page--app :is(.pick-fold, .help-earlier, .more-fold, .foot details, .pr-save__box) > summary::before { width: 0; height: 0; margin: 0 var(--space-1) 0 0; border: 0; border-right: .4em solid currentColor; border-block: .28em solid transparent; border-radius: 0; transform: rotate(180deg); }
+.page--app :is(.pick-fold, .help-earlier, .more-fold, .foot details, .pr-save__box)[open] > summary::before { transform: rotate(270deg); }
+@media (forced-colors: active) { .page--app :is(.pick-fold, .help-earlier, .more-fold, .foot details, .pr-save__box) > summary::before { border-right-color: CanvasText; } }
 .page--app .views + .view, .page--app #view-practice { min-width: 0; }
 #view-practice { display: flex; flex-direction: column; gap: var(--space-5); }
 .page--app #main { container: app / inline-size; }
@@ -1836,6 +1841,8 @@ body:has(> .page--app) { background: var(--desk); }
 .page--app .nm-offer h3, .page--app .tree-strip__title { font-size: var(--t-md); font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--ink); }
 .page--app .tree-strip:empty { border: 0; padding: 0; }
 .page--app .explain { border-top: 1px solid var(--rule); }
+.page--app .more-fold { border-top: 1px solid var(--rule); margin-top: var(--space-2); }
+.page--app .more-fold__body > :is(.nm-offer, .explain) { border-top: 0; padding-top: 0; }
 .page--app .explain label { font-family: var(--font-body); font-weight: 600; }
 .page--app .explain select, .page--app .explain textarea { border-radius: var(--radius); }
 .page--app .explain-fb { border-radius: 0; background: none; border-left: 2px solid var(--rule-strong); }
@@ -2114,6 +2121,7 @@ a { color: var(--go-ink); }
   .page--app .choice.is-right { border-color: Highlight; }
 }
 #work.is-solved #btn-check { display: none; }
+#work.is-finished > :is(.sheet-tools, .check-row, .next-offer), .page--app #work.is-finished:not(.is-warm):not(.is-asking) > .check-row { display: none; }
 .check-row > .check-row__next { margin: 0; display: contents; }
 #work.is-calm :is(#btn-add, #keys-show, #keys, .sheet-more, #btn-next) { display: none; }
 #work.is-calm .row-del { visibility: hidden; }
@@ -2339,7 +2347,7 @@ a { color: var(--go-ink); }
 @container app (min-width: 48rem) {
   #work.is-solved #feedback-body { display: block; columns: 2; column-gap: var(--space-7); }
   #work.is-solved #feedback-body > * { break-inside: avoid; margin-bottom: var(--space-3); }
-  #work.is-solved #feedback-body > :is(.nm-offer, .explain, .ck-why, .cl-why) { border-top: 0; padding-top: 0; }
+  #work.is-solved #feedback-body > .cl-why { border-top: 0; padding-top: 0; }
 }
 @media (prefers-reduced-motion: no-preference) { #work.note-side #feedback-body > :is(.verdict, .coach, .look-box) { animation: note-in var(--dur-quick) var(--ease-out) both; } }
 #work:is(.is-opening, .is-waiting) #btn-check { display: none; }
@@ -2401,6 +2409,9 @@ a { color: var(--go-ink); }
   .page--app #work.is-solved:not(.is-warm):not(.is-asking) #feedback-body > .band-next { display: block; margin-top: calc(var(--space-3) - var(--pin-reach, 0px)); pointer-events: none; }
   .page--app #work.is-solved:not(.is-warm):not(.is-asking) #feedback-body > .band-next::before { content: ''; display: block; height: var(--pin-reach, 0px); }
   .page--app #work.is-solved:not(.is-warm):not(.is-asking) #feedback-body > .band-next > .btn--primary { pointer-events: auto; position: sticky; bottom: var(--space-3); z-index: 6; width: 100%; box-shadow: 0 3px 0 var(--go-edge), 0 0 0 6px var(--sheet); }
+}
+@media (min-width: 40rem) and (min-height: 30rem) {
+  .page--app #work.is-solved:not(.is-warm):not(.is-asking) #feedback-body:has(> .skill-block) > .band-next { position: sticky; bottom: 0; z-index: 6; margin-top: 0; padding-block: var(--space-3); background: var(--sheet); border-top: 1px solid var(--pin-edge, transparent); }
 }
 @media (max-width: 39.99rem) and (min-height: 30rem) {
   .page--app #work.is-solved:not(.is-warm) #feedback-body > .rg-way:has(#rg-next.btn--primary), .page--app #work.is-solved:not(.is-warm) #feedback-body > .rg-way:has(#rg-next.btn--primary) > .mode__acts { display: contents; }
@@ -2655,6 +2666,11 @@ a { color: var(--go-ink); }
   .page--app.is-session #work.is-pinned { --pin-edge: var(--rule-strong); }
   .page--app.is-session #work > .check-row > .check-hint { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
   :root:has(.page--app.is-session #view-practice:not([hidden]) #work:not([hidden])) { scroll-padding-bottom: 5.5rem; }
+}
+@media (min-width: 40rem) and (min-height: 40rem) {
+  .page--app.is-session #main #view-practice #work.is-exit-open:not(.is-warm):not(.is-asking):not(.is-solved) > .check-row { position: sticky; bottom: 0; z-index: 6; margin: 0; padding: var(--space-2) var(--space-5) var(--space-3) var(--text-edge); background: var(--sheet); }
+  .page--app.is-session #main #view-practice #work.is-exit-open:not(.is-warm):not(.is-asking):not(.is-solved) > .ss-sure:not([hidden]) { position: sticky; bottom: var(--pin-row, 4.75rem); z-index: 6; margin: var(--space-3) 0 0; padding: var(--space-3) var(--space-5) var(--space-2) var(--text-edge); background: var(--sheet); border: 0; border-top: 1px solid var(--pin-edge, transparent); }
+  :root:has(.page--app.is-session #view-practice:not([hidden]) #work.is-exit-open:not([hidden])) { scroll-padding-bottom: max(5.5rem, var(--pin-foot, 0px)); }
 }
 @media (min-width: 40rem) and (min-height: 30rem) {
   .page--app:not(.is-session) #main #view-practice #work:not(.is-warm):not(.is-asking):not(.is-solved):not(.is-opening) > .check-row { position: sticky; bottom: 0; z-index: 6; margin: 0 0 calc(-1 * var(--space-3)); padding: var(--space-3) var(--space-5) var(--space-3) var(--text-edge); background: var(--sheet); border-top: 1px solid var(--pin-edge, transparent); border-end-start-radius: var(--pin-corner, calc(var(--radius-lg) - 1px)); border-end-end-radius: var(--pin-corner, calc(var(--radius-lg) - 1px)); }
@@ -17721,7 +17737,7 @@ html { scrollbar-gutter: stable; }
     'cele-alone': 'You did every step on your own.',
     'cele-example': 'You did every step yourself, with a look at an example.',
     'cele-help': 'You got there with some help, and that counts as practice.',
-    'cele-given': 'You finished the steps after line 1 on your own.',
+    'cele-given': 'You finished the rest on your own.',   // (step Q2: that line 1 was done for the student is said once, by band-why-given)
     'step1': 'Pick a problem', 'step2': 'Show your work', 'step3': 'Feedback',
     'aria-topics': 'Topics', 'aria-steps': 'Your steps', 'aria-keys': 'Insert a math symbol',
     // celebrations that name what the student did (feel review 3.3): one sentence about one of the student's own lines
@@ -17841,12 +17857,12 @@ html { scrollbar-gutter: stable; }
     // Tree, part 1: the "On your tree" strip after a finished problem, and "Came up this visit" on a skill's details
     'strip-progress': '{skill}: {n} of {need} solved on your own.',
     'strip-help': '{skill}: solved with help, and that’s how you learn. Solve one on your own to count it toward done.',
-    'strip-given': '{skill}: line 1 was done for you, so this one doesn’t count toward done. The next ones can.',
     'strip-warm': '{skill}: a good warm-up. This one does not count for the skill yet.',
     'strip-guess': '{skill}: right on a later try, and that’s good practice. Only a right first try counts toward done here.',
     'strip-done': '{skill}: done.', 'strip-soon': '{skill}: solved on your own.',
     'strip-go': 'Open it on your tree', 'strip-go-aria': 'Open “{skill}” on your tree',
-    'strip-more': 'More about this problem', 'next-win': 'Next problem',
+    // step Q2: the one closed box under a finished problem's Next, and its line when explaining is all a skill still needs
+    'more-fold': 'More for this problem', 'more-need': 'One more thing to finish this skill.', 'next-win': 'Next problem',
     'tree-came-up': 'Came up this visit', 'tree-came-row': '{label}: {times}, {fixed}.',
     'tree-came-once': 'once', 'tree-came-n': '{n} times',
     'tree-came-fixed-0': 'not fixed alone yet', 'tree-came-fixed-once': 'fixed alone once', 'tree-came-fixed-n': 'fixed alone {n} times',
@@ -19244,7 +19260,7 @@ html { scrollbar-gutter: stable; }
     'game-xp-help': 'Solved with help: +{n} XP. Using help never costs you XP.',
     'game-xp-answer': 'The answer alone: +{n} XP. Show your steps to earn more.',
     'look-guess': 'Line {n} doesn’t work yet. Write one step first, then check.',
-    'game-xp-given': 'Solved with line 1 done for you: +{n} XP.',
+    'game-xp-given': 'Solved: +{n} XP.',
     'hud-xp-note': 'Checking a problem +{attempt}, then solving it on your own +{alone} or with help +{help}. Nothing is ever taken away.',
     // naming the skills (Part B): after a problem of their own, the student names the skill of each step on the tree
     // ({p} and {n}: the two line numbers), then the whole problem; the feedback for each pick (src/steps.js compareSkills:
@@ -19571,7 +19587,7 @@ html { scrollbar-gutter: stable; }
     'cele-alone': 'Hiciste cada paso por tu cuenta.',
     'cele-example': 'Hiciste cada paso tú, después de mirar un ejemplo.',
     'cele-help': 'Llegaste con un poco de ayuda, y eso también cuenta como práctica.',
-    'cele-given': 'Terminaste por tu cuenta los pasos después de la línea 1.',
+    'cele-given': 'Terminaste el resto por tu cuenta.',
     'step1': 'Elige un problema', 'step2': 'Muestra tu trabajo', 'step3': 'Comentarios',
     'aria-topics': 'Temas', 'aria-steps': 'Tus pasos', 'aria-keys': 'Insertar un símbolo matemático',
     'cm-distribute': 'La línea {n} multiplicó para quitar los paréntesis.',
@@ -19675,12 +19691,11 @@ html { scrollbar-gutter: stable; }
     // Árbol, parte 1: la línea "En tu árbol" después de un problema terminado, y "Salió en esta visita" en los detalles de una habilidad
     'strip-progress': '{skill}: {n} de {need} resueltos por tu cuenta.',
     'strip-help': '{skill}: resuelto con ayuda, y así se aprende. Resuelve uno por tu cuenta para que cuente para «hecha».',
-    'strip-given': '{skill}: la línea 1 ya estaba hecha, así que este no cuenta para «hecha». Los siguientes sí pueden contar.',
     'strip-warm': '{skill}: un buen calentamiento. Este todavía no cuenta para la habilidad.',
     'strip-guess': '{skill}: bien en otro intento, y eso es buena práctica. Aquí solo cuenta para «hecha» si sale bien al primer intento.',
     'strip-done': '{skill}: hecha.', 'strip-soon': '{skill}: resuelto por tu cuenta.',
     'strip-go': 'Ábrela en tu árbol', 'strip-go-aria': 'Abrir «{skill}» en tu árbol',
-    'strip-more': 'Más sobre este problema', 'next-win': 'Siguiente problema',
+    'more-fold': 'Más sobre este problema', 'more-need': 'Una cosa más para terminar esta habilidad.', 'next-win': 'Siguiente problema',
     'tree-came-up': 'Salió en esta visita', 'tree-came-row': '{label}: {times}, {fixed}.',
     'tree-came-once': 'una vez', 'tree-came-n': '{n} veces',
     'tree-came-fixed-0': 'todavía no corregido por tu cuenta', 'tree-came-fixed-once': 'corregido por tu cuenta una vez', 'tree-came-fixed-n': 'corregido por tu cuenta {n} veces',
@@ -21130,7 +21145,7 @@ html { scrollbar-gutter: stable; }
     'game-xp-help': 'Resuelto con ayuda: +{n} XP. Usar ayuda nunca te quita XP.',
     'game-xp-answer': 'Solo la respuesta: +{n} XP. Muestra tus pasos para ganar más.',
     'look-guess': 'La línea {n} todavía no funciona. Escribe un paso primero y luego revisa.',
-    'game-xp-given': 'Resuelto con la línea 1 ya hecha: +{n} XP.',
+    'game-xp-given': 'Resuelto: +{n} XP.',
     'hud-xp-note': 'Revisar un problema +{attempt}, y resolverlo por tu cuenta +{alone} o con ayuda +{help}. Nunca se quita nada.',
     // naming the skills (Part B): after a problem of their own, the student names the skill of each step on the tree
     // ({p} and {n}: the two line numbers), then the whole problem; the feedback for each pick (src/steps.js compareSkills:

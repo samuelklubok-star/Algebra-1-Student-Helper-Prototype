@@ -564,9 +564,8 @@ every control on the main screens and fails on one that does not, and holds the 
   "Math keys" and "More", Check my work with "What's next?" and "See an example" (outlined or underlined).
 - **After a solve, Next takes Check's place.** While the work is solved (the verdict is "checks out" and no line has
   changed since), Check is away (`#work.is-solved`: there is nothing to check) and the filled "Next problem" (in a
-  session, its "Next") is the first button of the check row, where Check was, with the focus (`checkRowNext`). The
-  finished problem's end note follows the check row, on screen and in the page's order (step R3). A changed line
-  brings Check back and takes Next away.
+  session, its "Next") has the focus, directly under the solved band (steps R5 and Q2). The whole check row and the sheet's
+  tools are away too. A changed line brings them back and takes Next away.
 - **Check is away** also while another step has the sheet (the warm-up, "Find the mistake", "Which move", "Like terms
   practice", a session step with no sheet, a Regents multiple-choice question): then that step's button is the filled
   one. The start button of "Today's session" is filled only when neither Check nor another filled button is on the tab.
@@ -740,8 +739,17 @@ Rules of the coach's ladder:
   one is practice. The next ones can count." (also: help was used; a later try on a problem a guess can answer).
   "On your own" is said at most twice in the band.
 - **The one filled Next is directly under the band** (the existing button, moved: the session's Next in a session,
-  "Next problem" in free practice). While it is on the page the session bar shows no Next of its own. On a phone it
-  stays pinned to the window's bottom while its own place is below the window, as Check does (`pinReach`).
+  "Next problem" in free practice, "Finish today's session" on the last question). It has the focus after the student's
+  own Check, by mouse and by keyboard (step Q2). While it is on the page the session bar shows no Next of its own. On a
+  phone it stays pinned to the window's bottom while its own place is below the window, as Check does (`pinReach`); on a
+  wider screen its row does so under a finished skill's block: square corners and a line on top while it is pinned.
+- **One success, one next press** (step Q2). Under Next is the picture of what was found, then one closed box, "More
+  for this problem" (`.more-fold`: a native `<details>` under a 1 px rule, its name a 44 px line in `--go-ink` with a small triangle): the naming, the
+  explaining and "What you just practiced", side by side when there is room. Nothing else is offered under a finished
+  problem. It opens by itself only when explaining a step is all the skill still needs, with one bold line that says so.
+- **The tools step aside.** While the work is finished and not changed, "+ Add a line", "Math keys", "What's next?",
+  "See an example" and the check row are not drawn. The first key in a line brings them back under the lines; the line
+  being typed does not move.
 - **Where the page lands** after the Check that solves (`solvedLanding`), by the page's own arithmetic, never scroll
   anchoring: the band's top and the whole Next inside the window; with a finished skill, the band's top and the
   block's head. Checked at 1366x768 and 390x844, in a session too.
@@ -757,7 +765,7 @@ Rules of the coach's ladder:
   the heading. No reward comes sooner than the done rule allows: a first visit sees pips, not this block.
 - **The save code's box** is the one look of a save code: its name, the code on a line of its own in a 1 px box
   (it breaks only after a dash, never inside a group) with "Copy code" beside it, then what to do with it.
-- **Under Next the end note's two columns balance** (no forced break), so no column holds one line over a blank.
+- **Under Next the end note holds one thing,** the picture (step Q2; the naming and the explaining were its second column).
   "See what you found" is laid out for the column it gets, at the page's text size (chips 28 px tall, 15 px labels).
 - **The session's closing screen**: a real heading with the larger tick, the ONE closing sentence of
   `src/session.js` `closing()` right under it (unchanged), "What you just practiced" with the session's skill as a
@@ -836,7 +844,7 @@ question's one line, a change of pace) is at the top of the sheet (`#ss-notes`).
 phone pins the button, a wider screen the whole check row. After a slip the flagged line, its note with the hint button
 and Check are between the bar and the pinned Check (`noteBetween`), the line before still beside it when it fits, and
 the page holds the line's place itself while the note grows (`overflow-anchor: none`). No landing leaves a control, a
-line of work or a line of words cut by the bar or by the pinned Check (`landClean`: up to 90 px, the least that clears
+line of work or a line of words cut by the bar or by the pinned Check (`landClean`: up to 125 px, the least that clears
 both edges). A new step lands with its card
 right under the bar (`ssLand`). "Card for your teacher" waits for the closing screen.
 
@@ -1186,7 +1194,8 @@ question once its reason or words count, as the tree counts them):
 - With help (the tree's own notion: `solveHelp()` in `src/app.js`, the done rule's `progress.done.help` list): the gentler
   version (`.cele--soft`): a smaller sunny badge that only fades in, the check fades in, no passing sparkle, and the line
   "You got there with some help. That counts as practice." (`cele-help`), or, when the only help was line 1 done for her,
-  "You finished the steps after line 1 on your own." (`cele-given`). Never a penalty and never a sad tone.
+  "You finished the rest on your own." (`cele-given`; the sentence beside the pips says that line 1 was done, once). Never
+  a penalty and never a sad tone.
 - At most `celebrate.solveMs` (600 ms, the `--dur-solve` token). It never moves focus and never blocks typing. The same
   finished work checked again gets nothing (a hash of the problem and the lines, memory only); different finished work
   on the same problem is a new solve.

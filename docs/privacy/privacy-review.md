@@ -390,7 +390,7 @@ the problem on screen (for "the hints start again"), which lines the grid wrote,
 the lines on screen, the order of the number cards, a session's change of pace (whether it was taken, how many flagged
 checks in a row, the lines of a problem left in the middle), the one finished step a celebration names, and whether
 each new fold ("Or pick a problem myself", "More", "Math keys", "Earlier help", "For teachers", "Missions and tools" (once "My rocket and tools"),
-"What the marks mean", "More about this problem") is open. Nothing new is stored in the browser (the teacher-view
+"What the marks mean", "More for this problem") is open. Nothing new is stored in the browser (the teacher-view
 toggle is still the only thing kept), nothing new is sent, and the class totals have no new field. Moving the teacher
 switches into a closed "For teachers" box folds them away; it does not lock the teacher view.
 
@@ -993,6 +993,20 @@ A save code that is loaded empties it. No answer and no words the student typed 
 **What it shows:** the student sees at most two of them by name on the check-up's last screen ("Also worth practicing:
 …") and a mark, "Worth practicing", on the skill tree. The teacher's card, on the student's own screen, lists them in the
 check-up's row ("Asked and missed: …") and in the line to copy onto a group sheet. There is still no score and no count.
+
+## The way on after a solved problem (step Q2, December 2026)
+
+After a solve the page shows the verdict and one Next. Naming the skills, explaining one step and "What you just practiced"
+are in one closed box under it.
+
+**What stays in memory, for the visit only:** whether that box is open for the problem on the sheet, and whether it opened
+by itself because explaining a step was the last thing a skill needed. Both are gone with the next problem. What a student
+writes in it is kept as before: on the page, until the next problem or the tab closes.
+
+**What is sent:** nothing new. Opening or closing the box sends nothing and counts as nothing: not as help, not as a try, and
+it gives or takes no XP. The class totals have the same five fields.
+
+**What it shows the teacher:** nothing new. The teacher's card and the tutor view say the same whether the box was opened or not.
 
 ## The picker folded to one line, and Regents practice's row and sheet (step Q12, December 2026)
 

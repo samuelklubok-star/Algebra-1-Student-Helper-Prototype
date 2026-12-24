@@ -170,7 +170,16 @@
     <section class="panel margin-note" id="feedback" aria-labelledby="fb-title">
       <h2 class="step-title" id="fb-title"><span class="step-no" aria-hidden="true">3</span><span data-i18n="step3">Feedback</span></h2>
       <div id="feedback-body" aria-live="polite"></div>
-      <div id="tree-strip" class="tree-strip" role="status"></div>
+      <!-- step Q2, "More for this problem": what a finished problem still offers, under its one filled Next, behind one
+           closed box (src/app.js moreRender): naming its skills, explaining a step, and "What you just practiced" -->
+      <details class="more-fold" id="more-fold" hidden>
+        <summary class="more-fold__sum" id="more-fold-sum" data-i18n="more-fold">More for this problem</summary>
+        <div class="more-fold__in">
+          <p class="more-fold__need" id="more-need" hidden></p>
+          <div class="more-fold__body" id="more-body" aria-live="polite"></div>
+          <div id="tree-strip" class="tree-strip" role="status"></div>
+        </div>
+      </details>
     </section>
     <!-- Regents practice: "How this would earn credit" after a check, "Next question" and "Stop for now", then the formula
          sheet. Last in the sheet, under Check my work and outside the coach's card (step Q12), so it is as wide as the work -->
