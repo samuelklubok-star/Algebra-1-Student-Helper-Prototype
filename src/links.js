@@ -15,7 +15,10 @@
  *                                    skipped and counted (skipped). The same problem twice (as the engine reads it:
  *                                    "Solve: 3x+5=20" and "3x + 5 = 20") opens once. A problem with no verb opens with
  *                                    "Solve " or "Simplify " in front (withVerb), as a student sees every problem.
- * When a link has more than one of them, the first in the order set, p, skill, standard is used.
+ *   ?find=lin-distribute             (step Q13) "Find the mistake" on that skill: the page opens on a round of it, a locked skill
+ *                                    too, up to maxSkills skills (the first with a round opens, the others lead its list). It
+ *                                    opens no problem of its own: resolve() gives its skills and no ids. The full page only.
+ * When a link has more than one of them, the first in the order set, p, skill, standard, find is used.
  *   ?unit=quadratics                 class pacing (ideas step 5): the skill tree's region the class is on (a region id, or
  *                                    one of the config's unitAliases). It goes with any of the above and with class=: they
  *                                    choose the Practice list, the unit steers the path (src/game.js pace). unit(search,
@@ -50,7 +53,7 @@
   'use strict';
 
   var DEFAULTS = { maxProblems: 10, maxSet: 12, maxSkills: 3, maxChars: 400, maxTyped: 12, maxTypedChars: 200 };
-  var KINDS = ['set', 'p', 'skill', 'standard'];
+  var KINDS = ['set', 'p', 'skill', 'standard', 'find'];
   // the id of the teacher's n-th typed problem in a link (a bank id never has a colon)
   var TYPED = 'link:';
   // a meaning question carries its key in its own words (markup), so typed into an address the key would be in sight:
@@ -188,7 +191,7 @@
     return v ? { raw: v, id: unitKey(v, units, config) } : null;
   }
 
-  // { kind: 'set' | 'p' | 'skill' | 'standard', values: [...] } or null when the address has none of them. For p,
+  // { kind: 'set' | 'p' | 'skill' | 'standard' | 'find', values: [...] } or null when the address has none of them. For p,
   // `dropped` counts the values left out before reading: past maxTyped, or a piece of the address that does not decode.
   function parse(search, config) {
     var c = cfg(config);
@@ -294,8 +297,9 @@
       out.ids.forEach(function (id) { var s = byId[id].skills && byId[id].skills[0]; if (s && out.skills.indexOf(s) < 0) out.skills.push(s); });
       return out;
     }
-    if (link.kind === 'skill') {
+    if (link.kind === 'skill' || link.kind === 'find') {
       link.values.forEach(function (v) { if (skillIds[v]) out.skills.push(v); else out.unknown.push(v); });
+      if (link.kind === 'find') return out;   // the rounds are the page's (src/find.js): no problem of its own
     } else if (link.kind === 'standard') {
       link.values.forEach(function (v) {
         var key = standardKey(v), found = false;
@@ -406,7 +410,7 @@
 
   // ---- the link maker (the teacher page, src/teacher.js)
 
-  // The query of a link: { kind: 'skill' | 'standard' | 'set' | 'p', values: [...], cls, unit } ->
+  // The query of a link: { kind: 'skill' | 'standard' | 'set' | 'p' | 'find', values: [...], cls, unit } ->
   // "class=K7M2QX&skill=lin-1&unit=linear-equations". The class code first, as the teacher view's links have it; each
   // value with encodeURIComponent (a typed problem's "+" is %2B, so it stays a plus); each value once, with the caps parse
   // has; the unit (ideas step 5: a region id, letters, digits and "-") last. A unit alone, with no problems, is a link
@@ -421,7 +425,7 @@
     (o.values || []).forEach(function (v) { v = tidy(v); if (v && seen.indexOf(v) < 0) seen.push(v); });
     if (o.kind === 'p') seen = seen.slice(0, c.maxTyped);
     else if (o.kind === 'set') seen = seen.slice(0, c.maxSet);
-    else if (o.kind === 'skill' || o.kind === 'standard') seen = seen.slice(0, c.maxSkills);
+    else if (o.kind === 'skill' || o.kind === 'standard' || o.kind === 'find') seen = seen.slice(0, c.maxSkills);
     else seen = [];
     if (o.kind === 'set' && o.p instanceof Array) o.p.forEach(function (v) { v = tidy(v); if (v && typed.indexOf(v) < 0 && typed.length < c.maxTyped) typed.push(v); });
     var un = typeof o.unit === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(o.unit) ? o.unit : '';

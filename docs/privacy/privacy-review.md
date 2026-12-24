@@ -1025,6 +1025,24 @@ whether the formula sheet is open in this set. None of it holds an answer or wha
 
 **What is sent or stored:** nothing. The class totals, the save code and the teacher's card are as before.
 
+## "Find the mistake" from a link, and a short list (step Q13, December 2026)
+
+A teacher's link can open "Find the mistake" on a skill (`?find=<skill>`), and the list of skills starts with a few good
+ones.
+
+**What stays in memory, for the visit only:** which skills were practiced this visit and in what order (the skill tree
+already kept that), whether "More skills" is open, and what is typed in the search box over the list. The words a student
+writes about a line are kept as before, on that round only; now the student may skip them, and the round's row in the tutor
+view then says "skipped" under "Own words".
+
+**What is sent or stored:** nothing new. The link holds skill ids only, never anything about a student, and nothing about
+who opened it is kept. A round still sends nothing to the class totals. A photo of a whole page under "My own problem" goes
+to the AI coach with the same words and for the same reading as a photo of the work always did, only after the student
+presses "Read my work"; it is kept on the page until the problem is used and stored nowhere.
+
+**What it shows:** the projector view shows the round and nothing else, so a save code or a student's card on the same page is
+never on the wall.
+
 ## Risks and what was done about them
 
 | Risk | What the prototype does | What is left |

@@ -918,7 +918,9 @@ the style rules hang on that.
 | The student's own words | `modeYours` | "Your words:" and what was typed |
 | The actions | `modeActs` | one row: the filled button first, then outlined ones, then quiet links |
 
-What was said about a pick stands over the choices, right under the question, in every way. A pick says "Yes" (`choice-yes`) or
+What was said about a pick stands over the choices, right under the question, in every way. In Find the mistake, words
+about the line just tapped stand right under the question; words about a step that is done ("Yes: line 2.") stand over the
+next question, so nobody reads them as its answer. A pick says "Yes" (`choice-yes`) or
 "Not this one" (`choice-tried`), and nothing else. No radio circle is drawn: in the sort the radio covers its choice unseen,
 so the keys work as in any radio group. A student's lines look the same in Find the mistake and in Like terms' Watch
 (`.find-line`).
@@ -933,9 +935,16 @@ Regents set with the credits, first. Words of praise are only for what the stude
 Every one of them starts at one left edge, the sheet's own text edge (`--text-edge`; 16 px on a phone). A word problem's
 label ("Word problem") is over its story.
 
-**One filled button.** None while there are equal answers to pick from; then the way on. The session's start button is
-outlined while another way has the tab. On My own problem, Check my work waits until there is a problem or a line to
-check, so "Use this problem" is the filled one first.
+**One filled button.** None while there are equal answers to pick from; then the way on. In the sort that is "Next
+equation" under the words about the pick ("Finish the sort" after the tenth); it is outlined while the pick is "Not this
+one", because another pick is worth a try. The session's start button is
+outlined while another way has the tab. On My own problem the sheet, its tools and Check my work are not on the page until
+a problem is in use (`ownNoSheet()`), so there is one box to type in and "Use this problem" is the
+filled one.
+
+**A list that starts short.** Find the mistake's skills are a list of six at most (`find.listFirst`), the best ones first:
+a teacher's link, then what was practiced this visit, then the skills being worked on, ready for a refresh, and done.
+"More skills" opens the rest by region, with the tree's own search over them from `find.searchFrom` skills on.
 
 **Where the page lands** (`modeLand`, `modeLandFit`, `wayLand`): opening a way brings its card to the top of the window (under "Pick
 something else" where that line is over it) and puts the focus on its title; the page is as tall as it takes for a short card. After a pick
@@ -963,7 +972,13 @@ after a solve (on a phone "Next question" then stays at the window's bottom, as 
 work and its helpers at every width (step Q12), never in the coach's card. "Next question" is outlined until the work
 would earn every credit, then filled. The formula sheet is the last thing of the work's card, as wide as the work: one
 outlined button, closed at the start of a set, then as the student leaves it. "Like the real day" puts "Hand in" in Check's place, in the pinned row, and starts with the sheet open. That view
-and the projector view make the whole card larger by scaling the type tokens, so nothing in it keeps the old size.
+makes the whole card larger by scaling the type tokens, so nothing in it keeps the old size.
+
+**The projector view** (Find the mistake, with the teacher view on) is read from the back of a room. What is left is the
+problem, the lines, the question, the choices and the words about a tap, over the whole width; the bar, the footer, the
+picker, the folds, the save box, the card button, the way's name and Read aloud are away, and a small "Leave projector
+view" is in the corner. One size drives it, `--pj`: 2rem at least, more on a larger screen (2.6% of the width, 4.6% of
+the height, the smaller of the two). `E2E_ONLY=small` measures it.
 
 `test/e2e.js` `E2E_ONLY=frame` walks every way with no opt-out at 1366x768, 390x844, 768 px and 320 px (Spanish, letters 8%
 wider), eight "Find the mistake" problems with long lines and choices to their end, and the pictures of Like terms practice
