@@ -403,6 +403,9 @@ async function warmThrough(page) {
   }
   return shown;
 }
+// step D3: a walk that makes the same slip on problem after problem in one visit now meets the warm-up at the third
+// problem's first Check (E2E_ONLY=repeat-warm checks that); the student goes through it, and the hint waits as before
+async function pastEarlyWarm(page) { if (await page.$('#warm-input')) await warmThrough(page); }
 
 // A page from a running server/index.js (math.js and fonts served locally, as in newPage).
 async function serverPage(browser, url, opts) {
@@ -9553,6 +9556,7 @@ async function fixes2026Hints(browser) {
       for (let i = 0; i < lines.length; i++) { if (i > 0 && !(await page.$('#line-' + i))) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); }
       await page.evaluate((m) => { window.__hint2 = m; }, nudge);
       await page.click('#btn-check');
+      await pastEarlyWarm(page);   // (changed in step D3: "2x = 14" is the third problem in a row with this slip)
       await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]');
       await page.waitForSelector('[data-fk="hint-1"] .hint-src');
       await page.click('[data-fk="still-stuck"]');
@@ -33362,8 +33366,9 @@ async function repeatWarmChecks(browser) {
     await tap(page, '[data-fk="warm-back"]'); await settle(page); await settle(page);
     const b = await at(page);
     ok(N + 'back to the problem: the coach box and the hint, the focus on the line, the work as it was', !b.warm && b.hint && b.focus === 'line-' + sl.at && JSON.stringify(b.lines.filter(Boolean)) === JSON.stringify(sl.lines), JSON.stringify(b));
-    await check(page, sl.lines.slice(0, -1).concat(sl.lines[sl.at] + ' '));
-    ok(N + 'the same line once more: the warm-up opens once per spot', !(await at(page)).warm);
+    const more = [];
+    for (const sp of [' ', '  ']) { await check(page, sl.lines.slice(0, -1).concat(sl.lines[sl.at] + sp)); more.push((await at(page)).warm); }
+    ok(N + 'the same line a second and a third time: the warm-up opens once per spot', more.join() === 'false,false', more.join());
     await solve(page, ids[2]);
     const fin = await page.textContent('#feedback-body');
     ok(N + 'the warm-up never counts as help: the problem is solved on her own', fin.indexOf(words(S, 'game-xp-alone', { n: 10 })) >= 0, fin.slice(0, 300));
