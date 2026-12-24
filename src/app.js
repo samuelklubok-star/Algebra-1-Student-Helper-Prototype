@@ -4568,7 +4568,7 @@
     if (!box || !el.getClientRects().length || !window.scrollBy) return;
     var ih = window.innerHeight || document.documentElement.clientHeight, pad = 8, nx = checkOrNext();
     if (!ih) return;
-    if (nx && nx.closest('.band-next') && pinRow(nx)) ih -= footCover();   // (step Q2: Next's row at the window's bottom covers no part of the code)
+    if (nx && nx.closest('.band-next') && (seen || pinRow(nx))) ih -= footCover();   // (step Q2: Next's row at the window's bottom covers no part of the code; seen: nor a phone's pinned Next)
     var over = topCover(), top = box.getBoundingClientRect().top - over, bottom = el.getBoundingClientRect().bottom, dy = 0;
     if (top < 0) dy = top - pad;
     else if (bottom > ih) {
