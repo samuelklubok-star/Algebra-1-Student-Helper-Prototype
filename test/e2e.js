@@ -23346,6 +23346,34 @@ async function phoneSheetChecks(browser) {
     await ctx.close();
   }
 
+  // from a school's own server, whose answer about classes comes late: the first card a student sees stays where it came
+  // (robustness-9; no test opt-outs here: the page opens as it does for a student)
+  {
+    const { createServer } = require('../server/index.js'), dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'stepcheck-e2e-phone-'));
+    const server = createServer({ client: null, log: () => {}, page: path.join(ROOT, 'dist', 'standalone.html'), teacherPage: path.join(ROOT, 'dist', 'teacher.html'),
+      classes: { file: path.join(dir, 'classes.json'), max: 50, createLimit: { max: 20, windowMs: 3600000 }, eventLimit: { max: 500, windowMs: 300000 } } });
+    await new Promise((r) => server.listen(0, '127.0.0.1', r));
+    for (const [N, lang, xl] of [['390 px', 'en', false], ['390 px, Spanish, Extra large', 'es', true]]) {
+      const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }), page = await ctx.newPage();
+      await page.route('https://cdn.jsdelivr.net/**', (r) => r.fulfill({ status: 200, contentType: 'application/javascript', headers: CDN_HEADERS, body: fs.readFileSync(MATHJS) }));
+      let answered = 0;
+      await page.route('**/api/**', async (r) => { await new Promise((x) => setTimeout(x, 600)); await r.continue(); answered++; });
+      if (xl) await page.addInitScript(PHONE_XL);
+      await page.addInitScript(() => {
+        window.__tops = [];
+        const look = () => { const e = document.querySelector('.qc-choice'), y = e && Math.round(e.getBoundingClientRect().top); if (e && window.__tops[window.__tops.length - 1] !== y) window.__tops.push(y); requestAnimationFrame(look); };
+        requestAnimationFrame(look);
+      });
+      await page.goto('http://127.0.0.1:' + server.address().port + '/?lang=' + lang); await page.waitForSelector('.qc-choice');
+      for (let i = 0; i < 100 && !answered; i++) await page.waitForTimeout(100);
+      await page.waitForTimeout(600); await settle(page);
+      const v = await page.evaluate(() => ({ tops: window.__tops, join: !!document.querySelector('#class-toggle') && document.querySelector('#class-toggle').getClientRects().length > 0 }));
+      ok('phone, a school\'s server, ' + N + ': the first card does not move after it comes, with "' + STR[lang]['class-join'] + '" in the header', answered > 0 && v.join && v.tops.length === 1, JSON.stringify([answered, v]));
+      await ctx.close();
+    }
+    server.close(); fs.rmSync(dir, { recursive: true, force: true });
+  }
+
   // ---- E. "One more on your own" on a story (a session's last question): Check is in reach, and a press shows the picks with it
   {
     const STORY = 'lin-create-equation', pre = {}, under = (id, set) => { if (!set.has(id)) { set.add(id); pre[id].forEach((q) => under(q, set)); } return set; };
