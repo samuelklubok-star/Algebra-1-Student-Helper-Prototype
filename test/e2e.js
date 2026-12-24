@@ -6243,7 +6243,7 @@ async function sessionChecks(browser) {
   // the closing screen
   const closing = (page) => page.evaluate(() => {
     const $ = (id) => document.getElementById(id), st = $('ss-stage'), tx = (id) => ($(id) ? $(id).textContent : null), map = st.querySelector('svg[role="img"]');
-    return { title: tx('ss-close-title'), sentence: tx('ss-close-sentence'), exit: $('ss-close-sentence') ? $('ss-close-sentence').dataset.exit : null, extra: tx('ss-close-extra'), quest: tx('ss-close-quest'), text: st.textContent.replace(tx('ss-code-text') || '\u0000', ' '),   // (step Q4: without the save code, whose letters and digits are no count and no word)
+    return { title: tx('ss-close-title'), sentence: tx('ss-close-sentence'), exit: $('ss-close-sentence') ? $('ss-close-sentence').dataset.exit : null, extra: tx('ss-close-extra'), quest: tx('ss-close-quest'), text: (() => { const c = st.cloneNode(true); c.querySelectorAll('.save-row code, .save-row .sr-only').forEach((e) => e.replaceWith(' ')); return c.textContent; })(),   // (step Q4: without the save code and its spelled copy, whose letters and digits are no count and no word)
       practiced: Array.from(st.querySelectorAll('.ss-practiced__list button')).map((b) => ({ id: b.dataset.id, words: b.textContent, label: b.getAttribute('aria-label'), h: Math.round(b.getBoundingClientRect().height) })),
       heading: (st.querySelector('.ss-practiced__title') || {}).textContent || null, map: map ? map.getAttribute('aria-label') : null, lit: map ? Array.from(map.querySelectorAll('.is-lit')).map((d) => d.getAttribute('data-id')) : [],
       buttons: Array.from(st.querySelectorAll('button')).filter((x) => x.getClientRects().length && !x.closest('.ss-practiced') && !x.closest('.ho-card') && !x.closest('.ss-code')).map((x) => ({ id: x.id, words: x.textContent, h: Math.round(x.getBoundingClientRect().height) })),
@@ -12345,10 +12345,11 @@ async function fixes2026Students(browser) {
     await page.waitForSelector('#ss-close-title');
     await page.waitForSelector('#ss-code-text');   // (step Q4, on purpose: the code is there without a press; E2E_ONLY=dec-6)
     const c = await page.evaluate(() => ({ line: (document.getElementById('ss-code-line') || {}).textContent || null, code: (document.getElementById('ss-code-text') || {}).textContent || null,
-      label: document.getElementById('ss-code-text') ? document.getElementById('ss-code-text').getAttribute('aria-label') : null, copy: (document.getElementById('ss-code-copy') || {}).textContent || null,
+      // (step Q4, on purpose: the spelled code is words beside the code; the label it was is not read on a <code>)
+      label: document.querySelector('#ss-code-text[aria-hidden="true"] + .sr-only') ? document.querySelector('#ss-code-text + .sr-only').textContent : null, copy: (document.getElementById('ss-code-copy') || {}).textContent || null,
       copyH: document.getElementById('ss-code-copy') ? document.getElementById('ss-code-copy').getBoundingClientRect().height : 0 }));
     ok('fix 2-11: the session\'s closing screen shows the save code with what to do with it next time, and a Copy button', c.line === STR.en['ss-close-code'] && /^[0-9A-Z]{4}(-[0-9A-Z]{2,4})+$/.test(c.code || '') &&
-      c.label === 'Save code: ' + spellSave(c.code) && c.copy === 'Copy code' && c.copyH >= 44, JSON.stringify(c));
+      c.label === 'Save code: ' + spellSave(c.code) + '.' && c.copy === 'Copy code' && c.copyH >= 44, JSON.stringify(c));
     // review S-4: the Quick review covers done skills only, so the line never promises a review of today's skill
     ok('fix S-4: the save code line says why to bring it back without promising a review (English and Spanish)',
       !/review/i.test(STR.en['ss-close-code']) && !/repaso/i.test(STR.es['ss-close-code']) && /next time/i.test(STR.en['ss-close-code']), STR.en['ss-close-code'] + ' | ' + STR.es['ss-close-code']);
@@ -23392,7 +23393,7 @@ async function dec6Checks(browser) {
     const code = $('ss-code-text');
     // (step Q4, on purpose: `save`, the outlined "Save my progress", is gone: the code is there without a press)
     return { save: one($('ss-save')), copy: one($('ss-code-copy')), line: $('ss-code-line') ? $('ss-code-line').textContent : null, lineDesc: $('ss-code-line') ? $('ss-code-line').getAttribute('aria-describedby') : null,
-      code: code ? code.textContent : null, label: code ? code.getAttribute('aria-label') : null, codeBorder: code ? getComputedStyle(code).borderTopStyle : null, codeRight: code ? Math.round(code.getBoundingClientRect().right) : 0,
+      code: code ? code.textContent : null, label: code && code.matches('[aria-hidden="true"]') && code.nextElementSibling.matches('.sr-only') ? code.nextElementSibling.textContent : null, /* (step Q4, on purpose: words beside the code; a label on a <code> is not read) */ codeBorder: code ? getComputedStyle(code).borderTopStyle : null, codeRight: code ? Math.round(code.getBoundingClientRect().right) : 0,
       note: $('ss-code-note') ? $('ss-code-note').textContent : null, codeOnScreen: /[0-9A-Z]{4}-[0-9A-Z]{4}-/.test(st.textContent),
       saveInCode: !!($('ss-save') && $('ss-code') && $('ss-code').contains($('ss-save'))), afterLines: !!($('ss-code') && $('ss-close-sentence') && ($('ss-close-sentence').compareDocumentPosition($('ss-code')) & Node.DOCUMENT_POSITION_FOLLOWING)),
       primaries: Array.from(document.querySelectorAll('#view-practice .btn--primary')).filter(vis).map((b) => b.id), focus: a ? a.id || a.tagName : null,
@@ -23435,7 +23436,7 @@ async function dec6Checks(browser) {
     // (step Q4, on purpose: the code was behind an outlined "Save my progress"; most students left without it. No button
     // changed its look for this: the code is simply there)
     ok('dec-6: the closing screen shows the save code without a press, after the closing lines: one line on what to do with it (write it down or copy it; "' + STR.en['qc-open-code'] + '" next time), the code with its letters spoken one by one, and an outlined "Copy code"; no "Save my progress"', f.save === null && f.afterLines && f.line === STR.en['ss-close-code'] &&
-      /write this code down or copy it/i.test(f.line) && /next time/i.test(f.line) && f.line.includes(STR.en['qc-open-code']) && CODE_RE.test(f.code || '') && f.label === 'Save code: ' + spellSave(f.code) && !!f.copy && f.copy.words === STR.en['save-copy'] && /btn--ghost/.test(f.copy.cls) && f.copy.h >= 44 && f.note === '', JSON.stringify(f));
+      /write this code down or copy it/i.test(f.line) && /next time/i.test(f.line) && f.line.includes(STR.en['qc-open-code']) && CODE_RE.test(f.code || '') && f.label === 'Save code: ' + spellSave(f.code) + '.' && !!f.copy && f.copy.words === STR.en['save-copy'] && /btn--ghost/.test(f.copy.cls) && f.copy.h >= 44 && f.note === '', JSON.stringify(f));
     ok('dec-6: the closing screen\'s focus and its one filled button are as before (the focus on its heading, "Done for today" the only primary)', f.focus === 'ss-close-title' && f.primaries.join() === 'ss-close', JSON.stringify([f.focus, f.primaries]));
     const order = await tabOrder(page);
     // (step R5b, on purpose: the filled "Done for today" comes first, before "Show your teacher"; step Q4, on purpose: the

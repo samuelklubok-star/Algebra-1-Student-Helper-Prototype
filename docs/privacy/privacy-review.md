@@ -707,7 +707,7 @@ teacher; like the card, it says nothing about who the student is. No AI is calle
 
 When a skill becomes done through the student's own work (a solve, the step explained after it, or the skills named after
 it), the "You finished …!" line in the feedback now has one more line under it: "Your save code: 0H74-…. Write it down.
-Next time, type it on the Skill tree tab." (Regents practice's multiple-choice panel says "You finished …!" in its own
+Next time, press “I have a save code”." (Regents practice's multiple-choice panel says "You finished …!" in its own
 words with no code line.) The code is the same save code the Skill tree tab's box shows, worked out in the page's memory
 from the visit's progress when the line is drawn (and again when the student comes back to the Practice tab or a "Quick
 review" answer changes the progress), so it holds exactly what the save code holds (the section on the skill tree's save

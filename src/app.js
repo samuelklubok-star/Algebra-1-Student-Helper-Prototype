@@ -4502,7 +4502,7 @@
   }
   // ---- the save code under "You finished …!" (ideas step 7; review item 254: the code is the app's only memory between
   // visits, and nothing reminded the student of it before they left). ONE line under the finished skill's words: "Your
-  // save code: 0H74-04W8-0S00. Write it down. Next time, type it on the Skill tree tab." The code is the one the tree tab's
+  // save code: 0H74-04W8-0S00. Write it down. Next time, press “I have a save code”." The code is the one the tree tab's
   // box shows (saveCode, made when the line is drawn), in the box's letters; each group of 4 stays whole and a long code
   // wraps after a dash, so a phone's page never scrolls sideways. A screen reader reads its letters one by one, a pause
   // between the groups (spellCode; the spelled copy is not selectable, so a copied line is the words and the code). Only
@@ -10205,7 +10205,9 @@
   // says whether the browser copied it.
   function saveCodeRow(code, ids, done) {
     return h('div', { class: 'save-row' },
-      h('code', { class: 'save-code', id: ids.code, 'aria-label': t('save-code-aria', { code: spellCode(code) }) }, codeGroups(code)),
+      // (a <code> can carry no name of its own, so a label on it is not read: the spelled copy, as in saveBoxEl)
+      h('code', { class: 'save-code', id: ids.code, 'aria-hidden': 'true' }, codeGroups(code)),
+      h('span', { class: 'sr-only', text: t('save-code-aria', { code: spellCode(code) }) + '.' }),
       h('button', { type: 'button', class: 'btn btn--ghost', id: ids.copy, onclick: function () {
         saveSeen();   // trial step 4: a copied code is a code the student has
         try { navigator.clipboard.writeText(code).then(function () { done(true); }, function () { done(false); }); } catch (e) { done(false); }

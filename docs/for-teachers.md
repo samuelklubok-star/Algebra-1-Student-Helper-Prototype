@@ -162,10 +162,10 @@ about it is stored in the browser, and what is typed in the box is never stored 
 
 ## Between days: the save code
 
-The Skill tree tab shows a short **save code** (like `0H58-04W8-0S00-1D2S-98TN`). The student writes it down or takes
-a photo. Next time they type it under "Have a save code? Type it here." and their tree comes back. It holds only which
-skills are done and how fresh, the day, XP, the streak and the rewards: no name and no work. A typo is caught. A lost
-code is not a disaster: the check-up rebuilds most of it.
+The Skill tree tab and the last screen of a session show a short **save code** (like `0H58-04W8-0S00-1D2S-98TN`). The
+student writes it down or takes a photo. Next time they press "I have a save code", type it, and their tree comes back.
+It holds only which skills are done and how fresh, the day, XP, the streak and the rewards: no name and no work. A typo
+is caught. A lost code is not a disaster: the check-up rebuilds most of it.
 
 ## After class
 

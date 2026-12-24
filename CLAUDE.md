@@ -981,7 +981,7 @@ this one describes the layout at more length, file by file. If they disagree, th
   (`saveLineFor` / `saveLineEl`: `p.save-line#save-line`, "Your save code: " (`save-title`) and `code.save-line__code#save-line-code`,
   the tree box's code from `saveCode()` in groups of 4 (`span.save-line__g`, a `<wbr>` after each dash), `aria-hidden`, then
   its letters spelled in `.sr-only` by `spellCode()` (group by group, ", " between them; the tree box's label too), not
-  selectable, then `save-line` "Write it down. Next time, type it on the Skill tree tab."), only with
+  selectable, then `save-line` "Write it down. Next time, press “I have a save code”."), only with
   the feedback of the work that finished the skill (`LOOK.saveLine`, set by `celebrateSkills` with the celebrations on or
   off; a later check drops it; not in Regents practice's multiple-choice panel), `saveLineSync()` bringing the code up to
   date as the Practice tab comes back (still hidden, so nothing is read again) and `saveLineResync()` (the same, the
@@ -2486,7 +2486,8 @@ this one describes the layout at more length, file by file. If they disagree, th
     `E2E_ONLY=dec-3`.
   - 6, the save code on the closing screen of "Today's session": `#ss-code` holds `#ss-code-line` (`ss-close-code`) and
     `saveCodeRow(code, ids, done)`, the same code-and-Copy row as the tree's box, from `saveCode()`. It was behind an
-    outlined "Save my progress"; since step Q4 it is there without a press. The box stays on the tree tab.
+    outlined "Save my progress"; since step Q4 it is there without a press. The box stays on the tree tab. In that row the
+    `<code>` is `aria-hidden` and an `.sr-only` copy beside it spells the code (a label on a `<code>` is not read).
     `E2E_ONLY=dec-6`.
   - 7, the check-up's starting point moves to the nearest open skill under a miss (under `src/diagnostic.js` above).
     `test/quick-sim.js` and `scripts/quick-checkup-sim.js` print `missBranch` and `plotFromIneq`; `START=low` prints the

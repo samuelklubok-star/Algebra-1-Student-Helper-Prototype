@@ -1319,7 +1319,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .ho-code__code, .cc-input, .save-line__code { font-family: var(--font-math); font-variant-numeric: tabular-nums slashed-zero; letter-spacing: .08em; }
 .ho-code__code, .save-line__code { font-weight: 700; color: var(--ink); }
 .ho-code__g, .save-line__g { white-space: nowrap; }
-.ho-code .sr-only, .save-line .sr-only { -webkit-user-select: none; user-select: none; }
+.ho-code .sr-only, .save-line .sr-only, .save-row .sr-only { -webkit-user-select: none; user-select: none; }
 /* "Read a card code" (the teacher page and the teacher view): the box, then the card read from the code */
 .cc-reader { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
 .cc-field { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
