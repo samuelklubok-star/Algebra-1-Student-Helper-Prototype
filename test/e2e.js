@@ -20513,7 +20513,8 @@ async function lookDisplayChecks(browser) {
     // Tab past the panel's end closes it too (nothing it covers can get focus behind it)
     await page.focus('#display-toggle');
     await page.keyboard.press('Enter');
-    for (let i = 0; i < 6; i++) await page.keyboard.press('Tab');
+    // (seven stops since step B: the winter look is one more group, on purpose)
+    for (let i = 0; i < 7; i++) await page.keyboard.press('Tab');
     // (changed on purpose in step R3: the two tabs are in the top bar, before its tools, so the stop after the panel is
     // the page's first control: the start button of "Today's session")
     ok('look-display, keyboard: Tab out of the panel closes it (the next stop is the page\'s first control, the session\'s start button: no sound button in the header)', !(await isOpen(page)) && (await page.evaluate(() => document.activeElement.id)) === 'ss-start', await page.evaluate(() => document.activeElement.id));
