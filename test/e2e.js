@@ -15239,7 +15239,8 @@ async function smallChecks(browser) {
         label: document.getElementById('find-proj').textContent, pageW: document.documentElement.scrollWidth, winW: window.innerWidth };
     });
     ok('small (' + c.lang + '): projector view shows the round alone (no header, tabs, footer or teacher panel), in bigger text, the focus on the button', !v.masthead && !v.tabs && !v.foot && !v.teacher && !v.topics && v.lines && v.fs > fs0 * 1.4 && v.active === 'find-proj' && v.pressed === 'true' && v.label === S['find-proj-off'] && v.pageW <= v.winW, JSON.stringify(v) + ' ' + fs0);
-    // (step Q13, finding teacher-persona-3: the lines measured 17.92 px, the save box, a card button and the folds stayed)
+    // (step Q13, finding teacher-persona-3: the audit measured lines of 17.92 px; before this step the choices and the
+    // messages were 28.8 px, and the save box and a card button stayed under the round)
     ok('small (' + c.lang + ') (Q13): the problem, the lines and the question are at least 32 px, the card uses the whole width, and nothing else on the page is left', v.stray === '' && v.small.every((n) => n >= 32) && v.wide > 0.94, JSON.stringify([v.stray, v.small, v.wide]));
     const sizes = async (sel) => page.$$eval(sel, (es) => es.filter((e) => e.checkVisibility()).map((e) => parseFloat(getComputedStyle(e).fontSize)));
     await page.click('#find-line-1');

@@ -396,7 +396,7 @@ Decided in the brief, for the steps still to come (each takes effect when its st
 - **Q13, before a student has practiced anything, "Find the mistake" names one skill to start with and three more.** Its button opens a problem of the first one, so the page is never a dead end.
 - **Q13, what is said about a line just tapped is right under the question.** What is said about a step that is done ("Yes: line 2.") stays over the next question, so nobody reads it as that question's answer.
 - **Q13, "Skip" on the own-words step says nothing to the student.** Your row for the round says "skipped". The words were never graded or sent, so nothing is lost.
-- **Q13, the projector view grows with the screen:** 32 px at least, about 37 px on a small laptop and 50 px on a big screen. The name of the way, "Read aloud" and the points are away in it, because a class reads the round and nothing else.
+- **Q13, the projector view grows with the screen:** 32 px at least; the lines are about 39 px on a laptop and 55 px on a big screen. The name of the way, "Read aloud" and the points are away in it, because a class reads the round and nothing else.
 - **Q13, "Next equation" is filled when the pick works and outlined after "Not this one",** because another pick is worth a try then. It goes to the next equation not sorted yet.
 - **Q13, the sort's end waits for "Finish the sort".** It used to open by itself on the tenth pick, and what was said about that pick was gone before anyone could read it.
 - **Q13, the reason question comes after any pick that is not the recommended one,** also after "Not this one". After the recommended pick the student goes on.
