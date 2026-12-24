@@ -859,13 +859,22 @@ a Check of their own (`quietStart`): the note at the top and the line's "Done fo
 beside a line that is on the page (`marginRow`): while "What is it asking?" or a warm-up holds the sheet back there is
 none. On the sheet a plain note's words start where the problem's and the lines' do; the amber card keeps its width.
 
+**After "Done for today"** (step Q6) the box is the same strip with other words: a tick and "You finished today's session.
+Come back tomorrow for the next one." in ink (`.ss-note--done`), and one outlined "Do one more session"; no stops, no
+pips, no "Not today". The sheet under it is clean: another problem of the skill, nothing on its lines, Check my work
+filled. The page is at its top and the focus is on that sentence. The skill tree's strip says the same, its button
+outlined too. The next day the session is offered as usual.
+
 **The last question** has one line before it ("Try this one without hints first. They come back after you check.") and no
 rule of the sheet under it. Until its first Check, Check my work is at its own place under "How sure are you about this
-answer?", never pinned over the three picks (`#work.is-exit-open`); the way to help beside it is "I'd like hints". Once the
+answer?", never pinned over the three picks (`#work.is-exit-open`); the way to help beside it is "I'd like hints". The three
+picks are up to the student: Check never asks for one (step Q6). Once the
 work checks out the green band says what happened ("You solved it on your first check.", "You fixed it.", "You solved it.")
 and "Finish today's session" is right under the band, where Next always is.
 
-**The lesson** (`ssDrawLearn`): "The idea" and "An example" are headings over their parts. When the idea talks about a
+**The lesson** (`ssDrawLearn`): the skill's name first, in the same type as on the "You are here" card (`.ss-learn__skill`,
+step Q6: the bar says only "Learn the idea"), and under it the class's line when a teacher's unit link steers the session.
+"The idea" and "An example" are headings over their parts. When the idea talks about a
 picture the skill has (`IDEA_WORDS`, `data/skill-visuals.json`: the number line, the balance) that picture is drawn:
 in the example when it draws the example, else beside the idea, of another worked example's line that gives nothing
 away about any problem of the session (`ssIdeaPicture`, the same leak guard as every picture). A lesson's number line

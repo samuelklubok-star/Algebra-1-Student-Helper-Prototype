@@ -3586,7 +3586,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 .you__go { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-2) var(--space-3); min-width: 0; }
 .page--app .you .ss--tree { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; padding: 0; background: none; border: 0; }
 .page--app .you .ss--tree .ss-acts { margin: 0; }
-.page--app .you .ss--tree .ss-note, .you .unit-pace { order: 2; margin: 0; font-size: var(--t-xs); color: var(--ink-2); }
+.page--app .you .ss--tree .ss-note, .you .unit-pace { order: 2; margin: 0; text-wrap: pretty; font-size: var(--t-xs); color: var(--ink-2); }
 .page--app .you :is(#ss-start-tree, #hud-practice) { width: 100%; min-height: 3rem; }
 .you__act { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 .you__checkup { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
@@ -47235,7 +47235,8 @@ StepCheckBoot.add("app.js", (function () {
     var loaded = { key: V.xp > 0 ? 'save-loaded-kept' : sn.done.length === 1 ? 'save-loaded-one' : sn.done.length ? 'save-loaded' : 'save-loaded-none', n: sn.done.length };
     tree.saveNote = opening ? null : loaded;
     if (opening) { qcOpenEnd('code'); OPEN.loaded = loaded; } else OPEN.loaded = null;
-    tree.startHere = []; tree.qcMissed = []; tree.worked = []; tree.youOld = { key: problemKey(), found: qcFoundCount() }; tree.codeLoaded = true; saveSeen();
+    tree.startHere = []; tree.qcMissed = []; tree.worked = []; tree.youOld = { key: problemKey(), found: qcFoundCount() }; tree.codeLoaded = true; if (SSN && !(canon && tree.codesMade && tree.codesMade[canon])) SSN.doneDay = null;
+    saveSeen();
     tree.saveTyped = '';
     if (tree.onLoaded) tree.onLoaded(sn);
     if (ssReviewCard('tree', true)) reviewOnCode(sn);

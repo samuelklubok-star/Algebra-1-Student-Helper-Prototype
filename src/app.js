@@ -9970,7 +9970,8 @@
     // from the opening check-up the line shows once, at the top of the map (OPEN.loaded), not again beside the tree's box
     tree.saveNote = opening ? null : loaded;
     if (opening) { qcOpenEnd('code'); OPEN.loaded = loaded; } else OPEN.loaded = null;
-    tree.startHere = []; tree.qcMissed = []; tree.worked = []; tree.youOld = { key: problemKey(), found: qcFoundCount() }; tree.codeLoaded = true; saveSeen();   // trial step 4: the loaded code's skills are kept; step N: after a save code the path works as before, and no region check is offered
+    tree.startHere = []; tree.qcMissed = []; tree.worked = []; tree.youOld = { key: problemKey(), found: qcFoundCount() }; tree.codeLoaded = true; if (SSN && !(canon && tree.codesMade && tree.codesMade[canon])) SSN.doneDay = null;   // (step Q6: a code from another visit may be another student's: "You finished today's session" was not said of them)
+    saveSeen();   // trial step 4: the loaded code's skills are kept; step N: after a save code the path works as before, and no region check is offered
     tree.saveTyped = '';
     if (tree.onLoaded) tree.onLoaded(sn);
     if (ssReviewCard('tree', true)) reviewOnCode(sn);   // the "Quick review" card beside the just-loaded code, when it has skills old enough (Part 2, item 4)

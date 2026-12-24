@@ -242,6 +242,13 @@ for its first check, the AI coach is not called at all, and the photo reader, wh
 
 **What is stored:** nothing. The save code holds nothing about a session.
 
+**Step Q6 (December 2026):** the page also keeps, in memory only, the date on which a session was finished in this visit,
+so the card can say "You finished today's session. Come back tomorrow for the next one." It is gone when the page closes
+or when a save code from another visit is loaded. "Come back tomorrow" is only a sentence: nothing reminds the student,
+and nothing knows whether they did. "I'd like hints" over typed lines is now the last problem's first check, so it sends
+the same class message that Check sends. The class's unit on the check-up's last screen and on the lesson comes from the
+link the teacher shared, as before; nothing about it is sent or kept.
+
 The closing screen has a **Save my progress** button (the owner's choice, December 2026, the feel review's open item
 6; before it, since review 2-11, the code was shown there at once). Pressing it shows the visit's save code right there
 (the same code the "Skill tree" tab shows, made the same way), one line saying to write it down or copy it and type

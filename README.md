@@ -97,7 +97,7 @@ be taken again (it only adds done skills), for example when a save code is lost.
 quick check-up lost its two steps and its step proof, so it does not feel like a test (below). A word problem (and, as
 first built, a quick check-up question) starts with
 the question itself: the student says in a few words what it wants ("In your own words", never graded, with a quiet
-**Skip**), then picks what the answer will be from three choices ("What is it asking?": the right one comes from the
+**Skip** that skips both steps), then picks what the answer will be from three choices ("What is it asking?": the right one comes from the
 math engine's reading of the problem, the other two are misreadings of the same problem; a miss gets one hint and one
 more try, then the right one is shown). The work then opens with the student's words and **Find: …** over it. In the
 check-up a right answer counts only with one step of the student's own before it (a one-line question needs only the
@@ -207,9 +207,11 @@ is not done, else the next skill on the path), with a progress line and no timer
 skill is a day old or more, one **worked example**, **4 practice problems** from easy to harder with all the usual
 help (for a skill never tried, line 1 of the first one is done for the student), one problem **mixed in** from a
 related skill that is already done, and then **One more on your own**: a new problem with "How sure are you about this
-answer?" asked before Check and no hints, examples, pictures, coach or Find the mistake until its first Check, which
-decides and stays as first checked. The closing screen shows what was practiced and one sentence about the last
-problem, never a count. **Stop for now** keeps the place for the visit. Session problems count toward progress, XP and
+answer?" beside Check (picking is up to the student) and no hints, examples, pictures, coach or Find the mistake until
+its first Check, which decides and stays as first checked. **I'd like hints** brings the help back; with lines typed it
+is that first Check. The closing screen shows what was practiced and one sentence about the last problem, never a
+count. After **Done for today** the card says the session is done and to come back tomorrow, over a clean sheet, with a
+quiet **Do one more session**. **Stop for now** keeps the place for the visit. Session problems count toward progress, XP and
 class totals exactly like the same problems outside a session. The **Quick review** asks a few typed final answers on
 skills finished before (in practice after a save code from an earlier day is loaded: as the session's first step, or
 as a card beside the code): "Still got it." makes the skill fresh today and earns 2 XP; a miss shows the worked lines
@@ -648,7 +650,7 @@ it alone: `/?unit=quadratics`, `/?class=K7M2QX&unit=linear-equations`. Each regi
 too (`equations`, `stats`, `Lines and graphs`; the list is in [`docs/teacher-links.md`](docs/teacher-links.md)). Each
 student's "Next on your path", today's quest and "Today's session" then pick skills of that unit. When the unit's
 skills still need others, they pick the skills that lead into it, nearest first, and one line says "This skill comes
-first."; when nothing is left in the unit, the usual path comes back with one line. The skill tree tab opens on the
+first." (on the check-up's last screen, the session's card and the lesson); when nothing is left in the unit, the usual path comes back with one line. The skill tree tab opens on the
 unit when the student has a skill there to practice now (else on the world map, as usual), and regions off the way say
 "Your class is on …", but nothing is locked. With a set, typed problems, a skill or a standard in the same link, those
 are the Practice list and the unit steers the path. A unit the page does not know shows one kind line, and the page

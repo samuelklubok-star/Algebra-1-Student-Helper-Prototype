@@ -400,3 +400,12 @@ Decided in the brief, for the steps still to come (each takes effect when its st
 - **Q2, on a session's last question "How sure are you" and Check my work are pinned together on a computer.** With five lines or more they were under the window.
 - **Q2, the last problem of a teacher's link has no Next, so the focus goes to "That was the last problem from your teacher."**
 - **Q2, "One quick question: why do these go together?" on the like-terms path stays on the screen.** The step names only the naming and the explaining.
+- **Q6, one Skip skips both questions about a word problem, everywhere they are asked.** The step names it for the session. A Skip that leads to a second question on one screen and not on another would be two rules for one word. `asking.ownWords.skipBoth` turns it back.
+- **Q6, the teacher's list says "skipped" and "not asked (line 1 was done by the app)", and such a problem is not in "Read the question: n of m".** Counting a question nobody answered as a miss would not be true.
+- **Q6, "How sure are you?" is never asked for a second time.** The three buttons stay beside Check, and a student who leaves them blank is checked at once. The teacher's card then says nothing about how sure the student was. `session.exit.ask` brings the old question back.
+- **Q6, "I'd like hints" with nothing typed still counts as not solved on the first check.** There is no work to check. With lines typed, the work decides: finished is "solved on the first check", a line to look at again is "not yet". Work that is right so far but not finished is written down as "asked for hints first".
+- **Q6, after "Done for today" the next problem on the sheet is a plain one of the same skill.** An empty page would leave a student who wants to go on with nothing, and the solved problem with its "Next problem" said the session was still going.
+- **Q6, "Come back tomorrow" is one sentence and no more.** No reminder, no countdown and nothing about a streak. A page left open until the next day offers that day's session.
+- **Q6, a save code from another visit takes "You finished today's session" away.** On a shared computer the next student has not finished anything yet.
+- **Q6, "Do one more session" is outlined on both tabs.** A filled button would ask for more right after the page said the work is done.
+- **Q6, the lesson's heading for the skill uses its short name,** as every other place a student reads it (step Q16).
