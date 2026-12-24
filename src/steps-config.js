@@ -38,7 +38,11 @@
     next: { levels: 4, menuSize: 4, idleSeconds: 45 },
     // K01: Enter and "+ Add a line" give an empty line. `copyLine`: "Copy line n" under the sheet's More copies the line the
     // student was last in (into the empty line under it, or into a new line), fully selected; false takes the item away.
-    sheet: { copyLine: true },
+    // Step Q8: `putBackMs`: how long "Line n removed. Put it back" stays under the lines after a line with something on it
+    // is deleted (the count waits while the focus or the pointer is on it). `lineScale`: a line too long for its box is
+    // drawn at the first of these sizes (times the normal one) that fits, never under `lineMinPx` (a phone zooms the page
+    // into a smaller box); what still does not fit fades out at the edge.
+    sheet: { copyLine: true, putBackMs: 10000, lineScale: [1, 0.9, 0.8], lineMinPx: 16 },
     // step Q2: "More for this problem", the closed box under a finished problem's Next (src/app.js moreRender). Naming the
     // skills and explaining a step are in it from `minLines` lines of finished work up: a one-line solve offers neither.
     more: { minLines: 2 },
@@ -57,7 +61,8 @@
     // the math keyboard: the keys a phone shows first (the rest behind "More keys"); wider than `phoneMaxPx`, every key shows
     // `checkupFirst`: the fewer keys the check-up's final-answer box shows first at every width (the rest behind "More keys");
     // `checkupIneq` (step Q9): the ones it adds on an inequality question, all four signs, so none points at the answer
-    keyboard: { phoneMaxPx: 640, first: ['x', 'x²', '−', '(', ')', '/', '≤', '≥'], checkupFirst: ['x', '−', '/'], checkupIneq: ['<', '>', '≤', '≥'] },
+    // `strip` (step Q8): the one row of keys over a touch screen's keyboard while a line has the focus, Check at its end
+    keyboard: { phoneMaxPx: 640, first: ['x', 'x²', '−', '+', '(', ')', '/', '=', '≤', '≥'], checkupFirst: ['x', '−', '/'], checkupIneq: ['<', '>', '≤', '≥'], strip: ['x', 'x²', '(', ')', '−', '+', '=', '/'] },
     // the AI coach (src/app.js): a hint longer than `hintMaxChars` characters is dropped before the leak guard and the
     // built-in hint shows (scripts/coach-eval-score.js reads the same number); an AI worked example keeps at most
     // `exampleMaxSteps` steps; a student's own words are cut at `ownWordsMaxChars` before they are sent, and the AI's

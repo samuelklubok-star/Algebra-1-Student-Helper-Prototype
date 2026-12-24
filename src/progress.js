@@ -6,7 +6,6 @@
  *    "coming soon" and never blocks the skills after it: they need only what is under it.
  *  - init(): an empty record. step(cat, state, ev, opts) -> the next record (the one given is never changed). Events:
  *      { type: 'solved', key, skills, used, help: [{ kind, asked }], today, mixed, firstMove, interpret, guess, answerOnly }
- *      { type: 'work-shown', key }   (build step 2: a problem solved with the answer only, checked again with work)
  *                                                                        a problem finished (every line checks out); mixed: true
  *                                                                        from the mixed set of "Which move comes first?";
  *                                                                        firstMove: 'distribute' | 'combine' | 'both-sides' | ...
@@ -14,13 +13,21 @@
  *                                                                        interpret: { firstTry, words } on a meaning question
  *                                                                        (Part 4, item 14): its skill counts it only when both
  *                                                                        guess: { firstTry } on a problem a guess can answer
- *                                                                        (Part 4 review, `guess`): counts only when firstTry
+ *                                                                        (Part 4 review, `guess`): counts only when firstTry;
+ *                                                                        back: true when the page asked a missed question
+ *                                                                        again (step C1: guessable() below)
  *                                                                        warmOnly: true on a warm-up problem (step A2: its
  *                                                                        text is arithmetic, not the skill's own question;
  *                                                                        the problem's flag, which this module never sees):
  *                                                                        a solve, a try and an explanation after it count
  *                                                                        toward nothing (the order of tries and a flagged
  *                                                                        line are kept)
+ *      { type: 'work-shown', key, and a solve's fields }                 a problem solved with the answer only, checked again
+ *                                                                        with work (build step 2). Since step C1 the answer
+ *                                                                        alone is practice (progress.answerOnlyCounts false:
+ *                                                                        its key goes to `helped` and `answerOnly`), and this
+ *                                                                        event counts it as the solve it is now; with the
+ *                                                                        switch on it only takes the key off `answerOnly`
  *      { type: 'used', key, used, help, mixed, firstMove, prevMove, interpret, guess }
  *                                                                        the step skills of a problem solved earlier (credit 'used'),
  *                                                                        sent late because the page held them while naming the
@@ -29,9 +36,14 @@
  *                                                                        of the problem solved before it, when given); the last
  *                                                                        move and the order of tries stay
  *      { type: 'attempt', key, skills }                                  the first check of a problem (the spacing rule, the guard)
- *      { type: 'flagged', key, skills }                                  a check flagged a line
+ *      { type: 'flagged', key, skills, guess, back }                     a check flagged a line; guess: true on a problem a
+ *                                                                        guess can answer (a first pick that missed)
  *      { type: 'help', key, skills, kind, asked }                        some help came up
- *      { type: 'explained', skills, used, words, today }                 a step explained in the student's own words
+ *      { type: 'explained', skills, used, words, named, today }          the done rule's explanation: named: true, a step (or
+ *                                                                        the whole problem) named on the tree as the checker
+ *                                                                        saw it (step C1); without it, words written in the
+ *                                                                        free-text box, which count only with the switch
+ *                                                                        done.explanation.written
  *      { type: 'unlock', id } / { type: 'relock', id }                   the tutor opens a locked skill, or undoes it
  *      { type: 'unlock-check', id }                                       the unlock check passed (part 2, section 6)
  *      { type: 'mark-done', id, source, today }                          the check-up (T3)
@@ -44,16 +56,16 @@
  *                                                                        named on the tree (Part B; src/steps.js compareSkills):
  *                                                                        result 'match' | 'close' | 'different' | 'notsure' on
  *                                                                        node id; once per key and step; with the switch
- *                                                                        progress.identifyCountsAsExplained, a step's match
- *                                                                        counts as a step explained
+ *                                                                        progress.identifyCountsAsExplained (on since step
+ *                                                                        C1), a step's match counts as a step explained
  *    Credit (progress.done.credit): 'used' (the default) counts a solve, and an explanation, for the skills the problem
  *    lists and the step skills the event carries (`used`: the skills of the steps src/steps.js skillsUsed was sure of on
  *    the student's own lines); 'all' for the listed skills only; 'main' for the first. Attempts, flagged checks and help
  *    stay with the listed skills (the step skills are known only once the work is finished).
  *    After each event every skill that is open and meets the done rule becomes done (a done skill opens others,
  *    which may meet it already). A done skill never goes back.
- *    The done rule (Algebra 1 plan, Part 2, item 4a): `problems` different problems solved with no help, one step
- *    explained, and of those solves at least `varied.need` varied (from the mixed set, or a first move unlike the first
+ *    The done rule (Algebra 1 plan, Part 2, item 4a): `problems` different problems solved with no help and with work,
+ *    one step named on the tree (a skill whose problems never offer naming needs none), and of those solves at least `varied.need` varied (from the mixed set, or a first move unlike the first
  *    move of the problem solved just before it, any skill, both known) and at least `spaced.need` spaced (after
  *    `spaced.others` or more problems of other skills since the last try of this skill: its latest check of any of its
  *    problems before this sitting); one solve may be both. The wheel-spinning guard marks a skill `stuck` (never a
@@ -63,6 +75,10 @@
  *  - status(cat, state, id, today): 'done' | 'refresh' | 'locked' | 'working' | 'open' | 'soon'.
  *  - view(cat, state, id, today): the status plus what the page shows (problems solved with no help, the need, the
  *    explanation, the skills still to do under a locked one, the help used, the varied and spaced counts, stuck).
+ *  - guessable(cat, state, id, { seen }): the miss rule (step C1, item 2) of a skill whose every counting problem a guess
+ *    can answer, or null: its first tries in order (`firsts`: a problem key, right or missed, and its place among the
+ *    tries; memory only), how many of the last `window` were right, the questions left, and the missed ones that may be
+ *    asked again. The save code never carries it: a loaded code starts the window empty.
  *  - tutor(cat, state, today): gaps (skills not done where help was needed or lines were flagged) and unlocks.
  *  - handoff(cat, state, extra, { today, config }): the teacher hand-off card by tree node (Part 2, item 1), plain data.
  * Keeps skill ids, problem keys (a practice id or a hash of a typed problem), counts and dates only: never problem
@@ -93,20 +109,32 @@
     return Math.round((Date.UTC(+b[1], b[2] - 1, +b[3]) - Date.UTC(+a[1], a[2] - 1, +a[3])) / 86400000);
   }
 
+  // guess: how many of its counting problems (warm-ups left out) a guess can answer (diagnostic.guessKinds, by the
+  // problem's stored `kind`); names: how many the page offers naming on (not a kind of done.explanation.noNaming; none
+  // with opts.naming false: a page with naming switched off never asks for it)
   function catalog(skills, problems, typedIds, opts) {
-    var R = rules(opts), cat = { ids: [], byId: {} }, i;
+    var R = rules(opts), cat = { ids: [], byId: {} }, i, noNaming = (R.done.explanation || {}).noNaming || [], guessKinds = (CONFIG.diagnostic || {}).guessKinds || [];
+    var naming = !(opts && opts.naming === false);
     for (i = 0; i < skills.length; i++) {
       cat.ids.push(skills[i].id);
-      cat.byId[skills[i].id] = { id: skills[i].id, unit: skills[i].unit || '', prerequisites: (skills[i].prerequisites || []).slice(), main: [], also: [], warm: {} };
+      cat.byId[skills[i].id] = { id: skills[i].id, unit: skills[i].unit || '', prerequisites: (skills[i].prerequisites || []).slice(), main: [], also: [], warm: {}, guess: 0, names: 0 };
     }
     for (i = 0; i < (problems || []).length; i++) {
       var p = problems[i], sk = p.skills || [];
-      for (var j = 0; j < sk.length; j++) if (cat.byId[sk[j]]) { cat.byId[sk[j]][j ? 'also' : 'main'].push(p.id); if (p.warmOnly === true) cat.byId[sk[j]].warm[p.id] = true; }
+      for (var j = 0; j < sk.length; j++) {
+        var cj = cat.byId[sk[j]];
+        if (!cj) continue;
+        cj[j ? 'also' : 'main'].push(p.id);
+        if (p.warmOnly === true) { cj.warm[p.id] = true; continue; }
+        if (has(guessKinds, p.kind)) cj.guess++;
+        if (naming && !has(noNaming, p.kind)) cj.names++;
+      }
     }
     for (i = 0; i < cat.ids.length; i++) {
       var c = cat.byId[cat.ids[i]], n = c.main.length + c.also.length - Object.keys(c.warm).length;   // a warm-up never helps a skill to be finished
       c.problems = c.main.concat(c.also);
       c.typed = has(typedIds || [], c.id);
+      c.count = n;
       c.canFinish = n >= R.canFinish.problems || (c.typed && n >= R.canFinish.withTyped);
     }
     return cat;
@@ -156,12 +184,108 @@
   function needOf(part) { return part && typeof part.need === 'number' ? part.need : 0; }
   // a meaning-question skill (Part 4, item 14): its own done rule, `interpret.firstTryRight` first-try-right solves
   function interpretSkill(R, id) { return !!(R.interpret && R.interpret.skills instanceof Array && has(R.interpret.skills, id)); }
-  function meetsRule(R, r, id) {
-    fill(r);
-    if (interpretSkill(R, id)) return r.clean.length >= R.interpret.firstTryRight;
-    return r.clean.length >= R.done.problems && (!R.done.explanation.need || r.explained) &&
-      r.varied >= needOf(R.done.varied) && r.spaced >= needOf(R.done.spaced);
+  // The miss rule (step C1, item 2), or null for a skill it does not cover: { need, window, misses }. A meaning-question
+  // skill has the numbers of progress.interpret; a skill whose every counting problem is another guessable kind keeps
+  // needing done.problems, with at most interpret.wordMisses missed among them.
+  function rowRule(R, cat, id) {
+    var I = R.interpret || {}, c = cat.byId[id], misses = typeof I.wordMisses === 'number' ? I.wordMisses : 0;
+    if (!c || !(I.window > 0)) return null;
+    if (interpretSkill(R, id)) return { need: I.firstTryRight, window: Math.max(I.window, I.firstTryRight), misses: typeof I.misses === 'number' ? I.misses : 0 };
+    if (!(c.count > 0 && c.guess === c.count) || (R.guess && R.guess.firstTry === false)) return null;
+    return { need: R.done.problems, window: R.done.problems + misses, misses: misses };
   }
+  // where the student stands: the last first tries, back to the one that would be a miss too many (or to the window's
+  // start): how many were right, and how many missed. need - right more right tries finish it, so the count on the page
+  // says what is left to do (a miss in a rule with no misses starts it again)
+  function rowNow(W, r) {
+    var list = r.firsts || [], out = { right: 0, missed: 0 };
+    for (var i = list.length - 1; i >= 0 && out.right + out.missed < W.window; i--) {
+      if (!list[i].ok && out.missed >= W.misses) break;
+      if (list[i].ok) out.right++; else out.missed++;
+    }
+    return out;
+  }
+  function rowMet(W, r) { var n = rowNow(W, r); return n.right >= W.need && n.missed <= W.misses; }
+  // a skill with both kinds of problem and none that offers naming needs at least guess.worked solves a guess can't give
+  // (r.picked: the counted solves of guessable problems); where naming is offered, the named step asks for real work
+  function workedNeed(R, cat, id) {
+    var c = cat.byId[id];
+    return c && c.guess > 0 && c.guess < c.count && c.names === 0 && R.guess && R.guess.firstTry !== false && typeof R.guess.worked === 'number' && !interpretSkill(R, id) ? R.guess.worked : 0;
+  }
+  function workedCount(r) { var pk = r.picked || []; return r.clean.filter(function (k) { return !has(pk, k); }).length; }
+  // a skill whose problems never offer naming needs no explanation (step C1, item 3). With the free-text box counting
+  // (done.explanation.written, the older rule) every skill needs one, as before.
+  function needsExplaining(R, cat, id) {
+    var c = cat.byId[id];
+    return !!R.done.explanation.need && !interpretSkill(R, id) && (R.done.explanation.written === true || (R.identifyCountsAsExplained === true && !!c && c.names > 0));
+  }
+  function meetsRule(R, cat, r, id) {
+    fill(r);
+    var W = rowRule(R, cat, id);
+    if (W && !r.row) return false;   // (kept once it was met: a miss after it takes nothing away)
+    if (interpretSkill(R, id)) return !!W || r.clean.length >= R.interpret.firstTryRight;
+    return r.clean.length >= R.done.problems && (!needsExplaining(R, cat, id) || r.explained) &&
+      r.varied >= needOf(R.done.varied) && r.spaced >= needOf(R.done.spaced) && workedCount(r) >= workedNeed(R, cat, id);
+  }
+  // how many problems of other keys were tried since a first try (its place in state.recent)
+  function othersSince(state, x) {
+    var list = state.recent || [], n = 0;
+    for (var i = x.at; i < list.length; i++) if (list[i].key !== x.key) n++;
+    return n;
+  }
+  function comeBackRule(R) { var C = (R.interpret || {}).comeBack || {}; return { after: typeof C.after === 'number' ? C.after : 0, most: typeof C.most === 'number' ? C.most : 0 }; }
+  // the questions asked a second time so far (each key at most twice in `firsts`)
+  function cameBack(r) {
+    var seen = {}, n = 0;
+    (r.firsts || []).forEach(function (x) { if (seen[x.key]) n++; seen[x.key] = true; });
+    return n;
+  }
+  // may this missed question be asked again: missed once, not asked again yet, fewer than `most` asked again so far, and
+  // `after` other problems tried since. (That every question was used is the page's part: guessable().)
+  function mayAskAgain(R, state, r, key) {
+    var C = comeBackRule(R), mine = (r.firsts || []).filter(function (x) { return x.key === key; });
+    return mine.length === 1 && !mine[0].ok && cameBack(r) < C.most && othersSince(state, mine[0]) >= C.after;
+  }
+  // a first try of a question, kept once per question (and once more when it came back): false when a right try can't
+  // count, because the question's first try was a miss
+  function noteFirst(R, cat, state, id, key, ok, back) {
+    var W = rowRule(R, cat, id), r = rec(state, id), mine;
+    if (!W || !key) return true;
+    if (!(r.firsts instanceof Array)) r.firsts = [];
+    mine = r.firsts.filter(function (x) { return x.key === key; });
+    if (mine.length && !(back && mayAskAgain(R, state, r, key))) return mine[mine.length - 1].ok;
+    r.firsts.push({ key: key, ok: ok, at: (state.recent || []).length });
+    if (ok && rowMet(W, r)) r.row = true;
+    return ok;
+  }
+  // The miss rule as the page reads it, or null: need, n (rowNow's right; need once it was met), met, tries, total and
+  // left (the counting questions, and those not used yet this visit; seen: keys the page never serves again, like a
+  // question whose worked lines were shown), tried (the questions whose first try is in), back (the missed questions that may be asked again now, oldest
+  // first), wait (with none yet: how many other problems until the next one, else null) and over (every question was
+  // used, none can come back this visit).
+  function guessable(cat, state, id, opts) {
+    var R = rules(opts), W = rowRule(R, cat, id), c = cat.byId[id], seen = (opts && opts.seen) || {};
+    if (!W) return null;
+    state = state || init();
+    var r = fill(copy(state.skills[id] || rec(init(), id))), firsts = r.firsts || [], C = comeBackRule(R);
+    var used = function (k) { return !!seen[k] || has(r.clean, k) || has(r.helped, k) || firsts.some(function (x) { return x.key === k; }); };
+    var left = c.problems.filter(function (k) { return !c.warm[k] && !used(k); });
+    var out = { need: W.need, n: r.row ? W.need : Math.min(W.need, rowNow(W, r).right), met: !!r.row, tries: firsts.length, total: c.count, left: left.length, tried: firsts.map(function (x) { return x.key; }), back: [], wait: null, over: false };
+    if (left.length || r.done || r.row) return out;
+    firsts.forEach(function (x, i) {
+      if (x.ok || !has(c.problems, x.key) || seen[x.key] || firsts.some(function (y, j) { return j !== i && y.key === x.key; }) || cameBack(r) >= C.most) return;
+      var more = C.after - othersSince(state, x);
+      if (more <= 0) out.back.push(x.key);
+      else if (out.wait === null || more < out.wait) out.wait = more;
+    });
+    if (out.back.length) out.wait = null;
+    out.over = !out.back.length && out.wait === null;
+    return out;
+  }
+  // "answer only" while it does not count (progress.answerOnlyCounts false): the problems of a skill whose answer alone
+  // was written, not solved with work since. They are in `helped` (practice), and the teacher's card names them apart.
+  function onlyAnswers(r) { return (r.answerOnly || []).filter(function (k) { return !has(r.clean, k); }); }
+  function withHelp(r) { var ao = onlyAnswers(r); return r.helped.filter(function (k) { return !has(ao, k); }); }
   // The tries this visit, in order (ids only): the attempt, flagged and solved events of one problem in a row are one
   // sitting, one entry; a problem checked again after other problems is a new entry at the end, so "the last try of
   // the skill" is its latest check of any of its problems. spacedCount says how many problems came between the last
@@ -200,6 +324,11 @@
     var byFulls = typeof G.fullSolutions === 'number' && r.fulls.length >= G.fullSolutions;
     if (byTries || byFulls) r.stuck = true;
   }
+  // the answer alone is taken back: its key leaves the practice list it was put on
+  function dropAnswerOnly(r, key) {
+    var not = function (x) { return x !== key; };
+    r.answerOnly = r.answerOnly.filter(not); r.helped = r.helped.filter(not);
+  }
   function countsAsHelp(R, h) {
     return has(R.done.help, h.kind) && (h.asked || R.done.autoHelpCounts);
   }
@@ -223,7 +352,7 @@
       changed = false;
       for (var i = 0; i < cat.ids.length; i++) {
         var id = cat.ids[i], r = state.skills[id];
-        if (!r || r.done || !cat.byId[id].canFinish || !meetsRule(R, r, id) || !isOpen(cat, state, id)) continue;
+        if (!r || r.done || !cat.byId[id].canFinish || !meetsRule(R, cat, r, id) || !isOpen(cat, state, id)) continue;
         r.done = true; r.doneOn = today || null; r.freshOn = today || null; r.source = 'practice';
         changed = true;
       }
@@ -234,6 +363,12 @@
     var R = rules(opts), next = copy(state || init()), i;
     if (!ev || !ev.type) return next;
     var ids = credited(R, cat, ev), evKey = String(ev.key || ''), late = ev.type === 'used', warm = ev.warmOnly === true;
+    // step C1, item 1: the answer alone is practice, and the same problem with a step shown counts as a solve then
+    var aoPractice = R.answerOnlyCounts !== true, shown = ev.type === 'work-shown' && aoPractice && evKey !== '' && ev.skills instanceof Array;
+    if (shown) {   // the answer alone is taken back on every skill it was kept for (a step skill too), then it is counted below
+      Object.keys(next.skills).forEach(function (sid) { var s0 = next.skills[sid]; if (s0.answerOnly instanceof Array && has(s0.answerOnly, evKey)) dropAnswerOnly(s0, evKey); });
+      noteTriedLate(next, evKey, ids);
+    }
     // the problems tried, in order, and each skill's attempts (item 4a: the spacing rule and the guard); a 'used' event
     // adds its step skills to the problem's own sitting (it is not a new try)
     if ((ev.type === 'attempt' || ev.type === 'flagged' || ev.type === 'solved' || late) && evKey) {
@@ -241,14 +376,14 @@
       // a warm-up's tries never feed the guard: a solve of one could not clear it (step A2)
       for (i = 0; i < ids.length && !warm; i++) { var ar = fill(rec(next, ids[i])); if (!has(ar.attempts, evKey)) ar.attempts.push(evKey); }
     }
-    if (ev.type === 'solved' || (late && ids.length)) {
+    if (ev.type === 'solved' || shown || (late && ids.length)) {
       var helped = (ev.help || []).some(function (h) { return countsAsHelp(R, h); });
       var full = (ev.help || []).some(function (h) { return h && h.kind === 'hint-5'; });
       // the problem before: the last one solved; a 'used' event is counted as its solve was, so it compares with the
       // first move of the problem solved before that solve (ev.prevMove from the page, else lastPrev, kept by key) and
       // leaves the last move as it is
       var move = typeof ev.firstMove === 'string' && ev.firstMove ? ev.firstMove : null, last = next.lastMove || null;
-      if (late) last = typeof ev.prevMove === 'string' && ev.prevMove ? ev.prevMove : ev.prevMove === null ? null : next.lastPrev && next.lastPrev.key === evKey ? next.lastPrev.prev : null;
+      if (late || shown) last = typeof ev.prevMove === 'string' && ev.prevMove ? ev.prevMove : ev.prevMove === null ? null : next.lastPrev && next.lastPrev.key === evKey ? next.lastPrev.prev : null;
       // a problem a guess can answer (Part 4 review): only a solve whose first check that picked was right counts; a later
       // right answer counts toward nothing (not clean, not help, the guard and the counts untouched), for every skill
       var guessOff = !!(R.guess && R.guess.firstTry !== false && ev.guess && ev.guess.firstTry !== true);
@@ -259,6 +394,20 @@
         // a meaning question (Part 4, item 14): only a first pick that was the key, with the student's own words after
         // it, counts; any other solve counts toward nothing (not clean, not help, the guard and the counts untouched)
         if (interpretSkill(R, ids[i]) && !(ev.interpret && ev.interpret.firstTry === true && ev.interpret.words === true)) continue;
+        // the miss rule (step C1, item 2): this first try is kept; a question whose first try was a miss never counts
+        if (!helped && !noteFirst(R, cat, next, ids[i], key, true, !!(ev.guess && ev.guess.back === true))) continue;
+        // the answer alone on a problem with steps (step C1, item 1): practice, kept apart for the teacher's card. It is
+        // no solve and no failed try, so it neither clears nor feeds the wheel-spinning guard
+        if (!helped && aoPractice && ev.answerOnly === true) {
+          if (!has(r.clean, key)) {
+            if (!has(r.helped, key)) r.helped.push(key);
+            if (!(r.answerOnly instanceof Array)) r.answerOnly = [];
+            if (!has(r.answerOnly, key)) r.answerOnly.push(key);
+          }
+          r.attempts = r.attempts.filter(function (x) { return x !== key; });
+          continue;
+        }
+        if (aoPractice && r.answerOnly instanceof Array && has(r.answerOnly, key)) dropAnswerOnly(r, key);   // solved again, with work or with help
         // fullKeys: the problems solved after the level-5 full solution (only made when one comes up): "Which move comes
         // first?" never opens on such a solve (src/which.js unlocked)
         if (full) { if (!(r.fullKeys instanceof Array)) r.fullKeys = []; if (!has(r.fullKeys, key)) r.fullKeys.push(key); }
@@ -269,7 +418,8 @@
           // both known); spaced: `others` or more problems of other skills since the last try of this skill
           if (ev.mixed === true || (move && last && move !== last)) r.varied++;
           var others = R.done.spaced && typeof R.done.spaced.others === 'number' ? R.done.spaced.others : 0;
-          if (spacedCount(next, key, ids[i], late) >= others) r.spaced++;
+          if (spacedCount(next, key, ids[i], late || shown) >= others) r.spaced++;
+          if (ev.guess && workedNeed(R, cat, ids[i])) { if (!(r.picked instanceof Array)) r.picked = []; r.picked.push(key); }   // a solve a guess can give
         }
         // "answer only" (build step 2): a clean solve whose only line was the answer still counts; the key is kept for
         // the teacher card, and a later clean solve of the same problem with work takes it off
@@ -279,7 +429,10 @@
         if (!helped && r.done && ev.today) r.freshOn = ev.today;   // solving it again keeps a done skill fresh
         if (!helped && r.done) r.stale = false;                     // and clears a "ready for a refresh" from a slip
       }
-      if (!late) {
+      // a first pick that missed (step C1, item 2): kept for the skills with the miss rule
+      if ((guessOff || (ev.interpret && ev.interpret.firstTry !== true)) && !warm) for (i = 0; i < ids.length; i++) noteFirst(R, cat, next, ids[i], evKey, false, !!(ev.guess && ev.guess.back === true));
+      if (shown) next.lastMove = move;
+      else if (!late) {
         next.lastMove = move;   // the problem before the next one, whatever it was (a problem with no first move too)
         next.lastPrev = evKey ? { key: evKey, prev: last } : null;   // for a 'used' event of this problem (a key and a move word only)
       }
@@ -288,15 +441,22 @@
       // "answer only" on any skill; nothing else in the record moves
       var wk = Object.keys(next.skills);
       for (i = 0; i < wk.length; i++) { var wr = next.skills[wk[i]]; if (wr && wr.answerOnly instanceof Array) wr.answerOnly = wr.answerOnly.filter(function (x) { return x !== evKey; }); }
+    } else if (ev.type === 'missed') {
+      // the first reason picked for a one-word classification did not fit (step C1, item 2; progress.guess.reason): the
+      // miss is kept for the miss rule and nothing else moves (no flagged line, no help, no try of its own)
+      for (i = 0; i < ids.length && !warm; i++) noteFirst(R, cat, next, ids[i], evKey, false, ev.back === true);
     } else if (ev.type === 'flagged') {
       for (i = 0; i < ids.length; i++) rec(next, ids[i]).flagged++;
+      if (ev.guess === true && !warm) for (i = 0; i < ids.length; i++) noteFirst(R, cat, next, ids[i], evKey, false, ev.back === true);   // a first pick that missed (step C1, item 2)
     } else if (ev.type === 'help') {
       if (countsAsHelp(R, ev)) for (i = 0; i < ids.length; i++) { var hr = rec(next, ids[i]); hr.help[ev.kind] = (hr.help[ev.kind] || 0) + 1; }
       // a full solution counts once per problem (pressing it again on the same problem is the same problem)
       if (ev.kind === 'hint-5' && ev.asked && evKey) for (i = 0; i < ids.length; i++) { var fr = fill(rec(next, ids[i])); if (!has(fr.fulls, evKey)) fr.fulls.push(evKey); }
     } else if (ev.type === 'explained') {
+      // step C1, item 3: a step named on the tree is what counts; the student's own words count only with the switch
       var words = typeof ev.words === 'number' ? ev.words : 0;
-      if (words >= R.done.explanation.minWords && !warm) for (i = 0; i < ids.length; i++) rec(next, ids[i]).explained = true;
+      var counts = ev.named === true ? R.identifyCountsAsExplained === true : R.done.explanation.written === true && words >= R.done.explanation.minWords;
+      if (counts && !warm) for (i = 0; i < ids.length; i++) rec(next, ids[i]).explained = true;
     } else if (ev.type === 'named' && cat.byId[ev.id] && has(NAMED, ev.result)) {
       // naming the skills (Part B): a step (or the whole problem) named on the tree, compared with what the checker saw.
       // The first naming of a step counts (key and step: the same step named again after the feedback is not on the
@@ -364,9 +524,14 @@
     var R = rules(opts), r = fill(copy(state.skills[id] || rec(init(), id))), c = cat.byId[id];
     if (!c) return null;
     var inSk = interpretSkill(R, id);   // a meaning-question skill (Part 4, item 14): first-try-right solves with the student's words
-    return { id: id, status: status(cat, state, id, today, opts), clean: r.clean.length, need: inSk ? R.interpret.firstTryRight : R.done.problems, explained: r.explained,
-      interpret: inSk, needExplanation: !inSk && !!R.done.explanation.need, missing: missing(cat, state, id), unlocked: r.unlocked, unlockedBy: r.unlockedBy || null, source: r.source, doneOn: r.doneOn,
-      helped: r.helped.length, flagged: r.flagged, help: copy(r.help), problems: c.problems.slice(), canFinish: c.canFinish,
+    var W = rowRule(R, cat, id);   // the miss rule (step C1, item 2)
+    return { id: id, status: status(cat, state, id, today, opts), clean: W ? (r.row ? W.need : Math.min(W.need, rowNow(W, r).right)) : r.clean.length, need: W ? W.need : inSk ? R.interpret.firstTryRight : R.done.problems, explained: r.explained,
+      // row: the skill has the miss rule (`clean` is where its first tries stand, rowNow; window: how many of the last
+      // ones count, 0 with no rule); solves: every solve that counted this visit;
+      // worked / needWorked: of a skill with both kinds of problem, the solves a guess can't give
+      row: !!W, window: W ? W.window : 0, solves: r.clean.length, worked: workedCount(r), needWorked: workedNeed(R, cat, id),
+      interpret: inSk, needExplanation: needsExplaining(R, cat, id), missing: missing(cat, state, id), unlocked: r.unlocked, unlockedBy: r.unlockedBy || null, source: r.source, doneOn: r.doneOn,
+      helped: withHelp(r).length, answerOnly: onlyAnswers(r).length, flagged: r.flagged, help: copy(r.help), problems: c.problems.slice(), canFinish: c.canFinish,
       // mastery within a visit (item 4a): the varied and spaced solves against their need, the problems tried and the
       // problems with a full solution since the last clean solve, and the guard
       varied: r.varied, spaced: r.spaced, needVaried: inSk ? 0 : needOf(R.done.varied), needSpaced: inSk ? 0 : needOf(R.done.spaced), attempts: r.attempts.length, fulls: r.fulls.length, stuck: r.stuck === true,
@@ -412,7 +577,7 @@
       if (!r) continue;
       if (r.unlocked) unlocked.push(id);
       if (r.done) done.push(id);
-      else if (r.flagged || r.helped.length || helpCount(r)) gaps.push({ id: id, flagged: r.flagged, helped: r.helped.length, clean: r.clean.length, help: copy(r.help), status: status(cat, state, id, today, opts) });
+      else if (r.flagged || withHelp(r).length || helpCount(r)) gaps.push({ id: id, flagged: r.flagged, helped: withHelp(r).length, clean: r.clean.length, help: copy(r.help), status: status(cat, state, id, today, opts) });
     }
     gaps.sort(function (a, b) { return (b.helped + b.flagged + helpCount(b)) - (a.helped + a.flagged + helpCount(a)); });
     return { gaps: gaps, unlocked: unlocked, done: done };
@@ -511,12 +676,18 @@
       if (r) {
         for (k = 1; k <= H.rungs; k++) if (r.help['hint-' + k]) { deepest = k; if (k === H.rungs) fulls = r.help['hint-' + k]; }
         for (k = 0; k < r.clean.length; k++) if (!has(aloneKeys, r.clean[k])) aloneKeys.push(r.clean[k]);
-        if (r.answerOnly instanceof Array) for (k = 0; k < r.answerOnly.length; k++) if (has(r.clean, r.answerOnly[k]) && !has(answerKeys, r.answerOnly[k])) answerKeys.push(r.answerOnly[k]);
-        for (k = 0; k < r.helped.length; k++) if (!has(helpedKeys, r.helped[k])) helpedKeys.push(r.helped[k]);
+        // the answer alone (step C1): finished alone, whatever the done rule makes of it, and named apart
+        for (k = 0; k < (r.answerOnly || []).length; k++) {
+          var aoKey = r.answerOnly[k];
+          if (!has(aloneKeys, aoKey)) aloneKeys.push(aoKey);
+          if (!has(answerKeys, aoKey)) answerKeys.push(aoKey);
+        }
+        var helpKeys = withHelp(r);
+        for (k = 0; k < helpKeys.length; k++) if (!has(helpedKeys, helpKeys[k])) helpedKeys.push(helpKeys[k]);
         if (r.done && today && r.doneOn === today && has(sources, r.source)) recheck.push(id);
       }
       // a problem solved with help and later solved alone counts once, as alone (the better outcome, never a penalty)
-      var helpedOnly = r ? r.helped.filter(function (key) { return !has(r.clean, key); }) : [];
+      var helpedOnly = r ? withHelp(r).filter(function (key) { return !has(r.clean, key); }) : [];
       // worked on this visit: a problem tried, solved or helped on it, or a spot that came up on it. A node reached only
       // through a stumble (a slip's home skill, never worked on) gets no row: its mistake shows on the node worked on.
       var worked = !!(r && ((r.attempts && r.attempts.length) || r.clean.length || r.helped.length || helpN || r.stuck === true || r.named));
@@ -525,14 +696,14 @@
       var F = flagsFor(id, r, mistakes), flags = F.flags, hide = (H.short && H.short.hideFlags instanceof Array) ? H.short.hideFlags : [];
       var helpKinds = {};
       if (r && r.help) for (var hk in r.help) if (Object.prototype.hasOwnProperty.call(r.help, hk) && typeof r.help[hk] === 'number') helpKinds[hk] = r.help[hk];
-      rows.push({ id: id, alone: r ? r.clean.length : 0, helped: helpedOnly.length, flagged: r ? r.flagged : 0,
+      rows.push({ id: id, alone: r ? r.clean.length + onlyAnswers(r).length : 0, helped: helpedOnly.length, flagged: r ? r.flagged : 0,
         mistakes: mistakes.map(function (m) { return { id: m.id, n: m.n, alone: m.alone }; }),
         deepest: deepest, fulls: fulls, flags: flags, suggest: suggestFor(flags, mistakes, helpN > 0),
         // K09: the flags the closed card draws (hidden and resolved ones out), the resolved ones, and what set each
         shortFlags: flags.filter(function (f) { return !has(hide, f) && !has(F.resolved, f); }), resolved: F.resolved, why: F.why,
         help: helpKinds, worked: worked });
       // "answer only" (build step 2): of the problems finished alone, how many had only the answer line (only when some did)
-      var aoN = r && r.answerOnly instanceof Array ? r.answerOnly.filter(function (key) { return has(r.clean, key); }).length : 0;
+      var aoN = r && r.answerOnly instanceof Array ? r.answerOnly.length : 0;
       if (aoN) rows[rows.length - 1].answerOnly = aoN;
       // Step Q15: problems of this skill started and not finished (only when there is one)
       var ufN = (X.unfinished instanceof Array ? X.unfinished : []).filter(function (u) { return u && u.skill === id; }).length;
@@ -756,6 +927,6 @@
     }
     return { key: 'cele-alone', params: {} };
   }
-  return { catalog: catalog, init: init, step: step, status: status, view: view, suggest: suggest, tutor: tutor, handoff: handoff, snapshot: snapshot, config: CONFIG.progress, handoffConfig: CONFIG.handoff,
+  return { catalog: catalog, init: init, step: step, status: status, view: view, guessable: guessable, suggest: suggest, tutor: tutor, handoff: handoff, snapshot: snapshot, config: CONFIG.progress, handoffConfig: CONFIG.handoff,
     skillOrder: skillOrder, nextInSkill: nextInSkill, problemLevel: problemLevel, pressed: pressed, competence: competence, pickerModel: pickerModel };
 }));

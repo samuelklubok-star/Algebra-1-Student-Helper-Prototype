@@ -15,6 +15,7 @@
       - textbox "Step 2":
         - /placeholder: Next step
       - button "Delete step 2"
+  - status
   - button "+ Add a line"
   - button "Math keys"
   - group: More

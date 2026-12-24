@@ -82,6 +82,9 @@
   --t-rel-xl: 1.6em;
   --t-line-hint: clamp(var(--t-xs), (100vw - 8.75rem) / 11.8, .85em);   /* the grey example in an empty line on a phone: the room beside the line's number */
   --t-display: clamp(2.2rem, 10vw, 3.2rem);   /* a number shown large (the teacher page's class code and totals) */
+  --t-line: var(--t-lg);                 /* a student's line; a long one is a step smaller (step Q8: sheet.lineScale) */
+  --t-bar: min(var(--t-sm), 5vw);        /* one row of words across a phone: the top bar (step Q8). Extra large grows as far as the window has room */
+  --t-bar-name: min(var(--t-md), 4.7vw);   /* the app's name in it */
 
   /* a 4 px base; lines on an 8 px rhythm */
   --space-1: .25rem;
@@ -1065,7 +1068,6 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 /* the quick check-up (step N): one card per screen, three labeled buttons with icons, at least 44 px tall */
 /* the opening check-up's save box (the owner's decision of December 20, 2026): under the first card, set apart by a dashed rule */
 .qc-open-load { border-top: 1px dashed var(--rule); padding-top: var(--space-3); }
-.qc-open-loaded { font-weight: 700; }
 /* while the opening check-up runs the tabs are away: it comes before any practice (no skip) */
 .page.is-opening #view-tabs { display: none; }
 .qc-choices, .qc-foot, .qc-done-acts, .qc-offer__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
@@ -1124,7 +1126,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .save-load label { font-weight: 700; font-size: var(--t-xs); }
 .save-input { flex: 1 1 14rem; min-width: 0; border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); background: var(--sheet); color: var(--ink); font-family: var(--font-math); font-variant-numeric: tabular-nums slashed-zero; font-size: var(--t-sm); letter-spacing: .06em; text-transform: uppercase; min-height: 44px; }
 .save button { min-height: 44px; }
-.save-note--bad { color: var(--warn); font-weight: 700; }
+.save-note--bad { color: var(--warn); font-weight: 700; scroll-margin-block: var(--space-3); }   /* (step Q4: brought into the window by saveAgain: never flush with its edge) */
 .save-note:focus { outline: none; }
 /* the game layer (T5): clean shapes, words beside every number, no sound */
 .hud { border: 1px solid var(--rule); border-radius: var(--radius); padding: var(--space-4) var(--space-5); background: var(--sheet); box-shadow: var(--shadow-1); }
@@ -1309,15 +1311,18 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .ho-details h4 { font-size: var(--t-xs); margin-bottom: 0; color: var(--ink-2); }
 .ho-details .ho-copy, .ho-details p { overflow-wrap: anywhere; }
 #ho-close { align-self: flex-start; }
-/* the card code under the closed card (ideas step 6): one quiet line, the code in the save code's letters. Each group of 4
+/* the card code, first on the closed card and in large type (ideas step 6; its place: step Q4), in the save code's letters. Each group of 4
    stays whole and a long code wraps after a dash (a <wbr> there), so a phone's page never scrolls sideways; the screen
    reader's spelled copy is not selectable, so a copied line is the label and the code. The save code's line under “You
    finished …!” (ideas step 7, .save-line) is drawn the same way */
 .ho-code { color: var(--ink-2); line-height: 1.35; }
+.ho-code .ho-code__code { font-size: var(--t-lg); }
+.ho-card { scroll-margin-top: var(--space-3); }
+@media (max-width: 30rem) { .ho-code .ho-code__code { font-size: var(--t-md); letter-spacing: .05em; } }
 .ho-code__code, .cc-input, .save-line__code { font-family: var(--font-math); font-variant-numeric: tabular-nums slashed-zero; letter-spacing: .08em; }
 .ho-code__code, .save-line__code { font-weight: 700; color: var(--ink); }
 .ho-code__g, .save-line__g { white-space: nowrap; }
-.ho-code .sr-only, .save-line .sr-only { -webkit-user-select: none; user-select: none; }
+.ho-code .sr-only, .save-line .sr-only, .save-row .sr-only { -webkit-user-select: none; user-select: none; }
 /* "Read a card code" (the teacher page and the teacher view): the box, then the card read from the code */
 .cc-reader { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
 .cc-field { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
@@ -1396,6 +1401,16 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .pr-save { margin: .5rem 0; }
 .pr-save__sum { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--ink); }
 .pr-save .save-load { margin-top: .5rem; }
+/* "Welcome back" on Practice (step Q4): in the box's place, after a code typed there loads */
+.pr-back { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4) var(--space-5); border: 1px solid var(--edge); border-radius: var(--radius-lg); background: var(--sheet); box-shadow: var(--shadow-1); }
+.pr-back > * { margin: 0; }
+.pr-back__title { font-family: var(--font-heading); font-size: var(--t-lg); font-weight: 700; line-height: 1.2; }
+.pr-back .save-note { font-size: var(--t-sm); color: var(--ink-2); }
+.pr-back__chips { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); padding: 0; list-style: none; font-size: var(--t-xs); }
+.pr-back__chip { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 2rem; padding: var(--space-1) var(--space-3) var(--space-1) var(--space-2); border: 1px solid var(--edge); border-radius: var(--radius-pill); background: var(--sheet-2); font-weight: 700; line-height: 1.2; }
+.pr-back__icon { display: inline-grid; flex: none; color: var(--go-ink); }
+.pr-back__icon svg { width: 1rem; height: 1rem; }
+.pr-back__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 /* projector view of "Find the mistake" (build step 10; step Q13: read from the back of a room): the problem, the lines, the
    question and the choices, at least 2rem tall and larger on a larger screen, over the whole width. Everything else on the
    page is away: whatever stands beside the round's card, by where it is and not by name, so a new box is away too */
@@ -1560,7 +1575,7 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .nm-row__col { min-width: 0; display: flex; flex-direction: column; gap: .15rem; }
 .nm-row__col p { margin: 0; overflow-wrap: anywhere; }
 .nm-row__pick { font-size: var(--t-xs); color: var(--ink-2); }
-.nm-lit { margin: 0; font-weight: 600; }
+.nm-lit, .nm-finished { margin: 0; font-weight: 600; }
 .tree-node__named { display: block; font-size: var(--t-xs); font-weight: 700; color: var(--ok); }
 .tree-node--named { box-shadow: inset 0 0 0 2px var(--ok); }
 .tree-named { margin: .4rem 0; font-weight: 700; color: var(--ok); }
@@ -2551,6 +2566,7 @@ body:has(> .page--app) { background: var(--desk); }
 .page--app .pr-save__sum { display: inline-flex; gap: var(--space-2); font-size: var(--t-xs); font-weight: 600; color: var(--ink-2); list-style: none; }
 .page--app .pr-save__sum::-webkit-details-marker { display: none; }
 .page--app .pr-save__sum:hover { color: var(--ink); text-decoration: underline; text-underline-offset: .2em; }
+.page--app .pr-save__box > .save-note--bad { margin-top: var(--space-2); }   /* (step Q4: the focus stays in the box: its ring is clear of the line under it) */
 .page--app .pr-save__box[open] { padding-bottom: var(--space-3); border-bottom: 1px solid var(--rule); }
 .page--app .pr-save__sum::before { content: ''; flex: none; align-self: center; }
 
@@ -3075,6 +3091,96 @@ a { color: var(--go-ink); }
   #work.is-solved > #feedback { margin-inline: var(--space-4); }
 }
 
+/* ================================================================ step Q8: typing and checking on a phone
+   ---- the strip: while a line has the focus on a touch screen, one row of keys at the bottom of what the student sees
+   (over the phone's keyboard: --kb, src/app.js stripPlace), and the page's own Check at its end */
+.key-strip { position: fixed; inset-inline: 0; bottom: var(--kb, 0px); z-index: 7; box-sizing: border-box; padding: 0 calc(var(--space-3) + var(--strip-end, 0px)) max(0px, env(safe-area-inset-bottom, 0px) - var(--kb, 0px)) var(--space-1); background: var(--sheet); border-top: 1px solid var(--rule-strong); touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+.key-strip[hidden] { display: none; }
+.key-strip__keys { display: flex; max-width: 34rem; margin-inline-start: auto; }
+/* a key: its whole share of the row takes the tap, 52 px tall; its face is smaller, with air around it */
+.key-strip__key { flex: 1 1 0; min-width: 24px; height: 3.25rem; padding: 0 2px; border: 0; background: none; color: var(--ink); cursor: pointer; display: grid; align-items: center; -webkit-tap-highlight-color: transparent; }
+.key-strip__face { display: grid; place-items: center; height: 2.5rem; border-radius: var(--radius-sm); background: color-mix(in srgb, var(--ink) 9%, var(--sheet)); font-family: var(--font-math); font-size: var(--t-md); line-height: 1; font-variant-numeric: tabular-nums; }
+.key-strip__key:active .key-strip__face { background: var(--go-soft); color: var(--go-ink); }
+@media (forced-colors: active) { .key-strip { border-top-color: CanvasText; } .key-strip__face { border: 1px solid ButtonText; } }
+/* Check at the strip's end: the same button, drawn small with its first word (its whole name stays for a screen reader).
+   Its own place in the page is kept empty meanwhile */
+:root.is-strip:not(.is-strip-apart) .page--app #main #view-practice #work > .check-row > #btn-check { position: fixed; inset-inline: auto var(--space-2); bottom: calc(max(var(--kb, 0px), env(safe-area-inset-bottom, 0px)) + .375rem); z-index: 8; width: auto; min-height: 2.5rem; height: 2.5rem; margin: 0; padding: 0 var(--space-3); gap: 0; box-shadow: none; font-size: var(--t-sm); }
+:root.is-strip:not(.is-strip-apart) #btn-check > .check-words { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+:root.is-strip:not(.is-strip-apart) .page--app #main #view-practice #work > .check-row > #btn-check::after { content: attr(data-short); content: attr(data-short) / ''; }
+:root.is-strip:not(.is-strip-apart) #work .check-row::before { content: ''; flex: none; align-self: stretch; width: var(--check-w, 0px); height: var(--check-h, 0px); margin-top: var(--strip-gap, 0px); }
+:root.is-strip-bare #work .check-row::before { display: none !important; }
+@media (max-width: 39.99rem) and (min-height: 30rem) { :root { --strip-gap: var(--space-3); } }
+/* the row it came from and the button that takes its place after a solve rest at their own places under the strip */
+:root.is-strip .page--app #work > .check-row, :root.is-strip .page--app #work .btn--primary:not(#btn-check) { position: static !important; }
+:root.is-strip .page { padding-bottom: calc(var(--kb, 0px) + var(--strip-h, 0px) + var(--space-3)); }
+/* an older browser (src/app.js stripPlace): Check keeps its pinned form, over the strip */
+:root.is-strip-apart .page--app #main #view-practice #work > .check-row > #btn-check { position: sticky; bottom: calc(var(--kb, 0px) + var(--strip-h, 0px) + var(--space-2)); }
+
+/* ---- a long line: its size (src/app.js lineFit), and a fade at an edge its text goes past (lineCut). The fade is a mask,
+   so it is right on every tint a line can have; the room beside the text (its padding) is not faded, so the focus ring
+   keeps its ends */
+.page--app .line-input, .page--app .look-line--mirror { --t-line: calc(var(--t-lg) * var(--line-k, 1)); font-size: var(--t-line); }
+.line-probe { font-family: var(--font-math); font-size: var(--t-line); font-variant-numeric: tabular-nums; line-height: 1.5; letter-spacing: .01em; position: fixed; top: 0; left: 0; visibility: hidden; pointer-events: none; width: max-content; max-width: none; padding: 0; white-space: pre; }
+.page--app .line-input:is(.cut-start, .cut-end) { --cut-0: .5rem; --cut-1: calc(100% - var(--line-end, .5rem)); --cut-w: 1.75rem;
+  -webkit-mask-image: linear-gradient(to right, currentColor var(--cut-0), var(--cut-a, currentColor) var(--cut-0), currentColor calc(var(--cut-0) + var(--cut-w)), currentColor calc(var(--cut-1) - var(--cut-w)), var(--cut-z, currentColor) var(--cut-1), currentColor var(--cut-1));
+  mask-image: linear-gradient(to right, currentColor var(--cut-0), var(--cut-a, currentColor) var(--cut-0), currentColor calc(var(--cut-0) + var(--cut-w)), currentColor calc(var(--cut-1) - var(--cut-w)), var(--cut-z, currentColor) var(--cut-1), currentColor var(--cut-1)); }
+.page--app .line-input.cut-start { --cut-a: transparent; }
+.page--app .line-input.cut-end { --cut-z: transparent; }
+/* a phone's gutter: the number, then its mark, close together; the line gets the room */
+@media (max-width: 39.99rem) {
+  :root { --gutter: 3.125rem; }
+  .page--app .row { --gpad: .125rem; }
+  .page--app .gutter { gap: var(--space-1); padding-inline: var(--space-1) .125rem; }
+  #work > .sheet-tools > :is(#btn-add, .sheet-more) { align-self: flex-start; }   /* (the three words stand on one line) */
+}
+/* ---- delete on a touch screen: only on the line the student is in; a line she is not in uses the button's place too */
+@media (hover: none) {
+  .page--app #lines .row:not(:focus-within) .row-del { opacity: 0; pointer-events: none; }
+  .page--app #lines .row:focus-within .row-del { opacity: 1; z-index: 2; }
+  .page--app #lines .row-del:hover { background: none; }   /* (a finger leaves its hover behind: no tint over the line's ring) */
+}
+@media (hover: none) and (max-width: 39.99rem) {
+  .page--app .line-input, .page--app .look-line--mirror { grid-column: 2 / 5; }
+  .page--app .row:focus-within :is(.line-input, .look-line--mirror) { --line-end: 3rem; padding-inline-end: var(--line-end); }
+}
+/* ---- "Line n removed. Put it back": a row as tall as the one that went, so what is under the lines stays where it is;
+   over what covers the window's bottom when the lines go past it */
+
+#work > .line-back:not(:empty) { position: sticky; bottom: max(var(--pin-foot, 0px), calc(var(--kb, 0px) + var(--strip-h, 0px))); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-3); min-height: var(--row); box-sizing: border-box; margin-inline: 0 !important; padding: var(--space-1) var(--space-4) var(--space-1) calc(var(--gutter) + .5rem); background: var(--sheet); border-bottom: 1px solid var(--rule); color: var(--ink-2); font-size: var(--t-bar); }
+.line-back .btn { padding-inline: var(--space-2); margin-inline: calc(-1 * var(--space-2)); font-size: inherit; }
+@media (max-width: 39.99rem) and (min-height: 30rem) { :root:not(.is-strip) #work > .line-back:not(:empty) { bottom: 4.75rem; } }
+
+/* ---- the header on a phone: one layout from the start. The name (in two lines when it must) with the language and
+   Display; under them the tabs, and "Your code" at the end of the tabs' row, where its place is kept; "Join a class" on a
+   row of its own, there from the start on a class server's page. Words in the bar grow with the text size as far as the
+   window has room for them. */
+@media (max-width: 30rem) {
+  :root:not(.is-core) .page--app .masthead { flex-wrap: wrap; gap: 0 var(--space-1); }
+  :root:not(.is-core) .page--app .masthead__tools { display: contents; }
+  :root:not(.is-core) .page--app .masthead h1 { order: 1; flex: 1 1 0; min-width: 0; font-size: var(--t-bar-name); line-height: 1.2; text-wrap: balance; }
+  :root:not(.is-core) .page--app .masthead .lang-btn { flex: none; font-size: var(--t-bar); white-space: nowrap; }
+  :root:not(.is-core) .page--app .masthead #lang-toggle { order: 2; }
+  :root:not(.is-core) .page--app .masthead #display-toggle { order: 3; margin-inline-end: calc(-1 * var(--space-2)); }
+  :root:not(.is-core) .page--app .masthead::before { content: ''; order: 4; flex: 0 0 100%; height: 0; }
+  :root:not(.is-core) .page--app .masthead .views { order: 5; flex: 1000 1 0; min-width: min-content; max-width: max-content; margin: var(--space-1) 0 0; }
+  :root:not(.is-core) .page--app .masthead .view-tab { font-size: var(--t-bar); padding-inline: min(var(--space-4), 3vw); line-height: 1.1; white-space: normal; hyphens: none; overflow-wrap: normal; word-break: normal; flex: 0 1 auto; }
+  :root:not(.is-core) .page--app .masthead .view-tab > span { hyphens: none; overflow-wrap: normal; }   /* (two lines between words, never inside one) */
+  :root:not(.is-core) .page--app .masthead #code-toggle { order: 6; flex: 1 1 0; min-width: min-content; max-width: max-content; margin: var(--space-1) calc(-1 * var(--space-2)) 0 auto; line-height: 1.1; white-space: normal; text-align: end; }
+  :root:not(.is-core) .page--app .masthead #code-toggle[hidden] { display: inline-flex; visibility: hidden; }
+  :root:not(.is-core) .page--app.is-opening .masthead #code-toggle { display: none; }
+  :root:not(.is-core) .page--app .masthead::after { content: ''; order: 7; flex: 0 0 100%; height: 0; }
+  :root:not(.is-core) .page--app .masthead #class-toggle { order: 8; margin-inline-start: calc(-1 * var(--space-2)); }
+  :root:not(.is-core) .page--app .masthead #ai-pill { order: 9; }
+  :root[data-text="xl"] .page--app .display-btn__icon { display: none; }
+  :root[data-text="xl"]:not(.is-core) .page--app .masthead .view-tab:lang(es) { width: min-content; }
+}
+/* (the tree tab's name in Spanish, in two lines; Display without its icon, so the three on the first row stand evenly) */
+@media (max-width: 26.25rem) {
+  :root:not(.is-core) .page--app .masthead .view-tab:lang(es) { width: min-content; }
+  :root:not(.is-core) .page--app .masthead .display-btn__icon { display: none; }
+}
+/* ---- (the end of step Q8) */
+
 /* ================================================================ "Trail", step R4 (docs/design-direction.md): the help ladder
    One ladder per moment. The coach's card: the meter in words beside larger marks, each hint named ("Hint n") with its
    kind in words, hint 4's move on its own bold line, one note on which help counts. Example lines look pressable at
@@ -3524,7 +3630,13 @@ a { color: var(--go-ink); }
   .page--app .ss-stage > .ss-acts:has(#ss-learn-go) #ss-learn-go { flex: 1 1 auto; justify-content: center; }
 }
 /* the closing screen: every box as wide as the column, the skill beside its small map */
-.page--app .ss-stage > .ss-code { max-width: none; }
+.page--app .ss-stage .ss-code { max-width: none; }
+/* (step Q4: a phone: the code is here without a press, and "Done for today" is in the window with it) */
+@media (max-width: 30rem) {
+  .page--app .ss-stage .ss-code { margin: 0; padding-block: var(--space-2) var(--space-3); }
+  .page--app .ss-stage .ss-code .ss-close__line { margin-bottom: 0; font-size: var(--t-sm); }
+  .page--app .ss-stage .ss-code .save-code { font-size: var(--t-sm); letter-spacing: .05em; }
+}
 .page--app .ss-stage .ss-practiced { column-gap: var(--space-6); }
 .page--app .ss-stage .ss-practiced .tree-strip__pic { flex: 0 0 auto; }
 
@@ -3553,7 +3665,6 @@ a { color: var(--go-ink); }
 :root:has(#view-practice[data-way]:not([hidden])), :root:has(#view-practice[data-way]:not([hidden])) body { overflow-anchor: none; }
 @media (max-width: 39.99rem) {
   .page--app .mode { --text-edge: var(--space-4); --end-edge: var(--space-4); margin-inline: -16px; border-inline: 0; border-radius: 0; box-shadow: none; padding-bottom: var(--space-4); }
-  .page--app .find-line__gut { gap: var(--space-2); padding-inline: var(--space-1); }
 }
 /* the sheet under a way's card: one card */
 #view-practice[data-way]:has(> #work:not([hidden])) > #topic-body > .mode, #view-practice[data-way]:has(> #work:not([hidden])) > #regents { border-bottom: 0; border-end-start-radius: 0; border-end-end-radius: 0; box-shadow: none; padding-bottom: var(--space-4); }
@@ -3689,6 +3800,9 @@ a { color: var(--go-ink); }
 .page--app button.find-line:focus-visible { outline: 0; background: var(--go-soft); }
 .page--app button.find-line:focus-visible .find-line__node { outline: 3px solid var(--focus); outline-offset: 2px; }
 .page--app .find-line__gut { display: grid; grid-template-columns: minmax(0, 1fr) 1.625rem; align-items: center; justify-items: end; gap: var(--space-3); padding-inline: var(--space-2); }
+@media (max-width: 39.99rem) {
+  .page--app .find-line__gut { gap: var(--space-1); padding-inline: var(--space-1) .125rem; }   /* (a line's number and mark stand as on the practice sheet: .gutter) */
+}
 .page--app .find-line__no { font-size: var(--t-xs); font-weight: 700; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .page--app .find-line__node { display: grid; place-items: center; box-sizing: border-box; width: 1.625rem; height: 1.625rem; border-radius: 50%; }
 .page--app .find-line__node .ico { display: grid; }   /* the icon in the middle of its ring at every text size */

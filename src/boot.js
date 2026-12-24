@@ -125,6 +125,15 @@
     if (!el || !w) return;
     el.textContent = w[l] || w.en || '';
     if (el.setAttribute) el.setAttribute('lang', l);
+    titleIn(l);
+  }
+  // Step Q8: and the title over it is in the page's language from the start (WORDS.title, the 'title-' words of
+  // src/strings.js), so it does not change its words, and on a phone its lines, when the first screen comes.
+  function titleIn(l) {
+    var doc = root.document, t = WORDS && WORDS.title && WORDS.title[l], at = doc && doc.querySelectorAll ? doc.querySelectorAll('.masthead h1 [data-i18n]') : [], i;
+    if (!t || at.length !== t.length) return;
+    for (i = 0; i < t.length; i++) at[i].textContent = t[i];
+    if (doc.documentElement) doc.documentElement.lang = l;   // (src/app.js sets the same when it starts)
   }
 
   function unpack(text) {

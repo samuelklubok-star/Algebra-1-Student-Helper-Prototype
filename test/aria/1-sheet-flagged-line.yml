@@ -23,6 +23,7 @@
         - /placeholder: Next step
         - text: x = 8
       - button "Delete step 3"
+  - status
   - button "+ Add a line"
   - button "Math keys"
   - group: More

@@ -464,7 +464,10 @@ level above it, and headings never skip a level.
 
 `--t-sup`, `--t-rel-sm`, `--t-rel-md`, `--t-rel-lg` and `--t-rel-xl` are sizes relative to the words around them (a
 raised power, a small glyph inside a line, the projector view). `--t-display` is a number shown large on the teacher
-page. Body line height 1.45; headings 1.2.
+page. `--t-bar` and `--t-bar-name` are the words of one row across a phone (the top bar, step Q8): the button and reading
+sizes, but never wider than the window has room for. `--t-line` is a student's line: `--t-lg` times the step
+`sheet.lineScale` gives a long one (at most a fifth smaller), never under 16 px. At Extra large the smallest step is the full
+size of the usual text. Body line height 1.45; headings 1.2.
 
 ### Text sizes
 
@@ -679,6 +682,14 @@ sheet in the page and no script moves it):
   page and for Tab stays), with Check as the filled button. On a wider screen the whole row is pinned while the sheet is
   taller than the window (step Q7): square corners and a line on top while it is pinned, the sheet's own round corners
   when it is at its place. Focus and jumps leave room for it (`scroll-padding-bottom`).
+- *While a line is being written on a touch screen* (step Q8): Check leaves its pinned place for the end of the key strip
+  (`.key-strip`), one row over the keyboard: eight soft keys (the ink at 9 % over the sheet, no border) and Check with
+  its short word, the only filled thing in the row. Its place in the sheet is kept, so nothing moves. The strip is there
+  only while a line has the focus; a mouse never sees it.
+- *A long line* (step Q8): its words get smaller in steps (`sheet.lineScale`), at most a fifth, never under 16 px, then fade over 1.75rem
+  at the edge they go past. A cut line never ends in a clean letter.
+- *A deleted line* (step Q8): one row under the lines, "Line 2 removed." and the quiet link "Put it back". On a touch
+  screen the delete button shows on the line being written only.
 - *Work changed after a check* (step Q7): the card stays where it was. Its heading is "You changed your work", and
   under the label "Help from your last check" the hints and the picture stay to be read, with no button of the ladder.
   The marks, the notes and the underline on the lines are gone at the first key.
@@ -746,7 +757,8 @@ Rules of the coach's ladder:
 - **One success, one next press** (step Q2). Under Next is the picture of what was found, then one closed box, "More
   for this problem" (`.more-fold`: a native `<details>` under a 1 px rule, its name a 44 px line in `--go-ink` with a small triangle): the naming, the
   explaining and "What you just practiced", side by side when there is room. Nothing else is offered under a finished
-  problem. It opens by itself only when explaining a step is all the skill still needs, with one bold line that says so.
+  problem. It opens by itself only when naming one step is all the skill still needs (step C1), with one bold line that says so
+  and the naming first in it.
 - **The tools step aside.** While the work is finished and not changed, "+ Add a line", "Math keys", "What's next?",
   "See an example" and the check row are not drawn. The first key in a line brings them back under the lines; the line
   being typed does not move.
@@ -768,11 +780,20 @@ Rules of the coach's ladder:
 - **Under Next the end note holds one thing,** the picture (step Q2; the naming and the explaining were its second column).
   "See what you found" is laid out for the column it gets, at the page's text size (chips 28 px tall, 15 px labels).
 - **The session's closing screen**: a real heading with the larger tick, the ONE closing sentence of
-  `src/session.js` `closing()` right under it (unchanged), "What you just practiced" with the session's skill as a
-  secondary button and its pips under its name, the save code in a card named for what is in it ("Save your
-  progress" over the button, "Your save code" over the code), then the filled "Done for today" first, inside the
-  first window. On the small map the skill is green with a tick once done, pink "you are here" until then; the last
+  `src/session.js` `closing()` right under it (unchanged), the save code in a card named for what is in it ("Your
+  save code": what to do with it, the code and an outlined "Copy code", no press needed since step Q4), then the filled
+  "Done for today" first, inside the first window, on a phone and with Extra large text too, and last (step Q4) "What you
+  just practiced" with the session's skill as a secondary button and its pips under its name. On the small map the skill is green with a tick once done, pink "you are here" until then; the last
   stop, "Done", has its tick. Never an XP or streak number there.
+- **"Welcome back"** (step Q4) is the strip itself, not a card more: its heading and one line on top, then the strip's own
+  XP and streak, the filled "Start today's session" and an outlined "See my tree". While it shows, the quest, the goals
+  and the path line wait, the check-up is a quiet button and the Quick review stands between the strip and the map. A code
+  typed on Practice shows the same words where the student typed it, with both buttons outlined (the session's card
+  there has the filled one).
+- **A code that does not read** leaves the focus in its box with the typed code selected and the kind line under it in
+  the window, in all three boxes.
+- **The teacher's card** opens at the top of the window, its code first and at the lead size, so a teacher copies it
+  without scrolling.
 - **Heard as seen**: the band's XP sentence is one sentence with the chip inside it; the stamp and the tick are
   decoration (`aria-hidden`); the ledger is a description list named "XP from this problem"; `test/aria/1-solved.yml`
   and `6-session-closing.yml` record both screens.
