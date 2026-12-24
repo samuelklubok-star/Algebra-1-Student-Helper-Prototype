@@ -406,6 +406,13 @@ this one describes the layout at more length, file by file. If they disagree, th
   the free-text box never counts (`done.explanation.written` false), and a skill whose problems never offer naming
   (`done.explanation.noNaming`, which `nmOffered` reads too) needs none. The older rule in full is the four switches in
   the comment of `src/tree-config.js`. A done skill never goes back.
+  Step C2, a later day (`progress.done.laterDay`, true): a skill that meets the rule in one visit is `'today'` ("Done today.
+  Check again another day."), kept as `done` with `again: true` and the day (`doneOn`); from the next day it is `'refresh'`
+  (`view().again`, and `againNow`: the panel says what is left), and one solve with no help on a later day (`solvedOn`), or a
+  `reviewed` event that is right, takes `again` away: `'done'`, for good. `isDone(status)` is the one test for "done
+  whatever the day" (`today`, `refresh`, `done`): use it, never `=== 'done'`. A skill done today opens the skills over it
+  and pays its XP then. The check-up, the unlock check, the tutor and a version 1 save code set no `again`. False: the
+  older rule exactly (`test/progress.js` compares a fingerprint of the older code's record, event for event).
   Credit (step K, `progress.done.credit`): `'used'` (the default) counts a solve, and the step explained after it, for
   the skills the problem lists and the step skills the page sends (`used`: `src/steps.js` `skillsUsed` on the student's
   own correct lines, the set "What you just practiced" lights, never a step it wasn't sure of); `'all'` the listed
@@ -655,8 +662,12 @@ this one describes the layout at more length, file by file. If they disagree, th
 - `src/savecode.js` – the save code (T4): `encode(snapshot)` / `decode(code)`. The code holds the format version, the
   day it was made, XP, streak, freeze days, abilities, which skills are done and how fresh each is (by week), and (part 2,
   section 7) two counts, problems solved and quests finished, for the rocket (an older code reads them as 0), in
-  Crockford base32 groups of 4 with 2 check characters (any one typo or swap is caught). Version 1's skill list is
-  frozen: a new skill map adds version 2. Nothing is stored: the code is shown, copied on request and typed back in
+  Crockford base32 groups of 4 with 2 check characters (any one typo or swap is caught). `encode()` writes version 2
+  (step C2: the same frozen skill list, one more state per done skill, "still to be solved once on a later day",
+  `snapshot.again`, and every number in the shortest length it fits in, so it is shorter than version 1 for nearly every
+  student: 8 characters for a new one, 15 after a first session); `decode()` reads both, and a version 1 code's skills are
+  done for good. The skill list (`V1`) is frozen: a new skill map adds a version with a list of its own (`LISTS`).
+  Nothing is stored: the code is shown, copied on request and typed back in
   (`docs/privacy/privacy-review.md` lists exactly what it holds). `src/progress.js` gives `snapshot()` and takes
   `restore` events. UMD (`window.StepCheckSaveCode`), plain ES5. Tested by `test/savecode.js`. Shown in three places: the
   tree tab's box, the closing screen of "Today's session" (owner's decision 6, step Q4) and, since ideas step 7,
@@ -1870,7 +1881,8 @@ this one describes the layout at more length, file by file. If they disagree, th
 - `src/review.js` – the "Quick review" (six improvements, Part 2, item 4): retrieval practice on skills that are
   already done. `due(cat, state, today)` (done skills last fresh `review.minDays` or more days ago, oldest first),
   `pick(cat, state, today, { problems, seed, count, codeDay, used, skip })` (`review.count` questions, never two from a
-  skill, one slot for a skill whose freshness is the save code's day, the rest oldest first, branches interleaved; a
+  skill, one slot for the later-day check: a skill done on one day only first (step C2, `again`), else one whose
+  freshness is the save code's day, the rest oldest first, branches interleaved; a
   question is a bank or pool problem of that main skill with a worked solution of `minLines` lines, never one a guess
   can answer, a plain one before a story, then one with `preferLines` (3) worked lines or more when the skill has such
   a one left, never a used key, its final answer finished by the engine), `judge(question, typed)` (`StepCheck.check`:
@@ -1903,7 +1915,7 @@ this one describes the layout at more length, file by file. If they disagree, th
   under "The opening check-up"),
   `reviewCard()` (the stand-alone "Quick review" card only after "Not today" on the session, or on the tree tab beside a
   just-loaded code), `gather()` / `plan()` (the steps that will really happen: Review, Learn, Practice with a "Finish"
-  problem 1 when the skill has no attempts yet, the mixed problem from a done related skill right before the last
+  problem 1 when the skill has no attempts yet, two short problems of other skills right before the last
   question, "One more on your own", Done; a progress line, no timer), a pure `step(state, event)` with `view()`
   (`view().hide`: what the page takes away until the first Check of the last question), `closing()` (ONE sentence about
   the last question, never a count), `teacherSummary()` / `teacherWords()` (ids, counts, yes / no; the `tutorOnly` part
@@ -1929,6 +1941,20 @@ this one describes the layout at more length, file by file. If they disagree, th
   say "Your starting point" (`qc-tag`, `qc-start-here`; `tx-tier-0` keeps "Start here"). Words: `ss-` keys. Memory
   only; nothing is stored or sent. Tested by `test/session.js` (in `npm test`, about 7 seconds) and `test/e2e.js`
   (4zb, `E2E_ONLY=session`).
+- Step C2, one clean session finishes a skill, for a brand-new student too. `session.interleave` is 2 and
+  `session.levels.mixed` 1: two short problems of two other skills (`related()`: done skills first, else skills that are
+  open, `session.related.open`, the target's own region first; `mixable()`: level 1, never a warm-up item, never a
+  problem that lists or uses the target, `usesTarget`, never a stuck skill, `avoid`) come right before "One more on your
+  own", which is then the spaced solve; it is also the varied one (`exitMixed()`: every mixed problem was finished right
+  before it, so `src/app.js` `msSolvedEvent` sends the solve with `mixed: true`). A Finish problem counts as help and is
+  never among the solves. Naming a step is asked once, after the last question (`explainLeft`). The closing screen says
+  where the skill stands (`ssCloseState`, `#ss-close-state`: done today, done, or "Not finished yet. Still to do: …"
+  with "Name a step" when that is all that is left), over the code, and the code and "Done for today" stay in the window
+  a student lands on from 320 px up. `src/app.js` `finishedBy` / `finishedNew` / `fullyBy` say what a check did to a
+  skill: "You finished …!", its 100 XP and the save-code line come once, when it is done for the first time; a later
+  day's solve says "fully done" (`tree-fb-again`, `rv-fully`) and pays nothing twice. `test/session.js` plays a clean
+  session for every skill that gets a full one and prints any that can't finish (none of 141 today); `test/e2e.js`
+  `E2E_ONLY=clean` (part of `session`) does it on the page: the session, the tree, the code the same day and the next.
 - Step Q6, the session's steps say true things and ask less. (1) Line 1 done for the student brings no asking steps
   (`asking.whenGiven` false; `src/asking.js` `firstStage` / `nextStage`, `askFresh`'s `given`; the "Find: …" line stays),
   one Skip skips both (`asking.ownWords.skipBoth`), and the feedback box is empty while they show (`quietReady` asks
@@ -2283,7 +2309,7 @@ this one describes the layout at more length, file by file. If they disagree, th
   which a teacher should confirm), its `speech` section ("Read aloud": the rate, the wait for voices, the piece length,
   the voice order) and its `glossary` section (dotted words per block, the data meaning of "range", when an example is
   held back). Never hard-code one of these in `src/find.js`, `src/speak.js`, `src/glossary.js` or `src/app.js`.
-  Part 2: its `session` section ("Today's session": the steps and their order, `review` 2, `practice` 4, `interleave` 1,
+  Part 2: its `session` section ("Today's session": the steps and their order, `review` 2, `practice` 4, `interleave` 2,
   the progress line, `targetStatuses`, the problem `levels`, `finish.minLines`, the last question's rules `exit` (`ask`,
   `unfinishedTries`, `guessable`, the `hide` and `keep` lists), the three `confidence` picks, `related`); never
   hard-code one in `src/session.js` or `src/app.js`.

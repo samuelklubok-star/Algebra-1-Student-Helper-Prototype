@@ -6143,6 +6143,160 @@ async function reviewChecks(browser) {
 // last question's first Check counts with "How sure are you?" blank, and "I'd like hints" over typed lines is that Check;
 // after the session the card says it is done and when to come back, over a clean sheet; and the class's unit is named on
 // the check-up's last screen and on the lesson. (test/session.js and test/asking.js hold the rules.)
+// ---------------------------------------- one clean first session finishes a skill, and a later day (step C2; E2E_ONLY=session)
+// A brand-new student on the page as it ships (no opt-out): the opening check-up answered "new to me", then the session.
+// Every problem solved with its work and no help, one step named: the skill is "done today", the skills over it open, the
+// 100 XP are paid, the closing screen and the tree say so, and the code brings it back: the same day as it is, the next
+// day "ready for a refresh", where one solve on her own finishes it for good. Then the same session with the naming left
+// for the closing screen, in Spanish on a 320 px phone.
+async function cleanSessionChecks(browser) {
+  const PDATA = require('../src/problems.js'), STR = require('../src/strings.js'), ENG = require('../src/engine.js'), NX = require('../src/steps.js'), SCODE = require('../src/savecode.js'), MAPN = require('../data/skills.json'), ESN = require('../data/skills-es.json');
+  const TCFG = require('../src/tree-config.js'), SCFG = require('../src/steps-config.js').session;
+  const byId = Object.fromEntries(PDATA.problems.map((p) => [p.id, p])), mapBy = Object.fromEntries(MAPN.map((s) => [s.id, s]));
+  const nameOf = (id, lang) => (lang === 'es' ? ESN[id].name : mapBy[id].name), fill = (lang, k, params) => ENG.fillMessage(STR[lang][k], params || {});
+  const SHIPPED = { openCheckup: true, openOnly: true, asking: true, fold: true, speech: true, mode: 'quick', teacher: false };
+  const TOMORROW = "(() => { const D = Date, off = 86400000; const N = class extends D { constructor(...x) { if (x.length) super(...x); else super(D.now() + off); } static now() { return D.now() + off; } }; window.Date = N; })();";
+  const settle = (page, ms) => page.waitForTimeout(ms || 450);
+  const vis = (page, q) => page.evaluate((x) => { const e = document.querySelector(x); return !!e && e.getClientRects().length > 0; }, q);
+  const press = async (page, q) => { if (!(await vis(page, q))) return false; await page.click(q); await settle(page); return true; };
+  const watch = (page) => { const sent = []; page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent.push(r.method() + ' ' + u); }); return sent; };
+  const stored = (page) => page.evaluate(async () => { const dbs = window.indexedDB && indexedDB.databases ? await indexedDB.databases() : []; return localStorage.length + sessionStorage.length + dbs.length + (document.cookie ? 1 : 0); });
+  const step = (page) => page.evaluate(() => { const e = document.getElementById('ss-step-title'), t = (id) => { const x = document.getElementById(id); return x && x.getClientRects().length ? x.textContent.trim() : ''; }; return e ? { step: e.dataset.step, key: e.dataset.key, note: t('ss-mixed-note'), name: t('nm-offer-title') || (document.getElementById('nm-open') && document.getElementById('nm-open').getClientRects().length ? 'offer' : '') } : null; });
+  // from the opening page to the end of the last question; what the session asked on the way
+  const clean = async (page) => {
+    await qcDrive(page, (x) => (x.kind === 'card' ? 'new' : x.kind === 'question' ? 'miss' : x.kind === 'anyway' ? 'skip' : x.kind === 'cooldown' ? 'next' : 'next'), 40);
+    await settle(page);
+    for (const q of ['#qc-go', '#ss-start-tree', '#ss-start']) if (await press(page, q)) break;
+    await page.waitForSelector('#ss-step-title');
+    await settle(page);
+    await press(page, '#ss-learn-go');
+    const seen = [];
+    for (let i = 0; i < 12; i++) {
+      const s = await step(page), p = s && byId[s.key];
+      if (!p) break;
+      for (let k = 0; k < 14 && !(await vis(page, '#line-0')); k++) if (!(await press(page, '#ask-words-skip')) && !(await press(page, '#ask-pick-go'))) await page.evaluate(() => { const o = Array.from(document.querySelectorAll('[id^="ask-ch-"]')).find((e) => e.getAttribute('aria-disabled') !== 'true'); if (o) o.click(); });
+      for (let k = 0; k < p.solution.length; k++) {
+        if (!(await vis(page, '#line-' + k))) await page.press('#line-' + (k - 1), 'Enter');
+        if (await page.$eval('#line-' + k, (e) => !e.readOnly && !e.disabled)) await page.fill('#line-' + k, p.solution[k]);
+      }
+      if (s.step === 'exit') await press(page, '#ss-sure-very');
+      await page.click('#btn-check');
+      await settle(page, 700);
+      const after = await step(page);
+      seen.push({ step: s.step, key: s.key, skills: p.skills, note: s.note, asked: after.name, need: await page.evaluate(() => { const n = document.getElementById('more-need'), f = document.getElementById('more-fold'); return n && f && f.open && n.getClientRects().length ? n.textContent.trim() : ''; }) });
+      if (s.step === 'exit') break;
+      await page.click('#ss-next-fb');
+      await settle(page, 700);
+    }
+    return seen;
+  };
+  // "Which skills did you use?" with the skill the checker saw on one step (or, where it was sure of none, the problem's own)
+  const nameStep = async (page, key) => {
+    const p = byId[key], used = NX.skillsUsed(ENG.analyzeProblem(p.target || p.text), p.solution, { skills: p.skills, map: mapBy, word: !!p.story });
+    const at0 = used.steps.findIndex((x) => x.sure && x.skills.length), at = at0 < 0 ? used.steps.length - 1 : at0, id = (at0 < 0 ? used.skills : used.steps[at].skills)[0].id;
+    await settle(page);
+    for (let i = 0; i < used.steps.length; i++) {
+      if (i === at) { await treeShow(page, id); await page.click('#tree-explorer .tree-node[data-id="' + id + '"]'); await page.waitForSelector('#nm-use'); await page.click('#nm-use'); await settle(page); } else await press(page, '#nm-unsure');
+      await press(page, '#nm-next');
+    }
+    for (let k = 0; k < 4 && !(await press(page, '#nm-check')); k++) await press(page, '#nm-next');
+    await page.waitForSelector('#nm-back');
+    await page.click('#nm-back');
+    await settle(page, 900);
+  };
+  const closing = (page) => page.evaluate(() => {
+    const $ = (id) => document.getElementById(id), s = $('ss-close-state'), c = $('ss-close'), k = $('ss-code-text'), r = c.getBoundingClientRect(), a = document.activeElement;
+    return { status: s ? s.dataset.status : null, skill: s ? s.dataset.skill : null, words: s ? s.querySelector('.ss-close__line').textContent : null, icon: !!(s && s.querySelector('svg')), name: $('ss-close-name') ? { words: $('ss-close-name').textContent.trim(), h: Math.round($('ss-close-name').getBoundingClientRect().height) } : null,
+      code: k ? k.textContent : null, codeIn: !!k && k.getBoundingClientRect().top >= 0 && k.getBoundingClientRect().bottom <= innerHeight, close: Math.round(r.bottom), ih: innerHeight, side: document.documentElement.scrollWidth - innerWidth, focus: a ? a.id : null };
+  });
+  const node = (page, id) => page.evaluate((x) => { const e = document.querySelector('#tree-explorer .tree-node[data-id="' + x + '"]'); return { status: e.dataset.status || e.getAttribute('data-status'), cls: e.className, label: e.getAttribute('aria-label') || e.textContent, left: (e.querySelector('.te-skill__left') || {}).textContent || null, icon: !!e.querySelector('svg') }; }, id);
+  const xpOf = (page) => page.evaluate(() => { const m = /(\d[\d,]*)\s*XP/.exec((document.getElementById('hud') || document.querySelector('.hud') || {}).textContent || ''); return m ? Number(m[1].replace(/,/g, '')) : null; });
+  const load = async (page, code) => { await page.waitForSelector('#qc-open-code'); await page.click('#qc-open-code'); await page.fill('#qc-open-input', code); await page.press('#qc-open-input', 'Enter'); await settle(page, 900); };
+
+  // ---- 1. English, a phone: the whole clean session, the closing screen, the tree
+  let code = null, target = null;
+  {
+    const { page, ctx, errors } = await newPage(browser, Object.assign({}, SHIPPED, { viewport: { width: 390, height: 844 }, touch: true })), sent = watch(page);
+    const seen = await clean(page), exit = seen[seen.length - 1], mixed = seen.filter((x) => x.step === 'mixed');
+    target = exit.skills[0];
+    ok('session, clean: a brand-new student\'s session has ' + SCFG.practice + ' problems on the skill, then ' + SCFG.interleave + ' short ones of other skills that are open to her, then "one more on your own"', exit.step === 'exit' && seen.length === SCFG.practice + SCFG.interleave + 1 && mixed.length === 2 && SCFG.interleave === 2 &&
+      seen.slice(SCFG.practice, -1).every((x) => x.step === 'mixed') && mixed.every((x) => x.skills.indexOf(target) < 0) && mixed[0].skills[0] !== mixed[1].skills[0] && mixed.every((x) => (mapBy[x.skills[0]].prerequisites || []).length === 0), JSON.stringify(seen));
+    ok('session, clean: ... with a note that is true for her (nothing is "done" yet): "' + STR.en['ss-mixed-note-open'] + '"', mixed.every((x) => x.note === STR.en['ss-mixed-note-open']), JSON.stringify(mixed.map((x) => x.note)));
+    ok('session, clean: naming a step is asked once, after the last question, as the one thing left ("' + exit.need + '")', seen.slice(0, -1).every((x) => !x.need) && exit.need.length > 10 && (await vis(page, '#nm-open')) && !(await vis(page, '#skill-block')), JSON.stringify(seen.map((x) => [x.step, x.need])));
+    await page.click('#nm-open');
+    await nameStep(page, exit.key);
+    const b = await page.evaluate(() => { const k = document.getElementById('skill-block'), l = document.getElementById('skill-today'); return { shown: !!k && k.getClientRects().length > 0, title: k ? k.querySelector('.skill-block__title').textContent.trim() : null, stamp: k ? k.querySelector('.skill-block__stamp').textContent : null, line: l ? l.textContent.trim() : null, icon: !!(l && l.querySelector('svg')), text: k ? k.innerText : '', opened: k ? Array.from(k.querySelectorAll('button[data-id]')).map((x) => x.dataset.id) : [] }; });
+    ok('session, clean: the skill is finished: "' + b.title + '" with the stamp "' + b.stamp + '" and, with an icon, "' + b.line + '"; the +' + TCFG.game.xp.skillDone + ' XP are paid now', b.shown && b.title === fill('en', 'tree-fb-done', { skill: nameOf(target, 'en') }) && b.stamp === STR.en['stamp-today'] && b.line === 'Done today. Check again another day.' && b.icon && b.text.indexOf('+' + TCFG.game.xp.skillDone + ' XP') >= 0, JSON.stringify(b));
+    await page.click('#ss-finish');
+    await page.waitForSelector('#ss-close-title'); await settle(page);
+    const c = await closing(page);
+    code = c.code;
+    ok('session, clean: the closing screen says where the skill stands: "' + c.words + '", with an icon; the code and "Done for today" are in the window she lands on (' + c.close + ' of ' + c.ih + ')', c.status === 'today' && c.skill === target && c.words === nameOf(target, 'en') + '. Done today. Check again another day.' && c.icon && !c.name && c.codeIn && c.close <= c.ih && c.side <= 0, JSON.stringify(c));
+    ok('session, clean: the code is short enough to write down (' + code.length + ' characters with its dashes)', code.replace(/-/g, '').length <= 16 && SCODE.decode(code).ok && SCODE.decode(code).snapshot.done.join() === target && SCODE.decode(code).snapshot.again.join() === target, code);
+    await page.click('#view-tab-tree');
+    await treeShow(page, target); await settle(page);
+    const n = await node(page, target), over = MAPN.filter((s) => (s.prerequisites || []).length === 1 && s.prerequisites[0] === target).map((s) => s.id);
+    ok('session, clean: the tree shows it "Done today" with its own icon and "Check again another day."', (await treeStatus(page, target)) === 'today' && n.icon && n.left === 'Check again another day.' && /Done today\. Check again another day\./.test(n.label), JSON.stringify(n));
+    const up = [];
+    for (const id of over) { await treeShow(page, id); up.push(await treeStatus(page, id)); }
+    ok('session, clean: every skill that needed only this one is open now (' + over.length + ')', over.length > 0 && up.every((s) => s === 'open'), JSON.stringify(up));
+    ok('session, clean: nothing is stored in the browser or sent, no page errors', (await stored(page)) === 0 && sent.length === 0 && errors.length === 0, JSON.stringify(sent) + errors.join('|'));
+    await ctx.close();
+  }
+  // ---- 2. the code on a fresh page: the same day, then the next day, where one solve on her own finishes it for good
+  for (const later of [false, true]) {
+    const { page, ctx, errors } = await newPage(browser, Object.assign({}, SHIPPED, { init: later ? TOMORROW : undefined })), sent = watch(page);
+    await load(page, code);
+    await treeShow(page, target); await settle(page);
+    const s = await treeStatus(page, target);
+    if (!later) ok('session, clean: the code typed in on a fresh page the same day brings the skill back as it was, "done today"', s === 'today' && errors.length === 0, s + errors.join('|'));
+    else {
+      await page.click('#tree-explorer .tree-node[data-id="' + target + '"]'); await settle(page);
+      const d = await page.$eval('#tree-details', (e) => e.innerText.replace(/\s+/g, ' '));
+      ok('session, clean: the next day it is "Ready for a refresh", and its panel says what is left: "' + STR.en['tree-note-again'] + '"', s === 'refresh' && d.indexOf(STR.en['tree-st-refresh']) >= 0 && d.indexOf(STR.en['tree-note-again']) >= 0, s + ' ' + d);
+      const x0 = SCODE.decode(await page.evaluate(() => (document.getElementById('save-code') || {}).textContent || '')).snapshot;
+      await page.click('#tree-details .tree-practice'); await settle(page, 900);   // "Practice this skill"
+      const pid = await page.evaluate(() => { const e = document.querySelector('.problem-btn[aria-pressed="true"]'); return e ? e.dataset.id : null; }), p = byId[pid] || { solution: [], skills: [] };
+      for (let k = 0; k < 14 && !(await vis(page, '#line-0')); k++) if (!(await press(page, '#ask-words-skip'))) await press(page, '#ask-pick-go');
+      for (let k = 0; k < p.solution.length; k++) { if (!(await vis(page, '#line-' + k))) await page.press('#line-' + (k - 1), 'Enter'); await page.fill('#line-' + k, p.solution[k]); }
+      await page.click('#btn-check'); await settle(page, 900);
+      const fb = await page.evaluate(() => ({ block: !!document.getElementById('skill-block'), text: document.getElementById('feedback').innerText.replace(/\s+/g, ' ') }));
+      await page.click('#view-tab-tree'); await treeShow(page, target); await settle(page);
+      const x1 = SCODE.decode(await page.evaluate(() => (document.getElementById('save-code') || {}).textContent || '')).snapshot;
+      ok('session, clean: one solve on her own that day finishes it for good: "' + fill('en', 'tree-fb-again', { skill: nameOf(target, 'en') }) + '"; the finished block and its +' + TCFG.game.xp.skillDone + ' XP do not come a second time', (await treeStatus(page, target)) === 'done' && fb.text.indexOf(fill('en', 'tree-fb-again', { skill: nameOf(target, 'en') })) >= 0 && !fb.block && !!x0 && !!x1 && x1.xp - x0.xp < TCFG.game.xp.skillDone && x1.again.length === 0 && x1.done.join() === target, JSON.stringify([fb, x0 && x0.xp, x1]));
+      ok('session, clean: ... nothing stored or sent, no page errors', (await stored(page)) === 0 && sent.length === 0 && errors.length === 0, JSON.stringify(sent) + errors.join('|'));
+    }
+    await ctx.close();
+  }
+  // ---- 3. a code of the older format (version 1) still loads: its skill is done, with no later day asked for
+  {
+    const { page, ctx, errors } = await newPage(browser, Object.assign({}, SHIPPED));
+    await load(page, '0H60-00CG-0000-042M-V153-4J0J-W2MB-GKN');
+    const old = SCODE.decode('0H60-00CG-0000-042M-V153-4J0J-W2MB-GKN').snapshot;
+    await treeShow(page, old.done[0]);
+    await page.click('#tree-explorer .tree-node[data-id="' + old.done[0] + '"]'); await settle(page);
+    const s = await treeStatus(page, old.done[0]), d = await page.$eval('#tree-details', (e) => e.innerText.replace(/\s+/g, ' '));
+    ok('session, clean: a code from before this step still loads: its ' + old.done.length + ' skills are done (or ready for a refresh when they are old), and none asks for another day', old.done.length > 0 && old.again.length === 0 && (s === 'done' || s === 'refresh') && d.indexOf(STR.en['tree-note-again']) < 0 && errors.length === 0, s + ' ' + d.slice(0, 160) + errors.join('|'));
+    await ctx.close();
+  }
+  // ---- 4. Spanish, 320 px: the naming left alone. The closing screen says what is still to do and has the way to do it
+  {
+    const { page, ctx, errors } = await newPage(browser, Object.assign({}, SHIPPED, { viewport: { width: 320, height: 640 }, touch: true, query: '?lang=es' }));
+    const seen = await clean(page), exit = seen[seen.length - 1], id = exit.skills[0];
+    await page.click('#ss-finish');
+    await page.waitForSelector('#ss-close-title'); await settle(page);
+    const a = await closing(page);
+    ok('session, clean (es, 320 px): with no step named the closing screen does not say the skill is done: "' + a.words + '", with "' + (a.name && a.name.words) + '" under it (44 px or taller)', !['done', 'today', 'refresh'].includes(a.status) && a.words === nameOf(id, 'es') + '. ' + fill('es', 'ss-close-left', { list: STR.es['tx-left-name'] }) && a.icon && a.name && a.name.words === STR.es['ss-close-name'] && a.name.h >= 44, JSON.stringify(a));
+    ok('session, clean (es, 320 px): ... the code and "' + STR.es['ss-close-btn'] + '" are still in the window (' + a.close + ' of ' + a.ih + '), nothing scrolls sideways', a.codeIn && a.close <= a.ih && a.side <= 0, JSON.stringify(a));
+    await page.focus('#ss-close-name'); await page.keyboard.press('Enter');
+    await nameStep(page, exit.key);
+    const c = await closing(page);
+    ok('session, clean (es, 320 px): naming the step from there comes back to the closing screen, on "' + c.words + '", with a new code', c.status === 'today' && c.words === nameOf(id, 'es') + '. Hecho hoy. Compruébalo otro día.' && c.focus === 'ss-close-state' && c.code !== a.code && SCODE.decode(c.code).snapshot.done.join() === id && !c.name && c.side <= 0, JSON.stringify(c));
+    ok('session, clean (es, 320 px): no page errors, nothing stored', errors.length === 0 && (await stored(page)) === 0, errors.join('|'));
+    await ctx.close();
+  }
+}
+
 async function sessionTruthChecks(browser) {
   const PDATA = require('../src/problems.js'), STR = require('../src/strings.js'), SCODE = require('../src/savecode.js'), ENG = require('../src/engine.js'), MAPN = require('../data/skills.json');
   const byId = Object.fromEntries(PDATA.problems.map((p) => [p.id, p])), ALL = MAPN.map((s) => s.id), PLAIN = 'lin-two-step', STORY = 'sys-create';
@@ -25068,7 +25222,9 @@ let browser;
   // E2E_ONLY=review runs the "Quick review" checks alone (six improvements, Part 2, item 4)
   if (process.env.E2E_ONLY === 'review') { await reviewChecks(browser); await finish(); return; }
   // E2E_ONLY=session runs the "Today's session" checks alone (six improvements, Part 2, item 5)
-  if (process.env.E2E_ONLY === 'session') { await sessionChecks(browser); await sessionTruthChecks(browser); await finish(); return; }
+  if (process.env.E2E_ONLY === 'session') { await sessionChecks(browser); await sessionTruthChecks(browser); await cleanSessionChecks(browser); await finish(); return; }
+  // E2E_ONLY=clean runs "one clean first session finishes a skill" and the later day alone (step C2; part of session)
+  if (process.env.E2E_ONLY === 'clean') { await cleanSessionChecks(browser); await finish(); return; }
   // E2E_ONLY=regents runs the "Regents practice" checks alone (six improvements, Part 3, item 6)
   if (process.env.E2E_ONLY === 'regents') { await regentsChecks(browser); await finish(); return; }
   // E2E_ONLY=aria runs the ARIA snapshot checks alone (screen readers, six improvements, Part 4, item 7b); with ARIA_UPDATE=1 it re-records test/aria/
@@ -31492,6 +31648,7 @@ let browser;
   await reviewChecks(browser);
   await sessionChecks(browser);
   await sessionTruthChecks(browser);
+  await cleanSessionChecks(browser);   // step C2: one clean first session finishes a skill, and a later day
   await regentsChecks(browser);   // "Regents practice" (six improvements, Part 3, item 6)
   await sessionRegentsChecks(browser);   // the two side by side on the Practice tab
 
