@@ -23463,7 +23463,9 @@ async function moreChecks(browser) {
   };
   const here = async (page) => ({ step: await page.getAttribute('#ss-step-title', 'data-step'), p: byId[await page.getAttribute('#ss-step-title', 'data-key')] });
   const filledIn = (page) => page.evaluate(() => { const i = document.getElementById('line-0'); return i && i.value.trim() ? 1 : 0; });
-  const ownProblem = async (page, problem) => { await customProblem(page, problem); };
+  // (right after the press that opened the problem no control takes the pointer for a moment, step R8's modeTurn: a hand is
+  // slower than this test)
+  const ownProblem = async (page, problem) => { await customProblem(page, problem); await page.waitForFunction(() => !document.documentElement.classList.contains('is-turning')); };
 
   // ---- 1. a whole session: every solved problem and the last question; mouse (a tap on a phone) and Ctrl + Enter in turn
   for (const [vp, lang] of [[LAP, 'en'], [PHONE, 'es'], [{ width: 320, height: 640 }, 'en']]) {
