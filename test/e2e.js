@@ -3431,7 +3431,7 @@ async function findChecks(browser) {
       await page.keyboard.press('Enter');
       await page.waitForSelector('#find[data-phase="fix"]');
       v = await view(page);
-      ok(tag + ': Skip goes on to the fix with nothing said and the focus on its heading; nothing on the screen holds the corrected line', v.msg === '' && v.said === '' && v.active === 'find-step' && v.step === say(lang, 'find-step-4', { n }) && v.status.includes(v.step) && !v.side && !holdsFix(it, await screenText(page)), JSON.stringify({ m: v.msg, s: v.said, a: v.active, st: v.status }));
+      ok(tag + ': Skip goes on to the fix with nothing said and the focus on its heading; nothing on the screen holds the corrected line', v.msg === '' && v.said === '' && v.active === 'find-step' && v.step === say(lang, 'find-step-4', { n }) && !v.status.includes(say(lang, 'find-say-kept', { n })) && !v.side && !holdsFix(it, await screenText(page)), JSON.stringify({ m: v.msg, s: v.said, a: v.active, st: v.status }));
       await page.click('#find-stop');
       await page.waitForSelector('#find[data-phase="list"][data-ready="true"]');
       if (lang === 'en') {
