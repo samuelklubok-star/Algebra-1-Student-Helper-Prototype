@@ -1313,7 +1313,6 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
    reader's spelled copy is not selectable, so a copied line is the label and the code. The save code's line under “You
    finished …!” (ideas step 7, .save-line) is drawn the same way */
 .ho-code { color: var(--ink-2); line-height: 1.35; }
-.ho-code__label { display: block; }
 .ho-code .ho-code__code { font-size: var(--t-lg); }
 .ho-card { scroll-margin-top: var(--space-3); }
 @media (max-width: 30rem) { .ho-code .ho-code__code { font-size: var(--t-md); letter-spacing: .05em; } }

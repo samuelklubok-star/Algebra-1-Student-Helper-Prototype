@@ -1068,7 +1068,6 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .ho-details .ho-copy, .ho-details p { overflow-wrap: anywhere; }
 #ho-close { align-self: flex-start; }
 .ho-code { color: var(--ink-2); line-height: 1.35; }
-.ho-code__label { display: block; }
 .ho-code .ho-code__code { font-size: var(--t-lg); }
 .ho-card { scroll-margin-top: var(--space-3); }
 @media (max-width: 30rem) { .ho-code .ho-code__code { font-size: var(--t-md); letter-spacing: .05em; } }
@@ -48087,7 +48086,7 @@ StepCheckBoot.add("app.js", (function () {
       groups.push(h('span', { class: 'ho-code__g', text: g }));
     });
     return h('p', { class: 'ho-code', id: (pre || 'ho-card-') + 'code' },
-      h('span', { 'aria-hidden': 'true' }, h('span', { class: 'ho-code__label', text: 'Card code: ' }), h('code', { class: 'ho-code__code' }, groups)), ' ',
+      h('span', { 'aria-hidden': 'true' }, 'Card code: ', h('code', { class: 'ho-code__code' }, groups)), ' ',
       h('span', { class: 'sr-only', text: 'Card code: ' + CC.spell(code) }));
   }
   function teacherCard(opts) { return coreOn() ? hpCard(opts) : hoCard(opts); }

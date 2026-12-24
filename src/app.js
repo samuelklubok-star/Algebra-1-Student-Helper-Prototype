@@ -10997,7 +10997,7 @@
       groups.push(h('span', { class: 'ho-code__g', text: g }));
     });
     return h('p', { class: 'ho-code', id: (pre || 'ho-card-') + 'code' },
-      h('span', { 'aria-hidden': 'true' }, h('span', { class: 'ho-code__label', text: 'Card code: ' }), h('code', { class: 'ho-code__code' }, groups)), ' ',
+      h('span', { 'aria-hidden': 'true' }, 'Card code: ', h('code', { class: 'ho-code__code' }, groups)), ' ',
       h('span', { class: 'sr-only', text: 'Card code: ' + CC.spell(code) }));
   }
   // The card a caller draws (the merge with main): the core page's is K17's per-problem card (hpCard, version 1); the full
