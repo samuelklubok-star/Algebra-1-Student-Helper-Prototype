@@ -1115,7 +1115,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .pr-save .save-load { margin-top: .5rem; }
 .is-projector :is(.masthead, .foot), .is-projector #main > :not(#view-practice), .is-projector #view-practice > :not(#topic-body) { display: none !important; }
 .is-projector #find { --pj: max(2rem, min(2.6vw, 4.6vh)); --t-xs: calc(var(--pj) * .65); --t-sm: calc(var(--pj) * .7); --t-md: var(--pj); --t-lg: calc(var(--pj) * 1.1); --t-problem: calc(var(--pj) * 1.25);
-  --gutter: calc(var(--pj) * 2.4); --row: calc(var(--pj) * 1.75); font-size: var(--pj); }
+  --gutter: calc(var(--pj) * 2.4); --row: calc(var(--pj) * 1.75); font-size: var(--t-md); }
 .find-skill { min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 0 .3rem; }
 .find-skill__n { color: var(--ok); font-weight: 700; }
 .find-keys .key { min-width: 44px; height: 44px; }
@@ -2867,7 +2867,7 @@ a { color: var(--go-ink); }
 .is-projector .page--app #find { position: relative; }
 .is-projector .page--app #find > .mode__head { position: absolute; inset-block-start: var(--space-2); inset-inline-end: var(--space-3); }
 .is-projector .page--app #find > .mode__problem { padding-inline-end: 17rem; }
-.is-projector .page--app #find :is(.find-proj, .mode__acts > .btn--quiet) { font-size: 1rem; }
+.is-projector .page--app #find :is(.find-proj, .mode__acts > .btn--quiet) { --t-sm: 1rem; font-size: var(--t-sm); }
 .is-projector .page--app #find .find-line__gut { grid-template-columns: minmax(0, 1fr) calc(var(--pj) * .85); }
 .is-projector .page--app #find :is(.find-line__node, .mode-note__icon) { width: calc(var(--pj) * .85); height: calc(var(--pj) * .85); }
 .is-projector .page--app #find :is(.find-line__node, .mode-note__icon, .choice__icon) svg { width: calc(var(--pj) * .55); height: calc(var(--pj) * .55); }
