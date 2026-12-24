@@ -33588,6 +33588,9 @@ async function pickElseChecks(browser) {
     await tap(page, '.find-skill'); await page.waitForSelector('#find-lines, .find-line'); await settle(page); await settle(page);
     const r = await at(page);
     ok(N + 'a round of "Find the mistake" folds the picker too', folded(r, S) && r.card <= top, JSON.stringify(r));
+    // (step Q8: a phone's number column is narrower; the student's lines here have the same one)
+    const nos = await page.evaluate(() => Array.from(document.querySelectorAll('.find-line')).map((l) => { const g = document.createRange(); g.selectNodeContents(l.querySelector('.find-line__no')); const n = g.getBoundingClientRect(), m = l.querySelector('.find-line__node').getBoundingClientRect(), t = l.querySelector('.find-line__text').getBoundingClientRect(); return [n.left, n.right, m.left, m.right, t.left].map((x) => Math.round(x * 10) / 10); }));
+    ok(N + 'every number of the work is whole in the window, clear of its ring, and the ring clear of the line', nos.length > 1 && nos.every((x) => x[0] >= 3 && x[1] <= x[2] - 2 && x[3] <= x[4]), JSON.stringify(nos));
     // the way that is on, pressed again: she goes on with it
     await tap(page, '#pick-fold-sum'); await tap(page, '#tab-find'); await settle(page); await settle(page);
     const g = await at(page);
