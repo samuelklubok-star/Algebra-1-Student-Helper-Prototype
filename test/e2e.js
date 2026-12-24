@@ -10664,8 +10664,8 @@ async function fixes2026Look(browser) {
     ok(name + ': no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
-  // fix 1d-12: a Regents question comes before the formula sheet: on a wide page the sheet still starts open, but it sits
-  // after the choices and buttons (a multiple-choice question) or under the work (shown work), so the question is on screen
+  // fix 1d-12: a Regents question comes before the formula sheet: the sheet starts closed (step Q12), and it sits after
+  // the choices and buttons (a multiple-choice question) or under the work (shown work), so the question is on screen
   {
     const RGN = require('../src/regents.js'), ITEMS = require('../data/regents-items.json').items;
     const over = { mc: 1, two: 1, four: 0, minGrid: 0 };
