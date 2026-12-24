@@ -932,6 +932,19 @@ note stood beside. All of it goes with Clear, another problem or a reload.
 check that a kept hint does not say the answer to a changed line runs in the page. A coach request that takes longer
 than the limit is dropped, and the built-in hint shows.
 
+## Typing and checking on a phone (step Q8, December 2026)
+
+On a phone a row of math keys with Check sits over the keyboard while a line is being written. A deleted line can be put
+back for ten seconds. A long line gets smaller, and fades where it is cut.
+
+**What stays in memory:** the text of the last deleted line and its place, for ten seconds, in the page only. A Check,
+another delete, Clear, another problem or a reload ends it sooner. Nothing is written to the browser's storage.
+
+**What is sent:** nothing new. A deleted line is not sent anywhere, and the row of keys writes into the line like the
+math keys that were there. The page's size and the keyboard's height are read in the page and are not sent. When a school
+runs the app's own server with class totals on, that server now says so in the page's head. The line is the same for
+everyone.
+
 ## The check-up, the first run and the session screens (step R6, December 2026)
 
 New layout and drawings only. The trail, the pin's place on it, the stops of a session or a Regents set and the picture
@@ -1039,6 +1052,24 @@ question" and the formula sheet stand under the work.
 whether the formula sheet is open in this set. None of it holds an answer or what the student typed.
 
 **What is sent or stored:** nothing. The class totals, the save code and the teacher's card are as before.
+
+## "Find the mistake" from a link, and a short list (step Q13, December 2026)
+
+A teacher's link can open "Find the mistake" on a skill (`?find=<skill>`), and the list of skills starts with a few good
+ones.
+
+**What stays in memory, for the visit only:** which skills were practiced this visit and in what order (the skill tree
+already kept that), whether "More skills" is open, and what is typed in the search box over the list. The words a student
+writes about a line are kept as before, on that round only; now the student may skip them, and the round's row in the tutor
+view then says "skipped" under "Own words".
+
+**What is sent or stored:** nothing new. The link holds skill ids only, never anything about a student, and nothing about
+who opened it is kept. A round still sends nothing to the class totals. A photo of a whole page under "My own problem" goes
+to the AI coach with the same words and for the same reading as a photo of the work always did, only after the student
+presses "Read my work"; it is kept on the page until the problem is used and stored nowhere.
+
+**What it shows:** the projector view shows the round and nothing else, so a save code or a student's card on the same page is
+never on the wall.
 
 ## Risks and what was done about them
 

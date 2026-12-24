@@ -299,6 +299,24 @@ const PNG = Buffer.from('89504e470d0a1a0a', 'hex').toString('base64');
     ok('school: schoolHtml puts the line right after <head>', schoolHtml('<!doctype html><html><head><title>x</title></head></html>') === '<!doctype html><html><head>' + SCHOOL_META + '<title>x</title></head></html>');
     ok('school: schoolHtml adds the line once only', schoolHtml(schoolHtml('<head></head>')) === '<head>' + SCHOOL_META + '</head>');
     ok('school: schoolHtml on a page with no head puts the line first', schoolHtml('<p>hi</p>') === SCHOOL_META + '<p>hi</p>');
+    // step Q8: with class totals on, the student page's head says so ("Join a class" is in the header from the start)
+    {
+      const META = '<meta name="stepcheck-classes" content="on">', headed = path.join(os.tmpdir(), 'stepcheck-test-headed.html');
+      const get = async (base, at) => (await fetch(base + at, { headers: { 'accept-encoding': 'identity' } })).text();
+      fs.writeFileSync(headed, '<!doctype html><html><head><title>Algebra Step Checker</title></head><body></body></html>');
+      await withServer({ client: mockClient(), page: headed, teacherPage: headed }, async (base) => {
+        const html = await get(base, '/');
+        ok('classes: the student page is sent with one line in its head that says class totals are on', html.split(META).length === 2 && html.indexOf(META) < html.indexOf('</head>'), html);
+        ok('classes: the teacher dashboard page has no such line', !(await get(base, '/teacher')).includes('stepcheck-classes'));
+      });
+      await withServer({ client: mockClient(), page: headed, school: true }, async (base) => {
+        const html = await get(base, '/');
+        ok('classes: in school mode the page has both lines, each once', html.split(META).length === 2 && html.split(SCHOOL_META).length === 2, html);
+      });
+      await withServer({ client: mockClient(), page: headed, classes: false }, async (base) => {
+        ok('classes: with class totals off the page has no such line, whatever its link says', !(await get(base, '/?classes=1')).includes('stepcheck-classes'));
+      });
+    }
     ok('settings: SCHOOL_MODE=on, 1 or true turns school mode on; anything else leaves it off', settingsFromEnv({ SCHOOL_MODE: 'on' }).school === true && settingsFromEnv({ SCHOOL_MODE: '1' }).school === true &&
       settingsFromEnv({ SCHOOL_MODE: 'TRUE' }).school === true && settingsFromEnv({ SCHOOL_MODE: 'off' }).school === false && settingsFromEnv({}).school === false);
   }

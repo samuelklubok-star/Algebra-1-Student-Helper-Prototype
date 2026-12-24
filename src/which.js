@@ -352,7 +352,7 @@
       if (bin) picked++;
       if (v && v !== 'none') works++;
       var choice = state.reasons[it.id] || null;
-      return { id: it.id, text: it.text, pick: bin, verdict: v, say: bin ? feedbackSay(v, bin, it.recommended) : [], reason: choice,
+      return { id: it.id, text: it.text, pick: bin, verdict: v, askReason: !!v && has(isArray(cfg.reasonAfter) ? cfg.reasonAfter : ['legal', 'none'], v), say: bin ? feedbackSay(v, bin, it.recommended) : [], reason: choice,
         reasonRight: choice ? reasonRight(bin, choice) : null, reasonSay: choice ? [{ key: reasonRight(bin, choice) ? 'wm-reason-yes' : bin === 'both-sides' ? 'wm-reason-is-takes' : 'wm-reason-is-rewrite', params: {} }] : [] };
     });
     var cur = current(state), M = state.mixed, mixed = null;

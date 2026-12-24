@@ -113,7 +113,7 @@ const FULL_MODE = '(() => { const prev = Object.getOwnPropertyDescriptor(window,
 // the review's flows, the door, the hand-off card K17, the new ids, the switch matrix).
 const CORE_RUNS = ['reteach'];
 const CORE_OFF = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckLookConfig"); let c; Object.defineProperty(window, "StepCheckLookConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.core) v.core.on = false; if (prev && prev.set) prev.set(v); else c = v; } }); ' +
-  'Object.defineProperty(window, "StepCheckStudentPage", { configurable: true, get() { return { core: false, cardcode: true, pacing: true }; }, set(v) { /* the full page\'s */ } }); })();';
+  'Object.defineProperty(window, "StepCheckStudentPage", { configurable: true, get() { return { core: false, cardcode: true, pacing: true, find: true }; }, set(v) { /* the full page\'s */ } }); })();';
 // December 18, 2026: the student pages are the full app (core.on false); E2E_CORE=1 turns version 1 on for its checks
 const CORE_ON = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckLookConfig"); let c; Object.defineProperty(window, "StepCheckLookConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.core) v.core.on = true; if (prev && prev.set) prev.set(v); else c = v; } }); ' +
   'Object.defineProperty(window, "StepCheckStudentPage", { configurable: true, get() { return { core: true, cardcode: false, pacing: false }; }, set(v) { /* the core page\'s */ } }); })();';
@@ -745,7 +745,9 @@ async function startChecks(browser) {
       }) : {};
       await page.screenshot({ path: path.join(SHOTS, 'start-no-math-' + v.lang + '.png') });
       ok(N + ': the plain message as an alert, with its button', came && m.role === 'alert' && m.lang === v.lang && m.text === STR[v.lang]['no-math'] && m.btn === STR[v.lang]['no-math-reload'] && m.on && m.h >= 40, JSON.stringify(m));
-      ok(N + ': the title and the message, nothing else, no "Loading…" beside it, no page scroll sideways', came && m.words === 'Algebra Step Checker ' + m.text + ' ' + m.btn && !m.wide, m.words);
+      // (step Q8, changed on purpose: the title is in the page's language while it loads, so a Spanish page's message stands under the Spanish title)
+      const title = (STR[v.lang]['title-a'] + STR[v.lang]['title-b'] + STR[v.lang]['title-c']).trim();
+      ok(N + ': the title and the message, nothing else, no "Loading…" beside it, no page scroll sideways', came && m.words === title + ' ' + m.text + ' ' + m.btn && !m.wide, m.words);
       ok(N + ': the message is readable', came && contrast(m.color, m.back) >= 4.5, JSON.stringify([m.color, m.back]));
       if (came) { await page.keyboard.press('Tab'); ok(N + ': Tab goes to its button first', await page.evaluate(() => { const a = document.activeElement; return !!a && !!a.closest('#no-math'); })); }
       go();
@@ -1482,11 +1484,19 @@ async function ownChecks(browser) {
     const opened = await page.evaluate(() => ({ practice: !document.getElementById('view-practice').hidden, tab: document.getElementById('tab-custom').getAttribute('aria-selected'), box: !!document.getElementById('custom-problem'), label: document.querySelector('label[for="custom-problem"]').textContent }));
     ok('own: the Practice tab\'s "My own problem" opens the box, labeled', opened.practice && opened.tab === 'true' && opened.box && opened.label === 'Type your problem', JSON.stringify(opened));
     ok('own: with the AI coach off there is no photo option for the problem', !(await page.$('#own-photo')) && !(await page.$('#own-photo-input')));
+    // step Q13: until a problem is in use there is one place to type and one filled button; the sheet, its lines and tools and
+    // "Check my work" are not on the page (changed on purpose: an empty sheet stood under the box and asked for a first step)
+    const oneBox = () => page.evaluate(() => { const vis = (sel) => Array.from(document.querySelectorAll('#view-practice ' + sel)).filter((e) => e.checkVisibility() && e.getClientRects().length); const row = document.querySelector('.own-row').getBoundingClientRect(), msg = document.getElementById('own-msg').getBoundingClientRect(), st = document.getElementById('own-steps');
+      return { boxes: vis('input[type="text"], textarea').map((e) => e.id).join(), filled: vis('.btn--primary').map((e) => e.id).join(), work: document.getElementById('work').checkVisibility(), fb: document.getElementById('feedback').checkVisibility(), gap: Math.round(msg.top - row.bottom), steps: st ? st.className + '|' + st.textContent : '' }; });
+    const one = await oneBox();
+    ok('own (Q13): before a problem is in use there is one box to type in and one filled button, "Use this problem"; no sheet and no feedback card; the steps box waits behind "I already have my steps on paper"', one.boxes === 'custom-problem' && one.filled === 'own-use' && !one.work && !one.fb && /btn--quiet/.test(one.steps) && one.steps.endsWith('|' + require('../src/strings.js').en['own-steps']), JSON.stringify(one));
     // the engine can't read it: a kind note, three forms it reads (each one the engine reads), never "wrong"
     await page.fill('#custom-problem', 'hello there');
     await page.click('#own-use');
-    const cant = await page.evaluate(() => ({ msg: document.getElementById('own-msg').textContent, alert: (document.querySelector('#own-msg [role="alert"]') || {}).textContent || '', ex: Array.from(document.querySelectorAll('#own-msg .own-ex')).map((b) => ({ k: b.dataset.ex, label: b.getAttribute('aria-label') })), sheet: document.getElementById('problem-line').textContent }));
-    ok('own: a problem the engine can\'t read gets a kind note and three example forms, and the sheet waits', cant.alert.includes('can’t read that one yet') && cant.ex.length === 3 && !/wrong|incorrect|failed/i.test(cant.msg) && cant.sheet.includes('Type your own problem'), JSON.stringify(cant));
+    const cant = await page.evaluate(() => ({ msg: document.getElementById('own-msg').textContent, alert: (document.querySelector('#own-msg [role="alert"]') || {}).textContent || '', ex: Array.from(document.querySelectorAll('#own-msg .own-ex')).map((b) => ({ k: b.dataset.ex, label: b.getAttribute('aria-label') })), sheet: document.getElementById('work').checkVisibility() }));
+    const near = await oneBox();
+    ok('own (Q13): the note stands right under the box and its button', near.gap >= 0 && near.gap <= 24 && near.boxes === 'custom-problem', JSON.stringify(near));
+    ok('own: a problem the engine can\'t read gets a kind note and three example forms, and the sheet waits', cant.alert.includes('can’t read that one yet') && cant.ex.length === 3 && !/wrong|incorrect|failed/i.test(cant.msg) && !cant.sheet, JSON.stringify(cant));
     // step Q1: a story typed in, and "find x" / "what is", get one fixed note each under the three forms; a problem with a
     // slip in its typing keeps the engine's own tip, and a slope or graph question is never called a word problem
     {
@@ -1502,22 +1512,23 @@ async function ownChecks(browser) {
     const exReads = await page.evaluate(() => ['own-ex-1', 'own-ex-2', 'own-ex-3'].map((k) => ['en', 'es'].map((l) => window.StepCheck.analyzeProblem(window.StepCheckStrings[l][k]).ok)).every((x) => x[0] && x[1]));
     ok('own: each example form is one the engine reads, in English and Spanish', exReads);
     await page.click('#own-msg .own-ex[data-ex="own-ex-2"]');
-    ok('own: an example form fills the box (it still waits for the student)', (await page.inputValue('#custom-problem')) === 'Simplify 2(x + 4) − x' && (await text(page, '#problem-line')).includes('Type your own problem'));
+    ok('own: an example form fills the box (it still waits for the student)', (await page.inputValue('#custom-problem')) === 'Simplify 2(x + 4) − x' && !(await page.isVisible('#work')));
     await ownShot(page, 'own-cant-read-1280-light-en');
     // the student always confirms a typed problem: Enter (or the button) shows how the checker read it, and waits
     await page.fill('#custom-problem', 'x^2 - 4 = 0');
     await page.press('#custom-problem', 'Enter');
     const cf = await page.evaluate(() => ({ stage: document.getElementById('own-box').dataset.stage, label: document.getElementById('own-label').textContent, reading: (document.getElementById('own-reading') || {}).textContent || '', sup: !!document.querySelector('#own-reading sup'),
-      btn: document.getElementById('own-use').textContent, focus: document.activeElement.id, value: document.getElementById('custom-problem').value, described: document.getElementById('custom-problem').getAttribute('aria-describedby'), sheet: document.getElementById('problem-line').textContent, lines: document.querySelectorAll('#lines .line-input').length }));
+      btn: document.getElementById('own-use').textContent, focus: document.activeElement.id, value: document.getElementById('custom-problem').value, described: document.getElementById('custom-problem').getAttribute('aria-describedby'), sheet: document.getElementById('work').checkVisibility(), lines: document.querySelectorAll('#lines .line-input').length }));
     ok('own: a typed problem shows how the checker read it under "Is this your problem?" (x² as a power), the box still editable, and nothing starts', cf.stage === 'confirm' && cf.label === 'Is this your problem?' && cf.reading.startsWith('The checker reads:') && cf.sup && cf.btn === 'Yes, use this problem' &&
-      cf.focus === 'custom-problem' && cf.value === 'x^2 - 4 = 0' && cf.described === 'own-reading own-msg' && cf.sheet.includes('Type your own problem'), JSON.stringify(cf));
+      cf.focus === 'custom-problem' && cf.value === 'x^2 - 4 = 0' && cf.described === 'own-reading own-msg' && !cf.sheet, JSON.stringify(cf));
     await ownShot(page, 'own-typed-confirm-1280-light-en');
     // a change while confirming is shown again, never started
     await page.fill('#custom-problem', OWN_PROBLEM);
     await page.click('#own-use');
-    const cf2 = await page.evaluate(() => ({ stage: document.getElementById('own-box').dataset.stage, reading: (document.getElementById('own-reading') || {}).textContent || '', sheet: document.getElementById('problem-line').textContent }));
-    ok('own: a problem changed while confirming is shown again under "Is this your problem?", still not started', cf2.stage === 'confirm' && cf2.reading.includes('3x + 5x + 4 = 20') && cf2.sheet.includes('Type your own problem'), JSON.stringify(cf2));
+    const cf2 = await page.evaluate(() => ({ stage: document.getElementById('own-box').dataset.stage, reading: (document.getElementById('own-reading') || {}).textContent || '', sheet: document.getElementById('work').checkVisibility() }));
+    ok('own: a problem changed while confirming is shown again under "Is this your problem?", still not started', cf2.stage === 'confirm' && cf2.reading.includes('3x + 5x + 4 = 20') && !cf2.sheet, JSON.stringify(cf2));
     await page.press('#custom-problem', 'Enter');
+    ok('own (Q13): the sheet comes with the problem: its lines, its tools and "Check my work", the one filled button now, with the focus on line 1', await page.evaluate(() => ['work', 'line-0', 'btn-add', 'btn-check'].every((id) => document.getElementById(id).checkVisibility()) && document.activeElement.id === 'line-0' && !document.getElementById('own-form').checkVisibility()));
     ok('own: "Yes, use this problem" (or Enter again) puts the problem on the sheet', (await text(page, '#problem-line')).includes('3x + 5x + 4 = 20') && !(await page.$('#own-msg [role="alert"]')) && (await page.$eval('#own-box', (b) => b.dataset.stage)) === 'enter');
     await ownSolve(page);
     const offer = await page.evaluate(() => { const o = document.getElementById('nm-offer'); return o ? o.textContent : ''; });
@@ -1752,8 +1763,8 @@ async function ownChecks(browser) {
     ok('own photo: a chosen photo shows and "Read my problem" turns on', (await text(page, '#own-photo-status')) === 'Photo ready. Press Read my problem.' && !(await page.$eval('#own-photo-read', (b) => b.disabled)) && !!(await page.$('#own-photo-thumb[alt="Your photo of the problem"]')));
     await page.click('#own-photo-read');
     await page.waitForSelector('#own-label:has-text("Is this your problem?")');
-    const conf = await page.evaluate(() => ({ value: document.getElementById('custom-problem').value, focus: document.activeElement.id, btn: document.getElementById('own-use').textContent, note: document.getElementById('own-msg').textContent, sheet: document.getElementById('problem-line').textContent }));
-    ok('own photo: the AI\'s reading lands in the editable box as "Is this your problem?", and nothing is solved yet', conf.value === 'Solve 3x + 5x + 4 = 20' && conf.focus === 'custom-problem' && conf.btn === 'Yes, use this problem' && conf.note.includes('Fix anything') && conf.sheet.includes('Type your own problem'), JSON.stringify(conf));
+    const conf = await page.evaluate(() => ({ value: document.getElementById('custom-problem').value, focus: document.activeElement.id, btn: document.getElementById('own-use').textContent, note: document.getElementById('own-msg').textContent, sheet: document.getElementById('work').checkVisibility() }));
+    ok('own photo: the AI\'s reading lands in the editable box as "Is this your problem?", and nothing is solved yet', conf.value === 'Solve 3x + 5x + 4 = 20' && conf.focus === 'custom-problem' && conf.btn === 'Yes, use this problem' && conf.note.includes('Fix anything') && !conf.sheet, JSON.stringify(conf));
     const call = await page.evaluate(() => window.__calls.filter((c) => c.kind === 'problem').map((c) => ({ task: c.task, images: c.images, tier: c.modelTier })));
     ok('own photo: read through the AI object on the existing transcribe path, with the image', call.length === 1 && call[0].task === 'transcribe' && call[0].images && call[0].tier === 'default', JSON.stringify(call));
     await ownShot(page, 'own-photo-confirm-1280-light-en');
@@ -1769,6 +1780,29 @@ async function ownChecks(browser) {
     const uns = await page.evaluate(() => ({ label: document.getElementById('own-label').textContent, focus: document.activeElement.id, value: document.getElementById('custom-problem').value }));
     ok('own photo: when the AI isn\'t sure, it asks the student to type the problem (no guess in the box)', uns.label === 'Type your problem' && uns.focus === 'custom-problem' && !uns.value.includes('2x + 1'), JSON.stringify(uns));
     ok('own photo: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // ---- step Q13: a photo of the whole page, with the steps box open: the problem in its box, the steps in theirs, after
+  // what was typed there; the photo's words say "your work"; nothing on the sheet before the yes
+  for (const lang of ['en', 'es']) {
+    const W = require('../src/strings.js')[lang], tag = 'own photo (' + lang + ', the whole page): ';
+    const { page, ctx, errors } = await newPage(browser, lang === 'es' ? { mock: true, query: '?lang=es' } : { mock: true });
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state === 'on');
+    await page.click('#tab-custom');
+    await page.click('#own-steps');
+    await page.fill('#own-work', '2x + 3 = 14\n');
+    await page.setInputFiles('#own-photo-input', { name: 'page.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64') });
+    const before = await page.evaluate(() => ({ pick: document.querySelector('label[for="own-photo-input"]').textContent, read: document.getElementById('own-photo-read').textContent, said: document.getElementById('own-photo-status').textContent }));
+    ok(tag + 'with the steps box open the photo is "of your work", and the button reads the work', before.pick === W['photo-label'] && before.read === W['btn-read'] && before.said === W['photo-ready'], JSON.stringify(before));
+    await page.evaluate(() => { window.__transcribeReply = { problem: 'Solve 2x + 3 = 14', lines: ['2x = 11', 'x = 5.5'], unclear: [0] }; });
+    await page.click('#own-photo-read');
+    await page.waitForSelector('#own-box[data-stage="confirm"]');
+    const got = await page.evaluate(() => ({ problem: document.getElementById('custom-problem').value, steps: document.getElementById('own-work').value, said: document.getElementById('own-work-note').textContent, live: Array.from(document.querySelectorAll('[aria-live], [role="status"]')).map((e) => e.textContent).join(' | '), sheet: document.getElementById('work').checkVisibility(), focus: document.activeElement.id }));
+    ok(tag + 'the problem is asked about, the steps stand after the typed one, the hard one is named by its number right under them and in a live region, no sheet yet', got.live.includes(got.said) && got.problem === 'Solve 2x + 3 = 14' && got.steps === '2x + 3 = 14\n2x = 11\nx = 5.5' && got.said === W['own-photo-hard'].replace('{lines}', W.line.replace('{n}', '2')) && !got.sheet && got.focus === 'custom-problem', JSON.stringify(got));
+    await page.click('#own-use');
+    const on = await page.$$eval('#lines .line-input', (xs) => xs.map((x) => x.value).filter(Boolean));
+    ok(tag + 'the yes puts the problem and the steps on the sheet, checked', on.join('|') === '2x + 3 = 14|2x = 11|x = 5.5' && (await page.$$('#lines .row.is-ok')).length === 3, on.join('|'));
+    ok(tag + 'no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
   // ---- keyboard only: type, solve, name each step (search, arrow keys, Enter), the whole, check
@@ -2753,21 +2787,26 @@ async function feel414Checks(browser) {
     const tag = lang === 'en' ? 'feel 4.14 (320)' : 'feel 4.14 (es, 320)';
     const { page, ctx, errors } = await newPage(browser, lang === 'en' ? { viewport: { width: 320, height: 568 } } : { query: '?lang=es', viewport: { width: 320, height: 568 }, scale: 2 });
     const sent = []; outside(page, sent);
-    // 1. before anything is practiced: the note and a "Pick a problem" button that leads to the problems, by keyboard
+    // 1. before anything is practiced: the note names one open skill to start with, and its button opens a problem of it
+    // (changed on purpose, step Q13: the note named no skill and the button led to the list of problems)
+    const practise = STR[lang]['tree-practice'];
     await page.focus('#tab-find');
     await page.keyboard.press('Enter');
     await page.waitForSelector('#find[data-phase="list"][data-ready="true"]');
+    const start = await page.getAttribute('#find-pick-problem', 'data-skill'), startName = (lang === 'es' ? ES_SKILLS[start].name : SKILL_NAME[start]);
+    ok(tag + ': the skill named has a round of its own', PDATA.problems.some((p) => p.skills[0] === start && FND.item(p, { es: STR.es.mistakes }).ok), start);
     const pb = await page.evaluate(() => { const b = document.getElementById('find-pick-problem'), n = document.getElementById('find-list-note'); return b ? { tag: b.tagName, type: b.type, words: b.textContent, label: b.getAttribute('aria-label'), h: b.getBoundingClientRect().height, note: n.textContent, after: !!(n.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING), wide: document.documentElement.scrollWidth > window.innerWidth } : null; });
-    ok(tag + ': before any practice the note has a "' + STR[lang]['find-pick-btn'] + '" button under it (words, 44 px, no sideways scroll)', !!pb && pb.tag === 'BUTTON' && pb.type === 'button' && pb.words === STR[lang]['find-pick-btn'] && pb.label === null && pb.h >= 44 && pb.note === STR[lang]['find-none-yet'] && pb.after && !pb.wide, JSON.stringify(pb));
-    ok(tag + ' (keyboard): Tab reaches "' + STR[lang]['find-pick-btn'] + '"', await tabUntil(page, () => document.activeElement.id === 'find-pick-problem'));
+    ok(tag + ': before any practice the note names an open skill that has a round, with a "' + practise + '" button under it (words, 44 px, no sideways scroll)', !!pb && pb.tag === 'BUTTON' && pb.type === 'button' && pb.words === practise && pb.label === null && pb.h >= 44 && pb.note === say(lang, 'find-none-yet', { skill: startName }) && FND.has(start, { es: STR.es.mistakes }) && pb.after && !pb.wide, JSON.stringify(pb));
+    ok(tag + ' (keyboard): Tab reaches "' + practise + '"', await tabUntil(page, () => document.activeElement.id === 'find-pick-problem'));
     await page.keyboard.press('Enter');
-    const went = await page.evaluate(() => { const a = document.activeElement, sel = document.querySelector('#topic-tabs [aria-selected="true"]'); return { find: !!document.getElementById('find'), topic: sel ? sel.id : null, focus: a ? a.className : '', inBody: !!(a && a.closest('#topic-body')), sheet: !document.getElementById('work').hidden }; });
-    ok(tag + ': "' + STR[lang]['find-pick-btn'] + '" opens the first topic\'s problems with the focus on its first problem, and the sheet is back', !went.find && went.topic === 'tab-' + PDATA.topics[0].id && /problem-btn/.test(went.focus) && went.inBody && went.sheet, JSON.stringify(went));
+    const went = await page.evaluate(() => { const a = document.activeElement, b = document.querySelector('.problem-btn[aria-pressed="true"]'); return { find: !!document.getElementById('find'), id: b ? b.dataset.id : null, focus: a ? a.id : '', sheet: !document.getElementById('work').hidden }; });
+    const wentP = PDATA.problems.find((p) => p.id === went.id);
+    ok(tag + ': "' + practise + '" opens a problem of that skill on the sheet, the focus on line 1', !went.find && !!wentP && wentP.skills[0] === start && went.focus === 'line-0' && went.sheet, JSON.stringify(went));
     // 2. one solve, then a round of the distributive skill whose planted mistake has plain words
     await page.click('#tab-linear'); await moreClick(page, '#btn-clear'); await typeLines(page, LIN1.solution);
     await page.click('#tab-find');
     await page.waitForSelector('#find[data-phase="list"][data-ready="true"]');
-    ok(tag + ': after one solve the list has skills and no "' + STR[lang]['find-pick-btn'] + '" button', !(await page.$('#find-pick-problem')) && (await page.$$('.find-skill')).length > 0);
+    ok(tag + ': after one solve the list has skills and no "' + practise + '" button', !(await page.$('#find-pick-problem')) && (await page.$$('.find-skill')).length > 0);
     let it = null;
     for (let i = 0; i < 14 && !it; i++) {
       await page.click('.find-skill[data-skill="' + SKILL + '"]');
@@ -2864,6 +2903,7 @@ async function findChecks(browser) {
       choices: q('.find-choice').map((e) => ({ id: e.dataset.id, tag: e.tagName, text: e.textContent, off: e.getAttribute('aria-disabled') === 'true', right: e.dataset.right === 'true', tried: e.dataset.tried === 'true', h: hOf(e) })),
       skills: q('.find-skill').map((e) => ({ id: e.dataset.skill, text: e.textContent, h: hOf(e) })), note: (document.getElementById('find-list-note') || {}).textContent || '',
       problem: (document.getElementById('find-problem') || {}).textContent || '',
+      move: (document.getElementById('find-move') || {}).textContent || '', msgAfter: msg && msg.previousElementSibling ? msg.previousElementSibling.id : null, msgBefore: msg && msg.nextElementSibling ? msg.nextElementSibling.id : null,
       xp: (document.getElementById('find-xp') || {}).textContent || '', said: (document.getElementById('find-said') || {}).textContent || '',
       hint: (document.getElementById('find-hint') || {}).textContent || '', hintBtn: !!document.getElementById('find-hint-go'),
       side: document.getElementById('find-side') ? { shown: document.getElementById('find-side').dataset.shown, cols: q('.find-side__col').map((c) => Array.from(c.children).map((x) => x.textContent)) } : null,
@@ -2910,7 +2950,8 @@ async function findChecks(browser) {
     await page.keyboard.press('Enter');
     await page.waitForSelector('#find[data-phase="list"][data-ready="true"]');
     let v = await view(page);
-    ok('find: its own Practice topic; before any practice it shows a kind line and no skill, and the sheet is put away', v.skills.length === 0 && v.note === STR.en['find-none-yet'] && v.sheetHidden && v.text.includes(STR.en['find-lede']), JSON.stringify(v));
+    const start0 = await page.getAttribute('#find-pick-problem', 'data-skill');   // (every skill is open in this page: the first one with a round)
+    ok('find: its own Practice topic; before any practice it shows a kind line that names a skill with a round, no skill to press, and the sheet is put away', v.skills.length === 0 && PDATA.problems.some((p) => p.skills[0] === start0 && itemOf(p.id).ok) && v.note === say('en', 'find-none-yet', { skill: SKILL_NAME[start0] }) && v.sheetHidden && v.text.includes(STR.en['find-lede']), JSON.stringify(v));
     // ("Trail", step R7, changed on purpose, finding skill-tree-8: a locked skill that was not practiced has no box that
     // only says "not yet"; an open one keeps the kind line)
     await treeOpen(page, 'lin-two-step');
@@ -2998,7 +3039,8 @@ async function findChecks(browser) {
     await scan('fix');
     ok('find: the words are kept on the page ("Your words: …"), then "Write line n the way it should be." with focus on it', v.said === STR.en['find-said-label'] + ' ' + WORDS && v.msg === say('en', 'find-say-kept', { n }) && v.active === 'find-step' && v.step === say('en', 'find-step-4', { n }), JSON.stringify({ said: v.said, msg: v.msg, a: v.active, step: v.step }));
     const fixBox = await page.evaluate(() => { const i = document.getElementById('find-fix'), k = document.getElementById('find-keys'); return { value: i.value, by: i.getAttribute('aria-labelledby'), desc: i.getAttribute('aria-describedby'), keys: k ? k.querySelectorAll('button.key:not(.keys-toggle)').length : 0, keyLabel: k ? k.querySelector('button.key').getAttribute('aria-label') : '' }; });
-    ok('find: the fix box starts as the line was written, is labeled by the step, and has the usual math keys', fixBox.value === it.lines[it.slip] && fixBox.by === 'find-step' && fixBox.desc === null && fixBox.keys === 18 && fixBox.keyLabel === 'Insert x', JSON.stringify(fixBox));
+    // (step Q8, changed on purpose: 19 keys, "+" is one of them now)
+    ok('find: the fix box starts as the line was written, is labeled by the step, and has the usual math keys', fixBox.value === it.lines[it.slip] && fixBox.by === 'find-step' && fixBox.desc === null && fixBox.keys === 19 && fixBox.keyLabel === 'Insert x', JSON.stringify(fixBox));
     ok('find: every control on the screen is at least 44 px tall (lines, choices, boxes, keys, buttons)', v.low.length === 0, v.low.join(' | '));
     await tabUntil(page, () => document.activeElement.id === 'find-fix');
     await page.keyboard.press('Enter');
@@ -3025,10 +3067,11 @@ async function findChecks(browser) {
     v = await view(page);
     ok('find: before the fix step is over, nothing on the screen held the corrected line (the page\'s text, every label, every box, the live regions; scanned at each step)', leaks.length === 0, leaks.join(', ') + ' / ' + it.corrected);
     ok('find: the corrected line is accepted: "Line n checks out now. You fixed it.", focus on the side-by-side heading', v.msg === say('en', 'find-fix-yes', { n }) && v.active === 'find-step' && v.step === say('en', 'find-step-5', { n }), JSON.stringify({ msg: v.msg, a: v.active, step: v.step }));
-    const mv = it.moveName ? say('en', 'find-side-move', { move: moveOf(it.moveName, 'en') }) : null;
-    ok('find: the slip line and the student\'s own corrected line side by side, each with its move name; the slip line with its label', !!v.side && v.side.shown === 'false' && v.side.cols.length === 2 &&
-      v.side.cols[0][0] === say('en', 'find-side-slip', { n }) && v.side.cols[0][1] === it.lines[it.slip] && (!mv || v.side.cols[0][2] === mv) && v.side.cols[0][v.side.cols[0].length - 1] === labelOf(it.mistake, 'en') &&
-      v.side.cols[1][0] === say('en', 'find-side-fixed', { n }) && squash(v.side.cols[1][1]) === squash(it.corrected) && (!mv || v.side.cols[1][2] === mv), JSON.stringify(v.side) + ' ' + mv);
+    const mv = it.moveName ? say('en', 'find-side-move', { move: moveOf(it.moveName, 'en') }) : '';
+    // (changed on purpose, step Q13: the move both lines are about is written once, over the two lines, and not under each)
+    ok('find: the slip line and the student\'s own corrected line side by side, the move they are about once over them; the slip line with its label', !!v.side && v.side.shown === 'false' && v.side.cols.length === 2 && v.move === mv && (!mv || v.text.split(mv).length === 2) &&
+      v.side.cols[0].length === 3 && v.side.cols[0][0] === say('en', 'find-side-slip', { n }) && v.side.cols[0][1] === it.lines[it.slip] && v.side.cols[0][2] === labelOf(it.mistake, 'en') &&
+      v.side.cols[1].length === 2 && v.side.cols[1][0] === say('en', 'find-side-fixed', { n }) && squash(v.side.cols[1][1]) === squash(it.corrected), JSON.stringify(v.side) + ' ' + v.move + ' ' + mv);
     // every lin-distribute item has a picture (the area model or the balance), so this fails when fmPicture draws nothing
     ok('find: after the fix the mistake\'s picture shows (the area model or the balance for this skill)', v.picture === true, JSON.stringify({ item: it.id, pic: v.picture }));
     ok('find: then "Now try one like it on your own." with a button', v.next === STR.en['find-next'] && await page.evaluate(() => !!document.getElementById('find-next')));
@@ -3060,8 +3103,8 @@ async function findChecks(browser) {
     let b = await startRound(page, SKILL, (x) => x.slip >= 1 && x.lines.length >= 3), bn = b.slip + 1;
     await page.click('#find-line-1');
     v = await view(page);
-    ok('find: a line before the slip: "Line 1 checks out. Look at the line after it.", the line marked "checks out" in words and no longer pressable, focus stays on it', !!b && v.phase === 'spot' && v.msg === say('en', 'find-spot-before', { n: 1 }) && v.status === v.msg &&
-      v.lines[0].mark === 'checks-out' && v.lines[0].off && v.lines[0].label === 'Line 1: ' + b.lines[0] + ', ' + STR.en['find-mark-ok'] && v.active === 'find-line-1' && !v.lines.some((l) => l.mark === 'slip'), JSON.stringify({ msg: v.msg, l: v.lines, a: v.active }));
+    ok('find: a line before the slip: "Line 1 checks out. Look at the line after it." right under the question (step Q13: it stood under all the lines), the line marked "checks out" in words and no longer pressable, focus stays on it', !!b && v.phase === 'spot' && v.msg === say('en', 'find-spot-before', { n: 1 }) && v.status === v.msg &&
+      v.msgAfter === 'find-step' && v.lines[0].mark === 'checks-out' && v.lines[0].off && v.lines[0].label === 'Line 1: ' + b.lines[0] + ', ' + STR.en['find-mark-ok'] && v.active === 'find-line-1' && !v.lines.some((l) => l.mark === 'slip'), JSON.stringify({ msg: v.msg, l: v.lines, a: v.active }));
     const other2 = b.lines.map((l, k) => k).find((k) => k !== b.slip && k !== 0);
     await page.click('#find-line-' + (other2 + 1));
     await page.waitForSelector('#find[data-phase="label"]');
@@ -3101,8 +3144,9 @@ async function findChecks(browser) {
     await page.click('#find-fix-go');
     await page.waitForSelector('#find[data-phase="after"]');
     v = await view(page);
-    ok('find: after two tries: "Here are line n as written and line n fixed, side by side." with the slip line, the corrected line and their move names', v.msg === say('en', 'find-fix-shown', { n: bn }) && !!v.side && v.side.shown === 'true' &&
-      v.side.cols[0][1] === b.lines[b.slip] && v.side.cols[1][1] === b.corrected && (!b.moveName || (v.side.cols[0][2] === say('en', 'find-side-move', { move: moveOf(b.moveName, 'en') }) && v.side.cols[1][2] === v.side.cols[0][2])) && v.active === 'find-step', JSON.stringify({ msg: v.msg, side: v.side }));
+    // (changed on purpose, step Q13: no sentence over the heading says the heading again)
+    ok('find: after two tries: "Line n, side by side", said once, with the slip line, the corrected line and the move they are about', v.msg === '' && v.step === say('en', 'find-step-5', { n: bn }) && !!v.side && v.side.shown === 'true' &&
+      v.side.cols[0][1] === b.lines[b.slip] && v.side.cols[1][1] === b.corrected && v.move === (b.moveName ? say('en', 'find-side-move', { move: moveOf(b.moveName, 'en') }) : '') && v.active === 'find-step', JSON.stringify({ msg: v.msg, side: v.side }));
     await page.click('#find-back');
     await page.waitForSelector('#find[data-phase="list"][data-ready="true"]');
     // B2: a line after the slip, then the slip line (found, not on the first tap); then "Show me how"
@@ -3125,7 +3169,7 @@ async function findChecks(browser) {
     await page.click('#find-show');
     await page.waitForSelector('#find[data-phase="after"]');
     v = await view(page);
-    ok('find: "Show me how" shows the side-by-side at once, with the corrected line', v.msg === say('en', 'find-fix-shown', { n: 1 }) && !!v.side && v.side.shown === 'true' && v.side.cols[1][1] === b.corrected && v.active === 'find-step', JSON.stringify({ msg: v.msg, side: v.side }));
+    ok('find: "Show me how" shows the side-by-side at once, with the corrected line', v.msg === '' && v.step === say('en', 'find-step-5', { n: 1 }) && !!v.side && v.side.shown === 'true' && v.side.cols[1][1] === b.corrected && v.active === 'find-step', JSON.stringify({ msg: v.msg, side: v.side }));
     await page.click('#find-next');
     await page.waitForSelector('#row-0', { state: 'visible' });
     const fresh2 = await page.evaluate(() => { const x = document.querySelector('.problem-btn[aria-pressed="true"]'); return { id: x ? x.dataset.id : null, lines: Array.from(document.querySelectorAll('.line-input')).map((e) => e.value).join('') }; });
@@ -3291,7 +3335,7 @@ async function findChecks(browser) {
     v = await view(page); fit('after', v);
     ok('find (es, 320): nothing on the screen held the corrected line before the fix step was over', leaks.length === 0, leaks.join(', '));
     ok('find (es, 320): the side-by-side in Spanish with the move\'s Spanish name', v.msg === say('es', 'find-fix-yes', { n }) && v.side.cols[0][0] === say('es', 'find-side-slip', { n }) && v.side.cols[1][0] === say('es', 'find-side-fixed', { n }) &&
-      (!it.moveName || v.side.cols[0][2] === say('es', 'find-side-move', { move: moveOf(it.moveName, 'es') })) && v.side.cols[0][v.side.cols[0].length - 1] === labelOf(it.mistake, 'es') && v.next === STR.es['find-next'], JSON.stringify(v.side));
+      v.move === (it.moveName ? say('es', 'find-side-move', { move: moveOf(it.moveName, 'es') }) : '') && v.side.cols[0][v.side.cols[0].length - 1] === labelOf(it.mistake, 'es') && v.next === STR.es['find-next'], JSON.stringify(v.side));
     await page.screenshot({ path: path.join(SHOTS, 'find-es-320-after.png'), fullPage: true });
     ok('find (es, 320): no sideways scroll at any step', wide.length === 0, wide.join(' | '));
     ok('find (es, 320): every control at least 44 px tall at every step', low.length === 0, low.join(' | '));
@@ -3337,6 +3381,125 @@ async function findChecks(browser) {
     await page.screenshot({ path: path.join(SHOTS, 'find-' + mode + '.png'), fullPage: false });
     ok('find (' + mode + '): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
+  }
+
+  // ---- G. (step Q13) the ways in: ?find=, a teacher's ?skill=, the teacher view; the list's few good ones first, the rest
+  //         and the search behind "More skills"; "Skip this step"
+  {
+    const HAS = Object.keys(SKILL_NAME).filter((id) => FND.has(id, { es: STR.es.mistakes })), ALL = Object.keys(SKILL_NAME), SCODE = require('../src/savecode.js');
+    const codeFor = (done) => { const day = new Date().toLocaleDateString('en-CA'); return SCODE.encode({ day, done, fresh: Object.fromEntries(done.map((id) => [id, day])), xp: 0, streak: 1, freezes: 0, abilities: [], solved: 5, quests: 0 }); };
+    const load = async (page, done) => { await page.click('#view-tab-tree'); await page.fill('#save-input', codeFor(done)); await page.press('#save-input', 'Enter'); await page.waitForSelector('#save-note'); };
+    const status = async (page, id) => { await treeShow(page, id); return page.$eval('.tree-node[data-id="' + id + '"]', (b) => b.dataset.status); };
+    // the link: it opens on a round of a skill that is locked for this student, on a phone with its lines in the window
+    for (const o of [{ q: '?find=' + SKILL, vp: { width: 390, height: 844 } }, { q: '?lang=es&find=nope,' + SKILL, vp: { width: 320, height: 568 } }]) {
+      const { page, ctx, errors } = await newPage(browser, { query: o.q, viewport: o.vp, openCheckup: true, openOnly: true, mode: 'quick' });
+      await page.waitForSelector('#find-lines');
+      const sent = []; outside(page, sent);
+      const v = await view(page), it = itemOf(v.item), tag = 'find link (' + o.vp.width + ')';
+      const see = await page.evaluate(() => { const l = document.getElementById('find-lines').getBoundingClientRect(), s = document.getElementById('find-step').getBoundingClientRect(); return { top: Math.round(s.top), bottom: Math.round(l.bottom), vh: innerHeight, checkup: !!document.querySelector('#qc-can') && document.querySelector('#qc-can').checkVisibility(), focus: document.activeElement === document.body }; });
+      ok(tag + ': ?find= opens the page on a round of its skill (no check-up in front, no sheet, no focus taken), the question and every line in the window', v.phase === 'spot' && v.skill === SKILL && !!it && v.sheetHidden && !see.checkup && see.focus && see.top >= 0 && see.bottom <= see.vh, JSON.stringify(see) + v.phase);
+      ok(tag + ': nothing on the screen holds the corrected line', !holdsFix(it, await screenText(page)), it.corrected);
+      await page.click('#find-stop');
+      await page.waitForSelector('#find[data-phase="list"][data-ready="true"]');
+      const l = await view(page), lg = o.q.includes('es') ? 'es' : 'en';
+      ok(tag + ': "Stop for now" shows the link\'s skill and no other', l.skills.map((s) => s.id).join() === SKILL && l.note === STR[lg]['find-pick-any'], JSON.stringify(l.skills));
+      ok(tag + ': the skill is still locked on the tree (a link opens its rounds, nothing else)', (await status(page, SKILL)) === 'locked');
+      ok(tag + ': nothing sent, nothing stored, no page errors', sent.length === 0 && errors.length === 0 && await stored(page), sent.concat(errors).join(' | '));
+      await ctx.close();
+    }
+    {   // an unknown skill, and one with no round: the usual line, the page as it opens
+      for (const q of ['?find=nope', '?find=found-integer-add-sub']) {
+        const { page, ctx, errors } = await newPage(browser, { query: q });
+        ok('find link (' + q + '): "This link has no problems to open here.", and the page as always', (await page.evaluate(() => document.getElementById('view-practice').innerText)).includes(STR.en['link-none']) && !(await page.$('#find')) && errors.length === 0, errors.join(' | '));
+        await ctx.close();
+      }
+    }
+    {   // a teacher's link to the skill's problems opens its rounds too; without it a solve of its problem does not open another locked skill's
+      const { page, ctx, errors } = await newPage(browser, { query: '?skill=' + SKILL, openOnly: true });
+      await page.click('#tab-find');
+      await page.waitForSelector('#find[data-phase="list"][data-ready="true"]');
+      const l = await view(page);
+      ok('find: with a teacher\'s ?skill= link its skill has rounds before any practice, and nothing else has', l.skills.map((s) => s.id).join() === SKILL && l.note === STR.en['find-pick-any'], JSON.stringify(l.skills));
+      const it = await startRound(page, SKILL);
+      ok('find: and its round opens', !!it && (await view(page)).phase === 'spot');
+      ok('find (?skill=): no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+    {   // the teacher view: every skill that has a round, and the page's own rule again when it is off
+      const { page, ctx, errors } = await newPage(browser, { query: '?teacher=1' });
+      await page.click('#tab-find');
+      await page.waitForSelector('#find[data-phase="list"][data-ready="true"]');
+      const n0 = (await view(page)).skills.length;
+      await teacherSwitch(page, '#teacher-toggle', true);
+      await page.waitForSelector('#find[data-ready="true"] .find-skill');
+      await page.click('#find-more');
+      await page.waitForSelector('#find-groups[data-ready="true"]', { timeout: 60000 });
+      const got = (await view(page)).skills.map((s) => s.id);
+      ok('find: with the teacher view on every skill that has a round is in the list, once (' + HAS.length + ')', n0 === 0 && got.slice().sort().join() === HAS.slice().sort().join(), n0 + ' ' + got.length);
+      await teacherSwitch(page, '#teacher-toggle', false);
+      await page.waitForSelector('#find-pick-problem');
+      ok('find: with the teacher view off again the list is the student\'s', (await view(page)).skills.length === 0);
+      // turned on before the way is opened: opening "Find the mistake" does not turn it off
+      await page.click('#tab-linear');
+      await teacherSwitch(page, '#teacher-toggle', true);
+      await page.click('#tab-find');
+      await page.waitForSelector('#find[data-ready="true"] .find-skill');
+      ok('find: opening "Find the mistake" keeps the teacher view on', await page.isChecked('#teacher-toggle'));
+      await page.click('#tab-linear'); await page.click('.problem-btn[data-id="lin-3"]');
+      ok('find: the next problem turns the teacher view off, as always', !(await page.isChecked('#teacher-toggle')));
+      ok('find (teacher view): no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+    for (const lang of ['en', 'es']) {   // the list of a student with many skills: at most listFirst buttons, the rest and the search one press away
+      const { page, ctx, errors } = await newPage(browser, lang === 'es' ? { query: '?lang=es', viewport: { width: 320, height: 568 } } : {});
+      const sent = []; outside(page, sent);
+      await load(page, ALL);
+      await page.click('#view-tab-practice');
+      await page.click('#tab-linear'); await page.click('.problem-btn[data-id="lin-1"]'); await moreClick(page, '#btn-clear').catch(() => {}); await typeLines(page, LIN1.solution);
+      await openList(page);
+      let v = await view(page);
+      const tag = 'find list (' + lang + ')', first = v.skills.map((s) => s.id);
+      ok(tag + ': at most ' + FCFG.listFirst + ' skills at first, the one just practiced first, and "' + STR[lang]['find-more'] + '" closed under them', first.length === FCFG.listFirst && first[0] === SKILL && (await page.getAttribute('#find-more', 'aria-expanded')) === 'false' && (await text(page, '#find-more')) === STR[lang]['find-more'] && !(await page.isVisible('#find-rest')), JSON.stringify(first));
+      ok(tag + ' (keyboard): Tab reaches it', await tabUntil(page, () => document.activeElement.id === 'find-more'));
+      await page.keyboard.press('Enter');
+      await page.waitForSelector('#find-groups[data-ready="true"]', { timeout: 60000 });
+      v = await view(page);
+      const heads = await page.$$eval('.find-group', (gs) => gs.map((g) => ({ unit: g.dataset.unit, name: g.querySelector('h4').textContent, by: g.querySelector('.find-skills').getAttribute('aria-labelledby') === g.querySelector('h4').id, ids: Array.from(g.querySelectorAll('.find-skill')).map((b) => b.dataset.skill) })));
+      ok(tag + ': open, every skill with a round is there once, the rest under its region\'s name', v.skills.map((s) => s.id).sort().join() === HAS.slice().sort().join() && heads.length > 5 && heads.every((g) => g.by && g.name === STR[lang]['branch-' + g.unit] && g.ids.every((id) => SKILL_UNIT[id] === g.unit)) && (await page.getAttribute('#find-more', 'aria-expanded')) === 'true' && await page.evaluate(() => document.activeElement.id === 'find-more'), v.skills.length + ' ' + JSON.stringify(heads).slice(0, 200));
+      ok(tag + ': nothing cut off at the side, every control 44 px', v.pageW <= v.winW && v.low.length === 0, v.pageW + ' ' + v.low.join(' | '));
+      ok(tag + ' (keyboard): Tab goes on to the search', await tabUntil(page, () => document.activeElement.id === 'find-search'));
+      await page.keyboard.type(lang === 'es' ? 'pendiente' : 'slope');
+      let f = await page.evaluate(() => ({ hits: Array.from(document.querySelectorAll('#find-results .find-skill')).map((b) => b.dataset.skill), note: document.getElementById('find-search-note').textContent, groups: document.getElementById('find-groups').hidden }));
+      ok(tag + ': the tree\'s own search over the whole list, also a skill already in the first ones', f.hits.length > 1 && f.hits.every((id) => HAS.includes(id)) && f.hits.includes('linf-slope-points') && f.groups && f.note === say(lang, 'tx-search-count', { n: f.hits.length }), JSON.stringify(f));
+      await page.fill('#find-search', 'zzz');
+      f = await page.evaluate(() => ({ hits: document.querySelectorAll('#find-results .find-skill').length, note: document.getElementById('find-search-note').textContent }));
+      ok(tag + ': words no skill has: one kind line', f.hits === 0 && f.note === STR[lang]['find-search-none'], JSON.stringify(f));
+      await page.fill('#find-search', lang === 'es' ? 'pendiente' : 'slope');
+      await page.focus('#find-search');
+      await page.keyboard.press('Enter');
+      ok(tag + ' (keyboard): Enter goes to the first result', await page.evaluate(() => document.activeElement === document.querySelector('#find-results .find-skill')));
+      await page.keyboard.press('Enter');
+      await page.waitForSelector('#find[data-phase="spot"]');
+      // "Skip this step": past the own-words step with none said; the fix stays the student's
+      const it = itemOf(await page.getAttribute('#find', 'data-item')), n = it.slip + 1;
+      await page.click('#find-line-' + n);
+      await page.click('#find-choices [data-id="' + it.mistake + '"]');
+      await page.waitForSelector('#find[data-phase="say"]');
+      ok(tag + ' (keyboard): "' + STR[lang]['find-say-skip'] + '" is a quiet button of the own-words step that Tab reaches', await tabUntil(page, () => document.activeElement.id === 'find-say-skip') && (await page.$eval('#find-say-skip', (b) => b.className.includes('btn--quiet') && b.getBoundingClientRect().height >= 44)) && (await text(page, '#find-say-skip')) === STR[lang]['find-say-skip']);
+      await page.keyboard.press('Enter');
+      await page.waitForSelector('#find[data-phase="fix"]');
+      v = await view(page);
+      ok(tag + ': Skip goes on to the fix with nothing said and the focus on its heading; nothing on the screen holds the corrected line', v.msg === '' && v.said === '' && v.active === 'find-step' && v.step === say(lang, 'find-step-4', { n }) && !v.status.includes(say(lang, 'find-say-kept', { n })) && !v.side && !holdsFix(it, await screenText(page)), JSON.stringify({ m: v.msg, s: v.said, a: v.active, st: v.status }));
+      await page.click('#find-stop');
+      await page.waitForSelector('#find[data-phase="list"][data-ready="true"]');
+      if (lang === 'en') {
+        await page.click('#view-tab-tree');
+        await teacherSwitch(page, '#tree-tutor', true);
+        ok(tag + ' (tutor): the row says "skipped", not a missing answer', (await page.$$eval('#find-tutor-table tbody tr', (rs) => rs.map((r) => r.children[4].textContent))).join() === 'skipped');
+      }
+      ok(tag + ': nothing sent, nothing stored but the teacher toggle, no page errors', sent.length === 0 && errors.length === 0 && await stored(page), sent.concat(errors).join(' | '));
+      await ctx.close();
+    }
   }
 
   // ---- F. the class server: a round sends nothing; the fresh problem after it sends five-field bodies only
@@ -12010,17 +12173,22 @@ async function fixes2026Errors(browser) {
     ok('fixes-errors 7-1: another problem drops the photo and Undo', !st.thumb && !st.undo && !st.read && /practice work only/.test(st.status), JSON.stringify(st));
     const lines = await page.evaluate(() => Array.from(document.querySelectorAll('[id^="line-"]')).map((el) => el.value));
     ok('fixes-errors 7-1: the new problem gets none of the photo\'s lines', lines.join('') === '', JSON.stringify(lines));
-    // "My own problem": a photo of the problem and the work, then "Yes, use this problem": the lines, the photo and its
-    // "check each line" status stay (the student checks the lines against it); Undo goes (it belonged to the sheet before)
+    // "My own problem": a photo of the problem and the work, then "Yes, use this problem": the steps read go on the sheet.
+    // (Changed on purpose, step Q13: the sheet with its photo box comes with a problem, so a photo of the whole page goes
+    // through the box itself, with "I already have my steps on paper" open. The steps are looked over there, beside the photo.)
     await page.click('#tab-custom');
+    await page.click('#own-steps');
     await page.evaluate(() => { window.__transcribeReply = { problem: 'Solve 2x + 3 = 14', lines: ['2x + 3 = 14', '2x = 11', 'x = 5.5'], unclear: [1] }; });
-    await readPhoto();
+    await page.setInputFiles('#own-photo-input', { name: 'work.png', mimeType: 'image/png', buffer: png });
+    await page.click('#own-photo-read');
+    await page.waitForSelector('#own-box[data-stage="confirm"]');
+    const over = await page.evaluate(() => ({ steps: document.getElementById('own-work').value, thumb: !!document.querySelector('#own-photo-thumb'), said: document.getElementById('own-work-note').textContent, sheet: document.getElementById('work').checkVisibility() }));
+    ok('fixes-errors 7-1: a photo of the page: its steps are in the steps box beside the photo, to check against the paper, the hard one named; no sheet yet', over.steps === '2x + 3 = 14\n2x = 11\nx = 5.5' && over.thumb && over.said === 'Check that each step matches your paper. Hard to read: line 2.' && !over.sheet, JSON.stringify(over));
     await page.click('#own-use');
     st = await photoState();
     const ownLines = await page.evaluate(() => Array.from(document.querySelectorAll('#lines .line-input')).map((el) => el.value));
     ok('fixes-errors 7-1: "Yes, use this problem" after a photo of the work keeps its lines', ownLines.join('|') === '2x + 3 = 14|2x = 11|x = 5.5', JSON.stringify(ownLines));
-    ok('fixes-errors 7-1: "Yes, use this problem" after a photo of the work keeps the photo and its "check each line" status', st.thumb && st.src && /Check that each line matches your paper/.test(st.status), JSON.stringify(st));
-    ok('fixes-errors 7-1: "Yes, use this problem" takes Undo away (it would bring back the sheet from before the problem)', !st.undo, JSON.stringify(st));
+    ok('fixes-errors 7-1: "Yes, use this problem" takes the photo away with its form, and offers no Undo (it would bring back the sheet from before the problem)', !st.thumb && !st.src && !st.undo, JSON.stringify(st));
     await page.evaluate(() => { delete window.__transcribeReply; });
     ok('fixes-errors 7-1: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
@@ -13171,8 +13339,8 @@ async function fixes2026Code(browser) {
     const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
     const { page, ctx, errors } = await newPage(browser, { mock: true });
     await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state === 'on');
-    await page.click('#tab-custom');
-    await page.waitForSelector('#custom-problem');
+    // (changed on purpose, step Q13: the sheet, with its photo of the work, comes with the problem, so a problem is in use first)
+    await page.click('#tab-linear'); await moreClick(page, '#btn-clear');
     await page.evaluate(async () => {   // the mock's reply to a photo throws when the page reads its lines
       const s = await window.claude.use('sample'), json = s.json;
       s.json = async (input, o) => { const r = await json(input, o); return o && o.task === 'transcribe' ? Object.defineProperty(Object.assign({}, r), 'lines', { get() { throw new Error('a throw in the success step'); } }) : r; };
@@ -15731,13 +15899,27 @@ async function smallChecks(browser) {
     await page.waitForFunction(() => document.documentElement.classList.contains('is-projector'));
     const v = await page.evaluate(() => {
       const vis = (sel) => { const e = document.querySelector(sel); return !!e && e.checkVisibility(); };
-      return { masthead: vis('.masthead'), tabs: vis('#view-tabs'), foot: vis('.foot'), teacher: vis('#teacher'), topics: vis('#topic-tabs'), lines: vis('#find-lines'),
+      // step Q13: what is left is the round's card and nothing beside it: every control that shows is inside it, and each
+      // box of text that is the problem, a line, the question or a choice is at least 2rem (32 px) tall in its letters
+      const shown = Array.from(document.querySelectorAll('button, a, input, select, summary, textarea')).filter((e) => e.checkVisibility() && e.getClientRects().length && !e.classList.contains('skip-link'));
+      const card = document.getElementById('find').getBoundingClientRect(), px = (sel) => Array.from(document.querySelectorAll('#find ' + sel)).filter((e) => e.checkVisibility()).map((e) => parseFloat(getComputedStyle(e).fontSize));
+      return { stray: shown.filter((e) => !e.closest('#find')).map((e) => e.id || e.textContent.slice(0, 20)).join(), small: ['.mode__problem', '.find-line__text', '#find-step'].map((s) => Math.min.apply(null, px(s))), wide: (card.width / document.documentElement.clientWidth),
+        masthead: vis('.masthead'), tabs: vis('#view-tabs'), foot: vis('.foot'), teacher: vis('#teacher'), topics: vis('#topic-tabs'), lines: vis('#find-lines'),
         fs: parseFloat(getComputedStyle(document.getElementById('find')).fontSize), active: document.activeElement && document.activeElement.id, pressed: document.getElementById('find-proj').getAttribute('aria-pressed'),
         label: document.getElementById('find-proj').textContent, pageW: document.documentElement.scrollWidth, winW: window.innerWidth };
     });
     ok('small (' + c.lang + '): projector view shows the round alone (no header, tabs, footer or teacher panel), in bigger text, the focus on the button', !v.masthead && !v.tabs && !v.foot && !v.teacher && !v.topics && v.lines && v.fs > fs0 * 1.4 && v.active === 'find-proj' && v.pressed === 'true' && v.label === S['find-proj-off'] && v.pageW <= v.winW, JSON.stringify(v) + ' ' + fs0);
+    // (step Q13, finding teacher-persona-3: the audit measured lines of 17.92 px; before this step the choices and the
+    // messages were 28.8 px, and the save box and a card button stayed under the round)
+    ok('small (' + c.lang + ') (Q13): the problem, the lines and the question are at least 32 px, the card uses the whole width, and nothing else on the page is left', v.stray === '' && v.small.every((n) => n >= 32) && v.wide > 0.94, JSON.stringify([v.stray, v.small, v.wide]));
+    const sizes = async (sel) => page.$$eval(sel, (es) => es.filter((e) => e.checkVisibility()).map((e) => parseFloat(getComputedStyle(e).fontSize)));
     await page.click('#find-line-1');
     await page.waitForFunction(() => document.getElementById('find').getAttribute('data-phase') !== 'spot' || document.getElementById('find-msg'));
+    const said = await sizes('#find-msg .mode-note__words');
+    ok('small (' + c.lang + ') (Q13): what is said about a tap is at least 32 px too', said.length === 1 && said[0] >= 32, JSON.stringify(said));
+    for (let i = 2; i < 9 && (await page.getAttribute('#find', 'data-phase')) === 'spot'; i++) if (await page.$('button#find-line-' + i)) await page.click('#find-line-' + i);
+    const ch = await sizes('.find-choice .choice__words');
+    ok('small (' + c.lang + ') (Q13): the three choices are at least 32 px, inside the window\'s width', ch.length === 3 && ch.every((n) => n >= 32) && await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), JSON.stringify(ch));
     ok('small (' + c.lang + '): a tap on a line works and the view stays', await page.evaluate(() => document.documentElement.classList.contains('is-projector')));
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => !document.documentElement.classList.contains('is-projector'));
@@ -16330,6 +16512,11 @@ async function linksChecks(browser) {
     await page.waitForTimeout(200);
     const c2 = await page.evaluate(() => navigator.clipboard.readText());
     ok('links: Copy gives the page\'s address with ?set= for the problem and ?skill= for its main skill', c1 === 'https://artifact.test/?set=lin-3' && c2 === 'https://artifact.test/?skill=' + byId['lin-3'].skills[0], JSON.stringify([c1, c2]));
+    // step Q13: the same place gives the link to the skill's "Find the mistake"; an address never holds teacher=1
+    await page.click('#link-copy-find');
+    await page.waitForTimeout(200);
+    const c3 = await page.evaluate(() => navigator.clipboard.readText());
+    ok('links (Q13): "Copy a link to its “Find the mistake”" gives ?find= for the skill, and no copied address has teacher=1', c3 === 'https://artifact.test/?find=' + byId['lin-3'].skills[0] && [c1, c2, c3].every((c) => !/teacher/.test(c)), c3);
     ok('links: teacher view, no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
     // (step Q10) from a link that keeps the sound off, the copied link keeps it off too
@@ -17051,8 +17238,9 @@ async function teacherReviewChecks(browser) {
       // 8. the two link makers
       const m = await p.evaluate(() => { const b = (id) => { const e = document.getElementById(id), r = e.getBoundingClientRect(); return { x: r.left, r: r.right, y: r.top, b: r.bottom }; }, el = (id) => document.getElementById(id);
         return { mk: b('mk'), lk: b('lk'), t1: el('maker-title').textContent, t2: el('lk-title').textContent, on: (document.querySelector('input[name="lk-kind"]:checked') || {}).id, kinds: Array.from(document.querySelectorAll('.lk-kind label')).map((e) => e.textContent), what: b('lk-kind-standard'), cls: b('lk-class'), unit: el('lk-unit') ? document.querySelector('label[for="lk-unit"]').textContent : null }; });
+      // (step Q13, changed on purpose: "Find the mistake, on one skill" is one more choice only this maker has)
       ok('review 8: the second link maker is named for what only it does ("Make a link to a standard, a worksheet or a unit") and starts on "A standard"; "One skill" is still there, last and not picked (the first maker adds no unit and no other class\'s code)',
-        m.t2 === 'Make a link to a standard, a worksheet or a unit' && /^Make a link to one skill/.test(m.t1) && m.on === 'lk-kind-standard' && m.kinds.join('|') === 'A standard|My own worksheet|Problems from the app (ids or links)|A unit only|One skill', JSON.stringify(m));
+        m.t2 === 'Make a link to a standard, a worksheet or a unit' && /^Make a link to one skill/.test(m.t1) && m.on === 'lk-kind-standard' && m.kinds.join('|') === 'A standard|My own worksheet|Problems from the app (ids or links)|A unit only|Find the mistake, on one skill|One skill', JSON.stringify(m));
       ok('review 8 (1366 px): its fields are in two columns, and the two cards start level and end near each other (within 90 px; it was about 500)', Math.abs(m.mk.y - m.lk.y) <= 1 && m.lk.x > m.mk.r && Math.abs(m.mk.b - m.lk.b) <= 90 && m.cls.x > m.what.r + 100 && m.cls.y < m.what.b + 200, JSON.stringify(m));
       // (step Q10: on GitHub's fonts the note under the box made this card end 97 px under its neighbour)
       const qn = await p.evaluate(() => { const b = (e) => e.getBoundingClientRect(), n = b(document.getElementById('lk-quiet-note')), q = b(document.getElementById('lk-quiet')); return { note: [n.top, n.bottom], box: [q.top, q.bottom] }; });
@@ -18383,6 +18571,20 @@ async function pacingChecks(browser) {
         [await tp.inputValue('#lk-link'), await text(tp, '#lk-summary')]);
       // a unit alone, by keyboard: its own choice, "A unit only" (step R9's review; it was a skill set back to none), which
       // keeps the unit picked
+      // step Q13: "Find the mistake, on one skill": its own picker, with the skills that have a round and no other
+      await tp.check('#lk-kind-find');
+      ok('maker (Q13): "Find the mistake" has its own skill picker, only the skills with a round', JSON.stringify(await tp.$$eval('#lk-find option', (os) => os.map((o) => o.value).filter(Boolean).sort())) === JSON.stringify(LMD.skills.filter((s) => s.find).map((s) => s.id).sort()) && (await tp.$eval('label[for="lk-find"]', (l) => l.textContent)) === 'Skill');
+      ok('maker (Q13): the skill picked under "One skill" stays picked', (await tp.inputValue('#lk-find')) === 'lin-distribute');
+      await tp.selectOption('#lk-find', '');
+      await tp.click('#lk-make');
+      await tp.waitForSelector('#lk-error');
+      ok('maker (Q13): with none picked: "Pick a skill first.", no link', (await text(tp, '#lk-error')) === 'Pick a skill first.' && !(await tp.$('#lk-link')), await text(tp, '#lk-error'));
+      await tp.selectOption('#lk-find', 'lin-distribute');
+      await tp.selectOption('#lk-unit', '');
+      await tp.click('#lk-make');
+      await tp.waitForSelector('#lk-link');
+      ok('maker (Q13): the link is ?find=…, never with teacher=1', (await tp.inputValue('#lk-link')) === base + '/?find=lin-distribute', await tp.inputValue('#lk-link'));
+      await tp.selectOption('#lk-unit', 'quadratics');
       await tp.check('#lk-kind-unit');
       ok('maker: a change takes the old link away', !(await tp.$('#lk-link')));
       await tp.focus('#lk-make');
@@ -18531,8 +18733,10 @@ async function linksPlusChecks(browser) {
       await page.waitForTimeout(400);
       const sel = first === 'custom' ? '#custom-problem' : first === 'find' ? '#find' : '#topic-body .problem-btn';
       // (changed on purpose, step Q12: the picker stayed open round every one of them. "My own problem" folds it to its one
-      // line now, with its card in sight; "Find the mistake" with no skill practiced yet and a kind of problem keep it open)
-      const v = { fold: await page.$eval('#pick-fold', (f) => f.open) === (first !== 'custom'), shown: await seen(sel) };
+      // line now, with its card in sight; "Find the mistake" with no skill practiced yet and a kind of problem keep it open.
+      // Step Q13: a one-skill link gives "Find the mistake" its skill, so there is something to work on and the picker folds)
+      const folds = first === 'custom' || (first === 'find' && c.what === 'one-skill link');
+      const v = { fold: await page.$eval('#pick-fold', (f) => f.open) === !folds, shown: await seen(sel) };
       ok('links-plus 1c (' + c.what + ', ' + c.w + ' px, ' + c.how + '): "' + first + '" opened from the picker stays in sight when the session\'s card comes back', v.fold && v.shown, JSON.stringify(v));
       ok('links-plus 1c (' + c.what + ', ' + first + '): no page errors', errors.length === 0, errors.join(' | '));
       await ctx.close();
@@ -18633,7 +18837,7 @@ async function linksPlusChecks(browser) {
     const cdnNow = (pg) => pg.evaluate(() => ({ asked: performance.getEntriesByType('resource').some((e) => /cdn\.jsdelivr\.net/.test(e.name)) || !!document.querySelector('script[src*="jsdelivr"]'), math: !!window.math, engine: !!window.StepCheck }));
     ok('maker: the teacher page loads no code from the CDN until "My own worksheet" is picked', JSON.stringify(await cdnNow(tp)) === JSON.stringify({ asked: false, math: false, engine: false }), await cdnNow(tp));
     // (step R9: one filled button on a screen, "Sign in" here and "Copy link" on a dashboard, so the panel's own button is outlined)
-    ok('maker: the kinds are one column, "Make the link" the panel\'s own button (outlined: the screen\'s one filled button is "Sign in")', await tp.evaluate(() => { const ks = [...document.querySelectorAll('.lk-kind')].map((k) => k.getBoundingClientRect()); return ks.length === 5 && ks.every((r, i) => !i || r.top >= ks[i - 1].bottom - 1) && ks.every((r) => Math.abs(r.left - ks[0].left) < 1); }) &&
+    ok('maker: the kinds are one column, "Make the link" the panel\'s own button (outlined: the screen\'s one filled button is "Sign in")', await tp.evaluate(() => { const ks = [...document.querySelectorAll('.lk-kind')].map((k) => k.getBoundingClientRect()); return ks.length === 6 /* (step Q13: "Find the mistake, on one skill" is the sixth) */ && ks.every((r, i) => !i || r.top >= ks[i - 1].bottom - 1) && ks.every((r) => Math.abs(r.left - ks[0].left) < 1); }) &&
       await tp.$eval('#lk-make', (b) => b.classList.contains('btn--ghost') && !b.classList.contains('btn--primary') && getComputedStyle(b).borderTopWidth === '2px') &&
       (await tp.$$eval('.btn--primary', (bs) => bs.filter((b) => b.getClientRects().length).map((b) => b.id))).join() === 'si-go');
     const unlabeled = async () => tp.$$eval('#lk input, #lk select, #lk textarea', (els) => els.filter((e) => !(e.id && document.querySelector('label[for="' + e.id + '"]'))).map((e) => e.id || e.name));
@@ -19875,7 +20079,8 @@ async function feel47Checks(browser) {
     await page.focus('#keys-show');
     await page.keyboard.press('Enter');
     v = await sheet(page);
-    ok('feel-4-7: Enter on "Math keys" shows all 18 keys and says so (aria-expanded true), focus on the button', v.ksExp === 'true' && v.keys === 18 && v.focus === 'keys-show', JSON.stringify(v));
+    // (step Q8, changed on purpose: 19 keys, "+" is one of them now)
+    ok('feel-4-7: Enter on "Math keys" shows all 19 keys and says so (aria-expanded true), focus on the button', v.ksExp === 'true' && v.keys === 19 && v.focus === 'keys-show', JSON.stringify(v));
     await page.focus('#line-0');
     await page.press('#line-0', 'End');
     await page.click('#keys [aria-label="Insert ="]');
@@ -23998,6 +24203,262 @@ async function saveLineChecks(browser) {
   }
 }
 
+// ---- Step Q8: typing and checking on a phone. While a line has the focus on a touch screen one row of keys with Check at
+// its end sits over the keyboard; a long line gets smaller and then fades where it is cut; Delete shows on the line being
+// written and a deleted line can be put back; the header has one layout from the start. A real on-screen keyboard can't be
+// opened here: the page's visual viewport is made shorter instead, as a keyboard does (PHONE_KB). E2E_ONLY=phone runs these
+// alone.
+const PHONE_KB = '(() => { let kb = 0; const t = new EventTarget(); const vv = { get height() { return window.innerHeight - kb; }, get width() { return window.innerWidth; }, offsetTop: 0, offsetLeft: 0, pageTop: 0, scale: 1, ' +
+  'addEventListener: t.addEventListener.bind(t), removeEventListener: t.removeEventListener.bind(t) }; Object.defineProperty(window, "visualViewport", { configurable: true, get: () => vv }); ' +
+  'window.__kb = (n) => { kb = n; t.dispatchEvent(new Event("resize")); }; })();';
+const PHONE_XL = '(() => { const set = () => { const d = document.documentElement; if (d) d.setAttribute("data-text", "xl"); return !!d; }; if (!set()) new MutationObserver((m, o) => { if (set()) o.disconnect(); }).observe(document, { childList: true }); })();';
+async function phoneSheetChecks(browser) {
+  const STR = require('../src/strings.js'), CFG = require('../src/steps-config.js'), PDATA = require('../src/problems.js'), SCODE = require('../src/savecode.js'), SKILLS = require('../data/skills.json');
+  const NODES = SKILLS.skills || SKILLS;
+  const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 60)))));
+  const KEYS = CFG.keyboard.strip || [];
+  const PROB = 'Solve 3(x - 4) + 2x = 13';
+  // where things are, in window px; null for what is not on the page
+  const at = (page) => page.evaluate(() => {
+    const box = (e) => { if (!e || !e.getClientRects().length) return null; const r = e.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), left: Math.round(r.left), right: Math.round(r.right), h: Math.round(r.height), w: Math.round(r.width) }; };
+    const q = (s) => document.querySelector(s), a = document.activeElement, s = q('#key-strip'), c = q('#btn-check'), vv = window.visualViewport;
+    return { strip: box(s), keys: s ? Array.from(s.querySelectorAll('button')).map((b) => ({ text: b.textContent, name: b.getAttribute('aria-label') || b.textContent, tab: b.tabIndex, box: box(b) })) : [], group: s ? [s.getAttribute('role'), s.getAttribute('aria-label')] : [],
+      check: box(c), checkName: c ? (c.getAttribute('aria-label') || c.textContent).trim() : '', line: a && a.classList.contains('line-input') ? box(a) : null, focus: (a && a.id) || '', add: box(q('#btn-add')), keysBtn: box(q('#keys-show')), next: box(q('#btn-next')), feedback: box(q('#feedback')),
+      seen: Math.round(vv.offsetTop + vv.height), ih: window.innerHeight, side: document.documentElement.scrollWidth - window.innerWidth, y: Math.round(window.scrollY) };
+  });
+  const kb = async (page, n) => { await page.evaluate((k) => window.__kb(k), n); await settle(page); };
+
+  // ---- A. the keys and Check over the keyboard
+  const SIZES = [['390 px', { width: 390, height: 844 }, 300, 'en', false], ['390 px, Extra large', { width: 390, height: 844 }, 300, 'en', true], ['320 px', { width: 320, height: 640 }, 250, 'en', false], ['320 px, Extra large', { width: 320, height: 640 }, 250, 'en', true], ['360 px, Spanish', { width: 360, height: 740 }, 280, 'es', false]];
+  for (const [N, vp, KB, lang, xl] of SIZES) {
+    const S = STR[lang], { page, ctx, errors } = await newPage(browser, { viewport: vp, touch: true, init: PHONE_KB + (xl ? PHONE_XL : ''), query: '?lang=' + lang });
+    await customProblem(page, PROB);
+    await page.evaluate(() => document.activeElement.blur()); await settle(page);
+    const a0 = await at(page);
+    ok('phone, ' + N + ': no line has the focus, no row of keys', !a0.strip, JSON.stringify(a0.strip));
+    await page.tap('#line-0'); await settle(page);
+    const a1 = await at(page);
+    ok('phone, ' + N + ': a tap on a line brings one row of keys, those of keyboard.strip, in a group with the math keys\' name', !!a1.strip && a1.keys.map((k) => k.text).join(' ') === KEYS.join(' ') && a1.group[0] === 'group' && a1.group[1] === S['aria-keys'], JSON.stringify([a1.keys.map((k) => k.text), a1.group]));
+    ok('phone, ' + N + ': the keys are in one row, 40 px high or more, none over another, and Check is at the row\'s end with its whole name', a1.keys.length > 0 && a1.keys.every((k, i) => k.box && k.box.top === a1.keys[0].box.top && k.box.h >= 40 && k.box.w >= 22 && (!i || k.box.left >= a1.keys[i - 1].box.right)) &&
+      a1.check.left >= a1.keys[a1.keys.length - 1].box.right && a1.check.right <= vp.width && a1.check.top >= a1.strip.top && a1.check.bottom <= a1.strip.bottom && a1.check.h >= 40 && a1.checkName === S['btn-check'], JSON.stringify([a1.check, a1.checkName, a1.keys.map((k) => k.box)]));
+    ok('phone, ' + N + ': the keys are not Tab stops (the same keys are under "' + S['keys-show'] + '")', a1.keys.length > 0 && a1.keys.every((k) => k.tab === -1), JSON.stringify(a1.keys.map((k) => k.tab)));
+    // (in page px: a browser may move the page a little to show the line)
+    const rel = (v) => [v.add, v.next].map((b) => b && b.top + v.y).join();
+    ok('phone, ' + N + ': nothing under the line moves when the keys come', rel(a0) === rel(a1), rel(a0) + ' / ' + rel(a1));
+    await kb(page, KB);
+    const a2 = await at(page);
+    ok('phone, ' + N + ': with a keyboard ' + KB + ' px high the row sits right on it, and the line being written and Check are in the part of the window still seen', !!a2.strip && Math.abs(a2.strip.bottom - a2.seen) <= 1 && !!a2.line && a2.line.top >= 0 && a2.line.bottom <= a2.strip.top + 1 && a2.check.top >= 0 && a2.check.bottom <= a2.seen, JSON.stringify([a2.strip, a2.line, a2.check, a2.seen]));
+    ok('phone, ' + N + ': no sideways scroll with the keys', a2.side <= 0, String(a2.side));
+    await page.tap('#key-strip button:nth-of-type(1)').catch(() => {}); await page.tap('#key-strip button:nth-of-type(2)').catch(() => {}); await settle(page);
+    const typed = await page.evaluate(() => ({ v: document.getElementById('line-0').value, f: document.activeElement.id }));
+    ok('phone, ' + N + ': a tap on a key writes into the line and the line keeps the focus', typed.v === 'x^2' && typed.f === 'line-0', JSON.stringify(typed));
+    await page.fill('#line-0', '3x - 12 + 2x = 13');
+    for (const l of ['5x - 12 = 13', '5x = 25', '5x = 25 + 0', '5x + 0 = 25']) { await page.keyboard.press('Enter'); await page.keyboard.type(l); await settle(page); }
+    const a3 = await at(page);
+    ok('phone, ' + N + ': after four more lines with the keyboard up, the new line is still over the row and Check still in it', !!a3.strip && a3.focus === 'line-4' && !!a3.line && a3.line.top >= 0 && a3.line.bottom <= a3.strip.top + 1 && a3.check.bottom <= a3.seen, JSON.stringify([a3.strip, a3.line, a3.check, a3.focus]));
+    await page.tap('#btn-check'); await kb(page, 0);
+    await page.waitForFunction(() => !document.getElementById('lines').classList.contains('is-stale')); await settle(page);
+    const a4 = await at(page), row = await page.evaluate(() => Array.from(document.querySelectorAll('#lines .line-input')).map((e) => e.value));
+    // (right so far: step Q1 gives one empty next line with the focus, so the keys are there for it)
+    ok('phone, ' + N + ': Check in the row checks the work. Right so far: one empty next line with the focus, over the row of keys', row.length === 6 && row[5] === '' && a4.focus === 'line-5' && !!a4.strip && !!a4.line && a4.line.top >= 0 && a4.line.bottom <= a4.strip.top + 1 && a4.check.bottom <= a4.ih, JSON.stringify([a4.strip, a4.line, row, a4.focus]));
+    // ---- Check is in the window with hint 1 open (a flagged line)
+    await page.tap('#line-1'); await page.fill('#line-1', '5x - 12 = 14'); await settle(page);
+    await page.tap('#btn-check'); await page.waitForSelector('.row.is-wrong'); await settle(page);
+    const a8 = await at(page);
+    ok('phone, ' + N + ': Check in the row with a line to look at again: the row of keys goes, and Check my work is back at the window\'s bottom', !a8.strip && a8.focus !== 'line-1' && !!a8.check && a8.check.w > vp.width * 0.7 && a8.check.top >= 0 && a8.check.bottom <= a8.ih, JSON.stringify([a8.strip, a8.focus, a8.check]));
+    await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]'); await page.waitForSelector('[data-fk="hint-1"]'); await settle(page);
+    const a5 = await at(page);
+    ok('phone, ' + N + ': with hint 1 open Check is in the window', !!a5.check && a5.check.top >= 0 && a5.check.bottom <= a5.ih, JSON.stringify([a5.check, a5.ih]));
+    await page.tap('#line-1'); await kb(page, KB);
+    const a6 = await at(page);
+    ok('phone, ' + N + ': and a tap on the flagged line brings the keys: the line and Check are in the part still seen', !!a6.strip && !!a6.line && a6.line.top >= 0 && a6.line.bottom <= a6.strip.top + 1 && a6.check.bottom <= a6.seen, JSON.stringify([a6.strip, a6.line, a6.check, a6.seen]));
+    await kb(page, 0);
+    // (step Q13: the problem's own box is behind "Change the problem" once a problem is on the sheet)
+    if (!(await page.isVisible('#custom-problem'))) await page.click('#own-change');
+    await page.focus('#custom-problem'); await settle(page);
+    const a7 = await at(page);
+    ok('phone, ' + N + ': another box with the focus has no row of keys', a7.focus === 'custom-problem' && !a7.strip, JSON.stringify([a7.focus, a7.strip]));
+    ok('phone, ' + N + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  {
+    // a mouse: no row of keys; Check at its pinned place
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 390, height: 844 } });
+    await customProblem(page, PROB); await page.click('#line-0'); await settle(page);
+    const a = await at(page), hints = await page.evaluate(() => ['line-0', 'custom-problem', 'te-search', 'teacher-word-input'].map((id) => { const e = document.getElementById(id); return e ? id + ':' + e.getAttribute('enterkeyhint') : ''; }).filter(Boolean).join());
+    ok('phone: with a mouse a narrow window has no row of keys', !a.strip && !!a.check, JSON.stringify(a.strip));
+    ok('phone: the keyboard\'s Enter key says what it does (a new line, use the problem)', /line-0:next/.test(hints) && /custom-problem:go/.test(hints) && !/null/.test(hints), hints);
+    ok('phone: no page errors (mouse)', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+    const view = /<meta name="viewport" content="([^"]*)"/.exec(fs.readFileSync(path.join(ROOT, 'dist', 'standalone.html'), 'utf8'));
+    ok('phone: the page can still be made bigger with two fingers', !!view && !/user-scalable|maximum-scale/.test(view[1]), view && view[1]);
+    ok('phone: "+" and "=" are in the first set of math keys', CFG.keyboard.first.indexOf('+') >= 0 && CFG.keyboard.first.indexOf('=') >= 0, CFG.keyboard.first.join(' '));
+  }
+
+  // ---- B. long lines: every solution line of the bank is whole, or fades where it is cut
+  const LINES = Array.from(new Set([].concat(...PDATA.problems.map((p) => (p.solution || []).concat(p.sample || []))))).filter((l) => String(l).length >= 16);
+  for (const [N, w, h, xl] of [['320 px', 320, 640, false], ['320 px, Extra large', 320, 640, true], ['390 px', 390, 844, false], ['390 px, Extra large', 390, 844, true]]) {
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: w, height: h }, touch: true, init: xl ? PHONE_XL : '' });
+    await customProblem(page, PROB); await settle(page);
+    const r = await page.evaluate((list) => {
+      const el = document.getElementById('line-0'), out = { bare: [], cut: 0, small: 0, least: 99 };
+      list.forEach((l) => {
+        el.value = l; el.dispatchEvent(new Event('input', { bubbles: true })); el.scrollLeft = 0;
+        const over = el.scrollWidth - el.clientWidth > 1, cs = getComputedStyle(el), mask = cs.maskImage || cs.webkitMaskImage || 'none', px = parseFloat(cs.fontSize);
+        out.least = Math.min(out.least, px);
+        if (over) { out.cut++; if (mask === 'none') out.bare.push(l); }
+      });
+      return out;
+    }, LINES);
+    ok('phone, ' + N + ': of ' + LINES.length + ' long lines of the practice problems none is cut without a fade (' + r.cut + ' fade)', r.bare.length === 0, r.bare.length + ': ' + r.bare.slice(0, 3).join(' | '));
+    const least = xl ? 22 : CFG.sheet.lineMinPx || 16;   // (at Extra large never smaller than the usual size, or the setting would make a long line smaller)
+    ok('phone, ' + N + ': and no line is drawn under ' + least + ' px', r.least >= least - 0.5, String(r.least));
+    // a short line keeps its size: only a line that does not fit gets smaller
+    const px = async (v) => { await page.fill('#line-0', v); return page.evaluate(() => parseFloat(getComputedStyle(document.getElementById('line-0')).fontSize)); };
+    const full = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize) * 1.375), short = await px('5x = 25'), long = await px('4x - 2x + 6 + 5 = 3x + 3 - 2x + 8');
+    ok('phone, ' + N + ': a short line keeps its full size (' + full + ' px), a long one is smaller', Math.abs(short - full) < 0.1 && long < full - 1, JSON.stringify([short, long]));
+    ok('phone, ' + N + ': the page has one box for each line of work (the hidden copy that measures a line is not one)', await page.evaluate(() => document.querySelectorAll('.line-input').length === document.querySelectorAll('#lines .row').length));
+    await page.fill('#line-0', '4x - 2x + 6 + 5 = 3x + 3 - 2x + 8 + 0 + 0 + 0 + 0 + 0 + 0'); await page.focus('#line-0');
+    const ends = [];
+    for (const k of ['Home', 'End']) { await page.keyboard.press(k); await settle(page); ends.push(await page.evaluate(() => document.getElementById('line-0').className.split(' ').filter((c) => /^cut-/.test(c)).join('+'))); }
+    ok('phone, ' + N + ': the fade is at the end the line goes past: the right one at its start, the left one at its end', ends.join('/') === 'cut-end/cut-start', ends.join('/'));
+    ok('phone, ' + N + ': no page errors (long lines)', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- C. Delete on the line being written, and "Put it back"
+  for (const lang of ['en', 'es']) {
+    const S = STR[lang], { page, ctx, errors } = await newPage(browser, { viewport: { width: 390, height: 844 }, touch: true, query: '?lang=' + lang });
+    const L = ['3x - 12 + 2x = 13', '5x - 12 = 13', '5x = 25'];
+    const rows = () => page.evaluate(() => Array.from(document.querySelectorAll('#lines .line-input')).map((e) => e.value));
+    const back = () => page.evaluate(() => { const e = document.getElementById('line-back'), b = document.getElementById('btn-line-back'), r = b && b.getBoundingClientRect(); return { words: e ? e.textContent.trim() : null, role: e ? e.getAttribute('role') : null, h: r ? Math.round(r.height) : 0, tab: b ? b.tabIndex : null, focus: document.activeElement.id }; });
+    await customProblem(page, PROB);
+    for (let i = 0; i < L.length; i++) { if (i) { await page.focus('#line-' + (i - 1)); await page.keyboard.press('Enter'); } await page.fill('#line-' + i, L[i]); }
+    await page.tap('#line-1'); await settle(page); await page.waitForTimeout(400);   // (it fades in and out)
+    const seen = await page.evaluate(() => Array.from(document.querySelectorAll('#lines .row')).map((r) => { const d = r.querySelector('.row-del'), cs = getComputedStyle(d), b = d.getBoundingClientRect(); return { seen: cs.opacity !== '0' && cs.visibility !== 'hidden' && cs.display !== 'none', w: Math.round(b.width), h: Math.round(b.height), name: d.getAttribute('aria-label') }; }));
+    ok('phone, delete (' + lang + '): on a touch screen it shows on the line being written only, 44 px, and every one keeps its name', seen.map((s) => s.seen).join() === 'false,true,false' && seen[1].w >= 44 && seen[1].h >= 44 && seen.every((s, i) => s.name === S['aria-del'].replace('{n}', i + 1)), JSON.stringify(seen));
+    await page.tap('#row-1 .row-del'); await settle(page);
+    let b = await back();
+    const words = S['line-gone'] ? S['line-gone'].replace('{n}', 2) + ' ' + S['line-back'] : 'Line 2 removed. Put it back';
+    ok('phone, delete (' + lang + '): "' + words + '", in a status a screen reader says, 44 px to press', b.words === words && b.role === 'status' && b.h >= 44 && b.tab === 0 && (await rows()).join('|') === [L[0], L[2]].join('|'), JSON.stringify([b, await rows()]));
+    await page.tap('#btn-line-back').catch(() => {}); await settle(page);
+    b = await back();
+    ok('phone, delete (' + lang + '): "' + (S['line-back'] || 'Put it back') + '" brings the line back to its place, with the focus on it, and the words go', (await rows()).join('|') === L.join('|') && b.words === '' && b.focus === 'line-1', JSON.stringify([b, await rows()]));
+    // by keyboard: from the line, Tab reaches it
+    await page.tap('#row-1 .row-del'); await settle(page);
+    let reached = false;
+    for (let i = 0; i < 6 && !reached; i++) { await page.keyboard.press('Tab'); reached = (await back()).focus === 'btn-line-back'; }
+    if (reached) await page.keyboard.press('Enter');
+    await settle(page);
+    ok('phone, delete (' + lang + '): the same by keyboard (Tab, Enter)', reached && (await rows()).join('|') === L.join('|') && (await back()).focus === 'line-1', JSON.stringify([reached, await rows()]));
+    // an empty line has nothing to put back; a Check ends the offer; so does the time
+    await page.focus('#line-2'); await page.keyboard.press('Enter'); await page.waitForSelector('#line-3'); await page.keyboard.press('Backspace'); await settle(page);
+    ok('phone, delete (' + lang + '): an empty line taken away offers nothing', (await back()).words === '' && (await rows()).length === 3, JSON.stringify(await back()));
+    await page.tap('#line-2'); await page.tap('#row-2 .row-del'); await settle(page);
+    const before = (await back()).words;
+    await page.tap('#btn-check'); await page.waitForFunction(() => !document.getElementById('lines').classList.contains('is-stale')); await settle(page);
+    ok('phone, delete (' + lang + '): Check ends the offer (a line can\'t come back into checked work)', before !== '' && before !== null && (await back()).words === '', JSON.stringify([before, await back()]));
+    await page.evaluate(() => { window.StepCheckStepsConfig.sheet.putBackMs = 2000; });
+    const had = (await rows()).length;
+    await page.tap('#line-1'); await page.tap('#row-1 .row-del');
+    const now = (await back()).words;
+    await page.waitForFunction(() => { const e = document.getElementById('line-back'); return !!e && !e.textContent; }, null, { timeout: 12000 }).catch(() => {});
+    ok('phone, delete (' + lang + '): the offer goes by itself after sheet.putBackMs', !!now && (await back()).words === '' && (await rows()).length === had - 1, JSON.stringify([now, await back(), had, await rows()]));
+    ok('phone, delete (' + lang + '): nothing is stored', (await page.evaluate(() => { try { return localStorage.length + sessionStorage.length; } catch (e) { return 0; } })) === 0);
+    ok('phone, delete (' + lang + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- D. the header: one layout from the start
+  for (const [w, lang, xl] of [[320, 'en', false], [320, 'en', true], [320, 'es', true], [390, 'en', false], [390, 'en', true], [390, 'es', true], [480, 'es', false]]) {
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: w, height: 800 }, touch: true, init: xl ? PHONE_XL : '', query: '?lang=' + lang, html: page_html.replace('<head>', '<head><meta name="stepcheck-classes" content="on">'),
+    });
+    const N = 'phone, header, ' + w + ' px ' + lang + (xl ? ', Extra large' : '');
+    const head = () => page.evaluate(() => { const y = scrollY, m = document.querySelector('.masthead'), t = (q) => { const e = document.querySelector(q); return e && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' ? [Math.round(e.getBoundingClientRect().left), Math.round(e.getBoundingClientRect().top + y)].join() : ''; }; return { h: Math.round(m.getBoundingClientRect().height), tabs: Array.from(document.querySelectorAll('.masthead .view-tab')).map((e) => ({ h: Math.round(e.getBoundingClientRect().height), over: e.scrollWidth - e.clientWidth })), places: [t('.masthead h1'), t('#view-tab-practice'), t('#view-tab-tree'), t('#lang-toggle'), t('.display-btn')].join(' '), code: t('#code-toggle'), cls: t('#class-toggle'), side: document.documentElement.scrollWidth - innerWidth }; });
+    const h0 = await head();
+    await customProblem(page, 'Solve 3x + 5 = 17');
+    for (let i = 0; i < 3; i++) { if (i) { await page.focus('#line-' + (i - 1)); await page.keyboard.press('Enter'); } await page.fill('#line-' + i, ['3x + 5 = 17', '3x = 12', 'x = 4'][i]); }
+    await page.click('#btn-check'); await page.waitForSelector('#work.is-solved'); await settle(page);
+    const h1 = await head();
+    ok(N + ': the same height before and after the first Check (' + h0.h + ' px), "' + STR[lang]['class-join'] + '" there from the start', h0.h === h1.h && !!h0.cls && h0.cls === h1.cls, JSON.stringify([h0, h1]));
+    ok(N + ': "' + STR[lang]['code-btn'] + '" comes and nothing beside it moves', !!h1.code && h0.places === h1.places, JSON.stringify([h0, h1]));
+    ok(N + ': it is a few rows, not a tall block: under 190 px, each tab\'s words on two lines at most and none cut off', h0.h < 190 && h0.tabs.length === 2 && h0.tabs.every((x) => x.h >= 44 && x.h <= 60 && x.over <= 1), JSON.stringify([h0.h, h0.tabs]));
+    ok(N + ': no sideways scroll', h0.side <= 0 && h1.side <= 0, h0.side + ' ' + h1.side);
+    ok(N + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // with the page's own fonts too (the other checks run with a stand-in; the fonts come from dist/school, inside the page):
+  // when they arrive the bar keeps its height, and the app's name is on two lines at most
+  {
+    const SCHOOL = path.join(ROOT, 'dist', 'school'), FONTS = (fs.readFileSync(path.join(SCHOOL, 'index.html'), 'utf8').match(/@font-face *\{[^}]*\}/g) || []).join('\n')
+      .replace(/url\(["']?\/?(fonts\/[^"')]+)["']?\)/g, (m, f) => 'url(data:font/woff2;base64,' + fs.readFileSync(path.join(SCHOOL, f)).toString('base64') + ')');
+    for (const [w, lang, xl] of [[320, 'es', false], [360, 'es', true], [390, 'en', false]]) {
+      const got = [];
+      for (const css of ['', FONTS]) {
+        const { page, ctx } = await newPage(browser, { viewport: { width: w, height: 800 }, touch: true, init: xl ? PHONE_XL : '', query: '?lang=' + lang, html: page_html.replace('<head>', '<head><meta name="stepcheck-classes" content="on"><style>' + css + '</style>') });
+        await page.evaluate(() => Promise.all(['600 18px "Bricolage Grotesque"', '700 18px "Bricolage Grotesque"', '600 16px "Atkinson Hyperlegible Next"', '400 16px "Atkinson Hyperlegible Next"'].map((f) => document.fonts.load(f)))); await settle(page);
+        got.push(await page.evaluate(() => { const h = document.querySelector('.masthead h1'), g = document.createRange(); g.selectNodeContents(h); const b = g.getBoundingClientRect(); return { h: Math.round(document.querySelector('.masthead').getBoundingClientRect().height), lines: Math.round(b.height / (parseFloat(getComputedStyle(h).fontSize) * 1.2)), fonts: Array.from(document.fonts).filter((f) => f.status === 'loaded' && /^"?Bricolage Grotesque"?$/.test(f.family)).length, side: document.documentElement.scrollWidth - innerWidth }; }));
+        await ctx.close();
+      }
+      ok('phone, header, ' + w + ' px ' + lang + (xl ? ', Extra large' : '') + ': with the page\'s own fonts the bar has the same height as before they came, and the name is on two lines at most', got[1].fonts > 0 && got[0].fonts === 0 && Math.abs(got[0].h - got[1].h) <= 1 && got.every((g) => g.lines <= 2 && g.side <= 0), JSON.stringify(got));
+    }
+  }
+
+  // from a school's own server, whose answer about classes comes late: the first card a student sees stays where it came
+  // (robustness-9; no test opt-outs here: the page opens as it does for a student)
+  {
+    const { createServer } = require('../server/index.js'), dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'stepcheck-e2e-phone-'));
+    const server = createServer({ client: null, log: () => {}, page: path.join(ROOT, 'dist', 'standalone.html'), teacherPage: path.join(ROOT, 'dist', 'teacher.html'),
+      classes: { file: path.join(dir, 'classes.json'), max: 50, createLimit: { max: 20, windowMs: 3600000 }, eventLimit: { max: 500, windowMs: 300000 } } });
+    await new Promise((r) => server.listen(0, '127.0.0.1', r));
+    for (const [N, lang, xl] of [['390 px', 'en', false], ['390 px, Spanish, Extra large', 'es', true]]) {
+      const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }), page = await ctx.newPage();
+      await page.route('https://cdn.jsdelivr.net/**', (r) => r.fulfill({ status: 200, contentType: 'application/javascript', headers: CDN_HEADERS, body: fs.readFileSync(MATHJS) }));
+      let answered = 0;
+      await page.route('**/api/**', async (r) => { await new Promise((x) => setTimeout(x, 600)); await r.continue(); answered++; });
+      if (xl) await page.addInitScript(PHONE_XL);
+      await page.addInitScript(() => {
+        window.__tops = [];
+        const look = () => { const e = document.querySelector('.qc-choice'), y = e && Math.round(e.getBoundingClientRect().top); if (e && window.__tops[window.__tops.length - 1] !== y) window.__tops.push(y); requestAnimationFrame(look); };
+        requestAnimationFrame(look);
+      });
+      await page.goto('http://127.0.0.1:' + server.address().port + '/?lang=' + lang); await page.waitForSelector('.qc-choice');
+      for (let i = 0; i < 100 && !answered; i++) await page.waitForTimeout(100);
+      await page.waitForTimeout(600); await settle(page);
+      const v = await page.evaluate(() => ({ tops: window.__tops, join: !!document.querySelector('#class-toggle') && document.querySelector('#class-toggle').getClientRects().length > 0 }));
+      ok('phone, a school\'s server, ' + N + ': the first card does not move after it comes, with "' + STR[lang]['class-join'] + '" in the header', answered > 0 && v.join && v.tops.length === 1, JSON.stringify([answered, v]));
+      await ctx.close();
+    }
+    server.close(); fs.rmSync(dir, { recursive: true, force: true });
+  }
+
+  // ---- E. "One more on your own" on a story (a session's last question): Check is in reach, and a press checks the work
+  {
+    const STORY = 'lin-create-equation', pre = {}, under = (id, set) => { if (!set.has(id)) { set.add(id); pre[id].forEach((q) => under(q, set)); } return set; };
+    NODES.forEach((s) => { pre[s.id] = s.prerequisites || s.prereqs || []; });
+    for (const [N, vp, KB, xl] of [['320 px', { width: 320, height: 568 }, 220, false], ['320 px, Extra large', { width: 320, height: 640 }, 250, true]]) {
+      const { page, ctx, errors } = await newPage(browser, { viewport: vp, touch: true, init: PHONE_KB + (xl ? PHONE_XL : '') + ARIA_FIX });
+      const day = await page.evaluate(() => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); });
+      const done = NODES.map((s) => s.id).filter((id) => !under(id, new Set()).has(STORY));
+      await page.click('#view-tab-tree'); await page.fill('#save-input', SCODE.encode({ day: day, done: done, fresh: Object.fromEntries(done.map((id) => [id, day])), xp: 100, streak: 0, freezes: 0, abilities: [], solved: 3, quests: 0 }));
+      await page.press('#save-input', 'Enter'); await page.waitForSelector('#save-note'); await page.click('#view-tab-practice');
+      await page.click('#ss-start'); await page.waitForSelector('#ss-step-title');
+      for (let i = 0; i < 12 && !(await page.$('#ss-sure:not([hidden])')); i++) { await moreClick(page, (await page.$('#ss-learn-go')) ? '#ss-learn-go' : '#ss-next'); await settle(page); }
+      await page.tap('#line-0'); await kb(page, KB); await page.keyboard.type('2x + 5 = 17'); await settle(page);
+      const a = await at(page), story = await page.evaluate(() => document.getElementById('problem-line').textContent.length);
+      ok('phone, last question, ' + N + ': a story of ' + story + ' characters, the keyboard up: the line and Check are in the part of the window still seen', story > 60 && !!a.line && a.line.top >= 0 && a.check.top >= 0 && a.check.bottom <= a.seen && a.line.bottom <= a.check.top, JSON.stringify([a.line, a.check, a.seen]));
+      await page.evaluate(() => document.getElementById('btn-check').click()); await kb(page, 0);
+      // (changed on purpose, step Q6: "How sure are you?" is never asked a second time, so a Check with no pick checks the
+      // work at once. What the page says about it, and Check, are what has to be in the window then)
+      const v = await page.evaluate(() => { const r = (e) => { const b = e.getBoundingClientRect(); return [Math.round(b.top), Math.round(b.bottom)]; }, bar = document.getElementById('ss-bar'), f = document.activeElement, says = ['ss-exit-verdict', 'ss-exit-note'].map((id) => document.getElementById(id)).filter((e) => e && e.getClientRects().length)[0]; return { says: says ? says.id : '', at: says ? r(says) : [0, 0], ask: document.activeElement.id === 'ss-sure-ask', check: r(document.getElementById('btn-check')), bar: bar ? r(bar)[1] : 0, ih: innerHeight, focus: f.id, focusAt: r(f), result: window.__result || '' }; });
+      ok('phone, last question, ' + N + ': Check with no pick checks the work at once: where the focus lands and what the page says of the work are in the window, over nothing', !v.ask && !!v.says && v.focusAt[0] >= v.bar && v.focusAt[1] <= v.ih && v.at[0] >= v.bar && v.at[1] <= v.ih, JSON.stringify(v));
+      ok('phone, last question, ' + N + ': no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
+}
+// ---- (the end of step Q8)
 // ------------------------------------------------ step Q2: after any solve, the way forward is on screen
 // (docs/next-steps-prompt.md) Right after the Check that solves: the verdict and the one filled Next (on the last question
 // "Finish today's session") are inside the window with nothing over them and the focus is on it, by mouse and with Ctrl +
@@ -24417,6 +24878,7 @@ let browser;
   if (process.env.E2E_ONLY === 'lost') { await lostChecks(browser); await finish(); return; }
   // E2E_ONLY=margin runs the note in the sheet's margin alone (the "Marked Work" redesign's second pass)
   if (process.env.E2E_ONLY === 'inview') { await helpInViewChecks(browser); await finish(); return; }
+  if (process.env.E2E_ONLY === 'phone') { await phoneSheetChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'margin') { await marginChecks(browser); await finish(); return; }
   // E2E_ONLY=controls runs the five button looks, Check's fixed look, the states, the headings and the calm sample alone ("Trail", step R2)
   if (process.env.E2E_ONLY === 'controls') { await controlsChecks(browser); await finish(); return; }
@@ -29297,7 +29759,7 @@ let browser;
         labels: Array.from(document.querySelectorAll('#wm-item-S1 .which-choice .choice__words')).map((s) => s.textContent), st: document.querySelectorAll('.which-item .choice__tag').length, title: document.getElementById('which-title').textContent,
         ready: !!document.getElementById('which-ready'), work: document.getElementById('work').hidden }));
       ok('which, open: "Equation 1 of 10", the intro, ten equations as legends, three labelled radios each, nothing said about any of them yet, no sheet yet',
-        open.intro === 'Before you solve, pick the first move for each equation. You can change your pick after you see the reason.' && open.items === 10 && open.radios === 30 &&
+        open.intro === 'Pick the first move for each equation before you solve. You can change your pick.' && open.items === 10 && open.radios === 30 &&
         open.legends[0] === 'Equation 1: Solve 3x + 5x + 4 = 20' && open.title === 'Equation 1 of 10' && open.legends[9].startsWith('Equation 10: Solve 2x + 6 + 4x = 30') &&
         open.labels.join('|') === 'Distribute first|Combine like terms first, on one side|Same thing to both sides first' && open.st === 0 && !open.ready && open.work, JSON.stringify(open));
       // the sort by keyboard only: Tab to the first equation's radios, the arrow keys pick a bin
@@ -29306,26 +29768,35 @@ let browser;
       await page.keyboard.press('ArrowRight');   // combine: the recommended move for S1
       await page.waitForSelector('#wm-fb-S1');
       const s1 = await page.evaluate(() => ({ focus: document.activeElement.id, checked: document.querySelector('#wm-item-S1 input:checked').value, fb: document.getElementById('wm-fb-S1').textContent,
-        st: document.querySelector('#wm-item-S1 .choice:has(input:checked) .choice__say').textContent, verdict: document.getElementById('wm-item-S1').getAttribute('data-verdict'), q: document.getElementById('wm-rq-S1').textContent, status: document.getElementById('path-status').textContent.trim() }));
+        st: document.querySelector('#wm-item-S1 .choice:has(input:checked) .choice__say').textContent, verdict: document.getElementById('wm-item-S1').getAttribute('data-verdict'), q: !!document.getElementById('wm-rq-S1'), status: document.getElementById('path-status').textContent.trim(), go: (document.getElementById('wm-go-S1') || {}).textContent, goFilled: !!document.querySelector('#wm-go-S1.btn--primary') }));
       // (changed on purpose, step R8's review: a pick says "Yes" or "Not this one" here as in every other way to practice; it said "works" and "not a first move here")
-      ok('which, S1 combine by arrow key: focus stays, "Your pick works…", ✓ Yes, the reason question', s1.focus === 'wm-S1-combine' && s1.checked === 'combine' && s1.fb === 'Your pick works, and it leaves the fewest terms to carry.' &&
-        s1.st === STR.en['choice-yes'] && s1.verdict === 'recommended' && s1.q === 'Does this move only rewrite one side, or does it take something new off both sides?' && s1.status === s1.fb, JSON.stringify(s1));
+      // (changed on purpose, step Q13: the reason question came after every pick; the recommended one goes on with "Next equation")
+      ok('which, S1 combine by arrow key: focus stays, "Your pick works…", ✓ Yes, no reason question, a filled "Next equation"', s1.focus === 'wm-S1-combine' && s1.checked === 'combine' && s1.fb === 'Your pick works, and it leaves the fewest terms to carry.' &&
+        s1.st === STR.en['choice-yes'] && s1.verdict === 'recommended' && !s1.q && s1.go === STR.en['wm-next-eq'] && s1.goFilled && s1.status === s1.fb, JSON.stringify(s1));
+      // a pick can change: S1 to both sides (allowed, not the fewest terms): the reason question comes now
+      const toLegal = async () => { await page.focus('#wm-S1-combine'); await page.keyboard.press('ArrowRight'); await page.waitForFunction(() => document.getElementById('wm-item-S1').getAttribute('data-verdict') === 'legal'); };
+      await toLegal();
+      ok('which, S1 both sides (not the recommended move): the reason question', (await text(page, '#wm-rq-S1')) === 'Does this move only rewrite one side, or does it take something new off both sides?');
       ok('which, keyboard: Tab reaches the reason', await tabUntil(page, () => document.activeElement.id === 'wmr-S1-rewrite'));
-      await page.keyboard.press('Space');
-      await page.waitForSelector('#wm-rfb-S1');
-      ok('which, S1 reason "rewrites one side": yes', (await text(page, '#wm-rfb-S1')) === 'Yes, that is just what this move does.' && await page.evaluate(() => document.activeElement.id === 'wmr-S1-rewrite'));
-      // a pick can change: S1 to both sides (allowed, not the fewest terms); the reason is asked again
-      await page.focus('#wm-S1-combine');
       await page.keyboard.press('ArrowRight');
-      await page.waitForFunction(() => document.getElementById('wm-item-S1').getAttribute('data-verdict') === 'legal');
+      await page.waitForSelector('#wm-rfb-S1');
+      ok('which, S1 reason "takes something off both sides": yes', (await text(page, '#wm-rfb-S1')) === 'Yes, that is just what this move does.' && await page.evaluate(() => document.activeElement.id === 'wmr-S1-takes'));
+      await page.focus('#wm-S1-both-sides'); await page.keyboard.press('ArrowLeft');
+      await page.waitForFunction(() => document.getElementById('wm-item-S1').getAttribute('data-verdict') === 'recommended');
+      await toLegal();
       const s1b = await page.evaluate(() => ({ fb: document.getElementById('wm-fb-S1').textContent, st: document.querySelector('#wm-item-S1 .choice:has(input:checked) .choice__say').textContent, rfb: !!document.getElementById('wm-rfb-S1') }));
       ok('which, S1 changed to both sides: allowed, with the nudge, still ✓, the reason asked again', s1b.fb === 'That move is allowed, and it is not the one with the fewest terms. Look for two terms of the same kind on one side.' && s1b.st === STR.en['choice-yes'] && !s1b.rfb, JSON.stringify(s1b));
+      // "Next equation" by keyboard: the second one, its first move in focus
+      ok('which, keyboard: Tab reaches "Next equation"', await tabUntil(page, () => document.activeElement.id === 'wm-go-S1'));
+      await page.keyboard.press('Enter');
+      await page.waitForFunction(() => document.getElementById('which-nav-count').textContent === 'Equation 2 of 10');
+      ok('which: "Next equation" shows equation 2 with the focus on its first move', await page.evaluate(() => document.activeElement.id === 'wm-S2-distribute'));
       // S2 picked as combine: not a first move here, ○
       await page.focus('#wm-S2-distribute');
       await page.keyboard.press('ArrowRight');
       await page.waitForSelector('#wm-fb-S2');
-      const s2 = await page.evaluate(() => ({ fb: document.getElementById('wm-fb-S2').textContent, st: document.querySelector('#wm-item-S2 .choice:has(input:checked) .choice__say').textContent, cls: document.getElementById('wm-fb-S2').className }));
-      ok('which, S2 combine: "no two terms of the same kind…", ○ Not this one', s2.fb === 'There are no two terms of the same kind on one side here. Which move changes both sides the same way?' && s2.st === STR.en['choice-tried'] && /is-not/.test(s2.cls), JSON.stringify(s2));
+      const s2 = await page.evaluate(() => ({ fb: document.getElementById('wm-fb-S2').textContent, st: document.querySelector('#wm-item-S2 .choice:has(input:checked) .choice__say').textContent, cls: document.getElementById('wm-fb-S2').className, go: document.getElementById('wm-go-S2').className }));
+      ok('which, S2 combine: "no two terms of the same kind…", ○ Not this one, "Next equation" outlined while another pick is worth a try', /btn--ghost/.test(s2.go) && s2.fb === 'There are no two terms of the same kind on one side here. Which move changes both sides the same way?' && s2.st === STR.en['choice-tried'] && /is-not/.test(s2.cls), JSON.stringify(s2));
       // S3 by both sides (allowed): the nudge names the parentheses; then the rest by the recommended bin, keyboard only
       await page.focus('#wm-S3-distribute');
       await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowRight');
@@ -29338,6 +29809,13 @@ let browser;
         for (let k = 0; k < steps; k++) await page.keyboard.press('ArrowRight');
         await page.waitForSelector('#wm-fb-' + it.id);
       }
+      // (changed on purpose, step Q13: the sort's end opens with "Finish the sort" and not by itself with the tenth pick)
+      const last = await page.evaluate(() => ({ go: document.getElementById('wm-go-S10').textContent, ready: !!document.getElementById('which-ready'), others: Array.from(document.querySelectorAll('.which-go')).every((b) => b.textContent === document.getElementById('wm-go-S10').textContent) }));
+      ok('which, the tenth pick: its feedback stays, and the button says "Finish the sort"', last.go === STR.en['wm-finish'] && !last.ready && last.others, JSON.stringify(last));
+      ok('which, keyboard: Tab reaches it', await tabUntil(page, () => document.activeElement.id === 'wm-go-S10'));
+      await page.keyboard.press('Enter');
+      await page.waitForSelector('#which-ready');
+      ok('which: the sort\'s end, the focus on its title, no "Next equation" any more', await page.evaluate(() => document.activeElement.id === 'which-title' && !document.querySelector('.which-go')) && (await text(page, '#which-title')) === STR.en['wm-sorted'].replace('{k}', '10'));
       const ready = await page.evaluate(() => ({ ready: (document.getElementById('which-ready') || {}).textContent, look: (document.getElementById('which-ready-look') || {}).textContent || null, btn: (document.getElementById('which-mixed') || {}).textContent,
         rec: document.querySelectorAll('.which-item[data-verdict="recommended"]').length, works: document.querySelectorAll('.which-item > .choices .choice.is-right').length }));
       ok('which, all picked: "Ready: 9 of 10 picks were a first move that works.", at the pass line (no extra line), the Mixed practice button', ready.ready === 'Ready: 9 of 10 picks were a first move that works.' && ready.look === null && ready.btn === 'Mixed practice' && ready.rec === 7 && ready.works === 9, JSON.stringify(ready));
@@ -29370,9 +29848,9 @@ let browser;
         pk.focus === 'line-0' && !pk.check && pk.btns === 0 && pk.hint === 0, JSON.stringify(pk) + ' expected ' + expect);
       // solve it: the tree counts it clean (the pick is not help)
       await typeLines(page, p1.solution);
-      const st = await page.evaluate(() => ({ strip: (document.querySelector('#tree-strip .tree-strip__text') || {}).textContent || '', done: document.querySelector('.verdict--ok') !== null, next: !!document.getElementById('next-win') && !document.getElementById('which-next').checkVisibility() }));
+      const st = await page.evaluate(() => ({ strip: (document.querySelector('#tree-strip .tree-strip__text') || {}).textContent || '', done: document.querySelector('.verdict--ok') !== null, next: !!document.getElementById('next-win') && !document.getElementById('which-next').checkVisibility(), write: document.querySelector('.which-fb__go').checkVisibility() }));
       // (changed on purpose, step R8's review: after a solve the one way on is the green band's "Next problem"; "Skip this problem" is away)
-      ok('which, mixed solved: "You solved it", the strip says solved on your own (the pick counted no help), one way on', st.done && st.strip.startsWith(NAME(p1.skills[0]) + ': ') && /solved on your own|done!/.test(st.strip) && !/help/.test(st.strip) && st.next, JSON.stringify(st));
+      ok('which, mixed solved: "You solved it", the strip says solved on your own (the pick counted no help), one way on', st.done && st.strip.startsWith(NAME(p1.skills[0]) + ': ') && /solved on your own|done!/.test(st.strip) && !/help/.test(st.strip) && st.next && !st.write, JSON.stringify(st));   // (step Q13: "Now write your first line." goes with the solve)
       // the record: the mixed solve counted on the skill under the problem's bank id (review fix j), so "Practice this skill" skips it
       await page.click('#next-win');
       await page.waitForSelector('#which-pick:not([hidden])');
@@ -29414,7 +29892,7 @@ let browser;
       await page.waitForSelector('#wm-fb-S2');
       const es = await page.evaluate(() => ({ intro: document.querySelector('.which-intro').textContent, labels: Array.from(document.querySelectorAll('#wm-item-S1 .which-choice .choice__words')).map((s) => s.textContent), fb: document.getElementById('wm-fb-S2').textContent,
         st: document.querySelector('#wm-item-S2 .choice:has(input:checked) .choice__say').textContent, q: document.getElementById('wm-rq-S2').textContent, lang: document.documentElement.lang }));
-      ok('which, Spanish: the intro, the bins, the feedback, the status and the reason question', es.intro === 'Antes de resolver, elige el primer movimiento para cada ecuación. Puedes cambiar tu elección después de ver la razón.' &&
+      ok('which, Spanish: the intro, the bins, the feedback, the status and the reason question', es.intro === 'Elige el primer movimiento de cada ecuación antes de resolver. Puedes cambiar tu elección.' &&
         es.labels.join('|') === 'Distribuir primero|Juntar términos semejantes primero, en un lado|Lo mismo en los dos lados primero' && es.fb === 'Aquí no hay dos términos del mismo tipo en un lado. ¿Qué movimiento cambia los dos lados de la misma manera?' &&
         es.st === STR.es['choice-tried'] && es.q === '¿Este movimiento solo reescribe un lado, o quita algo nuevo en los dos lados?' && es.lang === 'es', JSON.stringify(es));
       ok('which, Spanish: no page errors', errors.length === 0, errors.join(' | '));
@@ -29428,6 +29906,7 @@ let browser;
       await unlockWhich(page);
       await page.click('#tab-which');
       await sortThem(page, WDATA.items);
+      await page.click('#wm-go-S10');   // (step Q13: "Finish the sort")
       await page.click('#which-mixed');
       await page.waitForSelector('#which-pick:not([hidden])');
       const keys0 = await page.evaluate(() => ({ keys: document.querySelectorAll('#keys button').length, off: Array.from(document.querySelectorAll('#keys button')).every((b) => b.disabled),
@@ -29464,6 +29943,7 @@ let browser;
       await unlockWhich(page);
       await page.click('#tab-which');
       await sortThem(page, WDATA.items);
+      await page.click('#wm-go-S10');   // (step Q13: "Finish the sort")
       // solve every mixed equation through the mixed set itself, round after round (each round never draws one solved before)
       let rounds = 0, solvedN = 0;
       while (rounds < 12) {
@@ -29514,6 +29994,7 @@ let browser;
       const shows2 = await page.waitForFunction(() => { const r = document.getElementById('wm-item-S2').getBoundingClientRect(), L = document.getElementById('which-items').getBoundingClientRect(); return r.left >= L.left - 4 && r.right <= L.right + 4; }, null, { timeout: 5000 }).then(() => true, () => false);
       ok('which, 320 px: "Next" shows equation 2, still no sideways scroll of the page', shows2 && await wide(), JSON.stringify(await page.evaluate(() => ({ doc: document.documentElement.scrollWidth, body: document.body.scrollWidth, sx: document.getElementById('which-items').scrollLeft }))));
       await sortThem(page, WDATA.items.slice(1));
+      await page.click('#wm-go-S10');
       await page.click('#which-mixed');
       await page.waitForSelector('#which-pick:not([hidden])');
       ok('which, 320 px, the move picker: no sideways scroll, every button at least 44 px tall', await wide() && await page.$$eval('#which-pick button', (bs) => bs.every((b) => b.getBoundingClientRect().height >= 44 && b.getBoundingClientRect().right <= 320)));
@@ -29871,6 +30352,7 @@ let browser;
       await typeLines(page, probM('lin-2').solution);
       await page.click('#tab-which');
       for (const it of WDM.items) { await page.click('label[for="wm-' + it.id + '-' + it.bins.recommended + '"]'); await page.waitForSelector('#wm-fb-' + it.id); }
+      await page.click('#wm-go-S10');   // (step Q13: "Finish the sort")
       await page.click('#which-mixed');
       await page.waitForSelector('#which-pick:not([hidden])');
       let mixedId = null, rounds = 0;
@@ -30731,6 +31213,7 @@ let browser;
   await accessChecks(browser);   // step Q11: accessibility repairs, and a search that reads what students type
   await lostChecks(browser);   // "I get lost here" in worked examples (December 21, 2026)
   await helpInViewChecks(browser);   // step Q7: help in view, kept after an edit, the keyboard
+  await phoneSheetChecks(browser);   // step Q8: typing and checking on a phone
   await marginChecks(browser);   // the note in the sheet's margin, level with its line ("Marked Work", second pass)
   await controlsChecks(browser);   // "Trail", step R2: the button looks, Check's fixed look, states, headings, the calm sample
   await ladderChecks(browser);   // "Trail", step R4: one help ladder per moment
@@ -32577,7 +33060,7 @@ async function frameChecks(browser) {
     ['.choice', '.mode-note', '.mode__area', '.mode__input'].forEach((q) => { const e = Array.from(scope.querySelectorAll(q)).find(vis); if (e) put(q, R(e).left); });
     const act = Array.from(scope.querySelectorAll('.mode__acts')).filter(vis).map((a) => Array.from(a.children).find(vis)).filter((e) => e && e.matches('.btn--primary, .btn--ghost')).pop();
     if (act) put('acts', R(act).left);
-    if (vis(work)) { const p = $('#problem-line'); if (vis(p)) put('sheet problem', words(p)); const c = $('#btn-check'); if (vis(c)) put('Check', R(c).left); const a = $('#btn-add'); if (vis(a)) put('+ Add a line', words(a)); }
+    if (vis(work)) { const p = $('#problem-line'); if (vis(p)) put('sheet problem', words(p)); const c = $('#btn-check'); if (vis(c) && getComputedStyle(c).position !== 'fixed') put('Check', R(c).left);   /* (step Q8: while a line is written on a phone it is in the row over the keyboard) */ const a = $('#btn-add'); if (vis(a)) put('+ Add a line', words(a)); }
     // half covered: a control whose own box is on top at some of five points and not at the others
     const cut = [];
     document.querySelectorAll('.page button:not(.gl-term):not(.row-del), .page summary, .page input:not([type=hidden]):not([type=file]), .page textarea, .page select').forEach((e) => {
@@ -32679,7 +33162,8 @@ async function frameChecks(browser) {
     await tap(page, 'label[for="wm-S1-distribute"]'); await page.waitForSelector('.which .choice.is-tried');
     await stop('which: not a first move', 0, S['tab-which']); tried.which = await drawn(page, '.which .choice.is-tried');
     await tap(page, 'label[for="wm-S1-combine"]'); await page.waitForSelector('.which .choice.is-right');
-    await stop('which: a first move', 0, S['tab-which']); right.which = await drawn(page, '.which .choice.is-right');
+    await stop('which: a first move', 1, S['tab-which']);   // (changed on purpose, step Q13: none was filled; now "Next equation" is, once the pick works)
+    right.which = await drawn(page, '.which .choice.is-right');
 
     // ---- My own problem: Check waits until there is something to check, then it leads
     await pill('custom'); await page.waitForSelector('#own-box');
@@ -32700,7 +33184,7 @@ async function frameChecks(browser) {
         if (size) root.setAttribute('data-text', size); else root.removeAttribute('data-text');
         const c = getComputedStyle(i), sp = document.createElement('span'); sp.className = 'line-input';
         sp.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;display:inline-block;width:auto;padding:0;border:0;font-size:' + getComputedStyle(i, '::placeholder').fontSize; sp.textContent = i.placeholder; i.parentNode.appendChild(sp);
-        const w = sp.getBoundingClientRect().width, room = i.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight); sp.remove();
+        const w = sp.getBoundingClientRect().width, room = i.getBoundingClientRect().width - ['paddingLeft', 'paddingRight', 'borderLeftWidth', 'borderRightWidth'].reduce((n, k) => n + parseFloat(c[k]), 0); sp.remove();   // (step Q8: a box's clientWidth leaves its padding out, so it was taken off twice)
         return { size: size || 'normal', whole: w <= room, dots: c.textOverflow === 'ellipsis', w: Math.round(w), room: Math.round(room) };
       });
       if (had === null) root.removeAttribute('data-text'); else root.setAttribute('data-text', had);
@@ -32952,7 +33436,9 @@ async function frameFixChecks(browser) {
     const pill = async (id) => { if (!(await seen(page, '#tab-' + id))) { if (!(await seen(page, '#mode-fold-sum'))) await tap(page, '#pick-fold-sum'); if (!(await seen(page, '#tab-' + id))) await tap(page, '#mode-fold-sum'); } await tap(page, '#tab-' + id); };
     return { page, errors, pill, S: STR[o.lang === 'es' ? 'es' : 'en'], W: { which: o.lang === 'es' ? 'es' : 'en' } };
   };
-  const still = async (page) => { await settle(page); await settle(page); };
+  // (step Q8: and the short wait after a press is over, when no control takes the pointer: Check in the row over the keyboard
+  // is measured by what is on top of it)
+  const still = async (page) => { await settle(page); await settle(page); await page.waitForFunction(() => !document.documentElement.classList.contains('is-turning')); };
   // what of these is not whole in the window (its words, for a text; its frame, for a control or a row), or lies under
   // something pinned. Right after the press: nothing is scrolled first
   const hidden = async (page, sels) => { await still(page); return page.evaluate((sels) => {
@@ -32980,7 +33466,9 @@ async function frameFixChecks(browser) {
     await still(page);
     return page.evaluate(() => window.__hits.slice());
   };
-  const sortAll = async (page) => { for (const it of SORT) { await tap(page, 'label[for="wm-' + it.id + '-' + it.bins.recommended + '"]'); await page.waitForSelector('#wm-fb-' + it.id); } await tap(page, 'label[for="wmr-' + SORT[SORT.length - 1].id + '-rewrite"]'); await page.waitForSelector('#wm-rfb-' + SORT[SORT.length - 1].id); };
+  // (changed on purpose, step Q13: the sort's end came with the last reason answered; now "Finish the sort" opens it, and no
+  // reason is asked after the recommended move)
+  const sortAll = async (page) => { for (const it of SORT) { await tap(page, 'label[for="wm-' + it.id + '-' + it.bins.recommended + '"]'); await page.waitForSelector('#wm-fb-' + it.id); } await tap(page, '#wm-go-' + SORT[SORT.length - 1].id); await page.waitForSelector('#which-ready'); };
   const openSort = async (page, pill) => { await pill('which'); await page.waitForSelector('#view-practice[data-way="which"] .which'); if (await seen(page, '#which-start')) await tap(page, '#which-start'); await page.waitForSelector('#which-items'); };
   // the bank problem on the sheet (without its verb: a Spanish page says "Resuelve")
   const bare = (s) => String(s).replace(/\s/g, '').replace(/^(Solve|Resuelve|Simplify|Simplifica|Factor(?:iza)?)/, ''), onSheet = async (page) => { const w = bare(await text(page, '#problem-line')); return BANK.find((p) => p.text && bare(p.text) === w); };
@@ -32993,7 +33481,7 @@ async function frameFixChecks(browser) {
     await openSort(page, pill);
     await sortAll(page);
     const end = await hidden(page, ['#which-ready', '#which-mixed']);
-    ok(N + 'the last reason of the sort answered, what was sorted and the filled "' + S['wm-mixed-btn'] + '" are in the window', end.length === 0, end.join(', '));
+    ok(N + '"' + S['wm-finish'] + '" pressed, what was sorted and the filled "' + S['wm-mixed-btn'] + '" are in the window', end.length === 0, end.join(', '));
     await tap(page, '#which-mixed'); await page.waitForSelector('#which-pick:not([hidden])');
     const count = await page.evaluate(() => Number((/(\d+)\D*$/.exec(document.querySelector('.which .mode__title').textContent) || [])[1]));
     // nothing picked, nothing solved
@@ -33111,8 +33599,13 @@ async function frameFixChecks(browser) {
     for (const it of SORT.slice(0, 2)) {
       const at = 'the sort, ' + it.text + ', ';
       await tap(page, 'label[for="wm-' + it.id + '-' + it.bins.recommended + '"]'); await page.waitForSelector('#wm-fb-' + it.id);
-      const h1 = await hidden(page, ['#wm-item-' + it.id + ' .mode__problem', '#wm-fb-' + it.id, 'label[for="wm-' + it.id + '-' + it.bins.recommended + '"]', '#wm-rq-' + it.id]);
-      ok(N + at + 'a move picked: the equation, what is said about it, the pick and the next question are in the window', h1.length === 0, h1.join(', '));
+      const h1 = await hidden(page, ['#wm-item-' + it.id + ' .mode__problem', '#wm-fb-' + it.id, 'label[for="wm-' + it.id + '-' + it.bins.recommended + '"]', '#wm-go-' + it.id]);
+      ok(N + at + 'a move picked: the equation, what is said about it, the pick and "' + S['wm-next-eq'] + '" are in the window', h1.length === 0, h1.join(', '));
+      // (step Q13: the reason is asked after another pick)
+      const other = it.bins.recommended === 'both-sides' ? 'combine' : 'both-sides';
+      await tap(page, 'label[for="wm-' + it.id + '-' + other + '"]'); await page.waitForSelector('#wm-rq-' + it.id);
+      const h1b = await hidden(page, ['#wm-fb-' + it.id, 'label[for="wm-' + it.id + '-' + other + '"]', '#wm-rq-' + it.id]);
+      ok(N + at + 'another move picked: what is said about it, the pick and the reason question are in the window', h1b.length === 0, h1b.join(', '));
       for (const r of ['rewrite', 'takes']) {
         await tap(page, 'label[for="wmr-' + it.id + '-' + r + '"]'); await page.waitForSelector('#wm-rfb-' + it.id);
         const h2 = await hidden(page, ['#wm-rq-' + it.id, '#wm-rfb-' + it.id, 'label[for="wmr-' + it.id + '-rewrite"]', 'label[for="wmr-' + it.id + '-takes"]']);
@@ -33176,6 +33669,10 @@ async function frameFixChecks(browser) {
     const n1 = await text(page, '#which-nav-count');
     ok('after a press (' + wide(o.vp) + '): "Next" pressed twice ' + gap + ' ms apart in the sort goes on by one equation', /\b2\b/.test(n1), n1);
     await two('which: previous equation', '#which-nav-prev');
+    await tap(page, 'label[for="wm-S1-combine"]'); await page.waitForSelector('#wm-go-S1');
+    await two('which: next equation, under the pick', '#wm-go-S1');
+    const n2 = await text(page, '#which-nav-count');
+    ok('after a press (' + wide(o.vp) + '): "Next equation" pressed twice ' + gap + ' ms apart goes on by one equation and picks nothing', /\b2\b/.test(n2) && !(await page.$('#wm-fb-S2')), n2);
     await sortAll(page);
     await two('which: mixed practice', '#which-mixed');
     await two('which: skip an equation', '#which-next');
@@ -33330,22 +33827,25 @@ async function frameFixChecks(browser) {
     ok(N + 'My own problem: "I can\'t read that" shows with the box and its button' + (phone ? '' : ', and the page does not move'), cant.length === 0 && (phone || Math.abs(y1 - y0) <= 2), cant.join(', ') + ' moved ' + (y1 - y0));
     await page.fill('#custom-problem', 'Solve 3x + 5x + 4 = 20'); await tap(page, '#own-use'); await page.waitForSelector('#own-box[data-stage="confirm"]'); await tap(page, '#own-use'); await page.waitForSelector('#own-box[data-form="away"]');
     await typed(page, ['8x + 4 = 20', '8x = 16', 'x = 2']); await page.waitForSelector('#feedback-body .solved-band'); await tap(page, '#next-win');
-    const nx = await hidden(page, ['#own-title', '#custom-problem', '#own-use']), top = await page.evaluate(() => Math.round(document.querySelector('#own-box').getBoundingClientRect().top)), closed = await page.evaluate(() => !document.getElementById('pick-fold').open);
+    const nx = await hidden(page, ['#own-title', '#custom-problem', '#own-use']), closed = await page.evaluate(() => !document.getElementById('pick-fold').open);
+    const [top, left] = await page.evaluate(() => [document.querySelector('#own-box').getBoundingClientRect().top, document.documentElement.scrollHeight - innerHeight - scrollY].map(Math.round));
     // (changed on purpose, step Q12: the card was at the very top with the whole picker over it, out of the window. The picker
     // is one line now, "Pick something else", and it is in the window over the card: 8 px, its 46 px, then the card)
-    ok(N + 'My own problem, "' + S['next-win'] + '": the empty box and its button' + (phone ? ', at the top of the window under the one line of the folded picker' : ''), nx.length === 0 && closed && (!phone || top <= 56), nx.join(', ') + ' the card at ' + top);
+    // (step Q13: no empty sheet is under the box any more, so the page can end before the box is that high: then it stands at its end)
+    ok(N + 'My own problem, "' + S['next-win'] + '": the empty box and its button' + (phone ? ', at the top of the window under the one line of the folded picker' : ''), nx.length === 0 && closed && (!phone || top <= 56 || left < 40), nx.join(', ') + ' the card at ' + top + ', ' + left + ' px of the page left');
     ok(N + 'no page errors', errors.length === 0, errors.join(' | '));
   });
 
-  // ---- 14. "Pick a problem", on "Find the mistake" before anything is practiced: the page moves only when it must
+  // ---- 14. The filled button on "Find the mistake" before anything is practiced (changed on purpose, step Q13: it said "Pick
+  // a problem" and opened the list beside it; now it opens a problem of the skill the page names)
   await part('Find before any practice (en, 1366x768)', async (open) => {
     const { page, ctx } = await newPage(browser, Object.assign({}, SHIPPED, { openCheckup: false, openOnly: false, viewport: LAPTOP })); open.push(ctx);
     await page.waitForSelector('#row-0');
     if (!(await seen(page, '#tab-find'))) { if (!(await seen(page, '#mode-fold-sum'))) await tap(page, '#pick-fold-sum'); if (!(await seen(page, '#tab-find'))) await tap(page, '#mode-fold-sum'); }
     await tap(page, '#tab-find'); await page.waitForSelector('#find-pick-problem'); await still(page);
-    const y0 = await page.evaluate(() => scrollY); await tap(page, '#find-pick-problem'); await page.waitForSelector('#topic-body .problem-btn');
-    const h = await hidden(page, ['#topic-body .problem-btn']), y1 = await page.evaluate(() => scrollY);
-    ok('one look (en, 1366x768): "Pick a problem" on Find the mistake shows the list beside it and leaves the page where it is', h.length === 0 && Math.abs(y1 - y0) <= 2, h.join(', ') + ' moved ' + (y1 - y0));   // (2, not 60: a pinned Check beside the list no longer counts as over it)
+    await tap(page, '#find-pick-problem'); await page.waitForSelector('#line-0', { state: 'visible' }); await still(page);
+    const h = await hidden(page, ['#problem-line', '#line-0', '#btn-check']);
+    ok('one look (en, 1366x768): "' + STR.en['tree-practice'] + '" on Find the mistake opens a problem with the focus on line 1, both in the window with Check', h.length === 0 && await page.evaluate(() => document.activeElement.id === 'line-0'), h.join(', '));
   });
 }
 
@@ -33401,6 +33901,9 @@ async function pickElseChecks(browser) {
     await tap(page, '.find-skill'); await page.waitForSelector('#find-lines, .find-line'); await settle(page); await settle(page);
     const r = await at(page);
     ok(N + 'a round of "Find the mistake" folds the picker too', folded(r, S) && r.card <= top, JSON.stringify(r));
+    // (step Q8: a phone's number column is narrower; the student's lines here have the same one)
+    const nos = await page.evaluate(() => Array.from(document.querySelectorAll('.find-line')).map((l) => { const g = document.createRange(); g.selectNodeContents(l.querySelector('.find-line__no')); const n = g.getBoundingClientRect(), m = l.querySelector('.find-line__node').getBoundingClientRect(), t = l.querySelector('.find-line__text').getBoundingClientRect(); return [n.left, n.right, m.left, m.right, t.left].map((x) => Math.round(x * 10) / 10); }));
+    ok(N + 'every number of the work is whole in the window, clear of its ring, and the ring clear of the line', nos.length > 1 && nos.every((x) => x[0] >= 3 && x[1] <= x[2] - 2 && x[3] <= x[4]), JSON.stringify(nos));
     // the way that is on, pressed again: she goes on with it
     await tap(page, '#pick-fold-sum'); await tap(page, '#tab-find'); await settle(page); await settle(page);
     const g = await at(page);
@@ -33465,7 +33968,8 @@ async function pickElseChecks(browser) {
   const typed = async (page, lines) => { for (let i = 0; i < lines.length; i++) { if (!(await page.$('#line-' + i))) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); } };
   const rg = (page) => page.evaluate(() => {
     const vis = (e) => !!e && e.getClientRects().length > 0 && e.checkVisibility(), $ = (q) => document.querySelector(q), B = (q) => { const e = $(q); if (!vis(e)) return null; const r = e.getBoundingClientRect(); return { l: Math.round(r.left), t: Math.round(r.top), b: Math.round(r.bottom), w: Math.round(r.width) }; };
-    const n = $('#rg-next'), tg = $('#rg-item-toggle'), fb = $('#feedback'), row = $('#btn-check') && $('#btn-check').getClientRects().length ? { b: Math.round(Math.max.apply(null, Array.from($('#btn-check').parentNode.querySelectorAll('.btn')).filter(vis).map((e) => e.getBoundingClientRect().bottom))) } : null;
+    // (step Q8: while a line is written on a phone, Check is in the row over the keyboard; its own row in the page keeps its place)
+    const n = $('#rg-next'), tg = $('#rg-item-toggle'), fb = $('#feedback'), row = $('#btn-check') && $('#btn-check').getClientRects().length ? { b: Math.round(getComputedStyle($('#btn-check')).position === 'fixed' ? $('#btn-check').parentNode.getBoundingClientRect().bottom : Math.max.apply(null, Array.from($('#btn-check').parentNode.querySelectorAll('.btn')).filter(vis).map((e) => e.getBoundingClientRect().bottom))) } : null;
     return { next: n ? { filled: n.classList.contains('btn--primary'), looks: n.className, look: n.hasAttribute('data-look-out'), box: B('#rg-next') } : null, check: B('#btn-check'), row, credit: B('#rg-credit'), words: ($('#rg-credit-msg') || {}).textContent || '', open: tg ? tg.getAttribute('aria-expanded') : null, toggle: B('#rg-item-toggle'), sheet: B('#rg-item-sheet'),
       work: B('#work'), panel: B('#regents'), lines: B('#lines'), inNote: ['#rg-next', '#rg-credit', '#rg-item-toggle', '#rg-item-sheet'].filter((q) => $(q) && fb.contains($(q))), y: Math.round(scrollY), H: innerHeight, focus: document.activeElement ? document.activeElement.id : '', side: document.documentElement.scrollWidth > innerWidth,
       filled: Array.from(document.querySelectorAll('.btn--primary')).filter((e) => vis(e) && e.getBoundingClientRect().bottom > 0 && e.getBoundingClientRect().top < innerHeight).map((e) => e.id) };

@@ -35,7 +35,11 @@
     next: { levels: 4, menuSize: 4, idleSeconds: 45 },
     // K01: Enter and "+ Add a line" give an empty line. `copyLine`: "Copy line n" under the sheet's More copies the line the
     // student was last in (into the empty line under it, or into a new line), fully selected; false takes the item away.
-    sheet: { copyLine: true },
+    // Step Q8: `putBackMs`: how long "Line n removed. Put it back" stays under the lines after a line with something on it
+    // is deleted (the count waits while the focus or the pointer is on it). `lineScale`: a line too long for its box is
+    // drawn at the first of these sizes (times the normal one) that fits, never under `lineMinPx` (a phone zooms the page
+    // into a smaller box); what still does not fit fades out at the edge.
+    sheet: { copyLine: true, putBackMs: 10000, lineScale: [1, 0.9, 0.8], lineMinPx: 16 },
     // step Q2: "More for this problem", the closed box under a finished problem's Next (src/app.js moreRender). Naming the
     // skills and explaining a step are in it from `minLines` lines of finished work up: a one-line solve offers neither.
     more: { minLines: 2 },
@@ -54,7 +58,8 @@
     // the math keyboard: the keys a phone shows first (the rest behind "More keys"); wider than `phoneMaxPx`, every key shows
     // `checkupFirst`: the fewer keys the check-up's final-answer box shows first at every width (the rest behind "More keys");
     // `checkupIneq` (step Q9): the ones it adds on an inequality question, all four signs, so none points at the answer
-    keyboard: { phoneMaxPx: 640, first: ['x', 'x²', '−', '(', ')', '/', '≤', '≥'], checkupFirst: ['x', '−', '/'], checkupIneq: ['<', '>', '≤', '≥'] },
+    // `strip` (step Q8): the one row of keys over a touch screen's keyboard while a line has the focus, Check at its end
+    keyboard: { phoneMaxPx: 640, first: ['x', 'x²', '−', '+', '(', ')', '/', '=', '≤', '≥'], checkupFirst: ['x', '−', '/'], checkupIneq: ['<', '>', '≤', '≥'], strip: ['x', 'x²', '(', ')', '−', '+', '=', '/'] },
     // the AI coach (src/app.js): a hint longer than `hintMaxChars` characters is dropped before the leak guard and the
     // built-in hint shows (scripts/coach-eval-score.js reads the same number); an AI worked example keeps at most
     // `exampleMaxSteps` steps; a student's own words are cut at `ownWordsMaxChars` before they are sent, and the AI's
@@ -105,7 +110,10 @@
       genericMoves: ['undo-add-sub', 'undo-mult-div', 'add-signed', 'multiply-signed', 'simplify-number'],
       notHome: ['found-term-meaning'] },
     which: { sortItems: 10, mixedItems: 4, passSort: 9, unlockAfter: ['lin-combine-first', 'lin-vars-both-sides'],
-      mixedSkills: ['lin-combine-first', 'lin-vars-both-sides', 'lin-distribute'], askMoveBeforeLine1: true },
+      mixedSkills: ['lin-combine-first', 'lin-vars-both-sides', 'lin-distribute'], askMoveBeforeLine1: true,
+      // the two-option reason question is asked only after a pick with one of these verdicts (step Q13: after the recommended
+      // move too it made 29 presses before any solving); [] never asks, ['recommended', 'legal', 'none'] asks every time
+      reasonAfter: ['legal', 'none'] },
     // Data lists (Part 4, item 13; the math engine reads this section, src/engine.js readData / checkData):
     //  - strength: how strong an association is, judged from r: |r| at least `strong` is strong, at least `weak` is
     //    moderate, at least `none` is weak, below `none` there is no association (direction is always judged; strength
@@ -192,6 +200,10 @@
       minLines: 2, tapsBeforeMark: 2, choices: 3, pickTries: 2, sayMinWords: 1, fixTries: 2,
       // the page fills the topic's list of skills a few at a time (each needs the engine): this many skills per turn
       listBatch: 8,
+      // (step Q13) the list opens with the first `listFirst` skills (src/find.js order), the rest behind "More skills", with
+      // the tree's skill search over them when there are at least `searchFrom`; before anything is practiced the page names
+      // one open skill to start with and up to `nameNext` more that have a student's work to look at
+      listFirst: 6, searchFrom: 6, nameNext: 3,
       offer: { statuses: ['working', 'done', 'refresh'], solves: 1 },
       skipKinds: ['classify', 'data-association', 'interpret', 'graph-choose', 'graph-compare'],
       // (Step Q3: combine-numbers, "Got a different total for the plain numbers on one side", is a wide label too: it

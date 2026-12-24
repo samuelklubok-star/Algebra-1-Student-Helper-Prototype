@@ -71,6 +71,9 @@
   --t-rel-xl: 1.6em;
   --t-line-hint: clamp(var(--t-xs), (100vw - 8.75rem) / 11.8, .85em);
   --t-display: clamp(2.2rem, 10vw, 3.2rem);
+  --t-line: var(--t-lg);
+  --t-bar: min(var(--t-sm), 5vw);
+  --t-bar-name: min(var(--t-md), 4.7vw);
   --space-1: .25rem;
   --space-2: .5rem;
   --space-3: .75rem;
@@ -1121,10 +1124,9 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .pr-back__icon { display: inline-grid; flex: none; color: var(--go-ink); }
 .pr-back__icon svg { width: 1rem; height: 1rem; }
 .pr-back__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.is-projector .masthead, .is-projector #class-bar, .is-projector #view-tabs, .is-projector #ss-box, .is-projector #ss-opt,
-.is-projector #rv-slot-top, .is-projector #pick-title, .is-projector #topic-tabs, .is-projector #pick-fold, .is-projector #here,
-.is-projector .foot, .is-projector #teacher, .is-projector #tree-strip { display: none !important; }
-.is-projector #find { font-size: var(--t-rel-xl); --t-xs: calc(.875rem * 1.6); --t-sm: calc(1rem * 1.6); --t-md: calc(1.125rem * 1.6); --t-lg: calc(1.375rem * 1.6); --t-xl: calc(1.875rem * 1.4); --t-problem: calc(1.625rem * 1.6); }
+.is-projector :is(.masthead, .foot), .is-projector #main > :not(#view-practice), .is-projector #view-practice > :not(#topic-body) { display: none !important; }
+.is-projector #find { --pj: max(2rem, min(2.6vw, 4.6vh)); --t-xs: calc(var(--pj) * .65); --t-sm: calc(var(--pj) * .7); --t-md: var(--pj); --t-lg: calc(var(--pj) * 1.1); --t-problem: calc(var(--pj) * 1.25);
+  --gutter: calc(var(--pj) * 2.4); --row: calc(var(--pj) * 1.75); font-size: var(--t-md); }
 .find-skill { min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 0 .3rem; }
 .find-skill__n { color: var(--ok); font-weight: 700; }
 .find-keys .key { min-width: 44px; height: 44px; }
@@ -2368,7 +2370,7 @@ a { color: var(--go-ink); }
   #work.is-solved #feedback-body > .cl-why { border-top: 0; padding-top: 0; }
 }
 @media (prefers-reduced-motion: no-preference) { #work.note-side #feedback-body > :is(.verdict, .coach, .look-box) { animation: note-in var(--dur-quick) var(--ease-out) both; } }
-#work:is(.is-opening, .is-waiting) #btn-check { display: none; }
+#work.is-opening #btn-check { display: none; }
 @media (max-width: 39.99rem) {
   :root { --gutter: 3.75rem; }
   #work { --text-edge: var(--space-4); }
@@ -2379,6 +2381,71 @@ a { color: var(--go-ink); }
   #feedback { margin-inline: var(--space-4); }
   #work.note-under > #feedback { padding: var(--space-3) var(--space-4) var(--space-4); }
   #work.is-solved > #feedback { margin-inline: var(--space-4); }
+}
+.key-strip { position: fixed; inset-inline: 0; bottom: var(--kb, 0px); z-index: 7; box-sizing: border-box; padding: 0 calc(var(--space-3) + var(--strip-end, 0px)) max(0px, env(safe-area-inset-bottom, 0px) - var(--kb, 0px)) var(--space-1); background: var(--sheet); border-top: 1px solid var(--rule-strong); touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+.key-strip[hidden] { display: none; }
+.key-strip__keys { display: flex; max-width: 34rem; margin-inline-start: auto; }
+.key-strip__key { flex: 1 1 0; min-width: 24px; height: 3.25rem; padding: 0 2px; border: 0; background: none; color: var(--ink); cursor: pointer; display: grid; align-items: center; -webkit-tap-highlight-color: transparent; }
+.key-strip__face { display: grid; place-items: center; height: 2.5rem; border-radius: var(--radius-sm); background: color-mix(in srgb, var(--ink) 9%, var(--sheet)); font-family: var(--font-math); font-size: var(--t-md); line-height: 1; font-variant-numeric: tabular-nums; }
+.key-strip__key:active .key-strip__face { background: var(--go-soft); color: var(--go-ink); }
+@media (forced-colors: active) { .key-strip { border-top-color: CanvasText; } .key-strip__face { border: 1px solid ButtonText; } }
+:root.is-strip:not(.is-strip-apart) .page--app #main #view-practice #work > .check-row > #btn-check { position: fixed; inset-inline: auto var(--space-2); bottom: calc(max(var(--kb, 0px), env(safe-area-inset-bottom, 0px)) + .375rem); z-index: 8; width: auto; min-height: 2.5rem; height: 2.5rem; margin: 0; padding: 0 var(--space-3); gap: 0; box-shadow: none; font-size: var(--t-sm); }
+:root.is-strip:not(.is-strip-apart) #btn-check > .check-words { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+:root.is-strip:not(.is-strip-apart) .page--app #main #view-practice #work > .check-row > #btn-check::after { content: attr(data-short); content: attr(data-short) / ''; }
+:root.is-strip:not(.is-strip-apart) #work .check-row::before { content: ''; flex: none; align-self: stretch; width: var(--check-w, 0px); height: var(--check-h, 0px); margin-top: var(--strip-gap, 0px); }
+:root.is-strip-bare #work .check-row::before { display: none !important; }
+@media (max-width: 39.99rem) and (min-height: 30rem) { :root { --strip-gap: var(--space-3); } }
+:root.is-strip .page--app #work > .check-row, :root.is-strip .page--app #work .btn--primary:not(#btn-check) { position: static !important; }
+:root.is-strip .page { padding-bottom: calc(var(--kb, 0px) + var(--strip-h, 0px) + var(--space-3)); }
+:root.is-strip-apart .page--app #main #view-practice #work > .check-row > #btn-check { position: sticky; bottom: calc(var(--kb, 0px) + var(--strip-h, 0px) + var(--space-2)); }
+.page--app .line-input, .page--app .look-line--mirror { --t-line: calc(var(--t-lg) * var(--line-k, 1)); font-size: var(--t-line); }
+.line-probe { font-family: var(--font-math); font-size: var(--t-line); font-variant-numeric: tabular-nums; line-height: 1.5; letter-spacing: .01em; position: fixed; top: 0; left: 0; visibility: hidden; pointer-events: none; width: max-content; max-width: none; padding: 0; white-space: pre; }
+.page--app .line-input:is(.cut-start, .cut-end) { --cut-0: .5rem; --cut-1: calc(100% - var(--line-end, .5rem)); --cut-w: 1.75rem;
+  -webkit-mask-image: linear-gradient(to right, currentColor var(--cut-0), var(--cut-a, currentColor) var(--cut-0), currentColor calc(var(--cut-0) + var(--cut-w)), currentColor calc(var(--cut-1) - var(--cut-w)), var(--cut-z, currentColor) var(--cut-1), currentColor var(--cut-1));
+  mask-image: linear-gradient(to right, currentColor var(--cut-0), var(--cut-a, currentColor) var(--cut-0), currentColor calc(var(--cut-0) + var(--cut-w)), currentColor calc(var(--cut-1) - var(--cut-w)), var(--cut-z, currentColor) var(--cut-1), currentColor var(--cut-1)); }
+.page--app .line-input.cut-start { --cut-a: transparent; }
+.page--app .line-input.cut-end { --cut-z: transparent; }
+@media (max-width: 39.99rem) {
+  :root { --gutter: 3.125rem; }
+  .page--app .row { --gpad: .125rem; }
+  .page--app .gutter { gap: var(--space-1); padding-inline: var(--space-1) .125rem; }
+  #work > .sheet-tools > :is(#btn-add, .sheet-more) { align-self: flex-start; }
+}
+@media (hover: none) {
+  .page--app #lines .row:not(:focus-within) .row-del { opacity: 0; pointer-events: none; }
+  .page--app #lines .row:focus-within .row-del { opacity: 1; z-index: 2; }
+  .page--app #lines .row-del:hover { background: none; }
+}
+@media (hover: none) and (max-width: 39.99rem) {
+  .page--app .line-input, .page--app .look-line--mirror { grid-column: 2 / 5; }
+  .page--app .row:focus-within :is(.line-input, .look-line--mirror) { --line-end: 3rem; padding-inline-end: var(--line-end); }
+}
+#work > .line-back:not(:empty) { position: sticky; bottom: max(var(--pin-foot, 0px), calc(var(--kb, 0px) + var(--strip-h, 0px))); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-3); min-height: var(--row); box-sizing: border-box; margin-inline: 0 !important; padding: var(--space-1) var(--space-4) var(--space-1) calc(var(--gutter) + .5rem); background: var(--sheet); border-bottom: 1px solid var(--rule); color: var(--ink-2); font-size: var(--t-bar); }
+.line-back .btn { padding-inline: var(--space-2); margin-inline: calc(-1 * var(--space-2)); font-size: inherit; }
+@media (max-width: 39.99rem) and (min-height: 30rem) { :root:not(.is-strip) #work > .line-back:not(:empty) { bottom: 4.75rem; } }
+@media (max-width: 30rem) {
+  :root:not(.is-core) .page--app .masthead { flex-wrap: wrap; gap: 0 var(--space-1); }
+  :root:not(.is-core) .page--app .masthead__tools { display: contents; }
+  :root:not(.is-core) .page--app .masthead h1 { order: 1; flex: 1 1 0; min-width: 0; font-size: var(--t-bar-name); line-height: 1.2; text-wrap: balance; }
+  :root:not(.is-core) .page--app .masthead .lang-btn { flex: none; font-size: var(--t-bar); white-space: nowrap; }
+  :root:not(.is-core) .page--app .masthead #lang-toggle { order: 2; }
+  :root:not(.is-core) .page--app .masthead #display-toggle { order: 3; margin-inline-end: calc(-1 * var(--space-2)); }
+  :root:not(.is-core) .page--app .masthead::before { content: ''; order: 4; flex: 0 0 100%; height: 0; }
+  :root:not(.is-core) .page--app .masthead .views { order: 5; flex: 1000 1 0; min-width: min-content; max-width: max-content; margin: var(--space-1) 0 0; }
+  :root:not(.is-core) .page--app .masthead .view-tab { font-size: var(--t-bar); padding-inline: min(var(--space-4), 3vw); line-height: 1.1; white-space: normal; hyphens: none; overflow-wrap: normal; word-break: normal; flex: 0 1 auto; }
+  :root:not(.is-core) .page--app .masthead .view-tab > span { hyphens: none; overflow-wrap: normal; }
+  :root:not(.is-core) .page--app .masthead #code-toggle { order: 6; flex: 1 1 0; min-width: min-content; max-width: max-content; margin: var(--space-1) calc(-1 * var(--space-2)) 0 auto; line-height: 1.1; white-space: normal; text-align: end; }
+  :root:not(.is-core) .page--app .masthead #code-toggle[hidden] { display: inline-flex; visibility: hidden; }
+  :root:not(.is-core) .page--app.is-opening .masthead #code-toggle { display: none; }
+  :root:not(.is-core) .page--app .masthead::after { content: ''; order: 7; flex: 0 0 100%; height: 0; }
+  :root:not(.is-core) .page--app .masthead #class-toggle { order: 8; margin-inline-start: calc(-1 * var(--space-2)); }
+  :root:not(.is-core) .page--app .masthead #ai-pill { order: 9; }
+  :root[data-text="xl"] .page--app .display-btn__icon { display: none; }
+  :root[data-text="xl"]:not(.is-core) .page--app .masthead .view-tab:lang(es) { width: min-content; }
+}
+@media (max-width: 26.25rem) {
+  :root:not(.is-core) .page--app .masthead .view-tab:lang(es) { width: min-content; }
+  :root:not(.is-core) .page--app .masthead .display-btn__icon { display: none; }
 }
 .page--app .ladder-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: 0; }
 .page--app .ladder-words { font-size: var(--t-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
@@ -2751,7 +2818,6 @@ a { color: var(--go-ink); }
 :root:has(#view-practice[data-way]:not([hidden])), :root:has(#view-practice[data-way]:not([hidden])) body { overflow-anchor: none; }
 @media (max-width: 39.99rem) {
   .page--app .mode { --text-edge: var(--space-4); --end-edge: var(--space-4); margin-inline: -16px; border-inline: 0; border-radius: 0; box-shadow: none; padding-bottom: var(--space-4); }
-  .page--app .find-line__gut { gap: var(--space-2); padding-inline: var(--space-1); }
 }
 #view-practice[data-way]:has(> #work:not([hidden])) > #topic-body > .mode, #view-practice[data-way]:has(> #work:not([hidden])) > #regents { border-bottom: 0; border-end-start-radius: 0; border-end-end-radius: 0; box-shadow: none; padding-bottom: var(--space-4); }
 #view-practice[data-way]:has(> #work:not([hidden])) > :is(#topic-body, #regents:not([hidden])) { margin-bottom: calc(-1 * var(--gap-2)); }
@@ -2764,6 +2830,7 @@ a { color: var(--go-ink); }
 .page--app .mode__title { margin: 0; min-width: 0; font-size: var(--t-xl); overflow-wrap: break-word; text-wrap: balance; }
 .page--app .mode__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); min-width: 0; }
 .page--app .mode__bar > .trail { flex: none; }
+.page--app .which-look { margin-top: var(--space-5); padding-top: var(--space-4); border-top: 1px solid var(--rule); }
 .page--app .mode__head--links { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-4); }
 .page--app .mode__head--links > .mode__title { grid-row: 2; grid-column: 1 / -1; }
 .page--app .mode__links { grid-row: 1; grid-column: 2; display: flex; flex-wrap: wrap; justify-content: flex-end; column-gap: var(--space-5); margin-block: -.75rem; }
@@ -2862,8 +2929,12 @@ a { color: var(--go-ink); }
 .page--app button.find-line:focus-visible { outline: 0; background: var(--go-soft); }
 .page--app button.find-line:focus-visible .find-line__node { outline: 3px solid var(--focus); outline-offset: 2px; }
 .page--app .find-line__gut { display: grid; grid-template-columns: minmax(0, 1fr) 1.625rem; align-items: center; justify-items: end; gap: var(--space-3); padding-inline: var(--space-2); }
+@media (max-width: 39.99rem) {
+  .page--app .find-line__gut { gap: var(--space-1); padding-inline: var(--space-1) .125rem; }
+}
 .page--app .find-line__no { font-size: var(--t-xs); font-weight: 700; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .page--app .find-line__node { display: grid; place-items: center; box-sizing: border-box; width: 1.625rem; height: 1.625rem; border-radius: 50%; }
+.page--app .find-line__node .ico { display: grid; }
 .page--app .find-line__node svg { width: 1rem; height: 1rem; stroke-width: 3; }
 .page--app button.find-line .find-line__node { border: 2px solid var(--rule-strong); background: var(--sheet); }
 .page--app .find-line[data-mark="checks-out"] .find-line__node { border: 0; background: var(--ok); color: var(--on-celebrate); }
@@ -2884,6 +2955,13 @@ a { color: var(--go-ink); }
 .page--app .find-xp { margin: calc(-1 * var(--space-1)) 0 0; display: flex; align-items: center; gap: var(--space-1); font-size: var(--t-sm); font-weight: 700; color: var(--ok); }
 .page--app .find-xp svg { width: 1.125rem; height: 1.125rem; }
 .page--app .find-skills { max-width: 40rem; }
+.page--app .find-rest:not([hidden]), .page--app .find-groups:not([hidden]) { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.page--app .find-rest > .field-note:empty { display: none; }
+.page--app .find-group { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.page--app .find-group__name { margin: 0; font-family: var(--font-body); font-size: var(--t-sm); font-weight: 700; line-height: 1.3; letter-spacing: 0; color: var(--ink-2); }
+.page--app .find-search { display: flex; flex-direction: column; gap: var(--space-1); max-width: 40rem; }
+.page--app .find-search label { font-size: var(--t-sm); font-weight: 700; }
+.page--app .find-search input { width: 100%; box-sizing: border-box; min-height: 44px; }
 .page--app .find-side { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); gap: var(--space-3); max-width: 40rem; }
 .page--app .find-side__col { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; padding: var(--space-3) var(--space-4); border: 2px solid var(--ok); border-radius: var(--radius); background: var(--ok-soft); }
 .page--app .find-side__col--slip { border-color: var(--mark); background: var(--warn-soft); }
@@ -2892,14 +2970,26 @@ a { color: var(--go-ink); }
 .page--app .find-side__title { font-size: var(--t-xs); font-weight: 700; color: var(--ink-2); }
 .page--app .find-side__line { font-family: var(--font-math); font-size: var(--t-lg); font-weight: 600; font-variant-numeric: tabular-nums; }
 .page--app :is(.find-line__text, .find-side__line) .math-run { display: inline-block; max-width: 100%; white-space: normal; }
-.page--app .find-side__move, .page--app .find-side__what { font-size: var(--t-xs); color: var(--ink-2); }
+.page--app .find-side__what { font-size: var(--t-xs); color: var(--ink-2); }
 .page--app .find-picture { margin: 0; max-width: 40rem; }
 .page--app .find-keys { max-width: 40rem; }
 .page--app .find-keys :is(.key, .keys-toggle) { height: 44px; }
 .page--app .find-keys .key { min-width: 44px; }
 .is-projector #view-practice > * { margin-inline-end: 0; }
-.is-projector .mode :is(.choices, .mode-note, .mode__box, .find-side, .mode__q, .field-note) { max-width: none; }
-.is-projector #pick-panel { padding: 0; border: 0; background: none; box-shadow: none; min-height: 0; margin: 0; }
+.is-projector .page--app { max-width: none; --page-col: 100vw; }
+.is-projector .page--app #find :is(.choices, .mode-note, .mode__box, .find-side, .find-picture, .find-keys, .mode__lede, .mode__q, .field-note, .story) { max-width: none; }
+.is-projector .page--app #find :is(.mode__name, .speak, .find-xp) { display: none; }
+.is-projector .page--app #find .mode__title { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.is-projector .page--app #find { position: relative; }
+.is-projector .page--app #find > .mode__head { position: absolute; inset-block-start: var(--space-2); inset-inline-end: var(--space-3); }
+.is-projector .page--app #find > .mode__problem { padding-inline-end: 17rem; }
+.is-projector .page--app #find :is(.find-proj, .mode__acts > .btn--quiet) { --t-sm: 1rem; font-size: var(--t-sm); }
+.is-projector .page--app #find .find-line__gut { grid-template-columns: minmax(0, 1fr) calc(var(--pj) * .85); }
+.is-projector .page--app #find :is(.find-line__node, .mode-note__icon) { width: calc(var(--pj) * .85); height: calc(var(--pj) * .85); }
+.is-projector .page--app #find :is(.find-line__node, .mode-note__icon, .choice__icon) svg { width: calc(var(--pj) * .55); height: calc(var(--pj) * .55); }
+.is-projector .page--app #find .mode-note { align-items: center; }
+.is-projector .page--app #find .find-picture svg { zoom: 1.7; }
+@media (max-width: 47.99rem) { .is-projector .page--app #find > .mode__head { position: static; } .is-projector .page--app #find > .mode__problem { padding-inline-end: 0; } }
 @container app (max-width: 39.99rem) { .page--app .find-line__mark { grid-column: 2; justify-self: start; margin: 0 .5rem var(--space-2); } }
 @media (forced-colors: active) {
   .page--app .find-line__node { border: 2px solid CanvasText !important; background: Canvas !important; color: CanvasText !important; }
@@ -2934,6 +3024,7 @@ a { color: var(--go-ink); }
 .page--app .which-pick > * { margin: 0; }
 .page--app .which-pick > .field-note { margin-top: calc(-1 * var(--space-2)); color: var(--ink-2); }
 .page--app .which-picked { font-size: var(--t-md); font-weight: 700; }
+#work.is-solved .which-fb__go { display: none; }
 .tree-which ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem 1rem; }
 @media (forced-colors: active) { .page--app .which-need__mark { border: 2px solid CanvasText; background: Canvas; color: CanvasText; } .tree-which { border-color: CanvasText; } }
 .page--app .rg-body { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
@@ -3008,7 +3099,7 @@ a { color: var(--go-ink); }
 .page--app .path :is(.path-stage-intro, .path-msg, .path-watch__title) { margin: 0; }
 #work:not(.note-side, .note-under) > #feedback { margin-inline-start: var(--text-edge); }
 @media (min-width: 40rem) and (min-height: 30rem) {
-  .page--app #main #view-practice[data-way] > #work:not(.is-warm, .is-asking, .is-solved, .is-waiting) > .check-row { position: sticky; bottom: 0; z-index: 6; margin-inline: 0; padding: var(--space-3) var(--space-5) var(--space-3) var(--text-edge); background: var(--sheet); border-top: 1px solid transparent; }
+  .page--app #main #view-practice[data-way] > #work:not(.is-warm, .is-asking, .is-solved) > .check-row { position: sticky; bottom: 0; z-index: 6; margin-inline: 0; padding: var(--space-3) var(--space-5) var(--space-3) var(--text-edge); background: var(--sheet); border-top: 1px solid transparent; }
   .page--app #main #view-practice[data-way] > #work.is-pinned > .check-row { border-top-color: var(--rule); }
   #view-practice[data-way] > #work > .check-row > .check-hint { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
   :root:has(.page--app #view-practice[data-way]:not([hidden]) > #work:not([hidden])) { scroll-padding-bottom: max(5.5rem, var(--pin-foot, 0px)); }
@@ -17788,7 +17879,8 @@ html { scrollbar-gutter: stable; }
     'btn-sample-undo': 'Bring back my lines', 'sample-undo-note': 'The sample took the place of your lines.', 'btn-add': '+ Add a line',
     'photo-label': 'Take or upload a photo of your work', 'btn-read': 'Read my work', 'btn-stop': 'Stop', 'btn-undo': 'Undo',
     'photo-alt': 'Your photo', 'photo-privacy': 'Use practice work only. Leave names and personal details out of the photo.',
-    'btn-check': 'Check my work', 'check-hint': 'Press Enter for a new line.', 'check-hint-key': 'Ctrl+Enter checks your work.',   // Step Q7
+    'btn-check': 'Check my work', 'btn-check-short': 'Check', 'line-gone': 'Line {n} removed.', 'line-back': 'Put it back',   // Step Q8
+    'check-hint': 'Press Enter for a new line.', 'check-hint-key': 'Ctrl+Enter checks your work.',   // Step Q7
     'how-keys': 'On a keyboard, Enter makes a new line and Ctrl+Enter checks your work. To take a line away, clear it, then press Backspace.',
     'fold-picture': 'Picture of line {n}', 'fold-picture-problem': 'Picture of the problem', 'quote-problem': 'Problem', 'note-after': 'look here next', 'ex-here': 'Look at this step',
     'how-summary': 'How it works',
@@ -18280,7 +18372,7 @@ html { scrollbar-gutter: stable; }
     'branch-quadratics': 'Quadratics', 'branch-statistics': 'Data and statistics',
     'custom-placeholder': 'Like: Solve 3x − 7 = 11', 'custom-use': 'Use this problem',
     'custom-note': 'Start with Solve, Simplify, or Factor. One variable, like x, or a system like: Solve the system: y = 2x + 1 and x + y = 7.',
-    'story-verb': 'Word problem', 'type-own': 'Type your own problem above.',
+    'story-verb': 'Word problem',
     'sample-a': 'Sample work with one slip on purpose.',
     'verb-solve': 'Solve', 'verb-simplify': 'Simplify', 'verb-factor': 'Factor', 'verb-expand': 'Expand', 'verb-multiply': 'Multiply', 'verb-combine': 'Combine like terms', 'verb-combine-in': 'Combine like terms in',
     'verb-subtract': 'Subtract', 'subtract-from': ' from ',
@@ -19015,11 +19107,13 @@ html { scrollbar-gutter: stable; }
     'wm-locked-lead': 'This opens after you solve one problem of each kind below.',
     'wm-locked-tree': 'It opens once “{skill}” is open on your skill tree too.',
     'wm-need-yes': 'Solved', 'wm-need-no': 'Not solved yet', 'wm-need-try': 'Try one', 'wm-need-try-aria': 'Try a problem: {name}',
-    'wm-intro': 'Before you solve, pick the first move for each equation. You can change your pick after you see the reason.',
+    'wm-intro': 'Pick the first move for each equation before you solve. You can change your pick.',
     'wm-bin-distribute': 'Distribute first',
     'wm-bin-combine': 'Combine like terms first, on one side',
     'wm-bin-both-sides': 'Same thing to both sides first',
     'wm-eq': 'Equation {n}', 'wm-nav-prev': 'Previous', 'wm-nav-next': 'Next', 'wm-nav-count': 'Equation {n} of {k}',
+    // step Q13: the filled way on under a pick; on the last equation to be sorted it opens the sort's end
+    'wm-next-eq': 'Next equation', 'wm-finish': 'Finish the sort',
     'wm-fb-rec': 'Your pick works, and it leaves the fewest terms to carry.',
     'wm-fb-legal': 'That move is allowed, and it is not the one with the fewest terms.',
     'wm-nudge-combine': 'Look for two terms of the same kind on one side.',
@@ -19040,7 +19134,6 @@ html { scrollbar-gutter: stable; }
     'wm-mixed-btn': 'Mixed practice',
     'wm-mixed-title': 'Mixed practice: equation {n} of {k}',
     'wm-mixed-intro': 'Pick the first move, then solve it on the sheet.',
-    'wm-pick-title': 'Which move comes first?',
     'wm-picked': 'Your pick: {move}.',
     'wm-sheet-open': 'Now write your first line.',
     // the end of a mixed set says what the student did, never more (step R8's review)
@@ -19062,8 +19155,13 @@ html { scrollbar-gutter: stable; }
     'find-btn': 'Find the mistake',
     'find-lede': 'Look at a student’s work and find the first slip.',
     'find-pick-skill': 'Pick a skill you have practiced.',
-    'find-looking': 'Looking for the skills you have practiced…',
-    'find-none-yet': 'Find the mistake opens after you practice a skill. Solve one problem first, then come back.',
+    'find-pick-any': 'Pick a skill.',
+    'find-looking': 'Getting the list ready…',
+    'find-none-yet': 'Find the mistake opens after you practice a skill. A good one to start with: {skill}.',
+    'find-none-more': 'Practice these and they open here too: {skills}.',
+    'find-none-any': 'Find the mistake opens after you practice a skill. Solve one problem first, then come back.',
+    'find-more': 'More skills', 'find-less': 'Fewer skills',
+    'find-search-none': 'No skill here matches that. Try a shorter word.',
     'find-tree-wait': 'Solve one problem of this skill first. Then you can find the slip in a student’s work.',
     'find-intro': 'Here is a student’s work.',
     'find-line': 'Line {n}: {line}',
@@ -19082,8 +19180,8 @@ html { scrollbar-gutter: stable; }
     'find-pick-again': 'Look at line {n} again. Which choice matches what changed?',
     'find-pick-shown': 'Here is what happened on line {n}. The choice that matches is marked.',
     'find-step-3': 'What should line {n} have done?',
-    'find-say-note': 'Say it in your own words. Your words stay on this page.',
-    'find-say-btn': 'Go on',
+    'find-say-note': 'A few words are enough. Nobody grades them, and they stay on this page.',
+    'find-say-btn': 'Go on', 'find-say-skip': 'Skip this step',
     'find-say-more': 'Write a few words about line {n} first.',
     'find-say-kept': 'Thanks. Now fix line {n}.',
     'find-said-label': 'Your words:',
@@ -19097,7 +19195,6 @@ html { scrollbar-gutter: stable; }
     'find-fix-same': 'That says the same as {p}. Write what line {n} should be.',
     'find-fix-side': 'That is side work. Write the whole line {n}.',
     'find-fix-unread': 'The checker can’t read that yet. Try writing line {n} another way.',
-    'find-fix-shown': 'Here are line {n} as written and line {n} fixed, side by side.',
     'find-step-5': 'Line {n}, side by side',
     'find-side-slip': 'Line {n} as written',
     'find-side-fixed': 'Line {n} fixed',
@@ -19433,6 +19530,8 @@ html { scrollbar-gutter: stable; }
     'own-photo-ready': 'Photo ready. Press Read my problem.',
     'own-photo-reading': 'Reading your problem. This can take 10 to 30 seconds…',
     'own-photo-unsure': 'I couldn’t read the problem for sure. Please type it in the box.',
+    // step Q13: a photo of the whole page, with the steps box open
+    'own-photo-steps': 'Check that each step matches your paper.', 'own-photo-hard': 'Check that each step matches your paper. Hard to read: {lines}.',
     // Part 3, extension 1: a problem with no letter to solve for ("Write an inequality: …", a story's hidden target)
     'done-write': 'Your line says just what the problem asks, so you’re done.',
     // Part 3, extension 2: expressions from words
@@ -19640,7 +19739,8 @@ html { scrollbar-gutter: stable; }
     'btn-sample-undo': 'Recuperar mis líneas', 'sample-undo-note': 'El ejemplo tomó el lugar de tus líneas.', 'btn-add': '+ Agregar una línea',
     'photo-label': 'Toma o sube una foto de tu trabajo', 'btn-read': 'Leer mi trabajo', 'btn-stop': 'Parar', 'btn-undo': 'Deshacer',
     'photo-alt': 'Tu foto', 'photo-privacy': 'Usa solo trabajo de práctica. No pongas nombres ni datos personales en la foto.',
-    'btn-check': 'Revisar mi trabajo', 'check-hint': 'Presiona Enter para una línea nueva.',
+    'btn-check': 'Revisar mi trabajo', 'btn-check-short': 'Revisar', 'line-gone': 'Línea {n} borrada.', 'line-back': 'Recuperarla',   // Step Q8
+    'check-hint': 'Presiona Enter para una línea nueva.',
     'how-summary': 'Cómo funciona',
     'how-1a': 'El revisor de matemáticas decide qué está bien.', 'how-1b': 'Compara cada línea con el problema con cálculos exactos: las ecuaciones y desigualdades deben tener las mismas soluciones, y las expresiones deben tener el mismo valor para cada x. Funciona en tu navegador y no usa IA.',
     'how-2a': 'La IA solo ayuda con palabras e imágenes.', 'how-2b': 'Cuando el tutor de IA está activo, Claude lee fotos de trabajo escrito a mano y escribe las preguntas de pista. Cada pista se revisa antes de que la veas, y se bloquea si da la respuesta. Los ejemplos escritos por la IA se revisan paso a paso.',
@@ -20093,7 +20193,7 @@ html { scrollbar-gutter: stable; }
     'branch-quadratics': 'Cuadráticas', 'branch-statistics': 'Datos y estadística',
     'custom-placeholder': 'Resuelve 3x − 7 = 11', 'custom-use': 'Usar este problema',
     'custom-note': 'Empieza con Resuelve, Simplifica o Factoriza. Una variable, como x, o un sistema como: Resuelve el sistema: y = 2x + 1, x + y = 7.',
-    'story-verb': 'Problema verbal', 'type-own': 'Escribe tu propio problema arriba.',
+    'story-verb': 'Problema verbal',
     'sample-a': 'Trabajo de muestra con un desliz a propósito.',
     'verb-solve': 'Resuelve', 'verb-simplify': 'Simplifica', 'verb-factor': 'Factoriza', 'verb-expand': 'Desarrolla', 'verb-multiply': 'Multiplica', 'verb-combine': 'Combina los términos semejantes', 'verb-combine-in': 'Combina los términos semejantes en',
     'verb-subtract': 'Resta', 'subtract-from': ' de ',
@@ -20945,11 +21045,12 @@ html { scrollbar-gutter: stable; }
     'wm-locked-lead': 'Esto se abre cuando resuelvas un problema de cada tipo de abajo.',
     'wm-locked-tree': 'Se abre cuando «{skill}» también esté abierta en tu árbol.',
     'wm-need-yes': 'Resuelto', 'wm-need-no': 'Sin resolver todavía', 'wm-need-try': 'Probar uno', 'wm-need-try-aria': 'Probar un problema: {name}',
-    'wm-intro': 'Antes de resolver, elige el primer movimiento para cada ecuación. Puedes cambiar tu elección después de ver la razón.',
+    'wm-intro': 'Elige el primer movimiento de cada ecuación antes de resolver. Puedes cambiar tu elección.',
     'wm-bin-distribute': 'Distribuir primero',
     'wm-bin-combine': 'Juntar términos semejantes primero, en un lado',
     'wm-bin-both-sides': 'Lo mismo en los dos lados primero',
     'wm-eq': 'Ecuación {n}', 'wm-nav-prev': 'Anterior', 'wm-nav-next': 'Siguiente', 'wm-nav-count': 'Ecuación {n} de {k}',
+    'wm-next-eq': 'Siguiente ecuación', 'wm-finish': 'Terminar la clasificación',
     'wm-fb-rec': 'Tu elección funciona, y es la que deja menos términos.',
     'wm-fb-legal': 'Ese movimiento se permite, y no es el que deja menos términos.',
     'wm-nudge-combine': 'Busca dos términos del mismo tipo en un lado.',
@@ -20970,7 +21071,6 @@ html { scrollbar-gutter: stable; }
     'wm-mixed-btn': 'Práctica mixta',
     'wm-mixed-title': 'Práctica mixta: ecuación {n} de {k}',
     'wm-mixed-intro': 'Elige el primer movimiento y luego resuélvela en la hoja.',
-    'wm-pick-title': '¿Qué movimiento va primero?',
     'wm-picked': 'Tu elección: {move}.',
     'wm-sheet-open': 'Ahora escribe tu primera línea.',
     'wm-closing': 'Elegiste un primer movimiento para cada ecuación y las resolviste.',
@@ -20988,8 +21088,13 @@ html { scrollbar-gutter: stable; }
     'find-btn': 'Encuentra el desliz',
     'find-lede': 'Mira el trabajo de un estudiante y encuentra el primer desliz.',
     'find-pick-skill': 'Elige una habilidad que ya practicaste.',
-    'find-looking': 'Buscando las habilidades que ya practicaste…',
-    'find-none-yet': 'Encuentra el desliz se abre después de practicar una habilidad. Resuelve un problema primero y luego vuelve.',
+    'find-pick-any': 'Elige una habilidad.',
+    'find-looking': 'Preparando la lista…',
+    'find-none-yet': 'Encuentra el desliz se abre después de practicar una habilidad. Una buena para empezar: {skill}.',
+    'find-none-more': 'Practica estas y también se abren aquí: {skills}.',
+    'find-none-any': 'Encuentra el desliz se abre después de practicar una habilidad. Resuelve un problema primero y luego vuelve.',
+    'find-more': 'Más habilidades', 'find-less': 'Menos habilidades',
+    'find-search-none': 'Ninguna habilidad de aquí coincide. Intenta una palabra más corta.',
     'find-tree-wait': 'Primero resuelve un problema de esta habilidad. Después podrás encontrar el desliz en el trabajo de un estudiante.',
     'find-intro': 'Este es el trabajo de un estudiante.',
     'find-line': 'Línea {n}: {line}',
@@ -21008,8 +21113,8 @@ html { scrollbar-gutter: stable; }
     'find-pick-again': 'Mira la línea {n} otra vez. ¿Qué opción coincide con lo que cambió?',
     'find-pick-shown': 'Esto fue lo que pasó en la línea {n}. La opción que coincide está marcada.',
     'find-step-3': '¿Qué debió hacer la línea {n}?',
-    'find-say-note': 'Dilo con tus propias palabras. Tus palabras se quedan en esta página.',
-    'find-say-btn': 'Seguir',
+    'find-say-note': 'Bastan unas pocas palabras. Nadie las califica y se quedan en esta página.',
+    'find-say-btn': 'Seguir', 'find-say-skip': 'Saltar este paso',
     'find-say-more': 'Primero escribe unas palabras sobre la línea {n}.',
     'find-say-kept': 'Gracias. Ahora corrige la línea {n}.',
     'find-said-label': 'Tus palabras:',
@@ -21023,7 +21128,6 @@ html { scrollbar-gutter: stable; }
     'find-fix-same': 'Eso dice lo mismo que {p}. Escribe lo que debe decir la línea {n}.',
     'find-fix-side': 'Eso es un cálculo aparte. Escribe la línea {n} completa.',
     'find-fix-unread': 'El revisor todavía no puede leer eso. Intenta escribir la línea {n} de otra forma.',
-    'find-fix-shown': 'Aquí están la línea {n} como se escribió y la línea {n} corregida, lado a lado.',
     'find-step-5': 'La línea {n}, lado a lado',
     'find-side-slip': 'La línea {n} como se escribió',
     'find-side-fixed': 'La línea {n} corregida',
@@ -21311,6 +21415,7 @@ html { scrollbar-gutter: stable; }
     'own-photo-ready': 'La foto está lista. Presiona Leer mi problema.',
     'own-photo-reading': 'Leyendo tu problema. Esto puede tardar de 10 a 30 segundos…',
     'own-photo-unsure': 'No pude leer bien el problema. Escríbelo en el cuadro, por favor.',
+    'own-photo-steps': 'Revisa que cada paso sea igual a tu hoja.', 'own-photo-hard': 'Revisa que cada paso sea igual a tu hoja. Difícil de leer: {lines}.',
 
     // {n} = the wrong line, {p} = the line before it ("la línea 2", "el problema")
     mistakes: {

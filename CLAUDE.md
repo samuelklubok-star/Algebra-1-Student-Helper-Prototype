@@ -563,8 +563,8 @@ this one describes the layout at more length, file by file. If they disagree, th
   calls `modeTurn()`: for `diagnostic.quick.pressGuardMs` after a step changes, nothing on the page takes the pointer
   (`html.is-turning`: the footer's folds and the text boxes too), so a double press never answers the step it opened. A new step that
   does not land has to call `modeTurn()` itself. `rgWayPlace` moves a Regents question's credit and "Next question" (one
-  block) under the green band after a solve; `ownWaitSync` keeps Check my work away on My own problem until there is
-  something to check. A session's Start stays outlined while a way has the tab (`checkLook`). The review's rules: an end says only what the student did (`src/which.js` `tally`,
+  block) under the green band after a solve; `ownNoSheet()` keeps the whole sheet, its tools and Check away on My own
+  problem until a problem is in use (step Q13). A session's Start stays outlined while a way has the tab (`checkLook`). The review's rules: an end says only what the student did (`src/which.js` `tally`,
   `mixedLeft`; the green closing words only when every equation was picked and solved); one "Next problem", after a solve,
   and "Skip this problem" (`.mode__skip`) before it; My own problem's form is away behind "Change the problem" once a problem
   is in use (`#own-form`, `ownChange`, `ownKeep`), its steps box behind `#own-steps`; Find the mistake's keys wait behind
@@ -572,6 +572,29 @@ this one describes the layout at more length, file by file. If they disagree, th
   `patchCheckPress` (`test/e2e.js`). `E2E_ONLY=frame-press` reads the page right after each press in all six modes (a part
   alone: `E2E_PART="Like terms"`). `E2E_ONLY=frame` walks every
   way with no opt-out; `find-…`, `which-…`, `regents-…`, `own-…`, `path-…` and `ask-…` of `scripts/design-shots.js`.
+- Step Q13, Find the mistake, "Which move comes first?" and My own problem (`docs/quality-audit.md` teacher-persona-2 and
+  -3, other-modes-6, -7, -8, -11). **Ways in:** `fmGiven(id)` is true for a skill of a teacher's link that chooses problems
+  (`?skill=`, `?standard=`, `?set=`, `?find=`) and, with the teacher view on, for every skill; `src/find.js`
+  `offered(status, solves, { given })` then opens its rounds while it is locked. Nothing else does. `?find=<skill>`
+  (`src/links.js` kind `find`, the last kind when a link has several; `linkFindOn()`) opens the page on a round at once, with no check-up
+  (`diagnostic.openSkip`); a skill with no round gives the usual `#link-none` line. `#link-copy-find` in the teacher view
+  copies one, the Teacher app's link maker has the kind "Find the mistake, on one skill" (`#lk-find`), and no address the app
+  writes holds `teacher=1`. Opening the topic keeps the teacher view on; the next problem turns it off as always.
+  **The list:** `find.listFirst` (6) skills in `FM.order`'s order (the link's, practiced this visit, working on it, ready
+  for a refresh, done), the rest by region behind "More skills" (`#find-more`, `FMS.listOpen`) with the tree's search from
+  `find.searchFrom` skills on (`FMS.listTyped`, memory only); with none offered it names one open skill that has rounds
+  and `find.nameNext` more. **The round:** `#find-msg` stands right under `#find-step` when it is about the question on
+  screen, over it when it is about the step just done (`FM_GOOD`); `#find-say-skip` passes the own-words step
+  (event `skip`; the tutor row says "skipped"); the end names the move once (`#find-move`). **Projector:**
+  `.is-projector` in `src/style.css` takes away everything beside `#find` by where it stands and sets every size from
+  `--pj` (2rem at least). **Which move:** `#wm-go-<item>` ("Next equation", the next one not sorted; "Finish the sort"
+  after the tenth opens the end, `WMS.ended`), filled when the pick works and outlined after "Not this one";
+  `which.reasonAfter` (`['legal', 'none']`) asks the reason only after a pick that is not the recommended one (`askReason`).
+  **My own problem:** until a problem is in use there is one text box and one filled button (`#own-use`), the can't-read
+  note right under the row, and `#own-steps` a quiet button. With the steps box open (`ownWhole()`) the form's photo is of
+  the whole page: `transcribePrompt(true)` reads it, the problem waits as "Is this your problem?", the steps go in
+  `#own-work` after what is typed there, and `#own-work-note` asks to check them (`ownStepsSay` names the hard ones). Checks: `E2E_ONLY=find` (part G), `own`, `links`, `small`
+  (the projector's font sizes) and the "Which move" section of the whole run.
 - Step Q1, no dead ends in the first ten minutes (`docs/quality-audit.md` states-feedback-1, first-run-3, first-run-10,
   states-feedback-6, other-modes-3, other-modes-9, student-persona-12; all in `src/app.js` unless said). Rules: Next
   always goes somewhere, Check never writes a line for the student, and the focus is where the next key press belongs.
@@ -761,6 +784,28 @@ this one describes the layout at more length, file by file. If they disagree, th
   (5) `AI.json` gives every coach request a time limit of the page's own (`ai.waitMs`, by task; `aiTimed`); past it the
   caller gets `{ code: 'timeout' }`, the fallback that was there. Stop still answers at once.
   Tested by `E2E_ONLY=inview`, `test/brief.js` (the "Q7" checks) and `test/examples.js`.
+- Step Q8, typing and checking on a phone (`docs/quality-audit.md` practice-phone-2, -3, -5, -10, -12, help-8,
+  robustness-9). The styles are the "step Q8" block of `src/style.css`.
+  (1) The key strip (`STRIP`, `stripInit`, `stripSync`, `stripPlace`, `stripKeep` in `src/app.js`, after
+  `insertAtCaret`): while a line of the sheet has the focus on a touch screen (`pointer: coarse`), `#key-strip` (the keys
+  of `keyboard.strip` in `src/steps-config.js`) is fixed over the keyboard and `#btn-check` stands at its end. It is the
+  same button, moved by CSS alone (`:root.is-strip`), so the order in the page and for Tab stays; its place in the sheet
+  is kept. `--kb` is the part of the window the keyboard covers, read from `window.visualViewport`. The keys are no Tab
+  stops and never take the focus. `footCover()` answers for the strip while it is there, so every landing leaves room for
+  it: there is one pin, not two. `is-strip-apart` is for a browser that keeps a fixed box inside `#main` (Check stays
+  pinned over the strip). A press on Check takes the strip away first, then checks. On a session's last question
+  `sureIntoView()` then brings the picks and Check into the window. `enterkeyhint` is on every one-line box: what Enter does there.
+  (2) Lines: `lineFit()` sets a row's `--line-k` from `sheet.lineScale` (never under `sheet.lineMinPx`; the marked copy
+  takes it too), `lineCut()` sets `cut-start` / `cut-end`, which fade the edge the words go past.
+  (3) Delete: `lineGone` / `lineGoneShow` / `lineBack` offer "Line n removed. Put it back" in `#line-back` for
+  `sheet.putBackMs` (it waits while the focus or the pointer is on it; not for an empty line). Memory only; a Check, a
+  new problem, another delete or the other language ends it.
+  (4) The header at 480 px and narrower has fixed places, so "Your code" moves nothing. `server/index.js` `classesPage`
+  puts `<meta name="stepcheck-classes" content="on">` in the page's head when class totals are on, and
+  `initClasses` reads it, so "Join a class" is there from the start. While the page loads its title is in the page's
+  language (`titleIn` in `src/boot.js`). Look at the bar with the real fonts (`dist/school/fonts`): the browser tests
+  run with a stand-in, whose words are narrower.
+  Tested by `E2E_ONLY=phone` (a keyboard is a shorter visual viewport there: `PHONE_KB`) and `test/server.js`.
 - Keeping progress (trial step 4, `src/app.js` near the save code): "Have a save code?" on the Practice tab (`#pr-save`,
   `prSaveRender`, `prSaveLoad` through the tree box's `loadCode`; a closed `details` above "Pick a problem", until a code
   is loaded (it stays through the visit, so a Check moves nothing above line 1); the `prs-sum` key and the save box's words) and the
@@ -875,7 +920,8 @@ this one describes the layout at more length, file by file. If they disagree, th
   prints the table). `find.loose` may also name one problem by its id. `has()`, `pick()`, `choices()`, `checkFix()` (the
   typed line after the lines before the slip, by `StepCheck.check`; a line that only says an earlier line or the problem
   again, as written or with the sides of its equation swapped, is "same": not a fix and not a try), `fresh()` (a bank problem of the same skill whose worked solution uses the same move),
-  `offered(status, solves)` (working, done or ready for a refresh, or one solve this visit), and a pure
+  `offered(status, solves, { given })` (working, done or ready for a refresh, one solve this visit, or `given` by a
+  teacher), `order(list, ctx)` (which skills the list starts with), and a pure
   `init / step / view / record` flow: tap the line (two taps on other lines: the slip line is marked), pick what
   happened (one more try, then shown), "What should line n have done?" (the page counts the words; the words never
   reach the module), the fix (`fixTries` tries or "Show me how": the slip line and the corrected line side by side with
@@ -1298,8 +1344,8 @@ this one describes the layout at more length, file by file. If they disagree, th
   default, and it stays off; true shows hint 1 on the student's own Check that opens the coach box on a new slip, as
   help not asked for: `autoFirstHint(opts)` in `src/app.js`; never in the practice path or where `ssHides('hint')`).
   Projector view of "Find the mistake": with the teacher view on, a round shows `#find-proj` ("Show on a projector" /
-  "Leave projector view", `aria-pressed`, `find-proj-` keys); on, `html.is-projector` (`fmProjectorApply`) hides the
-  header, tabs, session box, footer and teacher panel and sets the round in big text (`src/style.css`). `FMS.projector`
+  "Leave projector view", `aria-pressed`, `find-proj-` keys); on, `html.is-projector` (`fmProjectorApply`) hides
+  everything but the round and sets it in big text over the whole width (`src/style.css`; step Q13). `FMS.projector`
   is memory only; Escape, the button, the teacher view turned off or leaving the topic ends it (`renderTopicBody` takes
   the class off first). The Spanish "My own problem" placeholder lost its "Como:" so it fits 320 px. Tested by
   `test/e2e.js` (`E2E_ONLY=small`).
@@ -1403,7 +1449,8 @@ this one describes the layout at more length, file by file. If they disagree, th
   are in `test/links.js`).
 - Teacher links (build step 5): `src/links.js` (UMD `window.StepCheckLinks`, plain ES5, after `src/session.js`) reads
   `?skill=<id>` (up to `links.maxSkills` skills), `?standard=<code>` (`A.REI.3`, `AI-A.REI.3`, `a-rei.3`: `standardKey`)
-  or `?set=<id>,<id>` (in that order, up to `links.maxSet`) from the address (`parse`; set, then skill, then standard)
+  or `?set=<id>,<id>` (in that order, up to `links.maxSet`) from the address (`parse`; set, then skill, then standard, then
+  `?find=<id>`, which gives skills with a round and no problems: step Q13)
   and gives bank problem ids (`resolve`: a skill's own problems, hand-written before the pool; a standard's skills taken
   in turn; at most `links.maxProblems`). The numbers are `links` in `src/steps-config.js`. `src/app.js` (`linkSet`,
   `linkOn`, `topicList`, `linkTopics`, `linkNone`) works the set out once, never stores it, and opens Practice on the
@@ -2538,7 +2585,7 @@ npm run check        # build + every Node test file + every browser check, in pa
                      # (first: npx playwright install --with-deps chromium)
 npm run test:e2e                               # build + browser tests only (about 15 minutes)
 E2E_ONLY=find node test/e2e.js                 # one browser section alone, after a build. The names: aria, both,
-                     # asking, cardcode, comeback, es-lines, classes, explorer, find, frame, frame-press, pick-else, lost, gloss, handoff, inview, natural, own, pacing, q2, quick, regents, review, school, links, links-plus, dead-ends, access, print, print-more, reteach, brief, regents-day, save-line, learn, small, selfhost, guess, keep, regents-link, measure, session, shipped, size, speak, teacher-app, teacher-look, trail, used, win,
+                     # asking, cardcode, comeback, es-lines, classes, explorer, find, frame, frame-press, pick-else, lost, gloss, handoff, inview, natural, own, pacing, phone, q2, quick, regents, review, school, links, links-plus, dead-ends, access, print, print-more, reteach, brief, regents-day, save-line, learn, small, selfhost, guess, keep, regents-link, measure, session, shipped, size, speak, teacher-app, teacher-look, trail, used, win,
                      # usedcredit, tree-trail, tree-review, fixes and fixes-…, look-…, feel-1-1 to feel-1-5, feel-2-1 to feel-2-5, feel-3-1
                      # to feel-3-4, feel-4-1 to feel-4-15, dec-1, dec-3, dec-6, dec-7, dec-9 (the E2E_ONLY === lines near the end of
                      # test/e2e.js are the list)

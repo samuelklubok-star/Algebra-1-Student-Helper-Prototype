@@ -57,7 +57,8 @@ const T = require('./src/strings.js');
 const bootWords = { old: { en: T.en['boot-old'], es: T.es['boot-old'] }, load: { en: T.en['boot-load'], es: T.es['boot-load'] }, wait: { en: T.en['boot-wait'], es: T.es['boot-wait'] },
   // step Q10: the watchdog's message is the one src/app.js shows when math.js did not load, with its button; how long it
   // waits is src/look-config.js boot.mathWaitMs
-  math: { en: T.en['no-math'], es: T.es['no-math'] }, again: { en: T.en['no-math-reload'], es: T.es['no-math-reload'] }, mathWaitMs: require('./src/look-config.js').boot.mathWaitMs };
+  math: { en: T.en['no-math'], es: T.es['no-math'] }, again: { en: T.en['no-math-reload'], es: T.es['no-math-reload'] }, mathWaitMs: require('./src/look-config.js').boot.mathWaitMs,
+  title: ['en', 'es'].reduce((o, l) => Object.assign(o, { [l]: ['title-a', 'title-b', 'title-c'].map((k) => T[l][k]) }), {}) };   // (step Q8: the title in the page's language while it loads)
 if (!bootWords.old.en || !bootWords.old.es || !bootWords.load.en || !bootWords.load.es || !bootWords.wait.en || !bootWords.wait.es) throw new Error('boot-old / boot-load / boot-wait missing in src/strings.js');
 if (!bootWords.math.en || !bootWords.math.es || !bootWords.again.en || !bootWords.again.es || !(bootWords.mathWaitMs > 0)) throw new Error('no-math / no-math-reload missing in src/strings.js, or boot.mathWaitMs in src/look-config.js');
 if (!src('boot.js').includes('/*@@BOOT_WORDS@@*/null')) throw new Error('placeholder /*@@BOOT_WORDS@@*/ missing in src/boot.js');
@@ -73,6 +74,7 @@ const bootCode = src('boot.js').replace('/*@@BOOT_WORDS@@*/null', () => JSON.str
 //   the line is fixed (it takes no room, so its going moves nothing), in both languages until src/boot.js narrows it
 //   the tools of the top bar keep their room (visibility), so the bar has its height from the start; on a phone they can
 //   wrap under the title when the fonts come, so there they wait with the rest and the title stays where it is
+//   (480 px and narrower: they keep their room there too, in step Q8's fixed places, src/style.css)
 const escHtml = (x) => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const DT = require('./scripts/design-tokens.js');
 const bootColors = (mode) => { const t = DT.theme(DT.load(), mode, 'teal'); if (!DT.isHex(t.desk) || !DT.isHex(t.ink)) throw new Error('the tokens --desk and --ink were not read from src/style.css'); return 'background: var(--desk, ' + t.desk + '); color: var(--ink, ' + t.ink + ');'; };
@@ -209,7 +211,7 @@ const coreFeature = (id, seen) => {
   seen = seen || {}; if (seen[id]) return true; seen[id] = true;
   return ((corePage.needs || {})[id] || []).every((n) => coreFeature(n, seen));
 };
-const studentPage = '(function (root) { root.StepCheckStudentPage = ' + JSON.stringify({ core: !!corePage.on, cardcode: coreFeature('cardcode'), pacing: coreFeature('pacing') }) +
+const studentPage = '(function (root) { root.StepCheckStudentPage = ' + JSON.stringify({ core: !!corePage.on, cardcode: coreFeature('cardcode'), pacing: coreFeature('pacing'), find: coreFeature('find') }) +
   '; }(typeof self !== \'undefined\' ? self : this));';
 const teacherTemplate = withFonts('teacher.html');
 const teacher = fill(teacherTemplate, { '/*@@CSS@@*/': css('style.css'), '/*@@TEACHER_CSS@@*/': css('teacher.css'), '/*@@MATHJS_REF@@*/': mathjsRef,

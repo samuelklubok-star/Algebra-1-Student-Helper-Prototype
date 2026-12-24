@@ -94,6 +94,9 @@
   --t-rel-xl: 1.6em;
   --t-line-hint: clamp(var(--t-xs), (100vw - 8.75rem) / 11.8, .85em);
   --t-display: clamp(2.2rem, 10vw, 3.2rem);
+  --t-line: var(--t-lg);
+  --t-bar: min(var(--t-sm), 5vw);
+  --t-bar-name: min(var(--t-md), 4.7vw);
   --space-1: .25rem;
   --space-2: .5rem;
   --space-3: .75rem;
@@ -1144,10 +1147,9 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .pr-back__icon { display: inline-grid; flex: none; color: var(--go-ink); }
 .pr-back__icon svg { width: 1rem; height: 1rem; }
 .pr-back__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.is-projector .masthead, .is-projector #class-bar, .is-projector #view-tabs, .is-projector #ss-box, .is-projector #ss-opt,
-.is-projector #rv-slot-top, .is-projector #pick-title, .is-projector #topic-tabs, .is-projector #pick-fold, .is-projector #here,
-.is-projector .foot, .is-projector #teacher, .is-projector #tree-strip { display: none !important; }
-.is-projector #find { font-size: var(--t-rel-xl); --t-xs: calc(.875rem * 1.6); --t-sm: calc(1rem * 1.6); --t-md: calc(1.125rem * 1.6); --t-lg: calc(1.375rem * 1.6); --t-xl: calc(1.875rem * 1.4); --t-problem: calc(1.625rem * 1.6); }
+.is-projector :is(.masthead, .foot), .is-projector #main > :not(#view-practice), .is-projector #view-practice > :not(#topic-body) { display: none !important; }
+.is-projector #find { --pj: max(2rem, min(2.6vw, 4.6vh)); --t-xs: calc(var(--pj) * .65); --t-sm: calc(var(--pj) * .7); --t-md: var(--pj); --t-lg: calc(var(--pj) * 1.1); --t-problem: calc(var(--pj) * 1.25);
+  --gutter: calc(var(--pj) * 2.4); --row: calc(var(--pj) * 1.75); font-size: var(--t-md); }
 .find-skill { min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 0 .3rem; }
 .find-skill__n { color: var(--ok); font-weight: 700; }
 .find-keys .key { min-width: 44px; height: 44px; }
@@ -2391,7 +2393,7 @@ a { color: var(--go-ink); }
   #work.is-solved #feedback-body > .cl-why { border-top: 0; padding-top: 0; }
 }
 @media (prefers-reduced-motion: no-preference) { #work.note-side #feedback-body > :is(.verdict, .coach, .look-box) { animation: note-in var(--dur-quick) var(--ease-out) both; } }
-#work:is(.is-opening, .is-waiting) #btn-check { display: none; }
+#work.is-opening #btn-check { display: none; }
 @media (max-width: 39.99rem) {
   :root { --gutter: 3.75rem; }
   #work { --text-edge: var(--space-4); }
@@ -2402,6 +2404,71 @@ a { color: var(--go-ink); }
   #feedback { margin-inline: var(--space-4); }
   #work.note-under > #feedback { padding: var(--space-3) var(--space-4) var(--space-4); }
   #work.is-solved > #feedback { margin-inline: var(--space-4); }
+}
+.key-strip { position: fixed; inset-inline: 0; bottom: var(--kb, 0px); z-index: 7; box-sizing: border-box; padding: 0 calc(var(--space-3) + var(--strip-end, 0px)) max(0px, env(safe-area-inset-bottom, 0px) - var(--kb, 0px)) var(--space-1); background: var(--sheet); border-top: 1px solid var(--rule-strong); touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+.key-strip[hidden] { display: none; }
+.key-strip__keys { display: flex; max-width: 34rem; margin-inline-start: auto; }
+.key-strip__key { flex: 1 1 0; min-width: 24px; height: 3.25rem; padding: 0 2px; border: 0; background: none; color: var(--ink); cursor: pointer; display: grid; align-items: center; -webkit-tap-highlight-color: transparent; }
+.key-strip__face { display: grid; place-items: center; height: 2.5rem; border-radius: var(--radius-sm); background: color-mix(in srgb, var(--ink) 9%, var(--sheet)); font-family: var(--font-math); font-size: var(--t-md); line-height: 1; font-variant-numeric: tabular-nums; }
+.key-strip__key:active .key-strip__face { background: var(--go-soft); color: var(--go-ink); }
+@media (forced-colors: active) { .key-strip { border-top-color: CanvasText; } .key-strip__face { border: 1px solid ButtonText; } }
+:root.is-strip:not(.is-strip-apart) .page--app #main #view-practice #work > .check-row > #btn-check { position: fixed; inset-inline: auto var(--space-2); bottom: calc(max(var(--kb, 0px), env(safe-area-inset-bottom, 0px)) + .375rem); z-index: 8; width: auto; min-height: 2.5rem; height: 2.5rem; margin: 0; padding: 0 var(--space-3); gap: 0; box-shadow: none; font-size: var(--t-sm); }
+:root.is-strip:not(.is-strip-apart) #btn-check > .check-words { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+:root.is-strip:not(.is-strip-apart) .page--app #main #view-practice #work > .check-row > #btn-check::after { content: attr(data-short); content: attr(data-short) / ''; }
+:root.is-strip:not(.is-strip-apart) #work .check-row::before { content: ''; flex: none; align-self: stretch; width: var(--check-w, 0px); height: var(--check-h, 0px); margin-top: var(--strip-gap, 0px); }
+:root.is-strip-bare #work .check-row::before { display: none !important; }
+@media (max-width: 39.99rem) and (min-height: 30rem) { :root { --strip-gap: var(--space-3); } }
+:root.is-strip .page--app #work > .check-row, :root.is-strip .page--app #work .btn--primary:not(#btn-check) { position: static !important; }
+:root.is-strip .page { padding-bottom: calc(var(--kb, 0px) + var(--strip-h, 0px) + var(--space-3)); }
+:root.is-strip-apart .page--app #main #view-practice #work > .check-row > #btn-check { position: sticky; bottom: calc(var(--kb, 0px) + var(--strip-h, 0px) + var(--space-2)); }
+.page--app .line-input, .page--app .look-line--mirror { --t-line: calc(var(--t-lg) * var(--line-k, 1)); font-size: var(--t-line); }
+.line-probe { font-family: var(--font-math); font-size: var(--t-line); font-variant-numeric: tabular-nums; line-height: 1.5; letter-spacing: .01em; position: fixed; top: 0; left: 0; visibility: hidden; pointer-events: none; width: max-content; max-width: none; padding: 0; white-space: pre; }
+.page--app .line-input:is(.cut-start, .cut-end) { --cut-0: .5rem; --cut-1: calc(100% - var(--line-end, .5rem)); --cut-w: 1.75rem;
+  -webkit-mask-image: linear-gradient(to right, currentColor var(--cut-0), var(--cut-a, currentColor) var(--cut-0), currentColor calc(var(--cut-0) + var(--cut-w)), currentColor calc(var(--cut-1) - var(--cut-w)), var(--cut-z, currentColor) var(--cut-1), currentColor var(--cut-1));
+  mask-image: linear-gradient(to right, currentColor var(--cut-0), var(--cut-a, currentColor) var(--cut-0), currentColor calc(var(--cut-0) + var(--cut-w)), currentColor calc(var(--cut-1) - var(--cut-w)), var(--cut-z, currentColor) var(--cut-1), currentColor var(--cut-1)); }
+.page--app .line-input.cut-start { --cut-a: transparent; }
+.page--app .line-input.cut-end { --cut-z: transparent; }
+@media (max-width: 39.99rem) {
+  :root { --gutter: 3.125rem; }
+  .page--app .row { --gpad: .125rem; }
+  .page--app .gutter { gap: var(--space-1); padding-inline: var(--space-1) .125rem; }
+  #work > .sheet-tools > :is(#btn-add, .sheet-more) { align-self: flex-start; }
+}
+@media (hover: none) {
+  .page--app #lines .row:not(:focus-within) .row-del { opacity: 0; pointer-events: none; }
+  .page--app #lines .row:focus-within .row-del { opacity: 1; z-index: 2; }
+  .page--app #lines .row-del:hover { background: none; }
+}
+@media (hover: none) and (max-width: 39.99rem) {
+  .page--app .line-input, .page--app .look-line--mirror { grid-column: 2 / 5; }
+  .page--app .row:focus-within :is(.line-input, .look-line--mirror) { --line-end: 3rem; padding-inline-end: var(--line-end); }
+}
+#work > .line-back:not(:empty) { position: sticky; bottom: max(var(--pin-foot, 0px), calc(var(--kb, 0px) + var(--strip-h, 0px))); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-3); min-height: var(--row); box-sizing: border-box; margin-inline: 0 !important; padding: var(--space-1) var(--space-4) var(--space-1) calc(var(--gutter) + .5rem); background: var(--sheet); border-bottom: 1px solid var(--rule); color: var(--ink-2); font-size: var(--t-bar); }
+.line-back .btn { padding-inline: var(--space-2); margin-inline: calc(-1 * var(--space-2)); font-size: inherit; }
+@media (max-width: 39.99rem) and (min-height: 30rem) { :root:not(.is-strip) #work > .line-back:not(:empty) { bottom: 4.75rem; } }
+@media (max-width: 30rem) {
+  :root:not(.is-core) .page--app .masthead { flex-wrap: wrap; gap: 0 var(--space-1); }
+  :root:not(.is-core) .page--app .masthead__tools { display: contents; }
+  :root:not(.is-core) .page--app .masthead h1 { order: 1; flex: 1 1 0; min-width: 0; font-size: var(--t-bar-name); line-height: 1.2; text-wrap: balance; }
+  :root:not(.is-core) .page--app .masthead .lang-btn { flex: none; font-size: var(--t-bar); white-space: nowrap; }
+  :root:not(.is-core) .page--app .masthead #lang-toggle { order: 2; }
+  :root:not(.is-core) .page--app .masthead #display-toggle { order: 3; margin-inline-end: calc(-1 * var(--space-2)); }
+  :root:not(.is-core) .page--app .masthead::before { content: ''; order: 4; flex: 0 0 100%; height: 0; }
+  :root:not(.is-core) .page--app .masthead .views { order: 5; flex: 1000 1 0; min-width: min-content; max-width: max-content; margin: var(--space-1) 0 0; }
+  :root:not(.is-core) .page--app .masthead .view-tab { font-size: var(--t-bar); padding-inline: min(var(--space-4), 3vw); line-height: 1.1; white-space: normal; hyphens: none; overflow-wrap: normal; word-break: normal; flex: 0 1 auto; }
+  :root:not(.is-core) .page--app .masthead .view-tab > span { hyphens: none; overflow-wrap: normal; }
+  :root:not(.is-core) .page--app .masthead #code-toggle { order: 6; flex: 1 1 0; min-width: min-content; max-width: max-content; margin: var(--space-1) calc(-1 * var(--space-2)) 0 auto; line-height: 1.1; white-space: normal; text-align: end; }
+  :root:not(.is-core) .page--app .masthead #code-toggle[hidden] { display: inline-flex; visibility: hidden; }
+  :root:not(.is-core) .page--app.is-opening .masthead #code-toggle { display: none; }
+  :root:not(.is-core) .page--app .masthead::after { content: ''; order: 7; flex: 0 0 100%; height: 0; }
+  :root:not(.is-core) .page--app .masthead #class-toggle { order: 8; margin-inline-start: calc(-1 * var(--space-2)); }
+  :root:not(.is-core) .page--app .masthead #ai-pill { order: 9; }
+  :root[data-text="xl"] .page--app .display-btn__icon { display: none; }
+  :root[data-text="xl"]:not(.is-core) .page--app .masthead .view-tab:lang(es) { width: min-content; }
+}
+@media (max-width: 26.25rem) {
+  :root:not(.is-core) .page--app .masthead .view-tab:lang(es) { width: min-content; }
+  :root:not(.is-core) .page--app .masthead .display-btn__icon { display: none; }
 }
 .page--app .ladder-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: 0; }
 .page--app .ladder-words { font-size: var(--t-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
@@ -2774,7 +2841,6 @@ a { color: var(--go-ink); }
 :root:has(#view-practice[data-way]:not([hidden])), :root:has(#view-practice[data-way]:not([hidden])) body { overflow-anchor: none; }
 @media (max-width: 39.99rem) {
   .page--app .mode { --text-edge: var(--space-4); --end-edge: var(--space-4); margin-inline: -16px; border-inline: 0; border-radius: 0; box-shadow: none; padding-bottom: var(--space-4); }
-  .page--app .find-line__gut { gap: var(--space-2); padding-inline: var(--space-1); }
 }
 #view-practice[data-way]:has(> #work:not([hidden])) > #topic-body > .mode, #view-practice[data-way]:has(> #work:not([hidden])) > #regents { border-bottom: 0; border-end-start-radius: 0; border-end-end-radius: 0; box-shadow: none; padding-bottom: var(--space-4); }
 #view-practice[data-way]:has(> #work:not([hidden])) > :is(#topic-body, #regents:not([hidden])) { margin-bottom: calc(-1 * var(--gap-2)); }
@@ -2787,6 +2853,7 @@ a { color: var(--go-ink); }
 .page--app .mode__title { margin: 0; min-width: 0; font-size: var(--t-xl); overflow-wrap: break-word; text-wrap: balance; }
 .page--app .mode__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); min-width: 0; }
 .page--app .mode__bar > .trail { flex: none; }
+.page--app .which-look { margin-top: var(--space-5); padding-top: var(--space-4); border-top: 1px solid var(--rule); }
 .page--app .mode__head--links { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-4); }
 .page--app .mode__head--links > .mode__title { grid-row: 2; grid-column: 1 / -1; }
 .page--app .mode__links { grid-row: 1; grid-column: 2; display: flex; flex-wrap: wrap; justify-content: flex-end; column-gap: var(--space-5); margin-block: -.75rem; }
@@ -2885,8 +2952,12 @@ a { color: var(--go-ink); }
 .page--app button.find-line:focus-visible { outline: 0; background: var(--go-soft); }
 .page--app button.find-line:focus-visible .find-line__node { outline: 3px solid var(--focus); outline-offset: 2px; }
 .page--app .find-line__gut { display: grid; grid-template-columns: minmax(0, 1fr) 1.625rem; align-items: center; justify-items: end; gap: var(--space-3); padding-inline: var(--space-2); }
+@media (max-width: 39.99rem) {
+  .page--app .find-line__gut { gap: var(--space-1); padding-inline: var(--space-1) .125rem; }
+}
 .page--app .find-line__no { font-size: var(--t-xs); font-weight: 700; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .page--app .find-line__node { display: grid; place-items: center; box-sizing: border-box; width: 1.625rem; height: 1.625rem; border-radius: 50%; }
+.page--app .find-line__node .ico { display: grid; }
 .page--app .find-line__node svg { width: 1rem; height: 1rem; stroke-width: 3; }
 .page--app button.find-line .find-line__node { border: 2px solid var(--rule-strong); background: var(--sheet); }
 .page--app .find-line[data-mark="checks-out"] .find-line__node { border: 0; background: var(--ok); color: var(--on-celebrate); }
@@ -2907,6 +2978,13 @@ a { color: var(--go-ink); }
 .page--app .find-xp { margin: calc(-1 * var(--space-1)) 0 0; display: flex; align-items: center; gap: var(--space-1); font-size: var(--t-sm); font-weight: 700; color: var(--ok); }
 .page--app .find-xp svg { width: 1.125rem; height: 1.125rem; }
 .page--app .find-skills { max-width: 40rem; }
+.page--app .find-rest:not([hidden]), .page--app .find-groups:not([hidden]) { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.page--app .find-rest > .field-note:empty { display: none; }
+.page--app .find-group { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.page--app .find-group__name { margin: 0; font-family: var(--font-body); font-size: var(--t-sm); font-weight: 700; line-height: 1.3; letter-spacing: 0; color: var(--ink-2); }
+.page--app .find-search { display: flex; flex-direction: column; gap: var(--space-1); max-width: 40rem; }
+.page--app .find-search label { font-size: var(--t-sm); font-weight: 700; }
+.page--app .find-search input { width: 100%; box-sizing: border-box; min-height: 44px; }
 .page--app .find-side { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); gap: var(--space-3); max-width: 40rem; }
 .page--app .find-side__col { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; padding: var(--space-3) var(--space-4); border: 2px solid var(--ok); border-radius: var(--radius); background: var(--ok-soft); }
 .page--app .find-side__col--slip { border-color: var(--mark); background: var(--warn-soft); }
@@ -2915,14 +2993,26 @@ a { color: var(--go-ink); }
 .page--app .find-side__title { font-size: var(--t-xs); font-weight: 700; color: var(--ink-2); }
 .page--app .find-side__line { font-family: var(--font-math); font-size: var(--t-lg); font-weight: 600; font-variant-numeric: tabular-nums; }
 .page--app :is(.find-line__text, .find-side__line) .math-run { display: inline-block; max-width: 100%; white-space: normal; }
-.page--app .find-side__move, .page--app .find-side__what { font-size: var(--t-xs); color: var(--ink-2); }
+.page--app .find-side__what { font-size: var(--t-xs); color: var(--ink-2); }
 .page--app .find-picture { margin: 0; max-width: 40rem; }
 .page--app .find-keys { max-width: 40rem; }
 .page--app .find-keys :is(.key, .keys-toggle) { height: 44px; }
 .page--app .find-keys .key { min-width: 44px; }
 .is-projector #view-practice > * { margin-inline-end: 0; }
-.is-projector .mode :is(.choices, .mode-note, .mode__box, .find-side, .mode__q, .field-note) { max-width: none; }
-.is-projector #pick-panel { padding: 0; border: 0; background: none; box-shadow: none; min-height: 0; margin: 0; }
+.is-projector .page--app { max-width: none; --page-col: 100vw; }
+.is-projector .page--app #find :is(.choices, .mode-note, .mode__box, .find-side, .find-picture, .find-keys, .mode__lede, .mode__q, .field-note, .story) { max-width: none; }
+.is-projector .page--app #find :is(.mode__name, .speak, .find-xp) { display: none; }
+.is-projector .page--app #find .mode__title { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.is-projector .page--app #find { position: relative; }
+.is-projector .page--app #find > .mode__head { position: absolute; inset-block-start: var(--space-2); inset-inline-end: var(--space-3); }
+.is-projector .page--app #find > .mode__problem { padding-inline-end: 17rem; }
+.is-projector .page--app #find :is(.find-proj, .mode__acts > .btn--quiet) { --t-sm: 1rem; font-size: var(--t-sm); }
+.is-projector .page--app #find .find-line__gut { grid-template-columns: minmax(0, 1fr) calc(var(--pj) * .85); }
+.is-projector .page--app #find :is(.find-line__node, .mode-note__icon) { width: calc(var(--pj) * .85); height: calc(var(--pj) * .85); }
+.is-projector .page--app #find :is(.find-line__node, .mode-note__icon, .choice__icon) svg { width: calc(var(--pj) * .55); height: calc(var(--pj) * .55); }
+.is-projector .page--app #find .mode-note { align-items: center; }
+.is-projector .page--app #find .find-picture svg { zoom: 1.7; }
+@media (max-width: 47.99rem) { .is-projector .page--app #find > .mode__head { position: static; } .is-projector .page--app #find > .mode__problem { padding-inline-end: 0; } }
 @container app (max-width: 39.99rem) { .page--app .find-line__mark { grid-column: 2; justify-self: start; margin: 0 .5rem var(--space-2); } }
 @media (forced-colors: active) {
   .page--app .find-line__node { border: 2px solid CanvasText !important; background: Canvas !important; color: CanvasText !important; }
@@ -2957,6 +3047,7 @@ a { color: var(--go-ink); }
 .page--app .which-pick > * { margin: 0; }
 .page--app .which-pick > .field-note { margin-top: calc(-1 * var(--space-2)); color: var(--ink-2); }
 .page--app .which-picked { font-size: var(--t-md); font-weight: 700; }
+#work.is-solved .which-fb__go { display: none; }
 .tree-which ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem 1rem; }
 @media (forced-colors: active) { .page--app .which-need__mark { border: 2px solid CanvasText; background: Canvas; color: CanvasText; } .tree-which { border-color: CanvasText; } }
 .page--app .rg-body { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
@@ -3031,7 +3122,7 @@ a { color: var(--go-ink); }
 .page--app .path :is(.path-stage-intro, .path-msg, .path-watch__title) { margin: 0; }
 #work:not(.note-side, .note-under) > #feedback { margin-inline-start: var(--text-edge); }
 @media (min-width: 40rem) and (min-height: 30rem) {
-  .page--app #main #view-practice[data-way] > #work:not(.is-warm, .is-asking, .is-solved, .is-waiting) > .check-row { position: sticky; bottom: 0; z-index: 6; margin-inline: 0; padding: var(--space-3) var(--space-5) var(--space-3) var(--text-edge); background: var(--sheet); border-top: 1px solid transparent; }
+  .page--app #main #view-practice[data-way] > #work:not(.is-warm, .is-asking, .is-solved) > .check-row { position: sticky; bottom: 0; z-index: 6; margin-inline: 0; padding: var(--space-3) var(--space-5) var(--space-3) var(--text-edge); background: var(--sheet); border-top: 1px solid transparent; }
   .page--app #main #view-practice[data-way] > #work.is-pinned > .check-row { border-top-color: var(--rule); }
   #view-practice[data-way] > #work > .check-row > .check-hint { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
   :root:has(.page--app #view-practice[data-way]:not([hidden]) > #work:not([hidden])) { scroll-padding-bottom: max(5.5rem, var(--pin-foot, 0px)); }
@@ -4124,6 +4215,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
     <div class="which-pick" id="which-pick" role="group" aria-labelledby="which-pick-title" hidden></div>
     <div class="ask" id="ask" role="region" aria-label="What is it asking?" data-i18n-aria="ask-aria" hidden></div>
     <ol class="sheet" id="lines" aria-label="Your steps" data-i18n-aria="aria-steps"></ol>
+    <div class="line-back" id="line-back" role="status"></div>
     <div class="sheet-tools">
       <button type="button" class="btn btn--quiet" id="btn-add" disabled data-boot-wait data-i18n="btn-add">+ Add a line</button>
       <button type="button" class="btn btn--quiet keys-show" id="keys-show" aria-expanded="false" aria-controls="keys"><span class="btn__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="1.25em" height="1.25em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon icon--keys"><path d="M4.5 7h15a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 15.5v-7A1.5 1.5 0 0 1 4.5 7z"/><path d="M6.6 10.75a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0z" fill="currentColor"/><path d="M11.1 10.75a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0z" fill="currentColor"/><path d="M15.6 10.75a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0z" fill="currentColor"/><path d="M8.5 14h7"/></svg></span><span data-i18n="keys-show">Math keys</span></button>
@@ -4160,7 +4252,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
     </div>
     <div class="ss-sure" id="ss-sure" hidden></div>
     <div class="check-row">
-      <button type="button" class="btn btn--primary" id="btn-check" disabled data-boot-wait data-i18n="btn-check">Check my work</button>
+      <button type="button" class="btn btn--primary" id="btn-check" disabled data-boot-wait><span class="check-words" data-i18n="btn-check">Check my work</span></button>
       <button type="button" class="btn btn--ghost" id="btn-next" disabled data-boot-wait data-i18n-aria="nx-aria"><span class="btn__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="1.25em" height="1.25em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon icon--compass"><path d="M3.5 12a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0z"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></span><span data-i18n="nx-btn">What’s next?</span></button>
       <button type="button" class="btn btn--ghost" id="btn-example" disabled data-boot-wait aria-describedby="exm-desc"><span class="btn__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="1.25em" height="1.25em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon icon--example"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5c2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/></svg></span><span data-i18n="exm-btn">See an example</span></button><span id="exm-desc" hidden data-i18n="exm-desc">A worked problem with other numbers, never your own problem.</span>
       <span class="check-hint"><span data-i18n="check-hint">Press Enter for a new line.</span> <span class="check-hint__key" data-i18n="check-hint-key">Ctrl+Enter checks your work.</span></span>
@@ -4244,7 +4336,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
       <label class="teacher-toggle" id="teacher-toggle-row" hidden><input type="checkbox" id="teacher-toggle" disabled data-boot-wait> <span data-i18n="teacher-toggle">Teacher view (shows answers)</span></label>
       <form class="teacher-word" id="teacher-word" hidden novalidate>
         <label class="teacher-word__label" for="teacher-word-input" data-i18n="tw-label">Teacher word</label>
-        <span class="teacher-word__row"><input class="teacher-word__input" type="text" id="teacher-word-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="teacher-word-msg">
+        <span class="teacher-word__row"><input class="teacher-word__input" type="text" enterkeyhint="go" id="teacher-word-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="teacher-word-msg">
         <button type="submit" class="btn btn--ghost teacher-word__go" id="teacher-word-go" data-i18n="tw-go">Show the teacher tools</button></span>
         <span class="teacher-word__msg" id="teacher-word-msg" role="status"></span>
       </form>
@@ -4257,7 +4349,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 <script>
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory;
-  else root.StepCheckBoot = factory(root, {"old":{"en":"This browser is too old for this page. Please open the page in a newer Chrome, Edge, Firefox or Safari.","es":"Este navegador es muy antiguo para esta página. Abre la página en un Chrome, Edge, Firefox o Safari más nuevo."},"load":{"en":"The page did not finish loading. Please load it again.","es":"La página no terminó de cargar. Vuelve a cargarla."},"wait":{"en":"Loading…","es":"Cargando…"},"math":{"en":"The math checker didn’t load. Check your internet connection and reload the page, or tell your teacher: the school network may be blocking it.","es":"El revisor de matemáticas no cargó. Revisa tu conexión a internet y vuelve a cargar la página, o dile a tu maestra o maestro: la red de la escuela puede estar bloqueándolo."},"again":{"en":"Load the page again","es":"Volver a cargar la página"},"mathWaitMs":15000});
+  else root.StepCheckBoot = factory(root, {"old":{"en":"This browser is too old for this page. Please open the page in a newer Chrome, Edge, Firefox or Safari.","es":"Este navegador es muy antiguo para esta página. Abre la página en un Chrome, Edge, Firefox o Safari más nuevo."},"load":{"en":"The page did not finish loading. Please load it again.","es":"La página no terminó de cargar. Vuelve a cargarla."},"wait":{"en":"Loading…","es":"Cargando…"},"math":{"en":"The math checker didn’t load. Check your internet connection and reload the page, or tell your teacher: the school network may be blocking it.","es":"El revisor de matemáticas no cargó. Revisa tu conexión a internet y vuelve a cargar la página, o dile a tu maestra o maestro: la red de la escuela puede estar bloqueándolo."},"again":{"en":"Load the page again","es":"Volver a cargar la página"},"mathWaitMs":15000,"title":{"en":["Algebra ","Step"," Checker"],"es":["Revisor de ","pasos"," de álgebra"]}});
 }(typeof self !== 'undefined' ? self : this, function (root, WORDS) {
   'use strict';
 
@@ -4342,6 +4434,13 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
     if (!el || !w) return;
     el.textContent = w[l] || w.en || '';
     if (el.setAttribute) el.setAttribute('lang', l);
+    titleIn(l);
+  }
+  function titleIn(l) {
+    var doc = root.document, t = WORDS && WORDS.title && WORDS.title[l], at = doc && doc.querySelectorAll ? doc.querySelectorAll('.masthead h1 [data-i18n]') : [], i;
+    if (!t || at.length !== t.length) return;
+    for (i = 0; i < t.length; i++) at[i].textContent = t[i];
+    if (doc.documentElement) doc.documentElement.lang = l;
   }
 
   function unpack(text) {
@@ -17827,7 +17926,8 @@ StepCheckBoot.add("strings.js", (function () {
     'btn-sample-undo': 'Bring back my lines', 'sample-undo-note': 'The sample took the place of your lines.', 'btn-add': '+ Add a line',
     'photo-label': 'Take or upload a photo of your work', 'btn-read': 'Read my work', 'btn-stop': 'Stop', 'btn-undo': 'Undo',
     'photo-alt': 'Your photo', 'photo-privacy': 'Use practice work only. Leave names and personal details out of the photo.',
-    'btn-check': 'Check my work', 'check-hint': 'Press Enter for a new line.', 'check-hint-key': 'Ctrl+Enter checks your work.',
+    'btn-check': 'Check my work', 'btn-check-short': 'Check', 'line-gone': 'Line {n} removed.', 'line-back': 'Put it back',
+    'check-hint': 'Press Enter for a new line.', 'check-hint-key': 'Ctrl+Enter checks your work.',
     'how-keys': 'On a keyboard, Enter makes a new line and Ctrl+Enter checks your work. To take a line away, clear it, then press Backspace.',
     'fold-picture': 'Picture of line {n}', 'fold-picture-problem': 'Picture of the problem', 'quote-problem': 'Problem', 'note-after': 'look here next', 'ex-here': 'Look at this step',
     'how-summary': 'How it works',
@@ -18280,7 +18380,7 @@ StepCheckBoot.add("strings.js", (function () {
     'branch-quadratics': 'Quadratics', 'branch-statistics': 'Data and statistics',
     'custom-placeholder': 'Like: Solve 3x − 7 = 11', 'custom-use': 'Use this problem',
     'custom-note': 'Start with Solve, Simplify, or Factor. One variable, like x, or a system like: Solve the system: y = 2x + 1 and x + y = 7.',
-    'story-verb': 'Word problem', 'type-own': 'Type your own problem above.',
+    'story-verb': 'Word problem',
     'sample-a': 'Sample work with one slip on purpose.',
     'verb-solve': 'Solve', 'verb-simplify': 'Simplify', 'verb-factor': 'Factor', 'verb-expand': 'Expand', 'verb-multiply': 'Multiply', 'verb-combine': 'Combine like terms', 'verb-combine-in': 'Combine like terms in',
     'verb-subtract': 'Subtract', 'subtract-from': ' from ',
@@ -18957,11 +19057,12 @@ StepCheckBoot.add("strings.js", (function () {
     'wm-locked-lead': 'This opens after you solve one problem of each kind below.',
     'wm-locked-tree': 'It opens once “{skill}” is open on your skill tree too.',
     'wm-need-yes': 'Solved', 'wm-need-no': 'Not solved yet', 'wm-need-try': 'Try one', 'wm-need-try-aria': 'Try a problem: {name}',
-    'wm-intro': 'Before you solve, pick the first move for each equation. You can change your pick after you see the reason.',
+    'wm-intro': 'Pick the first move for each equation before you solve. You can change your pick.',
     'wm-bin-distribute': 'Distribute first',
     'wm-bin-combine': 'Combine like terms first, on one side',
     'wm-bin-both-sides': 'Same thing to both sides first',
     'wm-eq': 'Equation {n}', 'wm-nav-prev': 'Previous', 'wm-nav-next': 'Next', 'wm-nav-count': 'Equation {n} of {k}',
+    'wm-next-eq': 'Next equation', 'wm-finish': 'Finish the sort',
     'wm-fb-rec': 'Your pick works, and it leaves the fewest terms to carry.',
     'wm-fb-legal': 'That move is allowed, and it is not the one with the fewest terms.',
     'wm-nudge-combine': 'Look for two terms of the same kind on one side.',
@@ -18982,7 +19083,6 @@ StepCheckBoot.add("strings.js", (function () {
     'wm-mixed-btn': 'Mixed practice',
     'wm-mixed-title': 'Mixed practice: equation {n} of {k}',
     'wm-mixed-intro': 'Pick the first move, then solve it on the sheet.',
-    'wm-pick-title': 'Which move comes first?',
     'wm-picked': 'Your pick: {move}.',
     'wm-sheet-open': 'Now write your first line.',
     'wm-closing': 'You picked a first move for every equation and solved them.',
@@ -18999,8 +19099,13 @@ StepCheckBoot.add("strings.js", (function () {
     'find-btn': 'Find the mistake',
     'find-lede': 'Look at a student’s work and find the first slip.',
     'find-pick-skill': 'Pick a skill you have practiced.',
-    'find-looking': 'Looking for the skills you have practiced…',
-    'find-none-yet': 'Find the mistake opens after you practice a skill. Solve one problem first, then come back.',
+    'find-pick-any': 'Pick a skill.',
+    'find-looking': 'Getting the list ready…',
+    'find-none-yet': 'Find the mistake opens after you practice a skill. A good one to start with: {skill}.',
+    'find-none-more': 'Practice these and they open here too: {skills}.',
+    'find-none-any': 'Find the mistake opens after you practice a skill. Solve one problem first, then come back.',
+    'find-more': 'More skills', 'find-less': 'Fewer skills',
+    'find-search-none': 'No skill here matches that. Try a shorter word.',
     'find-tree-wait': 'Solve one problem of this skill first. Then you can find the slip in a student’s work.',
     'find-intro': 'Here is a student’s work.',
     'find-line': 'Line {n}: {line}',
@@ -19019,8 +19124,8 @@ StepCheckBoot.add("strings.js", (function () {
     'find-pick-again': 'Look at line {n} again. Which choice matches what changed?',
     'find-pick-shown': 'Here is what happened on line {n}. The choice that matches is marked.',
     'find-step-3': 'What should line {n} have done?',
-    'find-say-note': 'Say it in your own words. Your words stay on this page.',
-    'find-say-btn': 'Go on',
+    'find-say-note': 'A few words are enough. Nobody grades them, and they stay on this page.',
+    'find-say-btn': 'Go on', 'find-say-skip': 'Skip this step',
     'find-say-more': 'Write a few words about line {n} first.',
     'find-say-kept': 'Thanks. Now fix line {n}.',
     'find-said-label': 'Your words:',
@@ -19034,7 +19139,6 @@ StepCheckBoot.add("strings.js", (function () {
     'find-fix-same': 'That says the same as {p}. Write what line {n} should be.',
     'find-fix-side': 'That is side work. Write the whole line {n}.',
     'find-fix-unread': 'The checker can’t read that yet. Try writing line {n} another way.',
-    'find-fix-shown': 'Here are line {n} as written and line {n} fixed, side by side.',
     'find-step-5': 'Line {n}, side by side',
     'find-side-slip': 'Line {n} as written',
     'find-side-fixed': 'Line {n} fixed',
@@ -19332,6 +19436,7 @@ StepCheckBoot.add("strings.js", (function () {
     'own-photo-ready': 'Photo ready. Press Read my problem.',
     'own-photo-reading': 'Reading your problem. This can take 10 to 30 seconds…',
     'own-photo-unsure': 'I couldn’t read the problem for sure. Please type it in the box.',
+    'own-photo-steps': 'Check that each step matches your paper.', 'own-photo-hard': 'Check that each step matches your paper. Hard to read: {lines}.',
     'done-write': 'Your line says just what the problem asks, so you’re done.',
     'mt-less-than-order': 'the order in “less than”',
     'why-words': 'Line {n} doesn’t match the words yet.',
@@ -19526,7 +19631,8 @@ StepCheckBoot.add("strings.js", (function () {
     'btn-sample-undo': 'Recuperar mis líneas', 'sample-undo-note': 'El ejemplo tomó el lugar de tus líneas.', 'btn-add': '+ Agregar una línea',
     'photo-label': 'Toma o sube una foto de tu trabajo', 'btn-read': 'Leer mi trabajo', 'btn-stop': 'Parar', 'btn-undo': 'Deshacer',
     'photo-alt': 'Tu foto', 'photo-privacy': 'Usa solo trabajo de práctica. No pongas nombres ni datos personales en la foto.',
-    'btn-check': 'Revisar mi trabajo', 'check-hint': 'Presiona Enter para una línea nueva.',
+    'btn-check': 'Revisar mi trabajo', 'btn-check-short': 'Revisar', 'line-gone': 'Línea {n} borrada.', 'line-back': 'Recuperarla',
+    'check-hint': 'Presiona Enter para una línea nueva.',
     'how-summary': 'Cómo funciona',
     'how-1a': 'El revisor de matemáticas decide qué está bien.', 'how-1b': 'Compara cada línea con el problema con cálculos exactos: las ecuaciones y desigualdades deben tener las mismas soluciones, y las expresiones deben tener el mismo valor para cada x. Funciona en tu navegador y no usa IA.',
     'how-2a': 'La IA solo ayuda con palabras e imágenes.', 'how-2b': 'Cuando el tutor de IA está activo, Claude lee fotos de trabajo escrito a mano y escribe las preguntas de pista. Cada pista se revisa antes de que la veas, y se bloquea si da la respuesta. Los ejemplos escritos por la IA se revisan paso a paso.',
@@ -19977,7 +20083,7 @@ StepCheckBoot.add("strings.js", (function () {
     'branch-quadratics': 'Cuadráticas', 'branch-statistics': 'Datos y estadística',
     'custom-placeholder': 'Resuelve 3x − 7 = 11', 'custom-use': 'Usar este problema',
     'custom-note': 'Empieza con Resuelve, Simplifica o Factoriza. Una variable, como x, o un sistema como: Resuelve el sistema: y = 2x + 1, x + y = 7.',
-    'story-verb': 'Problema verbal', 'type-own': 'Escribe tu propio problema arriba.',
+    'story-verb': 'Problema verbal',
     'sample-a': 'Trabajo de muestra con un desliz a propósito.',
     'verb-solve': 'Resuelve', 'verb-simplify': 'Simplifica', 'verb-factor': 'Factoriza', 'verb-expand': 'Desarrolla', 'verb-multiply': 'Multiplica', 'verb-combine': 'Combina los términos semejantes', 'verb-combine-in': 'Combina los términos semejantes en',
     'verb-subtract': 'Resta', 'subtract-from': ' de ',
@@ -20797,11 +20903,12 @@ StepCheckBoot.add("strings.js", (function () {
     'wm-locked-lead': 'Esto se abre cuando resuelvas un problema de cada tipo de abajo.',
     'wm-locked-tree': 'Se abre cuando «{skill}» también esté abierta en tu árbol.',
     'wm-need-yes': 'Resuelto', 'wm-need-no': 'Sin resolver todavía', 'wm-need-try': 'Probar uno', 'wm-need-try-aria': 'Probar un problema: {name}',
-    'wm-intro': 'Antes de resolver, elige el primer movimiento para cada ecuación. Puedes cambiar tu elección después de ver la razón.',
+    'wm-intro': 'Elige el primer movimiento de cada ecuación antes de resolver. Puedes cambiar tu elección.',
     'wm-bin-distribute': 'Distribuir primero',
     'wm-bin-combine': 'Juntar términos semejantes primero, en un lado',
     'wm-bin-both-sides': 'Lo mismo en los dos lados primero',
     'wm-eq': 'Ecuación {n}', 'wm-nav-prev': 'Anterior', 'wm-nav-next': 'Siguiente', 'wm-nav-count': 'Ecuación {n} de {k}',
+    'wm-next-eq': 'Siguiente ecuación', 'wm-finish': 'Terminar la clasificación',
     'wm-fb-rec': 'Tu elección funciona, y es la que deja menos términos.',
     'wm-fb-legal': 'Ese movimiento se permite, y no es el que deja menos términos.',
     'wm-nudge-combine': 'Busca dos términos del mismo tipo en un lado.',
@@ -20822,7 +20929,6 @@ StepCheckBoot.add("strings.js", (function () {
     'wm-mixed-btn': 'Práctica mixta',
     'wm-mixed-title': 'Práctica mixta: ecuación {n} de {k}',
     'wm-mixed-intro': 'Elige el primer movimiento y luego resuélvela en la hoja.',
-    'wm-pick-title': '¿Qué movimiento va primero?',
     'wm-picked': 'Tu elección: {move}.',
     'wm-sheet-open': 'Ahora escribe tu primera línea.',
     'wm-closing': 'Elegiste un primer movimiento para cada ecuación y las resolviste.',
@@ -20839,8 +20945,13 @@ StepCheckBoot.add("strings.js", (function () {
     'find-btn': 'Encuentra el desliz',
     'find-lede': 'Mira el trabajo de un estudiante y encuentra el primer desliz.',
     'find-pick-skill': 'Elige una habilidad que ya practicaste.',
-    'find-looking': 'Buscando las habilidades que ya practicaste…',
-    'find-none-yet': 'Encuentra el desliz se abre después de practicar una habilidad. Resuelve un problema primero y luego vuelve.',
+    'find-pick-any': 'Elige una habilidad.',
+    'find-looking': 'Preparando la lista…',
+    'find-none-yet': 'Encuentra el desliz se abre después de practicar una habilidad. Una buena para empezar: {skill}.',
+    'find-none-more': 'Practica estas y también se abren aquí: {skills}.',
+    'find-none-any': 'Encuentra el desliz se abre después de practicar una habilidad. Resuelve un problema primero y luego vuelve.',
+    'find-more': 'Más habilidades', 'find-less': 'Menos habilidades',
+    'find-search-none': 'Ninguna habilidad de aquí coincide. Intenta una palabra más corta.',
     'find-tree-wait': 'Primero resuelve un problema de esta habilidad. Después podrás encontrar el desliz en el trabajo de un estudiante.',
     'find-intro': 'Este es el trabajo de un estudiante.',
     'find-line': 'Línea {n}: {line}',
@@ -20859,8 +20970,8 @@ StepCheckBoot.add("strings.js", (function () {
     'find-pick-again': 'Mira la línea {n} otra vez. ¿Qué opción coincide con lo que cambió?',
     'find-pick-shown': 'Esto fue lo que pasó en la línea {n}. La opción que coincide está marcada.',
     'find-step-3': '¿Qué debió hacer la línea {n}?',
-    'find-say-note': 'Dilo con tus propias palabras. Tus palabras se quedan en esta página.',
-    'find-say-btn': 'Seguir',
+    'find-say-note': 'Bastan unas pocas palabras. Nadie las califica y se quedan en esta página.',
+    'find-say-btn': 'Seguir', 'find-say-skip': 'Saltar este paso',
     'find-say-more': 'Primero escribe unas palabras sobre la línea {n}.',
     'find-say-kept': 'Gracias. Ahora corrige la línea {n}.',
     'find-said-label': 'Tus palabras:',
@@ -20874,7 +20985,6 @@ StepCheckBoot.add("strings.js", (function () {
     'find-fix-same': 'Eso dice lo mismo que {p}. Escribe lo que debe decir la línea {n}.',
     'find-fix-side': 'Eso es un cálculo aparte. Escribe la línea {n} completa.',
     'find-fix-unread': 'El revisor todavía no puede leer eso. Intenta escribir la línea {n} de otra forma.',
-    'find-fix-shown': 'Aquí están la línea {n} como se escribió y la línea {n} corregida, lado a lado.',
     'find-step-5': 'La línea {n}, lado a lado',
     'find-side-slip': 'La línea {n} como se escribió',
     'find-side-fixed': 'La línea {n} corregida',
@@ -21154,6 +21264,7 @@ StepCheckBoot.add("strings.js", (function () {
     'own-photo-ready': 'La foto está lista. Presiona Leer mi problema.',
     'own-photo-reading': 'Leyendo tu problema. Esto puede tardar de 10 a 30 segundos…',
     'own-photo-unsure': 'No pude leer bien el problema. Escríbelo en el cuadro, por favor.',
+    'own-photo-steps': 'Revisa que cada paso sea igual a tu hoja.', 'own-photo-hard': 'Revisa que cada paso sea igual a tu hoja. Difícil de leer: {lines}.',
 
     mistakes: {
       'distribute-partial': ['Distribuyó solo a una parte del paréntesis', 'Un número multiplica un grupo entre paréntesis. ¿Qué términos de adentro multiplica?', 'En {n}, multiplica cada término, no solo el primero.'],
@@ -21758,7 +21869,7 @@ StepCheckBoot.add("tree-config.js", (function () {
       }
     },
 
-    diagnostic: { mode: 'quick', openOnLoad: true, openSkip: ['set', 'p', 'skill', 'standard', 'regents'], maxQuestions: 17, secondsEach: 35, credit: { levels: 1, confirm: true, probeUnit: 'foundations' }, guessKinds: ['classify', 'data-association', 'interpret', 'graph-choose', 'graph-compare'],
+    diagnostic: { mode: 'quick', openOnLoad: true, openSkip: ['set', 'p', 'skill', 'standard', 'find', 'regents'], maxQuestions: 17, secondsEach: 35, credit: { levels: 1, confirm: true, probeUnit: 'foundations' }, guessKinds: ['classify', 'data-association', 'interpret', 'graph-choose', 'graph-compare'],
       quick: {
         branches: ['foundations', 'linear-equations', 'expressions', 'linear-functions', 'functions'],
         spine: {
@@ -25118,7 +25229,7 @@ StepCheckBoot.add("tree-explorer.js", (function () {
       if (student) { els.bar.setAttribute('aria-label', W('tx-bar-aria')); els.panel.setAttribute('aria-label', W('tx-panel-aria')); }
       var searchBox = h('div', { 'class': 'te-search' });
       searchBox.appendChild(h('label', { 'for': 'te-search', text: student ? W('tx-search') : 'Find a skill' }));
-      els.search = h('input', { id: 'te-search', type: 'search', autocomplete: 'off', placeholder: student ? W('tx-search-try') : 'Try “slope” or “factor”', 'aria-describedby': 'te-search-help', 'aria-controls': 'te-search-list' });
+      els.search = h('input', { id: 'te-search', type: 'search', enterkeyhint: 'search', autocomplete: 'off', placeholder: student ? W('tx-search-try') : 'Try “slope” or “factor”', 'aria-describedby': 'te-search-help', 'aria-controls': 'te-search-list' });
       els.searchList = h('ul', { 'class': 'te-search__list', id: 'te-search-list', hidden: true, 'aria-label': student ? W('tx-search-list') : 'Matching skills' });
       searchBox.appendChild(els.search);
       searchBox.appendChild(h('span', { 'class': 'sr-only', id: 'te-search-help', text: student ? W('tx-search-help') : 'Type part of a skill name. Press Enter to go to the first match, or the down arrow to pick one.' }));
@@ -26294,13 +26405,13 @@ StepCheckBoot.add("steps-config.js", (function () {
     locate: { maxTerms: 40, maxChars: 400 },
     warm: { questions: 3 },
     next: { levels: 4, menuSize: 4, idleSeconds: 45 },
-    sheet: { copyLine: true },
+    sheet: { copyLine: true, putBackMs: 10000, lineScale: [1, 0.9, 0.8], lineMinPx: 16 },
     more: { minLines: 2 },
     help: { differentAfter: 2, keepAfterEdit: true },
     own: { storyWords: 5 },
     picker: { poolFirst: 4 },
     grid: { askAgainMs: 600 },
-    keyboard: { phoneMaxPx: 640, first: ['x', 'x²', '−', '(', ')', '/', '≤', '≥'], checkupFirst: ['x', '−', '/'], checkupIneq: ['<', '>', '≤', '≥'] },
+    keyboard: { phoneMaxPx: 640, first: ['x', 'x²', '−', '+', '(', ')', '/', '=', '≤', '≥'], checkupFirst: ['x', '−', '/'], checkupIneq: ['<', '>', '≤', '≥'], strip: ['x', 'x²', '(', ')', '−', '+', '=', '/'] },
     guided: { nameOnly: ['add-signed', 'multiply-signed'], fromLine: true },
     slipMoves: { 'combine-numbers': ['combine-like-terms'] },
     ai: { waitMs: { hint: 10000, explain: 20000, example: 30000, transcribe: 30000 }, hintMaxChars: 600, exampleMaxSteps: 6, ownWordsMaxChars: 300, feedbackMaxChars: 400, photoProblemMaxChars: 300, photoMaxLines: 30 },
@@ -26313,7 +26424,8 @@ StepCheckBoot.add("steps-config.js", (function () {
       genericMoves: ['undo-add-sub', 'undo-mult-div', 'add-signed', 'multiply-signed', 'simplify-number'],
       notHome: ['found-term-meaning'] },
     which: { sortItems: 10, mixedItems: 4, passSort: 9, unlockAfter: ['lin-combine-first', 'lin-vars-both-sides'],
-      mixedSkills: ['lin-combine-first', 'lin-vars-both-sides', 'lin-distribute'], askMoveBeforeLine1: true },
+      mixedSkills: ['lin-combine-first', 'lin-vars-both-sides', 'lin-distribute'], askMoveBeforeLine1: true,
+      reasonAfter: ['legal', 'none'] },
     data: { strength: { strong: 0.8, weak: 0.5, none: 0.2 }, unroundedDecimals: 2, sdUnspecified: 'either', maxValues: 40 },
     rounding: { strictLast: true, exactFinishes: false },
     glossary: { problemSkip: ['solve', 'resuelve'], perBlock: 2, dataKinds: ['data'], dataUnits: ['statistics'], wordAnswerKinds: ['classify', 'interpret'],
@@ -26335,6 +26447,7 @@ StepCheckBoot.add("steps-config.js", (function () {
     find: {
       minLines: 2, tapsBeforeMark: 2, choices: 3, pickTries: 2, sayMinWords: 1, fixTries: 2,
       listBatch: 8,
+      listFirst: 6, searchFrom: 6, nameNext: 3,
       offer: { statuses: ['working', 'done', 'refresh'], solves: 1 },
       skipKinds: ['classify', 'data-association', 'interpret', 'graph-choose', 'graph-compare'],
       notChoices: ['other', 'arithmetic', 'one-side-only', 'word-setup', 'extra-solution', 'non-viable-answer', 'combine-numbers'],
@@ -28834,7 +28947,7 @@ StepCheckBoot.add("links.js", (function () {
   'use strict';
 
   var DEFAULTS = { maxProblems: 10, maxSet: 12, maxSkills: 3, maxChars: 400, maxTyped: 12, maxTypedChars: 200 };
-  var KINDS = ['set', 'p', 'skill', 'standard'];
+  var KINDS = ['set', 'p', 'skill', 'standard', 'find'];
   var TYPED = 'link:';
   var BY_ID_ONLY = { interpret: true };
   var BY_ID_STRICT = { interpret: true, classify: true };
@@ -29024,8 +29137,9 @@ StepCheckBoot.add("links.js", (function () {
       out.ids.forEach(function (id) { var s = byId[id].skills && byId[id].skills[0]; if (s && out.skills.indexOf(s) < 0) out.skills.push(s); });
       return out;
     }
-    if (link.kind === 'skill') {
+    if (link.kind === 'skill' || link.kind === 'find') {
       link.values.forEach(function (v) { if (skillIds[v]) out.skills.push(v); else out.unknown.push(v); });
+      if (link.kind === 'find') return out;
     } else if (link.kind === 'standard') {
       link.values.forEach(function (v) {
         var key = standardKey(v), found = false;
@@ -29126,7 +29240,7 @@ StepCheckBoot.add("links.js", (function () {
     (o.values || []).forEach(function (v) { v = tidy(v); if (v && seen.indexOf(v) < 0) seen.push(v); });
     if (o.kind === 'p') seen = seen.slice(0, c.maxTyped);
     else if (o.kind === 'set') seen = seen.slice(0, c.maxSet);
-    else if (o.kind === 'skill' || o.kind === 'standard') seen = seen.slice(0, c.maxSkills);
+    else if (o.kind === 'skill' || o.kind === 'standard' || o.kind === 'find') seen = seen.slice(0, c.maxSkills);
     else seen = [];
     if (o.kind === 'set' && o.p instanceof Array) o.p.forEach(function (v) { v = tidy(v); if (v && typed.indexOf(v) < 0 && typed.length < c.maxTyped) typed.push(v); });
     var un = typeof o.unit === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(o.unit) ? o.unit : '';
@@ -36890,7 +37004,7 @@ StepCheckBoot.add("which.js", (function () {
       if (bin) picked++;
       if (v && v !== 'none') works++;
       var choice = state.reasons[it.id] || null;
-      return { id: it.id, text: it.text, pick: bin, verdict: v, say: bin ? feedbackSay(v, bin, it.recommended) : [], reason: choice,
+      return { id: it.id, text: it.text, pick: bin, verdict: v, askReason: !!v && has(isArray(cfg.reasonAfter) ? cfg.reasonAfter : ['legal', 'none'], v), say: bin ? feedbackSay(v, bin, it.recommended) : [], reason: choice,
         reasonRight: choice ? reasonRight(bin, choice) : null, reasonSay: choice ? [{ key: reasonRight(bin, choice) ? 'wm-reason-yes' : bin === 'both-sides' ? 'wm-reason-is-takes' : 'wm-reason-is-rewrite', params: {} }] : [] };
     });
     var cur = current(state), M = state.mixed, mixed = null;
@@ -37226,8 +37340,20 @@ StepCheckBoot.add("find.js", (function () {
   }
 
   function offered(status, solves, opts) {
+    if (opts && opts.given) return true;
     var O = config(opts).offer || {};
     return has(O.statuses, status) || (typeof O.solves === 'number' && (solves || 0) >= O.solves);
+  }
+
+  function order(ids, o) {
+    o = o || {};
+    var given = o.given || [], recent = o.recent || [], place = { working: 2, refresh: 3, done: 4 };
+    var rows = ids.map(function (id, i) {
+      var st = o.statusOf ? o.statusOf(id) : '', at = has(given, id) ? 0 : has(recent, id) ? 1 : place[st] || 5;
+      return { id: id, i: i, at: at, in_: at === 0 ? given.indexOf(id) : at === 1 ? recent.indexOf(id) : 0, on: at === 4 && o.freshOf ? String(o.freshOf(id) || '') : '' };
+    });
+    rows.sort(function (a, b) { return a.at - b.at || a.in_ - b.in_ || (a.on < b.on ? 1 : a.on > b.on ? -1 : 0) || (a.at === 4 ? b.i - a.i : a.i - b.i); });
+    return rows.map(function (r) { return r.id; });
   }
 
   function init(it, opts) {
@@ -37239,7 +37365,7 @@ StepCheckBoot.add("find.js", (function () {
       limits: { taps: R.tapsBeforeMark, picks: R.pickTries, fixes: R.fixTries, words: R.sayMinWords || 0 },
       again: !!opts.again, taps: [], others: 0, spotted: false, marked: false,
       choices: choices(it, seed, opts), picks: [], labelRight: false, labelFirst: false, labelShown: false,
-      said: false, words: 0,
+      said: false, words: 0, skipped: false,
       hint: false, fixTries: 0, fixed: false, shown: false,
       fresh: opts.fresh !== undefined ? (opts.fresh ? copy(opts.fresh) : null) : fresh(it, { seed: seed, exclude: opts.exclude, problems: opts.problems }),
       opened: false, stopped: false, last: null
@@ -37312,6 +37438,16 @@ StepCheckBoot.add("find.js", (function () {
       return out();
     }
 
+    if (ev.type === 'skip') {
+      if (s.phase !== 'say') return same;
+      s.words = 0;
+      s.said = false;
+      s.skipped = true;
+      s.phase = 'fix';
+      s.last = null;
+      return out();
+    }
+
     if (ev.type === 'hint') {
       if (s.phase !== 'fix') return same;
       s.hint = true;
@@ -37336,8 +37472,8 @@ StepCheckBoot.add("find.js", (function () {
       s.fixTries++;
       if (s.fixTries >= s.limits.fixes) {
         s.shown = true;
+        s.last = null;
         fx.push({ type: 'side-by-side' });
-        fx.push(say('find-fix-shown', { n: n }));
         toAfter();
         return out();
       }
@@ -37348,8 +37484,8 @@ StepCheckBoot.add("find.js", (function () {
     if (ev.type === 'show') {
       if (s.phase !== 'fix') return same;
       s.shown = true;
+      s.last = null;
       fx.push({ type: 'side-by-side' });
-      fx.push(say('find-fix-shown', { n: n }));
       toAfter();
       return out();
     }
@@ -37391,7 +37527,7 @@ StepCheckBoot.add("find.js", (function () {
       v.label = { open: state.phase === 'label', n: n, done: resolved, mistake: resolved ? it.mistake : null, first: state.labelFirst, shown: state.labelShown,
         triesLeft: state.phase === 'label' ? Math.max(0, state.limits.picks - state.picks.length) : 0 };
     }
-    if (state.phase === 'say' || state.phase === 'fix' || over) v.say = { open: state.phase === 'say', n: n, said: state.said, words: state.words };
+    if (state.phase === 'say' || state.phase === 'fix' || over) v.say = { open: state.phase === 'say', n: n, said: state.said, words: state.words, skipped: !!state.skipped };
     if (state.phase === 'fix' || over) {
       v.fix = { open: state.phase === 'fix', n: n, p: it.slip, tries: state.fixTries, triesLeft: state.phase === 'fix' ? Math.max(0, state.limits.fixes - state.fixTries) : 0,
         hint: { mistake: it.mistake, field: 'question', used: state.hint }, fixed: state.fixed, shown: state.shown };
@@ -37410,7 +37546,7 @@ StepCheckBoot.add("find.js", (function () {
     var it = state.item;
     return { item: it.id, skill: it.skill, mistake: it.mistake, phase: state.phase, again: !!state.again, spotted: !!state.spotted, found: state.taps.indexOf(it.slip) >= 0, marked: !!state.marked, otherTaps: state.others,
       label: state.labelRight ? (state.labelFirst ? 'first' : 'second') : state.labelShown ? 'shown' : 'none',
-      said: !!state.said, words: state.words, hint: !!state.hint, fixTries: state.fixTries,
+      said: !!state.said, words: state.words, skipped: !!state.skipped, hint: !!state.hint, fixTries: state.fixTries,
       fixed: state.fixed ? 'alone' : state.shown ? 'shown' : 'no', fresh: state.opened ? state.fresh.id : null, stopped: !!state.stopped };
   }
   function spottedBySkill(rows) {
@@ -37437,7 +37573,7 @@ StepCheckBoot.add("find.js", (function () {
       out.rows.push({ problem: r.item, skill: r.skill, mistake: r.mistake, mistakeLabel: D.mistakeById(r.mistake).label,
         spotted: r.again ? 'seen before this visit' : r.spotted ? 'yes, first tap' : r.found ? 'yes, after another tap' : r.marked ? 'no, the line was marked' : 'not reached',
         label: r.label === 'first' ? 'first pick' : r.label === 'second' ? 'second pick' : r.label === 'shown' ? 'shown' : 'not reached',
-        ownWords: r.said ? r.words + (r.words === 1 ? ' word' : ' words') : 'none',
+        ownWords: r.said ? r.words + (r.words === 1 ? ' word' : ' words') : r.skipped ? 'skipped' : 'none',
         fixed: r.fixed === 'alone' ? 'yes' + (r.fixTries ? ', after ' + r.fixTries + (r.fixTries === 1 ? ' try' : ' tries') : '') + (r.hint ? ', with the hint' : '') : r.fixed === 'shown' ? 'no, shown how' : 'no' });
     });
     out.mistakes = order.map(function (id) { return by[id]; });
@@ -37452,7 +37588,7 @@ StepCheckBoot.add("find.js", (function () {
 
   return { config: config, candidate: function (p, opts) { return candidate(p, config(opts)); }, item: item, catalog: catalog, candidates: candidates,
     forSkill: forSkill, has: hasItem, pick: pick, choices: choices, checkFix: checkFix, fresh: fresh, movesOf: movesOf, offered: offered,
-    confusable: confusable, init: init, step: step, view: view, record: record, spottedBySkill: spottedBySkill, teacherSummary: teacherSummary,
+    confusable: confusable, order: order, init: init, step: step, view: view, record: record, spottedBySkill: spottedBySkill, teacherSummary: teacherSummary,
     phases: PHASES.slice(), unnamed: UNNAMED.slice() };
 }));
 
@@ -39341,7 +39477,7 @@ StepCheckBoot.add("app.js", (function () {
   var TEACHER_LINK = /[?&]teacher=1(&|$)/.test(window.location.search || '');
   var REGENTS_LINK = /[?&]regents=1(&|$)/.test(window.location.search || '');
   var REGENTS_DAY = /[?&]day=1(&|$)/.test(window.location.search || '');
-  if (coreOn() && /(^|[?&#])(set|skill|standard|p)=/.test((window.location.search || '') + '&' + (window.location.hash || ''))) TEACHER_LINK = false;
+  if (coreOn() && /(^|[?&#])(set|skill|standard|p|find)=/.test((window.location.search || '') + '&' + (window.location.hash || ''))) TEACHER_LINK = false;
   var TLINK = null;
   function linkSet() {
     if (TLINK) return TLINK;
@@ -39352,6 +39488,7 @@ StepCheckBoot.add("app.js", (function () {
     return TLINK;
   }
   function linkOn() { return linkSet().ids.length > 0; }
+  function linkFindOn() { return linkSet().kind === 'find' && linkSet().skills.length > 0; }
   function linkTypedText(id) { var ty = linkSet().typed; return ty && Object.prototype.hasOwnProperty.call(ty, id) ? ty[id] : null; }
   function linkTypedNow() { return state.topic === 'link' && linkTypedText(state.problemId) != null; }
   function ownTopic() { return state.topic === 'custom' || linkTypedNow(); }
@@ -39870,7 +40007,7 @@ StepCheckBoot.add("app.js", (function () {
       bar.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', id: 'class-leave', onclick: leaveClass }, t('class-leave')));
     } else if (Classes.form) {
       var input = h('input', {
-        type: 'text', id: 'class-code', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', maxlength: '12',
+        type: 'text', enterkeyhint: 'go', id: 'class-code', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', maxlength: '12',
         'aria-describedby': 'class-msg', 'aria-invalid': Classes.error ? 'true' : null
       });
       input.value = Classes.typed;
@@ -39901,8 +40038,10 @@ StepCheckBoot.add("app.js", (function () {
   }
   function initClasses() {
     if (window.claude) return;
+    var told = !!document.querySelector('meta[name="stepcheck-classes"][content="on"]');
+    if (told && !/[?&]class=/.test(window.location.search || '')) { Classes.available = true; renderClassBar(); }
     serverStatus().then(function (st) {
-      Classes.available = !!(st && st.classes);
+      Classes.available = st ? !!st.classes : told;
       if (!Classes.available) return;
       teacherAppLink();
       renderClassBar(); renderTeacher();
@@ -40073,7 +40212,7 @@ StepCheckBoot.add("app.js", (function () {
     fold.firstChild.addEventListener('click', function () {
       if (fold.open || !pfIsMode(state.topic)) return;
       modes.open = true;
-      setTimeout(function () { if (fold.open && pfIsMode(state.topic)) modeLand(panel, fold.lastElementChild, { lead: true }); }, 0);
+      setTimeout(function () { if (fold.open && pfIsMode(state.topic)) modeLand(panel, panel, { lead: true, keep: fold.firstChild }); }, 0);
     });
   }
   function pfWay() { return state.topic + '|' + problemKey() + '|' + (state.topic === 'find' && FMS.st ? FMS.n : ''); }
@@ -40127,8 +40266,8 @@ StepCheckBoot.add("app.js", (function () {
     if ($('pick-panel')) $('pick-panel').toggleAttribute('data-wide', pfIsMode(state.topic));
     modePlace();
     document.documentElement.classList.remove('is-projector');
-    $('work').hidden = pathWatching() || whichNoSheet() || state.topic === 'find' || ssNoSheet() || coreOwn;
-    $('feedback').hidden = pathWatching() || whichNoSheet() || state.topic === 'find' || ssNoSheet() || coreOwn;
+    $('work').hidden = pathWatching() || whichNoSheet() || ownNoSheet() || state.topic === 'find' || ssNoSheet() || coreOwn;
+    $('feedback').hidden = pathWatching() || whichNoSheet() || ownNoSheet() || state.topic === 'find' || ssNoSheet() || coreOwn;
     if (!renderingAll) ssRender();
     if (state.topic === 'regents') { rgTopicBody(); return; }
     if (state.topic === 'path') { renderPath(body); return; }
@@ -40185,7 +40324,6 @@ StepCheckBoot.add("app.js", (function () {
     glClose(false);
     if (wp) { el.appendChild(glMark(h('span', { class: 'story', text: problemWords(wp).story }), glMainData())); var inC = inStoryChoices(wp); if (inC) el.appendChild(inC); }
     else if (text) { var pr = practice(state.problemId); el.appendChild(glMark(problemNodes(text, pr && pr.text === text ? pr.textEs : null), glMainData(), coreOn() ? { skip: (NXC.glossary && NXC.glossary.problemSkip) || [] } : null)); }
-    else el.appendChild(h('span', { class: 'verb', text: t('type-own') }));
     if (!wp && text) mathBreaks(el);
     var note = $('example-note');
     note.hidden = !state.sampleShown;
@@ -40208,12 +40346,8 @@ StepCheckBoot.add("app.js", (function () {
   function calmOn() { var c = window.StepCheckLookConfig; return !!(c && c.practice && c.practice.calmSample) && !coreOn(); }
   function calmNow() { return !!(state.sampleShown && state.calm && calmOn()); }
   function openingNow() { return !!(state.calm && state.opening && calmOn()); }
-  function calmSync() { var w = $('work'); if (w) w.classList.toggle('is-calm', calmNow()); ownWaitSync(); ssFormSync(); }
-  function ownWaiting() { return state.topic === 'custom' && !coreOn() && !problemText() && state.lines.every(function (l) { return !String(l || '').trim(); }); }
-  function ownWaitSync() {
-    var w = $('work'), wait = ownWaiting();
-    if (w && w.classList.contains('is-waiting') !== wait) { w.classList.toggle('is-waiting', wait); checkLook(); if (bandOn() && !state.result) renderFeedback(); }
-  }
+  function calmSync() { var w = $('work'); if (w) w.classList.toggle('is-calm', calmNow()); ssFormSync(); }
+  function ownNoSheet() { return state.topic === 'custom' && !coreOn() && !problemText() && state.lines.every(function (l) { return !String(l || '').trim(); }); }
 
   function resetWork(lines, sample, opened) {
     rgKeepLines();
@@ -40235,6 +40369,7 @@ StepCheckBoot.add("app.js", (function () {
     MORE.key = null;
     state.grid = null;
     state.went = null;
+    lineGoneShow(null);
     nextIdleArm();
     exploreClose(true);
     nmOnReset();
@@ -40314,21 +40449,14 @@ StepCheckBoot.add("app.js", (function () {
       if (box) { box.focus({ preventScroll: true }); modeLand(document.querySelector('#view-practice > #topic-body .mode__head'), $('own-reading') || $('own-msg'), { lead: true }); }
       return;
     }
-    var keep = O.source === 'photo-work' ? state.lines.slice() : null;
     var pasted = cwLines(O.work);
     ownReset();
     state.custom = text.trim(); state.customLike = null;
     if (state.boss && S.normalize(state.custom, { keepVerb: true }) !== S.normalize(state.boss.problem, { keepVerb: true })) state.boss = null;
-    if (keep) {
-      var unclear = state.unclear;
-      photoKeep = true;
-      try { resetWork(keep); } finally { photoKeep = false; }
-      state.unclear = unclear;
-      state.undoLines = null; $('btn-undo').hidden = true;
-    } else resetWork(pasted.length ? pasted : ['']);
+    resetWork(pasted.length ? pasted : ['']);
     renderAll();
     modeTurn();
-    if (pasted.length && !keep) { cwCheck(); return; }
+    if (pasted.length) { cwCheck(); return; }
     sheetLand(0);
   }
   var CW_MAX_LINES = 30;
@@ -40408,7 +40536,7 @@ StepCheckBoot.add("app.js", (function () {
     var list = clear($('lines'));
     state.lines.forEach(function (text, i) {
       var input = h('input', {
-        class: 'line-input', id: 'line-' + i, type: 'text', autocomplete: 'off', autocapitalize: 'off',
+        class: 'line-input', id: 'line-' + i, type: 'text', enterkeyhint: 'next', autocomplete: 'off', autocapitalize: 'off',
         spellcheck: 'false', translate: 'no', dir: 'ltr', 'aria-label': t('aria-step', { n: i + 1 }),
         placeholder: i === 0 ? firstPlaceholder() : (i === state.lines.length - 1 ? t('placeholder-next') : '')
       });
@@ -40421,7 +40549,7 @@ StepCheckBoot.add("app.js", (function () {
       var row = h('li', { class: 'row', id: 'row-' + i },
         h('span', { class: 'gutter' }, h('span', { class: 'num', 'aria-hidden': 'true', text: String(i + 1) }), h('span', { class: 'mark', id: 'mark-' + i })),
         input,
-        h('button', { type: 'button', class: 'row-del', tabindex: '-1', title: t('del-title'), 'aria-label': t('aria-del', { n: i + 1 }), disabled: whichPickerUp() ? 'disabled' : null, onclick: function () { removeLine(i, true); } }, icon('close')));
+        h('button', { type: 'button', class: 'row-del', tabindex: '-1', title: t('del-title'), 'aria-label': t('aria-del', { n: i + 1 }), disabled: whichPickerUp() ? 'disabled' : null, onmousedown: function (e) { e.preventDefault(); }, onclick: function () { removeLine(i, true); } }, icon('close')));
       list.appendChild(row);
     });
     applyStatuses();
@@ -40515,6 +40643,7 @@ StepCheckBoot.add("app.js", (function () {
     marginPlace();
   }
   function lookMirrorFit() {
+    lineFit();
     var els = Array.prototype.slice.call(document.querySelectorAll('#lines .look-line'));
     var below = els.map(function (el) {
       var row = el.parentNode, input = row && row.querySelector('.line-input');
@@ -40524,6 +40653,39 @@ StepCheckBoot.add("app.js", (function () {
       if (el.classList.contains('look-line--below') !== below[i]) el.classList.toggle('look-line--below', below[i]);
       if (el.classList.contains('look-line--mirror') !== !below[i]) el.classList.toggle('look-line--mirror', !below[i]);
     });
+  }
+
+  function lineFit() {
+    var list = $('lines'), els = list ? Array.prototype.slice.call(list.querySelectorAll('.line-input')) : [], C = NXC.sheet || {}, ks = C.lineScale || [1];
+    if (!els.length || !window.getComputedStyle || !els[0].getClientRects().length) return;
+    var probe = $('line-probe'), base, room, wide;
+    if (!probe) { probe = h('span', { class: 'line-probe', id: 'line-probe', 'aria-hidden': 'true', translate: 'no', dir: 'ltr' }); document.body.appendChild(probe); }
+    base = parseFloat(getComputedStyle(probe).fontSize) || 16;
+    room = els.map(function (el) {
+      var r = el.getBoundingClientRect(), d = el.parentNode.querySelector('.row-del'), dr = d ? d.getBoundingClientRect() : null, cs = getComputedStyle(el);
+      return (dr && dr.width ? Math.min(r.right, dr.left) : r.right) - r.left - parseFloat(cs.paddingLeft) - 8 - 2;
+    });
+    wide = els.map(function (el) { probe.textContent = el.value; return el.value ? probe.getBoundingClientRect().width : 0; });
+    probe.textContent = '';
+    els.forEach(function (el, i) {
+      var k = 1, j;
+      for (j = 0; j < ks.length && wide[i] * k > room[i]; j++) if (ks[j] * base >= (C.lineMinPx || 16) - 0.5) k = ks[j];
+      if (k === 1) el.parentNode.style.removeProperty('--line-k'); else if (el.parentNode.style.getPropertyValue('--line-k') !== String(k)) el.parentNode.style.setProperty('--line-k', String(k));
+    });
+    lineCut();
+  }
+  var CUT = { frame: 0 };
+  function lineCut() {
+    CUT.frame = 0;
+    Array.prototype.map.call(document.querySelectorAll('#lines .line-input'), function (el) {
+      var over = el.value ? el.scrollWidth - el.clientWidth : 0, x = el.scrollLeft;
+      return [el, over > 1 && x > 1, over > 1 && x < over - 1];
+    }).forEach(function (c) { c[0].classList.toggle('cut-start', c[1]); c[0].classList.toggle('cut-end', c[2]); });
+  }
+  function lineCutSoon() { if (!CUT.frame) CUT.frame = window.requestAnimationFrame ? window.requestAnimationFrame(lineCut) : setTimeout(lineCut, 16); }
+  function lineCutInit() {
+    var list = $('lines');
+    ['scroll', 'focusin', 'focusout', 'keyup', 'pointerup'].forEach(function (k) { list.addEventListener(k, lineCutSoon, true); });
   }
 
   function lineMath(line) { return line.tidy != null ? line.tidy : line.raw; }
@@ -40592,7 +40754,7 @@ StepCheckBoot.add("app.js", (function () {
       try { input.setSelectionRange(before.length, before.length); } catch (e) {  }
     }
     state.lines[i] = input.value;
-    ownWaitSync();
+    lineFit();
     coreToolsSync();
     topWrote();
     state.edited = true;
@@ -40648,6 +40810,7 @@ StepCheckBoot.add("app.js", (function () {
     exploreSheetEdited();
   }
   function removeLine(i, fromButton) {
+    lineGone(i);
     topWrote();
     if (state.lines.length === 1) { state.lines[0] = ''; state.fromModel = {}; state.prefilled = {}; renderSheet(0); markStale(); helpKeptSync(); exploreSheetEdited(); return; }
     state.lines.splice(i, 1);
@@ -40658,7 +40821,53 @@ StepCheckBoot.add("app.js", (function () {
     renderFeedback();
     exploreSheetEdited();
   }
+  var GONE = { line: null, timer: 0 }, GONE_MARKS = ['unclear', 'fromModel', 'prefilled', 'copied'];
+  function lineGone(i) {
+    var text = String(state.lines[i] == null ? '' : state.lines[i]), L = null;
+    if (text.trim()) {
+      L = { at: i, text: text, only: state.lines.length === 1, note: state.noteAt === i, marks: {} };
+      GONE_MARKS.forEach(function (k) { if (state[k][i]) L.marks[k] = state[k][i]; });
+    }
+    lineGoneShow(L);
+  }
+  function lineGoneShow(L) {
+    var box = $('line-back');
+    if (GONE.timer) { clearTimeout(GONE.timer); GONE.timer = 0; }
+    GONE.line = L;
+    if (!box || (!L && !box.firstChild)) return;
+    clear(box);
+    if (!L) return;
+    box.appendChild(h('span', { class: 'line-back__words', text: t('line-gone', { n: L.at + 1 }) + ' ' }));
+    box.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', id: 'btn-line-back', onmousedown: function (e) { e.preventDefault(); }, onclick: lineBack }, t('line-back')));
+    lineGoneWait();
+  }
+  function lineGoneWait() {
+    if (GONE.timer) clearTimeout(GONE.timer);
+    GONE.timer = setTimeout(function () {
+      GONE.timer = 0;
+      var box = $('line-back');
+      if (box && (box.contains(document.activeElement) || (!stripTouch() && box.matches && box.matches(':hover')))) { lineGoneWait(); return; }
+      lineGoneShow(null);
+    }, (NXC.sheet && NXC.sheet.putBackMs) || 10000);
+  }
+  function lineBack() {
+    var L = GONE.line, at;
+    if (!L) return;
+    lineGoneShow(null);
+    at = Math.min(L.at, state.lines.length);
+    if (L.only && state.lines.length === 1 && !String(state.lines[0] || '').trim()) { at = 0; state.lines[0] = L.text; }
+    else { state.lines.splice(at, 0, L.text); remapUnclear(at, 1); }
+    Object.keys(L.marks).forEach(function (k) { state[k][at] = L.marks[k]; });
+    if (L.note) state.noteAt = at;
+    state.edited = true;
+    markStale();
+    renderSheet(at);
+    renderFeedback();
+    helpKeptSync();
+    exploreSheetEdited();
+  }
   function remapUnclear(from, delta) {
+    if (GONE.line && GONE.line.at >= from) GONE.line.at += delta;
     var move = function (map) {
       var next = {};
       Object.keys(map).forEach(function (k) {
@@ -40743,7 +40952,7 @@ StepCheckBoot.add("app.js", (function () {
   function linesToCheck() { return state.lines.map(function (l, i) { return isCopy(i) ? '' : l; }); }
 
   var KEYS = [
-    ['x', 'x'], ['y', 'y'], ['x²', '^2'], ['xⁿ', '^'], ['(', '('], [')', ')'], ['−', '−'], ['×', '×'],
+    ['x', 'x'], ['y', 'y'], ['x²', '^2'], ['xⁿ', '^'], ['(', '('], [')', ')'], ['−', '−'], ['+', '+'], ['×', '×'],
     ['÷', '÷'], ['/', '/'], ['=', ' = '], ['<', ' < '], ['>', ' > '], ['≤', ' ≤ '], ['≥', ' ≥ '],
     ['±', '±'], ['√', '√('], ['key-or', ' or ']
   ];
@@ -40789,10 +40998,107 @@ StepCheckBoot.add("app.js", (function () {
     onLineInput(i, el);
   }
 
+  var STRIP = { on: false, kb: 0, frame: 0, el: null, lang: '' };
+  function stripTouch() { try { return !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches); } catch (e) { return false; } }
+  function stripLine() {
+    var a = document.activeElement;
+    return a && a.classList && a.classList.contains('line-input') && !a.disabled && a.getClientRects().length ? a : null;
+  }
+  function stripBuild() {
+    var box = STRIP.el, pick = NXC.keyboard.strip || [];
+    if (!box) {
+      box = STRIP.el = h('div', { class: 'key-strip', id: 'key-strip', role: 'group', hidden: true });
+      box.addEventListener('mousedown', function (e) { e.preventDefault(); });
+      document.body.appendChild(box);
+    }
+    if (STRIP.lang === lang) return box;
+    STRIP.lang = lang;
+    clear(box).setAttribute('aria-label', t('aria-keys'));
+    var row = h('div', { class: 'key-strip__keys' });
+    pick.forEach(function (name) {
+      KEYS.forEach(function (k) {
+        if (k[0] === name) row.appendChild(h('button', { type: 'button', class: 'key-strip__key', tabindex: '-1', 'aria-label': t('key-insert', { k: name }), onclick: function () { insertAtCaret(keyText(k)); } }, h('span', { class: 'key-strip__face', text: name })));
+      });
+    });
+    box.appendChild(row);
+    return box;
+  }
+  function stripSoon() {
+    if (STRIP.frame) return;
+    STRIP.frame = window.requestAnimationFrame ? window.requestAnimationFrame(stripSync) : setTimeout(stripSync, 16);
+  }
+  function stripSync() {
+    STRIP.frame = 0;
+    var line = stripTouch() ? stripLine() : null, b = $('btn-check'), root = document.documentElement;
+    if (!line) { stripOff(); return; }
+    var box = stripBuild(), fresh = !STRIP.on;
+    if (fresh) {
+      var r0 = b && b.getClientRects().length ? b.getBoundingClientRect() : null;
+      root.style.setProperty('--check-w', (r0 ? Math.ceil(r0.width) : 0) + 'px'); root.style.setProperty('--check-h', (r0 ? Math.ceil(r0.height) : 0) + 'px');
+      STRIP.on = true; box.hidden = false; root.classList.add('is-strip');
+      if (b) b.setAttribute('data-short', t('btn-check-short'));
+    }
+    stripPlace();
+    if (fresh) { pinSync(); stripKeep(line); }
+  }
+  function stripOff() {
+    if (!STRIP.on) return;
+    var root = document.documentElement;
+    STRIP.on = false; STRIP.kb = 0;
+    STRIP.el.hidden = true;
+    root.classList.remove('is-strip', 'is-strip-apart', 'is-strip-bare');
+    ['--kb', '--strip-h', '--strip-end', '--check-w', '--check-h', 'scroll-padding-bottom'].forEach(function (k) { root.style.removeProperty(k); });
+    pinSoon();
+  }
+  function stripPlace() {
+    if (!STRIP.on) return;
+    var root = document.documentElement, box = STRIP.el, b = $('btn-check'), vv = window.visualViewport, r, kb = 0;
+    var has = !!b && b.getClientRects().length > 0;
+    root.classList.toggle('is-strip-bare', !has);
+    if (vv) {
+      if ((vv.scale || 1) > 1.01) { kb = root.clientHeight - vv.height * vv.scale; if (kb < 80) kb = 0; }
+      else kb = STRIP.kb + box.getBoundingClientRect().bottom - (vv.offsetTop + vv.height);
+      kb = Math.max(0, Math.round(kb));
+    }
+    if (kb !== STRIP.kb || !root.style.getPropertyValue('--kb')) { STRIP.kb = kb; root.style.setProperty('--kb', kb + 'px'); }
+    r = box.getBoundingClientRect();
+    root.style.setProperty('--strip-h', Math.round(r.height) + 'px');
+    if (has) {
+      var c = b.getBoundingClientRect(), apart = root.classList.contains('is-strip-apart') || c.top < r.top - 2 || c.bottom > r.bottom + 2;
+      root.classList.toggle('is-strip-apart', apart);
+      root.style.setProperty('--strip-end', apart ? '0px' : Math.ceil(c.width) + 'px');
+    } else root.style.removeProperty('--strip-end');
+    root.style.scrollPaddingBottom = (stripCover() + 8) + 'px';
+  }
+  function stripCover() {
+    if (!STRIP.on) return 0;
+    var top = STRIP.el.getBoundingClientRect().top, b = $('btn-check');
+    if (document.documentElement.classList.contains('is-strip-apart') && b && b.getClientRects().length) top -= b.getBoundingClientRect().height + 12;
+    return Math.max(0, Math.ceil((window.innerHeight || document.documentElement.clientHeight) - top));
+  }
+  function stripKeep(line) {
+    if (!STRIP.on || !line || !window.scrollBy) return;
+    var row = line.closest('.row') || line, r = row.getBoundingClientRect(), low = Math.min(r.bottom, line.getBoundingClientRect().bottom + 8);
+    var hi = (window.innerHeight || document.documentElement.clientHeight) - stripCover() - 4, lo = topCover() + 4;
+    var dy = low > hi ? low - hi : r.top < lo ? r.top - lo : 0;
+    if (dy) window.scrollBy(0, Math.round(dy));
+  }
+  function stripView() { if (STRIP.on) { stripPlace(); stripKeep(stripLine()); } }
+  function stripInit() {
+    var vv = window.visualViewport, b = $('btn-check');
+    document.addEventListener('focusin', function (e) { if (e.target && e.target.classList && e.target.classList.contains('line-input')) stripSync(); else stripSoon(); });
+    document.addEventListener('focusout', stripSoon);
+    if (vv && vv.addEventListener) { vv.addEventListener('resize', stripView); vv.addEventListener('scroll', stripPlace); }
+    window.addEventListener('resize', stripView);
+    b.addEventListener('mousedown', function (e) { if (STRIP.on) e.preventDefault(); });
+    b.addEventListener('click', function () { if (STRIP.on) { stripOff(); b.focus({ preventScroll: true }); } });
+  }
+
   function runCheck(opts) {
     opts = opts || {};
     raCancel();
     glClose(false);
+    lineGoneShow(null);
     if (!opts.auto && !opts.byModel && !opts.fromGrid && gdAsk()) return;
     if (!opts.auto && !opts.byModel && ssExitPending()) { ssExitPress(); return; }
     if (!opts.auto && !opts.byModel && rgDay() && rgItem('cr')) { rgDayHandIn(); return; }
@@ -40984,7 +41290,7 @@ StepCheckBoot.add("app.js", (function () {
   function noteFit(a, z) {
     var ih = window.innerHeight || document.documentElement.clientHeight, lo = topCover() + 4, cover = footCover(), hi = ih - cover - 6;
     var by = function (h) { return z - a > h - lo ? null : z > h ? z - h : a < lo ? a - lo : 0; }, dy;
-    if (ssHasTab() || !cover) return by(hi);
+    if (ssHasTab() || !cover || STRIP.on) return by(hi);
     var own = checkPlace();
     dy = by(ih - 6);
     if (dy === null || own - dy <= ih) return dy;
@@ -41028,7 +41334,7 @@ StepCheckBoot.add("app.js", (function () {
     hosts = hosts.filter(function (e) { return !!e && e.getClientRects().length > 0; });
     if (!hosts.length || !window.scrollBy || !document.createRange) return;
     pinSync();
-    var ih = window.innerHeight || document.documentElement.clientHeight, foot = bar ? Math.ceil(bar.getBoundingClientRect().height) : work && work.classList.contains('is-pinned') ? footCover() : 0, top = topCover(), qbar = card ? $('regents').querySelector('.rg-bar') : null, lo = card ? Math.max(top, stuck('#regents:not([hidden]) .rg-bar')) : top, hi = ih - foot, boxes = [], keep = [], i;
+    var ih = window.innerHeight || document.documentElement.clientHeight, foot = bar ? Math.ceil(bar.getBoundingClientRect().height) : work && (STRIP.on || work.classList.contains('is-pinned')) ? footCover() : 0, top = topCover(), qbar = card ? $('regents').querySelector('.rg-bar') : null, lo = card ? Math.max(top, stuck('#regents:not([hidden]) .rg-bar')) : top, hi = ih - foot, boxes = [], keep = [], i;
     var far = card ? 200 : 125, pinned = checkOrNext(), prow = bar ? bar : pinned && foot ? pinned.closest('.check-row') || pinRow(pinned) || pinned : null, near = function (r) { return r.height > 1 && r.width > 1 && r.bottom > lo - far - 10 && r.top < hi + far + 10; };
     var skip = function (e) { return !e.getClientRects().length || (prow && (prow === e || prow.contains(e))) || (lo > top && qbar.contains(e)) || !!e.closest('.sr-only, svg'); };
     var over = function (e) { return lo > top && !!(e.compareDocumentPosition(qbar) & 4); }, rowAt = null;
@@ -41186,6 +41492,7 @@ StepCheckBoot.add("app.js", (function () {
     PIN.frame = 0;
     var work = $('work');
     if (!work || !window.getComputedStyle) return;
+    if (STRIP.on || stripLine()) stripSoon();
     pinReach();
     var b = work.hidden ? null : checkOrNext(), on = false, foot = '', rowPx = '';
     if (b && b.getClientRects().length) {
@@ -41217,7 +41524,7 @@ StepCheckBoot.add("app.js", (function () {
     MARGIN.ro = false;
     if (window.ResizeObserver) {
       MARGIN.ro = new ResizeObserver(marginSoon);
-      ['problem-line', 'lines', 'feedback', 'pick-panel', 'ss-box', 'here'].forEach(function (id) { if ($(id)) MARGIN.ro.observe($(id)); });
+      ['problem-line', 'lines', 'feedback', 'pick-panel', 'ss-box', 'here', 'topic-body'].forEach(function (id) { if ($(id)) MARGIN.ro.observe($(id)); });
     }
     window.addEventListener('resize', marginSoon);
     window.addEventListener('resize', stickSync);
@@ -41463,7 +41770,7 @@ StepCheckBoot.add("app.js", (function () {
     }
     var q = h('div', { class: 'warm-q' }, h('span', { class: 'hint-tag', text: t('warm-q', { i: Wm.at + 1, n: n }) }));
     q.appendChild(glMark(h('p', { class: 'warm-problem' }, item.story ? h('span', { class: 'story', text: lang === 'es' && item.storyEs ? item.storyEs : item.story }) : problemNodes(item.text, item.textEs)), glData(item.text)));
-    var input = h('input', { type: 'text', id: 'warm-input', class: 'warm-input', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
+    var input = h('input', { type: 'text', enterkeyhint: 'done', id: 'warm-input', class: 'warm-input', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
       'aria-label': t('warm-input-aria', { i: Wm.at + 1 }), placeholder: t('warm-placeholder') });
     input.value = Wm.answer;
     input.addEventListener('input', function () { Wm.answer = input.value; });
@@ -43569,7 +43876,7 @@ StepCheckBoot.add("app.js", (function () {
     return b && b.getClientRects().length ? b : nx || b;
   }
   function quietStart() { return bandOn() && ssOnSheet() && !!state.pageCheck && !!(SSN.given && SSN.given[state.problemId]); }
-  function quietReady() { return bandOn() && (askHold() || (!state.result && (ssExitPending() || ownWaiting() || rgDay()))); }
+  function quietReady() { return bandOn() && (askHold() || (!state.result && (ssExitPending() || rgDay()))); }
   function feedbackLiveValue() { return state.liveQuiet || (exploreIsOpen() && !state.feedbackLive) ? 'off' : 'polite'; }
   function renderFeedbackBox(body) {
     var r = state.result;
@@ -43732,8 +44039,11 @@ StepCheckBoot.add("app.js", (function () {
   function renderTeacher() {
     var el = $('teacher');
     if (state.teacher && teacherViewKey !== null && teacherViewKey !== teacherViewNow()) {
-      state.teacher = false;
-      if ($('teacher-toggle')) $('teacher-toggle').checked = false;
+      if (state.topic === 'find') teacherViewKey = teacherViewNow();
+      else {
+        state.teacher = false;
+        if ($('teacher-toggle')) $('teacher-toggle').checked = false;
+      }
     }
     el.hidden = !state.teacher;
     if (!state.teacher) { clear(el); return; }
@@ -44294,8 +44604,8 @@ StepCheckBoot.add("app.js", (function () {
     $('btn-read').disabled = false;
     photoStatus(t('photo-ready'));
   }
-  function transcribePrompt() {
-    var p = problemText();
+  function transcribePrompt(fresh) {
+    var p = fresh ? '' : problemText();
     return [
       'You are reading a photo of a high school student’s handwritten Algebra 1 work.',
       'Transcribe the math EXACTLY as written, line by line, top to bottom, including any mistakes. Never fix, finish, simplify, or solve anything. A wrong step must stay wrong.',
@@ -44310,6 +44620,14 @@ StepCheckBoot.add("app.js", (function () {
     ].filter(function (x) { return x !== null; }).join('\n');
   }
   var PHOTO_MAX_LINES = NXC.ai.photoMaxLines;
+  function photoLines(res) {
+    return res && Array.isArray(res.lines) ? res.lines.filter(function (s) { return typeof s === 'string'; }).map(function (s) { return s.trim(); }).filter(Boolean) : [];
+  }
+  function photoUnclear(res, n) {
+    var out = {};
+    if (res && Array.isArray(res.unclear)) res.unclear.forEach(function (i) { if (typeof i === 'number' && i >= 0 && i < n) out[i] = true; });
+    return out;
+  }
   function readPhoto() {
     var P = state.photo;
     if (!P.file || P.busy || !AI.images()) return;
@@ -44320,19 +44638,14 @@ StepCheckBoot.add("app.js", (function () {
     photoStatus(t('photo-reading'));
     AI.json(transcribePrompt(), { task: 'transcribe', images: P.file, modelTier: 'default', signal: P.ctl.signal }).then(function (res) {
       if (!P.file) return;
-      var read = res && Array.isArray(res.lines) ? res.lines.filter(function (s) { return typeof s === 'string'; })
-        .map(function (s) { return s.trim(); }).filter(Boolean) : [];
-      var lines = read.slice(0, PHOTO_MAX_LINES);
+      var read = photoLines(res), lines = read.slice(0, PHOTO_MAX_LINES);
       if (!lines.length) { photoStatus(t('photo-none'), true); return; }
       state.undoLines = state.lines.slice();
       state.undoSample = !!(state.attempt && state.attempt.sample);
       state.undoSampleShown = !!state.sampleShown;
-      var unclear = {};
-      if (res && Array.isArray(res.unclear)) res.unclear.forEach(function (n) { if (typeof n === 'number' && n >= 0 && n < lines.length) unclear[n] = true; });
-      var ownRead = state.topic === 'custom' && !state.custom && res && typeof res.problem === 'string' && S.analyzeProblem(res.problem).ok ? res.problem.trim() : null;
+      var unclear = photoUnclear(res, lines.length);
       photoKeep = true;
       try { resetWork(lines); } finally { photoKeep = false; }
-      if (ownRead) { var O0 = ownState(); O0.text = ownRead; O0.stage = 'confirm'; O0.source = 'photo-work'; O0.error = false; }
       state.unclear = unclear;
       renderAll();
       $('btn-undo').hidden = false;
@@ -44715,7 +45028,7 @@ StepCheckBoot.add("app.js", (function () {
     };
     if (g.numberLine) form.appendChild(h('div', { class: 'explore-field' }, h('span', { class: 'explore-label', 'aria-hidden': 'true', text: t('lab-nl-guess') }), exploreSlider(submit)));
     else {
-      var input = h('input', { type: 'text', id: 'explore-count', inputmode: 'numeric', autocomplete: 'off', maxlength: '3', 'data-fk': 'guess' });
+      var input = h('input', { type: 'text', enterkeyhint: 'done', id: 'explore-count', inputmode: 'numeric', autocomplete: 'off', maxlength: '3', 'data-fk': 'guess' });
       input.value = X.ui.count;
       input.addEventListener('input', function () { X.ui.count = input.value; });
       input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
@@ -44771,7 +45084,7 @@ StepCheckBoot.add("app.js", (function () {
       var key = q.id + '|' + JSON.stringify(q.params || {});
       if (X.ui.answerFor !== key) { X.ui.answerFor = key; X.ui.answer = ''; }
       var go = function () { exploreAct({ type: 'prereqAnswer', answer: X.ui.answer }); };
-      var input = h('input', { type: 'text', id: 'explore-answer', autocomplete: 'off', maxlength: '6', 'data-fk': 'prereq' });
+      var input = h('input', { type: 'text', enterkeyhint: 'done', id: 'explore-answer', autocomplete: 'off', maxlength: '6', 'data-fk': 'prereq' });
       input.value = X.ui.answer;
       input.addEventListener('input', function () { X.ui.answer = input.value; });
       input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); go(); } });
@@ -45067,7 +45380,7 @@ StepCheckBoot.add("app.js", (function () {
       return box;
     }
     if (it.input) {
-      var input = h('input', { type: 'text', id: 'path-check-answer', autocomplete: 'off', maxlength: '6' });
+      var input = h('input', { type: 'text', enterkeyhint: 'done', id: 'path-check-answer', autocomplete: 'off', maxlength: '6' });
       input.value = Q.answer;
       input.addEventListener('input', function () { Q.answer = input.value; });
       input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); pathPrereqAnswer({ value: Q.answer }); } });
@@ -46382,7 +46695,7 @@ StepCheckBoot.add("app.js", (function () {
     if (!p.story) add(el, gdGivenFigs(p.text, p.textEs, el));
     el.appendChild(h('p', { class: 'field-note', text: t(p.story ? 'diag-story' : 'diag-prompt') }));
     add(el, raSlot('checkup', 'speak-question'));
-    var like = answerLike(p.text), input = h('input', { type: 'text', id: 'diag-answer', class: 'diag-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
+    var like = answerLike(p.text), input = h('input', { type: 'text', enterkeyhint: 'done', id: 'diag-answer', class: 'diag-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
       'aria-label': t('diag-answer-aria'), 'aria-describedby': 'diag-count ' + (p.story ? 'diag-story' : 'diag-problem') + (G.note ? ' diag-note' : ''), placeholder: like.ph });
     input.value = G.typed || '';
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); diagAnswer(false); } });
@@ -46446,7 +46759,7 @@ StepCheckBoot.add("app.js", (function () {
     var C = ASKC, B = A.built, ab = about ? about + ' ' : '';
     if (A.stage === 'words') {
       var msg = A.note === 'short' ? modeNote('p', 'note', { class: 'ask__msg', id: pre + 'words-msg', role: 'status' }, t('ask-words-short')) : null;
-      var inp = h('input', { type: 'text', id: pre + 'words', class: 'mode__box ask__words', autocomplete: 'off', maxlength: String(C.ownWords.maxChars),
+      var inp = h('input', { type: 'text', enterkeyhint: 'next', id: pre + 'words', class: 'mode__box ask__words', autocomplete: 'off', maxlength: String(C.ownWords.maxChars),
         'aria-describedby': ab + pre + 'words-note' + (msg ? ' ' + pre + 'words-msg' : '') });
       inp.value = A.words || '';
       inp.addEventListener('input', function () { A.words = inp.value; if (A.note) { A.note = ''; var m = $(pre + 'words-msg'); if (m) m.remove(); inp.setAttribute('aria-describedby', ab + pre + 'words-note'); } });
@@ -46828,6 +47141,7 @@ StepCheckBoot.add("app.js", (function () {
   function pinRow(b) { var row = b.closest('.check-row, .band-next'); return row && getComputedStyle(row).position === 'sticky' ? row : null; }
   function sureCover() { var s = $('ss-sure'); return s && s.getClientRects().length && getComputedStyle(s).position === 'sticky' ? Math.ceil(s.getBoundingClientRect().height) : 0; }
   function footCover() {
+    if (STRIP.on) return stripCover();
     var el = pinnedEl(), alone = !!el && el.tagName === 'BUTTON';
     if (!el) return 0;
     var px = Math.ceil(el.getBoundingClientRect().height + (parseFloat(getComputedStyle(el).bottom) || 0)) + (alone ? 0 : sureCover());
@@ -46984,7 +47298,7 @@ StepCheckBoot.add("app.js", (function () {
       var like = answerLike(s.text), input = steps ?
         h('textarea', { id: 'qc-answer', class: 'diag-answer qc-answer--steps', rows: '3', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
           'aria-label': t('ask-proof-label'), 'aria-describedby': said, placeholder: t('ask-proof-label'), 'data-steps': 'yes' }) :
-        h('input', { type: 'text', id: 'qc-answer', class: 'diag-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
+        h('input', { type: 'text', enterkeyhint: 'done', id: 'qc-answer', class: 'diag-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
           'aria-label': t('qc-answer-aria'), 'aria-describedby': said, placeholder: like.ph });
       input.value = Gq.typed || '';
       if (qcBadNote(Gq.note)) {
@@ -47301,7 +47615,7 @@ StepCheckBoot.add("app.js", (function () {
     box.appendChild(glMark(h('p', { class: 'diag-problem', id: 'unl-problem', 'data-key': q.key, hidden: q.story ? '' : null }, q.story ? null : problemNodes(q.text, q.textEs)), gd));
     if (!q.story) add(box, gdGivenFigs(q.text, q.textEs, $('tree-diag')));
     box.appendChild(h('p', { class: 'field-note', text: t(q.story ? 'diag-story' : 'unl-prompt') }));
-    var like = answerLike(q.text), input = h('input', { type: 'text', id: 'unl-answer', class: 'diag-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
+    var like = answerLike(q.text), input = h('input', { type: 'text', enterkeyhint: 'done', id: 'unl-answer', class: 'diag-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
       'aria-label': t('diag-answer-aria'), 'aria-describedby': 'unl-count unl-on ' + (q.story ? 'unl-story' : 'unl-problem') + (U.note ? ' unl-note' : ''), placeholder: like.ph });
     input.value = U.typed || '';
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); unlockAnswer(); } });
@@ -47440,7 +47754,7 @@ StepCheckBoot.add("app.js", (function () {
     if (open || N) box.open = true;
     if (N && !N.bad) { prBackRender(el, N, land, had); return; }
     var bad = !!N;
-    var input = h('input', { type: 'text', id: 'pr-save-input', class: 'save-input', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false',
+    var input = h('input', { type: 'text', enterkeyhint: 'go', id: 'pr-save-input', class: 'save-input', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false',
       placeholder: t('save-placeholder'), 'aria-invalid': bad ? 'true' : null, 'aria-describedby': bad ? 'pr-save-note' : null });
     input.value = tree.prSaveTyped || '';
     input.addEventListener('input', function () { tree.prSaveTyped = input.value; });
@@ -47547,7 +47861,7 @@ StepCheckBoot.add("app.js", (function () {
   }
   function saveLoadBox(o) {
     var ids = o.ids, N = o.note, bad = !!(N && N.bad);
-    var input = h('input', { type: 'text', id: ids.input, class: 'save-input', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false',
+    var input = h('input', { type: 'text', enterkeyhint: 'go', id: ids.input, class: 'save-input', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false',
       placeholder: t('save-placeholder'), 'aria-invalid': bad ? 'true' : null, 'aria-describedby': bad ? ids.note : null });
     input.value = o.typed || '';
     input.addEventListener('input', function () { o.onType(input.value); });
@@ -48286,8 +48600,9 @@ StepCheckBoot.add("app.js", (function () {
     if (z - dy > hi) dy = fits || !o.lead ? z - hi : a - lo;
     if (Math.abs(dy) > 1) window.scrollBy(0, Math.round(dy));
     var sheet = $('work') && !$('work').hidden && $('work').getClientRects().length ? $('work') : null;
-    if (sheet) landClean([from || null, end], [modeCard(), sheet]);
-    else if (o.clean || Math.abs(dy) > 1) landClean([from || null, end], modeCard());
+    var must = [from || null, end, o.keep || null];
+    if (sheet) landClean(must, [modeCard(), sheet]);
+    else if (o.clean || Math.abs(dy) > 1) landClean(must, modeCard());
     pinSoon();
   }
   var MTURN = { timer: 0, x: 0, y: 0, on: false, c: null };
@@ -48372,21 +48687,31 @@ StepCheckBoot.add("app.js", (function () {
     var el = focusId ? $(focusId) : null;
     if (!el) return;
     el.focus({ preventScroll: true });
-    var it = el.closest('.which-item'), title = $('which-title'), v = whichView();
-    if (v && v.ready && !WMS.ended && el.name.indexOf('wmr-') === 0) { WMS.ended = true; modeLandFit([title, $('which-ready')], [$('which-mixed').parentNode], { clean: true }); return; }
+    var it = el.closest('.which-item'), title = $('which-title'), go = it.querySelector('.which-go');
     var eq = it.querySelector('.mode__problem'), ask = it.querySelector('.which-reason .mode__q'), fb = it.querySelector('.which-fb'), on = it.querySelector('input:checked'), all = it.querySelectorAll('.choice'), end = all[all.length - 1];
-    if (el.name.indexOf('wmr-') === 0) modeLandFit([title, eq, fb, on && on.closest('.choice'), ask], [end]);
-    else modeLandFit([title, eq], [end, ask]);
+    if (el.name.indexOf('wmr-') === 0) modeLandFit([title, eq, fb, on && on.closest('.choice'), ask], [go, end]);
+    else modeLandFit([title, eq], [go, end, ask]);
   }
   function whichTried(item, value, clear) { var T = WMS.tried[item] || (WMS.tried[item] = {}); if (clear) { delete T.rewrite; delete T.takes; } if (value) T[value] = true; }
   function whichRow(item) { return ((whichView() || {}).items || []).filter(function (x) { return x.id === item; })[0] || {}; }
   function whichPick(item, bin, focusId) { var out = whichSend({ type: 'pick', item: item, bin: bin }); whichTried(item, whichRow(item).verdict === 'none' ? bin : null, true); whichRender(focusId); pathStatus(whichSay(out.says)); }
   function whichReason(item, choice, focusId) {
-    var out = whichSend({ type: 'reason', item: item, choice: choice }), end = !WMS.ended && whichView().ready;
+    var out = whichSend({ type: 'reason', item: item, choice: choice });
     whichTried(item, whichRow(item).reasonRight ? null : choice);
     whichRender(focusId);
-    var v = whichView();
-    pathStatus(whichSay(out.says) + (end ? ' ' + t('wm-sorted', { k: v.total }) + '. ' + t('wm-ready', { n: v.works, k: v.total }) : ''));
+    pathStatus(whichSay(out.says));
+  }
+  function whichOn(list, i) {
+    var v = whichView(), n = v.items.length, k;
+    if (v.ready) {
+      WMS.ended = true;
+      renderTopicBody();
+      $('which-title').focus({ preventScroll: true });
+      modeLandFit([$('which-title'), $('which-ready')], [$('which-mixed').parentNode], { clean: true });
+      pathStatus(t('wm-ready', { n: v.works, k: v.total }));
+      return;
+    }
+    for (k = 1; k < n; k++) if (!v.items[(i + k) % n].pick) { whichTo(list, (i + k) % n, true); return; }
   }
   function whichAvoid() {
     var ids = Object.keys(state.session.finished).filter(function (k) { return !!practice(k); });
@@ -48495,7 +48820,8 @@ StepCheckBoot.add("app.js", (function () {
         onclick: function () { whichGo(list, dir === 'next' ? 1 : -1); } }, dir === 'prev' ? iconAs('back', 'which-nav__icon') : null, t('wm-nav-' + dir), dir === 'next' ? iconAs('next', 'which-nav__icon') : null);
     };
     var nav = h('div', { class: 'which-nav' }, navBtn('prev'), navBtn('next'));
-    if (v.ready) {
+    var ended = v.ready && WMS.ended;
+    if (ended) {
       box.appendChild(modeHead({ name: t('tab-which'), title: t('wm-sorted', { k: v.total }), id: 'which-title' }));
       box.appendChild(h('p', { class: 'mode__q', id: 'which-ready', text: t('wm-ready', { n: v.works, k: v.total }) }));
       if (v.belowPass) box.appendChild(h('p', { class: 'mode__lede', id: 'which-ready-look', text: t('wm-ready-look') }));
@@ -48511,8 +48837,8 @@ StepCheckBoot.add("app.js", (function () {
       if (it.pick) fs.appendChild(modeNote('p', it.verdict === 'none' ? 'again' : 'yes', { class: 'which-fb' + (it.verdict === 'none' ? ' is-not' : ''), id: 'wm-fb-' + it.id }, whichSay(it.say)));
       fs.appendChild(whichRadios('wm-' + it.id, 'wm-' + it.id, v.bins.map(function (b) { return { value: b, label: t('wm-bin-' + b) }; }), it.pick, it.verdict !== 'none', WMS.tried[it.id],
         function (bin, id) { whichPick(it.id, bin, id); }));
-      if (it.pick) {
-        fs.setAttribute('aria-describedby', 'wm-fb-' + it.id);
+      if (it.pick) fs.setAttribute('aria-describedby', 'wm-fb-' + it.id);
+      if (it.askReason) {
         var reason = h('div', { class: 'which-reason', role: 'group', 'aria-labelledby': 'wm-rq-' + it.id },
           h('p', { class: 'mode__q', id: 'wm-rq-' + it.id, text: t('wm-reason-q') }),
           it.reason ? modeNote('p', it.reasonRight ? 'yes' : 'again', { class: 'which-fb' + (it.reasonRight ? '' : ' is-not'), id: 'wm-rfb-' + it.id }, whichSay(it.reasonSay)) : null,
@@ -48520,6 +48846,7 @@ StepCheckBoot.add("app.js", (function () {
             function (choice, id) { whichReason(it.id, choice, id); }));
         fs.appendChild(reason);
       }
+      if (it.pick && !ended) fs.appendChild(modeActs(h('button', { type: 'button', class: 'btn ' + (it.verdict === 'none' ? 'btn--ghost' : 'btn--primary') + ' which-go', id: 'wm-go-' + it.id, onclick: function () { whichOn(list, i); } }, t(v.ready ? 'wm-finish' : 'wm-next-eq'))));
       list.appendChild(fs);
     });
     box.appendChild(list);
@@ -48554,7 +48881,10 @@ StepCheckBoot.add("app.js", (function () {
     if (x) x.setAttribute('aria-disabled', i >= n - 1 ? 'true' : 'false');
   }
   function whichGo(list, d) {
-    var items = list.children, i = Math.max(0, Math.min(items.length - 1, (WMS.aim != null ? WMS.aim : whichAt(list)) + d));
+    whichTo(list, Math.max(0, Math.min(list.children.length - 1, (WMS.aim != null ? WMS.aim : whichAt(list)) + d)));
+  }
+  function whichTo(list, i, focus) {
+    var items = list.children;
     if (!items[i]) return;
     modeTurn();
     var smooth = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -48562,6 +48892,7 @@ StepCheckBoot.add("app.js", (function () {
     WMS.aim = smooth && Math.abs(list.scrollLeft - WMS.scrollX) >= 2 ? i : null;
     list.scrollTo({ left: WMS.scrollX, behavior: smooth ? 'smooth' : 'auto' });
     whichNavSync(list);
+    if (focus) (items[i].querySelector('input:checked') || items[i].querySelector('input')).focus({ preventScroll: true });
     modeLandFit([$('which-title'), $('which-nav-count'), items[i]], [items[i], items[i].querySelector('.choices')]);
   }
   function renderWhichMixed(box, v) {
@@ -48585,16 +48916,15 @@ StepCheckBoot.add("app.js", (function () {
     ['btn-check', 'btn-add', 'btn-next', 'btn-example'].forEach(function (id) { var b = $(id); if (b) b.disabled = waiting; });
     Array.prototype.forEach.call(document.querySelectorAll('#keys button, #lines .row-del'), function (b) { b.disabled = waiting; });
     if (!m) return;
-    box.appendChild(h('h4', { class: 'mode__step', id: 'which-pick-title', text: t('wm-pick-title') }));
     if (waiting) {
-      box.appendChild(h('p', { class: 'field-note', text: t('wm-mixed-intro') }));
+      box.appendChild(h('h4', { class: 'mode__step', id: 'which-pick-title', text: t('wm-mixed-intro') }));
       var row = h('div', { class: 'choices' });
       v.bins.forEach(function (bin) { row.appendChild(modeChoice({ cls: 'which-choice', attrs: { 'data-bin': bin }, words: t('wm-bin-' + bin), onclick: function () { whichMove(bin); } })); });
       box.appendChild(row);
       return;
     }
-    box.appendChild(h('p', { class: 'which-picked', id: 'which-picked', text: t('wm-picked', { move: t('wm-bin-' + m.pick) }) }));
-    box.appendChild(modeNote('p', m.verdict === 'none' ? 'again' : 'yes', { class: 'which-fb' + (m.verdict === 'none' ? ' is-not' : ''), id: 'which-pick-fb', 'data-verdict': m.verdict }, whichSay(m.say) + ' ' + t('wm-sheet-open')));
+    box.appendChild(h('p', { class: 'which-picked', id: 'which-picked' }, h('span', { id: 'which-pick-title', text: t('wm-picked', { move: t('wm-bin-' + m.pick) }) })));
+    box.appendChild(modeNote('p', m.verdict === 'none' ? 'again' : 'yes', { class: 'which-fb' + (m.verdict === 'none' ? ' is-not' : ''), id: 'which-pick-fb', 'data-verdict': m.verdict }, [whichSay(m.say), h('span', { class: 'which-fb__go', text: ' ' + t('wm-sheet-open') })]));
   }
   function whichTreeBox(el, id) {
     if (!whichOffered()) return;
@@ -48628,7 +48958,7 @@ StepCheckBoot.add("app.js", (function () {
   }
 
   var FM = featureOn('find') ? window.StepCheckFind : null, FMC = NXC.find || null;
-  var FMS = { st: null, seed: 0, n: 0, rows: [], row: -1, seen: {}, played: {}, has: {}, words: '', fix: null, typed: '', hint: null, xp: 0, note: null, engine: '', keysOpen: false, fill: 0, P: null, pace: false, projector: false };
+  var FMS = { st: null, seed: 0, n: 0, rows: [], row: -1, seen: {}, played: {}, has: {}, words: '', fix: null, typed: '', hint: null, xp: 0, note: null, engine: '', keysOpen: false, fill: 0, P: null, pace: false, projector: false, listOpen: false, listTyped: '' };
   function findReady() { return !!(FM && FMC && NX && progReady()); }
   function fmOpts(extra) {
     var o = { es: (T.es && T.es.mistakes) || null };
@@ -48640,7 +48970,8 @@ StepCheckBoot.add("app.js", (function () {
     return FMS.has[id];
   }
   function fmSolves(id) { var r = progReady() ? tree.prog.skills[id] : null; return r ? (r.clean || []).length + (r.helped || []).length : 0; }
-  function fmOffered(id) { return findReady() && skillOpenNow(id) && FM.offered(nodeStatus(id), fmSolves(id)); }
+  function fmGiven(id) { return !!state.teacher || linkSet().skills.indexOf(id) >= 0; }
+  function fmOffered(id) { var given = fmGiven(id); return findReady() && (given || skillOpenNow(id)) && FM.offered(nodeStatus(id), fmSolves(id), { given: given }); }
   function fmSpotted(id) { return FM.spottedBySkill(FMS.rows)[id] || 0; }
   function fmView() { return findReady() && FMS.st ? FM.view(FMS.st) : null; }
   function fmProblem(v) {
@@ -48728,7 +49059,7 @@ StepCheckBoot.add("app.js", (function () {
   }
   function fmLand(v, el) {
     var msg = $('find-msg'), step = $('find-step'), acts = document.querySelector('#find > .mode__acts'), top = [$('find-title'), $('find-problem')], n = v.slip;
-    if (v.phase === 'spot') { modeLandFit(top.concat([step, el]), [acts, msg || el]); return; }
+    if (v.phase === 'spot') { modeLandFit(top.concat([step, msg, el]), [acts, el]); return; }
     if (v.phase === 'after' || v.phase === 'done') {
       var side = $('find-side');
       modeLandFit([msg && step && (msg.compareDocumentPosition(step) & 4) ? msg : step], [acts, modeMain()], { clean: true, next: [[[step], [acts, modeMain()]], [[side, side && side.lastElementChild, $('find-next-note')], [modeMain()]]] });
@@ -48751,8 +49082,18 @@ StepCheckBoot.add("app.js", (function () {
   }
   function findEnter() {
     if (!findReady()) return;
+    FMS.listOpen = false; FMS.listTyped = '';
     resetWork(['']);
     renderAll();
+  }
+  function fmLinkOpen() {
+    var id = findReady() ? linkSet().skills.filter(fmHas)[0] : null;
+    if (!id) return false;
+    state.topic = 'find';
+    resetWork(['']);
+    if (!findStart(id)) { state.topic = D.topics[0].id; return false; }
+    renderAll();
+    return true;
   }
   function findGo(skill, pace) {
     if (!findReady() || helpOff('find')) return;
@@ -48786,6 +49127,12 @@ StepCheckBoot.add("app.js", (function () {
     if (!v || !out.changed) return;
     fmRender(v.phase === 'say' ? '#find-words' : '#find-step');
     fmAnnounce(out);
+  }
+  function fmSkip() {
+    var out = fmSend({ type: 'skip' });
+    if (!out.changed) return;
+    FMS.words = '';
+    fmRender('#find-step');
   }
   function fmFix() {
     var inp = $('find-fix'), v0 = fmView();
@@ -48893,29 +49240,106 @@ StepCheckBoot.add("app.js", (function () {
     FMS.projector = !!on;
     fmRender('#find-proj');
   }
+  function fmSeek(ids, each, done) {
+    var token = FMS.fill, i = 0, batch = Math.max(1, FMC.listBatch || 1);
+    function turn() {
+      if (token !== FMS.fill) return;
+      var asked = 0;
+      while (i < ids.length && asked < batch) {
+        var id = ids[i++], known = Object.prototype.hasOwnProperty.call(FMS.has, id);
+        if (fmHas(id) && each(id) === false) { done(false); return; }
+        if (!known) asked++;
+      }
+      if (i < ids.length) { setTimeout(turn, 0); return; }
+      done(true);
+    }
+    turn();
+  }
+  function fmListIds() {
+    var recent = [], prog = tree.prog || {};
+    (prog.recent || []).slice().reverse().forEach(function (x) { (x.skills || []).forEach(function (id) { if (recent.indexOf(id) < 0) recent.push(id); }); });
+    return FM.order(MAP.map(function (sk) { return sk.id; }).filter(fmOffered), { given: linkSet().skills, recent: recent, statusOf: nodeStatus,
+      freshOf: function (id) { var r = (prog.skills || {})[id]; return r ? r.freshOn || r.doneOn : ''; } });
+  }
   function renderFindList(box) {
     box.setAttribute('data-phase', 'list');
     box.appendChild(modeHead({ name: t('find-title'), title: t('find-lede'), id: 'find-list-title' }));
     var note = h('p', { class: 'mode__lede', id: 'find-list-note', text: t('find-looking') }), list = h('div', { class: 'problems find-skills', id: 'find-skills', role: 'group', 'aria-labelledby': 'find-list-note' });
     box.appendChild(note);
     box.appendChild(list);
-    var ids = MAP.map(function (sk) { return sk.id; }).filter(fmOffered), token = ++FMS.fill, i = 0, shown = 0, batch = Math.max(1, FMC.listBatch || 1);
-    function turn() {
-      if (token !== FMS.fill) return;
-      var asked = 0;
-      while (i < ids.length && asked < batch) {
-        var id = ids[i++], known = Object.prototype.hasOwnProperty.call(FMS.has, id);
-        if (fmHas(id)) { list.appendChild(findSkillButton(id)); shown++; }
-        if (!known) asked++;
-      }
-      if (i < ids.length) { setTimeout(turn, 0); return; }
-      note.textContent = t(shown ? 'find-pick-skill' : 'find-none-yet');
-      list.hidden = !shown;
-      if (!shown) box.appendChild(modeActs(h('button', { type: 'button', class: 'btn btn--primary', id: 'find-pick-problem', onclick: fmPickProblem }, t('find-pick-btn'))));
+    var ids = fmListIds(), first = [], few = Math.max(1, FMC.listFirst || 1), more = false;
+    FMS.fill++;
+    fmSeek(ids, function (id) {
+      if (first.length >= few) { more = true; return false; }
+      first.push(id); list.appendChild(findSkillButton(id));
+    }, function () {
+      list.hidden = !first.length;
+      if (!first.length) { fmListEmpty(box, note); return; }
+      note.textContent = t(ids.some(fmGiven) ? 'find-pick-any' : 'find-pick-skill');
+      if (more) fmListMore(box, ids, first);
       box.setAttribute('data-ready', 'true');
-      if (!shown) pfBack();
+    });
+  }
+  function fmListMore(box, ids, first) {
+    var rest = h('div', { class: 'find-rest', id: 'find-rest', hidden: !FMS.listOpen }), filled = false;
+    var btn = h('button', { type: 'button', class: 'btn btn--quiet find-more', id: 'find-more', 'aria-controls': 'find-rest' });
+    var show = function () {
+      btn.setAttribute('aria-expanded', FMS.listOpen ? 'true' : 'false');
+      btn.textContent = t(FMS.listOpen ? 'find-less' : 'find-more');
+      rest.hidden = !FMS.listOpen;
+      if (FMS.listOpen && !filled) { filled = true; fmRestFill(rest, ids, first); }
+    };
+    btn.addEventListener('click', function () {
+      FMS.listOpen = !FMS.listOpen;
+      if (!FMS.listOpen) FMS.listTyped = '';
+      show();
+      if (FMS.listOpen) modeLandFit([btn], [rest.firstChild]); else { filled = false; clear(rest); }
+    });
+    box.appendChild(modeActs(btn));
+    box.appendChild(rest);
+    show();
+  }
+  function fmRestFill(rest, ids, first) {
+    var M = TE ? treeModel() : null, groups = h('div', { class: 'find-groups', id: 'find-groups', 'data-ready': 'false' }), at = {}, lone = ids.filter(function (id) { return first.indexOf(id) < 0; });
+    if (M && ids.length >= (FMC.searchFrom || 0)) {
+      var out = h('div', { class: 'find-results', id: 'find-results', hidden: true }), said = h('p', { class: 'field-note', id: 'find-search-note', role: 'status' });
+      var inp = h('input', { type: 'search', id: 'find-search', class: 'mode__box', autocomplete: 'off', spellcheck: 'false', maxlength: '60', placeholder: t('tx-search-try'), value: FMS.listTyped });
+      var look = function () {
+        var typed = FMS.listTyped = inp.value, on = /\S/.test(typed), f = on ? TE.find(M, typed, M.ids.length) : null, hits = [];
+        if (f) f.ids.forEach(function (id) { if (hits.length < 2 * FMC.listFirst && ids.indexOf(id) >= 0 && fmHas(id)) hits.push(id); });
+        clear(out); groups.hidden = on; out.hidden = !on || !hits.length;
+        said.textContent = !on ? '' : !hits.length ? t('find-search-none') : f.near ? t('tx-search-near') : t('tx-search-count', { n: hits.length });
+        if (hits.length) out.appendChild(h('div', { class: 'problems find-skills', role: 'group', 'aria-label': t('tx-search-list') }, hits.map(findSkillButton)));
+      };
+      inp.addEventListener('input', look);
+      inp.addEventListener('keydown', function (e) {
+        var b = out.querySelector('button');
+        if ((e.key === 'Enter' || e.key === 'ArrowDown') && b) { e.preventDefault(); b.focus(); }
+      });
+      rest.appendChild(h('div', { class: 'find-search' }, h('label', { for: 'find-search', text: t('tx-search') }), inp));
+      rest.appendChild(said);
+      rest.appendChild(out);
+      look();
     }
-    turn();
+    rest.appendChild(groups);
+    fmSeek(MAP.map(function (sk) { return sk.id; }).filter(function (id) { return lone.indexOf(id) >= 0; }), function (id) {
+      var u = treeIndex()[id].unit;
+      if (!at[u]) groups.appendChild(h('div', { class: 'find-group', 'data-unit': u }, h('h4', { class: 'find-group__name', id: 'find-group-' + u, text: branchName(u) }), at[u] = h('div', { class: 'problems find-skills', role: 'group', 'aria-labelledby': 'find-group-' + u })));
+      at[u].appendChild(findSkillButton(id));
+    }, function () { groups.setAttribute('data-ready', 'true'); });
+  }
+  function fmListEmpty(box, note) {
+    var all = MAP.map(function (sk) { return sk.id; }), open = all.filter(skillOpenNow), start = null, next = [];
+    fmSeek(open.concat(all.filter(function (id) { return open.indexOf(id) < 0; })), function (id) {
+      if (!start && open.indexOf(id) >= 0) start = id; else next.push(id);
+      return next.length < (FMC.nameNext || 0);
+    }, function () {
+      note.textContent = start ? t('find-none-yet', { skill: skillName(start) }) : t('find-none-any');
+      if (next.length) box.appendChild(h('p', { class: 'field-note', id: 'find-none-more', text: t('find-none-more', { skills: next.map(function (id) { return skillName(id); }).join('; ') }) }));
+      box.appendChild(modeActs(h('button', { type: 'button', class: 'btn btn--primary', id: 'find-pick-problem', 'data-skill': start || '', onclick: start ? function () { practiceSkill(start); } : fmPickProblem }, t(start ? 'tree-practice' : 'find-pick-btn'))));
+      box.setAttribute('data-ready', 'true');
+      pfBack();
+    });
   }
   function findSkillButton(id) {
     var n = fmSpotted(id);
@@ -48928,6 +49352,8 @@ StepCheckBoot.add("app.js", (function () {
   var FM_AGAIN = { 'find-pick-again': 1, 'find-fix-again': 1 };
   function renderFindRound(box, v) {
     var X = fmProblem(v), p = X.p, n = v.slip, over = v.phase === 'after' || v.phase === 'done';
+    var m = FMS.note || v.message, words = m ? fmWords(m) : '';
+    var msg = words && (over || fmSafe(v, words)) ? modeNote('p', FM_GOOD[m.key] ? 'yes' : FM_AGAIN[m.key] ? 'again' : 'note', { id: 'find-msg', 'data-key': m.key }, words) : null;
     box.setAttribute('data-phase', v.phase); box.setAttribute('data-item', v.item); box.setAttribute('data-skill', v.skill);
     box.appendChild(modeHead({ name: t('find-title'), title: h('span', { id: 'find-intro', text: t('find-intro') }), id: 'find-title', side: fmProjectorButton() }));
     var prob = h('p', { class: 'problem-line mode__problem', id: 'find-problem' });
@@ -48937,7 +49363,7 @@ StepCheckBoot.add("app.js", (function () {
     if (!v.word) mathBreaks(prob);
     box.appendChild(prob);
     add(box, raSlot('find', 'speak-find'));
-    if (v.phase === 'spot') box.appendChild(findStepHead(1, t('find-step-1')));
+    if (v.phase === 'spot') { box.appendChild(findStepHead(1, t('find-step-1'))); add(box, msg); }
     var ol = h('ol', { class: 'find-lines', id: 'find-lines', 'aria-labelledby': 'find-intro' });
     var upTo = v.phase === 'say' || v.phase === 'fix' || over;
     v.lines.forEach(function (L) {
@@ -48958,16 +49384,10 @@ StepCheckBoot.add("app.js", (function () {
     });
     if (v.phase === 'spot') fmArrows(ol, 'button.find-line');
     box.appendChild(ol);
-    var m = FMS.note || v.message, words = m ? fmWords(m) : '';
-    var msg = words && (over || fmSafe(v, words)) ? modeNote('p', FM_GOOD[m.key] ? 'yes' : FM_AGAIN[m.key] ? 'again' : 'note', { id: 'find-msg', 'data-key': m.key }, words) : null;
     var pace = fmPaceOn();
     var stop = pace ? h('button', { type: 'button', class: 'btn btn--quiet', id: 'find-stop', 'data-pace': 'true', onclick: function () { fmPaceBack(true); } }, t('ss-pace-back'))
       : h('button', { type: 'button', class: 'btn btn--quiet', id: 'find-stop', onclick: function () { fmBack(true); } }, t('find-stop-btn'));
-    if (v.phase === 'spot') {
-      if (msg) box.appendChild(msg);
-      box.appendChild(modeActs(stop));
-      return;
-    }
+    if (v.phase === 'spot') { box.appendChild(modeActs(stop)); return; }
     var praise = !!(msg && FM_GOOD[m.key]);
     var asking = v.phase === 'label';
     var xpLine = asking && FMS.xp && v.spotted && fmSafe(v, t('find-xp', { n: FMS.xp })) ? h('p', { class: 'find-xp', id: 'find-xp' }, icon('star'), h('span', { text: t('find-xp', { n: FMS.xp }) })) : null;
@@ -48995,7 +49415,8 @@ StepCheckBoot.add("app.js", (function () {
       ta.addEventListener('input', function () { FMS.words = ta.value; });
       box.appendChild(ta);
       box.appendChild(h('p', { class: 'field-note', id: 'find-say-note', text: t('find-say-note') }));
-      box.appendChild(modeActs(h('button', { type: 'button', class: 'btn btn--primary', id: 'find-say-go', onclick: fmSay }, t('find-say-btn')), stop));
+      box.appendChild(modeActs(h('button', { type: 'button', class: 'btn btn--primary', id: 'find-say-go', onclick: fmSay }, t('find-say-btn')),
+        h('button', { type: 'button', class: 'btn btn--quiet', id: 'find-say-skip', onclick: fmSkip }, t('find-say-skip')), stop));
       return;
     }
     if (FMS.words.trim()) box.appendChild(modeYours('find-said', t('find-said-label'), FMS.words.trim()));
@@ -49007,7 +49428,7 @@ StepCheckBoot.add("app.js", (function () {
       var hintText = FMS.hint ? cap(fillLineLabels(mistakeText(FMS.hint.mistake, 'question'), lineLabel(FMS.hint.n - 1), lineLabel(FMS.hint.p - 1))) : '';
       if (hintText && !fmSafe(v, hintText)) hintText = '';
       if (hintText) box.appendChild(modeNote('div', 'hint', { id: 'find-hint', tabindex: '-1' }, [h('span', { class: 'mode-note__name', text: t('find-hint-tag') }), glMark(h('p', { class: 'hint-text' }, mathNodes(hintText, true)), glData(X.text, p ? p.skills : null))]));
-      var inp = h('input', { type: 'text', id: 'find-fix', class: 'mode__box mode__box--math', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-labelledby': 'find-step' });
+      var inp = h('input', { type: 'text', enterkeyhint: 'done', id: 'find-fix', class: 'mode__box mode__box--math', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-labelledby': 'find-step' });
       inp.value = FMS.fix == null ? pageLine(v.lines[n - 1].text, X.text) : FMS.fix;
       inp.addEventListener('input', function () { FMS.fix = inp.value; });
       inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); fmFix(); } });
@@ -49024,12 +49445,12 @@ StepCheckBoot.add("app.js", (function () {
     box.appendChild(plane ? h('div', { class: 'look-done' }, doneHead, plane) : doneHead);
     if (msg && !praise) box.appendChild(msg);
     var side = v.side, mv = side.slip.move ? t('find-side-move', { move: moveName(side.slip.move) }) : '';
+    if (mv) box.appendChild(h('p', { class: 'mode__lede', id: 'find-move', text: mv }));
     var fixedLine = v.fix.fixed && FMS.typed ? FMS.typed : side.fixed.line;
     box.appendChild(h('div', { class: 'find-side', id: 'find-side', role: 'group', 'aria-labelledby': 'find-step', 'data-shown': side.shown ? 'true' : 'false' },
       h('div', { class: 'find-side__col find-side__col--slip' }, h('p', { class: 'find-side__title', text: t('find-side-slip', { n: n }) }), h('p', { class: 'find-side__line' }, mathLine(side.slip.line, X.text)),
-        mv ? h('p', { class: 'find-side__move', text: mv }) : null, h('p', { class: 'find-side__what', text: fmLabel(v, side.slip.mistake, true) })),
-      h('div', { class: 'find-side__col find-side__col--fixed' }, h('p', { class: 'find-side__title', text: t('find-side-fixed', { n: n }) }), h('p', { class: 'find-side__line' }, mathLine(fixedLine, X.text)),
-        mv ? h('p', { class: 'find-side__move', text: mv }) : null)));
+        h('p', { class: 'find-side__what', text: fmLabel(v, side.slip.mistake, true) })),
+      h('div', { class: 'find-side__col find-side__col--fixed' }, h('p', { class: 'find-side__title', text: t('find-side-fixed', { n: n }) }), h('p', { class: 'find-side__line' }, mathLine(fixedLine, X.text)))));
     fmPicture(box, v, X);
     if (pace) {
       box.appendChild(modeActs(h('button', { type: 'button', class: 'btn btn--primary', id: 'find-pace-back', onclick: function () { fmPaceBack(false); } }, t('ss-pace-back'))));
@@ -49322,7 +49743,7 @@ StepCheckBoot.add("app.js", (function () {
     else box.appendChild(glMark(h('p', { class: 'rv-problem', id: 'rv-problem' }, problemNodes(q.text, q.textEs)), data));
     box.appendChild(h('p', { class: 'field-note', id: 'rv-how', text: t('rv-how') }));
     add(box, raSlot('review', 'speak-question'));
-    var input = h('input', { type: 'text', id: 'rv-answer', class: 'rv-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
+    var input = h('input', { type: 'text', enterkeyhint: 'done', id: 'rv-answer', class: 'rv-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
       'aria-label': t('rv-answer-label'), 'aria-describedby': 'rv-problem rv-how' + (run.note ? ' rv-note' : ''), placeholder: answerLike(q.check).ph });
     input.value = run.typed || '';
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); rvCheck(); } });
@@ -49626,6 +50047,14 @@ StepCheckBoot.add("app.js", (function () {
     if (p) ssOpen(p, ['']); else resetWork(['']);
   }
   function ssPickSure(level) { ssSend({ type: 'confidence', level: level }); }
+  function sureIntoView() {
+    var box = $('ss-sure'), b = $('btn-check');
+    if (!box || box.hidden || !b || !$('work').classList.contains('is-exit-open') || !b.getClientRects().length) return;
+    stickSync();
+    var top = box.getBoundingClientRect().top, dy = noteFit(top, b.getBoundingClientRect().bottom);
+    if (dy === null) dy = top - topCover() - 4;
+    if (dy && window.scrollBy) window.scrollBy(0, Math.ceil(dy));
+  }
   function ssExitPress() { ssSend({ type: 'exit-press' }); }
   function ssExitTyped(text) {
     if (!SSN.note || SSN.note.key !== 'ss-exit-empty' || !String(text).trim()) return;
@@ -49649,7 +50078,7 @@ StepCheckBoot.add("app.js", (function () {
     SSN.engine = r && (r.state === 'need-equation' || r.messageKey === 'fin-side-work' || r.messageKey === 'fin-round') ? { message: r.message, messageKey: r.messageKey, messageParams: r.messageParams } : r && r.state === 'no-steps' ? { words: 'nosteps-b' } : null;
     var fx = ssSend({ type: 'exit-checked', ok: verdict === 'right', verdict: verdict });
     if (!fx.some(function (e) { return e.type === 'exit-decided'; })) {
-      if (verdict === 'unfinished' && nextLineFor(r) >= 0) { renderSheet(); landClean([$('ss-exit-note'), $('ss-sure')]); }
+      if (verdict === 'unfinished' && nextLineFor(r) >= 0) { renderSheet(); sureIntoView(); landClean([$('ss-exit-note'), $('ss-sure'), $('btn-check')]); }
       return;
     }
     ssExitRan();
@@ -49703,7 +50132,7 @@ StepCheckBoot.add("app.js", (function () {
     if (A.check) { ssExitCheck(); return r.effects; }
     if (A.focus) {
       ssFocus(A.closed && !$(A.focus) ? 'pick-title' : A.focus);
-      if (A.focus === 'ss-exit-note' || A.focus === 'ss-sure-ask') landClean([$(A.focus), $('ss-sure')]);
+      if (A.focus === 'ss-exit-note' || A.focus === 'ss-sure-ask') { sureIntoView(); landClean([$(A.focus), $('ss-sure'), $('btn-check')]); }
     }
     return r.effects;
   }
@@ -49820,7 +50249,7 @@ StepCheckBoot.add("app.js", (function () {
     stickSync();
     if (keep && $(keep) && document.activeElement !== $(keep)) $(keep).focus({ preventScroll: true });
   }
-  function ssLinkQuiet(on) { return !on && state.topic === 'link' && linkOn(); }
+  function ssLinkQuiet(on) { return !on && (state.topic === 'link' ? linkOn() : state.topic === 'find' && linkFindOn()); }
   function ssForm() {
     var box = $('ss-box'), v = ssView();
     if (!box || box.getAttribute('data-mode') !== 'session' || (v && v.paused) || SSN.declined || rgOn()) return 'strip';
@@ -50976,7 +51405,8 @@ StepCheckBoot.add("app.js", (function () {
 
   function ownState() { return state.own || (state.own = { stage: 'enter', text: null, error: false, note: '', source: null, photo: { file: null, url: null, busy: false, ctl: null, status: '', isError: false } }); }
   function ownPhotoOn() { return AI.images(); }
-  function ownReset() { var O = ownState(); O.text = null; O.error = false; O.note = ''; O.stage = 'enter'; O.source = null; O.confirmed = null; O.work = ''; O.workOpen = false; O.open = false; }
+  function ownWhole() { var O = ownState(); return featureOn('check-work') && !!(O.workOpen || O.work); }
+  function ownReset() { var O = ownState(); O.text = null; O.error = false; O.note = ''; O.stage = 'enter'; O.source = null; O.confirmed = null; O.work = ''; O.workNote = ''; O.workOpen = false; O.open = false; }
   function renderOwnBox(body) {
     var O = ownState(), confirming = O.stage === 'confirm';
     var folded = !!state.custom && !confirming && !O.error && !O.open && !O.photo.busy && !coreOn();
@@ -50988,7 +51418,7 @@ StepCheckBoot.add("app.js", (function () {
     box.appendChild(modeHead({ name: t('tab-custom'), title: h('label', { id: 'own-label', for: 'custom-problem', text: confirming ? t('own-confirm') : t('own-label') }), id: 'own-title' }));
     var read = null;
     if (confirming && O.text) { try { read = S.analyzeProblem(O.text); } catch (e) { read = null; } }
-    var input = h('input', { type: 'text', id: 'custom-problem', class: 'mode__box mode__box--math', autocomplete: 'off', spellcheck: 'false', placeholder: t('custom-placeholder'), 'aria-describedby': (read && read.ok ? 'own-reading ' : '') + 'own-msg' });
+    var input = h('input', { type: 'text', enterkeyhint: 'go', id: 'custom-problem', class: 'mode__box mode__box--math', autocomplete: 'off', spellcheck: 'false', placeholder: t('custom-placeholder'), 'aria-describedby': (read && read.ok ? 'own-reading ' : '') + 'own-msg' });
     input.value = O.text != null ? O.text : state.custom;
     input.addEventListener('input', function () { O.text = input.value; });
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); useCustom(input.value); } });
@@ -51008,12 +51438,12 @@ StepCheckBoot.add("app.js", (function () {
       msg.appendChild(ul);
       if (O.note) msg.appendChild(h('p', { class: 'field-note', text: O.note }));
     } else if (confirming) msg.appendChild(h('p', { class: 'field-note own-confirm-note', text: t('own-confirm-note') }));
-    else msg.appendChild(h('p', { class: 'field-note', text: t('custom-note') }));
+    else msg.appendChild(h('p', { class: 'field-note' }, mathKeep(t('custom-note'))));
     var work = h('textarea', { id: 'own-work', class: 'mode__box mode__box--math', rows: '4', autocomplete: 'off', spellcheck: 'false', 'aria-describedby': 'own-work-note' });
     work.value = O.work || '';
     work.addEventListener('input', function () { O.work = work.value; });
     var steps = !featureOn('check-work') ? null : O.workOpen || O.work ? h('div', { class: 'own-work-box' }, h('label', { class: 'mode__q', for: 'own-work', text: t('cw-label') }), work,
-      h('p', { class: 'field-note', id: 'own-work-note', text: t('cw-note') }))
+      h('p', { class: 'field-note', id: 'own-work-note', text: O.workNote || t('cw-note') }))
       : !state.custom || confirming ? h('button', { type: 'button', class: 'btn btn--quiet own-steps', id: 'own-steps', onclick: ownStepsOpen }, t('own-steps')) : null;
     add(box, [msg, steps]);
     if (state.customLike) box.appendChild(h('p', { class: 'field-note tree-like', id: 'tree-like' }, t('tree-type-like', { skill: state.customLike.skill }) + ' ', mathNodes(state.customLike.example)));
@@ -51024,11 +51454,11 @@ StepCheckBoot.add("app.js", (function () {
       var pbox = h('div', { class: 'own-photo', id: 'own-photo' },
         h('p', { class: 'own-or', 'aria-hidden': 'true', text: t('own-or') }),
         h('div', { class: 'photo-row' },
-          h('label', { class: 'btn btn--ghost', for: 'own-photo-input', text: t('own-photo') }), file,
-          h('button', { type: 'button', class: 'btn btn--quiet', id: 'own-photo-read', disabled: !Ph.file || Ph.busy || null, onclick: ownReadPhoto }, t('own-photo-read')),
+          h('label', { class: 'btn btn--ghost', for: 'own-photo-input', text: t(ownWhole() ? 'photo-label' : 'own-photo') }), file,
+          h('button', { type: 'button', class: 'btn btn--quiet', id: 'own-photo-read', disabled: !Ph.file || Ph.busy || null, onclick: ownReadPhoto }, t(ownWhole() ? 'btn-read' : 'own-photo-read')),
           Ph.busy ? h('button', { type: 'button', class: 'btn btn--quiet', id: 'own-photo-stop', onclick: function () { if (Ph.ctl) Ph.ctl.abort(); } }, t('btn-stop')) : null));
-      if (Ph.url) pbox.appendChild(h('img', { class: 'photo-thumb', id: 'own-photo-thumb', src: Ph.url, alt: t('own-photo-alt') }));
-      pbox.appendChild(h('p', { class: 'photo-status' + (Ph.isError ? ' is-error' : ''), id: 'own-photo-status', role: 'status', text: Ph.status ? (Ph.status.text || t(Ph.status.key)) : t('photo-privacy') }));
+      if (Ph.url) pbox.appendChild(h('img', { class: 'photo-thumb', id: 'own-photo-thumb', src: Ph.url, alt: t(ownWhole() ? 'photo-alt' : 'own-photo-alt') }));
+      pbox.appendChild(h('p', { class: 'photo-status' + (Ph.isError ? ' is-error' : ''), id: 'own-photo-status', role: 'status', text: Ph.status ? (Ph.status.text || t(Ph.status.key === 'own-photo-ready' && ownWhole() ? 'photo-ready' : Ph.status.key)) : t('photo-privacy') }));
       box.appendChild(pbox);
     }
     body.appendChild(card);
@@ -51075,6 +51505,10 @@ StepCheckBoot.add("app.js", (function () {
     Ph.status = { key: 'own-photo-ready' }; Ph.isError = false;
     ownRedraw('own-photo-read');
   }
+  function ownStepsSay(read, unclear, had) {
+    var hard = Object.keys(unclear).map(function (i) { return t('line', { n: +i + 1 + had }); });
+    return read.length > PHOTO_MAX_LINES ? t('photo-cut', { n: PHOTO_MAX_LINES }) : t(hard.length ? 'own-photo-hard' : 'own-photo-steps', { lines: hard.join(', ') });
+  }
   function ownPhotoPrompt() {
     return [
       'You are reading a photo of one Algebra 1 problem from a high school student’s class work or worksheet.',
@@ -51088,13 +51522,19 @@ StepCheckBoot.add("app.js", (function () {
     var O = ownState(), Ph = O.photo;
     if (!Ph.file || Ph.busy || !AI.images()) return;
     if (photoTooBig(Ph.file)) { Ph.status = { text: photoSizeText() }; Ph.isError = true; ownRedraw('own-photo-read'); return; }
-    Ph.busy = true; Ph.ctl = new AbortController(); Ph.status = { key: 'own-photo-reading' }; Ph.isError = false;
+    var whole = ownWhole();
+    Ph.busy = true; Ph.ctl = new AbortController(); Ph.status = { key: whole ? 'photo-reading' : 'own-photo-reading' }; Ph.isError = false;
     ownRedraw('own-photo-stop');
-    AI.json(ownPhotoPrompt(), { task: 'transcribe', images: Ph.file, modelTier: 'default', signal: Ph.ctl.signal }).then(function (res) {
+    AI.json(whole ? transcribePrompt(true) : ownPhotoPrompt(), { task: 'transcribe', images: Ph.file, modelTier: 'default', signal: Ph.ctl.signal }).then(function (res) {
       var text = res && typeof res.problem === 'string' ? res.problem.replace(/\s+/g, ' ').trim().slice(0, NXC.ai.photoProblemMaxChars) : '';
-      var P = text ? S.analyzeProblem(text) : null;
+      var P = text ? S.analyzeProblem(text) : null, read = whole ? photoLines(res) : [], steps = read.slice(0, PHOTO_MAX_LINES), had = cwLines(O.work).length;
+      if (steps.length) {
+        O.work = (had ? O.work.replace(/\s+$/, '') + '\n' : '') + steps.join('\n');
+        O.workNote = ownStepsSay(read, photoUnclear(res, steps.length), had);
+        pathStatus(O.workNote);
+      }
       if (text && res.sure !== false && P && P.ok) { O.text = text; O.stage = 'confirm'; O.source = 'photo'; O.error = false; O.note = ''; Ph.status = null; }
-      else { O.stage = 'enter'; O.source = null; Ph.status = { key: 'own-photo-unsure' }; }
+      else { O.stage = 'enter'; O.source = null; Ph.status = { key: whole && !text && !steps.length ? 'photo-none' : 'own-photo-unsure' }; }
     }, function (e) {
       var msg = aiErrorText(e);
       Ph.status = msg ? { text: msg } : { key: 'photo-stopped' }; Ph.isError = !!msg;
@@ -52602,6 +53042,7 @@ StepCheckBoot.add("app.js", (function () {
   function setLang(next) {
     if (next === lang || !T[next]) return;
     lang = next;
+    lineGoneShow(null);
     raCancel(); raLook(false);
     glClose(false);
     if (state.hint && state.hint.ctl) state.hint.ctl.abort();
@@ -53510,7 +53951,7 @@ StepCheckBoot.add("app.js", (function () {
       state.teacher = $('teacher-toggle').checked;
       teacherViewKey = state.teacher ? teacherViewNow() : null;
       renderTeacher();
-      if (state.topic === 'find' && fmView()) fmRender(null);
+      if (state.topic === 'find') fmRender(null);
     });
   }
   function linkUrl(q) {
@@ -53530,7 +53971,8 @@ StepCheckBoot.add("app.js", (function () {
     }
     return h('span', null,
       h('button', { type: 'button', class: 'btn btn--ghost', id: 'link-copy-problem', onclick: function () { copy('set=' + encodeURIComponent(problemId)); } }, 'Copy a link to this problem'), ' ',
-      h('button', { type: 'button', class: 'btn btn--ghost', id: 'link-copy-skill', onclick: function () { copy('skill=' + encodeURIComponent(skillId)); } }, 'Copy a link to this skill'),
+      h('button', { type: 'button', class: 'btn btn--ghost', id: 'link-copy-skill', onclick: function () { copy('skill=' + encodeURIComponent(skillId)); } }, 'Copy a link to this skill'), ' ',
+      findReady() && fmHas(skillId) ? h('button', { type: 'button', class: 'btn btn--ghost', id: 'link-copy-find', onclick: function () { copy('find=' + encodeURIComponent(skillId)); } }, 'Copy a link to its “Find the mistake”') : null,
       said);
   }
   function linkTypedOk(text) {
@@ -54444,6 +54886,8 @@ StepCheckBoot.add("app.js", (function () {
     Array.prototype.forEach.call(document.querySelectorAll('[data-boot-wait]'), function (el) { el.disabled = false; el.removeAttribute('data-boot-wait'); });
     teacherInit();
     schoolInit();
+    lineCutInit();
+    stripInit();
     $('btn-check').addEventListener('click', function () { runCheck(); });
     $('btn-next').addEventListener('click', nextPress);
     $('keys-show').addEventListener('mousedown', function (e) { e.preventDefault(); });
@@ -54513,6 +54957,7 @@ StepCheckBoot.add("app.js", (function () {
       resetWork(['']);
       renderAll();
     }
+    else if (linkFindOn() && fmLinkOpen()) {  }
     else if (coreOn() && !featureOn('sample-on-load') && skillOrderOf(openSkill).length) liveQuiet(function () { openSkillAt(openSkill, 0, { noFocus: true }); });
     else {
       resetWork(first.sample, true, true);
@@ -54534,6 +54979,7 @@ StepCheckBoot.add("app.js", (function () {
     initClasses();
     openTreeLink();
     qcOpenInit();
+    if (linkFindOn() && state.topic === 'find' && fmView()) modeLandFit([$('find-title')], [$('find-lines')]);
     mkInit();
     skipInit();
   }

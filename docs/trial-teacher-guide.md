@@ -24,13 +24,15 @@ starts on the skill tree, and a save code typed there skips it).
 | `?skill=lin-distribute` | up to 10 problems of one skill |
 | `?standard=A.REI.3` | up to 10 problems for one NY standard |
 | `?set=lin-3,lin-4,expr-2` | exactly these problems, in this order |
+| `?find=lin-distribute` | "Find the mistake" on that skill: a student's work with a slip in it, also when the skill is still locked |
 | `?p=Solve%202x%2B3%3D11` | your own problem (one `p=` per problem; your copy's link maker writes these) |
 | `&unit=equations` | added to any of these: suggested practice follows the class's unit |
 | `?regents=1` | a short Regents-format set, every topic mixed in |
 | `?regents=1&day=1` | the same, "Like the real day": no help, how it went shown at the end |
 
 [`teacher-links.md`](teacher-links.md) lists every skill and standard with its link. The teacher view on your copy
-has "Copy a link to this problem" and "Copy a link to this skill" under the problem you have open.
+has "Copy a link to this problem", "Copy a link to this skill" and, when the skill has a round, "Copy a link to its
+“Find the mistake”" under the problem you have open.
 
 ## Every class
 
@@ -53,9 +55,10 @@ has "Copy a link to this problem" and "Copy a link to this skill" under the prob
 - **Paper:** on your copy, turn on the teacher view, open a problem, then use "Print" (6 fresh problems) or "More to
   print" (an exit ticket, a "Find the mistake" sheet). The button with the answer key prints the same sheet again with
   its key; "New problems" makes a new sheet.
-- **Projector:** on your copy, turn on the teacher view and work one problem of the skill first ("Find the mistake"
-  offers the skills practiced on that copy), then open "Find the mistake", start a round and press **Show on a
-  projector**. Escape leaves it.
+- **Projector:** on your copy, turn on the teacher view and open "Find the mistake" (under "Other ways to practice"). With
+  the teacher view on, every skill that has a round is there: press **More skills** and search for yours. Start a round
+  and press **Show on a projector**: only the problem, the lines, the question and the choices are left, in letters a
+  back row can read. Escape leaves it.
 
 ## What to keep for the trial (no names)
 

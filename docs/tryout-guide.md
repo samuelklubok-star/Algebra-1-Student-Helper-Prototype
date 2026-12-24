@@ -148,16 +148,20 @@ one: a code from an earlier day does not have what came after it.
 
 ### Day 3: find the mistake
 
-- With the whole class: on your device (the link with no class code), with the teacher view on, work one problem
-  first ("Find the mistake" offers skills you have practiced). Then go to Pick a problem → **Or pick a problem myself**
-  (or **Pick another problem**) → **Other ways to practice** → **Find the mistake**. Press **F11** (full screen) before
-  you project, so the address with `teacher=1` is not on the screen, then press **Show on a projector**. Talk through
-  one round together.
+- With the whole class: on your device (the link with no class code), turn on the teacher view. Then go to Pick a
+  problem → **Or pick a problem myself** (or **Pick another problem**) → **Other ways to practice** → **Find the
+  mistake**. With the teacher view on, every skill that has a round is there: press **More skills** and search for
+  yours. Press **F11** (full screen) before you project, so the address with `teacher=1` is not on the screen, then
+  press **Show on a projector**: the problem, the lines, the question and the choices fill the screen, and nothing else
+  is on it. Talk through one round together. Escape leaves the big view.
+- Give students the skill's own link. In the Teacher app, under **Links for students**, open **Make a link to a
+  standard, a worksheet or a unit**, choose **Find the mistake, on one skill**, pick the skill, keep the class code, and
+  press **Make the link**. It opens on a round, also when the skill is still locked for a student. (With the week's usual
+  link, "Find the mistake" offers the skills a student has practiced.)
 - Students do two or three rounds on their own, then today's session.
 - Hand out the "Find the mistake" sheet as the exit ticket.
-- Board: **Type your save code first. Pick a problem → Other ways to practice → Find the mistake ("Encuentra el
-  desliz"). Find the first slip. Say what happened. Then write the line it should be. Write down your save code at the
-  end.**
+- Board: **Open today's link. Find the first slip. Say what happened. Then write the line it should be. Then type your
+  save code (Skill tree tab) and start today's session. Write down your save code at the end.**
 
 ### Day 4: your own problems
 
