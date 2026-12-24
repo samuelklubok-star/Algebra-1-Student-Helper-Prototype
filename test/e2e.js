@@ -113,7 +113,7 @@ const FULL_MODE = '(() => { const prev = Object.getOwnPropertyDescriptor(window,
 // the review's flows, the door, the hand-off card K17, the new ids, the switch matrix).
 const CORE_RUNS = ['reteach'];
 const CORE_OFF = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckLookConfig"); let c; Object.defineProperty(window, "StepCheckLookConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.core) v.core.on = false; if (prev && prev.set) prev.set(v); else c = v; } }); ' +
-  'Object.defineProperty(window, "StepCheckStudentPage", { configurable: true, get() { return { core: false, cardcode: true, pacing: true }; }, set(v) { /* the full page\'s */ } }); })();';
+  'Object.defineProperty(window, "StepCheckStudentPage", { configurable: true, get() { return { core: false, cardcode: true, pacing: true, find: true }; }, set(v) { /* the full page\'s */ } }); })();';
 // December 18, 2026: the student pages are the full app (core.on false); E2E_CORE=1 turns version 1 on for its checks
 const CORE_ON = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckLookConfig"); let c; Object.defineProperty(window, "StepCheckLookConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.core) v.core.on = true; if (prev && prev.set) prev.set(v); else c = v; } }); ' +
   'Object.defineProperty(window, "StepCheckStudentPage", { configurable: true, get() { return { core: true, cardcode: false, pacing: false }; }, set(v) { /* the core page\'s */ } }); })();';
@@ -2735,10 +2735,12 @@ async function feel414Checks(browser) {
     const sent = []; outside(page, sent);
     // 1. before anything is practiced: the note names one open skill to start with, and its button opens a problem of it
     // (changed on purpose, step Q13: the note named no skill and the button led to the list of problems)
-    const start = 'found-term-meaning', startName = lang === 'es' ? ES_SKILLS[start].name : SKILL_NAME[start], practise = STR[lang]['tree-practice'];
+    const practise = STR[lang]['tree-practice'];
     await page.focus('#tab-find');
     await page.keyboard.press('Enter');
     await page.waitForSelector('#find[data-phase="list"][data-ready="true"]');
+    const start = await page.getAttribute('#find-pick-problem', 'data-skill'), startName = (lang === 'es' ? ES_SKILLS[start].name : SKILL_NAME[start]);
+    ok(tag + ': the skill named has a round of its own', PDATA.problems.some((p) => p.skills[0] === start && FND.item(p, { es: STR.es.mistakes }).ok), start);
     const pb = await page.evaluate(() => { const b = document.getElementById('find-pick-problem'), n = document.getElementById('find-list-note'); return b ? { tag: b.tagName, type: b.type, words: b.textContent, label: b.getAttribute('aria-label'), h: b.getBoundingClientRect().height, note: n.textContent, after: !!(n.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING), wide: document.documentElement.scrollWidth > window.innerWidth } : null; });
     ok(tag + ': before any practice the note names an open skill that has a round, with a "' + practise + '" button under it (words, 44 px, no sideways scroll)', !!pb && pb.tag === 'BUTTON' && pb.type === 'button' && pb.words === practise && pb.label === null && pb.h >= 44 && pb.note === say(lang, 'find-none-yet', { skill: startName }) && FND.has(start, { es: STR.es.mistakes }) && pb.after && !pb.wide, JSON.stringify(pb));
     ok(tag + ' (keyboard): Tab reaches "' + practise + '"', await tabUntil(page, () => document.activeElement.id === 'find-pick-problem'));
@@ -32291,8 +32293,9 @@ async function frameFixChecks(browser) {
       const h1 = await hidden(page, ['#wm-item-' + it.id + ' .mode__problem', '#wm-fb-' + it.id, 'label[for="wm-' + it.id + '-' + it.bins.recommended + '"]', '#wm-go-' + it.id]);
       ok(N + at + 'a move picked: the equation, what is said about it, the pick and "' + S['wm-next-eq'] + '" are in the window', h1.length === 0, h1.join(', '));
       // (step Q13: the reason is asked after another pick)
-      await tap(page, 'label[for="wm-' + it.id + '-both-sides"]'); await page.waitForSelector('#wm-rq-' + it.id);
-      const h1b = await hidden(page, ['#wm-fb-' + it.id, 'label[for="wm-' + it.id + '-both-sides"]', '#wm-rq-' + it.id]);
+      const other = it.bins.recommended === 'both-sides' ? 'combine' : 'both-sides';
+      await tap(page, 'label[for="wm-' + it.id + '-' + other + '"]'); await page.waitForSelector('#wm-rq-' + it.id);
+      const h1b = await hidden(page, ['#wm-fb-' + it.id, 'label[for="wm-' + it.id + '-' + other + '"]', '#wm-rq-' + it.id]);
       ok(N + at + 'another move picked: what is said about it, the pick and the reason question are in the window', h1b.length === 0, h1b.join(', '));
       for (const r of ['rewrite', 'takes']) {
         await tap(page, 'label[for="wmr-' + it.id + '-' + r + '"]'); await page.waitForSelector('#wm-rfb-' + it.id);
@@ -32515,8 +32518,9 @@ async function frameFixChecks(browser) {
     ok(N + 'My own problem: "I can\'t read that" shows with the box and its button' + (phone ? '' : ', and the page does not move'), cant.length === 0 && (phone || Math.abs(y1 - y0) <= 2), cant.join(', ') + ' moved ' + (y1 - y0));
     await page.fill('#custom-problem', 'Solve 3x + 5x + 4 = 20'); await tap(page, '#own-use'); await page.waitForSelector('#own-box[data-stage="confirm"]'); await tap(page, '#own-use'); await page.waitForSelector('#own-box[data-form="away"]');
     await typed(page, ['8x + 4 = 20', '8x = 16', 'x = 2']); await page.waitForSelector('#feedback-body .solved-band'); await tap(page, '#next-win');
-    const nx = await hidden(page, ['#own-title', '#custom-problem', '#own-use']), top = await page.evaluate(() => Math.round(document.querySelector('#own-box').getBoundingClientRect().top));
-    ok(N + 'My own problem, "' + S['next-win'] + '": the empty box and its button' + (phone ? ', at the top of the window (not the picker over it)' : ''), nx.length === 0 && (!phone || top < 40), nx.join(', ') + ' the card at ' + top);
+    // (step Q13: no empty sheet is under the box any more, so the page can end before the box is at the top: then the page stands at its end)
+    const nx = await hidden(page, ['#own-title', '#custom-problem', '#own-use']), [top, left] = await page.evaluate(() => [document.querySelector('#own-box').getBoundingClientRect().top, document.documentElement.scrollHeight - innerHeight - scrollY].map(Math.round));
+    ok(N + 'My own problem, "' + S['next-win'] + '": the empty box and its button' + (phone ? ', at the top of the window (not the picker over it)' : ''), nx.length === 0 && (!phone || top < 40 || left < 40), nx.join(', ') + ' the card at ' + top + ', ' + left + ' px of the page left');
     ok(N + 'no page errors', errors.length === 0, errors.join(' | '));
   });
 
