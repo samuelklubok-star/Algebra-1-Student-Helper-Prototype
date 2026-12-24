@@ -22624,7 +22624,7 @@ async function treeTrailChecks(browser) {
         key: key ? { open: key.open, sum: key.querySelector('summary').textContent, h: Math.round(R(key.querySelector('summary')).height), shown: key.querySelector('.tree-status__key').checkVisibility() } : null, lists: top(p.querySelector('.tree-details__lists')), filled: Array.from(document.querySelectorAll('#view-tree .btn--primary')).filter(vis).map((b) => b.id || b.textContent.trim()),
         text: p.textContent, pTop: Math.round(R(p).top), h: Math.round(R(p).height), win: window.innerHeight }; });
     ok('tree-trail, the drawer: it leads with the skill\'s whole name, its button and its sentence, all in the first window; the checklist comes after, the lists of skills after that', d.title === plain(SKILL_NAME[pick.id]) && !d.titleCut && d.go !== null && d.desc !== null && d.go < d.status && d.desc < d.status && d.status < d.lists && d.pTop + d.desc < d.win && d.pTop + d.go < d.win && /btn--primary/.test(d.goCls), JSON.stringify(d).slice(0, 600));
-    ok('tree-trail, the drawer: the checklist is short: each thing left is one line worded as a thing to do, with a drawn mark (hidden from a screen reader, the words say it); what the words mean waits behind "What these mean"', d.checks.length === 4 && d.checks.every((c) => /^(Solve|Explain) /.test(c.words)) && d.checks.every((c) => c.icon && c.hidden === 'true' && c.words.length > 3 && c.done === 'false') && !!d.key && !d.key.open && !d.key.shown && d.key.sum === 'What these mean' && d.key.h >= 44, JSON.stringify([d.checks, d.key]));
+    ok('tree-trail, the drawer: the checklist is short: each thing left is one line worded as a thing to do, with a drawn mark (hidden from a screen reader, the words say it); what the words mean waits behind "What these mean"', d.checks.length === 4 && d.checks.every((c) => /^(Solve|After a solve, name) /.test(c.words)) /* (step C1, on purpose: the step to explain is one to name) */ && d.checks.every((c) => c.icon && c.hidden === 'true' && c.words.length > 3 && c.done === 'false') && !!d.key && !d.key.open && !d.key.shown && d.key.sum === 'What these mean' && d.key.h >= 44, JSON.stringify([d.checks, d.key]));
     ok('tree-trail, the drawer: while it is open its button is the tab\'s one filled button (the session\'s steps back to an outline)', d.filled.length === 1 && /Practice this skill/.test(d.filled[0]), JSON.stringify(d.filled));
     await page.focus('#te-panel .tree-key__sum');
     await page.keyboard.press('Enter');
@@ -30428,7 +30428,7 @@ let browser;
     for (const id of [3, 6, 1, 4, 7].map((n) => 'pool-stat-correlation-causation-' + n)) {
       const st = await treeStatus(page, 'stat-correlation-causation');
       if (st === 'done') ok('meaning question (' + id + '): not done before the fifth right first pick', false, st);
-      const Pk = byIdP(id), kk = ENG.analyzeProblem(Pk.text).interpret;
+      const Pk = byIdP(id), kk = ENG.analyzeProblem(Pk.target || Pk.text).interpret;   // (a question with a story keeps its choices in target)
       await openPool(page, id);
       await page.fill('#line-0', kk.keyText.en);   // the key's words this time
       await page.click('#btn-check');
