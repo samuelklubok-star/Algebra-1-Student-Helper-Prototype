@@ -52,7 +52,8 @@ ok(RG.offered(3, { config: { minDone: 3 } }) && !RG.offered(8, { config: { minDo
 ok(R.timer === false, 'no timer');
 ok(R.set.mc === 6 && R.set.two === 2 && R.set.four === 1 && R.set.sixEvery === 3 && R.set.minGrid === 1, 'the set: 6 multiple choice, 2 two-credit, 1 four-credit, a six-credit item every third set, 1 grid item');
 ok(R.set.mc + R.set.two + R.set.four === 9, 'the set has 9 questions (the title says the real count)');
-ok(R.sheetClosedBelowPx === 600 && R.examPaceMinutes >= 40 && R.examPaceMinutes <= 50, 'the formula sheet closes below 600 px; about 45 minutes at exam pace (teacher doc only)');
+// (changed on purpose, step Q12: the sheet starts closed at every width, no longer only below 600 px)
+ok(R.sheetStartsOpen === false && R.sheetClosedBelowPx === undefined && R.examPaceMinutes >= 40 && R.examPaceMinutes <= 50, 'the formula sheet starts closed; about 45 minutes at exam pace (teacher doc only)');
 ok(RG.classProblem() === 'custom', 'class totals: a Regents item is sent as "custom"');
 ok(JSON.stringify(R.parts) === JSON.stringify({ 1: { type: 'mc', credits: 2, questions: 24 }, 2: { type: 'cr', credits: 2, questions: 6 }, 3: { type: 'cr', credits: 4, questions: 4 }, 4: { type: 'cr', credits: 6, questions: 1 } }), 'the four parts');
 {

@@ -2243,6 +2243,16 @@ a { color: var(--go-ink); }
 .page--app #pick-panel .pick-fold[open] > summary { margin-bottom: var(--space-3); }
 .page--app #pick-panel .pick-fold__note { display: none; }
 .page--app #pick-panel .problems { grid-template-columns: minmax(0, 1fr); }
+.page--app #pick-panel[data-wide] .pick-fold > summary { min-height: 44px; padding: 0; border: 0; border-radius: var(--radius); background: none; }
+.page--app #pick-panel[data-wide] .pick-fold > summary:hover { background: none; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .25em; }
+.page--app #pick-panel[data-wide] .pick-fold[open] > summary { margin-bottom: var(--space-1); }
+.page--app #pick-panel[data-wide] { padding-block: 0 var(--space-3); }
+.page--app #pick-panel[data-wide]:has(> #pick-fold:not([open])) { padding-bottom: 0; border-color: transparent; background: none; box-shadow: none; }
+@media (max-width: 39.99rem) { .page--app #pick-panel[data-wide] { margin-inline: -16px; padding-inline: var(--space-4); border-inline: 0; border-radius: 0; box-shadow: none; } }
+#view-practice > #pick-panel[data-wide] { margin-bottom: calc(-1 * var(--gap-2)); }
+@container app (min-width: 40rem) and (max-width: 61.99rem) { #view-practice > #pick-panel[data-wide]:has(> #pick-fold[open]) { margin-bottom: 0; } }
+@container app (min-width: 62rem) { #view-practice > #pick-panel[data-wide] { margin-bottom: var(--gap-2); padding-top: var(--space-1); } }
+.page--app #view-practice[data-way]:not([hidden]) { min-height: max(100vh, var(--side-min, 0px)); }
 #view-practice > #here:not([hidden]):has(+ #pick-panel:not([data-wide]):not([hidden])) { margin-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-bottom-color: var(--rule); box-shadow: none; }
 #view-practice > #here:not([hidden]) + #pick-panel:not([data-wide]) { margin-top: 0; border-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
 #view-practice > #here:not([hidden]):has(+ #pick-panel:not([data-wide]):not([hidden])) { margin-bottom: calc(-1 * var(--gap-2)); }
@@ -2259,6 +2269,8 @@ a { color: var(--go-ink); }
 #work > .sheet-tools { --box-in: calc(var(--space-3) + 2px); }
 #work > .speak-area:has(button) { --box-in: calc(var(--space-2) + 2px); }
 #work > :is(.sample-undo, .boss-banner, .rg-tasks, .example-note, .which-pick, .ask, .sheet-tools, .gd, .explore-offer, .explore, .ss-sure, .check-row, .next-offer, .help-panel):not([hidden]) { margin-top: var(--space-3); }
+#work > .rg-after:not([hidden]) { margin-top: var(--space-4); }
+#work > .rg-tasks:not([hidden]) ~ .speak-area { margin-top: var(--space-2); }
 #work > .help-panel:empty { display: none; }
 #work > .help-panel { margin-inline: 0; padding: var(--space-4) var(--space-5) 0 var(--text-edge); border-top: 2px solid var(--rule); display: flex; flex-direction: column; gap: var(--space-4); }
 #work > .help-panel > .next { border-top: 0; padding-top: 0; margin-top: 0; }
@@ -2323,7 +2335,7 @@ a { color: var(--go-ink); }
 .page--app .check-row > .btn, .page--app .check-row__next > .btn { align-self: center; }
 .page--app #btn-check, .page--app .check-row__next .btn--primary { min-height: 3.25rem; padding-inline: var(--space-6); font-size: var(--t-md); }
 #feedback { gap: var(--space-3); margin: var(--space-4) var(--space-5) 0; padding: 0; }
-#work > #feedback:has(#feedback-body:empty):not(:has(.rg-after:not([hidden]), .tree-strip:not(:empty))) { display: none; }
+#work > #feedback:has(#feedback-body:empty):not(:has(.tree-strip:not(:empty))) { display: none; }
 #work:is(.note-side, .note-under) > #feedback { padding: var(--space-3) var(--space-4) var(--space-4); background: var(--sheet); border: 1px solid var(--edge); border-radius: var(--radius-lg); }
 #work:is(.note-side, .note-under) > #feedback:has(.verdict--wrong) { background: var(--warn-soft); border: 2px solid var(--mark); }
 .page--app .verdict--wrong h3 { color: var(--warn); font-size: var(--t-lg); }
@@ -2408,9 +2420,9 @@ a { color: var(--go-ink); }
   .page--app #work.is-solved:not(.is-warm):not(.is-asking) #feedback-body:has(> .skill-block) > .band-next { position: sticky; bottom: 0; z-index: 6; margin-top: 0; padding-block: var(--space-3); background: var(--sheet); border-top: 1px solid var(--pin-edge, transparent); }
 }
 @media (max-width: 39.99rem) and (min-height: 30rem) {
-  .page--app #work.is-solved:not(.is-warm) #feedback-body > .rg-way, .page--app #work.is-solved:not(.is-warm) #feedback-body > .rg-way > .mode__acts { display: contents; }
+  .page--app #work.is-solved:not(.is-warm) #feedback-body > .rg-way:has(#rg-next.btn--primary), .page--app #work.is-solved:not(.is-warm) #feedback-body > .rg-way:has(#rg-next.btn--primary) > .mode__acts { display: contents; }
   .page--app #work.is-solved:not(.is-warm) #feedback-body > .rg-way > .rg-credit:empty { display: none; }
-  .page--app #work.is-solved:not(.is-warm) #feedback-body > .rg-way #rg-next { position: sticky; bottom: var(--space-3); z-index: 6; min-height: 3.25rem; margin: 0; width: 100%; justify-content: center; box-shadow: 0 3px 0 var(--go-edge), 0 0 0 6px var(--sheet); }
+  .page--app #work.is-solved:not(.is-warm) #feedback-body > .rg-way #rg-next.btn--primary { position: sticky; bottom: var(--space-3); z-index: 6; min-height: 3.25rem; margin: 0; width: 100%; justify-content: center; box-shadow: 0 3px 0 var(--go-edge), 0 0 0 6px var(--sheet); }
   .page--app #work.is-solved:not(.is-warm) #feedback-body > .rg-way #rg-stop { align-self: flex-start; }
 }
 .page--app .tree-note.skill-block { display: block; padding: 0; margin-top: var(--space-3); font-size: var(--t-sm); color: var(--ink); background: var(--ok-soft); border: 3px solid var(--celebrate); border-radius: var(--radius-lg); min-width: 0; }
@@ -2927,7 +2939,6 @@ a { color: var(--go-ink); }
 .page--app .rg-tasks__list { margin: 0; padding-inline-start: 1.4rem; display: flex; flex-direction: column; gap: var(--space-1); line-height: 1.5; }
 .page--app .rg-after { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
 .page--app .rg-after[hidden] { display: none; }
-.page--app #work.note-under > #feedback:has(.verdict--wrong) > .rg-after { margin: var(--space-1) calc(-1 * var(--space-4)) calc(-1 * var(--space-4)) calc(-1 * var(--space-4) - 6px); padding: var(--space-4) var(--space-4) var(--space-4) calc(var(--space-4) + 6px); border-top: 1px solid var(--rule); background: var(--sheet); }
 .page--app .rg-way { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
 #work.is-solved #feedback-body > .rg-way { column-span: all; margin-block: var(--space-3); }
 #work.is-solved #feedback-body > .rg-way > .rg-credit { max-width: none; }
@@ -2935,6 +2946,7 @@ a { color: var(--go-ink); }
 @media (max-width: 39.99rem) and (min-height: 30rem) {
   .page--app #work .check-row > .rg-way, .page--app #work .check-row > .rg-way > .mode__acts { display: contents; }
   .page--app #work .check-row > .rg-way .btn { margin-inline: 16px; margin-top: var(--space-3); align-self: flex-start; }
+  .page--app #work .check-row > .rg-way #rg-stop { margin-inline-start: calc(16px - var(--space-3) - 2px); }
   .page--app #work .check-row > .rg-way #rg-hand-in { position: sticky; bottom: var(--space-3); z-index: 6; flex: none; align-self: stretch; box-shadow: 0 3px 0 var(--go-edge), 0 0 0 6px var(--sheet); }
 }
 .page--app .rg-credit { display: none; flex-direction: column; gap: var(--space-2); max-width: 40rem; padding: var(--space-3) var(--space-4); border: 1px solid var(--edge); border-radius: var(--radius); background: var(--sheet-2); }
@@ -17801,6 +17813,7 @@ html { scrollbar-gutter: stable; }
     'tab-custom': 'My own problem',
     // one way in on Practice (review 2026-12, 4.1): the folds of "Pick a problem"
     'pk-first': 'Or pick a problem myself', 'pk-again': 'Pick another problem', 'pk-modes': 'Other ways to practice',
+    'pk-else': 'Pick something else',   // step Q12: the picker's one line while a way to practice is on
     'pk-note': 'Equations, word problems, graphs and more, or a problem of your own.',
     // practice follows the skill tree (December 20, 2026): problems of skills not open yet are left out of the lists
     'pk-waiting': 'More problems here open as you finish skills on your skill tree.',
@@ -19645,6 +19658,7 @@ html { scrollbar-gutter: stable; }
     'ai-default-hint': 'El tutor de IA no respondió, así que esta es una pista incluida.',
     'tab-custom': 'Mi propio problema',
     'pk-first': 'O elegir un problema por mi cuenta', 'pk-again': 'Elegir otro problema', 'pk-modes': 'Otras formas de practicar',
+    'pk-else': 'Elegir otra cosa',
     'pk-note': 'Ecuaciones, problemas verbales, gráficas y más, o un problema tuyo.',
     'pk-waiting': 'Más problemas de aquí se abren cuando terminas habilidades en tu árbol.',
     'pk-waiting-none': 'Estos problemas se abren cuando terminas habilidades en tu árbol.',

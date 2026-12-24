@@ -49,6 +49,14 @@ Decided in the brief, for the steps still to come (each takes effect when its st
 - **Q10: if math.js comes after the 15 seconds, the page starts anyway.** The message goes away by itself, and nobody has to press Reload.
 - **Q10: `sound=off` in a link turns the Sound choice off for that student page,** with a sentence that says the link did it. The teacher's own switch on the page still wins. The link maker has a box for it, not pressed at the start.
 - **Q12: no second way into Regents practice.** `CLAUDE.md` says there is one.
+- **Q12: "Pick something else" is one line, and one press opens everything behind it.** With two folds inside each other a student would press twice to see "Find the mistake" again.
+- **Q12: the picker stays open when there is nothing to work on yet** ("Find the mistake" on the first day). Folding it would leave only a sentence on the screen. "Which move comes first?" folds even while it is locked, because its card has buttons that open the problems that unlock it.
+- **Q12: a press on a way moves the keyboard to its title,** also when the press came from the keyboard. The pill it was on is folded away, and a lost focus would start again at the top of the page. One Shift + Tab goes back to the line.
+- **Q12: opening any way counts as having started,** so "Today's session" becomes the slim strip over it. Before, "Which move comes first?" alone kept the session's big card.
+- **Q12: in a Regents question the credit and "Next question" stand under Check my work on every screen,** not only on a phone. One place is easier to learn, and the yellow card then holds only the note and its hints.
+- **Q12: "Next question" stays outlined after a right answer with no steps** (1 of 2 credits). The step says "until full credit", and the sentence above it says how to earn the rest. It can still be pressed at any time.
+- **Q12: the formula sheet is kept as the student leaves it until the set ends.** A new set starts with it closed. "Like the real day" starts with it open.
+- **Q12: "Like the real day" no longer says "Then press Check my work".** That button is not there in that view.
 - **Q13: a teacher's link may open a locked skill's "Find the mistake" rounds,** as a teacher's link already opens the teacher's problems.
 - **Q14: the card is "Card for your teacher" everywhere,** and Spanish terms follow the teacher's picks in `docs/spanish-terms.md` where filled in. Every changed Spanish string is listed for a Spanish-speaking teacher to read.
 - **Q15: the browser is never asked to save the teacher key.** Nothing stored, on a shared machine least of all.
@@ -400,6 +408,7 @@ Decided in the brief, for the steps still to come (each takes effect when its st
 - **Q2, on a session's last question "How sure are you" and Check my work are pinned together on a computer.** With five lines or more they were under the window.
 - **Q2, the last problem of a teacher's link has no Next, so the focus goes to "That was the last problem from your teacher."**
 - **Q2, "One quick question: why do these go together?" on the like-terms path stays on the screen.** The step names only the naming and the explaining.
+- **Q2, two older faults fixed on the way.** In the check-up a key held down for more than 0.4 seconds could answer the next card before it was read: a held key is one press now. And "New problems" on an exit ticket could print the ticket it had just printed, when few problems of the skill fit on half a page: the problems printed longest ago come first now.
 - **Q6, one Skip skips both questions about a word problem, everywhere they are asked.** The step names it for the session. A Skip that leads to a second question on one screen and not on another would be two rules for one word. `asking.ownWords.skipBoth` turns it back.
 - **Q6, the teacher's list says "skipped" and "not asked (line 1 was done by the app)", and such a problem is not in "Read the question: n of m".** Counting a question nobody answered as a miss would not be true.
 - **Q6, "How sure are you?" is never asked for a second time.** The three buttons stay beside Check, and a student who leaves them blank is checked at once. The teacher's card then says nothing about how sure the student was. `session.exit.ask` brings the old question back.

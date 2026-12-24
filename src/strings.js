@@ -101,6 +101,7 @@
     'tab-custom': 'My own problem',
     // one way in on Practice (review 2026-12, 4.1): the folds of "Pick a problem"
     'pk-first': 'Or pick a problem myself', 'pk-again': 'Pick another problem', 'pk-modes': 'Other ways to practice',
+    'pk-else': 'Pick something else',   // step Q12: the picker's one line while a way to practice is on
     'pk-note': 'Equations, word problems, graphs and more, or a problem of your own.',
     // practice follows the skill tree (December 20, 2026): problems of skills not open yet are left out of the lists
     'pk-waiting': 'More problems here open as you finish skills on your skill tree.',
@@ -1945,6 +1946,7 @@
     'ai-default-hint': 'El tutor de IA no respondió, así que esta es una pista incluida.',
     'tab-custom': 'Mi propio problema',
     'pk-first': 'O elegir un problema por mi cuenta', 'pk-again': 'Elegir otro problema', 'pk-modes': 'Otras formas de practicar',
+    'pk-else': 'Elegir otra cosa',
     'pk-note': 'Ecuaciones, problemas verbales, gráficas y más, o un problema tuyo.',
     'pk-waiting': 'Más problemas de aquí se abren cuando terminas habilidades en tu árbol.',
     'pk-waiting-none': 'Estos problemas se abren cuando terminas habilidades en tu árbol.',
