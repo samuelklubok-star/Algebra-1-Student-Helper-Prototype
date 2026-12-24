@@ -2578,9 +2578,9 @@ npm run check        # build + every Node test file + every browser check, in pa
 npm run test:e2e                               # build + browser tests only (about 15 minutes)
 E2E_ONLY=find node test/e2e.js                 # one browser section alone, after a build. The names: aria, both,
                      # asking, cardcode, es-lines, classes, explorer, find, frame, frame-press, pick-else, lost, gloss, handoff, inview, natural, own, pacing, phone, q2, quick, regents, review, school, links, links-plus, dead-ends, access, print, print-more, reteach, brief, regents-day, save-line, learn, small, selfhost, guess, keep, regents-link, measure, session, shipped, size, speak, teacher-app, teacher-look, trail, used, win,
-                     # usedcredit, tree-trail, tree-review, fixes and fixes-…, look-… (look-season: the winter looks), feel-1-1 to feel-1-5, feel-2-1 to feel-2-5, feel-3-1
+                     # usedcredit, tree-trail, tree-review, fixes and fixes-…, look-…, feel-1-1 to feel-1-5, feel-2-1 to feel-2-5, feel-3-1
                      # to feel-3-4, feel-4-1 to feel-4-15, dec-1, dec-3, dec-6, dec-7, dec-9 (the E2E_ONLY === lines near the end of
-                     # test/e2e.js are the list)
+                     # test/e2e.js are the list; look-season is the winter looks)
 E2E_ONLY=aria node test/e2e.js                 # the screen-reader snapshots alone (test/aria/)
 ARIA_UPDATE=1 E2E_ONLY=aria node test/e2e.js   # re-record them after a change made on purpose; say so in the commit
 node scripts/size-report.js                    # what dist/standalone.html is made of, raw and gzipped
