@@ -13933,7 +13933,7 @@
 
   // ---------------------------------------------------------------- mastery within a visit (Algebra 1 plan, Part 2, item 4a)
   // The owner's done rule lives in src/progress.js (its numbers in the progress section of src/tree-config.js): three
-  // problems on your own, one step explained, at least one solve varied (the mixed set, or a first move unlike the
+  // problems on your own, one step's skill named on the tree (step C1), at least one solve varied (the mixed set, or a first move unlike the
   // problem before) and at least one spaced (after two problems of other skills since the last try of the skill). This
   // section feeds it (the first move of every solved problem, from src/which.js firstMoveOf: the student's move, else
   // the problem's own from the "What's next?" plan; the attempt event on a problem's first check) and shows it on the
@@ -16398,7 +16398,7 @@
       if (v.unlocked && v.status !== 'done' && v.status !== 'refresh') stBox.appendChild(h('p', { text: t(v.unlockedBy === 'check' ? 'tree-unlocked-check' : 'tree-unlocked-note') }));
       if (todo) {
         // the done rule (src/progress.js, item 4a) as things to do, each with a tick once it is met: solves on your own,
-        // one a new way (varied), one later in this visit (spaced), one step explained. A meaning-question skill (Part 4,
+        // one a new way (varied), one later in this visit (spaced), one step's skill named (step C1). A meaning-question skill (Part 4,
         // item 14) has its own rule: first picks that were right, with the student's own words, and why
         var todoList = h('ul', { class: 'tree-status__progress tree-checks', 'data-interpret': v.interpret ? 'true' : null });
         var item = function (key, ok, words) {

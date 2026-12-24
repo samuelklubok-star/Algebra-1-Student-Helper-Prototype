@@ -1365,7 +1365,7 @@ this one describes the layout at more length, file by file. If they disagree, th
     an icon (rule 6), as the marks are.
   - `tree`, `explain`, `game` – the owner's choice of December 17, 2026 ("I still want the skill tree"): the Skill tree
     tab (world map, marks, locks, "What you just practiced", "Practice this skill"), "Explain one step" (the tree's done
-    rule needs it) and the game layer (XP, streak, rocket, quests, missions, the Regents-ready bar), with the Practice /
+    rule needed it until step C1; now it is optional writing, and naming a step is what counts) and the game layer (XP, streak, rocket, quests, missions, the Regents-ready bar), with the Practice /
     Skill tree tabs at the top.
   - `checkup`, `savecode`, `unlock`, `session`, `skill-moment` – the owner's choice of December 18, 2026 (the tree and the
     check-up are crucial parts of the app): the quick check-up, the save code, the unlock check, Today's session and
@@ -1987,7 +1987,7 @@ this one describes the layout at more length, file by file. If they disagree, th
   closes on a way to practice, when the session's card comes back (it hid "My own problem", "Find the mistake" or a
   topic opened on a teacher link: `E2E_ONLY=links-plus` 1c); "To finish …, explain one step below." (`tree-fb-explain`)
   shows only when explaining is the last thing left (`TE.leftToDo(v)` is `['explain']`; since step Q2 the full page says
-  it over the open box instead, `more-need`); "Practice this skill"
+  it over the open box instead, `more-need`; since step C1 only the older rule, `explanation.written`, asks for words); "Practice this skill"
   (`practiceSkill`) skips a problem finished this visit (`state.session.finished`), whose repeat would not count; a save
   code with no done skill says `save-loaded-none` ("Welcome back. Your XP and streak are loaded."); the teacher
   dashboard names a generated problem "A practice problem: <skill name>" (`problemName` in `src/teacher.js`, from
