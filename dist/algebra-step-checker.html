@@ -50778,7 +50778,7 @@ StepCheckBoot.add("app.js", (function () {
   function ownState() { return state.own || (state.own = { stage: 'enter', text: null, error: false, note: '', source: null, photo: { file: null, url: null, busy: false, ctl: null, status: '', isError: false } }); }
   function ownPhotoOn() { return AI.images(); }
   function ownWhole() { var O = ownState(); return featureOn('check-work') && !!(O.workOpen || O.work); }
-  function ownReset() { var O = ownState(); O.text = null; O.error = false; O.note = ''; O.stage = 'enter'; O.source = null; O.confirmed = null; O.work = ''; O.workOpen = false; O.open = false; }
+  function ownReset() { var O = ownState(); O.text = null; O.error = false; O.note = ''; O.stage = 'enter'; O.source = null; O.confirmed = null; O.work = ''; O.workNote = ''; O.workOpen = false; O.open = false; }
   function renderOwnBox(body) {
     var O = ownState(), confirming = O.stage === 'confirm';
     var folded = !!state.custom && !confirming && !O.error && !O.open && !O.photo.busy && !coreOn();
@@ -50815,7 +50815,7 @@ StepCheckBoot.add("app.js", (function () {
     work.value = O.work || '';
     work.addEventListener('input', function () { O.work = work.value; });
     var steps = !featureOn('check-work') ? null : O.workOpen || O.work ? h('div', { class: 'own-work-box' }, h('label', { class: 'mode__q', for: 'own-work', text: t('cw-label') }), work,
-      h('p', { class: 'field-note', id: 'own-work-note', text: t('cw-note') }))
+      h('p', { class: 'field-note', id: 'own-work-note', text: O.workNote || t('cw-note') }))
       : !state.custom || confirming ? h('button', { type: 'button', class: 'btn btn--quiet own-steps', id: 'own-steps', onclick: ownStepsOpen }, t('own-steps')) : null;
     add(box, [msg, steps]);
     if (state.customLike) box.appendChild(h('p', { class: 'field-note tree-like', id: 'tree-like' }, t('tree-type-like', { skill: state.customLike.skill }) + ' ', mathNodes(state.customLike.example)));
@@ -50899,8 +50899,12 @@ StepCheckBoot.add("app.js", (function () {
     AI.json(whole ? transcribePrompt(true) : ownPhotoPrompt(), { task: 'transcribe', images: Ph.file, modelTier: 'default', signal: Ph.ctl.signal }).then(function (res) {
       var text = res && typeof res.problem === 'string' ? res.problem.replace(/\s+/g, ' ').trim().slice(0, NXC.ai.photoProblemMaxChars) : '';
       var P = text ? S.analyzeProblem(text) : null, read = whole ? photoLines(res) : [], steps = read.slice(0, PHOTO_MAX_LINES), had = cwLines(O.work).length;
-      if (steps.length) O.work = (O.work && O.work.trim() ? O.work.replace(/\s+$/, '') + '\n' : '') + steps.join('\n');
-      if (text && res.sure !== false && P && P.ok) { O.text = text; O.stage = 'confirm'; O.source = 'photo'; O.error = false; O.note = ''; Ph.status = steps.length ? { text: ownStepsSay(read, photoUnclear(res, steps.length), had) } : null; }
+      if (steps.length) {
+        O.work = (had ? O.work.replace(/\s+$/, '') + '\n' : '') + steps.join('\n');
+        O.workNote = ownStepsSay(read, photoUnclear(res, steps.length), had);
+        pathStatus(O.workNote);
+      }
+      if (text && res.sure !== false && P && P.ok) { O.text = text; O.stage = 'confirm'; O.source = 'photo'; O.error = false; O.note = ''; Ph.status = null; }
       else { O.stage = 'enter'; O.source = null; Ph.status = { key: whole && !text && !steps.length ? 'photo-none' : 'own-photo-unsure' }; }
     }, function (e) {
       var msg = aiErrorText(e);

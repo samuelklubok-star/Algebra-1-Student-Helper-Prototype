@@ -14369,7 +14369,7 @@
   // (step Q13) with the steps box open the photo is of the whole page: the problem goes in its box and the steps in theirs,
   // to look over before "Yes, use this problem" (that photo went through the sheet's photo box, which now comes with a problem)
   function ownWhole() { var O = ownState(); return featureOn('check-work') && !!(O.workOpen || O.work); }
-  function ownReset() { var O = ownState(); O.text = null; O.error = false; O.note = ''; O.stage = 'enter'; O.source = null; O.confirmed = null; O.work = ''; O.workOpen = false; O.open = false; }
+  function ownReset() { var O = ownState(); O.text = null; O.error = false; O.note = ''; O.stage = 'enter'; O.source = null; O.confirmed = null; O.work = ''; O.workNote = ''; O.workOpen = false; O.open = false; }
   function renderOwnBox(body) {
     var O = ownState(), confirming = O.stage === 'confirm';
     // the problem is on the sheet: the form is one small "Change the problem" beside the way's name, so the problem is
@@ -14413,7 +14413,7 @@
     // (open when the student came with "Check work I already did", or asks for it: the sheet under the form is a place to
     // type steps too, and three boxes at once are two too many)
     var steps = !featureOn('check-work') ? null : O.workOpen || O.work ? h('div', { class: 'own-work-box' }, h('label', { class: 'mode__q', for: 'own-work', text: t('cw-label') }), work,
-      h('p', { class: 'field-note', id: 'own-work-note', text: t('cw-note') }))
+      h('p', { class: 'field-note', id: 'own-work-note', text: O.workNote || t('cw-note') }))
       : !state.custom || confirming ? h('button', { type: 'button', class: 'btn btn--quiet own-steps', id: 'own-steps', onclick: ownStepsOpen }, t('own-steps')) : null;
     add(box, [msg, steps]);
     if (state.customLike) box.appendChild(h('p', { class: 'field-note tree-like', id: 'tree-like' }, t('tree-type-like', { skill: state.customLike.skill }) + ' ', mathNodes(state.customLike.example)));
@@ -14480,7 +14480,7 @@
     Ph.status = { key: 'own-photo-ready' }; Ph.isError = false;
     ownRedraw('own-photo-read');
   }
-  // what is said under the photo once its steps are in the box (they are not marked there, so a hard one is named)
+  // what is said under the steps once a photo's are in the box (they are not marked there, so a hard one is named)
   function ownStepsSay(read, unclear, had) {
     var hard = Object.keys(unclear).map(function (i) { return t('line', { n: +i + 1 + had }); });
     return read.length > PHOTO_MAX_LINES ? t('photo-cut', { n: PHOTO_MAX_LINES }) : t(hard.length ? 'own-photo-hard' : 'own-photo-steps', { lines: hard.join(', ') });
@@ -14504,9 +14504,13 @@
     AI.json(whole ? transcribePrompt(true) : ownPhotoPrompt(), { task: 'transcribe', images: Ph.file, modelTier: 'default', signal: Ph.ctl.signal }).then(function (res) {
       var text = res && typeof res.problem === 'string' ? res.problem.replace(/\s+/g, ' ').trim().slice(0, NXC.ai.photoProblemMaxChars) : '';
       var P = text ? S.analyzeProblem(text) : null, read = whole ? photoLines(res) : [], steps = read.slice(0, PHOTO_MAX_LINES), had = cwLines(O.work).length;
-      if (steps.length) O.work = (O.work && O.work.trim() ? O.work.replace(/\s+$/, '') + '\n' : '') + steps.join('\n');   // (after what the student typed there, never in place of it)
+      if (steps.length) {   // (after what the student typed there, never in place of it)
+        O.work = (had ? O.work.replace(/\s+$/, '') + '\n' : '') + steps.join('\n');
+        O.workNote = ownStepsSay(read, photoUnclear(res, steps.length), had);
+        pathStatus(O.workNote);
+      }
       // the AI is sure and the engine reads it: the box asks "Is this your problem?"; otherwise the student types it
-      if (text && res.sure !== false && P && P.ok) { O.text = text; O.stage = 'confirm'; O.source = 'photo'; O.error = false; O.note = ''; Ph.status = steps.length ? { text: ownStepsSay(read, photoUnclear(res, steps.length), had) } : null; }
+      if (text && res.sure !== false && P && P.ok) { O.text = text; O.stage = 'confirm'; O.source = 'photo'; O.error = false; O.note = ''; Ph.status = null; }
       else { O.stage = 'enter'; O.source = null; Ph.status = { key: whole && !text && !steps.length ? 'photo-none' : 'own-photo-unsure' }; }
     }, function (e) {
       var msg = aiErrorText(e);

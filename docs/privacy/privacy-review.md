@@ -1004,8 +1004,10 @@ already kept that), whether "More skills" is open, and what is typed in the sear
 writes about a line are kept as before, on that round only; now the student may skip them, and the round's row in the tutor
 view then says "skipped" under "Own words".
 
-**What is sent or stored:** nothing. The link holds skill ids only, never anything about a student, and nothing about who
-opened it is kept. A round still sends nothing to the class totals.
+**What is sent or stored:** nothing new. The link holds skill ids only, never anything about a student, and nothing about
+who opened it is kept. A round still sends nothing to the class totals. A photo of a whole page under "My own problem" goes
+to the AI coach with the same words and for the same reading as a photo of the work always did, only after the student
+presses "Read my work"; it is kept on the page until the problem is used and stored nowhere.
 
 **What it shows:** the projector view shows the round and nothing else, so a save code or a student's card on the same page is
 never on the wall.

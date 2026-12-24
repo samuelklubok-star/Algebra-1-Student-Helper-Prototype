@@ -1769,8 +1769,8 @@ async function ownChecks(browser) {
     await page.evaluate(() => { window.__transcribeReply = { problem: 'Solve 2x + 3 = 14', lines: ['2x = 11', 'x = 5.5'], unclear: [0] }; });
     await page.click('#own-photo-read');
     await page.waitForSelector('#own-box[data-stage="confirm"]');
-    const got = await page.evaluate(() => ({ problem: document.getElementById('custom-problem').value, steps: document.getElementById('own-work').value, said: document.getElementById('own-photo-status').textContent, sheet: document.getElementById('work').checkVisibility(), focus: document.activeElement.id }));
-    ok(tag + 'the problem is asked about, the steps stand after the typed one, the hard one is named by its number, no sheet yet', got.problem === 'Solve 2x + 3 = 14' && got.steps === '2x + 3 = 14\n2x = 11\nx = 5.5' && got.said === W['own-photo-hard'].replace('{lines}', W.line.replace('{n}', '2')) && !got.sheet && got.focus === 'custom-problem', JSON.stringify(got));
+    const got = await page.evaluate(() => ({ problem: document.getElementById('custom-problem').value, steps: document.getElementById('own-work').value, said: document.getElementById('own-work-note').textContent, live: Array.from(document.querySelectorAll('[aria-live], [role="status"]')).map((e) => e.textContent).join(' | '), sheet: document.getElementById('work').checkVisibility(), focus: document.activeElement.id }));
+    ok(tag + 'the problem is asked about, the steps stand after the typed one, the hard one is named by its number right under them and in a live region, no sheet yet', got.live.includes(got.said) && got.problem === 'Solve 2x + 3 = 14' && got.steps === '2x + 3 = 14\n2x = 11\nx = 5.5' && got.said === W['own-photo-hard'].replace('{lines}', W.line.replace('{n}', '2')) && !got.sheet && got.focus === 'custom-problem', JSON.stringify(got));
     await page.click('#own-use');
     const on = await page.$$eval('#lines .line-input', (xs) => xs.map((x) => x.value).filter(Boolean));
     ok(tag + 'the yes puts the problem and the steps on the sheet, checked', on.join('|') === '2x + 3 = 14|2x = 11|x = 5.5' && (await page.$$('#lines .row.is-ok')).length === 3, on.join('|'));
@@ -11809,7 +11809,7 @@ async function fixes2026Errors(browser) {
     await page.setInputFiles('#own-photo-input', { name: 'work.png', mimeType: 'image/png', buffer: png });
     await page.click('#own-photo-read');
     await page.waitForSelector('#own-box[data-stage="confirm"]');
-    const over = await page.evaluate(() => ({ steps: document.getElementById('own-work').value, thumb: !!document.querySelector('#own-photo-thumb'), said: document.getElementById('own-photo-status').textContent, sheet: document.getElementById('work').checkVisibility() }));
+    const over = await page.evaluate(() => ({ steps: document.getElementById('own-work').value, thumb: !!document.querySelector('#own-photo-thumb'), said: document.getElementById('own-work-note').textContent, sheet: document.getElementById('work').checkVisibility() }));
     ok('fixes-errors 7-1: a photo of the page: its steps are in the steps box beside the photo, to check against the paper, the hard one named; no sheet yet', over.steps === '2x + 3 = 14\n2x = 11\nx = 5.5' && over.thumb && over.said === 'Check that each step matches your paper. Hard to read: line 2.' && !over.sheet, JSON.stringify(over));
     await page.click('#own-use');
     st = await photoState();

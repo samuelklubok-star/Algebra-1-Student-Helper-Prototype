@@ -591,7 +591,9 @@ this one describes the layout at more length, file by file. If they disagree, th
   after the tenth opens the end, `WMS.ended`), filled when the pick works and outlined after "Not this one";
   `which.reasonAfter` (`['legal', 'none']`) asks the reason only after a pick that is not the recommended one (`askReason`).
   **My own problem:** until a problem is in use there is one text box and one filled button (`#own-use`), the can't-read
-  note right under the row, and `#own-steps` a quiet button. Checks: `E2E_ONLY=find` (part G), `own`, `links`, `small`
+  note right under the row, and `#own-steps` a quiet button. With the steps box open (`ownWhole()`) the form's photo is of
+  the whole page: `transcribePrompt(true)` reads it, the problem waits as "Is this your problem?", the steps go in
+  `#own-work` after what is typed there, and `#own-work-note` asks to check them (`ownStepsSay` names the hard ones). Checks: `E2E_ONLY=find` (part G), `own`, `links`, `small`
   (the projector's font sizes) and the "Which move" section of the whole run.
 - Step Q1, no dead ends in the first ten minutes (`docs/quality-audit.md` states-feedback-1, first-run-3, first-run-10,
   states-feedback-6, other-modes-3, other-modes-9, student-persona-12; all in `src/app.js` unless said). Rules: Next
