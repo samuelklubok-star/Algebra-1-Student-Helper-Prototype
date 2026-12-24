@@ -6,12 +6,6 @@
  *    "coming soon" and never blocks the skills after it: they need only what is under it.
  *  - init(): an empty record. step(cat, state, ev, opts) -> the next record (the one given is never changed). Events:
  *      { type: 'solved', key, skills, used, help: [{ kind, asked }], today, mixed, firstMove, interpret, guess, answerOnly }
- *      { type: 'work-shown', key, and a solve's fields }                 a problem solved with the answer only, checked again
- *                                                                        with work (build step 2). Since step C1 the answer
- *                                                                        alone is practice (progress.answerOnlyCounts false:
- *                                                                        its key goes to `helped` and `answerOnly`), and this
- *                                                                        event counts it as the solve it is now; with the
- *                                                                        switch on it only takes the key off `answerOnly`
  *                                                                        a problem finished (every line checks out); mixed: true
  *                                                                        from the mixed set of "Which move comes first?";
  *                                                                        firstMove: 'distribute' | 'combine' | 'both-sides' | ...
@@ -28,6 +22,12 @@
  *                                                                        a solve, a try and an explanation after it count
  *                                                                        toward nothing (the order of tries and a flagged
  *                                                                        line are kept)
+ *      { type: 'work-shown', key, and a solve's fields }                 a problem solved with the answer only, checked again
+ *                                                                        with work (build step 2). Since step C1 the answer
+ *                                                                        alone is practice (progress.answerOnlyCounts false:
+ *                                                                        its key goes to `helped` and `answerOnly`), and this
+ *                                                                        event counts it as the solve it is now; with the
+ *                                                                        switch on it only takes the key off `answerOnly`
  *      { type: 'used', key, used, help, mixed, firstMove, prevMove, interpret, guess }
  *                                                                        the step skills of a problem solved earlier (credit 'used'),
  *                                                                        sent late because the page held them while naming the
