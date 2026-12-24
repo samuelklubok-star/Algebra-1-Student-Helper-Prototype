@@ -54,26 +54,51 @@ D.problems.forEach((p) => {
   }
 });
 
-// ---- 3. the record: answer-only keys kept for the card, the done rule as before
+// ---- 3. the record. Changed on purpose (step C1, item 1): this section said an answer-only solve counts toward done like
+// any other (the choice of December 2026). It is practice now, and the same problem checked again with a step counts. The
+// older rule is one switch away (progress.answerOnlyCounts: true), and section 3b keeps the older checks under it.
 const cat = PG.catalog(skills, D.problems, D.typedSkillIds);
 const sk = 'lin-vars-both-sides';
-let st = PG.step(cat, null, { type: 'solved', key: 'lin-2', skills: [sk], help: [], answerOnly: true });
-ok(st.skills[sk].clean.includes('lin-2') && (st.skills[sk].answerOnly || []).join() === 'lin-2', 'an answer-only solve counts and is kept: ' + JSON.stringify(st.skills[sk].answerOnly));
+const AO = { type: 'solved', key: 'lin-2', skills: [sk], help: [], answerOnly: true, today: '2026-12-24' };
 const plain = PG.step(cat, null, { type: 'solved', key: 'lin-2', skills: [sk], help: [] });
-ok(JSON.stringify(PG.view(cat, st, sk)) === JSON.stringify(PG.view(cat, plain, sk)), 'the node view (the done rule) is the same as a solve with work');
-let H = PG.handoff(cat, st, {});
-ok(H.totals.alone === 1 && H.totals.answerOnly === 1 && H.short.totals.answerOnly === 1, 'the card counts it: ' + JSON.stringify(H.totals));
-ok(H.rows[0].answerOnly === 1, 'and so does its row');
+ok(PG.config.answerOnlyCounts === false, 'progress.answerOnlyCounts is false in src/tree-config.js');
+let st = PG.step(cat, null, AO), v = PG.view(cat, st, sk), H;
+ok(v.clean === 0 && v.helped === 0 && v.answerOnly === 1 && v.varied === 0 && v.spaced === 0, 'an answer with no work counts nothing toward done, and is not called help: ' + JSON.stringify([v.clean, v.helped, v.answerOnly]));
+H = PG.handoff(cat, st, {});
+ok(H.totals.alone === 1 && H.totals.helped === 0 && H.totals.answerOnly === 1 && H.short.totals.answerOnly === 1, 'the card still says finished alone, with the answer only: ' + JSON.stringify(H.totals));
+ok(H.rows.length === 1 && H.rows[0].alone === 1 && H.rows[0].helped === 0 && H.rows[0].answerOnly === 1, 'and so does its row: ' + JSON.stringify(H.rows[0]));
+ok(PG.tutor(cat, st).gaps.length === 0, 'an answer with no work is no gap where help was needed');
 st = PG.step(cat, st, { type: 'solved', key: 'lin-2', skills: [sk], help: [] });
 H = PG.handoff(cat, st, {});
-ok(H.totals.answerOnly === 0 && H.rows[0].answerOnly === undefined, 'the same problem solved again with work takes it off');
-const ws = PG.step(cat, PG.step(cat, null, { type: 'solved', key: 'lin-2', skills: [sk], help: [], answerOnly: true }), { type: 'work-shown', key: 'lin-2' });
-ok(PG.handoff(cat, ws, {}).totals.answerOnly === 0 && PG.handoff(cat, ws, {}).totals.alone === 1, 'a work-shown event takes it off and keeps the solve');
-ok(JSON.stringify(PG.view(cat, ws, sk)) === JSON.stringify(PG.view(cat, plain, sk)), 'and moves nothing else');
+ok(H.totals.answerOnly === 0 && H.totals.alone === 1 && H.rows[0].answerOnly === undefined && PG.view(cat, st, sk).clean === 1, 'the same problem solved again with work counts, once, and the mark is gone');
+const ws = PG.step(cat, PG.step(cat, null, AO), { type: 'work-shown', key: 'lin-2', skills: [sk], help: [] });
+ok(PG.handoff(cat, ws, {}).totals.answerOnly === 0 && PG.handoff(cat, ws, {}).totals.alone === 1, 'a step added and checked again (work-shown) takes the mark off');
+ok(JSON.stringify(PG.view(cat, ws, sk)) === JSON.stringify(PG.view(cat, plain, sk)), 'and the solve counts exactly like one with work from the start');
+ok(PG.view(cat, PG.step(cat, PG.step(cat, null, AO), { type: 'work-shown', key: 'lin-2' }), sk).clean === 0, 'a work-shown event that names no skills counts nothing');
 st = PG.step(cat, st, { type: 'solved', key: 'lin-3', skills: [sk], help: [{ kind: 'hint-1', asked: true }], answerOnly: true });
-ok(PG.handoff(cat, st, {}).totals.answerOnly === 0, 'a solve with help is never counted as answer only');
+ok(PG.handoff(cat, st, {}).totals.answerOnly === 0 && PG.view(cat, st, sk).helped === 1, 'a solve with help is never counted as answer only');
 H = PG.handoff(cat, plain, {});
 ok(H.totals.answerOnly === 0 && !('answerOnly' in H.rows[0]), 'a visit with none: no answer-only words on the rows');
+// three answers with no work never finish a skill that three solves with work finish
+{
+  const run = (extra, opts) => { let s = null; ['a', 'b', 'c'].forEach((k) => { s = PG.step(cat, s, Object.assign({ type: 'solved', key: k, skills: ['found-integer-add-sub'], help: [], mixed: true, today: '2026-12-24' }, extra), opts); }); return PG.status(cat, PG.step(cat, s, { type: 'explained', skills: ['found-integer-add-sub'], named: true, today: '2026-12-24' }, opts), 'found-integer-add-sub', '2026-12-24', opts); };
+  const easy = (on) => ({ config: { answerOnlyCounts: on, done: { spaced: { need: 0 } } } });
+  ok(run({}, easy(false)) === 'done' && run({ answerOnly: true }, easy(false)) !== 'done' && run({ answerOnly: true }, easy(true)) === 'done', 'three solves with work finish a skill, three answers alone do not; with the switch on they do');
+}
+// ---- 3b. progress.answerOnlyCounts: true brings the older counting back (these are the checks of before step C1; the
+// proof over random events, and against a record of the older code, is in test/progress.js section 4c1)
+{
+  const ON = { config: { answerOnlyCounts: true } }, OLD = { type: 'solved', key: 'lin-2', skills: [sk], help: [], answerOnly: true };
+  let o = PG.step(cat, null, OLD, ON);
+  const pl = PG.step(cat, null, { type: 'solved', key: 'lin-2', skills: [sk], help: [] }, ON);
+  ok(o.skills[sk].clean.includes('lin-2') && (o.skills[sk].answerOnly || []).join() === 'lin-2', 'switch on: an answer-only solve counts and is kept: ' + JSON.stringify(o.skills[sk].answerOnly));
+  ok(JSON.stringify(PG.view(cat, o, sk, null, ON)) === JSON.stringify(PG.view(cat, pl, sk, null, ON)), 'switch on: the node view (the done rule) is the same as a solve with work');
+  ok(PG.handoff(cat, o, {}).totals.alone === 1 && PG.handoff(cat, o, {}).totals.answerOnly === 1 && PG.handoff(cat, o, {}).rows[0].answerOnly === 1, 'switch on: the card counts it');
+  const w2 = PG.step(cat, o, { type: 'work-shown', key: 'lin-2', skills: [sk], help: [] }, ON);
+  ok(PG.handoff(cat, w2, {}).totals.answerOnly === 0 && PG.handoff(cat, w2, {}).totals.alone === 1 && JSON.stringify(PG.view(cat, w2, sk, null, ON)) === JSON.stringify(PG.view(cat, pl, sk, null, ON)), 'switch on: a work-shown event takes the mark off, keeps the solve and moves nothing else');
+  o = PG.step(cat, o, { type: 'solved', key: 'lin-2', skills: [sk], help: [] }, ON);
+  ok(PG.handoff(cat, o, {}).totals.answerOnly === 0, 'switch on: solved again with work: the mark is gone');
+}
 
 // ---- 4. the flag for answers tried with no work
 H = PG.handoff(cat, plain, { guessing: { [sk]: 1 } });

@@ -37,8 +37,13 @@
       // teacher's link still opens exactly the teacher's problems; "My own problem" and "Check my work" (the student's own
       // work) are as they were. false brings back the older picker (every problem of the bank).
       practiceOpenOnly: true,
-      // The done rule: `problems` different problems that use the skill, each solved with no help, plus one step
-      // explained in the student's own words. A done skill never goes back.
+      // The done rule: `problems` different problems that use the skill, each solved with no help and with the work
+      // shown, plus one step named on the tree (done.explanation). A done skill never goes back.
+      // answerOnlyCounts (step C1, item 1): false (the default), a right answer with no work on a problem that has steps
+      // (src/steps.js answerOnly, and noStep after answers tried with no work) does not count toward the `problems`; it
+      // is kept as practice, and the same problem checked again with a step shown counts then. true is the rule before
+      // step C1: it counts as any solve with no help.
+      answerOnlyCounts: false,
       done: {
         problems: 3,
         // what counts as help: the hints, the example (hint-3), the guided step (hint-4) and the full solution (hint-5),
@@ -63,8 +68,14 @@
         // src/app.js holds the step skills and sends them (a 'used' event) once the skills are named, shown, or the
         // student moves on to another problem (which ends the naming of that one, like "Show the skills it used").
         credit: 'used',
-        // the explanation: one step explained after a problem of the skill was solved, at least minWords words
-        explanation: { need: true, minWords: 3 },
+        // the explanation (step C1, item 3): a skill needs one, given by naming the skills of a finished problem ("Which
+        // skills did you use?", identifyCountsAsExplained below). need: false asks for none. written: the free-text box
+        // "Explain one step in your own words" counts too, at least minWords words (true, with identifyCountsAsExplained
+        // false, is the rule before step C1); false (the default), it is writing the student may do, and it never counts.
+        // noNaming: the kinds of problem the page never offers naming on (their lines are picks and claims, not rewrites;
+        // nmOffered in src/app.js reads this list too). A skill whose counting problems are all of these kinds needs no
+        // explanation.
+        explanation: { need: true, minWords: 3, written: false, noNaming: ['interpret', 'classify', 'graph', 'graph-choose', 'graph-compare'] },
         // Mastery within a visit (Algebra 1 plan, Part 2, item 4a, the owner's decision): of the clean solves, at least
         // `varied.need` must be varied (the problem came from the mixed set of "Which move comes first?", or its first
         // move differs from the first move of the problem solved just before it, any skill) and at least `spaced.need`
@@ -93,25 +104,45 @@
       working: { flagged: 1, help: 1 },
       // A done skill glows "ready for a refresh" this many days after it was done or last solved with no help
       refresh: { days: 14 },
-      // Meaning questions (Algebra 1 plan, Part 4, item 14; extension 9): a choice among 3 or 4 written options can be
-      // guessed, so these skills have their own done rule: `firstTryRight` different problems whose first pick was the
-      // key, each with no help and with the meaning written in the student's own words after it (the page sends the solve
-      // when the words are saved). A pick that is not right the first time counts toward nothing and is never help; the
-      // same problem twice counts once. The words are kept in memory only and never graded.
       // Guessable problems (Part 4 review): a problem a guess can answer (a kind in `diagnostic.guessKinds` below: a two-word
       // classification, an association alone, a meaning question, a graph picked by its letter or a function's name)
       // counts toward done only when the student's first check of it this visit that picked something was right (the page
       // sends guess: { firstTry }, keeping the first check per problem in memory for the visit). A later right answer is
       // fine and kind, but counts toward nothing and is never help. `firstTry: false` turns this rule off.
-      guess: { firstTry: true },
-      // Naming the skills (Part B): a step the student names on the tree as the checker saw it ("match") counts like a
-      // step explained in their own words for the done rule when this is true; false keeps the done rule exactly as it
-      // was. Either way each node counts "Named it on your own" for the visit (a close pick counts half).
-      identifyCountsAsExplained: false,
+      // Step C1, item 2. reason: a one-word classification's first try is the word and its reason ("Why?"), so a guess
+      // is right 1 time in 6, not 1 in 2 (a reason that does not fit first is still no help and no penalty: that problem
+      // is practice). worked: a skill with both kinds of problem whose problems never offer naming (func-compare,
+      // func-graph-story) needs at least this many of its solves from problems a guess can't answer; 0 asks for none.
+      guess: { firstTry: true, reason: true, worked: 1 },
+      // Naming the skills (Part B): true (since step C1, item 3), a step the student names on the tree as the checker saw
+      // it ("match") is the done rule's explanation, for the skills of that problem (where the checker is sure of no step
+      // of the work, one of the problem's skills named for the whole problem, with at most naming.maxPicks picks).
+      // false: naming never counts toward done. Either way each node counts "Named it on your own" for the visit (a
+      // close pick counts half).
+      identifyCountsAsExplained: true,
+      // Meaning questions (Algebra 1 plan, Part 4, item 14; extension 9) and the miss rule (step C1, item 2). A choice
+      // among written options can be guessed, so these skills have their own done rule: of the last `window` first tries,
+      // `firstTryRight` right and at most `misses` missed, each a different problem, with no help and with the meaning
+      // written in the student's own words after it (the page sends the solve when the words are saved; the words are
+      // kept in memory only and never graded). A skill whose problems are all another guessable kind
+      // (diagnostic.guessKinds: one word, an association) keeps needing done.problems and has a miss rule too: at most
+      // `wordMisses` missed among its last done.problems + wordMisses first tries (0: three in a row). A miss counts
+      // toward nothing else and is never help.
+      // comeBack: once every question of such a skill was used, a missed one may be asked again, after `after` other
+      // problems, once, and at most `most` of them in a visit; that later try is a first try again. `most` stays 1 on
+      // purpose: the right answer was on the page once, so a student who only remembers it gets that one for free.
+      // window: 0 is the rule before step C1 (firstTryRight 2, no window, no miss kept).
+      // The numbers are the smallest that let a missed question come back, keep a student who guesses every pick under
+      // 5% (also one who remembers each answer they saw, on the meaning questions) and let one who is right 80% of the
+      // time finish at least 85% of the time. test/progress.js works the chances out on the real questions.
       interpret: {
         skills: ['expr-interpret-context', 'func-interpret-notation', 'func-domain-context', 'linf-interpret', 'quad-interpret-context',
           'stat-compare-distributions', 'stat-interpret-slope-intercept', 'stat-correlation-causation', 'exp-compare-growth'],
-        firstTryRight: 2
+        firstTryRight: 5,
+        window: 7,
+        misses: 2,
+        wordMisses: 0,
+        comeBack: { after: 5, most: 1 }
       }
     },
 

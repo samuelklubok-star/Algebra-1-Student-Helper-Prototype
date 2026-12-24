@@ -16,10 +16,14 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 const P = require('../src/progress.js');
 const CFG = require('../src/tree-config.js');
 const D = require('../src/problems.js');
 const skills = require('../data/skills.json');
+
+// the record 3,000 events made with the code before step C1 (section 4c1)
+const BEFORE_C1 = '773ff377cc754f08';
 
 let checks = 0;
 const fails = [];
@@ -40,7 +44,18 @@ function send(state, ev, opts) {
   return next;
 }
 const solve = (state, skillsList, key, help, opts) => send(state, { type: 'solved', key, skills: skillsList, help: help || [] }, opts);
-const explain = (state, skillsList, words, opts) => send(state, { type: 'explained', skills: skillsList, words: words == null ? 6 : words }, opts);
+// Changed on purpose (step C1, item 3): the done rule's explanation is a step named on the tree (named: true). Words in the
+// free-text box (`written`) count only with the switch done.explanation.written.
+const explain = (state, skillsList, opts) => send(state, { type: 'explained', skills: skillsList, named: true }, opts);
+const written = (state, skillsList, words, opts) => send(state, { type: 'explained', skills: skillsList, words }, opts);
+// What a skill needs, worked out here from the config and the bank alone (never from src/progress.js): is every counting
+// problem one a guess can answer, does any offer naming, and the whole rule on a record
+const IN_SK = CFG.progress.interpret.skills, IN_NEED = CFG.progress.interpret.firstTryRight;
+const GUESS_KINDS = CFG.diagnostic.guessKinds, NO_NAMING = CFG.progress.done.explanation.noNaming || [];
+const kindsOf = Object.fromEntries(cat.ids.map((id) => [id, D.problems.filter((p) => !p.warmOnly && p.skills.includes(id)).map((p) => p.kind)]));
+const allGuess = (id) => kindsOf[id].length > 0 && kindsOf[id].every((k) => GUESS_KINDS.includes(k));
+const offersNaming = (id) => kindsOf[id].some((k) => !NO_NAMING.includes(k));
+const wholeRule = (id, r) => (IN_SK.includes(id) ? r.clean.length >= IN_NEED : r.clean.length >= 3 && (r.explained || !offersNaming(id)) && r.varied >= 1 && r.spaced >= 1);
 // finish one skill by the rule: three different problems with no help, then an explanation
 function finish(state, id, tag) {
   for (let i = 0; i < CFG.progress.done.problems; i++) state = solve(state, [id], (tag || id) + ':' + i);
@@ -124,8 +139,8 @@ ok(stS(s0, 'lin-justify-steps') === 'locked' && P.view(catS, s0, 'lin-justify-st
     const todo = canS.filter((id) => stS(sS, id) === 'open');
     if (!todo.length || guard++ > 400) break;
     todo.forEach((id) => {
-      for (let i = 0; i < CFG.progress.done.problems; i++) sS = sendS(sS, { type: 'solved', key: id + ':t' + i, skills: [id], help: [], interpret: { firstTry: true, words: true } });
-      sS = sendS(sS, { type: 'explained', skills: [id], words: 6 });
+      for (let i = 0; i < Math.max(CFG.progress.done.problems, IN_NEED); i++) sS = sendS(sS, { type: 'solved', key: id + ':t' + i, skills: [id], help: [], interpret: { firstTry: true, words: true } });
+      sS = sendS(sS, { type: 'explained', skills: [id], named: true });
     });
     if (stS(sS, 'lin-justify-steps') === 'open' && stS(sS, 'lin-distribute') === 'soon') justifyOpenedSoon = true;
   }
@@ -148,10 +163,13 @@ ok(P.view(cat, s, ONE, DAY).clean === 2 && P.view(cat, s, ONE, DAY).helped === 1
 s = solve(s, [ONE], 'd', [{ kind: 'hint-1', asked: false }, { kind: 'card', asked: false }]);
 ok(P.view(cat, s, ONE, DAY).clean === 3, 'a hint 1 or picture card that opened by itself is not help (autoHelpCounts false)');
 ok(st(s, ONE) !== 'done', 'three problems but no explanation: not done');
-s = explain(s, [ONE], 2);
-ok(st(s, ONE) !== 'done' && !P.view(cat, s, ONE, DAY).explained, 'an explanation of 2 words does not count');
-s = explain(s, [ONE], 3);
-ok(st(s, ONE) === 'done' && P.view(cat, s, ONE, DAY).doneOn === DAY && P.view(cat, s, ONE, DAY).source === 'practice', 'three problems and an explanation: done today, by practice');
+// Changed on purpose (step C1, item 3): writing in the free-text box never counts now, however long; a step named does
+s = written(s, [ONE], 40);
+ok(st(s, ONE) !== 'done' && !P.view(cat, s, ONE, DAY).explained, 'words in the free-text box never count, however many');
+const WRITTEN = { config: { done: { explanation: { written: true } } } };
+ok(!P.view(cat, written(s, [ONE], 2, WRITTEN), ONE, DAY).explained && P.view(cat, written(s, [ONE], 3, WRITTEN), ONE, DAY).explained, 'config: done.explanation.written brings the free-text box back (3 words or more)');
+s = explain(s, [ONE]);
+ok(st(s, ONE) === 'done' && P.view(cat, s, ONE, DAY).doneOn === DAY && P.view(cat, s, ONE, DAY).source === 'practice', 'three problems and a step named on the tree: done today, by practice');
 // a done skill never goes back
 let s2 = s;
 s2 = solve(s2, [ONE], 'e', [{ kind: 'hint-3', asked: true }]);
@@ -248,10 +266,10 @@ let all = s0;
   const solveP = (pid) => {
     const p = probById[pid];
     // a meaning question (Part 4, item 14): picked right the first time, then the meaning in the student's words
-    const inQ = S.analyzeProblem(p.target || p.text).kind === 'interpret';
+    const kind = S.analyzeProblem(p.target || p.text).kind, inQ = kind === 'interpret';
     // (a warm-up's own flag goes along, as on the page: step A2)
     all = real(all, { type: 'attempt', key: pid, skills: p.skills, warmOnly: p.warmOnly });
-    all = real(all, Object.assign({ type: 'solved', key: pid, skills: p.skills, help: [], firstMove: moveOf(pid), warmOnly: p.warmOnly }, inQ ? { interpret: { firstTry: true, words: true } } : {}));
+    all = real(all, Object.assign({ type: 'solved', key: pid, skills: p.skills, help: [], firstMove: moveOf(pid), warmOnly: p.warmOnly }, inQ ? { interpret: { firstTry: true, words: true } } : {}, GUESS_KINDS.includes(p.kind) ? { guess: { firstTry: true } } : {}));
     solvedKeys.add(pid); walk.solves++;
   };
   // a problem in between: never one of the target skill; a done skill's first (review), else an open skill's; a first
@@ -276,7 +294,8 @@ let all = s0;
       const left = cat.byId[id].problems.filter((pid) => !solvedKeys.has(pid) && moveOf(pid)).sort((x, y) => (probById[x].warmOnly ? 1 : 0) - (probById[y].warmOnly ? 1 : 0));
       if (!left.length) continue;
       // the next problem of the skill: one whose first move differs from the move just before when one does
-      const pid = (v.varied < v.needVaried && left.find((x) => moveOf(x) !== all.lastMove)) || left[0];
+      // (a skill with problems of both kinds: one a guess can't answer first, while it still needs one: step C1)
+      const pid = (v.needWorked > v.worked && left.find((x) => !GUESS_KINDS.includes(probById[x].kind))) || (v.varied < v.needVaried && left.find((x) => moveOf(x) !== all.lastMove)) || left[0];
       // spaced: enough problems of other skills since the last try; varied: the problem before starts differently
       let n = 0;
       while ((v.spaced < v.needSpaced && sinceLastTry(id) < CFG.progress.done.spaced.others && sinceLastTry(id) !== Infinity) ||
@@ -286,7 +305,9 @@ let all = s0;
         solveP(f); walk.fillers++;
       }
       solveP(pid);
-      if (!explained.has(id)) { all = real(all, { type: 'explained', skills: [id], words: 6 }); explained.add(id); }
+      // Changed on purpose (step C1, item 3): a step is named only where the page offers naming, and only that counts;
+      // a skill whose problems never offer it is finished with nothing named
+      if (offersNaming(id) && !explained.has(id)) { all = real(all, { type: 'explained', skills: [id], named: true }); explained.add(id); }
       progress = true;
     }
     can.filter((id) => st(all, id) === 'done' && !walk.order.includes(id)).forEach((id) => walk.order.push(id));
@@ -296,8 +317,11 @@ let all = s0;
 const notDone = can.filter((id) => st(all, id) !== 'done');
 ok(notDone.length === 0 && walk.order.length === can.length, `real rule, real bank problems: every skill that can be finished gets done by practice (${walk.order.length} of ${can.length}; never done: ${notDone.join(', ')})`);
 ok(can.every((id) => !all.skills[id] || all.skills[id].source === 'practice'), 'each one by practice (no check-up, code or tutor)');
-const IN_SK = CFG.progress.interpret.skills;
-ok(can.every((id) => { const r = all.skills[id]; return r && (IN_SK.includes(id) ? r.clean.length >= CFG.progress.interpret.firstTryRight : r.clean.length >= 3 && r.explained && r.varied >= 1 && r.spaced >= 1); }), 'each one met the whole rule: three clean solves, explained, one varied, one spaced (a meaning-question skill: its first-try-right solves)');
+// Changed on purpose (step C1, item 3): this asked for r.explained on every skill but the meaning questions
+ok(can.every((id) => { const r = all.skills[id]; return r && wholeRule(id, r); }), 'each one met the whole rule: three clean solves, a step named where naming is offered, one varied, one spaced (a meaning-question skill: its first-try-right solves)');
+const noName = can.filter((id) => !offersNaming(id) && !IN_SK.includes(id));
+ok(noName.length > 0 && noName.every((id) => !all.skills[id].explained && !P.view(cat, all, id, DAY).needExplanation) && can.every((id) => P.view(cat, all, id, DAY).needExplanation === (offersNaming(id) && !IN_SK.includes(id))),
+  `a skill whose problems never offer naming needs no named step (${noName.length} skills, not counting the ${IN_SK.length} of meaning questions)`);
 ok(soon.every((id) => st(all, id) === 'soon'), 'coming-soon skills stay coming soon');
 const order = walk.order;
 order.forEach((id, i) => {
@@ -305,9 +329,10 @@ order.forEach((id, i) => {
   cat.byId[id].prerequisites.forEach((p) => ok(!cat.byId[p].canFinish ? true : before.includes(p) && order.indexOf(p) <= i, `${id} was done only after ${p}`));
 });
 // ------------------------------------------------------------------ 4e. meaning questions (Part 4, item 14; extension 9)
-// A choice among 3 or 4 options can be guessed: an interpret skill is done after progress.interpret.firstTryRight
-// different problems whose first pick was the key, with no help and the meaning in the student's own words; a pick that
-// was not right the first time counts toward nothing and is never help; the same problem twice counts once.
+// A choice among 3 or 4 options can be guessed: an interpret skill is done when, of its last progress.interpret.window
+// first tries, firstTryRight different problems were right on the first pick, with no help and the meaning in the
+// student's own words (step C1, item 2; 2 of any number before it); a pick that was not right the first time counts
+// toward nothing and is never help; the same problem twice counts once. The chances: section 4c1.
 {
   const IN = CFG.progress.interpret, id = IN_SK.find((x) => st(s0, x) === 'open') || IN_SK[0];
   ok(IN && IN.skills.length === 9 && IN.firstTryRight >= 1, `the interpret section of src/tree-config.js: ${IN.skills.length} skills, ${IN.firstTryRight} first-try-right solves`);
@@ -332,6 +357,9 @@ order.forEach((id, i) => {
   ok(st(go(open(id), 'n1'), id) !== 'done' && P.view(cat, go(open(id), 'n1'), id, DAY).clean === 0, 'a solve event with no interpret record counts nothing on an interpret skill');
   // the config moves the rule
   const one = P.step(cat, open(id), { type: 'solved', key: 'c1', skills: [id], help: [], today: DAY, interpret: { firstTry: true, words: true } }, { config: { interpret: { firstTryRight: 1 } } });
+  let two = open(id);
+  ['d1', 'd2'].forEach((k) => { two = go(two, k, { firstTry: true, words: true }); });
+  ok(st(two, id) !== 'done', 'two first-try-right solves are not enough any more (step C1, item 2)');
   ok(st(one, id) === 'done', 'progress.interpret.firstTryRight: 1 makes one solve enough');
   // a skill that is not an interpret skill keeps the whole rule (the interpret record is ignored there)
   const other = P.step(cat, P.init(), { type: 'solved', key: 'o1', skills: ['found-integer-add-sub'], help: [], today: DAY, interpret: { firstTry: false, words: false } });
@@ -356,7 +384,7 @@ order.forEach((id, i) => {
   ok(P.view(cat, solve(P.init(), 'g6', { firstTry: false }, { config: { guess: { firstTry: false } } }), sk, DAY).clean === 1, 'progress.guess.firstTry: false turns the rule off');
   // three guessed solves on three problems never finish a skill
   let three = P.init();
-  ['h1', 'h2', 'h3'].forEach((k) => { three = solve(three, k, { firstTry: false }); three = P.step(cat, three, { type: 'explained', skills: [sk], words: 8, today: DAY }); });
+  ['h1', 'h2', 'h3'].forEach((k) => { three = solve(three, k, { firstTry: false }); three = P.step(cat, three, { type: 'explained', skills: [sk], named: true, today: DAY }); });
   ok(st(three, sk) !== 'done' && P.view(cat, three, sk, DAY).clean === 0, 'flipping the answer on three problems never finishes the skill');
 }
 function fill0(r) { return Object.assign({ attempts: [] }, r || {}); }
@@ -376,7 +404,7 @@ function fill0(r) { return Object.assign({ attempts: [] }, r || {}); }
   const y = go(go(P.init(), { type: 'attempt' }), { type: 'solved', help: [] });
   ok(P.view(cat, y, sk, DAY).clean === 1, 'the same events with no flag count, as for every other problem (the check can fail)');
   ok(x.lastMove === null && x.recent.length === 1, 'the order of tries is kept (a warm-up is a problem in between for other skills)');
-  ok(P.view(cat, go(x, { type: 'explained', words: 9, warmOnly: true }), sk, DAY).explained === false, 'a step explained after a warm-up is not the skill\'s explanation');
+  ok(P.view(cat, go(x, { type: 'explained', named: true, warmOnly: true }), sk, DAY).explained === false, 'a step named after a warm-up is not the skill\'s explanation');
   ok(P.view(cat, go(P.init(), { type: 'flagged', warmOnly: true }), sk, DAY).flagged === 1, 'a line flagged on a warm-up is still seen ("working on it")');
   let many = P.init();
   for (let i = 0; i < 12; i++) many = P.step(cat, P.step(cat, many, { type: 'attempt', key: 'w' + i, skills: [sk], warmOnly: true }), { type: 'solved', key: 'w' + i, skills: [sk], help: [], today: DAY, warmOnly: true });
@@ -397,7 +425,7 @@ const kinds = CFG.progress.done.help;
 for (let i = 0; i < 4000; i++) {
   const id = cat.ids[Math.floor(rnd() * cat.ids.length)], r = rnd();
   const ev = r < 0.45 ? { type: 'solved', key: 'k' + Math.floor(rnd() * 6), skills: [id], help: rnd() < 0.3 ? [{ kind: kinds[Math.floor(rnd() * kinds.length)], asked: rnd() < 0.5 }] : [] }
-    : r < 0.6 ? { type: 'flagged', key: 'f', skills: [id] } : r < 0.75 ? { type: 'explained', skills: [id], words: Math.floor(rnd() * 6) }
+    : r < 0.6 ? { type: 'flagged', key: 'f', skills: [id] } : r < 0.75 ? { type: 'explained', skills: [id], named: Math.floor(rnd() * 6) >= 3 }
       : r < 0.85 ? { type: 'help', key: 'h', skills: [id], kind: kinds[Math.floor(rnd() * kinds.length)], asked: rnd() < 0.5 }
         : r < 0.93 ? { type: 'unlock', id } : { type: 'relock', id };
   sx = P.step(cat, sx, Object.assign({ today: DAY }, ev), plain());
@@ -407,7 +435,7 @@ for (let i = 0; i < 4000; i++) {
       if (wasDone.has(k)) ok(v.status === 'done', `fuzz: ${k} stayed done`);
       if (v.status === 'done') {
         wasDone.add(k);
-        if (rec.source === 'practice') ok(rec.clean.length >= 3 && rec.explained, `fuzz: ${k} done only by the rule`);
+        if (rec.source === 'practice') ok(IN_SK.includes(k) ? rec.clean.length >= IN_NEED : rec.clean.length >= 3 && (rec.explained || !offersNaming(k)), `fuzz: ${k} done only by the rule`);
       }
       if (!cat.byId[k].canFinish) ok(v.status === 'soon', `fuzz: ${k} coming soon`);
     });
@@ -422,7 +450,7 @@ ok(wasDone.size > 0, `fuzz: some skills got done (${wasDone.size})`);
   for (let i = 0; i < 2000; i++) {
     const id = rnd() < 0.3 ? soonS[Math.floor(rnd() * soonS.length)] : catS.ids[Math.floor(rnd() * catS.ids.length)], r = rnd();
     const ev = r < 0.45 ? { type: 'solved', key: 'k' + Math.floor(rnd() * 6), skills: [id], help: [] } : r < 0.6 ? { type: 'flagged', key: 'f', skills: [id] }
-      : r < 0.75 ? { type: 'explained', skills: [id], words: 6 } : r < 0.85 ? { type: 'help', key: 'h', skills: [id], kind: kinds[Math.floor(rnd() * kinds.length)], asked: true }
+      : r < 0.75 ? { type: 'explained', skills: [id], named: true } : r < 0.85 ? { type: 'help', key: 'h', skills: [id], kind: kinds[Math.floor(rnd() * kinds.length)], asked: true }
         : r < 0.93 ? { type: 'unlock', id } : { type: 'relock', id };
     sy = P.step(catS, sy, Object.assign({ today: DAY }, ev), plain());
     if (i % 100 === 0 || i === 1999) {
@@ -440,7 +468,10 @@ const dump = JSON.stringify(sx);
 ok(!/Solve|Simplify|Factor|[=+]/.test(dump), 'the record holds no problem text or work');
 const recKeys = new Set();
 Object.values(sx.skills).forEach((r) => Object.keys(r).forEach((k) => recKeys.add(k)));
-ok([...recKeys].sort().join() === 'clean,doneOn,explained,flagged,freshOn,help,helped,source,unlocked,unlockedBy,done,stale,varied,spaced,attempts,fulls,stuck,fullKeys'.split(',').sort().join(), `only these fields per skill (${[...recKeys].sort()})`);
+// firsts and row (step C1, item 2): the first tries of a skill with the miss rule (a problem key, right or missed, and its
+// place among the tries) and whether the rule was met
+ok([...recKeys].sort().join() === 'clean,doneOn,explained,flagged,freshOn,help,helped,source,unlocked,unlockedBy,done,stale,varied,spaced,attempts,fulls,stuck,fullKeys,firsts,row'.split(',').sort().join(), `only these fields per skill (${[...recKeys].sort()})`);
+ok(Object.values(sx.skills).every((r) => (r.firsts || []).every((x) => Object.keys(x).sort().join() === 'at,key,ok' && typeof x.ok === 'boolean' && typeof x.at === 'number')), 'a first try is a problem key, true or false and a place, nothing else');
 ok(Object.keys(sx).sort().join() === 'lastMove,lastPrev,recent,skills' && Object.keys(sx.lastPrev).sort().join() === 'key,prev' && sx.recent.every((e) => Object.keys(e).sort().join() === 'key,skills'), 'the record keeps the skills, the last first move (and the one before it, for a late "used" event), the problems tried (keys and skill ids), nothing else');
 
 // ------------------------------------------------------------------ 4b. a stumble (small steps, section 1e)
@@ -711,7 +742,7 @@ ok(Object.keys(sx).sort().join() === 'lastMove,lastPrev,recent,skills' && Object
   // the real rule: no override
   const go = (state, ev, opts) => { const before = JSON.stringify(state); const next = P.step(cat, state, Object.assign({ today: DAY }, ev), opts); ok(JSON.stringify(state) === before, `4d: step(${ev.type}) changed the record it was given`); return next; };
   const sv = (state, id, key, extra, help) => go(state, Object.assign({ type: 'solved', key, skills: [id], help: help || [] }, extra || {}));
-  const ex = (state, id) => go(state, { type: 'explained', skills: [id], words: 6 });
+  const ex = (state, id) => go(state, { type: 'explained', skills: [id], named: true });
   const at = (state, id, key) => go(state, { type: 'attempt', key, skills: [id] });
   const vw = (state, id) => P.view(cat, state, id, DAY);
   const A = 'found-integer-add-sub', B = 'found-gcf', Cc = 'found-term-meaning';   // three skills open at the start
@@ -721,7 +752,7 @@ ok(Object.keys(sx).sort().join() === 'lastMove,lastPrev,recent,skills' && Object
   s = ex(s, A);
   let v = vw(s, A);
   ok(st(s, A) !== 'done' && v.clean === 3 && v.explained && v.varied === 0 && v.spaced === 0 && v.needVaried === 1 && v.needSpaced === 1, `three clean solves and an explanation alone: not done (varied ${v.varied} of ${v.needVaried}, spaced ${v.spaced} of ${v.needSpaced})`);
-  ok(st(P.step(cat, s, { type: 'explained', skills: [A], words: 6, today: DAY }, plain()), A) === 'done', 'the same record under the override (varied 0, spaced 0) is done: the old rule comes back');
+  ok(st(P.step(cat, s, { type: 'explained', skills: [A], named: true, today: DAY }, plain()), A) === 'done', 'the same record under the override (varied 0, spaced 0) is done: the old rule comes back');
   // varied: a solve from the mixed set
   let m = sv(s, A, 'a4', { mixed: true });
   ok(vw(m, A).varied === 1 && vw(m, A).spaced === 0 && st(m, A) !== 'done', 'a mixed solve counts as varied (still not spaced)');
@@ -813,7 +844,7 @@ ok(Object.keys(sx).sort().join() === 'lastMove,lastPrev,recent,skills' && Object
     y = go(y, { type: 'solved', key: 'w2', skills: [A], help: [], firstMove: 'other' }, two);
     y = go(y, { type: 'attempt', key: 'o1', skills: [B] }, two); y = go(y, { type: 'attempt', key: 'o2', skills: [Cc] }, two);
     y = go(y, { type: 'solved', key: 'w3', skills: [A], help: [], firstMove: 'other' }, two);
-    y = go(y, { type: 'explained', skills: [A], words: 6 }, two);
+    y = go(y, { type: 'explained', skills: [A], named: true }, two);
     ok(P.view(cat, y, A, DAY, two).varied === 1 && P.view(cat, y, A, DAY, two).needVaried === 2 && P.status(cat, y, A, DAY, two) !== 'done', 'config: varied.need 2 wants a second varied solve');
     ok(P.view(cat, go(go(P.init(), { type: 'attempt', key: 'z', skills: [A] }, { config: { done: { spaced: { others: 1 } } } }), { type: 'attempt', key: 'o', skills: [B] }), A, DAY).spaced === 0 &&
       P.view(cat, go(go(go(P.init(), { type: 'attempt', key: 'z', skills: [A] }), { type: 'attempt', key: 'o', skills: [B] }), { type: 'solved', key: 'z2', skills: [A], help: [] }, { config: { done: { spaced: { others: 1 } } } }), A, DAY).spaced === 1, 'config: spaced.others 1 counts one problem between');
@@ -831,7 +862,7 @@ ok(Object.keys(sx).sort().join() === 'lastMove,lastPrev,recent,skills' && Object
     ok(st(x, A) === 'working' && x.skills[A].stuck === true, 'a flagged line: working on it, still stuck');
     x = sv(x, A, 't9', {}, [{ kind: 'hint-3', asked: true }]);
     ok(x.skills[A].stuck === true, 'a solve with help does not clear it');
-    x = go(x, { type: 'explained', skills: [A], words: 6 });
+    x = go(x, { type: 'explained', skills: [A], named: true });
     ok(x.skills[A].stuck === true, 'an explanation does not clear it');
     x = sv(x, A, 't10');
     ok(x.skills[A].stuck === false && vw(x, A).stuck === false, 'a clean solve clears it');
@@ -946,7 +977,7 @@ ok(Object.keys(sx).sort().join() === 'lastMove,lastPrev,recent,skills' && Object
     for (let i = 0; i < 4000; i++) {
       const id = cat.ids[Math.floor(rnd() * cat.ids.length)], r = rnd(), key = 'k' + Math.floor(rnd() * 12);
       const ev = r < 0.35 ? { type: 'solved', key, skills: [id], help: rnd() < 0.3 ? [{ kind: kinds[Math.floor(rnd() * kinds.length)], asked: rnd() < 0.5 }] : [], mixed: rnd() < 0.15, firstMove: MOVES[Math.floor(rnd() * MOVES.length)] }
-        : r < 0.5 ? { type: 'attempt', key, skills: [id] } : r < 0.6 ? { type: 'flagged', key, skills: [id] } : r < 0.72 ? { type: 'explained', skills: [id], words: Math.floor(rnd() * 6) }
+        : r < 0.5 ? { type: 'attempt', key, skills: [id] } : r < 0.6 ? { type: 'flagged', key, skills: [id] } : r < 0.72 ? { type: 'explained', skills: [id], named: Math.floor(rnd() * 6) >= 3 }
           : r < 0.85 ? { type: 'help', key, skills: [id], kind: rnd() < 0.4 ? 'hint-5' : kinds[Math.floor(rnd() * kinds.length)], asked: rnd() < 0.6 }
             : r < 0.93 ? { type: 'unlock', id } : { type: 'relock', id };
       sx = P.step(cat, sx, Object.assign({ today: DAY }, ev));
@@ -956,7 +987,7 @@ ok(Object.keys(sx).sort().join() === 'lastMove,lastPrev,recent,skills' && Object
           if (wasDone.has(k)) ok(v.status === 'done', `fuzz 4d: ${k} stayed done`);
           if (v.status === 'done') {
             wasDone.add(k); sawDone++;
-            if (rec.source === 'practice') ok(rec.clean.length >= 3 && rec.explained && rec.varied >= 1 && rec.spaced >= 1, `fuzz 4d: ${k} done only by the whole rule`);
+            if (rec.source === 'practice') ok(wholeRule(k, rec), `fuzz 4d: ${k} done only by the whole rule`);
             ok(rec.stuck === false, `fuzz 4d: ${k} done and not stuck`);
           }
           if (rec && rec.stuck) {
@@ -998,13 +1029,13 @@ ok(Object.keys(sx).sort().join() === 'lastMove,lastPrev,recent,skills' && Object
   ok(P.view(cat, u, STEP, DAY).clean === 2, 'credit "used": the same problem again does not count twice for a step skill');
   u = su(u, 'u3', [STEP]);
   ok(P.view(cat, u, STEP, DAY).clean === 3 && P.view(cat, u, ONE, DAY).clean === 3 && st(u, STEP) !== 'done', 'credit "used": three different problems count for the step skill as for the listed one; no explanation yet: not done');
-  u = send(u, { type: 'explained', skills: [ONE], used: [STEP], words: 6 });
+  u = send(u, { type: 'explained', skills: [ONE], used: [STEP], named: true });
   ok(st(u, STEP) === 'done' && st(u, ONE) === 'done' && P.view(cat, u, STEP, DAY).source === 'practice', 'credit "used": the step explained after them finishes the step skill too (by practice): finishable the same way');
-  ok(P.view(cat, send(su(su(su(s0, 'u1', [STEP]), 'u2', [STEP]), 'u3', [STEP]), { type: 'explained', skills: [ONE], words: 6 }), STEP, DAY).explained === false, 'credit "used": an explanation counts for a step skill only when the page sends it with the step skills');
+  ok(P.view(cat, send(su(su(su(s0, 'u1', [STEP]), 'u2', [STEP]), 'u3', [STEP]), { type: 'explained', skills: [ONE], named: true }), STEP, DAY).explained === false, 'credit "used": an explanation counts for a step skill only when the page sends it with the step skills');
   // help: a solve with help counts for none of them (the step skill is "working on it", as a listed skill is)
   let uh = s0;
   for (const k of ['h1', 'h2', 'h3']) uh = su(uh, k, [STEP], [{ kind: 'hint-2', asked: true }]);
-  uh = send(uh, { type: 'explained', skills: [ONE], used: [STEP], words: 6 });
+  uh = send(uh, { type: 'explained', skills: [ONE], used: [STEP], named: true });
   ok(P.view(cat, uh, STEP, DAY).clean === 0 && P.view(cat, uh, STEP, DAY).helped === 3 && st(uh, STEP) === 'working' && st(uh, ONE) === 'working', 'credit "used": with help, a solve counts for none of the skills; the step skill is "working on it" like the listed one');
   ok(P.view(cat, su(s0, 'h', [STEP], [{ kind: 'hint-1', asked: false }]), STEP, DAY).clean === 1, 'credit "used": help that opened by itself is not help for a step skill either');
   // unknown step skills are ignored; a step skill the problem also lists counts once
@@ -1015,21 +1046,21 @@ ok(Object.keys(sx).sort().join() === 'lastMove,lastPrev,recent,skills' && Object
     const o = { config: { done: { credit: mode } } };
     let a = s0, b = s0;
     ['a1', 'a2', 'a3'].forEach((k) => { a = su(a, k, [STEP], [], o); b = send(b, { type: 'solved', key: k, skills: [ONE], help: [] }, o); });
-    a = send(a, { type: 'explained', skills: [ONE], used: [STEP], words: 6 }, o); b = send(b, { type: 'explained', skills: [ONE], words: 6 }, o);
+    a = send(a, { type: 'explained', skills: [ONE], used: [STEP], named: true }, o); b = send(b, { type: 'explained', skills: [ONE], named: true }, o);
     a = send(a, { type: 'used', key: 'a3', used: [STEP], help: [] }, o);
     ok(canon(a) === canon(b) && !a.skills[STEP], `credit "${mode}": the step skills and a late "used" event change nothing: the old record`);
   }
   // locked and coming soon: as 'all' does for a listed skill (work is kept; done only once it opens; coming soon stays so)
   let ul = s0;
   for (const k of ['l1', 'l2', 'l3']) ul = su(ul, k, [LOCKED]);
-  ul = send(ul, { type: 'explained', skills: [ONE], used: [LOCKED], words: 6 });
+  ul = send(ul, { type: 'explained', skills: [ONE], used: [LOCKED], named: true });
   ok(st(ul, LOCKED) === 'locked' && P.view(cat, ul, LOCKED, DAY).clean === 3, 'credit "used": a locked step skill keeps the work but stays locked (no new way to open it)');
   NEEDS.forEach((id) => { ul = finishDeep(ul, id); });
   ok(st(ul, LOCKED) === 'done', 'credit "used": when what it needs is done, it opens and is done at once, as a listed skill would be');
   {
     let us = P.init();
     for (const k of ['s1', 's2', 's3']) us = P.step(catS, us, { type: 'solved', key: k, skills: [ONE], used: ['found-plot-points'], help: [], today: DAY }, plain());
-    us = P.step(catS, us, { type: 'explained', skills: [ONE], used: ['found-plot-points'], words: 6, today: DAY }, plain());
+    us = P.step(catS, us, { type: 'explained', skills: [ONE], used: ['found-plot-points'], named: true, today: DAY }, plain());
     ok(stS(us, 'found-plot-points') === 'soon' && (us.skills['found-plot-points'] || { clean: [] }).clean.length === 3, 'credit "used": a coming-soon step skill stays coming soon (the work is kept)');
   }
   // the refresh glow: a clean solve that used a done skill keeps it fresh and clears "ready for a refresh"
@@ -1066,10 +1097,10 @@ ok(Object.keys(sx).sort().join() === 'lastMove,lastPrev,recent,skills' && Object
         const base = { key: p.key, help: p.help || [], firstMove: p.move, mixed: !!p.mixed };
         if (!late) x = go(x, Object.assign({ type: 'solved', skills: p.skills, used: p.used }, base));
         else x = go(x, Object.assign({ type: 'solved', skills: p.skills }, base));
-        if (p.explain) x = go(x, late ? { type: 'explained', skills: p.skills, words: 6 } : { type: 'explained', skills: p.skills, used: p.used, words: 6 });
+        if (p.explain) x = go(x, late ? { type: 'explained', skills: p.skills, named: true } : { type: 'explained', skills: p.skills, used: p.used, named: true });
         if (late && p.used.length) {
           x = go(x, Object.assign({ type: 'used', skills: p.skills, used: p.used }, base));
-          if (p.explain) x = go(x, { type: 'explained', skills: [], used: p.used, words: 6 });
+          if (p.explain) x = go(x, { type: 'explained', skills: [], used: p.used, named: true });
         }
       });
       return x;
@@ -1103,7 +1134,7 @@ ok(Object.keys(sx).sort().join() === 'lastMove,lastPrev,recent,skills' && Object
       const help = rnd() < 0.3 ? [{ kind: kinds[Math.floor(rnd() * kinds.length)], asked: rnd() < 0.5 }] : [];
       const ev = r < 0.3 ? { type: 'solved', key, skills: [id], used, help, mixed: rnd() < 0.15, firstMove: MOVES[Math.floor(rnd() * MOVES.length)] }
         : r < 0.42 ? { type: 'used', key, used, help, firstMove: MOVES[Math.floor(rnd() * MOVES.length)] }
-          : r < 0.55 ? { type: 'attempt', key, skills: [id] } : r < 0.62 ? { type: 'flagged', key, skills: [id] } : r < 0.75 ? { type: 'explained', skills: [id], used, words: Math.floor(rnd() * 6) }
+          : r < 0.55 ? { type: 'attempt', key, skills: [id] } : r < 0.62 ? { type: 'flagged', key, skills: [id] } : r < 0.75 ? { type: 'explained', skills: [id], used, named: Math.floor(rnd() * 6) >= 3 }
             : r < 0.87 ? { type: 'help', key, skills: [id], kind: kinds[Math.floor(rnd() * kinds.length)], asked: rnd() < 0.6 }
               : r < 0.94 ? { type: 'unlock', id } : { type: 'relock', id };
       sx = P.step(cat, sx, Object.assign({ today: DAY }, ev));
@@ -1114,7 +1145,7 @@ ok(Object.keys(sx).sort().join() === 'lastMove,lastPrev,recent,skills' && Object
           if (v.status === 'done') {
             if (!wasDone.has(k)) sawDone++;
             wasDone.add(k);
-            if (rec.source === 'practice') ok(rec.clean.length >= 3 && rec.explained && rec.varied >= 1 && rec.spaced >= 1, `fuzz 4u: ${k} done only by the whole rule`);
+            if (rec.source === 'practice') ok(wholeRule(k, rec), `fuzz 4u: ${k} done only by the whole rule`);
           }
         });
       }
@@ -1126,13 +1157,14 @@ ok(Object.keys(sx).sort().join() === 'lastMove,lastPrev,recent,skills' && Object
 }
 
 // ------------------------------------------------------------------ 4y. naming the skills (Part B)
-// a 'named' event counts "Named it on your own" per node for the visit (a close pick half); the switch
-// progress.identifyCountsAsExplained makes a step's match count as a step explained (off: the done rule exactly as before);
+// a 'named' event counts "Named it on your own" per node for the visit (a close pick half); with the switch
+// progress.identifyCountsAsExplained (on since step C1, item 3) a step's match counts as a step explained (off: naming
+// never counts toward done);
 // the hand-off card shows the counts and each different pick as ids; snapshot() carries nothing new
 {
   const N = ONE;
   const named = (state, result, extra, opts) => send(state, Object.assign({ type: 'named', id: N, result, key: 'p1', step: 1 }, extra || {}), opts);
-  ok(CFG.progress.identifyCountsAsExplained === false, 'identifyCountsAsExplained is off in the config');
+  ok(CFG.progress.identifyCountsAsExplained === true && CFG.progress.done.explanation.written === false, 'step C1, item 3: identifyCountsAsExplained is on in the config, and the free-text box counts for nothing');
   let x = P.init();
   ok(P.view(cat, x, N, DAY).named === 0, 'nothing named: 0');
   x = named(x, 'match', { step: 1 });
@@ -1145,25 +1177,29 @@ ok(Object.keys(sx).sort().join() === 'lastMove,lastPrev,recent,skills' && Object
   ok(P.view(cat, again, N, DAY).named === 2, 'the same step named again (after the feedback) counts once');
   ok(P.view(cat, named(x, 'match', { key: 'p2', step: 1 }), N, DAY).named === 3, 'the same step number of another problem counts');
   ok(JSON.stringify(send(x, { type: 'named', id: N, result: 'extra', key: 'p1', step: 9 })) === JSON.stringify(x) && JSON.stringify(send(x, { type: 'named', id: 'no-such-skill', result: 'match' })) === JSON.stringify(x) && JSON.stringify(send(x, { type: 'named', id: N, result: 'wrong-kind' })) === JSON.stringify(x), 'an extra pick, an unknown skill or result changes nothing');
-  // the done rule with the switch off: a matched step is not an explanation; with it on, a step's match is (not a problem's)
+  // the done rule with the switch on (the default since step C1: changed on purpose): a step's match is the explanation (a
+  // 'named' event of the whole problem is not: the page sends `explained` itself where no step can be told); off, it never is
   let y = P.init();
   for (let i = 0; i < CFG.progress.done.problems; i++) y = solve(y, [N], 'nm:' + i);
   ok(st(y, N) !== 'done' && !P.view(cat, y, N, DAY).explained, 'three clean solves and no explanation: not done');
-  const off = named(y, 'match');
-  ok(st(off, N) !== 'done' && !P.view(cat, off, N, DAY).explained, 'the switch off: a matched step does not count as explained, the done rule is as before');
-  const ON = { config: { identifyCountsAsExplained: true } };
+  const OFF = { config: { identifyCountsAsExplained: false, done: { explanation: { written: true } } } };
+  const off = named(y, 'match', {}, OFF);
+  ok(P.status(cat, off, N, DAY, plain(OFF)) !== 'done' && !P.view(cat, off, N, DAY).explained, 'the switch off: a matched step does not count as explained');
+  ok(!P.view(cat, explain(y, [N], OFF), N, DAY).explained && P.status(cat, written(y, [N], 6, OFF), N, DAY, plain(OFF)) === 'done', 'the switches of the older rule: naming never counts, six words in the free-text box do');
+  const ON = {};
   const on = named(y, 'match', {}, ON);
   ok(P.view(cat, on, N, DAY).explained && P.status(cat, on, N, DAY, plain(ON)) === 'done', 'the switch on: a matched step counts like an explanation and the skill is done');
   ok(!P.view(cat, named(y, 'close', {}, ON), N, DAY).explained && !P.view(cat, named(y, 'match', { scope: 'problem' }, ON), N, DAY).explained && !P.view(cat, named(y, 'different', {}, ON), N, DAY).explained, 'the switch on: a close pick, a different pick or the whole problem matched is not an explanation');
   const both = explain(y, [N]);
   ok(st(both, N) === 'done' && st(named(both, 'different'), N) === 'done', 'an explanation still finishes it, and a different pick never takes done away');
   // with the switch off, a whole visit with naming events reaches exactly the states it reaches without them
+  const vst = (state) => P.status(cat, state, N, DAY, plain(OFF));
   let a = P.init(), b = P.init();
   for (let i = 0; i < 6; i++) {
     const ev = i % 3 === 2 ? { type: 'explained', skills: [N], words: 5 } : { type: 'solved', key: 'v' + i, skills: [N], help: i === 1 ? [{ kind: 'hint-1', asked: true }] : [] };
-    a = send(a, ev); b = send(b, ev);
-    b = send(b, { type: 'named', id: N, result: ['match', 'close', 'different', 'notsure'][i % 4], key: 'v' + i, step: 1 });
-    ok(st(a, N) === st(b, N) && P.view(cat, a, N, DAY).clean === P.view(cat, b, N, DAY).clean && P.view(cat, a, N, DAY).explained === P.view(cat, b, N, DAY).explained, `switch off, event ${i}: naming changes no status (${st(a, N)} / ${st(b, N)})`);
+    a = send(a, ev, OFF); b = send(b, ev, OFF);
+    b = send(b, { type: 'named', id: N, result: ['match', 'close', 'different', 'notsure'][i % 4], key: 'v' + i, step: 1 }, OFF);
+    ok(vst(a) === vst(b) && P.view(cat, a, N, DAY).clean === P.view(cat, b, N, DAY).clean && P.view(cat, a, N, DAY).explained === P.view(cat, b, N, DAY).explained, `switch off, event ${i}: naming changes no status (${vst(a)} / ${vst(b)})`);
   }
   // the hand-off card
   const row = P.handoff(cat, x, { units: {} }, { today: DAY }).rows.find((r) => r.id === N);
@@ -1174,6 +1210,267 @@ ok(Object.keys(sx).sort().join() === 'lastMove,lastPrev,recent,skills' && Object
   const dump = JSON.stringify(x);
   ok(!/Solve|Simplify|Factor|[=+]/.test(dump), 'the naming record holds ids, keys and counts only, no problem text or work');
   ok(JSON.stringify(P.snapshot(cat, x)) === JSON.stringify(P.snapshot(cat, P.init())) && Object.keys(P.snapshot(cat, on)).sort().join() === 'done,fresh', 'snapshot() carries nothing about naming');
+}
+
+// ------------------------------------------------------------------ 4c1. a "done" that means something (step C1)
+// Item 1: a right answer with no work is practice (progress.answerOnlyCounts). Item 2: the miss rule of the skills whose
+// problems a guess can answer, with the chance of a guesser and of a student worked out on the real questions. Item 3 is
+// in sections 2, 4 and 4y.
+{
+  const R = CFG.progress, I = R.interpret, A = 'found-integer-add-sub', B = 'found-gcf';
+  const go = (state, ev, opts) => { const before = JSON.stringify(state), next = P.step(cat, state, Object.assign({ today: DAY }, ev), opts); ok(JSON.stringify(state) === before, `4c1: step(${ev.type}) changed the record it was given`); return next; };
+  const vw = (state, id, opts) => P.view(cat, state, id, DAY, opts);
+
+  // ---- item 1: the answer alone
+  ok(R.answerOnlyCounts === false, 'item 1: progress.answerOnlyCounts is false in the config');
+  const AO = { type: 'solved', key: 'a1', skills: [A, B], help: [], answerOnly: true, firstMove: 'combine' };
+  let x = go(P.init(), AO), v = vw(x, A);
+  ok(v.clean === 0 && v.helped === 0 && v.answerOnly === 1 && v.varied === 0 && v.spaced === 0 && vw(x, B).clean === 0, `the answer alone counts toward done for no skill, and is not called help (${JSON.stringify([v.clean, v.helped, v.answerOnly])})`);
+  ok(x.skills[A].helped.join() === 'a1' && x.lastMove === 'combine', 'it is kept as practice, and it is the problem before the next one');
+  let three = P.init();
+  ['a1', 'a2', 'a3', 'a4', 'a5'].forEach((k) => { three = go(three, Object.assign({}, AO, { key: k, mixed: true }), plain()); three = go(three, { type: 'explained', skills: [A, B], named: true }, plain()); });
+  ok(st(three, A) !== 'done' && P.status(cat, three, A, DAY, plain()) !== 'done', 'five right answers with no work never finish a skill (three did before step C1)');
+  // the same problem solved again with work, or checked again with a step (the page's work-shown event): it counts then
+  const again = go(x, { type: 'solved', key: 'a1', skills: [A, B], help: [] });
+  ok(vw(again, A).clean === 1 && vw(again, A).answerOnly === 0 && again.skills[A].helped.length === 0 && vw(again, B).clean === 1, 'the same problem solved again with work counts, once, for each of its skills');
+  const shown = go(x, { type: 'work-shown', key: 'a1', skills: [A, B], help: [], firstMove: 'combine', prevMove: 'distribute' });
+  ok(vw(shown, A).clean === 1 && vw(shown, A).answerOnly === 0 && vw(shown, A).varied === 1 && shown.skills[A].helped.length === 0 && vw(shown, B).clean === 1, `a step added and checked again: the solve counts then, varied against the problem before it (${JSON.stringify(vw(shown, A).varied)})`);
+  ok(vw(go(shown, { type: 'work-shown', key: 'a1', skills: [A, B], help: [] }), A).clean === 1, 'and never twice');
+  const hinted = go(x, { type: 'work-shown', key: 'a1', skills: [A, B], help: [{ kind: 'hint-2', asked: true }] });
+  ok(vw(hinted, A).clean === 0 && vw(hinted, A).helped === 1 && vw(hinted, A).answerOnly === 0, 'a step added after a hint is a solve with help, like any other');
+  ok(vw(go(go(P.init(), { type: 'solved', key: 'w1', skills: [A], help: [] }), { type: 'solved', key: 'w1', skills: [A], help: [], answerOnly: true }), A).clean === 1, 'a problem already solved with work keeps its solve when only the answer is written later');
+  ok(vw(go(P.init(), { type: 'solved', key: 'h1', skills: [A], help: [{ kind: 'hint-1', asked: true }], answerOnly: true }), A).helped === 1, 'the answer alone after a hint is a solve with help, as before');
+  // the step skills held while naming was offered follow the solve they belong to
+  const held = go(x, { type: 'used', key: 'a1', skills: [A, B], used: ['found-powers'], help: [], answerOnly: true, prevMove: null });
+  ok(vw(held, 'found-powers').clean === 0 && vw(go(held, { type: 'work-shown', key: 'a1', skills: [A, B], used: ['found-powers'], help: [] }), 'found-powers').clean === 1, 'a step skill of an answer-only solve counts nothing, and counts once the work is shown');
+  // the guard: the answer alone is neither a solve that clears it nor a try that feeds it
+  let gd = P.init();
+  for (let i = 1; i <= R.stuck.attempts - 1; i++) gd = go(gd, { type: 'attempt', key: 't' + i, skills: [A] });
+  gd = go(go(gd, { type: 'attempt', key: 'a1', skills: [A] }), { type: 'solved', key: 'a1', skills: [A], help: [], answerOnly: true });
+  ok(vw(gd, A).attempts === R.stuck.attempts - 1 || gd.skills[A].stuck, 'an answer alone leaves the count of tries where it was');
+  // a done skill never goes back, and the answer alone does not make it fresh again
+  let dn = P.step(cat, P.init(), { type: 'restore', id: A, doneOn: '2026-10-01', freshOn: '2026-10-01' });
+  dn = go(dn, Object.assign({}, AO, { skills: [A] }));
+  ok(dn.skills[A].done && dn.skills[A].freshOn === '2026-10-01' && st(dn, A) === 'refresh', 'a done skill stays done; the answer alone does not refresh it');
+  // the switch: true is the rule before step C1, for every stream of events: the answer alone counts exactly as a solve
+  // with work, and only the teacher's mark on it differs
+  {
+    const ON = { config: { answerOnlyCounts: true } };
+    let seed = 41;
+    const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+    const ids = ['found-integer-add-sub', 'found-gcf', 'lin-two-step', 'found-powers'], MV = ['combine', 'distribute', 'other', null];
+    let a = P.init(), b = P.init(), marks = 0;
+    for (let i = 0; i < 600; i++) {
+      const id = ids[Math.floor(rnd() * ids.length)], key = 'k' + Math.floor(rnd() * 14), r = rnd();
+      const ev = r < 0.55 ? { type: 'solved', key, skills: [id], used: [ids[Math.floor(rnd() * ids.length)]], help: rnd() < 0.2 ? [{ kind: 'hint-1', asked: true }] : [], firstMove: MV[Math.floor(rnd() * 4)], answerOnly: rnd() < 0.5 }
+        : r < 0.7 ? { type: 'work-shown', key, skills: [id], help: [] } : r < 0.8 ? { type: 'attempt', key, skills: [id] } : r < 0.88 ? { type: 'flagged', key, skills: [id] } : r < 0.94 ? { type: 'explained', skills: [id], named: true } : { type: 'unlock', id };
+      a = P.step(cat, a, Object.assign({ today: DAY }, ev), ON);
+      if (ev.type !== 'work-shown') b = P.step(cat, b, Object.assign({ today: DAY }, ev, { answerOnly: false }), ON);
+      if (Object.values(a.skills).some((q) => (q.answerOnly || []).length)) marks++;
+      const strip = (state) => JSON.stringify(state, (k, val) => (k === 'answerOnly' ? undefined : val));
+      if (i % 20 === 0 || i === 599) ok(strip(a) === strip(b), `answerOnlyCounts true, event ${i}: the record is the one of the same solves with work`);
+    }
+    ok(marks > 0 && ids.some((id) => st(a, id) === 'done'), `answerOnlyCounts true: the answers alone were marked (${marks}) and finished skills`);
+  }
+
+  // ---- every switch of step C1 at its older value: the record the code before step C1 made. The fingerprint below was
+  // taken by running these same 3,000 events through src/progress.js as it was before the step (commit af5aa0f), on a
+  // small map of its own, so new problems in the bank never move it.
+  {
+    const BEFORE = { config: { answerOnlyCounts: true, identifyCountsAsExplained: false, done: { explanation: { written: true } }, guess: { reason: false, worked: 0 }, interpret: { firstTryRight: 2, window: 0 } } };
+    const mini = [['r1', []], ['r2', []], ['r3', ['r1']], ['linf-interpret', []], ['w1', []], ['w2', ['w1']], ['mix', ['r2']], ['g1', []]].map(([id, prerequisites]) => ({ id, unit: 'u', prerequisites }));
+    const kindFor = { 'linf-interpret': ['interpret'], w1: ['classify'], w2: ['classify', 'data-association'], mix: ['graph-compare', 'statement'], g1: ['graph', 'graph-choose'] };
+    const probs = [];
+    mini.forEach((m) => { for (let i = 0; i < 6; i++) { const ks = kindFor[m.id] || ['statement']; probs.push({ id: m.id + '-' + i, skills: i === 5 ? [m.id, 'r1'] : [m.id], kind: ks[i % ks.length], warmOnly: i === 4 ? true : undefined }); } });
+    const catM = P.catalog(mini, probs, ['r1']);
+    let seed = 97, m = P.init(), log = '';
+    const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+    const pick = (list) => list[Math.floor(rnd() * list.length)];
+    const canon = (o) => JSON.stringify(o, (k, val) => (val && typeof val === 'object' && !Array.isArray(val) ? Object.keys(val).sort().reduce((q, kk) => { q[kk] = val[kk]; return q; }, {}) : val));
+    for (let i = 0; i < 3000; i++) {
+      const p = pick(probs), id = p.skills[0], key = p.id, r = rnd(), help = rnd() < 0.25 ? [{ kind: pick(R.done.help), asked: rnd() < 0.7 }] : [];
+      const g = GUESS_KINDS.includes(p.kind) ? { guess: { firstTry: rnd() < 0.7 } } : {}, q = p.kind === 'interpret' ? { interpret: { firstTry: rnd() < 0.7, words: rnd() < 0.9 } } : {};
+      const today = '2026-10-' + String(1 + (i % 28)).padStart(2, '0'), ao = rnd() < 0.3;
+      const ev = r < 0.4 ? Object.assign({ type: 'solved', key, skills: p.skills, used: rnd() < 0.3 ? [pick(mini).id] : [], help, mixed: rnd() < 0.1, firstMove: pick(['combine', 'distribute', 'other', null]), answerOnly: ao, warmOnly: p.warmOnly }, g, q)
+        : r < 0.46 ? { type: 'work-shown', key, skills: p.skills, help: [] } : r < 0.6 ? { type: 'attempt', key, skills: p.skills, warmOnly: p.warmOnly } : r < 0.7 ? { type: 'flagged', key, skills: p.skills, guess: GUESS_KINDS.includes(p.kind) }
+          : r < 0.8 ? { type: 'explained', skills: p.skills, words: Math.floor(rnd() * 8) } : r < 0.86 ? { type: 'help', key, skills: p.skills, kind: pick(R.done.help), asked: rnd() < 0.6 }
+            : r < 0.92 ? { type: 'named', id, result: pick(['match', 'close', 'different', 'notsure']), scope: 'step', key, step: 1 + Math.floor(rnd() * 3), picked: 'r1', move: 'distribute', seen: id } : r < 0.95 ? { type: 'used', key, used: [pick(mini).id], help, firstMove: 'other' }
+              : r < 0.97 ? { type: 'stumble', id } : r < 0.985 ? { type: 'unlock', id } : { type: 'relock', id };
+      m = P.step(catM, m, Object.assign({ today }, ev), BEFORE);
+      // the record starts over now and then, so the fingerprint sees every skill on its way to done many times
+      if (i % 25 === 0) log += canon(m) + catM.ids.map((k) => P.status(catM, m, k, today, BEFORE)).join() + canon(P.handoff(catM, m, {}, { today }).totals);
+      if (i % 150 === 149) m = P.init();
+    }
+    const print = crypto.createHash('sha256').update(log).digest('hex').slice(0, 16);
+    ok(print === BEFORE_C1, `every switch of step C1 at its older value gives the record the older code gave, event for event (${print})`);
+    ok(/"done":true/.test(log) && /"answerOnly":\["/.test(log), 'and those events finished skills and wrote answers with no work');
+  }
+
+  // ---- item 2: the miss rule, by hand
+  const IQ = 'linf-interpret', WQ = 'func-is-function';
+  const openSk = (id) => P.step(cat, P.init(), { type: 'unlock', id });
+  const right = (state, id, key, back) => go(go(state, { type: 'attempt', key, skills: [id] }), Object.assign({ type: 'solved', key, skills: [id], help: [], mixed: true, guess: { firstTry: true, back: !!back } }, IN_SK.includes(id) ? { interpret: { firstTry: true, words: true } } : {}));
+  // a first pick that is not it: the flagged check, then the right answer found later on the same question (practice)
+  const miss = (state, id, key, back) => go(go(go(state, { type: 'attempt', key, skills: [id] }), { type: 'flagged', key, skills: [id], guess: true, back: !!back }),
+    Object.assign({ type: 'solved', key, skills: [id], help: [], guess: { firstTry: false, back: !!back } }, IN_SK.includes(id) ? { interpret: { firstTry: false, words: true } } : {}));
+  const others = (state, n, tag) => { for (let i = 0; i < n; i++) state = go(state, { type: 'attempt', key: (tag || 'o') + i, skills: [B] }); return state; };
+  ok(I.firstTryRight === 5 && I.window === 7 && I.misses === 2 && I.wordMisses === 0 && I.comeBack.after === 5 && I.comeBack.most === 1, `the numbers of the miss rule: ${JSON.stringify([I.firstTryRight, I.window, I.misses, I.wordMisses, I.comeBack])}`);
+  ok(allGuess(IQ) && allGuess(WQ) && !allGuess(A), 'the skills used here: a meaning question, a one-word question, neither');
+  const run = (id, marks) => marks.split('').reduce((state, mk, i) => (mk === '1' ? right : miss)(state, id, id + ':q' + i), openSk(id));
+  ok(st(run(IQ, '1111'), IQ) !== 'done' && vw(run(IQ, '1111'), IQ).clean === 4 && vw(run(IQ, '1111'), IQ).need === 5, 'meaning: four right on the first try: 4 of 5');
+  ok(st(run(IQ, '11111'), IQ) === 'done' && st(run(IQ, '1011011'), IQ) === 'done', 'five right finish it, also with two misses among the last seven');
+  ok(st(run(IQ, '10101011'), IQ) !== 'done' && vw(run(IQ, '10101011'), IQ).clean === 4, 'five right with a third miss between: the first one is out of the last seven, 4 of 5');
+  ok(st(run(IQ, '101010111'), IQ) === 'done', 'and the next right one finishes it');
+  ok(st(run(IQ, '0000'), IQ) === 'working' && vw(run(IQ, '0000'), IQ).helped === 0 && vw(run(IQ, '0000'), IQ).clean === 0, 'misses alone: working on it, no help counted');
+  ok(st(run(WQ, '11'), WQ) !== 'done' && st(run(WQ, '1101'), WQ) !== 'done' && vw(run(WQ, '1101'), WQ).clean === 2 && st(run(WQ, '11011'), WQ) !== 'done', 'one word: three first tries in a row; a miss starts the row again');
+  {
+    const d = run(WQ, '110111');
+    ok(P.guessable(cat, d, WQ).met === true && vw(d, WQ).clean === 3, 'three in a row after a miss: met');
+    const e = miss(d, WQ, 'after');
+    ok(P.guessable(cat, e, WQ).met === true && vw(e, WQ).clean === 3, 'once met it stays met: a miss after it takes nothing away');
+  }
+  ok(st(miss(run(IQ, '11111'), IQ, 'later'), IQ) === 'done', 'a done skill never goes back, whatever is missed after it');
+  // help: a hinted pick is neither right nor missed for the rule
+  {
+    const h = go(run(IQ, '1111'), { type: 'solved', key: 'hq', skills: [IQ], help: [{ kind: 'hint-1', asked: true }], guess: { firstTry: true }, interpret: { firstTry: true, words: true } });
+    ok(vw(h, IQ).clean === 4 && vw(h, IQ).helped === 1 && st(h, IQ) !== 'done' && P.guessable(cat, h, IQ).tries === 4, 'a right first pick after a hint counts for nothing here (a solve with help), and is no miss');
+  }
+  // the same question again is no new first try
+  ok(P.guessable(cat, right(run(IQ, '01'), IQ, IQ + ':q0'), IQ).tries === 2 && vw(right(run(IQ, '01'), IQ, IQ + ':q0'), IQ).clean === 1, 'a missed question answered right later is still a miss');
+  // the switch off
+  ok(P.guessable(cat, run(IQ, '1111'), IQ, { config: { interpret: { window: 0 } } }) === null && P.guessable(cat, run(IQ, '1'), A) === null, 'window 0, or a skill with other problems: no miss rule');
+  // when every question was used: one missed question comes back, after 5 other problems, once
+  {
+    const qs = cat.byId[IQ].problems.filter((k) => !cat.byId[IQ].warm[k]);
+    let q = openSk(IQ);
+    '101010100'.split('').forEach((mk, i) => { q = (mk === '1' ? right : miss)(q, IQ, qs[i]); });
+    let G = P.guessable(cat, q, IQ);
+    ok(qs.length === 9 && G.total === 9 && G.left === 0 && !G.met && st(q, IQ) === 'working', `all nine questions used, the rule not met: working on it (${JSON.stringify(G)})`);
+    ok(G.back.join() === [qs[1], qs[3]].join() && G.wait === null && !G.over, 'the missed questions with five other problems after them may be asked again now, the oldest first');
+    ok(P.guessable(cat, right(q, IQ, qs[1]), IQ).tries === 9, 'answered again on its own, without the page asking it again: no new try');
+    q = right(q, IQ, qs[1], true);
+    G = P.guessable(cat, q, IQ);
+    ok(G.tries === 10 && G.back.length === 0 && G.over === true && G.wait === null, `asked again once: a first try again; no second one comes back this visit (${JSON.stringify(G)})`);
+    ok(st(q, IQ) !== 'done', 'and the skill stays working on it');
+    // too early: only one other problem since the miss
+    let e = openSk(IQ);
+    '111100001'.split('').forEach((mk, i) => { e = (mk === '1' ? right : miss)(e, IQ, qs[i]); });
+    G = P.guessable(cat, e, IQ);
+    ok(G.left === 0 && G.back.length === 0 && G.wait === 1 && !G.over && G.need === 5, `before that: how many other problems to go (${JSON.stringify(G)})`);
+    ok(P.guessable(cat, right(e, IQ, qs[4], true), IQ).tries === 9, 'a question sent back too early is no new try');
+    e = others(e, 1);
+    G = P.guessable(cat, e, IQ);
+    ok(G.back.join() === qs[4] && G.wait === null, 'one other problem later it may come back');
+    // questions the page never serves again (their worked lines were on screen) are not left and do not come back
+    ok(P.guessable(cat, openSk(IQ), IQ, { seen: { [qs[0]]: true } }).left === 8, 'a question whose answer was shown elsewhere is not left');
+  }
+  // a skill with both kinds of problem where naming is never offered: at least one of its solves is one a guess can't give
+  const mixedNoName = can.filter((id) => !IN_SK.includes(id) && !allGuess(id) && !offersNaming(id) && kindsOf[id].some((k) => GUESS_KINDS.includes(k)));
+  ok(mixedNoName.sort().join() === 'func-compare,func-graph-story', `the skills with problems of both kinds and no naming (${mixedNoName})`);
+  {
+    const FC = 'func-compare';
+    let c = openSk(FC);
+    ['c1', 'c2', 'c3', 'c4'].forEach((k) => { c = others(right(c, FC, k), 2, k); });
+    ok(st(c, FC) !== 'done' && vw(c, FC).solves === 4 && vw(c, FC).worked === 0 && vw(c, FC).needWorked === 1, 'four picks right on the first try: not done, one worked problem to go');
+    c = go(c, { type: 'solved', key: 'c5', skills: [FC], help: [], mixed: true });
+    ok(st(c, FC) === 'done', 'one problem that takes work finishes it');
+    ok(can.every((id) => vw(P.init(), id).needWorked === (mixedNoName.includes(id) ? 1 : 0)), 'no other skill asks for it');
+  }
+
+  // ---- item 2: the chances, worked out on the real questions
+  // Each question's chance for a student who picks by chance: 1 of its choices; one word of two and one reason of three;
+  // an association's direction (1 of 2), with its strength asked too 1 of 6.
+  const SE = require('../src/engine.js');
+  const chanceOf = (p) => {
+    const Q = SE.analyzeProblem(p.target || p.text);
+    if (p.kind === 'interpret') return 1 / SE.interpretShow(p.target || p.text, 'en').options.length;
+    if (p.kind === 'classify') return 1 / 2 / (R.guess.reason ? Q.classify.reasons.length : 1);
+    if (p.kind === 'data-association') return Q.data && Q.data.strengthAsked ? 1 / 6 : 1 / 2;
+    return 1 / 2;
+  };
+  // every way the first tries can go, question by question (ps: the chance of each, in the order the page serves them);
+  // then the missed ones that may come back, oldest first; back(p): the chance on one that came back
+  const finishChance = (ps, W, most, back) => {
+    const met = (h) => { const l = h.slice(-W.window), n = l.filter(Boolean).length; return n >= W.need && l.length - n <= W.misses; };
+    const from = (i, h, missed) => {
+      if (met(h)) return 1;
+      if (i < ps.length) return ps[i] * from(i + 1, h.concat(true), missed) + (1 - ps[i]) * from(i + 1, h.concat(false), missed.concat(ps[i]));
+      const k = i - ps.length;
+      if (k >= Math.min(most, missed.length)) return 0;
+      const q = back(missed[k]);
+      return q * from(i + 1, h.concat(true), missed) + (q < 1 ? (1 - q) * from(i + 1, h.concat(false), missed) : 0);
+    };
+    return from(0, [], []);
+  };
+  const guessSkills = can.filter((id) => allGuess(id));
+  ok(IN_SK.every((id) => guessSkills.includes(id)) && guessSkills.length === 16, `the skills whose every counting problem a guess can answer: the ${IN_SK.length} of meaning questions and ${guessSkills.length - IN_SK.length} more (${guessSkills.filter((id) => !IN_SK.includes(id))})`);
+  // stat-scatter-association asks for one direction of two: no rule over its nine questions keeps a guesser under 5%
+  // and lets a student through, so it is listed here, in the PR and in docs/decisions-made-for-you.md. It also needs a
+  // named step, which a guess does not give.
+  const LISTED = ['stat-scatter-association'];
+  const pct = (n) => (100 * n).toFixed(1).padStart(5) + '%';
+  const rows = guessSkills.map((id) => {
+    const list = P.skillOrder(cat, id, probById).filter((k) => !cat.byId[id].warm[k]).map((k) => probById[k]), ps = list.map(chanceOf);
+    const W = IN_SK.includes(id) ? { need: I.firstTryRight, window: I.window, misses: I.misses } : { need: R.done.problems, window: R.done.problems + I.wordMisses, misses: I.wordMisses };
+    return { id, n: ps.length, ps, W, guess: finishChance(ps, W, I.comeBack.most, (q) => q), memory: finishChance(ps, W, I.comeBack.most, () => 1), student: finishChance(ps.map(() => 0.8), W, I.comeBack.most, () => 0.8) };
+  });
+  console.log('The chance to finish a skill whose problems a guess can answer (by enumeration, on the real questions):');
+  console.log('  skill                          questions  chance of one guess  rule             guesses all  guesses, remembers  right 80%');
+  rows.forEach((r) => console.log(`  ${r.id.padEnd(32)}${String(r.n).padStart(5)}    ${[...new Set(r.ps.map((q) => '1 of ' + Math.round(1 / q)))].join(' or ').padEnd(19)}  ${(r.W.need + ' of the last ' + r.W.window).padEnd(15)}  ${pct(r.guess).padStart(9)}  ${pct(r.memory).padStart(16)}  ${pct(r.student).padStart(11)}${LISTED.includes(r.id) ? '   (listed: also needs a named step)' : ''}`));
+  rows.forEach((r) => {
+    ok(r.student >= 0.85, `${r.id}: a student who is right 80% of the time finishes it at least 85% of the time (${pct(r.student)})`);
+    if (LISTED.includes(r.id)) { ok(r.guess >= 0.05 && offersNaming(r.id), `${r.id}: listed because no rule fits, and it asks for a named step too (${pct(r.guess)})`); return; }
+    ok(r.guess < 0.05, `${r.id}: a student who guesses every pick finishes it under 5% of the time (${pct(r.guess)})`);
+    if (IN_SK.includes(r.id)) ok(r.memory < 0.05, `${r.id}: also one who remembers every answer they saw (${pct(r.memory)})`);
+  });
+  // no smaller number of right answers fits the meaning questions while a missed one may come back
+  {
+    const ps = rows.find((r) => r.id === IQ).ps, fits = [];
+    for (let need = 2; need <= 5; need++) for (let misses = 0; misses <= 3; misses++) {
+      const W = { need, window: need + misses, misses };
+      if (finishChance(ps, W, 1, (q) => q) < 0.05 && finishChance(ps, W, 1, () => 1) < 0.05 && finishChance(ps.map(() => 0.8), W, 1, () => 0.8) >= 0.85) fits.push(need + ' of ' + W.window);
+    }
+    ok(fits.join() === '5 of 6,5 of 7' && I.firstTryRight + ' of ' + I.window === '5 of 7', `the rules with up to 5 right answers that meet all three (${fits}); the kinder one is in the config`);
+  }
+
+  // ---- the same guesser through the real rules: every event as the page sends it, on the real bank, a fixed seed. The
+  // share that finishes must be the one worked out above, so the rule in the code is the rule in the table
+  {
+    let seed = 2026;
+    const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+    const quiet = (state, ev) => P.step(catG, state, Object.assign({ today: DAY }, ev));
+    let catG = null;   // the skill and one more, with nothing under them (a small map keeps this quick)
+    const mapFor = (id) => { catG = P.catalog(skills.filter((q) => q.id === id || q.id === B).map((q) => Object.assign({}, q, { prerequisites: [] })), D.problems, []); };
+    const visit = (id, chance) => {
+      let state = P.init(), n = 0;
+      const between = () => { for (let i = 0; i < 2; i++) state = quiet(state, { type: 'attempt', key: 'b' + n++, skills: [B] }); };
+      const ask = (k, back) => {
+        const p = probById[k], hit = rnd() < chance(p), more = p.kind === 'interpret' ? (f) => ({ interpret: { firstTry: f, words: true } }) : () => ({});
+        between();
+        state = quiet(state, { type: 'attempt', key: k, skills: p.skills });
+        if (!hit) state = quiet(state, { type: 'flagged', key: k, skills: p.skills, guess: true, back });
+        state = quiet(state, Object.assign({ type: 'solved', key: k, skills: p.skills, help: [], mixed: true, guess: { firstTry: hit, back } }, more(hit)));
+        if (offersNaming(id)) state = quiet(state, { type: 'explained', skills: p.skills, named: true });
+      };
+      P.skillOrder(catG, id, probById).filter((k) => !catG.byId[id].warm[k]).forEach((k) => { if (P.status(catG, state, id, DAY) !== 'done' && GUESS_KINDS.includes(probById[k].kind)) ask(k, false); });
+      for (let i = 0; i < 6 && P.status(catG, state, id, DAY) !== 'done'; i++) { const G = P.guessable(catG, state, id); if (G && G.back.length) ask(G.back[0], true); else between(); }
+      return P.status(catG, state, id, DAY) === 'done';
+    };
+    const RUNS = 200;
+    let all = 0, of = 0;
+    rows.forEach((r) => {
+      let g = 0, s8 = 0;
+      mapFor(r.id);
+      for (let i = 0; i < RUNS; i++) { if (visit(r.id, chanceOf)) g++; if (visit(r.id, () => 0.8)) s8++; }
+      const near = (got, want) => Math.abs(got / RUNS - want) <= 4 * Math.sqrt(want * (1 - want) / RUNS) + 0.005;
+      if (!LISTED.includes(r.id)) { all += g; of += RUNS; }
+      ok(near(g, r.guess) && near(s8, r.student), `${r.id}: ${RUNS} visits through the real rules agree with the table (guessing ${pct(g / RUNS)} for ${pct(r.guess)}, right 80% ${pct(s8 / RUNS)} for ${pct(r.student)})`);
+    });
+    ok(all / of < 0.05, `a student who guesses every pick, ${of} visits through the real rules: under 5% finish the skill (${pct(all / of)})`);
+    console.log(`  through the real rules, ${of} visits by a student who guesses every pick: ${pct(all / of).trim()} finish the skill`);
+    // the two skills with problems of both kinds and no naming: a guesser who only picks never finishes them
+    mixedNoName.forEach((id) => { let g = 0; mapFor(id); for (let i = 0; i < 50; i++) if (visit(id, () => 1)) g++; ok(g === 0, `${id}: right on every pick and nothing worked out never finishes it`); });
+  }
 }
 
 // ------------------------------------------------------------------ 4z. one-word classifications (extension 7)
