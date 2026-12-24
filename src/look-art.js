@@ -149,8 +149,12 @@
   // ---- the winter pieces (step B). Flat shapes with straight edges, as the trees and hills of the trail's own scenes: no
   // outline, the lit half and the shaded half of a tree in two tints, snow as a third. They read at 24 px and at 140.
   function flat(d, color) { return { tag: 'path', attrs: { d: d, fill: COLOR[color], 'class': 'art-' + color } }; }
-  // one tier of a tree: its tip at (cx, top), its foot at y = foot, half as wide as w; half: only its right, shaded side
-  function tier(cx, top, foot, w, half) { return 'M' + r1(cx) + ' ' + r1(top) + 'L' + r1(cx + w) + ' ' + r1(foot) + 'H' + r1(half ? cx : cx - w) + 'Z'; }
+  // one tier of a tree: its tip at (cx, top), its foot at y = foot, half as wide as w; half: only its right, shaded side;
+  // cut: how much of its height is left out at the tip, where snow stands instead (a dark edge would show round the snow)
+  function tier(cx, top, foot, w, half, cut) {
+    var c = cut || 0;
+    return 'M' + r1(half ? cx : cx - c * w) + ' ' + r1(top + c * (foot - top)) + 'H' + r1(cx + c * w) + 'L' + r1(cx + w) + ' ' + r1(foot) + 'H' + r1(half ? cx : cx - w) + 'Z';
+  }
   // straight lines through points given as shares of a tier's half width and height, from its tip
   function poly(cx, top, w, k, pts) {
     var d = '', i;
@@ -159,11 +163,12 @@
   }
   // a tree from the ground up: [half width, top, foot] of each tier on a trunk; snowy: snow lies on every tier
   function tiers(cx, list, trunk, snowy) {
-    var out = [flat('M' + r1(cx - trunk) + ' ' + list[0][2] + 'h' + r1(2 * trunk) + 'V84h' + r1(-2 * trunk) + 'Z', 'season-b')], i, w, top, foot, k, up;
+    var out = [flat('M' + r1(cx - trunk) + ' ' + list[0][2] + 'h' + r1(2 * trunk) + 'V84h' + r1(-2 * trunk) + 'Z', 'season-b')], i, w, top, foot, k, up, cut;
     for (i = 0; i < list.length; i++) {
       w = list[i][0]; top = list[i][1]; foot = list[i][2]; k = foot - top;
-      out.push(flat(tier(cx, top, foot, w, false), 'season-a'));
-      out.push(flat(tier(cx, top, foot, w, true), 'season-b'));
+      cut = snowy && i === list.length - 1 ? 0.32 : 0;
+      out.push(flat(tier(cx, top, foot, w, false, cut), 'season-a'));
+      out.push(flat(tier(cx, top, foot, w, true, cut), 'season-b'));
       // snow: on the top tier it covers the tip; on a lower one it lies just under the tier above, inside this tier's own
       // edges, so the tree keeps its outline against a pale sky
       if (snowy) {

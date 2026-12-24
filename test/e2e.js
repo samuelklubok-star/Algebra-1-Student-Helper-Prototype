@@ -20038,7 +20038,9 @@ async function lookSeasonChecks(browser) {
   const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 60)))));
   const openPanel = async (page) => { if (await page.evaluate(() => document.getElementById('display-panel').hidden)) await page.click('#display-toggle'); await page.waitForSelector('#display-panel fieldset'); };
   const pick = async (page, g, c) => { await openPanel(page); const at = 'label.dp-opt[for="dp-' + g + '-' + c + '"]'; if (!(await page.evaluate((s) => { const e = document.querySelector(s); return !!e && e.getClientRects().length > 0; }, at))) return false; await page.click(at); return true; };
-  const close = async (page) => { if (!(await page.evaluate(() => document.getElementById('display-panel').hidden))) await page.click('#dp-close'); await page.evaluate(() => { if (document.activeElement) document.activeElement.blur(); }); await settle(page); };
+  // (the mouse on the bare edge of the page and no focus: nothing is drawn as hovered or focused; every running transition done)
+  const rest = async (page) => { await page.mouse.move(1, 300); await page.evaluate(() => { if (document.activeElement) document.activeElement.blur(); }); await settle(page); await page.evaluate(() => document.getAnimations().forEach((x) => { if (typeof CSSTransition !== 'undefined' && x instanceof CSSTransition) x.finish(); })); };
+  const close = async (page) => { if (!(await page.evaluate(() => document.getElementById('display-panel').hidden))) await page.click('#dp-close'); await rest(page); };
   const look = async (page, c, snow) => { const a = await pick(page, 'season', c), b = snow ? await pick(page, 'snow', 'on') : true; await close(page); return a && b; };
   const attr = (page) => page.evaluate(() => document.documentElement.getAttribute('data-season'));
   // what of a winter look is on the page, and where: window px. The flakes are read at both ends of their sway
@@ -20325,16 +20327,16 @@ async function lookSeasonChecks(browser) {
     for (const change of [false, true]) {
       const { page, ctx } = await newPage(browser, { viewport: { width: 1366, height: 900 } });
       const got = change ? await look(page, 'holiday', true) : true;
-      await solve(page); await page.click('#ho-show'); await page.waitForSelector('#ho-card');
+      await solve(page); await page.click('#ho-show'); await page.waitForSelector('#ho-card'); await rest(page);
       const card = await page.evaluate(() => { const c = document.getElementById('ho-card'), out = [c].concat(Array.from(c.querySelectorAll('*'))).map((e) => { const s = getComputedStyle(e); return s.color + s.backgroundColor + s.backgroundImage; }).join(); return { text: c.textContent, out }; });
       await page.click('#view-tab-tree'); await openTreeMore(page);
       const code = await page.evaluate(() => { const m = /\b[0-9A-Z]{4}(?:-[0-9A-Z]{1,4}){3,}\b/.exec(document.getElementById('view-tree').textContent); return m ? m[0] : null; });
       cards.push({ got, text: card.text, out: card.out, code });
       await ctx.close();
     }
-    ok('look-season: the "Show your teacher" card is word for word and color for color the same with a look on', cards[1].got && cards[0].text.length > 50 && cards[0].text === cards[1].text && cards[0].out === cards[1].out && !/holiday|snow|winter/i.test(cards[1].text), cards[1].text.slice(0, 200));
+    ok('look-season: the "Show your teacher" card is word for word and color for color the same with a look on', cards[1].got && cards[0].text.length > 50 && cards[0].text === cards[1].text && cards[0].out === cards[1].out && !/holiday|snow|winter/i.test(cards[1].text), [cards[0].text === cards[1].text, cards[0].out === cards[1].out].join() + cards.map((c) => c.text.slice(0, 160)).join(' || '));
     if (cards[0].code) ok('look-season: the save code is the same with a look on', cards[1].got && cards[0].code === cards[1].code && !!SCODE.decode(cards[1].code), JSON.stringify([cards[0].code, cards[1].code]));
-    const { page, ctx, errors } = await newPage(browser, { init: CORE_ON.replace(/ *$/, '') });
+    const { page, ctx, errors } = await newPage(browser, { init: '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckLookConfig"); Object.defineProperty(window, "StepCheckLookConfig", { configurable: true, get() { const v = prev && prev.get ? prev.get() : undefined; if (v && v.core) v.core.on = true; return v; }, set(v) { if (prev && prev.set) prev.set(v); } }); })();' });   // (core on over newPage's CORE_OFF)
     const core = await page.evaluate(() => window.StepCheckLookConfig.core.on); await openPanel(page);
     ok('look-season: version 1 of the page (core on) does not offer the winter looks', core === true && DS.choices.length === 3 && !(await page.$('#display-panel fieldset[data-group="season"]')) && !!(await page.$('#display-panel fieldset[data-group="text"]')) && errors.length === 0, String(core) + errors.join(' | '));
     await ctx.close();
