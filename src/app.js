@@ -1051,7 +1051,8 @@
     fold.firstChild.addEventListener('click', function () {
       if (fold.open || !pfIsMode(state.topic)) return;
       modes.open = true;
-      setTimeout(function () { if (fold.open && pfIsMode(state.topic)) modeLand(panel, fold.lastElementChild, { lead: true }); }, 0);
+      // (the whole panel, its edge too; when it is taller than the window, the pressed line stays in it)
+      setTimeout(function () { if (fold.open && pfIsMode(state.topic)) modeLand(panel, panel, { lead: true, keep: fold.firstChild }); }, 0);
     });
   }
   // ---- while a way to practice is on (step Q12): its card is what the student sees, and the picker is one quiet line,
@@ -11087,6 +11088,7 @@
     }
     modeLand(a[a.length - 1] || null, z[z.length - 1] || null, o);
   }
+  // `keep`: something else that has to stay in the window (the line that was pressed).
   // `clean`: a new card is on the page (a way opened, a new round, the list again), so nothing of it is left cut in two even
   // when the landing itself moves nothing: the page can stand where the last card left it, half a button under its edge.
   function modeLand(from, to, opts) {
@@ -11101,8 +11103,9 @@
     if (Math.abs(dy) > 1) window.scrollBy(0, Math.round(dy));
     // nothing cut in two by the pinned Check, a question's pinned row or the window's own edges
     var sheet = $('work') && !$('work').hidden && $('work').getClientRects().length ? $('work') : null;
-    if (sheet) landClean([from || null, end], [modeCard(), sheet]);
-    else if (o.clean || Math.abs(dy) > 1) landClean([from || null, end], modeCard());
+    var must = [from || null, end, o.keep || null];
+    if (sheet) landClean(must, [modeCard(), sheet]);
+    else if (o.clean || Math.abs(dy) > 1) landClean(must, modeCard());
     pinSoon();
   }
   // One press answers one step (the check-up's rule, qcGuard, with its wait: diagnostic.quick.pressGuardMs). A press here
