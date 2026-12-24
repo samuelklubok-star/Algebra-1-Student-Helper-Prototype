@@ -2229,6 +2229,9 @@ async function quickChecks(browser) {
     for (let i = 0; i < 6 && (await qcScreen(page)).kind !== 'question'; i++) {
       await page.focus('#qc-can');
       await page.waitForTimeout(450);   // (the guard against a double press)
+      // (step Q2: a key held down is one press however long it is held, so each card gets a press of its own; the last
+      // one is still held when the question comes)
+      await page.keyboard.up('Enter');
       await page.keyboard.down('Enter');
     }
     const q = await qcScreen(page);
