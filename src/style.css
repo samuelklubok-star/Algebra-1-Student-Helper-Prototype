@@ -4009,9 +4009,11 @@ a { color: var(--go-ink); }
 .season-layer, .season-strip, .dp-season-wait { display: none; }
 /* where it shows: --season-show, one switch for the strips and the layer. --season-unit: the strips' unit (a phone's are
    a little smaller). --season-col: the page's own column, so what is left beside it is empty desk */
-:root[data-season] body:has(> .page--app) { --season-show: block; --season-wait: none; --season-unit: .85rem; --season-col: 46rem; --season-page: calc(100dvh - 5.5 * var(--season-unit)); position: relative; }
+:root[data-season] body:has(> .page--app) { --season-show: block; --season-wait: none; --season-unit: .85rem; --season-col: 46rem; --season-page: calc(100dvh - 5.5 * var(--season-unit)); --season-ends: block; }
 @media (min-width: 40rem) { :root[data-season] body:has(> .page--app) { --season-unit: 1rem; --season-land: linear-gradient(to top, color-mix(in srgb, var(--season-snow) var(--season-white), transparent), transparent min(44rem, 70%)); --season-white: 46%; } }
-@media (min-width: 64rem) { :root[data-season] body:has(> .page--app) { --season-col: 82.5rem; } :root[data-season] body:has(> .page--app.is-session > #main > #view-practice:not([hidden])) { --season-col: 46rem; } }
+@media (min-width: 64rem) { :root[data-season] body:has(> .page--app) { --season-col: 82.5rem; } :root[data-season] body:has(> .page--app.is-session > #main > #view-practice:not([hidden])) { --season-col: 46rem; --season-ends: none; } }
+/* where trees stand in the empty desk (6rem or more on each side), the strip under the footer keeps its own ends clear */
+@media (min-width: 58rem) and (max-width: 63.99rem), (min-width: 94.5rem) { :root[data-season] body:has(> .page--app) { --season-ends: none; } }
 /* where it does not: the projector, a Regents day and any open Regents set, the check-up (the opening one, the quick one,
    the full one), the last question of Today's session. The panel then says when the look will show */
 :root[data-season]:is(.is-projector, .is-rg-day, :has(.page.is-opening), :has(#view-tree:not([hidden]) :is(.tree-panel.is-qc-focus, #diag-problem)), :has(#view-practice:not([hidden]) :is(#regents:not([hidden]), .ss-bar[data-step="exit"]))) body:has(> .page--app) {
@@ -4041,6 +4043,7 @@ a { color: var(--go-ink); }
 .season-strip--foot .season-bank { bottom: calc(-.7 * var(--season-unit)); }
 .season-strip--foot .season-bank--back { bottom: 0; }
 .season-strip--foot .season-tree { bottom: calc(.5 * var(--season-unit)); }
+.season-strip--foot :is(.season-tree--l, .season-tree--r) { display: var(--season-ends, block); }
 @media (max-width: 39.99rem) { .season-tree--m { display: none; } }
 /* night snow is dim: the same bank, thinner */
 @media (prefers-color-scheme: dark) { :root[data-season]:not([data-theme="light"]) body { --season-front: .36; --season-back: .17; --season-white: 9%; } }
@@ -4079,6 +4082,7 @@ a { color: var(--go-ink); }
 
 /* the panel: "Let it snow" is there only where snow can fall (not on a phone, not with less motion asked for, not in
    forced colors, where no winter look shows at all) */
+.dp-group .dp-season-wait, .dp-group .dp-snow-note { margin-top: var(--space-2); }
 @media (max-width: 39.99rem) { .dp-group--snow { display: none; } }
 @media (prefers-reduced-motion: reduce) { .dp-group--snow { display: none; } }
 @media (forced-colors: active) { .dp-group--season, .dp-group--snow { display: none; } }

@@ -167,6 +167,29 @@ An accent (`data-accent` on `<html>`) is the colour of the student's own pen and
 | green | light | `#005356` | `#ffffff` | `#e0eeee` | 8.85 | 8.85 | 6.91 | 7.44 | 5.67 |
 | green | dark | `#7fd0d4` | `#14123a` | `#1c3350` | 10.09 | 8.45 | 10.80 | 7.25 | 5.32 |
 
+### Winter looks
+
+A winter look (`data-season` on `<html>`, the Display panel's "Winter look") changes none of the tokens above. It has four picture colors of its own, used only by the winter pieces outside the page. Each clears 3:1 on the desk (white snow in light: on the trees and the night bar), sits at least 30° of hue from "look again" and "you are here", and stays at least 9 (CIEDE2000) from every status color in every simulated vision.
+
+| Look | Theme | Token | Color | Contrast | Nearest warned hue | Nearest status color |
+|---|---|---|---|---|---|---|
+| holiday | light | `--season-a` | `#2a4c32` | 7.52 on `--desk` | 82° | 9.7 (`--ok`, deuteranopia) |
+| holiday | light | `--season-b` | `#14361d` | 10.40 on `--desk` | 82° | 13.0 (`--warn`, protanopia) |
+| holiday | light | `--season-c` | `#a75eac` | 3.39 on `--desk` | 36° | 10.4 (`--neutral`, protanopia) |
+| holiday | light | `--season-snow` | `#ffffff` | 9.64 on `--season-a`, `--season-b`, `--night` | no hue | 35.9 (`--here`, deuteranopia) |
+| holiday | dark | `--season-a` | `#4b916e` | 5.07 on `--desk` | 75° | 18.1 (`--here`, deuteranopia) |
+| holiday | dark | `--season-b` | `#376a50` | 3.04 on `--desk` | 75° | 31.3 (`--neutral`, tritanopia) |
+| holiday | dark | `--season-c` | `#ad6fb2` | 5.18 on `--desk` | 31° | 9.8 (`--neutral`, deuteranopia) |
+| holiday | dark | `--season-snow` | `#bccaf4` | 11.73 on `--desk` | 85° | 9.5 (`--neutral`, deuteranopia) |
+| winter | light | `--season-a` | `#4d7ca4` | 3.46 on `--desk` | 116° | 10.1 (`--neutral`, deuteranopia) |
+| winter | light | `--season-b` | `#173852` | 9.51 on `--desk` | 116° | 11.9 (`--here`, protanopia) |
+| winter | light | `--season-c` | `#2d86ab` | 3.21 on `--desk` | 131° | 11.9 (`--neutral`, deuteranopia) |
+| winter | light | `--season-snow` | `#ffffff` | 4.44 on `--season-a`, `--season-b`, `--night` | no hue | 35.9 (`--here`, deuteranopia) |
+| winter | dark | `--season-a` | `#5a81a4` | 4.65 on `--desk` | 109° | 10.0 (`--here`, protanopia) |
+| winter | dark | `--season-b` | `#426a8c` | 3.34 on `--desk` | 110° | 18.7 (`--here`, protanopia) |
+| winter | dark | `--season-c` | `#a5defa` | 13.12 on `--desk` | 126° | 9.6 (`--ok`, tritanopia) |
+| winter | dark | `--season-snow` | `#bccaf4` | 11.73 on `--desk` | 85° | 9.5 (`--neutral`, deuteranopia) |
+
 ### Every pair the test checks
 
 The lowest ratio over the five accents, in light and dark. Text needs 4.5:1; borders and icons 3:1; under `prefers-contrast: more` the softer inks need 7:1 and `--rule` 3:1.
@@ -390,6 +413,7 @@ The closest two colors of each set (CIEDE2000; about 2 is a just-noticeable diff
 | `--dur-quick` | `160ms` |
 | `--dur-solve` | `600ms` |
 | `--dur-skill` | `1400ms` |
+| `--dur-snow` | `16000ms` |
 | `--ease-out` | `cubic-bezier(.22, 1, .36, 1)` |
 
 Dark shadows: `--shadow-1` `0 1px 0 rgba(0, 0, 0, .3), 0 10px 28px -12px rgba(0, 0, 0, .7)`, `--shadow-2` `0 2px 4px rgba(0, 0, 0, .4), 0 14px 36px -8px rgba(0, 0, 0, .75)`. Under `prefers-reduced-motion: reduce` every `--dur-*` is `0ms`.
