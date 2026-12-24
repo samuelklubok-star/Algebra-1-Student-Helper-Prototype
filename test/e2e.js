@@ -32767,7 +32767,7 @@ async function frameChecks(browser) {
     ['.choice', '.mode-note', '.mode__area', '.mode__input'].forEach((q) => { const e = Array.from(scope.querySelectorAll(q)).find(vis); if (e) put(q, R(e).left); });
     const act = Array.from(scope.querySelectorAll('.mode__acts')).filter(vis).map((a) => Array.from(a.children).find(vis)).filter((e) => e && e.matches('.btn--primary, .btn--ghost')).pop();
     if (act) put('acts', R(act).left);
-    if (vis(work)) { const p = $('#problem-line'); if (vis(p)) put('sheet problem', words(p)); const c = $('#btn-check'); if (vis(c)) put('Check', R(c).left); const a = $('#btn-add'); if (vis(a)) put('+ Add a line', words(a)); }
+    if (vis(work)) { const p = $('#problem-line'); if (vis(p)) put('sheet problem', words(p)); const c = $('#btn-check'); if (vis(c) && getComputedStyle(c).position !== 'fixed') put('Check', R(c).left);   /* (step Q8: while a line is written on a phone it is in the row over the keyboard) */ const a = $('#btn-add'); if (vis(a)) put('+ Add a line', words(a)); }
     // half covered: a control whose own box is on top at some of five points and not at the others
     const cut = [];
     document.querySelectorAll('.page button:not(.gl-term):not(.row-del), .page summary, .page input:not([type=hidden]):not([type=file]), .page textarea, .page select').forEach((e) => {
@@ -32891,7 +32891,7 @@ async function frameChecks(browser) {
         if (size) root.setAttribute('data-text', size); else root.removeAttribute('data-text');
         const c = getComputedStyle(i), sp = document.createElement('span'); sp.className = 'line-input';
         sp.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;display:inline-block;width:auto;padding:0;border:0;font-size:' + getComputedStyle(i, '::placeholder').fontSize; sp.textContent = i.placeholder; i.parentNode.appendChild(sp);
-        const w = sp.getBoundingClientRect().width, room = i.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight); sp.remove();
+        const w = sp.getBoundingClientRect().width, room = i.getBoundingClientRect().width - ['paddingLeft', 'paddingRight', 'borderLeftWidth', 'borderRightWidth'].reduce((n, k) => n + parseFloat(c[k]), 0); sp.remove();   // (step Q8: a box's clientWidth leaves its padding out, so it was taken off twice)
         return { size: size || 'normal', whole: w <= room, dots: c.textOverflow === 'ellipsis', w: Math.round(w), room: Math.round(room) };
       });
       if (had === null) root.removeAttribute('data-text'); else root.setAttribute('data-text', had);
@@ -33143,7 +33143,9 @@ async function frameFixChecks(browser) {
     const pill = async (id) => { if (!(await seen(page, '#tab-' + id))) { if (!(await seen(page, '#mode-fold-sum'))) await tap(page, '#pick-fold-sum'); if (!(await seen(page, '#tab-' + id))) await tap(page, '#mode-fold-sum'); } await tap(page, '#tab-' + id); };
     return { page, errors, pill, S: STR[o.lang === 'es' ? 'es' : 'en'], W: { which: o.lang === 'es' ? 'es' : 'en' } };
   };
-  const still = async (page) => { await settle(page); await settle(page); };
+  // (step Q8: and the short wait after a press is over, when no control takes the pointer: Check in the row over the keyboard
+  // is measured by what is on top of it)
+  const still = async (page) => { await settle(page); await settle(page); await page.waitForFunction(() => !document.documentElement.classList.contains('is-turning')); };
   // what of these is not whole in the window (its words, for a text; its frame, for a control or a row), or lies under
   // something pinned. Right after the press: nothing is scrolled first
   const hidden = async (page, sels) => { await still(page); return page.evaluate((sels) => {
