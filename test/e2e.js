@@ -28950,6 +28950,21 @@ let browser;
       await page.click('.problem-btn[data-id="lin-2"]');
       await typeLines(page, solOf('lin-2'));
     }
+    // one equation after the other, as a student has them: the row brings the equation, the short wait after a press is over
+    // and nothing moves any more; then the press. (A press that came sooner was tried again with the row moved in the same
+    // moment, before the row took the height of the equation it shows: it went down on a choice and came up beside it, so on
+    // a busy computer one of the ten had no pick)
+    const sortThem = async (page, items) => {
+      for (const it of items) {
+        const sel = 'label[for="wm-' + it.id + '-' + it.bins.recommended + '"]';
+        await page.$eval(sel, (l) => new Promise((done) => {
+          let was = '', same = 0;
+          const look = () => { const r = l.getBoundingClientRect(), now = r.left + ' ' + r.top; same = now === was ? same + 1 : 0; was = now; if (same >= 3 && !document.documentElement.classList.contains('is-turning')) done(); else requestAnimationFrame(look); };
+          l.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' }); look();
+        }));
+        await page.click(sel); await page.waitForSelector('#wm-fb-' + it.id);
+      }
+    };
     // the bank problem on the sheet (a mixed problem is one of the bank's, never a line of work)
     const onSheet = async (page) => { const txt = (await text(page, '#problem-line')).replace(/\s/g, ''); return PDATA.problems.find((p) => p.text && p.text.replace(/\s/g, '') === txt) || null; };
     const RULE = 'This opens after you solve one problem of each of these skills, or finish both: “' + NAME('lin-combine-first') + '” and “' + NAME('lin-vars-both-sides') + '”.';
@@ -29121,7 +29136,7 @@ let browser;
       await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state !== 'pending');
       await unlockWhich(page);
       await page.click('#tab-which');
-      for (const it of WDATA.items) await page.click('label[for="wm-' + it.id + '-' + it.bins.recommended + '"]');
+      await sortThem(page, WDATA.items);
       await page.click('#which-mixed');
       await page.waitForSelector('#which-pick:not([hidden])');
       const keys0 = await page.evaluate(() => ({ keys: document.querySelectorAll('#keys button').length, off: Array.from(document.querySelectorAll('#keys button')).every((b) => b.disabled),
@@ -29157,7 +29172,7 @@ let browser;
       const { page, ctx, errors } = await newPage(browser, {});
       await unlockWhich(page);
       await page.click('#tab-which');
-      for (const it of WDATA.items) await page.click('label[for="wm-' + it.id + '-' + it.bins.recommended + '"]');
+      await sortThem(page, WDATA.items);
       // solve every mixed equation through the mixed set itself, round after round (each round never draws one solved before)
       let rounds = 0, solvedN = 0;
       while (rounds < 12) {
@@ -29207,7 +29222,7 @@ let browser;
       // (the row may still be sliding: wait until equation 2 sits in it)
       const shows2 = await page.waitForFunction(() => { const r = document.getElementById('wm-item-S2').getBoundingClientRect(), L = document.getElementById('which-items').getBoundingClientRect(); return r.left >= L.left - 4 && r.right <= L.right + 4; }, null, { timeout: 5000 }).then(() => true, () => false);
       ok('which, 320 px: "Next" shows equation 2, still no sideways scroll of the page', shows2 && await wide(), JSON.stringify(await page.evaluate(() => ({ doc: document.documentElement.scrollWidth, body: document.body.scrollWidth, sx: document.getElementById('which-items').scrollLeft }))));
-      for (const it of WDATA.items.slice(1)) await page.click('label[for="wm-' + it.id + '-' + it.bins.recommended + '"]');
+      await sortThem(page, WDATA.items.slice(1));
       await page.click('#which-mixed');
       await page.waitForSelector('#which-pick:not([hidden])');
       ok('which, 320 px, the move picker: no sideways scroll, every button at least 44 px tall', await wide() && await page.$$eval('#which-pick button', (bs) => bs.every((b) => b.getBoundingClientRect().height >= 44 && b.getBoundingClientRect().right <= 320)));
