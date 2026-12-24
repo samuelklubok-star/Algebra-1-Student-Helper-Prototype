@@ -774,9 +774,13 @@
       } else {
         Classes.form = true; Classes.error = outcome;
       }
+      // joined by hand (step Q4): the focus is on the line that says so, never on "Leave class". The focus reads it, so the
+      // bar's live region is quiet for a moment, or it would be read twice
+      var bar = $('class-bar'), land = !!Classes.code && !fromLink;
+      if (land) bar.setAttribute('aria-live', 'off');
       renderClassBar(); renderTeacher();
       if (!Classes.code) focusClassInput();
-      else if (!fromLink && $('class-text')) $('class-text').focus();   // step Q4: on the line that says so, never on "Leave class"
+      else if (land && $('class-text')) { $('class-text').focus(); setTimeout(function () { bar.setAttribute('aria-live', 'polite'); }, LIVE_QUIET_MS); }
     });
   }
   function leaveClass() {
@@ -13633,31 +13637,35 @@
       if (SSN.questDone) stage.appendChild(h('p', { class: 'ss-close__line', id: 'ss-close-quest' }, iconAs('target', 'ss-close__icon'), t('game-quest')));
     };
     if (bandOn()) ssLines();
-    if (c.practiced.length) {
-      var wrap = h('div', { class: 'ss-practiced', id: 'ss-practiced' }, h('p', { class: 'eyebrow ss-practiced__title', text: t('tx-practiced') })), mm = null;
-      // (step R5: on the small map the session's skill is green with a tick once it is done, pink "you are here" until then)
-      var ssRole = bandOn() ? (isDoneId(c.practiced[0]) ? 'done' : 'here') : null;
-      try { mm = practicedMap(c.practiced[0], [], c.practiced, null, ssRole); } catch (e) { mm = null; }
-      if (mm) {
-        wrap.setAttribute('style', mm.style);
-        wrap.appendChild(h('div', { class: 'tree-strip__pic' }, mm.svg, h('p', { class: 'tree-strip__where' }, h('span', { class: 'tree-strip__icon', 'aria-hidden': 'true' }, icon('tree')), h('span', { text: branchName(mm.unit) }))));
+    // what was practiced (step Q4: it comes after the buttons, so the code and "Done for today" are in the first window at
+    // every size; with the code there without a press, large text and a long skill name had pushed the way out below it)
+    var ssPractice = function () {
+      if (c.practiced.length) {
+        var wrap = h('div', { class: 'ss-practiced', id: 'ss-practiced' }, h('p', { class: 'eyebrow ss-practiced__title', text: t('tx-practiced') })), mm = null;
+        // (step R5: on the small map the session's skill is green with a tick once it is done, pink "you are here" until then)
+        var ssRole = bandOn() ? (isDoneId(c.practiced[0]) ? 'done' : 'here') : null;
+        try { mm = practicedMap(c.practiced[0], [], c.practiced, null, ssRole); } catch (e) { mm = null; }
+        if (mm) {
+          wrap.setAttribute('style', mm.style);
+          wrap.appendChild(h('div', { class: 'tree-strip__pic' }, mm.svg, h('p', { class: 'tree-strip__where' }, h('span', { class: 'tree-strip__icon', 'aria-hidden': 'true' }, icon('tree')), h('span', { text: branchName(mm.unit) }))));
+        }
+        var ul = h('ul', { class: 'ss-practiced__list' });
+        c.practiced.forEach(function (id, i) {
+          // (step R5: the session's skill carries its progress, "n of 3 on your own" as pips, right under its name)
+          var pp = bandOn() && id === ssTarget && !ssPipsIn ? ownPips(id, 'ss-close__pips') : null;
+          if (pp) { ssPipsIn = true; pp = h('div', { class: 'ss-close__progress', id: 'ss-close-progress' }, pp); }
+          // (step R5: the secondary button look, as every other way to the tree; the 2 px ink edge was a look of its own)
+          ul.appendChild(h('li', null, h('button', { type: 'button', class: (bandOn() ? 'btn btn--ghost ss-skill' : 'us-skill ss-skill') + (i ? '' : ' us-skill--main'), 'data-id': id, 'aria-label': t('strip-go-aria', { skill: skillName(id) }), onclick: function () { selectSkill(id, true); } },
+            iconAs(i ? 'tree' : 'star', 'us-skill__icon'), h('span', { text: skillName(id) })), pp));
+        });
+        wrap.appendChild(ul);
+        stage.appendChild(wrap);
       }
-      var ul = h('ul', { class: 'ss-practiced__list' });
-      c.practiced.forEach(function (id, i) {
-        // (step R5: the session's skill carries its progress, "n of 3 on your own" as pips, right under its name)
-        var pp = bandOn() && id === ssTarget && !ssPipsIn ? ownPips(id, 'ss-close__pips') : null;
-        if (pp) { ssPipsIn = true; pp = h('div', { class: 'ss-close__progress', id: 'ss-close-progress' }, pp); }
-        // (step R5: the secondary button look, as every other way to the tree; the 2 px ink edge was a look of its own)
-        ul.appendChild(h('li', null, h('button', { type: 'button', class: (bandOn() ? 'btn btn--ghost ss-skill' : 'us-skill ss-skill') + (i ? '' : ' us-skill--main'), 'data-id': id, 'aria-label': t('strip-go-aria', { skill: skillName(id) }), onclick: function () { selectSkill(id, true); } },
-          iconAs(i ? 'tree' : 'star', 'us-skill__icon'), h('span', { text: skillName(id) })), pp));
-      });
-      wrap.appendChild(ul);
-      stage.appendChild(wrap);
-    }
-    // (the session's skill was not in the list: its name and pips in a row of their own)
-    var ssProg = bandOn() && ssTarget && !ssPipsIn ? ownPips(ssTarget, 'ss-close__pips') : null;
-    if (ssProg) stage.appendChild(h('div', { class: 'ss-close__progress ss-close__progress--row', id: 'ss-close-progress' }, h('p', { class: 'ss-close__skill', text: skillName(ssTarget) }), ssProg));
-    if (!bandOn()) ssLines();
+      // (the session's skill was not in the list: its name and pips in a row of their own)
+      var ssProg = bandOn() && ssTarget && !ssPipsIn ? ownPips(ssTarget, 'ss-close__pips') : null;
+      if (ssProg) stage.appendChild(h('div', { class: 'ss-close__progress ss-close__progress--row', id: 'ss-close-progress' }, h('p', { class: 'ss-close__skill', text: skillName(ssTarget) }), ssProg));
+    };
+    if (!bandOn()) { ssPractice(); ssLines(); }
     // the save code is the only way to keep progress between visits (review 2-11). Step Q4: the code is here without a
     // press (the same code the tree tab's box shows, from saveCode, with the same Copy row), with one line on what to do
     // with it. It was behind an outlined "Save my progress" (the owner's choice of December 2026, not reversed: no button
@@ -13681,6 +13689,7 @@
     // no Close of its own: "Show your teacher" (aria-expanded) puts it away, and a second "Close" beside the session's own
     // would leave the student guessing which one closes what (review 11-4)
     if (SSN.teacher) { var hc = teacherCard({ id: 'ho-card-ss' }); if (hc) stage.appendChild(hc); }
+    if (bandOn()) ssPractice();
   }
   function ssTeacherToggle(open) {
     SSN.teacher = open;

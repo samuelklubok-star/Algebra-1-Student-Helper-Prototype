@@ -2045,6 +2045,7 @@ body:has(> .page--app) { background: var(--desk); }
 .page--app .pr-save__sum { display: inline-flex; gap: var(--space-2); font-size: var(--t-xs); font-weight: 600; color: var(--ink-2); list-style: none; }
 .page--app .pr-save__sum::-webkit-details-marker { display: none; }
 .page--app .pr-save__sum:hover { color: var(--ink); text-decoration: underline; text-underline-offset: .2em; }
+.page--app .pr-save__box > .save-note--bad { margin-top: var(--space-2); }
 .page--app .pr-save__box[open] { padding-bottom: var(--space-3); border-bottom: 1px solid var(--rule); }
 .page--app .pr-save__sum::before { content: ''; flex: none; align-self: center; }
 .page--app .exm-card, .page--app .next .example { border-left: 0; padding-left: 0; }
@@ -2755,11 +2756,11 @@ a { color: var(--go-ink); }
   .page--app .ss-stage > .ss-acts:has(#ss-learn-go) { margin: 0 -16px calc(-1 * var(--space-4)); padding: var(--space-3) 16px; border-radius: 0; }
   .page--app .ss-stage > .ss-acts:has(#ss-learn-go) #ss-learn-go { flex: 1 1 auto; justify-content: center; }
 }
-.page--app .ss-stage > .ss-code { max-width: none; }
+.page--app .ss-stage .ss-code { max-width: none; }
 @media (max-width: 30rem) {
-  .page--app .ss-stage > .ss-code { margin: 0; padding-block: var(--space-2) var(--space-3); }
-  .page--app .ss-stage > .ss-code .ss-close__line { margin-bottom: 0; font-size: var(--t-sm); }
-  .page--app .ss-stage > .ss-code .save-code { font-size: var(--t-sm); letter-spacing: .05em; }
+  .page--app .ss-stage .ss-code { margin: 0; padding-block: var(--space-2) var(--space-3); }
+  .page--app .ss-stage .ss-code .ss-close__line { margin-bottom: 0; font-size: var(--t-sm); }
+  .page--app .ss-stage .ss-code .save-code { font-size: var(--t-sm); letter-spacing: .05em; }
 }
 .page--app .ss-stage .ss-practiced { column-gap: var(--space-6); }
 .page--app .ss-stage .ss-practiced .tree-strip__pic { flex: 0 0 auto; }
@@ -39846,9 +39847,11 @@ StepCheckBoot.add("app.js", (function () {
       } else {
         Classes.form = true; Classes.error = outcome;
       }
+      var bar = $('class-bar'), land = !!Classes.code && !fromLink;
+      if (land) bar.setAttribute('aria-live', 'off');
       renderClassBar(); renderTeacher();
       if (!Classes.code) focusClassInput();
-      else if (!fromLink && $('class-text')) $('class-text').focus();
+      else if (land && $('class-text')) { $('class-text').focus(); setTimeout(function () { bar.setAttribute('aria-live', 'polite'); }, LIVE_QUIET_MS); }
     });
   }
   function leaveClass() {
@@ -50209,27 +50212,29 @@ StepCheckBoot.add("app.js", (function () {
       if (SSN.questDone) stage.appendChild(h('p', { class: 'ss-close__line', id: 'ss-close-quest' }, iconAs('target', 'ss-close__icon'), t('game-quest')));
     };
     if (bandOn()) ssLines();
-    if (c.practiced.length) {
-      var wrap = h('div', { class: 'ss-practiced', id: 'ss-practiced' }, h('p', { class: 'eyebrow ss-practiced__title', text: t('tx-practiced') })), mm = null;
-      var ssRole = bandOn() ? (isDoneId(c.practiced[0]) ? 'done' : 'here') : null;
-      try { mm = practicedMap(c.practiced[0], [], c.practiced, null, ssRole); } catch (e) { mm = null; }
-      if (mm) {
-        wrap.setAttribute('style', mm.style);
-        wrap.appendChild(h('div', { class: 'tree-strip__pic' }, mm.svg, h('p', { class: 'tree-strip__where' }, h('span', { class: 'tree-strip__icon', 'aria-hidden': 'true' }, icon('tree')), h('span', { text: branchName(mm.unit) }))));
+    var ssPractice = function () {
+      if (c.practiced.length) {
+        var wrap = h('div', { class: 'ss-practiced', id: 'ss-practiced' }, h('p', { class: 'eyebrow ss-practiced__title', text: t('tx-practiced') })), mm = null;
+        var ssRole = bandOn() ? (isDoneId(c.practiced[0]) ? 'done' : 'here') : null;
+        try { mm = practicedMap(c.practiced[0], [], c.practiced, null, ssRole); } catch (e) { mm = null; }
+        if (mm) {
+          wrap.setAttribute('style', mm.style);
+          wrap.appendChild(h('div', { class: 'tree-strip__pic' }, mm.svg, h('p', { class: 'tree-strip__where' }, h('span', { class: 'tree-strip__icon', 'aria-hidden': 'true' }, icon('tree')), h('span', { text: branchName(mm.unit) }))));
+        }
+        var ul = h('ul', { class: 'ss-practiced__list' });
+        c.practiced.forEach(function (id, i) {
+          var pp = bandOn() && id === ssTarget && !ssPipsIn ? ownPips(id, 'ss-close__pips') : null;
+          if (pp) { ssPipsIn = true; pp = h('div', { class: 'ss-close__progress', id: 'ss-close-progress' }, pp); }
+          ul.appendChild(h('li', null, h('button', { type: 'button', class: (bandOn() ? 'btn btn--ghost ss-skill' : 'us-skill ss-skill') + (i ? '' : ' us-skill--main'), 'data-id': id, 'aria-label': t('strip-go-aria', { skill: skillName(id) }), onclick: function () { selectSkill(id, true); } },
+            iconAs(i ? 'tree' : 'star', 'us-skill__icon'), h('span', { text: skillName(id) })), pp));
+        });
+        wrap.appendChild(ul);
+        stage.appendChild(wrap);
       }
-      var ul = h('ul', { class: 'ss-practiced__list' });
-      c.practiced.forEach(function (id, i) {
-        var pp = bandOn() && id === ssTarget && !ssPipsIn ? ownPips(id, 'ss-close__pips') : null;
-        if (pp) { ssPipsIn = true; pp = h('div', { class: 'ss-close__progress', id: 'ss-close-progress' }, pp); }
-        ul.appendChild(h('li', null, h('button', { type: 'button', class: (bandOn() ? 'btn btn--ghost ss-skill' : 'us-skill ss-skill') + (i ? '' : ' us-skill--main'), 'data-id': id, 'aria-label': t('strip-go-aria', { skill: skillName(id) }), onclick: function () { selectSkill(id, true); } },
-          iconAs(i ? 'tree' : 'star', 'us-skill__icon'), h('span', { text: skillName(id) })), pp));
-      });
-      wrap.appendChild(ul);
-      stage.appendChild(wrap);
-    }
-    var ssProg = bandOn() && ssTarget && !ssPipsIn ? ownPips(ssTarget, 'ss-close__pips') : null;
-    if (ssProg) stage.appendChild(h('div', { class: 'ss-close__progress ss-close__progress--row', id: 'ss-close-progress' }, h('p', { class: 'ss-close__skill', text: skillName(ssTarget) }), ssProg));
-    if (!bandOn()) ssLines();
+      var ssProg = bandOn() && ssTarget && !ssPipsIn ? ownPips(ssTarget, 'ss-close__pips') : null;
+      if (ssProg) stage.appendChild(h('div', { class: 'ss-close__progress ss-close__progress--row', id: 'ss-close-progress' }, h('p', { class: 'ss-close__skill', text: skillName(ssTarget) }), ssProg));
+    };
+    if (!bandOn()) { ssPractice(); ssLines(); }
     if (saveReady()) {
       var codeBox = h('div', { class: 'ss-code', id: 'ss-code' }), code = saveCode(), cnote = h('p', { class: 'field-note', id: 'ss-code-note', role: 'status' });
       if (bandOn()) codeBox.appendChild(h('p', { class: 'eyebrow ss-code__title', text: t('save-title') }));
@@ -50246,6 +50251,7 @@ StepCheckBoot.add("app.js", (function () {
     if (!bandOn()) acts.appendChild(ssBtn('ss-close', 'btn--primary', t('ss-close-btn'), ssClose));
     stage.appendChild(acts);
     if (SSN.teacher) { var hc = teacherCard({ id: 'ho-card-ss' }); if (hc) stage.appendChild(hc); }
+    if (bandOn()) ssPractice();
   }
   function ssTeacherToggle(open) {
     SSN.teacher = open;

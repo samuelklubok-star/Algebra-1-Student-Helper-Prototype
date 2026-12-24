@@ -768,10 +768,10 @@ Rules of the coach's ladder:
 - **Under Next the end note holds one thing,** the picture (step Q2; the naming and the explaining were its second column).
   "See what you found" is laid out for the column it gets, at the page's text size (chips 28 px tall, 15 px labels).
 - **The session's closing screen**: a real heading with the larger tick, the ONE closing sentence of
-  `src/session.js` `closing()` right under it (unchanged), "What you just practiced" with the session's skill as a
-  secondary button and its pips under its name, the save code in a card named for what is in it ("Your
+  `src/session.js` `closing()` right under it (unchanged), the save code in a card named for what is in it ("Your
   save code": what to do with it, the code and an outlined "Copy code", no press needed since step Q4), then the filled
-  "Done for today" first, inside the first window, on a phone too. On the small map the skill is green with a tick once done, pink "you are here" until then; the last
+  "Done for today" first, inside the first window, on a phone and with Extra large text too, and last (step Q4) "What you
+  just practiced" with the session's skill as a secondary button and its pips under its name. On the small map the skill is green with a tick once done, pink "you are here" until then; the last
   stop, "Done", has its tick. Never an XP or streak number there.
 - **"Welcome back"** (step Q4) is the strip itself, not a card more: its heading and one line on top, then the strip's own
   XP and streak, the filled "Start today's session" and an outlined "See my tree". While it shows, the quest, the goals

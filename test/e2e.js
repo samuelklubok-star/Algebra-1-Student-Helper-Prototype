@@ -6454,8 +6454,9 @@ async function sessionChecks(browser) {
       const b = await offerOf(page);
       return { practice: a.practice, practiceNote: a.practiceNote, practiceCls: a.practiceCls, tree: b.tree, treeNote: b.treeNote, treeCls: b.treeCls, title: b.title, card: b.card };
     };
-    const firstOffer = (o, lg) => o.practice === STR[lg]['qc-start'] && o.tree === STR[lg]['qc-start'] && o.practiceNote === fill(lg, 'qc-optional-note', { minutes: QK_MIN }) && o.treeNote === fill(lg, 'qc-optional-note', { minutes: QK_MIN }) &&
-      o.title === STR[lg]['qc-title'] && !o.card.includes(STR[lg]['qc-again-text']) && !o.card.includes(STR[lg]['qc-again']) && /btn--ghost/.test(o.practiceCls) && /btn--ghost/.test(o.treeCls);
+    // (step Q4, on purpose: `quiet`: after a save code the tree tab's check-up is one quiet line, the session comes first)
+    const firstOffer = (o, lg, quiet) => o.practice === STR[lg]['qc-start'] && o.tree === STR[lg]['qc-start'] && o.practiceNote === fill(lg, 'qc-optional-note', { minutes: QK_MIN }) && o.treeNote === fill(lg, 'qc-optional-note', { minutes: QK_MIN }) &&
+      o.title === STR[lg]['qc-title'] && !o.card.includes(STR[lg]['qc-again-text']) && !o.card.includes(STR[lg]['qc-again']) && /btn--ghost/.test(o.practiceCls) && (quiet ? /btn--quiet/ : /btn--ghost/).test(o.treeCls);
     // English: three problems of an open skill solved alone, one step explained in her own words, with two problems of
     // another skill in between (the done rule wants one solve spaced and one varied): the skill is done. (step Q2, on purpose:
     // the first problem is one line long, and a one-line solve offers no explaining, so the step is explained after the last
@@ -6481,7 +6482,7 @@ async function sessionChecks(browser) {
       const { page, ctx, errors } = await newPage(browser, { mode: 'quick', query: lg === 'es' ? '?lang=es' : '' });
       await loadCode(page, codeFor(TODAY, ['found-integer-add-sub', 'found-gcf']));
       const o = await offerBoth(page);
-      ok('session, a save code loaded, no check-up (' + lg + '): both tabs still offer "' + STR[lg]['qc-start'] + '" with its minutes note, never the "again" words', firstOffer(o, lg), JSON.stringify(o));
+      ok('session, a save code loaded, no check-up (' + lg + '): both tabs still offer "' + STR[lg]['qc-start'] + '" with its minutes note, never the "again" words', firstOffer(o, lg, true), JSON.stringify(o));
       ok('session, a save code loaded, no check-up (' + lg + '): no page errors', errors.length === 0, errors.join(' | '));
       await ctx.close();
     }
@@ -16476,9 +16477,15 @@ async function classTotalsChecks(browser) {
   await s2.waitForSelector('text=We can’t find that class code');
   ok('class: an unknown code is explained', (await s2.getAttribute('#class-code', 'aria-invalid')) === 'true');
   await s2.fill('#class-code', code.slice(0, 3).toLowerCase() + '-' + code.slice(3).toLowerCase());
-  await s2.click('#class-join');
+  // (step Q4: joined by keyboard, the focus was on "Leave class": one more Enter took the student out again)
+  await s2.evaluate(() => { const b = document.getElementById('class-bar'); window.__live = []; new MutationObserver(() => window.__live.push([b.getAttribute('aria-live'), !!document.getElementById('class-leave')])).observe(b, { childList: true }); });
+  await s2.press('#class-code', 'Enter');
   await s2.waitForSelector('#class-leave');
   ok('class: a typed code joins (lower case and a dash are fine) and goes into the address', s2.url().includes('class=' + code));
+  const joined = await s2.evaluate(() => ({ focus: document.activeElement.id, words: document.activeElement.textContent, live: window.__live.filter((x) => x[1]).map((x) => x[0]) }));
+  await s2.keyboard.press('Enter');
+  ok('class: after joining, the focus is on the line that says so (read once: the live bar is quiet as it is drawn), and one more Enter does not leave the class', joined.focus === 'class-text' && joined.words.includes('Class ' + code + '.') && joined.live.length > 0 && joined.live.every((x) => x === 'off') && !!(await s2.$('#class-leave')), JSON.stringify(joined));
+  ok('class: the live bar speaks again a moment later', await s2.waitForFunction(() => document.getElementById('class-bar').getAttribute('aria-live') === 'polite', null, { timeout: 3000 }).then(() => true, () => false));
   await s2.click('#lang-toggle');
   const esBar = await text(s2, '#class-bar');
   ok('class: the class bar in Spanish', esBar.includes('Clase ' + code + '.') && esBar.includes('Tu maestra o maestro ve los totales de toda la clase') && (await text(s2, '#class-leave')) === 'Salir de la clase', esBar);
@@ -23386,15 +23393,16 @@ async function dec6Checks(browser) {
       primaries: Array.from(document.querySelectorAll('#view-practice .btn--primary')).filter(vis).map((b) => b.id), focus: a ? a.id || a.tagName : null,
       pageW: document.documentElement.scrollWidth, winW: window.innerWidth };
   });
-  // from the closing screen's heading, Tab after Tab: the controls in the order the keyboard meets them, up to "Done for today"
+  // from the closing screen's heading, Tab after Tab: the controls in the order the keyboard meets them, to the last one
+  // of the screen (step Q4, on purpose: the practiced skills come after the buttons, so the code and the way out are in the first window)
   const tabOrder = async (page) => {
     await page.focus('#ss-close-title');
     const seen = [];
     for (let i = 0; i < 20; i++) {
       await tabKey(page);
-      const id = await page.evaluate(() => { const a = document.activeElement; return !a ? null : a.id || (a.dataset && a.dataset.id ? 'skill:' + a.dataset.id : a.tagName); });
+      const id = await page.evaluate(() => { const a = document.activeElement, st = document.getElementById('ss-stage'); return !a || !st || !st.contains(a) ? null : a.id || (a.dataset && a.dataset.id ? 'skill:' + a.dataset.id : a.tagName); });
+      if (!id) break;
       seen.push(id);
-      if (id === 'ss-teacher' || !id) break;   // (step R5b: the filled "Done for today" comes first, "Show your teacher" last)
     }
     return seen;
   };
@@ -23425,8 +23433,9 @@ async function dec6Checks(browser) {
       /write this code down or copy it/i.test(f.line) && /next time/i.test(f.line) && f.line.includes(STR.en['qc-open-code']) && CODE_RE.test(f.code || '') && f.label === 'Save code: ' + spellSave(f.code) && !!f.copy && f.copy.words === STR.en['save-copy'] && /btn--ghost/.test(f.copy.cls) && f.copy.h >= 44 && f.note === '', JSON.stringify(f));
     ok('dec-6: the closing screen\'s focus and its one filled button are as before (the focus on its heading, "Done for today" the only primary)', f.focus === 'ss-close-title' && f.primaries.join() === 'ss-close', JSON.stringify([f.focus, f.primaries]));
     const order = await tabOrder(page);
-    // (step R5b, on purpose: the filled "Done for today" comes first, before "Show your teacher")
-    ok('dec-6: by keyboard: the practiced skills, then "Copy code", "Done for today" and "Show your teacher", in that order', order.slice(-3).join() === 'ss-code-copy,ss-close,ss-teacher' && order.slice(0, -3).length >= 1 && order.slice(0, -3).every((x) => /^skill:/.test(x)), order.join(' > '));
+    // (step R5b, on purpose: the filled "Done for today" comes first, before "Show your teacher"; step Q4, on purpose: the
+    // practiced skills come last, after the code and the two buttons)
+    ok('dec-6: by keyboard: "Copy code", "Done for today" and "Show your teacher", then the practiced skills, in that order', order.slice(0, 3).join() === 'ss-code-copy,ss-close,ss-teacher' && order.slice(3).length >= 1 && order.slice(3).every((x) => /^skill:/.test(x)), order.join(' > '));
     ok('dec-6: showing the code copies nothing (only "Copy code" does)', (await clip(page)) === clip0 && clip0 !== f.code, String(clip0));
     await page.screenshot({ path: path.join(SHOTS, 'dec-6-save-code-en.png'), fullPage: true });
     madeCode = f.code;
