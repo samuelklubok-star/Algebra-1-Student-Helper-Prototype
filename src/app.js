@@ -11551,12 +11551,7 @@
     if (!tp) return;
     selectTopic(tp.id);
     var b = document.querySelector('#topic-body .problem-btn');
-    if (!b) return;
-    b.focus({ preventScroll: true });
-    // the page stays where it is when the list is in the window. Beside the sheet the pinned Check covers none of it, so the
-    // window's own edges are what counts (step Q12: the page moved 70 px to clear a row that is not over the list)
-    var r = b.getBoundingClientRect();
-    if (pickBeside() && r.top >= topCover() && r.bottom <= window.innerHeight - 8) modeTurn(); else modeLandFit([$('pick-title')], [b]);
+    if (b) { b.focus({ preventScroll: true }); modeLandFit([$('pick-title')], [b]); }   // (the page stays where it is when the list is in the window)
   }
   // a choice of "What happened on line n?" in plain words (find-ch- + the mistake id) when it is written and passes the
   // leak guard next to this problem, else the mistake's catalog label as before
