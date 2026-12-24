@@ -40175,7 +40175,7 @@ StepCheckBoot.add("app.js", (function () {
     fold.firstChild.addEventListener('click', function () {
       if (fold.open || !pfIsMode(state.topic)) return;
       modes.open = true;
-      setTimeout(function () { if (fold.open && pfIsMode(state.topic)) modeLand(panel, fold.lastElementChild, { lead: true }); }, 0);
+      setTimeout(function () { if (fold.open && pfIsMode(state.topic)) modeLand(panel, panel, { lead: true, keep: fold.firstChild }); }, 0);
     });
   }
   function pfWay() { return state.topic + '|' + problemKey() + '|' + (state.topic === 'find' && FMS.st ? FMS.n : ''); }
@@ -48453,8 +48453,9 @@ StepCheckBoot.add("app.js", (function () {
     if (z - dy > hi) dy = fits || !o.lead ? z - hi : a - lo;
     if (Math.abs(dy) > 1) window.scrollBy(0, Math.round(dy));
     var sheet = $('work') && !$('work').hidden && $('work').getClientRects().length ? $('work') : null;
-    if (sheet) landClean([from || null, end], [modeCard(), sheet]);
-    else if (o.clean || Math.abs(dy) > 1) landClean([from || null, end], modeCard());
+    var must = [from || null, end, o.keep || null];
+    if (sheet) landClean(must, [modeCard(), sheet]);
+    else if (o.clean || Math.abs(dy) > 1) landClean(must, modeCard());
     pinSoon();
   }
   var MTURN = { timer: 0, x: 0, y: 0, on: false, c: null };

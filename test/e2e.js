@@ -18437,8 +18437,10 @@ async function linksPlusChecks(browser) {
       await page.waitForTimeout(400);
       const sel = first === 'custom' ? '#custom-problem' : first === 'find' ? '#find' : '#topic-body .problem-btn';
       // (changed on purpose, step Q12: the picker stayed open round every one of them. "My own problem" folds it to its one
-      // line now, with its card in sight; "Find the mistake" with no skill practiced yet and a kind of problem keep it open)
-      const v = { fold: await page.$eval('#pick-fold', (f) => f.open) === (first !== 'custom'), shown: await seen(sel) };
+      // line now, with its card in sight; "Find the mistake" with no skill practiced yet and a kind of problem keep it open.
+      // Step Q13: a one-skill link gives "Find the mistake" its skill, so there is something to work on and the picker folds)
+      const folds = first === 'custom' || (first === 'find' && c.what === 'one-skill link');
+      const v = { fold: await page.$eval('#pick-fold', (f) => f.open) === !folds, shown: await seen(sel) };
       ok('links-plus 1c (' + c.what + ', ' + c.w + ' px, ' + c.how + '): "' + first + '" opened from the picker stays in sight when the session\'s card comes back', v.fold && v.shown, JSON.stringify(v));
       ok('links-plus 1c (' + c.what + ', ' + first + '): no page errors', errors.length === 0, errors.join(' | '));
       await ctx.close();
