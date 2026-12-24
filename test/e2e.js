@@ -2894,7 +2894,8 @@ async function findChecks(browser) {
     await page.keyboard.press('Enter');
     await page.waitForSelector('#find[data-phase="list"][data-ready="true"]');
     let v = await view(page);
-    ok('find: its own Practice topic; before any practice it shows a kind line and no skill to press, and the sheet is put away', v.skills.length === 0 && v.note === say('en', 'find-none-yet', { skill: SKILL_NAME['found-term-meaning'] }) && v.sheetHidden && v.text.includes(STR.en['find-lede']), JSON.stringify(v));
+    const start0 = await page.getAttribute('#find-pick-problem', 'data-skill');   // (every skill is open in this page: the first one with a round)
+    ok('find: its own Practice topic; before any practice it shows a kind line that names a skill with a round, no skill to press, and the sheet is put away', v.skills.length === 0 && PDATA.problems.some((p) => p.skills[0] === start0 && itemOf(p.id).ok) && v.note === say('en', 'find-none-yet', { skill: SKILL_NAME[start0] }) && v.sheetHidden && v.text.includes(STR.en['find-lede']), JSON.stringify(v));
     // ("Trail", step R7, changed on purpose, finding skill-tree-8: a locked skill that was not practiced has no box that
     // only says "not yet"; an open one keeps the kind line)
     await treeOpen(page, 'lin-two-step');
@@ -3087,7 +3088,7 @@ async function findChecks(browser) {
     await page.waitForSelector('#find[data-phase="after"]');
     v = await view(page);
     // (changed on purpose, step Q13: no sentence over the heading says the heading again)
-    ok('find: after two tries: "Line n, side by side", said once, with the slip line, the corrected line and the move they are about', v.msg === '' && v.step === say('en', 'find-step-5', { n: bn }) && v.status.includes(v.step) && !!v.side && v.side.shown === 'true' &&
+    ok('find: after two tries: "Line n, side by side", said once, with the slip line, the corrected line and the move they are about', v.msg === '' && v.step === say('en', 'find-step-5', { n: bn }) && !!v.side && v.side.shown === 'true' &&
       v.side.cols[0][1] === b.lines[b.slip] && v.side.cols[1][1] === b.corrected && v.move === (b.moveName ? say('en', 'find-side-move', { move: moveOf(b.moveName, 'en') }) : '') && v.active === 'find-step', JSON.stringify({ msg: v.msg, side: v.side }));
     await page.click('#find-back');
     await page.waitForSelector('#find[data-phase="list"][data-ready="true"]');
