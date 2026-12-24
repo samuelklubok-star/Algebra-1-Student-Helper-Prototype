@@ -1847,7 +1847,8 @@ this one describes the layout at more length, file by file. If they disagree, th
   skills can be reviewed (122 of 141 today) and why the others cannot.
 - `test/session.js` – "Today's session" in Node (in `npm test`, about 7 seconds): the target and the one start button,
   the plan for every skill of the real bank (the steps, every skip rule, the Finish problem checked by the engine, the
-  mixed problem right before the last question, never a problem the review asks), the flow (the last question decided
+  two mixed problems right before the last question, never a problem the review asks), a clean session for every
+  skill (step C2: all 141 are done today after it), the flow (the last question decided
   on its first Check, the hide list, a story's answer with no equation, Stop and Keep going, the last question left
   out), the closing data (one sentence, never a count), the teacher's data and words (the tutor-only line), the quest
   counts, scripted and random students, the `ss-` words in both languages, ES5. Prints the table of full, shortened
@@ -2633,7 +2634,7 @@ npm run check        # build + every Node test file + every browser check, in pa
                      # one after another; --out <folder> after `node test/check.js` keeps every part's output)
                      # (first: npx playwright install --with-deps chromium)
 npm run test:e2e                               # build + browser tests only (about 15 minutes)
-E2E_ONLY=find node test/e2e.js                 # one browser section alone, after a build. The names: aria, both,
+E2E_ONLY=find node test/e2e.js                 # one browser section alone, after a build. The names: aria, both, clean,
                      # asking, cardcode, comeback, counting (step C1: what counts toward done), es-lines, classes, explorer, find, frame, frame-press, pick-else, lost, gloss, handoff, inview, natural, own, pacing, phone, q2, quick, regents, review, school, links, links-plus, dead-ends, access, print, print-more, reteach, brief, regents-day, save-line, learn, small, selfhost, guess, keep, regents-link, measure, session, shipped, size, speak, teacher-app, teacher-look, trail, used, win,
                      # usedcredit, tree-trail, tree-review, fixes and fixes-…, look-…, feel-1-1 to feel-1-5, feel-2-1 to feel-2-5, feel-3-1
                      # to feel-3-4, feel-4-1 to feel-4-15, dec-1, dec-3, dec-6, dec-7, dec-9 (the E2E_ONLY === lines near the end of
