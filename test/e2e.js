@@ -3414,6 +3414,22 @@ async function findChecks(browser) {
     const codeFor = (done) => { const day = new Date().toLocaleDateString('en-CA'); return SCODE.encode({ day, done, fresh: Object.fromEntries(done.map((id) => [id, day])), xp: 0, streak: 1, freezes: 0, abilities: [], solved: 5, quests: 0 }); };
     const load = async (page, done) => { await page.click('#view-tab-tree'); await page.fill('#save-input', codeFor(done)); await page.press('#save-input', 'Enter'); await page.waitForSelector('#save-note'); };
     const status = async (page, id) => { await treeShow(page, id); return page.$eval('.tree-node[data-id="' + id + '"]', (b) => b.dataset.status); };
+    // (step Q8's full check: one round in five of this skill has five lines, and on the small phone its last line was under the
+    // window's edge, because the page stood at the title. Every round of the skill is opened here, not one by chance.)
+    {
+      const seen = {};
+      for (let k = 0; k < 12; k++) {
+        const { page, ctx, errors } = await newPage(browser, { query: '?lang=es&find=nope,' + SKILL, viewport: { width: 320, height: 568 }, openCheckup: true, openOnly: true, mode: 'quick', init: '(() => { let n = 0; Math.random = () => { n += 1; return (' + ((k + .5) / 12) + ' + n * .0001) % 1; }; })()' });
+        await page.waitForSelector('#find-lines');
+        const v = await view(page), it = itemOf(v.item);
+        const at = await page.evaluate(() => { const r = (id) => document.getElementById(id).getBoundingClientRect(); return { top: Math.round(r('find-step').top), bottom: Math.round(r('find-lines').bottom), vh: innerHeight, lines: document.querySelectorAll('#find-lines > li').length }; });
+        if (errors.length) at.errors = errors.join(' | ');
+        if (it) seen[v.item] = at;
+        await ctx.close();
+      }
+      const all = Object.keys(seen);
+      ok('find link (320): every round of the skill opens with its question and all its lines in the window (one of them has five lines)', all.length >= 4 && all.some((id) => seen[id].lines === 5) && all.every((id) => !seen[id].errors && seen[id].top >= 0 && seen[id].bottom <= seen[id].vh), JSON.stringify(seen));
+    }
     // the link: it opens on a round of a skill that is locked for this student, on a phone with its lines in the window
     for (const o of [{ q: '?find=' + SKILL, vp: { width: 390, height: 844 } }, { q: '?lang=es&find=nope,' + SKILL, vp: { width: 320, height: 568 } }]) {
       const { page, ctx, errors } = await newPage(browser, { query: o.q, viewport: o.vp, openCheckup: true, openOnly: true, mode: 'quick' });
@@ -27661,9 +27677,10 @@ let browser;
     await customProblem(page, 'Solve 2(x + 3) = 14');
     // the phone keyboard: the first keys, "More keys", insertion by keyboard, no sideways scrolling at 400 px
     // (second pass of the redesign: the keys wait behind "Math keys" at every width; the student opens them first)
+    // (step Q8, on purpose: "+" and "=" are in the first set too, so it is 11 with "More keys"; it was 9)
     await openMathKeys(page);
     let v = await nx();
-    ok('s2, keys: at 400 px the keyboard shows x, x², the signs, parentheses, the fraction bar, ≤ and ≥, and "More keys"; the page fits', v.keys.join(' ') === 'x x² ( ) − / ≤ ≥ More keys' && v.scrollW <= 400, JSON.stringify(v.keys) + ' ' + v.scrollW);
+    ok('s2, keys: at 400 px the keyboard shows x, x², the signs, parentheses, the fraction bar, ≤ and ≥, and "More keys"; the page fits', v.keys.join(' ') === 'x x² ( ) − + / = ≤ ≥ More keys' && v.scrollW <= 400, JSON.stringify(v.keys) + ' ' + v.scrollW);
     await page.focus('#line-0');
     await page.keyboard.type('2');
     await page.focus('button[aria-label="Insert x²"]');
@@ -27674,7 +27691,7 @@ let browser;
     v = await nx();
     ok('s2, keys: "More keys" opens the rest and says so (aria-expanded), focus stays on it', v.keys.length > 12 && v.keys[v.keys.length - 1] === 'Fewer keys' && v.focus === 'keys-more' && await page.$eval('#keys-more', (b) => b.getAttribute('aria-expanded') === 'true'), JSON.stringify(v.keys));
     await page.keyboard.press('Enter');
-    ok('s2, keys: "Fewer keys" closes them again', (await nx()).keys.length === 9);
+    ok('s2, keys: "Fewer keys" closes them again', (await nx()).keys.length === 11);
     await page.fill('#line-0', '');
     // "What's next?" from the problem: four levels by keyboard, nothing shows the next line
     await page.focus('#btn-next');
