@@ -2649,7 +2649,7 @@
     var p = practice(progressKey()), seen = state.session.warmSeen || (state.session.warmSeen = {}), avoid = WARM_OWN[mid] ? warmAvoid() : {}, cur = S.normalize(problemText() || '');
     return NX && NX.warmSet ? NX.warmSet({ type: mid, set: WU[mid] || WU.other || [], want: NXC.warm.questions, open: problemText(), level: p ? problemLevel(p) : null, seen: seen, fresh: !!fresh,
       refuse: warmIsOpen, own: !!WARM_OWN[mid], skill: attemptSkills()[0], problems: D.problems, levelOf: problemLevel, guessable: DG && DG.guessable ? DG.guessable : null,
-      skip: function (q) { return q.id === state.problemId || !!avoid[q.id] || S.normalize(q.text) === cur || (LINK.on && LINK.items.some(function (it) { return it.id === q.id; })); } }) : [];   // (nor a problem of the teacher's set: its answer could be shown here)
+      skip: function (q) { return q.id === state.problemId || !!avoid[q.id] || S.normalize(q.text) === cur || linkSet().ids.indexOf(q.id) >= 0; } }) : [];   // (nor a problem of the teacher's set: its answer could be shown here)
   }
   // Step D3, help that comes earlier: the same named slip came up on the last tries.repeatWarm problems in a row, so its
   // first time on the next problem opens the warm-up at once, in the place and with the rules it has at the third try
