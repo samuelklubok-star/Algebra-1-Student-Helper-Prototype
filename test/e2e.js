@@ -9047,6 +9047,7 @@ async function fixes2026Slips(browser) {
       for (let i = 0; i < lines.length; i++) { if (i) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); }
       await page.click('#btn-check');
       await page.waitForSelector('#lines .row .look-mark');
+      await pastEarlyWarm(page);   // (changed in step D3: the third and fourth problems in a row with this slip open its warm-up first)
       return page.evaluate(() => ({ rows: Array.from(document.querySelectorAll('#lines .row')).map((row) => ({ mark: (row.querySelector('.look-mark') || {}).textContent || null, sr: (row.querySelector('.mark .sr-only') || {}).textContent || null })), feedback: (document.getElementById('feedback-body') || {}).textContent || '' }));
     };
     const CASES = [
