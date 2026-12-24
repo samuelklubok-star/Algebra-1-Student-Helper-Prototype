@@ -2222,6 +2222,7 @@ a { color: var(--go-ink); }
 .page--app #ss-box[data-form="strip"] :is(.ss-kicker, .ss-pips) { display: none; }
 .page--app #ss-box:not([data-mode="run"]) .ss-note--done { display: flex; align-items: flex-start; gap: var(--space-2); font-size: var(--t-sm); color: var(--ink); }
 .page--app .ss-note--done.sr-only { display: block; }
+.page--app .ss-note--done > span:not(.ss-note__icon) { text-wrap: pretty; }
 .page--app .ss-note__icon { flex: none; display: inline-grid; margin-top: .15em; color: var(--ok); }
 .page--app .ss-note__icon svg { width: 1.1rem; height: 1.1rem; }
 .page--app .ss-stops { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) 0; list-style: none; margin: 0; padding: 0; font-size: var(--t-xs); font-weight: 700; color: var(--ink-2); }

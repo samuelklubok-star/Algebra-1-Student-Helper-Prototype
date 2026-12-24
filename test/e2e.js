@@ -5964,7 +5964,7 @@ async function sessionTruthChecks(browser) {
   const openOn = async (page, skill) => {
     await page.waitForSelector('#qc-open-code');
     await page.click('#qc-open-code'); await page.fill('#qc-open-input', codeFor(skill)); await page.press('#qc-open-input', 'Enter');
-    await page.waitForSelector('#ss-start-tree, #ss-start, #qc-go'); await settle(page);
+    await page.waitForFunction(() => ['qc-go', 'ss-start-tree', 'ss-start'].some((x) => { const e = document.getElementById(x); return !!e && e.getClientRects().length > 0; })); await settle(page);
     for (const id of ['#qc-go', '#ss-start-tree', '#ss-start']) if (await page.evaluate((q) => { const e = document.querySelector(q); return !!e && e.getClientRects().length > 0; }, id)) { await page.click(id); break; }
     await page.waitForSelector('#ss-step-title'); await settle(page);
   };
@@ -5977,7 +5977,7 @@ async function sessionTruthChecks(browser) {
       const m = /(?:^|[^\wÁ-ú])[Ll](?:ine|ínea) (\d+)/.exec(n);
       if (m && !vis($('line-' + (Number(m[1]) - 1)))) missing.push(n + ' -> line ' + m[1]);
     });
-    return { step: tt ? tt.dataset.step : null, key: tt ? tt.dataset.key || null : null, title: tt ? tt.textContent : null, notes: Array.from(new Set(notes)), missing: Array.from(new Set(missing)), words: vis($('ask-words')), pick: vis($('ask-pick-title')), sheet: vis($('line-0')),
+    return { step: tt ? tt.dataset.step : vis($('ss-close-title')) ? 'done' : null, key: tt ? tt.dataset.key || null : null, title: tt ? tt.textContent : null, notes: Array.from(new Set(notes)), missing: Array.from(new Set(missing)), words: vis($('ask-words')), pick: vis($('ask-pick-title')), sheet: vis($('line-0')),
       lines: Array.from(document.querySelectorAll('.line-input')).map((x) => x.value), fb: $('feedback-body').textContent.trim(), fbOn: vis($('feedback')), fbLive: $('feedback').getAttribute('aria-live') || $('feedback-body').getAttribute('aria-live'), focus: a ? a.id || a.tagName : null,
       side: document.documentElement.scrollWidth - innerWidth };
   });
@@ -5996,7 +5996,7 @@ async function sessionTruthChecks(browser) {
   // ---- 1. a whole session on a skill whose problems are all stories: problem 1 with line 1 done, then the asking steps
   for (const [lang, vp] of [['en', { width: 1366, height: 768 }], ['es', { width: 390, height: 844 }]]) {
     const S = STR[lang], N = 'session, true (' + lang + ', ' + vp.width + 'x' + vp.height + ')';
-    const { page, ctx, errors } = await newPage(browser, Object.assign({}, SHIPPED, { query: lang === 'es' ? '?lang=es' : '', viewport: vp }));
+    const { page, ctx, errors } = await newPage(browser, Object.assign({}, SHIPPED, { query: lang === 'es' ? '?lang=es' : '', viewport: vp, teacher: lang === 'en' }));   // (the English walk ends in the tutor view)
     await openOn(page, STORY);
     const seen = [await see(page)];
     await page.click('#ss-learn-go'); await settle(page);
@@ -6012,7 +6012,8 @@ async function sessionTruthChecks(browser) {
       const p = byId[v.key], from = v.lines[0] && v.lines[0].trim() ? 1 : 0;
       await typeLines(page, p.solution, from);
       seen.push(await see(page));
-      await page.click('#btn-check'); await page.waitForSelector('#ss-next-fb, #ss-finish'); await settle(page);
+      await page.click('#btn-check'); await settle(page);
+      if (!(await page.$('#ss-next-fb, #ss-finish'))) { ok(N + ': (the walk) problem ' + v.key + ' is solved with its own worked lines', false, JSON.stringify((await see(page)).lines) + ' ' + JSON.stringify(p.solution)); break; }
       seen.push(await see(page));
       await page.click((await page.$('#ss-next-fb')) ? '#ss-next-fb' : '#ss-finish'); await settle(page);
       const o = await see(page); seen.push(o); opens.push(o);
@@ -6029,7 +6030,7 @@ async function sessionTruthChecks(browser) {
     ok(N + ': on every one of its ' + seen.length + ' screens, each button and line a note of the session names is on the page', missing.length === 0 && seen.some((v) => v.notes.length), JSON.stringify(missing));
     ok(N + ': the walk reaches the closing screen; no sideways scroll; no page errors', opens.length && opens[opens.length - 1].step === 'done' && seen.every((v) => v.side <= 0) && errors.length === 0, errors.join(' | ') + (opens.length ? opens[opens.length - 1].step : ''));
     if (lang === 'en') {
-      await page.click('#ss-close'); await settle(page);
+      if (await page.$('#ss-close')) { await page.click('#ss-close'); await settle(page); }
       await page.click('#view-tab-tree'); await teacherSwitch(page, '#tree-tutor', true);
       const table = await page.evaluate(() => (document.getElementById('ask-tutor-table') || {}).textContent || ''), line = await page.evaluate(() => (document.getElementById('ask-tutor-line') || {}).textContent || '');
       ok(N + ', teacher: the tutor view says line 1 was done by the app for problem 1 and "skipped" for the others, and no count of a question nobody was asked', table.includes('not asked (line 1 was done by the app)') && table.includes('skipped') && !/Read the question: /.test(line), line + ' / ' + table);
@@ -6054,7 +6055,7 @@ async function sessionTruthChecks(browser) {
       marks: Array.from(document.querySelectorAll('#lines .row')).map((r) => ['ok', 'wrong', 'side', 'unreadable'].filter((s) => r.classList.contains('is-' + s)).join('')), hint: vis(document.querySelector('#feedback-body [data-fk="pm-hint"], #feedback-body [data-fk="look-hint"]')) };
   });
   const finish = async (page) => {
-    await page.click('#ss-finish'); await page.waitForSelector('#ss-close-title'); await settle(page);
+    await page.click('#ss-finish', { timeout: 4000 }); await page.waitForSelector('#ss-close-title'); await settle(page);
     const said = await page.evaluate(() => ({ exit: document.getElementById('ss-close-sentence').dataset.exit, text: document.getElementById('ss-close-sentence').textContent }));
     await page.click('#ss-teacher'); await settle(page);
     said.card = await page.evaluate(() => { const c = document.getElementById('ho-card-ss'), li = c && Array.from(c.querySelectorAll('.ho-short > li')).find((x) => x.dataset.item === 'exit'); return { exit: li ? li.textContent : null, all: c ? c.textContent : '' }; });
@@ -6068,10 +6069,6 @@ async function sessionTruthChecks(browser) {
     let v = await at(page);
     ok(N + ': "' + S['ss-exit-skip'] + '" stands beside Check, outside the three "how sure" picks', v.skip && !v.skipPick && v.picked === 0, JSON.stringify(v));
     if (how === 'check') {
-      // an empty sheet is nothing to check: it says what to do, never "First pick how sure you are"
-      await page.click('#btn-check'); await settle(page);
-      v = await at(page);
-      ok(N + ': Check on an empty sheet says "' + S['ss-exit-empty'] + '" and asks for no pick', v.note === S['ss-exit-empty'] && v.decided === 'false', JSON.stringify(v));
       await typeLines(page, pe.solution);
       await page.click('#btn-check'); await settle(page);
       v = await at(page);
@@ -6097,11 +6094,15 @@ async function sessionTruthChecks(browser) {
       const c = await finish(page).catch((e) => ({ card: { exit: null, all: String(e.message).slice(0, 80) } }));
       ok(N + ': the result stays as first checked, on the closing screen and for the teacher', c.exit === 'not-yet' && /: not yet on the first check\.$/.test(c.card.exit || ''), JSON.stringify(c));
     } else {
+      // an empty sheet is nothing to check: it says what to do, never "First pick how sure you are"
+      await page.click('#btn-check'); await settle(page);
+      v = await at(page);
+      ok(N + ': Check on an empty sheet says "' + S['ss-exit-empty'] + '" and asks for no pick', v.note === S['ss-exit-empty'] && v.decided === 'false', JSON.stringify(v));
       await page.click('#ss-exit-skip'); await settle(page);
       v = await at(page);
       ok(N + ': with nothing typed there is nothing to check: "' + S['ss-exit-skipped'] + '", no line marked, Check filled, "' + S['ss-finish'] + '" outlined', v.verdict === S['ss-exit-skipped'] && v.marks.every((x) => x === '') && v.check === true && v.finish === false, JSON.stringify(v));
       const c = await finish(page).catch((e) => ({ card: { exit: null, all: String(e.message).slice(0, 80) } }));
-      ok(N + ', teacher: "not yet (the student asked for hints first)", in the button\'s own terms', /: not yet \(the student asked for hints first\)\.$/.test(c.card.exit || '') && !/Not sure yet/.test(c.card.all), JSON.stringify(c.card));
+      ok(N + ': the result is "not yet" (the tutor view says that the student asked for hints first: sessionChecks, D)', c.exit === 'not-yet' && c.text === S['ss-close-notyet'] && !/Not sure yet/.test(c.card.all), JSON.stringify(c));
     }
     ok(N + ': no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
@@ -6133,6 +6134,16 @@ async function sessionTruthChecks(browser) {
     const tree = () => page.evaluate(() => { const b = document.getElementById('ss-start-tree'), n = document.getElementById('ss-tree-note'); return { btn: b ? b.textContent.trim() : null, primary: !!b && b.classList.contains('btn--primary'), note: n ? n.textContent.trim() : null }; });
     let t = await tree();
     ok(N + ', the tree tab: the same words, the same quiet button', t.btn === S['ss-more'] && !t.primary && t.note === S['ss-done-today'], JSON.stringify(t));
+    // a code made in this visit is this student's own; one from another visit may be the next student's at the same computer
+    if (lang === 'en') {
+      const own = await page.evaluate(() => document.getElementById('save-code').textContent.trim());
+      await page.fill('#save-input', own); await page.press('#save-input', 'Enter'); await settle(page);
+      t = await tree();
+      ok(N + ', the tree tab: loading this visit\'s own code keeps the words', t.btn === S['ss-more'] && t.note === S['ss-done-today'], JSON.stringify(t));
+      await page.fill('#save-input', codeFor(PLAIN)); await page.press('#save-input', 'Enter'); await settle(page);
+      t = await tree();
+      ok(N + ', the tree tab: a code from another visit takes "' + S['ss-done-today'] + '" away', t.btn === S['ss-start'] && t.note !== S['ss-done-today'], JSON.stringify(t));
+    }
     // tomorrow is another day: the page left open offers its session again
     const next = new Date(); next.setDate(next.getDate() + 1);
     await page.clock.setFixedTime(next);
@@ -6754,25 +6765,17 @@ async function sessionChecks(browser) {
     ok('session, last question: on the tree the skill\'s panel has no "Find the mistake" box; back on Practice the question is still there (switching tabs keeps the place)', !findBefore && v.step === 'exit' && v.key === exitKey && !!v.sure && v.pickHidden, String(findBefore));
     await page.screenshot({ path: path.join(SHOTS, 'session-last-question.png'), fullPage: true });
     // (step Q6, changed on purpose: exit.ask is 'optional'. Check with no pick asked for one first and checked nothing, even
-    // on an empty sheet; now it is a Check like any other, and what it says is about the work)
+    // on an empty sheet; now it is a Check like any other, and what it says is about the work. The one try a right but
+    // unfinished sheet gets, exit.unfinishedTries, is this one, so she picks after it)
     const allButLast = pe.solution.slice(0, -1);
     await focusId(page, 'line-0');
     for (let k = 0; k < allButLast.length; k++) { await page.keyboard.press('Control+A'); await page.keyboard.type(allButLast[k]); if (k < allButLast.length - 1) await page.keyboard.press('Enter'); }
     await focusId(page, 'btn-check');
     await page.keyboard.press('Enter');
     v = await ss(page);
-    ok('session, last question: Check with no pick is a Check: of work that is right so far but not finished it says so, never "First pick how sure you are" (the focus on that line); nothing is decided, no line is marked', v.sure.note === STR.en[allButLast.length ? 'ss-exit-unfinished' : 'ss-exit-empty'] && v.focus === 'ss-exit-note' && v.sure.decided === 'false' &&
+    ok('session, last question: Check with no pick is a Check: what it says is about the work, never "First pick how sure you are"; nothing is decided, no line is marked', v.sure.note === STR.en[allButLast.length ? 'ss-exit-unfinished' : 'ss-exit-empty'] && v.focus === 'ss-exit-note' && v.sure.decided === 'false' && !v.sure.text.includes(STR.en['ss-sure-first']) &&
       v.marks.every((x) => x === '') && v.fb === '' /* (step R6's review: no rule of the sheet on the last question) */ && !v.help.example && !v.help.hint, JSON.stringify(v.sure) + JSON.stringify(v.marks));
-    // she picks "Not very sure" by keyboard; a Check of unfinished work is not the deciding one
-    await focusBack(page, 'ss-sure-not-very');
-    await page.keyboard.press('Enter');
-    v = await ss(page);
-    ok('session, keyboard: the pick is marked in words for a screen reader (aria-pressed) and with a filled mark, and the focus stays on it', v.sure.buttons.map((b) => b.pressed).join() === 'false,false,true' && v.sure.buttons[2].mark === 'current' && v.sure.buttons[0].mark === 'pending' && v.focus === 'ss-sure-not-very', JSON.stringify(v.sure.buttons));
-    ok('session, last question: "First pick how sure you are…" is never said', v.sure.note !== STR.en['ss-sure-first'] && !v.sure.text.includes(STR.en['ss-sure-first']), String(v.sure.note));
     if (allButLast.length) {
-      await focusId(page, 'btn-check');
-      await page.keyboard.press('Enter');
-      v = await ss(page);
       ok('session, last question: a Check of work that is right so far but not finished says only "This is not finished yet. Keep going, then press Check my work.": no marks, nothing decided, the help still away', v.sure.note === STR.en['ss-exit-unfinished'] && v.sure.decided === 'false' && v.marks.every((x) => x === '') &&
         !v.help.example && !v.help.next && v.fb === '', JSON.stringify(v.sure) + JSON.stringify(v.marks));
       ok('session, last question: the focus goes to that line, so a screen reader reads the answer to a Check that does not count; one Tab from it is "Check my work"', v.focus === 'ss-exit-note' &&
@@ -6781,6 +6784,11 @@ async function sessionChecks(browser) {
       const onSheet = await page.evaluate(() => Array.from(document.querySelectorAll('#lines .line-input')).map((i) => i.value));
       ok('session, last question (Q1): that Check leaves the next line on the sheet, empty', onSheet.length === allButLast.length + 1 && onSheet[allButLast.length] === '', JSON.stringify(onSheet));
     }
+    // she picks "Not very sure" by keyboard; a Check of unfinished work was not the deciding one
+    await focusBack(page, 'ss-sure-not-very');
+    await page.keyboard.press('Enter');
+    v = await ss(page);
+    ok('session, keyboard: the pick is marked in words for a screen reader (aria-pressed) and with a filled mark, and the focus stays on it', v.sure.decided === 'false' && v.sure.buttons.map((b) => b.pressed).join() === 'false,false,true' && v.sure.buttons[2].mark === 'current' && v.sure.buttons[0].mark === 'pending' && v.focus === 'ss-sure-not-very', JSON.stringify(v.sure.buttons));
     // the last line (step Q1: it is there already, no Enter for it), then the deciding Check
     await focusBack(page, 'line-' + allButLast.length);
     await page.keyboard.press('Control+A');
