@@ -182,10 +182,11 @@ a solve on your own earns 10 XP and one with help 4, never zero and nothing ever
 solved it" says which, and the rocket counts a helped solve at half a problem.
 
 **Reading help and "Find the mistake" (six improvements, Part 1).** **Find the mistake** is its own topic on the
-Practice tab and a box in each skill's drawer on the tree, for a skill the student has practiced: "Here is a student's
+Practice tab and a box in each skill's drawer on the tree, for a skill the student has practiced (a teacher's link opens
+any skill's rounds, and `?find=<skill>` opens straight on one; with the teacher view on every skill is offered): "Here is a student's
 work." (a practice problem's sample work with its planted slip, never a real student's) with numbered lines. The
 student taps the line with the first slip, chooses what happened from three choices, says in their own words what the
-line should have done (never graded), and writes the corrected line, which the math engine checks; then the slip line
+line should have done (never graded, and **Skip** is fine), and writes the corrected line, which the math engine checks; then the slip line
 and the corrected line show side by side with the name of the move, and **Try one like it** opens one fresh problem
 with the same move. "Spotted it" and 3 XP come only when the first tap was the slip line; a round never counts toward
 finishing a skill. 510 problems in 90 skills are offered today. **Read aloud**: one speaker button per card (the
@@ -711,7 +712,8 @@ shown only on the end screen. Nothing is timed.
 grade 6 on average (rule 5). Today every kind averages grade 3 or below.
 
 **Projector view.** With the teacher view on, a "Find the mistake" round has a "Show on a projector" button: the
-round alone, in big text, for a class to read and talk through together. Escape or "Leave projector view" ends it.
+round alone across the whole screen, its problem, lines, question and choices at 32 px or more, for a class to read and
+talk through together. Escape or "Leave projector view" ends it.
 
 **The first hint on its own** is a switch that stays off (`hints.autoFirst` in `src/steps-config.js`): the first
 hint waits behind "I'd like a hint", so the student tries first.

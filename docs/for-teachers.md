@@ -51,6 +51,11 @@ the link can't open, one short line tells the student how many. The link holds t
 a student, and nothing about who opened it is kept. The link maker is on the first screen and on your dashboard (not
 on the screen that shows a new class code, so the code and the key are the things to save there).
 
+**"Find the mistake" on one skill.** In the same place, **Find the mistake, on one skill** makes a link that opens on a
+student's work with a slip in it. Only the skills that have a round are listed. The link opens the round even when the
+skill is still locked for a student, as your other links open your problems. On its own the page offers "Find the
+mistake" for the skills a student has practiced; with your teacher view on, it offers every skill that has a round.
+
 **Starting a class partway through a list.** Beside it, **Make a link to one skill** lists one skill's problems with
 their numbers. Tick the ones you want (or none, for the whole list) and pick a number under **Start at problem**: the
 link then opens that problem and the ones after it, and one line under the box says which problems it holds. Use it
@@ -156,8 +161,9 @@ word is set in `src/look-config.js` (`teachers.word`), and these docs do not pri
 copy. The tools (the teacher view, Teacher notes, Map review and "Make a link for my class") appear for this visit
 only; the next visit needs the link or the word again. Capitals don't matter. The link and the word keep students from
 finding the answers by accident; they are not a password, so anyone who knows them (or reads the page's code) can use
-them. The teacher view starts off on every visit and turns off by itself when the problem changes. Never share an
-address that has `teacher=1` in it; an assignment link (`set=`, `skill=` or `p=`) never turns the view on. Nothing
+them. The teacher view starts off on every visit and turns off by itself when the problem changes (opening "Find the
+mistake" keeps it on, so you can choose a skill and press **Show on a projector**). Never share an
+address that has `teacher=1` in it; an assignment link (`set=`, `skill=`, `find=` or `p=`) never turns the view on. Nothing
 about it is stored in the browser, and what is typed in the box is never stored or sent.
 
 ## Between days: the save code

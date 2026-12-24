@@ -14,7 +14,6 @@ Add one of these to the page's address (after `?`, or after `&` when the address
   space). The page reads each one as "My own problem" does; one it can't read is left out, and one line tells the
   student how many were left out. A meaning question goes by its id (`set=`): typed into a link, its answer would
   be in the address. Your problems count as "custom" in class totals, like a problem a student types.
-
 - `find=<id>`: "Find the mistake" on that skill: the page opens on a student's work with a slip in it, also when the skill
   is still locked for the student (up to 3 skills: the first opens, the others lead the list). The last column of "By
   skill" says which skills have one. A round never counts toward finishing a skill.

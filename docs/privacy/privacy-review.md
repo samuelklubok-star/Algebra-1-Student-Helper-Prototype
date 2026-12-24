@@ -994,6 +994,22 @@ A save code that is loaded empties it. No answer and no words the student typed 
 …") and a mark, "Worth practicing", on the skill tree. The teacher's card, on the student's own screen, lists them in the
 check-up's row ("Asked and missed: …") and in the line to copy onto a group sheet. There is still no score and no count.
 
+## "Find the mistake" from a link, and a short list (step Q13, December 2026)
+
+A teacher's link can open "Find the mistake" on a skill (`?find=<skill>`), and the list of skills starts with a few good
+ones.
+
+**What stays in memory, for the visit only:** which skills were practiced this visit and in what order (the skill tree
+already kept that), whether "More skills" is open, and what is typed in the search box over the list. The words a student
+writes about a line are kept as before, on that round only; now the student may skip them, and the round's row in the tutor
+view then says "skipped" under "Own words".
+
+**What is sent or stored:** nothing. The link holds skill ids only, never anything about a student, and nothing about who
+opened it is kept. A round still sends nothing to the class totals.
+
+**What it shows:** the projector view shows the round and nothing else, so a save code or a student's card on the same page is
+never on the wall.
+
 ## Risks and what was done about them
 
 | Risk | What the prototype does | What is left |
