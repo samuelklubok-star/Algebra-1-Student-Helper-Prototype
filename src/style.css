@@ -83,7 +83,7 @@
   --t-display: clamp(2.2rem, 10vw, 3.2rem);   /* a number shown large (the teacher page's class code and totals) */
   --t-line: var(--t-lg);                 /* a student's line; a long one is a step smaller (step Q8: sheet.lineScale) */
   --t-bar: min(var(--t-sm), 5vw);        /* one row of words across a phone: the top bar (step Q8). Extra large grows as far as the window has room */
-  --t-bar-name: min(var(--t-md), 5vw);   /* the app's name in it */
+  --t-bar-name: min(var(--t-md), 4.7vw);   /* the app's name in it */
 
   /* a 4 px base; lines on an 8 px rhythm */
   --space-1: .25rem;
@@ -3392,7 +3392,7 @@ a { color: var(--go-ink); }
    row of its own, there from the start on a class server's page. Words in the bar grow with the text size as far as the
    window has room for them. */
 @media (max-width: 30rem) {
-  :root:not(.is-core) .page--app .masthead { flex-wrap: wrap; row-gap: 0; }
+  :root:not(.is-core) .page--app .masthead { flex-wrap: wrap; gap: 0 var(--space-1); }
   :root:not(.is-core) .page--app .masthead__tools { display: contents; }
   :root:not(.is-core) .page--app .masthead h1 { order: 1; flex: 1 1 0; min-width: 0; font-size: var(--t-bar-name); line-height: 1.2; text-wrap: balance; }
   :root:not(.is-core) .page--app .masthead .lang-btn { flex: none; font-size: var(--t-bar); white-space: nowrap; }
@@ -3400,7 +3400,7 @@ a { color: var(--go-ink); }
   :root:not(.is-core) .page--app .masthead #display-toggle { order: 3; margin-inline-end: calc(-1 * var(--space-2)); }
   :root:not(.is-core) .page--app .masthead::before { content: ''; order: 4; flex: 0 0 100%; height: 0; }
   :root:not(.is-core) .page--app .masthead .views { order: 5; flex: 1000 1 0; min-width: min-content; max-width: max-content; margin: var(--space-1) 0 0; }
-  :root:not(.is-core) .page--app .masthead .view-tab { font-size: var(--t-bar); padding-inline: min(var(--space-4), 3.4vw); line-height: 1.1; white-space: normal; hyphens: none; overflow-wrap: normal; word-break: normal; flex: 0 1 auto; }
+  :root:not(.is-core) .page--app .masthead .view-tab { font-size: var(--t-bar); padding-inline: min(var(--space-4), 3vw); line-height: 1.1; white-space: normal; hyphens: none; overflow-wrap: normal; word-break: normal; flex: 0 1 auto; }
   :root:not(.is-core) .page--app .masthead .view-tab > span { hyphens: none; overflow-wrap: normal; }   /* (two lines between words, never inside one) */
   :root:not(.is-core) .page--app .masthead #code-toggle { order: 6; flex: 1 1 0; min-width: min-content; max-width: max-content; margin: var(--space-1) calc(-1 * var(--space-2)) 0 auto; line-height: 1.1; white-space: normal; text-align: end; }
   :root:not(.is-core) .page--app .masthead #code-toggle[hidden] { display: inline-flex; visibility: hidden; }
@@ -3409,6 +3409,7 @@ a { color: var(--go-ink); }
   :root:not(.is-core) .page--app .masthead #class-toggle { order: 8; margin-inline-start: calc(-1 * var(--space-2)); }
   :root:not(.is-core) .page--app .masthead #ai-pill { order: 9; }
   :root[data-text="xl"] .page--app .display-btn__icon { display: none; }
+  :root[data-text="xl"]:not(.is-core) .page--app .masthead .view-tab:lang(es) { width: min-content; }
 }
 /* (the tree tab's name in Spanish, in two lines) */
 @media (max-width: 26.25rem) { :root:not(.is-core) .page--app .masthead .view-tab:lang(es) { width: min-content; } }

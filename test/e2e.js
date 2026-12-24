@@ -712,7 +712,9 @@ async function startChecks(browser) {
       }) : {};
       await page.screenshot({ path: path.join(SHOTS, 'start-no-math-' + v.lang + '.png') });
       ok(N + ': the plain message as an alert, with its button', came && m.role === 'alert' && m.lang === v.lang && m.text === STR[v.lang]['no-math'] && m.btn === STR[v.lang]['no-math-reload'] && m.on && m.h >= 40, JSON.stringify(m));
-      ok(N + ': the title and the message, nothing else, no "Loading…" beside it, no page scroll sideways', came && m.words === 'Algebra Step Checker ' + m.text + ' ' + m.btn && !m.wide, m.words);
+      // (step Q8, changed on purpose: the title is in the page's language while it loads, so a Spanish page's message stands under the Spanish title)
+      const title = (STR[v.lang]['title-a'] + STR[v.lang]['title-b'] + STR[v.lang]['title-c']).trim();
+      ok(N + ': the title and the message, nothing else, no "Loading…" beside it, no page scroll sideways', came && m.words === title + ' ' + m.text + ' ' + m.btn && !m.wide, m.words);
       ok(N + ': the message is readable', came && contrast(m.color, m.back) >= 4.5, JSON.stringify([m.color, m.back]));
       if (came) { await page.keyboard.press('Tab'); ok(N + ': Tab goes to its button first', await page.evaluate(() => { const a = document.activeElement; return !!a && !!a.closest('#no-math'); })); }
       go();
@@ -2859,7 +2861,8 @@ async function findChecks(browser) {
     await scan('fix');
     ok('find: the words are kept on the page ("Your words: …"), then "Write line n the way it should be." with focus on it', v.said === STR.en['find-said-label'] + ' ' + WORDS && v.msg === say('en', 'find-say-kept', { n }) && v.active === 'find-step' && v.step === say('en', 'find-step-4', { n }), JSON.stringify({ said: v.said, msg: v.msg, a: v.active, step: v.step }));
     const fixBox = await page.evaluate(() => { const i = document.getElementById('find-fix'), k = document.getElementById('find-keys'); return { value: i.value, by: i.getAttribute('aria-labelledby'), desc: i.getAttribute('aria-describedby'), keys: k ? k.querySelectorAll('button.key:not(.keys-toggle)').length : 0, keyLabel: k ? k.querySelector('button.key').getAttribute('aria-label') : '' }; });
-    ok('find: the fix box starts as the line was written, is labeled by the step, and has the usual math keys', fixBox.value === it.lines[it.slip] && fixBox.by === 'find-step' && fixBox.desc === null && fixBox.keys === 18 && fixBox.keyLabel === 'Insert x', JSON.stringify(fixBox));
+    // (step Q8, changed on purpose: 19 keys, "+" is one of them now)
+    ok('find: the fix box starts as the line was written, is labeled by the step, and has the usual math keys', fixBox.value === it.lines[it.slip] && fixBox.by === 'find-step' && fixBox.desc === null && fixBox.keys === 19 && fixBox.keyLabel === 'Insert x', JSON.stringify(fixBox));
     ok('find: every control on the screen is at least 44 px tall (lines, choices, boxes, keys, buttons)', v.low.length === 0, v.low.join(' | '));
     await tabUntil(page, () => document.activeElement.id === 'find-fix');
     await page.keyboard.press('Enter');
@@ -23344,6 +23347,23 @@ async function phoneSheetChecks(browser) {
     ok(N + ': no sideways scroll', h0.side <= 0 && h1.side <= 0, h0.side + ' ' + h1.side);
     ok(N + ': no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
+  }
+
+  // with the page's own fonts too (the other checks run with a stand-in; the fonts come from dist/school, inside the page):
+  // when they arrive the bar keeps its height, and the app's name is on two lines at most
+  {
+    const SCHOOL = path.join(ROOT, 'dist', 'school'), FONTS = (fs.readFileSync(path.join(SCHOOL, 'index.html'), 'utf8').match(/@font-face *\{[^}]*\}/g) || []).join('\n')
+      .replace(/url\(["']?\/?(fonts\/[^"')]+)["']?\)/g, (m, f) => 'url(data:font/woff2;base64,' + fs.readFileSync(path.join(SCHOOL, f)).toString('base64') + ')');
+    for (const [w, lang, xl] of [[320, 'es', false], [360, 'es', true], [390, 'en', false]]) {
+      const got = [];
+      for (const css of ['', FONTS]) {
+        const { page, ctx } = await newPage(browser, { viewport: { width: w, height: 800 }, touch: true, init: xl ? PHONE_XL : '', query: '?lang=' + lang, html: page_html.replace('<head>', '<head><meta name="stepcheck-classes" content="on"><style>' + css + '</style>') });
+        await page.evaluate(() => Promise.all(['600 18px "Bricolage Grotesque"', '700 18px "Bricolage Grotesque"', '600 16px "Atkinson Hyperlegible Next"', '400 16px "Atkinson Hyperlegible Next"'].map((f) => document.fonts.load(f)))); await settle(page);
+        got.push(await page.evaluate(() => { const h = document.querySelector('.masthead h1'), g = document.createRange(); g.selectNodeContents(h); const b = g.getBoundingClientRect(); return { h: Math.round(document.querySelector('.masthead').getBoundingClientRect().height), lines: Math.round(b.height / (parseFloat(getComputedStyle(h).fontSize) * 1.2)), fonts: Array.from(document.fonts).filter((f) => f.status === 'loaded').length, side: document.documentElement.scrollWidth - innerWidth }; }));
+        await ctx.close();
+      }
+      ok('phone, header, ' + w + ' px ' + lang + (xl ? ', Extra large' : '') + ': with the page\'s own fonts the bar has the same height as before they came, and the name is on two lines at most', got[1].fonts >= 3 && got[0].fonts === 0 && Math.abs(got[0].h - got[1].h) <= 1 && got.every((g) => g.lines <= 2 && g.side <= 0), JSON.stringify(got));
+    }
   }
 
   // from a school's own server, whose answer about classes comes late: the first card a student sees stays where it came

@@ -95,7 +95,7 @@
   --t-display: clamp(2.2rem, 10vw, 3.2rem);
   --t-line: var(--t-lg);
   --t-bar: min(var(--t-sm), 5vw);
-  --t-bar-name: min(var(--t-md), 5vw);
+  --t-bar-name: min(var(--t-md), 4.7vw);
   --space-1: .25rem;
   --space-2: .5rem;
   --space-3: .75rem;
@@ -2697,7 +2697,7 @@ a { color: var(--go-ink); }
 .line-back .btn { padding-inline: var(--space-2); margin-inline: calc(-1 * var(--space-2)); font-size: inherit; }
 @media (max-width: 39.99rem) and (min-height: 30rem) { :root:not(.is-strip) #work > .line-back:not(:empty) { bottom: 4.75rem; } }
 @media (max-width: 30rem) {
-  :root:not(.is-core) .page--app .masthead { flex-wrap: wrap; row-gap: 0; }
+  :root:not(.is-core) .page--app .masthead { flex-wrap: wrap; gap: 0 var(--space-1); }
   :root:not(.is-core) .page--app .masthead__tools { display: contents; }
   :root:not(.is-core) .page--app .masthead h1 { order: 1; flex: 1 1 0; min-width: 0; font-size: var(--t-bar-name); line-height: 1.2; text-wrap: balance; }
   :root:not(.is-core) .page--app .masthead .lang-btn { flex: none; font-size: var(--t-bar); white-space: nowrap; }
@@ -2705,7 +2705,7 @@ a { color: var(--go-ink); }
   :root:not(.is-core) .page--app .masthead #display-toggle { order: 3; margin-inline-end: calc(-1 * var(--space-2)); }
   :root:not(.is-core) .page--app .masthead::before { content: ''; order: 4; flex: 0 0 100%; height: 0; }
   :root:not(.is-core) .page--app .masthead .views { order: 5; flex: 1000 1 0; min-width: min-content; max-width: max-content; margin: var(--space-1) 0 0; }
-  :root:not(.is-core) .page--app .masthead .view-tab { font-size: var(--t-bar); padding-inline: min(var(--space-4), 3.4vw); line-height: 1.1; white-space: normal; hyphens: none; overflow-wrap: normal; word-break: normal; flex: 0 1 auto; }
+  :root:not(.is-core) .page--app .masthead .view-tab { font-size: var(--t-bar); padding-inline: min(var(--space-4), 3vw); line-height: 1.1; white-space: normal; hyphens: none; overflow-wrap: normal; word-break: normal; flex: 0 1 auto; }
   :root:not(.is-core) .page--app .masthead .view-tab > span { hyphens: none; overflow-wrap: normal; }
   :root:not(.is-core) .page--app .masthead #code-toggle { order: 6; flex: 1 1 0; min-width: min-content; max-width: max-content; margin: var(--space-1) calc(-1 * var(--space-2)) 0 auto; line-height: 1.1; white-space: normal; text-align: end; }
   :root:not(.is-core) .page--app .masthead #code-toggle[hidden] { display: inline-flex; visibility: hidden; }
@@ -2714,6 +2714,7 @@ a { color: var(--go-ink); }
   :root:not(.is-core) .page--app .masthead #class-toggle { order: 8; margin-inline-start: calc(-1 * var(--space-2)); }
   :root:not(.is-core) .page--app .masthead #ai-pill { order: 9; }
   :root[data-text="xl"] .page--app .display-btn__icon { display: none; }
+  :root[data-text="xl"]:not(.is-core) .page--app .masthead .view-tab:lang(es) { width: min-content; }
 }
 @media (max-width: 26.25rem) { :root:not(.is-core) .page--app .masthead .view-tab:lang(es) { width: min-content; } }
 .page--app .ladder-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: 0; }
@@ -4261,7 +4262,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 <script>
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory;
-  else root.StepCheckBoot = factory(root, {"old":{"en":"This browser is too old for this page. Please open the page in a newer Chrome, Edge, Firefox or Safari.","es":"Este navegador es muy antiguo para esta página. Abre la página en un Chrome, Edge, Firefox o Safari más nuevo."},"load":{"en":"The page did not finish loading. Please load it again.","es":"La página no terminó de cargar. Vuelve a cargarla."},"wait":{"en":"Loading…","es":"Cargando…"},"math":{"en":"The math checker didn’t load. Check your internet connection and reload the page, or tell your teacher: the school network may be blocking it.","es":"El revisor de matemáticas no cargó. Revisa tu conexión a internet y vuelve a cargar la página, o dile a tu maestra o maestro: la red de la escuela puede estar bloqueándolo."},"again":{"en":"Load the page again","es":"Volver a cargar la página"},"mathWaitMs":15000});
+  else root.StepCheckBoot = factory(root, {"old":{"en":"This browser is too old for this page. Please open the page in a newer Chrome, Edge, Firefox or Safari.","es":"Este navegador es muy antiguo para esta página. Abre la página en un Chrome, Edge, Firefox o Safari más nuevo."},"load":{"en":"The page did not finish loading. Please load it again.","es":"La página no terminó de cargar. Vuelve a cargarla."},"wait":{"en":"Loading…","es":"Cargando…"},"math":{"en":"The math checker didn’t load. Check your internet connection and reload the page, or tell your teacher: the school network may be blocking it.","es":"El revisor de matemáticas no cargó. Revisa tu conexión a internet y vuelve a cargar la página, o dile a tu maestra o maestro: la red de la escuela puede estar bloqueándolo."},"again":{"en":"Load the page again","es":"Volver a cargar la página"},"mathWaitMs":15000,"title":{"en":["Algebra ","Step"," Checker"],"es":["Revisor de ","pasos"," de álgebra"]}});
 }(typeof self !== 'undefined' ? self : this, function (root, WORDS) {
   'use strict';
 
@@ -4346,6 +4347,13 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
     if (!el || !w) return;
     el.textContent = w[l] || w.en || '';
     if (el.setAttribute) el.setAttribute('lang', l);
+    titleIn(l);
+  }
+  function titleIn(l) {
+    var doc = root.document, t = WORDS && WORDS.title && WORDS.title[l], at = doc && doc.querySelectorAll ? doc.querySelectorAll('.masthead h1 [data-i18n]') : [], i;
+    if (!t || at.length !== t.length) return;
+    for (i = 0; i < t.length; i++) at[i].textContent = t[i];
+    if (doc.documentElement) doc.documentElement.lang = l;
   }
 
   function unpack(text) {
