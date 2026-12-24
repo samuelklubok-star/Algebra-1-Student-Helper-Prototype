@@ -1640,13 +1640,14 @@ async function ownChecks(browser) {
     const det = await text(page, '#tree-details');
     ok('own: the skill\'s drawer says "Named it on your own: 1" for this visit', det.includes('Named it on your own: 1'), det.slice(0, 300));
     await page.keyboard.press('Escape');
-    // the tutor view's row for the skill. Changed on purpose in step C1 (item 3): a step named as the checker saw it is the
-    // explanation the done rule asks for (progress.identifyCountsAsExplained is on), so the row says it; one solve is still one
+    // the tutor view's row for the skill. Its words changed on purpose in step C1 (item 3): the explanation the done rule
+    // asks for is a step named as the checker saw it. Here line 1 was "different", line 2 "close" and line 3 "not sure",
+    // and only the whole problem matched, so no step is named yet ("used credit (named)" has a matched step)
     await teacherSwitch(page, '#tree-tutor', true);
     await page.click('#tree-explorer .tree-node[data-id="lin-combine-first"]');
     await page.waitForSelector('#tree-details .tree-tutor-box');
     const tut = await text(page, '#tree-details .tree-tutor-box');
-    ok('own: a step named is the explained step, and with 1 solve of 3 the skill is not finished by it', lit.status !== 'done' && lit.status !== 'refresh' && tut.includes('1 of 3, step explained'), lit.status + ' ' + tut.slice(0, 300));
+    ok('own: the skills of the whole problem matched, and no step of it, finish nothing: "no step named yet", not done', lit.status !== 'done' && lit.status !== 'refresh' && tut.includes('1 of 3, no step named yet'), lit.status + ' ' + tut.slice(0, 300));
     await page.keyboard.press('Escape');
     await teacherSwitch(page, '#tree-tutor', false);
     // back to the work: "What you just practiced" names the matched skill; the hand-off card has the naming row
@@ -24315,7 +24316,8 @@ async function countingChecks(browser) {
   const flat = (x) => String(x).replace(/\s+/g, '');
   const here = async (page, id, lang) => {
     const words = flat(await page.evaluate(() => document.getElementById('problem-line').innerText));
-    return PD.problems.filter((p) => p.skills[0] === id).find((p) => { const say1 = flat(String((lang === 'es' && p.storyEs) || p.story || '').replace(/\[[^\]]*\]/g, '')); return say1 && words.includes(say1.slice(0, 40)); }) || null;
+    // (its story, or the question itself when that holds the story)
+    return PD.problems.filter((p) => p.skills[0] === id).find((p) => { const I1 = ENG.analyzeProblem(p.target || p.text).interpret, story = (lang === 'es' && p.storyEs) || p.story, stem = I1 ? flat(story ? String(story).split('[')[0] : I1.stem[lang] || I1.stem.en) : ''; return stem && words.includes(stem); }) || null;
   };
   // a meaning question: a first pick that is right or not, the right pick, then the student's own words
   const meaning = async (page, p, right) => {

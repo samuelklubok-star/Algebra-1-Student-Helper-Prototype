@@ -43131,7 +43131,7 @@ StepCheckBoot.add("app.js", (function () {
     if (!$('save-line')) return;
     liveQuiet(function () { var body = $('feedback-body'); if (body) body.setAttribute('aria-live', feedbackLiveValue()); saveLineSync(); });
   }
-  function saveLineIntoView() {
+  function saveLineIntoView(seen) {
     var el = $('save-line'), box = el && el.closest ? el.closest('.tree-note') : null;
     if (!box || !el.getClientRects().length || !window.scrollBy) return;
     var ih = window.innerHeight || document.documentElement.clientHeight, pad = 8, nx = checkOrNext();
@@ -43140,7 +43140,7 @@ StepCheckBoot.add("app.js", (function () {
     var over = topCover(), top = box.getBoundingClientRect().top - over, bottom = el.getBoundingClientRect().bottom, dy = 0;
     if (top < 0) dy = top - pad;
     else if (bottom > ih) {
-      var v = $('feedback-body').querySelector('.verdict'), vt = v ? v.getBoundingClientRect().top - over : top;
+      var v = seen ? null : $('feedback-body').querySelector('.verdict'), vt = v ? v.getBoundingClientRect().top - over : top;
       dy = Math.min(bottom - ih + pad, Math.max(0, vt - pad));
     }
     if (dy) window.scrollBy(0, dy);
@@ -51641,7 +51641,7 @@ StepCheckBoot.add("app.js", (function () {
     renderFeedback();
     var b = $('nm-open'), mf = $('more-fold'), fin = $('skill-block-title');
     if (b && mf) mf.open = MORE.open = true;
-    if (fin && NM && NM.out && NM.out.done.length && !NM.out.seen) { NM.out.seen = true; fin.tabIndex = -1; fin.focus({ preventScroll: true }); if ($('save-line')) saveLineIntoView(); else fin.scrollIntoView({ block: 'center' }); return; }
+    if (fin && NM && NM.out && NM.out.done.length && !NM.out.seen) { NM.out.seen = true; fin.tabIndex = -1; fin.focus({ preventScroll: true }); if ($('save-line')) saveLineIntoView(true); else fin.scrollIntoView({ block: 'center' }); return; }
     if (b) { b.focus(); b.scrollIntoView({ block: 'center' }); }
   }
   function nmCombined(fromText, toText) {

@@ -4563,7 +4563,7 @@
   // explanation that finished the skill (its "You finished …!" was drawn far above the explain box). The page scrolls just
   // enough to show the tree note from its top ("You finished …!") to the line's bottom; scrolling down never takes the
   // verdict off the top of the screen. The focus never moves.
-  function saveLineIntoView() {
+  function saveLineIntoView(seen) {   // seen: the verdict was read already (back from the naming, nmBack), so the block may go to the top
     var el = $('save-line'), box = el && el.closest ? el.closest('.tree-note') : null;
     if (!box || !el.getClientRects().length || !window.scrollBy) return;
     var ih = window.innerHeight || document.documentElement.clientHeight, pad = 8, nx = checkOrNext();
@@ -4572,7 +4572,7 @@
     var over = topCover(), top = box.getBoundingClientRect().top - over, bottom = el.getBoundingClientRect().bottom, dy = 0;
     if (top < 0) dy = top - pad;
     else if (bottom > ih) {
-      var v = $('feedback-body').querySelector('.verdict'), vt = v ? v.getBoundingClientRect().top - over : top;
+      var v = seen ? null : $('feedback-body').querySelector('.verdict'), vt = v ? v.getBoundingClientRect().top - over : top;
       dy = Math.min(bottom - ih + pad, Math.max(0, vt - pad));
     }
     if (dy) window.scrollBy(0, dy);
@@ -15070,7 +15070,7 @@
     var b = $('nm-open'), mf = $('more-fold'), fin = $('skill-block-title');
     if (b && mf) mf.open = MORE.open = true;   // (the button the student pressed is in "More for this problem")
     // step C1: the naming finished a skill, so the first way back lands on "You finished …!" and its save code, once
-    if (fin && NM && NM.out && NM.out.done.length && !NM.out.seen) { NM.out.seen = true; fin.tabIndex = -1; fin.focus({ preventScroll: true }); if ($('save-line')) saveLineIntoView(); else fin.scrollIntoView({ block: 'center' }); return; }
+    if (fin && NM && NM.out && NM.out.done.length && !NM.out.seen) { NM.out.seen = true; fin.tabIndex = -1; fin.focus({ preventScroll: true }); if ($('save-line')) saveLineIntoView(true); else fin.scrollIntoView({ block: 'center' }); return; }
     if (b) { b.focus(); b.scrollIntoView({ block: 'center' }); }
   }
   // the student's own terms when a step put like terms together ("3x and 5x"), read exactly with StepCheck.terms; null
