@@ -1754,6 +1754,29 @@ async function ownChecks(browser) {
     ok('own photo: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // ---- step Q13: a photo of the whole page, with the steps box open: the problem in its box, the steps in theirs, after
+  // what was typed there; the photo's words say "your work"; nothing on the sheet before the yes
+  for (const lang of ['en', 'es']) {
+    const W = require('../src/strings.js')[lang], tag = 'own photo (' + lang + ', the whole page): ';
+    const { page, ctx, errors } = await newPage(browser, lang === 'es' ? { mock: true, query: '?lang=es' } : { mock: true });
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state === 'on');
+    await page.click('#tab-custom');
+    await page.click('#own-steps');
+    await page.fill('#own-work', '2x + 3 = 14\n');
+    await page.setInputFiles('#own-photo-input', { name: 'page.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64') });
+    const before = await page.evaluate(() => ({ pick: document.querySelector('label[for="own-photo-input"]').textContent, read: document.getElementById('own-photo-read').textContent, said: document.getElementById('own-photo-status').textContent }));
+    ok(tag + 'with the steps box open the photo is "of your work", and the button reads the work', before.pick === W['photo-label'] && before.read === W['btn-read'] && before.said === W['photo-ready'], JSON.stringify(before));
+    await page.evaluate(() => { window.__transcribeReply = { problem: 'Solve 2x + 3 = 14', lines: ['2x = 11', 'x = 5.5'], unclear: [0] }; });
+    await page.click('#own-photo-read');
+    await page.waitForSelector('#own-box[data-stage="confirm"]');
+    const got = await page.evaluate(() => ({ problem: document.getElementById('custom-problem').value, steps: document.getElementById('own-work').value, said: document.getElementById('own-photo-status').textContent, sheet: document.getElementById('work').checkVisibility(), focus: document.activeElement.id }));
+    ok(tag + 'the problem is asked about, the steps stand after the typed one, the hard one is named by its number, no sheet yet', got.problem === 'Solve 2x + 3 = 14' && got.steps === '2x + 3 = 14\n2x = 11\nx = 5.5' && got.said === W['own-photo-hard'].replace('{lines}', W.line.replace('{n}', '2')) && !got.sheet && got.focus === 'custom-problem', JSON.stringify(got));
+    await page.click('#own-use');
+    const on = await page.$$eval('#lines .line-input', (xs) => xs.map((x) => x.value).filter(Boolean));
+    ok(tag + 'the yes puts the problem and the steps on the sheet, checked', on.join('|') === '2x + 3 = 14|2x = 11|x = 5.5' && (await page.$$('#lines .row.is-ok')).length === 3, on.join('|'));
+    ok(tag + 'no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
   // ---- keyboard only: type, solve, name each step (search, arrow keys, Enter), the whole, check
   {
     const { page, ctx, errors } = await newPage(browser, {});
@@ -11777,17 +11800,22 @@ async function fixes2026Errors(browser) {
     ok('fixes-errors 7-1: another problem drops the photo and Undo', !st.thumb && !st.undo && !st.read && /practice work only/.test(st.status), JSON.stringify(st));
     const lines = await page.evaluate(() => Array.from(document.querySelectorAll('[id^="line-"]')).map((el) => el.value));
     ok('fixes-errors 7-1: the new problem gets none of the photo\'s lines', lines.join('') === '', JSON.stringify(lines));
-    // "My own problem": a photo of the problem and the work, then "Yes, use this problem": the lines, the photo and its
-    // "check each line" status stay (the student checks the lines against it); Undo goes (it belonged to the sheet before)
+    // "My own problem": a photo of the problem and the work, then "Yes, use this problem": the steps read go on the sheet.
+    // (Changed on purpose, step Q13: the sheet with its photo box comes with a problem, so a photo of the whole page goes
+    // through the box itself, with "I already have my steps on paper" open. The steps are looked over there, beside the photo.)
     await page.click('#tab-custom');
+    await page.click('#own-steps');
     await page.evaluate(() => { window.__transcribeReply = { problem: 'Solve 2x + 3 = 14', lines: ['2x + 3 = 14', '2x = 11', 'x = 5.5'], unclear: [1] }; });
-    await readPhoto();
+    await page.setInputFiles('#own-photo-input', { name: 'work.png', mimeType: 'image/png', buffer: png });
+    await page.click('#own-photo-read');
+    await page.waitForSelector('#own-box[data-stage="confirm"]');
+    const over = await page.evaluate(() => ({ steps: document.getElementById('own-work').value, thumb: !!document.querySelector('#own-photo-thumb'), said: document.getElementById('own-photo-status').textContent, sheet: document.getElementById('work').checkVisibility() }));
+    ok('fixes-errors 7-1: a photo of the page: its steps are in the steps box beside the photo, to check against the paper, the hard one named; no sheet yet', over.steps === '2x + 3 = 14\n2x = 11\nx = 5.5' && over.thumb && over.said === 'Check that each step matches your paper. Hard to read: line 2.' && !over.sheet, JSON.stringify(over));
     await page.click('#own-use');
     st = await photoState();
     const ownLines = await page.evaluate(() => Array.from(document.querySelectorAll('#lines .line-input')).map((el) => el.value));
     ok('fixes-errors 7-1: "Yes, use this problem" after a photo of the work keeps its lines', ownLines.join('|') === '2x + 3 = 14|2x = 11|x = 5.5', JSON.stringify(ownLines));
-    ok('fixes-errors 7-1: "Yes, use this problem" after a photo of the work keeps the photo and its "check each line" status', st.thumb && st.src && /Check that each line matches your paper/.test(st.status), JSON.stringify(st));
-    ok('fixes-errors 7-1: "Yes, use this problem" takes Undo away (it would bring back the sheet from before the problem)', !st.undo, JSON.stringify(st));
+    ok('fixes-errors 7-1: "Yes, use this problem" takes the photo away with its form, and offers no Undo (it would bring back the sheet from before the problem)', !st.thumb && !st.src && !st.undo, JSON.stringify(st));
     await page.evaluate(() => { delete window.__transcribeReply; });
     ok('fixes-errors 7-1: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
@@ -16533,8 +16561,9 @@ async function teacherReviewChecks(browser) {
       // 8. the two link makers
       const m = await p.evaluate(() => { const b = (id) => { const e = document.getElementById(id), r = e.getBoundingClientRect(); return { x: r.left, r: r.right, y: r.top, b: r.bottom }; }, el = (id) => document.getElementById(id);
         return { mk: b('mk'), lk: b('lk'), t1: el('maker-title').textContent, t2: el('lk-title').textContent, on: (document.querySelector('input[name="lk-kind"]:checked') || {}).id, kinds: Array.from(document.querySelectorAll('.lk-kind label')).map((e) => e.textContent), what: b('lk-kind-standard'), cls: b('lk-class'), unit: el('lk-unit') ? document.querySelector('label[for="lk-unit"]').textContent : null }; });
+      // (step Q13, changed on purpose: "Find the mistake, on one skill" is one more choice only this maker has)
       ok('review 8: the second link maker is named for what only it does ("Make a link to a standard, a worksheet or a unit") and starts on "A standard"; "One skill" is still there, last and not picked (the first maker adds no unit and no other class\'s code)',
-        m.t2 === 'Make a link to a standard, a worksheet or a unit' && /^Make a link to one skill/.test(m.t1) && m.on === 'lk-kind-standard' && m.kinds.join('|') === 'A standard|My own worksheet|Problems from the app (ids or links)|A unit only|One skill', JSON.stringify(m));
+        m.t2 === 'Make a link to a standard, a worksheet or a unit' && /^Make a link to one skill/.test(m.t1) && m.on === 'lk-kind-standard' && m.kinds.join('|') === 'A standard|My own worksheet|Problems from the app (ids or links)|A unit only|Find the mistake, on one skill|One skill', JSON.stringify(m));
       ok('review 8 (1366 px): its fields are in two columns, and the two cards start level and end near each other (within 90 px; it was about 500)', Math.abs(m.mk.y - m.lk.y) <= 1 && m.lk.x > m.mk.r && Math.abs(m.mk.b - m.lk.b) <= 90 && m.cls.x > m.what.r + 100 && m.cls.y < m.what.b + 200, JSON.stringify(m));
       // (step Q10: on GitHub's fonts the note under the box made this card end 97 px under its neighbour)
       const qn = await p.evaluate(() => { const b = (e) => e.getBoundingClientRect(), n = b(document.getElementById('lk-quiet-note')), q = b(document.getElementById('lk-quiet')); return { note: [n.top, n.bottom], box: [q.top, q.bottom] }; });

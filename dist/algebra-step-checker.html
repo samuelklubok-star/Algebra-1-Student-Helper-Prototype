@@ -19264,6 +19264,7 @@ StepCheckBoot.add("strings.js", (function () {
     'own-photo-ready': 'Photo ready. Press Read my problem.',
     'own-photo-reading': 'Reading your problem. This can take 10 to 30 seconds…',
     'own-photo-unsure': 'I couldn’t read the problem for sure. Please type it in the box.',
+    'own-photo-steps': 'Check that each step matches your paper.', 'own-photo-hard': 'Check that each step matches your paper. Hard to read: {lines}.',
     'done-write': 'Your line says just what the problem asks, so you’re done.',
     'mt-less-than-order': 'the order in “less than”',
     'why-words': 'Line {n} doesn’t match the words yet.',
@@ -21088,6 +21089,7 @@ StepCheckBoot.add("strings.js", (function () {
     'own-photo-ready': 'La foto está lista. Presiona Leer mi problema.',
     'own-photo-reading': 'Leyendo tu problema. Esto puede tardar de 10 a 30 segundos…',
     'own-photo-unsure': 'No pude leer bien el problema. Escríbelo en el cuadro, por favor.',
+    'own-photo-steps': 'Revisa que cada paso sea igual a tu hoja.', 'own-photo-hard': 'Revisa que cada paso sea igual a tu hoja. Difícil de leer: {lines}.',
 
     mistakes: {
       'distribute-partial': ['Distribuyó solo a una parte del paréntesis', 'Un número multiplica un grupo entre paréntesis. ¿Qué términos de adentro multiplica?', 'En {n}, multiplica cada término, no solo el primero.'],
@@ -40231,21 +40233,14 @@ StepCheckBoot.add("app.js", (function () {
       if (box) { box.focus({ preventScroll: true }); modeLand(document.querySelector('#view-practice > #topic-body .mode__head'), $('own-reading') || $('own-msg'), { lead: true }); }
       return;
     }
-    var keep = O.source === 'photo-work' ? state.lines.slice() : null;
     var pasted = cwLines(O.work);
     ownReset();
     state.custom = text.trim(); state.customLike = null;
     if (state.boss && S.normalize(state.custom, { keepVerb: true }) !== S.normalize(state.boss.problem, { keepVerb: true })) state.boss = null;
-    if (keep) {
-      var unclear = state.unclear;
-      photoKeep = true;
-      try { resetWork(keep); } finally { photoKeep = false; }
-      state.unclear = unclear;
-      state.undoLines = null; $('btn-undo').hidden = true;
-    } else resetWork(pasted.length ? pasted : ['']);
+    resetWork(pasted.length ? pasted : ['']);
     renderAll();
     modeTurn();
-    if (pasted.length && !keep) { cwCheck(); return; }
+    if (pasted.length) { cwCheck(); return; }
     sheetLand(0);
   }
   var CW_MAX_LINES = 30;
@@ -44186,8 +44181,8 @@ StepCheckBoot.add("app.js", (function () {
     $('btn-read').disabled = false;
     photoStatus(t('photo-ready'));
   }
-  function transcribePrompt() {
-    var p = problemText();
+  function transcribePrompt(fresh) {
+    var p = fresh ? '' : problemText();
     return [
       'You are reading a photo of a high school student’s handwritten Algebra 1 work.',
       'Transcribe the math EXACTLY as written, line by line, top to bottom, including any mistakes. Never fix, finish, simplify, or solve anything. A wrong step must stay wrong.',
@@ -44202,6 +44197,14 @@ StepCheckBoot.add("app.js", (function () {
     ].filter(function (x) { return x !== null; }).join('\n');
   }
   var PHOTO_MAX_LINES = NXC.ai.photoMaxLines;
+  function photoLines(res) {
+    return res && Array.isArray(res.lines) ? res.lines.filter(function (s) { return typeof s === 'string'; }).map(function (s) { return s.trim(); }).filter(Boolean) : [];
+  }
+  function photoUnclear(res, n) {
+    var out = {};
+    if (res && Array.isArray(res.unclear)) res.unclear.forEach(function (i) { if (typeof i === 'number' && i >= 0 && i < n) out[i] = true; });
+    return out;
+  }
   function readPhoto() {
     var P = state.photo;
     if (!P.file || P.busy || !AI.images()) return;
@@ -44212,19 +44215,14 @@ StepCheckBoot.add("app.js", (function () {
     photoStatus(t('photo-reading'));
     AI.json(transcribePrompt(), { task: 'transcribe', images: P.file, modelTier: 'default', signal: P.ctl.signal }).then(function (res) {
       if (!P.file) return;
-      var read = res && Array.isArray(res.lines) ? res.lines.filter(function (s) { return typeof s === 'string'; })
-        .map(function (s) { return s.trim(); }).filter(Boolean) : [];
-      var lines = read.slice(0, PHOTO_MAX_LINES);
+      var read = photoLines(res), lines = read.slice(0, PHOTO_MAX_LINES);
       if (!lines.length) { photoStatus(t('photo-none'), true); return; }
       state.undoLines = state.lines.slice();
       state.undoSample = !!(state.attempt && state.attempt.sample);
       state.undoSampleShown = !!state.sampleShown;
-      var unclear = {};
-      if (res && Array.isArray(res.unclear)) res.unclear.forEach(function (n) { if (typeof n === 'number' && n >= 0 && n < lines.length) unclear[n] = true; });
-      var ownRead = state.topic === 'custom' && !state.custom && res && typeof res.problem === 'string' && S.analyzeProblem(res.problem).ok ? res.problem.trim() : null;
+      var unclear = photoUnclear(res, lines.length);
       photoKeep = true;
       try { resetWork(lines); } finally { photoKeep = false; }
-      if (ownRead) { var O0 = ownState(); O0.text = ownRead; O0.stage = 'confirm'; O0.source = 'photo-work'; O0.error = false; }
       state.unclear = unclear;
       renderAll();
       $('btn-undo').hidden = false;
@@ -50777,6 +50775,7 @@ StepCheckBoot.add("app.js", (function () {
 
   function ownState() { return state.own || (state.own = { stage: 'enter', text: null, error: false, note: '', source: null, photo: { file: null, url: null, busy: false, ctl: null, status: '', isError: false } }); }
   function ownPhotoOn() { return AI.images(); }
+  function ownWhole() { var O = ownState(); return featureOn('check-work') && !!(O.workOpen || O.work); }
   function ownReset() { var O = ownState(); O.text = null; O.error = false; O.note = ''; O.stage = 'enter'; O.source = null; O.confirmed = null; O.work = ''; O.workOpen = false; O.open = false; }
   function renderOwnBox(body) {
     var O = ownState(), confirming = O.stage === 'confirm';
@@ -50825,11 +50824,11 @@ StepCheckBoot.add("app.js", (function () {
       var pbox = h('div', { class: 'own-photo', id: 'own-photo' },
         h('p', { class: 'own-or', 'aria-hidden': 'true', text: t('own-or') }),
         h('div', { class: 'photo-row' },
-          h('label', { class: 'btn btn--ghost', for: 'own-photo-input', text: t('own-photo') }), file,
-          h('button', { type: 'button', class: 'btn btn--quiet', id: 'own-photo-read', disabled: !Ph.file || Ph.busy || null, onclick: ownReadPhoto }, t('own-photo-read')),
+          h('label', { class: 'btn btn--ghost', for: 'own-photo-input', text: t(ownWhole() ? 'photo-label' : 'own-photo') }), file,
+          h('button', { type: 'button', class: 'btn btn--quiet', id: 'own-photo-read', disabled: !Ph.file || Ph.busy || null, onclick: ownReadPhoto }, t(ownWhole() ? 'btn-read' : 'own-photo-read')),
           Ph.busy ? h('button', { type: 'button', class: 'btn btn--quiet', id: 'own-photo-stop', onclick: function () { if (Ph.ctl) Ph.ctl.abort(); } }, t('btn-stop')) : null));
-      if (Ph.url) pbox.appendChild(h('img', { class: 'photo-thumb', id: 'own-photo-thumb', src: Ph.url, alt: t('own-photo-alt') }));
-      pbox.appendChild(h('p', { class: 'photo-status' + (Ph.isError ? ' is-error' : ''), id: 'own-photo-status', role: 'status', text: Ph.status ? (Ph.status.text || t(Ph.status.key)) : t('photo-privacy') }));
+      if (Ph.url) pbox.appendChild(h('img', { class: 'photo-thumb', id: 'own-photo-thumb', src: Ph.url, alt: t(ownWhole() ? 'photo-alt' : 'own-photo-alt') }));
+      pbox.appendChild(h('p', { class: 'photo-status' + (Ph.isError ? ' is-error' : ''), id: 'own-photo-status', role: 'status', text: Ph.status ? (Ph.status.text || t(Ph.status.key === 'own-photo-ready' && ownWhole() ? 'photo-ready' : Ph.status.key)) : t('photo-privacy') }));
       box.appendChild(pbox);
     }
     body.appendChild(card);
@@ -50875,6 +50874,10 @@ StepCheckBoot.add("app.js", (function () {
     Ph.status = { key: 'own-photo-ready' }; Ph.isError = false;
     ownRedraw('own-photo-read');
   }
+  function ownStepsSay(read, unclear, had) {
+    var hard = Object.keys(unclear).map(function (i) { return t('line', { n: +i + 1 + had }); });
+    return read.length > PHOTO_MAX_LINES ? t('photo-cut', { n: PHOTO_MAX_LINES }) : t(hard.length ? 'own-photo-hard' : 'own-photo-steps', { lines: hard.join(', ') });
+  }
   function ownPhotoPrompt() {
     return [
       'You are reading a photo of one Algebra 1 problem from a high school student’s class work or worksheet.',
@@ -50888,13 +50891,15 @@ StepCheckBoot.add("app.js", (function () {
     var O = ownState(), Ph = O.photo;
     if (!Ph.file || Ph.busy || !AI.images()) return;
     if (photoTooBig(Ph.file)) { Ph.status = { text: photoSizeText() }; Ph.isError = true; ownRedraw('own-photo-read'); return; }
-    Ph.busy = true; Ph.ctl = new AbortController(); Ph.status = { key: 'own-photo-reading' }; Ph.isError = false;
+    var whole = ownWhole();
+    Ph.busy = true; Ph.ctl = new AbortController(); Ph.status = { key: whole ? 'photo-reading' : 'own-photo-reading' }; Ph.isError = false;
     ownRedraw('own-photo-stop');
-    AI.json(ownPhotoPrompt(), { task: 'transcribe', images: Ph.file, modelTier: 'default', signal: Ph.ctl.signal }).then(function (res) {
+    AI.json(whole ? transcribePrompt(true) : ownPhotoPrompt(), { task: 'transcribe', images: Ph.file, modelTier: 'default', signal: Ph.ctl.signal }).then(function (res) {
       var text = res && typeof res.problem === 'string' ? res.problem.replace(/\s+/g, ' ').trim().slice(0, NXC.ai.photoProblemMaxChars) : '';
-      var P = text ? S.analyzeProblem(text) : null;
-      if (text && res.sure !== false && P && P.ok) { O.text = text; O.stage = 'confirm'; O.source = 'photo'; O.error = false; O.note = ''; Ph.status = null; }
-      else { O.stage = 'enter'; O.source = null; Ph.status = { key: 'own-photo-unsure' }; }
+      var P = text ? S.analyzeProblem(text) : null, read = whole ? photoLines(res) : [], steps = read.slice(0, PHOTO_MAX_LINES), had = cwLines(O.work).length;
+      if (steps.length) O.work = (O.work && O.work.trim() ? O.work.replace(/\s+$/, '') + '\n' : '') + steps.join('\n');
+      if (text && res.sure !== false && P && P.ok) { O.text = text; O.stage = 'confirm'; O.source = 'photo'; O.error = false; O.note = ''; Ph.status = steps.length ? { text: ownStepsSay(read, photoUnclear(res, steps.length), had) } : null; }
+      else { O.stage = 'enter'; O.source = null; Ph.status = { key: whole && !text && !steps.length ? 'photo-none' : 'own-photo-unsure' }; }
     }, function (e) {
       var msg = aiErrorText(e);
       Ph.status = msg ? { text: msg } : { key: 'photo-stopped' }; Ph.isError = !!msg;

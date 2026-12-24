@@ -855,8 +855,8 @@
     { id: 'p', label: 'My own worksheet' },
     { id: 'set', label: 'Problems from the app (ids or links)' },
     SP.pacing ? { id: 'unit', label: 'A unit only' } : null,
-    { id: 'skill', label: 'One skill' },
-    SP.find ? { id: 'find', label: 'Find the mistake, on one skill' } : null   // (step Q13)
+    SP.find ? { id: 'find', label: 'Find the mistake, on one skill' } : null,   // (step Q13)
+    { id: 'skill', label: 'One skill' }
   ].filter(Boolean);
   var lk = { node: null, kind: 'standard', skill: '', standard: '', ids: '', sheet: '', unit: '', quiet: false, cls: '', clsTouched: false, pageCode: '', made: null, error: '', notes: [], tip: false, pendingMake: false };
   var lkIds = null;
