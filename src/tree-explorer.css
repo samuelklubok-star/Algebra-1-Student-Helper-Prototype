@@ -408,6 +408,20 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 .you__next-go { font-weight: 700; color: var(--go-ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
 .you__next:hover .you__next-go { text-decoration-thickness: 2px; }
 .you__next:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-sm); }
+/* "Welcome back" after a save code loads (step Q4): the strip's first row, its heading and what came back; the strip is
+   shorter while it shows (no quest, near goal or "Next on your path": they come back with it gone), and the check-up is
+   one quiet line under the buttons */
+.you__back { grid-column: 1 / -1; min-width: 0; padding-inline-start: var(--space-1); }
+.you__back-title { margin: 0; font-family: var(--font-heading); font-size: var(--t-xl); font-weight: 700; line-height: 1.2; letter-spacing: -.01em; }
+.you__back-line { margin: var(--space-1) 0 0; font-size: var(--t-sm); color: var(--ink-2); }
+.you.is-back :is(.hud-chip--quest, .you__goals, .you__path) { display: none; }
+.you.is-back { scroll-margin-top: var(--space-3); }
+.you__see { display: flex; min-width: 0; }
+.page--app .you__see > .btn { flex: 1 1 auto; min-height: 3rem; }
+.page--app .you__checkup.is-quiet .btn { flex: 0 1 auto; align-self: flex-start; min-height: 44px; margin-inline-start: calc(-1 * var(--space-3) - 2px); font-size: var(--t-xs); }
+/* the "Quick review" card in its place over the map: as wide as the strip */
+.page--app #rv-slot-tree { margin: 0; }
+.page--app #rv-slot-tree > .rv { max-width: none; }
 /* the narrowest page (a small phone, or a phone at a large text size): the skill's name takes the strip's whole width */
 @container app (max-width: 24rem) {
   .page--app .you .hud { grid-template-columns: auto minmax(0, 1fr); }
@@ -432,6 +446,8 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
   .page--app .you :is(.ss--tree, .you__act, .you__checkup) { align-items: flex-start; }
   .page--app .you :is(#ss-start-tree, #hud-practice) { width: auto; }
   .page--app .you__checkup .btn { min-height: 3rem; }
+  .page--app .you__checkup.is-quiet .btn { min-height: 44px; }
+  .you__go > .you__checkup.is-quiet { flex: 1 1 100%; }
 }
 
 /* ---- the rocket (src/app.js rocketSvg): a small scene that fills its tile. Built parts are solid, each kind in its own

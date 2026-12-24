@@ -1139,7 +1139,7 @@
       if (student) { els.bar.setAttribute('aria-label', W('tx-bar-aria')); els.panel.setAttribute('aria-label', W('tx-panel-aria')); }   // again on a language change
       var searchBox = h('div', { 'class': 'te-search' });
       searchBox.appendChild(h('label', { 'for': 'te-search', text: student ? W('tx-search') : 'Find a skill' }));
-      els.search = h('input', { id: 'te-search', type: 'search', autocomplete: 'off', placeholder: student ? W('tx-search-try') : 'Try “slope” or “factor”', 'aria-describedby': 'te-search-help', 'aria-controls': 'te-search-list' });
+      els.search = h('input', { id: 'te-search', type: 'search', enterkeyhint: 'search', autocomplete: 'off', placeholder: student ? W('tx-search-try') : 'Try “slope” or “factor”', 'aria-describedby': 'te-search-help', 'aria-controls': 'te-search-list' });
       els.searchList = h('ul', { 'class': 'te-search__list', id: 'te-search-list', hidden: true, 'aria-label': student ? W('tx-search-list') : 'Matching skills' });
       searchBox.appendChild(els.search);
       searchBox.appendChild(h('span', { 'class': 'sr-only', id: 'te-search-help', text: student ? W('tx-search-help') : 'Type part of a skill name. Press Enter to go to the first match, or the down arrow to pick one.' }));

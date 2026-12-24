@@ -39,7 +39,7 @@ has "Copy a link to this problem", "Copy a link to this skill" and, when the ski
 1. **Start:** students open your link. A student who has a save code types it in "Have a save code?" at the top.
 2. **Work:** one step per line, then **Check my work**. The page marks the first line to look at and offers a hint.
 3. **End:** students write down their **save code** (on paper or in a private comment on the assignment). The page
-   keeps nothing, so a closed tab starts over, and the browser asks before leaving when a skill was finished.
+   keeps nothing, so a closed tab starts over, and the browser asks before leaving when there is something to lose.
 4. **What they did:** a student presses **Show your teacher**. The card says what was finished alone and with help, the
    mistake that came up most and what to recheck. To read it later, the student pastes the card code into a private
    comment; you type it into "Read a card code" on your copy.

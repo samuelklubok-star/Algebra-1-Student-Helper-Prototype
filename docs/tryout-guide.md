@@ -132,16 +132,16 @@ one: a code from an earlier day does not have what came after it.
   finished skills, XP and the streak, not the work on a skill that is not finished yet.
 - Five minutes before the end, each student writes down their save code. Any time, it is in the **Your save code** box
   at the bottom of the Skill tree tab, under the closed **Missions and tools**. It also shows on the Practice tab under
-  "You finished …!" when a skill is finished, and behind **Save my progress** at the end of a session. Closing the page
-  loses the place in a session.
+  "You finished …!" when a skill is finished, and on the last screen of a session. Closing the page
+  loses the place in a session; the browser asks first.
 - Board: **Open the link. Do the quick check-up, then press "Start today's session" ("Empezar la sesión de hoy"). Write
   one step on each line. Write down your save code at the end.**
 
 ### Day 2: the card for you
 
 - On the first screen students press **I have a save code** ("Ya tengo un código") and type their newest save code
-  ("Have a save code? Type it here.", then **Load my tree**). The tree comes back; a short "Quick review" may show near
-  the bottom of the tab; students do it, then start today's session.
+  ("Have a save code? Type it here.", then **Load my tree**). The page says **Welcome back** and the tree
+  comes back; a short "Quick review" may show under it; students do it, then start today's session.
 - They work today's session.
 - At the end, each student presses **Show your teacher** and copies the **Card code** onto a slip. Use a number in
   place of a name if the slip will leave your classroom.
@@ -182,7 +182,7 @@ one: a code from an earlier day does not have what came after it.
 - Hand out the exit ticket you printed. Students do it on paper, on their own.
 - At the end, each student copies a new card code onto a slip.
 - Ask the questions at the end of this guide, out loud or on paper.
-- Board: **Load your newest save code on the Skill tree tab. Finish one session. Then do the paper exit ticket on
+- Board: **Press "I have a save code" on the first screen and type your newest save code. Finish one session. Then do the paper exit ticket on
   your own.**
 
 ## At the end of the week
