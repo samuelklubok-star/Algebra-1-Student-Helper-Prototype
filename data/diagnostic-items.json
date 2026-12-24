@@ -6304,6 +6304,9 @@
    "answer": "(−1, 1)",
    "level": 1,
    "lines": 1,
+   "story": "A point is 1 unit to the left of the origin and 1 unit up. Write it like (x, y).",
+   "storyEs": "Un punto está 1 unidad a la izquierda del origen y 1 unidad hacia arriba. Escríbelo como (x, y).",
+   "ask": true,
    "kind": "graph"
   },
   {
@@ -6312,6 +6315,9 @@
    "answer": "point at 9.5",
    "level": 1,
    "lines": 1,
+   "story": "What number is halfway between 9 and 10 on a number line?",
+   "storyEs": "¿Qué número está justo a la mitad entre 9 y 10 en una recta numérica?",
+   "ask": true,
    "kind": "graph"
   },
   {
@@ -6320,6 +6326,9 @@
    "answer": "(−1, −2), (0, 1), (1, 4)",
    "level": 2,
    "lines": 3,
+   "story": "Write the three points of y = 3x + 1 for x = −1, 0 and 1. Write each one like (x, y).",
+   "storyEs": "Escribe los tres puntos de y = 3x + 1 para x = −1, 0 y 1. Escribe cada uno como (x, y).",
+   "ask": true,
    "kind": "graph"
   },
   {
@@ -6328,6 +6337,9 @@
    "answer": "(2, −2), (−4, 4), (−3, −1)",
    "level": 2,
    "lines": 3,
+   "story": "A table has x: 2, −4, −3; y: −2, 4, −1. Write its three points like (x, y).",
+   "storyEs": "Una tabla tiene x: 2, −4, −3; y: −2, 4, −1. Escribe sus tres puntos como (x, y).",
+   "ask": true,
    "kind": "graph"
   },
   {
@@ -6344,6 +6356,9 @@
    "answer": "point at 5.5",
    "level": 3,
    "lines": 2,
+   "story": "What number is halfway between 5 and 6 on a number line?",
+   "storyEs": "¿Qué número está justo a la mitad entre 5 y 6 en una recta numérica?",
+   "ask": true,
    "kind": "graph"
   },
   {
@@ -6352,6 +6367,9 @@
    "answer": "(3, −4)",
    "level": 1,
    "lines": 1,
+   "story": "A point is 3 units to the right of the origin and 4 units down. Write it like (x, y).",
+   "storyEs": "Un punto está 3 unidades a la derecha del origen y 4 unidades hacia abajo. Escríbelo como (x, y).",
+   "ask": true,
    "kind": "graph"
   },
   {
@@ -6360,6 +6378,9 @@
    "answer": "point at −4.5",
    "level": 1,
    "lines": 1,
+   "story": "What number is halfway between −5 and −4 on a number line?",
+   "storyEs": "¿Qué número está justo a la mitad entre −5 y −4 en una recta numérica?",
+   "ask": true,
    "kind": "graph"
   },
   {

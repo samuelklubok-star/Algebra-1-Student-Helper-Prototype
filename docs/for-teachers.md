@@ -51,6 +51,11 @@ the link can't open, one short line tells the student how many. The link holds t
 a student, and nothing about who opened it is kept. The link maker is on the first screen and on your dashboard (not
 on the screen that shows a new class code, so the code and the key are the things to save there).
 
+**"Find the mistake" on one skill.** In the same place, **Find the mistake, on one skill** makes a link that opens on a
+student's work with a slip in it. Only the skills that have a round are listed. The link opens the round even when the
+skill is still locked for a student, as your other links open your problems. On its own the page offers "Find the
+mistake" for the skills a student has practiced; with your teacher view on, it offers every skill that has a round.
+
 **Starting a class partway through a list.** Beside it, **Make a link to one skill** lists one skill's problems with
 their numbers. Tick the ones you want (or none, for the whole list) and pick a number under **Start at problem**: the
 link then opens that problem and the ones after it, and one line under the box says which problems it holds. Use it
@@ -79,13 +84,15 @@ which the Teacher app does not carry (anyone can open it).
 - Since December 20, 2026 the page opens on the quick check-up, and a student cannot skip it: it comes before any
   practice. One card per skill with **I can do this**, **Not sure** and **New to me**; "I can do this" asks one typed
   question (at most 6 questions and 10 cards). It shows no count, no timer and no grade, and never says right or wrong
-  to the student; **Not sure** and **New to me** end it quickly. A returning student presses **I have a save code** on
+  to the student; **New to me** on two topics in a row ends it. A returning student presses **I have a save code** on
   its first card instead. A link of yours that picks problems (one skill, a standard, problems from the app, your own
   worksheet) opens those problems with no check-up; a link that only names the unit does not skip it.
 - After it, practice follows the tree, level by level: "Pick a problem" lists only problems of skills that are open on
   the student's tree, and **Start today's session** (on both tabs) begins at the starting point. **Run the quick
   check-up again** (under the session on Practice and on the Skill tree tab) only adds done skills.
-- At the end of the check-up the student sees "Your starting point: …" and a big **Start today's session** button.
+- At the end of the check-up the student sees "Your starting point: …" and a big **Start today's session** button. A
+  basic skill they were asked and missed can be named there too ("Also worth practicing: …"); the tree marks it "Worth
+  practicing".
 - Ask the student to press **Show your teacher** on that screen before they start (see "The card for you" below).
 
 ## During class
@@ -117,8 +124,8 @@ and on the check-up's last screen). The card is short and shows only what there 
   right answer on a harder skill; the student was not asked it.
 
 **Details** (closed at first) has one block per skill touched, in short lines ("Solved:", "Came up:", "Help used:",
-"Try:"), the check-up's results ("Answered right" and "Credited from a right answer"), and one line to copy onto a group
-sheet.
+"Try:"), the check-up's results ("Answered right", "Asked and missed" and "Credited from a right answer"), and one line to copy
+onto a group sheet.
 
 **Two names for each skill.** Your card and the tutor view use a skill's full name ("Solve a linear equation with variables
 on both sides"). Your students read a short one ("Equations with x on both sides"). When a student opens a skill on the
@@ -154,8 +161,9 @@ word is set in `src/look-config.js` (`teachers.word`), and these docs do not pri
 copy. The tools (the teacher view, Teacher notes, Map review and "Make a link for my class") appear for this visit
 only; the next visit needs the link or the word again. Capitals don't matter. The link and the word keep students from
 finding the answers by accident; they are not a password, so anyone who knows them (or reads the page's code) can use
-them. The teacher view starts off on every visit and turns off by itself when the problem changes. Never share an
-address that has `teacher=1` in it; an assignment link (`set=`, `skill=` or `p=`) never turns the view on. Nothing
+them. The teacher view starts off on every visit and turns off by itself when the problem changes (opening "Find the
+mistake" keeps it on, so you can choose a skill and press **Show on a projector**). Never share an
+address that has `teacher=1` in it; an assignment link (`set=`, `skill=`, `find=` or `p=`) never turns the view on. Nothing
 about it is stored in the browser, and what is typed in the box is never stored or sent.
 
 ## Between days: the save code

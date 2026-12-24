@@ -270,6 +270,12 @@
     });
   }
 
+  // how many mixed problems a new set could still draw from (never one solved this visit): 0, and no other set is offered
+  function mixedLeft(state, avoid) {
+    var gone = (avoid || []).concat(((state && state.log) || []).filter(function (e) { return e.type === 'solved'; }).map(function (e) { return e.id; }));
+    return ((state && state.pool) || []).filter(function (p) { return !has(gone, p.id); }).length;
+  }
+
   // -------------------------------------------------------------- the record
   function init(opts) {
     opts = opts || {};
@@ -346,7 +352,7 @@
       if (bin) picked++;
       if (v && v !== 'none') works++;
       var choice = state.reasons[it.id] || null;
-      return { id: it.id, text: it.text, pick: bin, verdict: v, say: bin ? feedbackSay(v, bin, it.recommended) : [], reason: choice,
+      return { id: it.id, text: it.text, pick: bin, verdict: v, askReason: !!v && has(isArray(cfg.reasonAfter) ? cfg.reasonAfter : ['legal', 'none'], v), say: bin ? feedbackSay(v, bin, it.recommended) : [], reason: choice,
         reasonRight: choice ? reasonRight(bin, choice) : null, reasonSay: choice ? [{ key: reasonRight(bin, choice) ? 'wm-reason-yes' : bin === 'both-sides' ? 'wm-reason-is-takes' : 'wm-reason-is-rewrite', params: {} }] : [] };
     });
     var cur = current(state), M = state.mixed, mixed = null;
@@ -355,7 +361,12 @@
       mixed = { index: M.index, count: M.set.length, text: cur.text, skills: cur.skills.slice(), pick: pick, verdict: mv,
         say: pick ? feedbackSay(mv, pick, cur.recommended) : [], awaiting: !pick && cfg.askMoveBeforeLine1 !== false, solved: !!M.results[M.index] };
     }
-    return { phase: state.phase, bins: BINS.slice(), items: rows, picked: picked, works: works, total: rows.length, ready: rows.length > 0 && picked === rows.length,
+    // the set so far, as the student left it: how many first moves were picked and how many equations solved (the closing
+    // words say these numbers: a set skipped to its end was not "picked and solved")
+    var tally = { picked: 0, solved: 0, count: M ? M.set.length : 0 };
+    if (M) for (var k = 0; k < M.set.length; k++) { if (M.picks[k] != null) tally.picked++; if (M.results[k]) tally.solved++; }
+    tally.all = tally.count > 0 && tally.solved === tally.count && tally.picked === tally.count;
+    return { phase: state.phase, bins: BINS.slice(), tally: tally, items: rows, picked: picked, works: works, total: rows.length, ready: rows.length > 0 && picked === rows.length,
       passSort: cfg.passSort, belowPass: works < cfg.passSort,
       mixed: mixed, finished: !!(state.phase === 'mixed' && M && M.index >= M.set.length), none: !!(state.phase === 'mixed' && M && M.none), count: M ? M.set.length : 0 };
   }
@@ -391,5 +402,5 @@
   }
 
   return { legalMoves: legalMoves, recommendedMove: recommendedMove, moveTaken: moveTaken, firstMoveOf: firstMoveOf, items: items, init: init, step: step, view: view, teacherSummary: teacherSummary,
-    unlocked: unlocked, drawMixed: drawMixed, bins: BINS.slice(), binWords: BIN_WORDS, configOf: configOf, version: VERSION };
+    unlocked: unlocked, drawMixed: drawMixed, mixedLeft: mixedLeft, bins: BINS.slice(), binWords: BIN_WORDS, configOf: configOf, version: VERSION };
 }));

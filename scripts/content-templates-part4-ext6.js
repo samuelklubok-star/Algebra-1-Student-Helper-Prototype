@@ -45,17 +45,31 @@ const desc = (op, line) => `${kindWord(op)} line ${line}, shaded ${sideWord(op)}
 // shuffle a small list with the template's random stream
 const shuffle = (r, list) => { const a = list.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
 
+// The words of a plotting question as a check-up item (step Q9): the check-up takes one typed answer and draws no grid,
+// so it asks for the point ("Write it like (x, y)."), never to plot one. `asked` on a candidate is [English, Spanish];
+// scripts/content-gen.js puts them on the item (`ask: true`) and the problem's own text stays what the engine checks. The
+// practice problems keep "Plot ...": there the grid is on the page.
+// A number on a number line is asked by the whole numbers beside it, so the answer is never just copied from the words.
+const between = (v) => {
+  const lo = Math.floor(v), part = v - lo, a = n(lo), b = n(lo + 1);
+  if (!part) { const from = v > 0 ? -2 : 2, d = Math.abs(v - from); return [`Start at ${n(from)} on a number line and move ${d} units to the ${v > from ? 'right' : 'left'}. What number do you land on?`, `Empieza en ${n(from)} en una recta numérica y avanza ${d} unidades a la ${v > from ? 'derecha' : 'izquierda'}. ¿A qué número llegas?`]; }
+  if (part === 0.5) return [`What number is halfway between ${a} and ${b} on a number line?`, `¿Qué número está justo a la mitad entre ${a} y ${b} en una recta numérica?`];
+  return [`What number is ${part < 0.5 ? 'one quarter' : 'three quarters'} of the way from ${a} to ${b} on a number line?`, `¿Qué número está a ${part < 0.5 ? 'un cuarto' : 'tres cuartos'} del camino de ${a} a ${b} en una recta numérica?`];
+};
+
 // ======================================================================= foundations: plot and read points
 T['found-plot-points'] = [
   // ---------------------------------------------------------------- easy: a point from the origin, a number on a line
   { name: 'from the origin', level: 1, topic: 'number', moves: ['plot'], make(r) {
     const dx = nz(r, -8, 8), dy = nz(r, -8, 8); if (dx === dy) return null;
     return { text: `Plot the point that is ${Math.abs(dx)} ${units(Math.abs(dx))} to the ${dx > 0 ? 'right' : 'left'} of the origin and ${Math.abs(dy)} ${units(Math.abs(dy))} ${dy > 0 ? 'up' : 'down'}.`,
+      asked: [`A point is ${Math.abs(dx)} ${units(Math.abs(dx))} to the ${dx > 0 ? 'right' : 'left'} of the origin and ${Math.abs(dy)} ${units(Math.abs(dy))} ${dy > 0 ? 'up' : 'down'}. Write it like (x, y).`,
+        `Un punto está ${Math.abs(dx)} ${unidades(Math.abs(dx))} a la ${dx > 0 ? 'derecha' : 'izquierda'} del origen y ${Math.abs(dy)} ${unidades(Math.abs(dy))} hacia ${dy > 0 ? 'arriba' : 'abajo'}. Escríbelo como (x, y).`],
       solution: [pt(dx, dy)], sample: [pt(dy, dx)], mistake: 'coordinates-swapped' };
   } },
   { name: 'a number on a number line', level: 1, topic: 'number', moves: ['plot'], make(r) {
     const v = nz(r, -9, 9) + pick(r, [0, 0.5]); if (v === 0) return null;
-    return { text: `Plot ${n(v)} on a number line.`, solution: [`point at ${n(v)}`], sample: [`point at ${n(-v)}`], mistake: 'sign-slip' };
+    return { text: `Plot ${n(v)} on a number line.`, asked: between(v), solution: [`point at ${n(v)}`], sample: [`point at ${n(-v)}`], mistake: 'sign-slip' };
   } },
   { name: 'a cold morning (story)', level: 1, topic: 'word', word: true, moves: ['plot'], make(r) {
     const k = ri(r, 2, 15);
@@ -70,6 +84,7 @@ T['found-plot-points'] = [
     const slip = r() < 0.5, bad = slip ? [P[1][0], P[1][1] + pick(r, [1, -1])] : [P[1][1], P[1][0]];
     if (!slip && (P[1][0] === P[1][1] || P.some((q) => q[0] === bad[0] && q[1] === bad[1]))) return null;
     return { text: `Plot the points of ${yEq(m, 1, b)} for x = ${n(xs[0])}, ${n(xs[1])} and ${n(xs[2])}.`,
+      asked: [`Write the three points of ${yEq(m, 1, b)} for x = ${n(xs[0])}, ${n(xs[1])} and ${n(xs[2])}. Write each one like (x, y).`, `Escribe los tres puntos de ${yEq(m, 1, b)} para x = ${n(xs[0])}, ${n(xs[1])} y ${n(xs[2])}. Escribe cada uno como (x, y).`],
       solution: [pt(P[0][0], P[0][1]), pt(P[1][0], P[1][1]), pts(P)], sample: [pt(P[0][0], P[0][1]), pt(bad[0], bad[1])],
       mistake: slip ? 'arithmetic' : 'coordinates-swapped' };
   } },
@@ -78,6 +93,7 @@ T['found-plot-points'] = [
     const bad = [P[1][1], P[1][0]];
     if (P[1][0] === P[1][1] || P.some((q) => q[0] === bad[0] && q[1] === bad[1])) return null;
     return { text: `Plot the points in the table x: ${xs.map(n).join(', ')}; y: ${ys.map(n).join(', ')}.`,
+      asked: [`A table has x: ${xs.map(n).join(', ')}; y: ${ys.map(n).join(', ')}. Write its three points like (x, y).`, `Una tabla tiene x: ${xs.map(n).join(', ')}; y: ${ys.map(n).join(', ')}. Escribe sus tres puntos como (x, y).`],
       solution: [pt(P[0][0], P[0][1]), pt(P[1][0], P[1][1]), pts(P)], sample: [pt(P[0][0], P[0][1]), pt(bad[0], bad[1])], mistake: 'coordinates-swapped' };
   } },
   { name: 'a game piece (story)', level: 2, topic: 'word', word: true, moves: ['plot'], make(r) {
@@ -96,7 +112,7 @@ T['found-plot-points'] = [
   } },
   { name: 'a fraction on a number line', level: 3, topic: 'number', moves: ['simplify-number', 'plot'], make(r) {
     const q = pick(r, [2, 4]), p = pick(r, [1, 3, 5, 7, 9, 11]) * (r() < 0.6 ? -1 : 1), v = p / q; if (Math.abs(v) > 9 || gcd(p, q) !== 1) return null;
-    return { text: `Plot ${n(p)}/${q} on a number line.`, solution: [`${n(p)}/${q} = ${n(v)}`, `point at ${n(v)}`], sample: [`${n(p)}/${q} = ${n(v)}`, `point at ${n(-v)}`], mistake: 'sign-slip' };
+    return { text: `Plot ${n(p)}/${q} on a number line.`, asked: between(v), solution: [`${n(p)}/${q} = ${n(v)}`, `point at ${n(v)}`], sample: [`${n(p)}/${q} = ${n(v)}`, `point at ${n(-v)}`], mistake: 'sign-slip' };
   } },
   { name: 'a treasure map (story)', level: 3, topic: 'word', word: true, moves: ['plot'], make(r) {
     const a = ri(r, 2, 9), b = ri(r, 2, 9); if (a === b) return null;

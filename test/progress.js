@@ -653,6 +653,21 @@ ok(Object.keys(sx).sort().join() === 'lastMove,lastPrev,recent,skills' && Object
   Hf = ho(mixed, Object.assign({ checkup: CU }, came(3)));
   ok(Hf.short.focus.source === 'flagged' && Hf.short.focus.id === LIN, 'item 3: a flagged skill comes before the check-up\'s Start here');
   ok(ho(P.init(), { checkup: { right: [], credited: [], startHere: [] } }).short.focus === null, 'item 3: a check-up with no Start here and no flag names no skill');
+  // step Q9: the skills the check-up asked and the student missed, on the check-up row: known skills only, each once, never
+  // a done one, never one that is a starting point; with only that list the row is still there
+  {
+    const doneOne = P.step(cat, P.init(), { type: 'mark-done', id: 'found-term-meaning', source: 'diagnostic', today: '2026-11-11' });
+    const C9 = ho(doneOne, { checkup: Object.assign({}, CU, { missed: ['found-integer-add-sub', 'found-gcf', 'found-term-meaning', 'no-such', 'found-integer-add-sub', 'lin-ineq-flip'] }) }).checkup;
+    ok(C9.missed.join() === 'found-integer-add-sub,lin-ineq-flip', `check-up row: missed (${C9.missed})`);
+    const only = ho(P.init(), { checkup: { missed: ['found-integer-add-sub'] } });
+    ok(only.checkup && only.checkup.missed.length === 1 && only.checkup.starting.length === 0 && only.short.focus === null, 'a missed skill alone: the row is there, and the short card names no skill for it');
+    ok(ho(P.init(), { checkup: CU }).checkup.missed.length === 0, 'a check-up with none missed: an empty list');
+    // a starting point one step up from right answers: no need for the teacher, so never the short card's focus; a real one after it is
+    const upS = { id: 'found-gcf', reason: 'above', from: 'found-integer-mult-div' };
+    const Cu = ho(P.init(), { checkup: { right: [], credited: [], startHere: [upS] } });
+    ok(Cu.checkup.starting[0].reason === 'above' && Cu.checkup.starting[0].move === HC.moves['checkup-above'] && Object.values(HC.moves).includes(Cu.checkup.starting[0].move) && Cu.short.focus === null, `"one step up" is on the row with a move, and is not the short card's focus (${JSON.stringify(Cu.short.focus)})`);
+    ok(ho(P.init(), { checkup: { right: [], credited: [], startHere: [upS, { id: 'found-unit-rate', reason: 'missed' }] } }).short.focus.id === 'found-unit-rate', 'a real starting point after it is the focus');
+  }
   // item 4: mistakes that came up twice or more, every skill together
   const rep = (o) => ({ cameUp: o });
   ok(ho(P.init(), rep({ [LIN]: { 'sign-slip': { n: 1, alone: 0 } } })).short.repeats.length === 0, 'item 4: a mistake that came up once is not listed');

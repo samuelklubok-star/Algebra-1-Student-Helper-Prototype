@@ -426,7 +426,7 @@
   //     warmups: [{ skill, mistake, cleared }]                   warm-ups run and whether the spot was fixed after
   //     rapid:   { nodeId: count }                               hint rungs asked less than handoff.rapidHints.seconds after the one before
   //     units:   { skillId: unit }                               each skill's unit (for the prerequisite gap)
-  //     checkup: { right, credited, startHere }                   the quick check-up's row (step N; checkupRow below)
+  //     checkup: { right, credited, startHere, missed }           the quick check-up's row (step N; checkupRow below)
   //     exit:    { id, ok }                                       the exit question's result ("Today's session"; shortCard below)
   //     recheck: [skillId]                                        skills to put on "Recheck on paper another day" whatever their
   //              record says ("Today's session": its target skill, first seen in the app today or not); ids in the
@@ -569,7 +569,7 @@
   //              here as { id, ok }; anything else (no id in the catalog, no true / false) is null.
   //   3 focus    the ONE skill that most needs the teacher, or null: the top flagged row { id, source: 'flagged', flags,
   //              move }, or, when no row is flagged, the check-up's first Start here skill { id, source: 'checkup',
-  //              reason, from, move }
+  //              reason, from, move } (never one that is only a step up from what the student got right, reason 'above')
   //   4 repeats  [{ id, n, alone }]: mistakes that came up short.repeatMistake.times or more this visit, every skill
   //              together, most often first, at most .show of them (repeatsMore counts the rest; an id in .skip never)
   //   5 recheck  the first short.recheck.show ids of `recheck` (recheckMore counts the rest; always shown, "none yet")
@@ -606,8 +606,9 @@
     for (i = 0; i < rows.length && !focus; i++) if (rows[i].resolved && rows[i].resolved.length) focus = { id: rows[i].id, source: 'cleared', flags: rows[i].resolved.slice(), move: null };
     var anyWork = false;
     for (i = 0; i < rows.length; i++) if (rows[i].worked) anyWork = true;
-    if (!focus && checkup && checkup.starting.length && !(S.checkupFocus === 'before-work' && anyWork)) {
-      var st = checkup.starting[0];
+    // (step Q9: a starting point one step up from right answers, reason 'above', is no need for the teacher: no focus)
+    var st = checkup ? checkup.starting.filter(function (x) { return x.reason !== 'above'; })[0] : null;
+    if (!focus && st && !(S.checkupFocus === 'before-work' && anyWork)) {
       focus = { id: st.id, source: 'checkup', reason: st.reason, from: st.from, move: st.move };
     }
     for (i = 0; i < rows.length; i++) for (j = 0; j < rows[i].mistakes.length; j++) {
@@ -627,14 +628,15 @@
       items: 2 + (ex ? 1 : 0) + (focus ? 1 : 0) + (shownRepeats.length ? 1 : 0) };
   }
   // The check-up row (step N): what the quick check-up found, kept neutral (the student shows the card). extra.checkup =
-  // { right: [ids asked and answered right], credited: [ids credited from them], startHere: [{ id, reason }] } (memory
-  // only). -> null, or { checked, credited, starting: [{ id, reason, from, move }], recheck } (from: the chain skill the
+  // { right: [ids asked and answered right], credited: [ids credited from them], startHere: [{ id, reason }], missed: [ids
+  // asked and missed] } (memory only). -> null, or { checked, credited, starting: [{ id, reason, from, move }], missed,
+  // recheck } (missed, step Q9: the ones not done and not a starting point, in the order given; from: the chain skill the
   // reason belongs to, when Start here moved down from it to a prerequisite; else null) where checked and credited keep only
-  // skills still done, `move` is the handoff.moves code ('checkup-new', 'checkup-not-sure', 'checkup-missed', or
+  // skills still done, `move` is the handoff.moves code ('checkup-new', 'checkup-not-sure', 'checkup-above', 'checkup-missed', or
   // 'checkup-missed-under' when a skill under it is also Start here or not done) and recheck lists the check-up's skills
   // among the card's "Recheck on paper another day" (all of them: a check-up credit is checked once).
   function checkupRow(cat, state, C, H, recheck) {
-    if (!C || !(C.right || C.credited || C.startHere)) return null;
+    if (!C || !(C.right || C.credited || C.startHere || C.missed)) return null;
     var M = H.moves || {}, done = function (id) { var r = state.skills[id]; return !!(r && r.done); };
     var starts = (C.startHere || []).filter(function (s) { return s && cat.byId[s.id] && !done(s.id); });
     var startIds = starts.map(function (s) { return s.id; });
@@ -644,9 +646,10 @@
       return out;
     }
     var checked = (C.right || []).filter(done), credited = (C.credited || []).filter(function (id) { return done(id) && !has(checked, id); });
-    return { checked: checked, credited: credited,
+    var missed = (C.missed || []).filter(function (id, i, a) { return cat.byId[id] && a.indexOf(id) === i && !done(id) && !has(startIds, id); });
+    return { checked: checked, credited: credited, missed: missed,
       starting: starts.map(function (s) {
-        var code = s.reason === 'new' ? 'checkup-new' : s.reason === 'not-sure' ? 'checkup-not-sure' : 'checkup-missed';
+        var code = s.reason === 'new' ? 'checkup-new' : s.reason === 'not-sure' ? 'checkup-not-sure' : s.reason === 'above' ? 'checkup-above' : 'checkup-missed';
         if (s.reason === 'missed' && under(s.id).some(function (u) { var c = cat.byId[u]; return has(startIds, u) || (c && c.canFinish && !done(u)); })) code = 'checkup-missed-under';
         return { id: s.id, reason: s.reason, from: s.from && s.from !== s.id ? s.from : null, move: M[code] || M['default'] || null };
       }),

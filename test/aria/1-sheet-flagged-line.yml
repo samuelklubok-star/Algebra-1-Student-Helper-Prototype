@@ -56,4 +56,3 @@
       - img "Picture, no hint yet"
     - paragraph: The picture does not count as help. A hint or an example does, so this problem would not count as solved on your own.
     - button "I’d like a hint"
-    - status

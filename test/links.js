@@ -41,6 +41,9 @@ ok(P('?skill=a,a,b').values.join() === 'a,b', 'parse: the same value once');
 ok(P('?standard=A.REI.3').kind === 'standard' && P('?standard=A.REI.3').values[0] === 'A.REI.3', 'parse: a standard');
 ok(P('?set=lin-1,lin-2').kind === 'set' && P('?set=' + Array(30).fill(0).map((_, i) => 'p' + i).join(',')).values.length === config.maxSet, 'parse: a set, at most maxSet');
 ok(P('?standard=A.REI.3&skill=x&set=y').kind === 'set' && P('?standard=A.REI.3&skill=x').kind === 'skill', 'parse: set, then skill, then standard');
+// step Q13: ?find=, "Find the mistake" on a skill
+ok(JSON.stringify(P('?find=lin-distribute&lang=es')) === JSON.stringify({ kind: 'find', values: ['lin-distribute'] }) && P('?find=a,b,c,d').values.length === config.maxSkills && P('?finds=x') === null, 'parse: find, at most maxSkills skills', P('?find=lin-distribute&lang=es'));
+ok(['set=y', 'p=x%3D1', 'skill=x', 'standard=A.REI.3'].every((q) => P('?find=lin-distribute&' + q).kind === q.split('=')[0]), 'parse: find is the last of the kinds: beside another one, that one opens');
 ok(P('?skill=%E0%A4%A') === null || P('?skill=%E0%A4%A').kind === 'skill', 'parse: a broken escape is no link, never a throw');
 ok(P('?skill=' + 'x'.repeat(5000)).values[0].length <= config.maxChars, 'parse: a very long value is cut');
 ok(P('?myskill=lin-distribute') === null && P('?skills=x') === null, 'parse: only the exact names');
@@ -68,6 +71,9 @@ const mixed = L.resolve({ kind: 'skill', values: ['nope', 'lin-distribute'] }, d
 ok(mixed.unknown.join() === 'nope' && mixed.skills.join() === 'lin-distribute' && mixed.ids.length > 0, 'an unknown skill is listed and left out', mixed);
 const none = L.resolve({ kind: 'skill', values: ['nope'] }, data, config);
 ok(none.ids.length === 0 && none.unknown.join() === 'nope', 'only unknown skills: no problems', none);
+
+const fnd = L.resolve(P('?find=nope,lin-distribute'), data, config);
+ok(fnd.kind === 'find' && fnd.ids.length === 0 && fnd.skills.join() === 'lin-distribute' && fnd.unknown.join() === 'nope', 'resolve: a find link gives its skills and no problem of its own; an unknown one is listed', fnd);
 
 // ---- 5. every standard of the NYS list that a skill carries gives a set; the others give none
 const tagged = {};
@@ -179,6 +185,7 @@ ok(JSON.stringify(Object.keys(L.resolve(P('?skill=lin-distribute'), data, config
 
 // ---- 7c. the link maker's pieces: write() read back, idsFrom(), worksheet(), classCode()
 const W = (o) => L.write(o, config);
+ok(W({ kind: 'find', values: ['lin-distribute', 'lin-distribute'], cls: 'ABCDEF' }) === 'class=ABCDEF&find=lin-distribute' && JSON.stringify(P('?' + W({ kind: 'find', values: ['a', 'b'] }))) === JSON.stringify({ kind: 'find', values: ['a', 'b'] }) && !/teacher/.test(W({ kind: 'find', values: ['lin-distribute'], teacher: 1 })), 'write: a find link, read back; never teacher=1 in it', W({ kind: 'find', values: ['lin-distribute', 'lin-distribute'], cls: 'ABCDEF' }));
 ok(W({ kind: 'skill', values: ['lin-distribute'] }) === 'skill=lin-distribute' && W({ kind: 'standard', values: ['A.REI.3'] }) === 'standard=A.REI.3', 'write: a skill, a standard');
 ok(W({ kind: 'set', values: ['lin-3', 'lin-4', 'lin-3'], cls: 'k7m2qx' }) === 'class=K7M2QX&set=lin-3,lin-4', 'write: a set, each once, the class code first and in capitals');
 ok(W({ kind: 'set', values: ['lin-3'], cls: 'nope' }) === 'set=lin-3' && W({ kind: 'skill', values: [] }) === '' && W({ kind: 'zzz', values: ['x'] }) === '' && W(null) === '', 'write: no class code that is not one, nothing to open is ""');
@@ -231,6 +238,11 @@ ok(LMD.skills.length === skillsWith && LMD.skills.every((s) => s.n === L.resolve
   'maker data: every skill with a link, its count by the rule, its branch named', LMD.skills.length);
 ok(LMD.standards.length === stdWith && LMD.standards.every((s) => s.n === L.resolve({ kind: 'standard', values: [s.code] }, data, config).ids.length && s.n > 0), 'maker data: every standard with a link, its count by the rule', LMD.standards.length);
 ok(LMD.ids.length === D.problems.length && LMD.ids.every((id, i) => id === D.problems[i].id), 'maker data: every problem id a set can name');
+{   // step Q13: which skills have a "Find the mistake" round, by src/find.js itself (the maker and the list offer only those)
+  const FM = require('../src/find.js'), T = require('../src/strings.js'), withRound = LMD.skills.filter((s) => s.find === 1).map((s) => s.id);
+  const truly = LMD.skills.filter((s) => FM.has(s.id, { es: T.es.mistakes })).map((s) => s.id);
+  ok(withRound.length > 60 && withRound.length < LMD.skills.length && withRound.join() === truly.join(), 'maker data: "find" on exactly the skills that have a round', [withRound.length, truly.length]);
+}
 ok(!/"(?:text|story|solution|sample|target)"/.test(JSON.stringify(LMD)), 'maker data: names, codes and ids only (no problem text, story, solution or work)');
 
 // ---- 7e. class pacing (ideas step 5): ?unit=, unitKey(), write() with a unit, the maker's units

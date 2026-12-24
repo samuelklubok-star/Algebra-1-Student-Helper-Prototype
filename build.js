@@ -211,7 +211,7 @@ const coreFeature = (id, seen) => {
   seen = seen || {}; if (seen[id]) return true; seen[id] = true;
   return ((corePage.needs || {})[id] || []).every((n) => coreFeature(n, seen));
 };
-const studentPage = '(function (root) { root.StepCheckStudentPage = ' + JSON.stringify({ core: !!corePage.on, cardcode: coreFeature('cardcode'), pacing: coreFeature('pacing') }) +
+const studentPage = '(function (root) { root.StepCheckStudentPage = ' + JSON.stringify({ core: !!corePage.on, cardcode: coreFeature('cardcode'), pacing: coreFeature('pacing'), find: coreFeature('find') }) +
   '; }(typeof self !== \'undefined\' ? self : this));';
 const teacherTemplate = withFonts('teacher.html');
 const teacher = fill(teacherTemplate, { '/*@@CSS@@*/': css('style.css'), '/*@@TEACHER_CSS@@*/': css('teacher.css'), '/*@@MATHJS_REF@@*/': mathjsRef,

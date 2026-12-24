@@ -368,6 +368,7 @@ The closest two colors of each set (CIEDE2000; about 2 is a just-noticeable diff
 | `--t-rel-md` | `1.15em` |
 | `--t-rel-lg` | `1.3em` |
 | `--t-rel-xl` | `1.6em` |
+| `--t-line-hint` | `clamp(.875rem, (100vw - 8.75rem) / 11.8, .85em)` |
 | `--t-display` | `clamp(2.2rem, 10vw, 3.2rem)` |
 | `--space-1` | `.25rem` |
 | `--space-2` | `.5rem` |
@@ -542,13 +543,16 @@ every control on the main screens and fails on one that does not, and holds the 
 | **Primary** | `.btn--primary` | filled in `--go` with `--on-go` words, a pill, a 3 px `--go-edge` under it | the one thing to do next; one on a screen |
 | **Secondary** | `.btn--ghost` | `--sheet` with a 2 px `--go` edge and `--go-ink` words, a pill | a real action that is not the next one: "See an example", "What's next?", "I'd like a hint" |
 | **Quiet link** | `.btn--quiet` | `--go-ink` words with a 2 px underline at rest, no edge | a small action: "Clear", "+ Add a line", "Not today", "Stop for now" |
-| **Choice** | the group's own class (`.find-choice`, `.rg-choice`, `.ask__choice`, `.ss-sure__btn`, `.dp-opt__face`, `.tab`, `.problem-btn`) | a box with a 1 px `--rule-strong` edge | one of several to pick from |
+| **Choice** | `.choice` in every other way to practice and in the asking steps (`modeChoice`, step R8); elsewhere the group's own class (`.ss-sure__btn`, `.dp-opt__face`, `.tab`, `.problem-btn`) | a box with a 1 px `--rule-strong` edge | one of several to pick from |
 | | the check-up card's three answers (`.qc-choice`) | the same box, larger: a 2 px edge and a hard `--edge` under it, a mark on a `--go-soft` disc, the words over a quiet line, a chevron; all three drawn the same | "I can do this", "Not sure", "New to me" |
 | **Disclosure** | `summary`, `.keys-show` | `--go-ink` bold words and a triangle that turns | opens more of the page in place |
 
 - **One selected style** for a choice: a 2 px `--go` edge on the `--go-soft` fill, bold, with its tick where the group
-  has one. **One "tried" style**: a dashed edge on the quiet `--neutral-soft` fill with softer words, always with its
-  word. A right answer shown back: the green edge and fill.
+  has one. **One "tried" style** (`.is-tried`): a dashed edge on the quiet `--neutral-soft` fill with softer words, the
+  `aside` icon (a ring with a bar) and "Not this one". It is calm on purpose: never red, and never amber, which asks the
+  student to look again. **One "right" style** (`.is-right`): a 2 px green edge on the green fill, the tick and its
+  words ("this one matches", "Your answer", "Answer"). A pick that can change ("Which move comes first?") is a radio with
+  its own round mark, drawn from the tokens in both themes.
 - **States.** Hover: the filled button steps to `--go-ink`; the outlined and quiet ones take the `--go-soft` fill.
   Pressed: every button darkens by one clear step, and the filled one sinks 2 px onto its edge when motion is allowed.
   Touch: a `--go-soft` tap highlight. Focus: the page's 3 px `--focus` ring. Disabled: faded to 55% with a not-allowed
@@ -559,11 +563,12 @@ every control on the main screens and fails on one that does not, and holds the 
   session", a helper's own action, the "Quick review" card's start) is drawn outlined, with the same words, place and
   job, and is filled again when Check goes (`checkLook` in `src/app.js` outlines the others; it never touches Check).
   At the opening (below) Check is not on the page yet, so the "You are here" card's Start is the filled button.
+- **One middle line.** The controls of one row share one middle line, whatever their heights: "+ Add a line" with
+  "Math keys" and "More", Check my work with "What's next?" and "See an example" (outlined or underlined).
 - **After a solve, Next takes Check's place.** While the work is solved (the verdict is "checks out" and no line has
   changed since), Check is away (`#work.is-solved`: there is nothing to check) and the filled "Next problem" (in a
-  session, its "Next") is the first button of the check row, where Check was, with the focus (`checkRowNext`). The
-  finished problem's end note follows the check row, on screen and in the page's order (step R3). A changed line
-  brings Check back and takes Next away.
+  session, its "Next") has the focus, directly under the solved band (steps R5 and Q2). The whole check row and the sheet's
+  tools are away too. A changed line brings them back and takes Next away.
 - **Check is away** also while another step has the sheet (the warm-up, "Find the mistake", "Which move", "Like terms
   practice", a session step with no sheet, a Regents multiple-choice question): then that step's button is the filled
   one. The start button of "Today's session" is filled only when neither Check nor another filled button is on the tab.
@@ -745,8 +750,17 @@ Rules of the coach's ladder:
   one is practice. The next ones can count." (also: help was used; a later try on a problem a guess can answer).
   "On your own" is said at most twice in the band.
 - **The one filled Next is directly under the band** (the existing button, moved: the session's Next in a session,
-  "Next problem" in free practice). While it is on the page the session bar shows no Next of its own. On a phone it
-  stays pinned to the window's bottom while its own place is below the window, as Check does (`pinReach`).
+  "Next problem" in free practice, "Finish today's session" on the last question). It has the focus after the student's
+  own Check, by mouse and by keyboard (step Q2). While it is on the page the session bar shows no Next of its own. On a
+  phone it stays pinned to the window's bottom while its own place is below the window, as Check does (`pinReach`); on a
+  wider screen its row does so under a finished skill's block: square corners and a line on top while it is pinned.
+- **One success, one next press** (step Q2). Under Next is the picture of what was found, then one closed box, "More
+  for this problem" (`.more-fold`: a native `<details>` under a 1 px rule, its name a 44 px line in `--go-ink` with a small triangle): the naming, the
+  explaining and "What you just practiced", side by side when there is room. Nothing else is offered under a finished
+  problem. It opens by itself only when explaining a step is all the skill still needs, with one bold line that says so.
+- **The tools step aside.** While the work is finished and not changed, "+ Add a line", "Math keys", "What's next?",
+  "See an example" and the check row are not drawn. The first key in a line brings them back under the lines; the line
+  being typed does not move.
 - **Where the page lands** after the Check that solves (`solvedLanding`), by the page's own arithmetic, never scroll
   anchoring: the band's top and the whole Next inside the window; with a finished skill, the band's top and the
   block's head. Checked at 1366x768 and 390x844, in a session too.
@@ -762,7 +776,7 @@ Rules of the coach's ladder:
   the heading. No reward comes sooner than the done rule allows: a first visit sees pips, not this block.
 - **The save code's box** is the one look of a save code: its name, the code on a line of its own in a 1 px box
   (it breaks only after a dash, never inside a group) with "Copy code" beside it, then what to do with it.
-- **Under Next the end note's two columns balance** (no forced break), so no column holds one line over a blank.
+- **Under Next the end note holds one thing,** the picture (step Q2; the naming and the explaining were its second column).
   "See what you found" is laid out for the column it gets, at the page's text size (chips 28 px tall, 15 px labels).
 - **The session's closing screen**: a real heading with the larger tick, the ONE closing sentence of
   `src/session.js` `closing()` right under it (unchanged), "What you just practiced" with the session's skill as a
@@ -801,8 +815,12 @@ covers the top, so the browser's own scrolling stops under it; `topCover()` and 
 page's own arithmetic.
 
 **The check-up's card** (`renderQuick`): two lines, the trail, then one card. The two lines are there on every screen (the
-check-up's name as a small label, and under it the first card's welcome, "Thanks. On to the next one.", or "Take your
-time."), so the card never moves up or down. Left, the skill's sentence at reading size as support
+check-up's name as a small label, and under it the first card's welcome, a short line on what came before, or "Take your
+time."), so the card never moves up or down. The line (`qcLine`, step Q9) never says how an answer went: "Got it. Next
+one." after a typed answer, "Got it. This one helps find your start." on a question with no card before it, and on a new
+topic the topic's name in the label's place with "Got it. We try a little of each topic." It is one line at 390 px, two at 320 px, as the welcome is.
+An answer that can't be read gets the amber field: a 2 px `--warn` edge with `aria-invalid`, and the note as a field
+error; typing clears the edge. Left, the skill's sentence at reading size as support
 and the example, large, in a quiet box that hugs it. Right, "Can you do this?" as the heading
 and three equal answers; on a phone, or with large text, the right side goes under the left. No answer is filled or
 tinted apart from the others, so none looks like the right one. A figure is laid out for its column, at most 40% of the
@@ -837,7 +855,7 @@ question's one line, a change of pace) is at the top of the sheet (`#ss-notes`).
 phone pins the button, a wider screen the whole check row. After a slip the flagged line, its note with the hint button
 and Check are between the bar and the pinned Check (`noteBetween`), the line before still beside it when it fits, and
 the page holds the line's place itself while the note grows (`overflow-anchor: none`). No landing leaves a control, a
-line of work or a line of words cut by the bar or by the pinned Check (`landClean`: up to 90 px, the least that clears
+line of work or a line of words cut by the bar or by the pinned Check (`landClean`: up to 125 px, the least that clears
 both edges). A new step lands with its card
 right under the bar (`ssLand`). "Card for your teacher" waits for the closing screen.
 
@@ -852,13 +870,22 @@ a Check of their own (`quietStart`): the note at the top and the line's "Done fo
 beside a line that is on the page (`marginRow`): while "What is it asking?" or a warm-up holds the sheet back there is
 none. On the sheet a plain note's words start where the problem's and the lines' do; the amber card keeps its width.
 
+**After "Done for today"** (step Q6) the box is the same strip with other words: a tick and "You finished today's session.
+Come back tomorrow for the next one." in ink (`.ss-note--done`), and one outlined "Do one more session"; no stops, no
+pips, no "Not today". The sheet under it is clean: another problem of the skill, nothing on its lines, Check my work
+filled. The page is at its top and the focus is on that sentence. The skill tree's strip says the same, the
+sentence before its button, which is outlined too. The next day the session is offered as usual.
+
 **The last question** has one line before it ("Try this one without hints first. They come back after you check.") and no
 rule of the sheet under it. Until its first Check, Check my work is at its own place under "How sure are you about this
-answer?", never pinned over the three picks (`#work.is-exit-open`); the way to help beside it is "I'd like hints". Once the
+answer?", never pinned over the three picks (`#work.is-exit-open`); the way to help beside it is "I'd like hints". The three
+picks are up to the student: Check never asks for one (step Q6). Once the
 work checks out the green band says what happened ("You solved it on your first check.", "You fixed it.", "You solved it.")
 and "Finish today's session" is right under the band, where Next always is.
 
-**The lesson** (`ssDrawLearn`): "The idea" and "An example" are headings over their parts. When the idea talks about a
+**The lesson** (`ssDrawLearn`): the skill's name first, in the same type as on the "You are here" card (`.ss-learn__skill`,
+step Q6: the bar says only "Learn the idea"), and under it the class's line when a teacher's unit link steers the session.
+"The idea" and "An example" are headings over their parts. When the idea talks about a
 picture the skill has (`IDEA_WORDS`, `data/skill-visuals.json`: the number line, the balance) that picture is drawn:
 in the example when it draws the example, else beside the idea, of another worked example's line that gives nothing
 away about any problem of the session (`ssIdeaPicture`, the same leak guard as every picture). A lesson's number line
@@ -869,6 +896,106 @@ away about any problem of the session (`ssIdeaPicture`, the same leak guard as e
 every text size. Its second half (`E2E_ONLY=shipped` by itself) has no opt-out at all: the page as a student gets it, the
 asking steps on, from the opening card to the closing screen in both languages, with every stop looked at for things that
 lie over or cut one another. Take pictures of these screens the same way.
+
+### The other ways to practice (step R8)
+
+Find the mistake, "Which move comes first?", Regents practice, My own problem, Like terms practice, and a word problem's
+asking steps are one frame. What sets each apart is its words, never its boxes.
+
+**The place.** Each takes the practice sheet's place: the same left edge and the same width at every size (854 px beside
+the right column on a laptop, edge to edge on a phone), so nothing jumps when a student goes from one to another or
+back to the sheet. "You are here" stays in the right column; on a narrower page it is over the card. So does the picker,
+as one quiet line.
+
+**"Pick something else"** (step Q12). While a way is on, the picker is one line of quiet words with a small triangle, no
+frame and no card of its own: at the top of the right column, level with the way's label, or right over the card on a
+narrower page. Starting a way, a round or a problem of it folds it there. One press brings back every pill at once (both
+folds), the picker's card is drawn around the line, and the line and the focus stay where they were. It is not folded
+while the way has nothing to work on yet. In the open picker "Other ways to practice" is a quiet line too, so the pills
+are the only things with a frame.
+When the work itself goes on the sheet (My own problem, Regents shown work, a mixed problem, "On your own"), the card
+and the sheet under it are joined into one. `modePlace()` moves the card there and sets `data-way` on `#view-practice`;
+the style rules hang on that.
+
+**The parts**, in this order (`src/app.js`, "one frame for the other ways to practice"):
+
+| Part | Function | Drawn as |
+|---|---|---|
+| The label and the title | `modeHead` | the way's name, small, in capitals (`.mode__name`); one title (`.mode__title`, 22 px), with a small control or the set's trail at its end. `links`: small quiet links at the end of the name's own row ("Skip this problem", "Back to the sort", "Change the problem"), so the head is as tall with them as without |
+| The problem | `.mode__problem` | one size and face, as on the sheet; a story in the body face |
+| The step | `.mode__step` | what to do now, bold |
+| The choices | `modeChoice` | the one choice list ("Buttons", above) |
+| A word of feedback | `modeNote` | a tinted box with an icon: green and the tick for yes, the amber mark when it asks to look again, the bulb for a hint, plain for a note |
+| The student's own words | `modeYours` | "Your words:" and what was typed |
+| The actions | `modeActs` | one row: the filled button first, then outlined ones, then quiet links |
+
+What was said about a pick stands over the choices, right under the question, in every way. In Find the mistake, words
+about the line just tapped stand right under the question; words about a step that is done ("Yes: line 2.") stand over the
+next question, so nobody reads them as its answer. A pick says "Yes" (`choice-yes`) or
+"Not this one" (`choice-tried`), and nothing else. No radio circle is drawn: in the sort the radio covers its choice unseen,
+so the keys work as in any radio group. A student's lines look the same in Find the mistake and in Like terms' Watch
+(`.find-line`).
+
+**What is done steps back.** In Find the mistake the right choice alone stays after the pick, then goes into its line; the
+math keys wait behind "Math keys"; on a phone the thanks and "Your words" are away while the line is fixed, and in a window
+under 40rem tall the lines after the slip too. On My own problem the form is one link, "Change the problem", once a problem
+is on the sheet (`#own-box[data-form="away"]`). A sort's equation is as tall as what it holds (`--item-h`).
+
+**An end says what was done.** The sort ends with "You sorted all 10 equations", a mixed set with how many were solved, a
+Regents set with the credits, first. Words of praise are only for what the student did.
+Every one of them starts at one left edge, the sheet's own text edge (`--text-edge`; 16 px on a phone). A word problem's
+label ("Word problem") is over its story.
+
+**One filled button.** None while there are equal answers to pick from; then the way on. In the sort that is "Next
+equation" under the words about the pick ("Finish the sort" after the tenth); it is outlined while the pick is "Not this
+one", because another pick is worth a try. The session's start button is
+outlined while another way has the tab. On My own problem the sheet, its tools and Check my work are not on the page until
+a problem is in use (`ownNoSheet()`), so there is one box to type in and "Use this problem" is the
+filled one.
+
+**A list that starts short.** Find the mistake's skills are a list of six at most (`find.listFirst`), the best ones first:
+a teacher's link, then what was practiced this visit, then the skills being worked on, ready for a refresh, and done.
+"More skills" opens the rest by region, with the tree's own search over them from `find.searchFrom` skills on.
+
+**Where the page lands** (`modeLand`, `modeLandFit`, `wayLand`): opening a way brings its card to the top of the window (under "Pick
+something else" where that line is over it) and puts the focus on its title; the page is as tall as it takes for a short card. After a pick
+the page moves only as far as it takes to show the feedback and the way on, by its own arithmetic. `modeLandFit(firsts, lasts, { next })`
+takes the first pair that fits: the title with the last button, else the problem, else the line before the slip, else the
+slip line, and at last the step with its main button. When the work opens on
+the sheet (`sheetLand`), the problem, the empty line and Check my work are in the window. At a slip the line before stays
+over the flagged one. No landing cuts the top bar, a line of words or a control at the window's edge or under a pinned
+row (`landClean`): it may move the page up to 200 px further for that, never so far that the step or its button leaves
+the window. A thing with no frame of its own (a line of the work, a quiet button) is cut only when its words are. On a
+phone the box for a few words is two rows tall and grows with them, which leaves room for the line it asks about.
+
+**A long line stays in its box.** A line of a student's work, on the sheet and in "As written" / "Fixed", breaks inside a
+run of math before it runs over the edge, also in projector view. The grey words of an empty line on a phone get smaller
+before they lose a digit, and end with "…" on the smallest.
+
+**One press answers one step** (`modeTurn`). What a press opens often has something else to press at the same place, so
+for `diagnostic.quick.pressGuardMs` nothing on the page takes the pointer, the footer's folds and the text boxes neither
+(`.is-turning` on `<html>`), and no choice looks pointed at until the pointer moves (`.is-still`). On a Regents set this matters: the first pick is the one that counts. Keys are
+never held back.
+
+**Regents practice** has two things of its own. The line about the calculator is in "You are here", beside the set. On
+shown work, "How this would earn credit" and "Next question" are one block (`rgWayPlace`): right under the green band
+after a solve (on a phone "Next question" then stays at the window's bottom, as "Next problem" does), else under Check my
+work and its helpers at every width (step Q12), never in the coach's card. "Next question" is outlined until the work
+would earn every credit, then filled. The formula sheet is the last thing of the work's card, as wide as the work: one
+outlined button, closed at the start of a set, then as the student leaves it. "Like the real day" puts "Hand in" in Check's place, in the pinned row, and starts with the sheet open. That view
+makes the whole card larger by scaling the type tokens, so nothing in it keeps the old size.
+
+**The projector view** (Find the mistake, with the teacher view on) is read from the back of a room. What is left is the
+problem, the lines, the question, the choices and the words about a tap, over the whole width; the bar, the footer, the
+picker, the folds, the save box, the card button, the way's name and Read aloud are away, and a small "Leave projector
+view" is in the corner. One size drives it, `--pj`: 2rem at least, more on a larger screen (2.6% of the width, 4.6% of
+the height, the smaller of the two). `E2E_ONLY=small` measures it.
+
+`test/e2e.js` `E2E_ONLY=frame` walks every way with no opt-out at 1366x768, 390x844, 768 px and 320 px (Spanish, letters 8%
+wider), eight "Find the mistake" problems with long lines and choices to their end, and the pictures of Like terms practice
+with Extra large text, and holds all of this. `E2E_ONLY=frame-press` reads the page right after each press, also at 320x568
+and with Extra large text: what the step is about is in the window with its button, the page says only what was done, and
+the second of two presses 120 or 300 ms apart reaches nothing.
 
 ### The skill tree tab (step R7)
 
@@ -919,7 +1046,9 @@ app`, in rem), so larger text gets fewer columns.
   word), **from the first solve that counts the same pips and "1 of 3 on your own" as Practice's card**, at most one
   flag and one mark. Open skills stand out: a solid violet edge and an arrow in a violet disc (never a padlock); done is
   green with a tick; locked is grey and dashed; a locked skill one step away is dashed violet and says "1 skill to go";
-  where the student is, pink. The check-up's other starting points are open skills with a violet tag.
+  where the student is, pink. The check-up's other starting points are open skills with a violet tag; a skill the
+  check-up asked and the student missed says "Worth practicing" with a sprout (`.tree-node__gap`, step Q9), in the quiet
+  ink, never amber: it is not a mistake to look at.
 - **A region** is one column on a phone, two from 36rem, three from 75rem (where they stay wide enough with the drawer
   beside them), and **the columns stay when the drawer opens**. A region where nothing can be practiced yet says what
   opens it, with a link to a skill to work on now ("Opens after 4 skills. Start with: ...").
@@ -951,9 +1080,8 @@ app`, in rem), so larger text gets fewer columns.
 - **The sheet** is white (`--sheet`) on the lavender desk, with an `--edge` border, 22 px corners and `--shadow-1`;
   on a phone it runs edge to edge with an edge line above and below. Practice's composition is "The practice sheet"
   above.
-  Find the mistake's lines, the check-up's card, a session step with no sheet, the Quick review, Regents practice and
-  the skill tree's chart are sheets too. On a phone Find the mistake and Regents practice start their words at the same
-  16 px (step R6; their frame on a wide screen waits for step R8).
+  The other ways to practice, the check-up's card, a session step with no sheet, the Quick review and the skill tree's
+  chart are sheets too.
 - **Asides** inside a sheet (the worked example, "How sure are you?", the lost-line panel, the drawer's state, the
   unlock check, a picture card's frame): no fill, a 1 to 3 px rule on the left (`--rule-strong`, the go violet, the
   amber of "look again", the green or the pink, by meaning).
@@ -1045,7 +1173,7 @@ math, with "?" where a value would be worked out.
 **Icons by role** (step R2; `StepCheckIcons.role(name)`): what a control or a mark does decides its icon, so one job
 never gets two drawings: go on → `next`; go back → `back`; add → `plus`; stop for now → `pause`; follows → `check`;
 look again → `look`; read aloud → `read-aloud` (reading → `stop`); a hint → `hint`; an example → `example`; "What's
-next?" → `compass`; "Math keys" → `keys`; pick from a list → `list`; Display → `settings`; "I can do this" → `check`;
+next?" → `compass`; a choice that was tried → `aside`; "Math keys" → `keys`; pick from a list → `list`; Display → `settings`; "I can do this" → `check`;
 "Not sure" → `wave`; "New to me" → `sprout`; a save code → `key`; the end of a trail → `flag`; locked → `lock`; you are here → `pin`. A control with no role in the
 table has no icon (Check my work, a plain choice). **"Look again" is a mark, not a search glass:** the glass with its
 dot in white on an amber disc (`--mark`), in the line's gutter and beside the verdict, always with its words and the
@@ -1101,7 +1229,8 @@ question once its reason or words count, as the tree counts them):
 - With help (the tree's own notion: `solveHelp()` in `src/app.js`, the done rule's `progress.done.help` list): the gentler
   version (`.cele--soft`): a smaller sunny badge that only fades in, the check fades in, no passing sparkle, and the line
   "You got there with some help. That counts as practice." (`cele-help`), or, when the only help was line 1 done for her,
-  "You finished the steps after line 1 on your own." (`cele-given`). Never a penalty and never a sad tone.
+  "You finished the rest on your own." (`cele-given`; the sentence beside the pips says that line 1 was done, once). Never
+  a penalty and never a sad tone.
 - At most `celebrate.solveMs` (600 ms, the `--dur-solve` token). It never moves focus and never blocks typing. The same
   finished work checked again gets nothing (a hash of the problem and the lines, memory only); different finished work
   on the same problem is a new solve.

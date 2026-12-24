@@ -40,6 +40,9 @@
     // drawn at the first of these sizes (times the normal one) that fits, never under `lineMinPx` (a phone zooms the page
     // into a smaller box); what still does not fit fades out at the edge.
     sheet: { copyLine: true, putBackMs: 10000, lineScale: [1, 0.9, 0.8], lineMinPx: 16 },
+    // step Q2: "More for this problem", the closed box under a finished problem's Next (src/app.js moreRender). Naming the
+    // skills and explaining a step are in it from `minLines` lines of finished work up: a one-line solve offers neither.
+    more: { minLines: 2 },
     // K18: "Try a different problem" shows after this many flagged Checks on the same spot (and at every ladder's end)
     // Step Q7: `keepAfterEdit`: the hints and the picture on screen stay, read only, while the work is edited after a
     // Check, under "Help from your last check", until the next Check (the verdict and every line's mark still go at the
@@ -53,9 +56,10 @@
     picker: { poolFirst: 4 },
     grid: { askAgainMs: 600 },
     // the math keyboard: the keys a phone shows first (the rest behind "More keys"); wider than `phoneMaxPx`, every key shows
-    // `checkupFirst`: the fewer keys the check-up's final-answer box shows first at every width (the rest behind "More keys")
+    // `checkupFirst`: the fewer keys the check-up's final-answer box shows first at every width (the rest behind "More keys");
+    // `checkupIneq` (step Q9): the ones it adds on an inequality question, all four signs, so none points at the answer
     // `strip` (step Q8): the one row of keys over a touch screen's keyboard while a line has the focus, Check at its end
-    keyboard: { phoneMaxPx: 640, first: ['x', 'x²', '−', '+', '(', ')', '/', '=', '≤', '≥'], checkupFirst: ['x', '−', '/'], strip: ['x', 'x²', '(', ')', '−', '+', '=', '/'] },
+    keyboard: { phoneMaxPx: 640, first: ['x', 'x²', '−', '+', '(', ')', '/', '=', '≤', '≥'], checkupFirst: ['x', '−', '/'], checkupIneq: ['<', '>', '≤', '≥'], strip: ['x', 'x²', '(', ')', '−', '+', '=', '/'] },
     // the AI coach (src/app.js): a hint longer than `hintMaxChars` characters is dropped before the leak guard and the
     // built-in hint shows (scripts/coach-eval-score.js reads the same number); an AI worked example keeps at most
     // `exampleMaxSteps` steps; a student's own words are cut at `ownWordsMaxChars` before they are sent, and the AI's
@@ -76,9 +80,10 @@
     // the example in the answer box of the check-up, the unlock check and the "Quick review" ("Like x = 2.5"), ONE per
     // question shape ({v} is the question's letter). It is chosen by the shape alone, never by the answer, so it can
     // never hint at the answer by changing; each is a value no question in the bank or the check-up items has as its
-    // finished answer (a decimal where a number is shown: test/steps.js checks every question). A shape not listed says
+    // finished answer (a decimal where a number is shown: test/steps.js checks every question; `int`, step Q9: a whole
+    // number on a question of whole numbers alone, "Simplify −5 − 6", whose answer is always one). A shape not listed says
     // "Your final answer" instead.
-    answerLike: { eq: '{v} = 2.5', two: '{v} = 0.5, {v} = −1.5', ineq: '{v} > 1.5', compound: '−0.5 < {v} ≤ 2.5', num: '2.75',
+    answerLike: { eq: '{v} = 2.5', two: '{v} = 0.5, {v} = −1.5', ineq: '{v} > 1.5', compound: '−0.5 < {v} ≤ 2.5', num: '2.75', int: '40',
       expr: '5{v} − 3', factor: '(2{v} + 1)({v} + 7)', point: '(1.5, −2.5)', system: '{v1} = 1.5, {v2} = 2.5' },
     // "Which move comes first?" (Algebra 1 plan, part 2, item 2; src/which.js): the sort takes the first `sortItems` of
     // data/which-move.json; below `passSort` picks that work, one kind line suggests another look (never a block); the
@@ -105,7 +110,10 @@
       genericMoves: ['undo-add-sub', 'undo-mult-div', 'add-signed', 'multiply-signed', 'simplify-number'],
       notHome: ['found-term-meaning'] },
     which: { sortItems: 10, mixedItems: 4, passSort: 9, unlockAfter: ['lin-combine-first', 'lin-vars-both-sides'],
-      mixedSkills: ['lin-combine-first', 'lin-vars-both-sides', 'lin-distribute'], askMoveBeforeLine1: true },
+      mixedSkills: ['lin-combine-first', 'lin-vars-both-sides', 'lin-distribute'], askMoveBeforeLine1: true,
+      // the two-option reason question is asked only after a pick with one of these verdicts (step Q13: after the recommended
+      // move too it made 29 presses before any solving); [] never asks, ['recommended', 'legal', 'none'] asks every time
+      reasonAfter: ['legal', 'none'] },
     // Data lists (Part 4, item 13; the math engine reads this section, src/engine.js readData / checkData):
     //  - strength: how strong an association is, judged from r: |r| at least `strong` is strong, at least `weak` is
     //    moderate, at least `none` is weak, below `none` there is no association (direction is always judged; strength
@@ -192,6 +200,10 @@
       minLines: 2, tapsBeforeMark: 2, choices: 3, pickTries: 2, sayMinWords: 1, fixTries: 2,
       // the page fills the topic's list of skills a few at a time (each needs the engine): this many skills per turn
       listBatch: 8,
+      // (step Q13) the list opens with the first `listFirst` skills (src/find.js order), the rest behind "More skills", with
+      // the tree's skill search over them when there are at least `searchFrom`; before anything is practiced the page names
+      // one open skill to start with and up to `nameNext` more that have a student's work to look at
+      listFirst: 6, searchFrom: 6, nameNext: 3,
       offer: { statuses: ['working', 'done', 'refresh'], solves: 1 },
       skipKinds: ['classify', 'data-association', 'interpret', 'graph-choose', 'graph-compare'],
       // (Step Q3: combine-numbers, "Got a different total for the plain numbers on one side", is a wide label too: it
@@ -322,8 +334,9 @@
     //  - plainFirst (step Q1): the practice problems without a story come before the ones with one, and a new skill's
     //    "Finish" problem is a plain one when the skill has one (a story asks for its equation first). false: by level only.
     //  - exit, "One more on your own": the question is decided on its first Check.
-    //      ask: 'once' = Check is never switched off; a first press with no "How sure are you?" pick asks once and
-    //        checks nothing; the next press checks anyway. 'required' = no check until she picks; 'optional' = never asks.
+    //      ask: 'optional' (step Q6) = "How sure are you?" stands by Check and the first Check counts with it blank.
+    //        'once' = a first press with no pick asks once and checks nothing; the next press checks anyway.
+    //        'required' = no check until she picks.
     //      unfinishedTries: a first Check that finds every line right but the problem not finished says so once and is
     //        not the deciding Check (as in the check-up; 0 makes the very first Check decide whatever it finds).
     //        A line the engine cannot read never decides (as in the check-up).
@@ -351,6 +364,9 @@
     //    the right one is shown with an "Answer" tag and the student goes on. A miss is never help. A problem with no
     //    three safe choices skips the pick.
     //  - findLine: "Find: …", the confirmed goal over the work box.
+    //  - step Q6: ownWords.skipBoth, one press of Skip opens the work (false: it goes on to the pick, as before);
+    //    whenGiven false, no asking at all on a problem whose line 1 is done for the student ("Today's session": the
+    //    problem is set up already, and the step's note names lines that would wait under the two steps).
     //  - proof: in the quick check-up (and its region checks) a typed question marks the skill known only when the answer
     //    is right and at least `minSteps` lines of the student's own the engine accepts come before it (a copy of the
     //    question, or the answer twice, is not a step), unless the question's worked solution has one line. A right answer
@@ -370,8 +386,8 @@
     //    itself, as before step-asking). ['checkup', 'word'] and proof.on true bring them back.
     asking: { on: true, where: ['word'], skipKinds: ['interpret', 'classify'],
       checkupPlain: ['expr', 'statement'], checkupPlainSteps: false,
-      ownWords: { on: true, minChars: 3, maxChars: 200 },
-      pick: { on: true, tries: 2 },
+      ownWords: { on: true, minChars: 3, maxChars: 200, skipBoth: true },
+      pick: { on: true, tries: 2 }, whenGiven: false,
       findLine: { on: true },
       proof: { on: false, minSteps: 1 } },
     // Teacher links (build step 5, src/links.js): ?skill=, ?standard= or ?set= in the address opens a short set of problems.
@@ -430,7 +446,7 @@
       levels: { practice: [1, 2, 2, 3], exit: 2, mixed: 2 },
       finish: { minLines: 2 },
       plainFirst: true,
-      exit: { ask: 'once', unfinishedTries: 1, guessable: 'last',
+      exit: { ask: 'optional', unfinishedTries: 1, guessable: 'last',
         hide: ['hint', 'example', 'whats-next', 'whats-next-idle', 'explore', 'picture-cards', 'coach', 'find'],
         keep: ['glossary', 'read-aloud'] },
       confidence: ['very', 'kind', 'not-very'],

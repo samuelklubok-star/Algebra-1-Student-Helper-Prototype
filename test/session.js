@@ -9,7 +9,7 @@
  *    line (at most 5 names, no timer), the seed, config overrides;
  *  - the flow: a scripted student through a whole session; the hide list on until the exit question's first Check and
  *    off after; the first Check decides (a later one never changes it); "How sure are you about this answer?" before
- *    Check; "Not sure yet"; Stop then Keep going at every step, never a finished problem again;
+ *    Check; "I'd like hints" (the skip); Stop then Keep going at every step, never a finished problem again;
  *  - the closing sentence keys on every combination of confidence and result; never a count of right answers;
  *  - the teacher summary, the hand-off card's exit slot (src/progress.js handoff()) and the tutor-only line;
  *  - the quest counts;
@@ -50,6 +50,8 @@ ok(R && R.review === 2 && R.practice === 4 && R.interleave === 1, 'session confi
 ok(same(R.steps, ['review', 'learn', 'practice', 'mixed', 'exit']), 'session config: the steps order');
 ok(R.line.max === 5 && same(R.confidence, ['very', 'kind', 'not-very']), 'session config: a 5-step line and three confidence picks');
 ok(SS.config === R, 'the module reads the session section of src/steps-config.js');
+// step Q6, changed on purpose (it was 'once'): Check with "how sure" blank is a Check
+ok(R.exit.ask === 'optional', 'session config: "how sure" is asked beside Check and never holds it back');
 
 // ---------------------------------------------------------------- 1. where to start
 {
@@ -327,11 +329,16 @@ function toExit(plan, opts) {
   // the hide list is on until the first Check
   ok(v.step === 'exit' && same(v.hide, HIDE) && same(v.keep, ['glossary', 'read-aloud']), 'view: until the first Check the help is hidden; the glossary and read aloud stay');
   ok(!v.hide.includes('glossary') && !v.hide.includes('read-aloud'), 'view: reading help is never on the hide list');
-  ok(v.exit && v.exit.decided === false && v.exit.ok === null && v.exit.confidence === null && v.exit.canPick && v.exit.canSkip && v.exit.checkNow === false && v.canNext === false, 'view: the exit question waits for "How sure are you?" and a Check');
+  ok(v.exit && v.exit.decided === false && v.exit.ok === null && v.exit.confidence === null && v.exit.canPick && v.exit.canSkip && v.exit.checkNow === true && v.canNext === false, 'view: the exit question waits for a Check; "How sure are you?" does not hold it back (step Q6)');
   ok(same(v.exit.choices.map((c) => c.level), ['very', 'kind', 'not-very']) && same(v.exit.choices.map((c) => c.key), ['ss-sure-very', 'ss-sure-kind', 'ss-sure-not-very']), 'view: the three confidence picks');
-  ok(same(SS.step(atExit, { type: 'next' }).state, atExit), 'flow: no way past the exit question before it is decided (Check, or "Not sure yet")');
-  // confidence before Check: a press with no pick asks once and checks nothing
+  ok(same(SS.step(atExit, { type: 'next' }).state, atExit), 'flow: no way past the exit question before it is decided (Check, or "I\'d like hints")');
+  // step Q6, changed on purpose: the first Check counts with "how sure" blank
   r = SS.step(atExit, { type: 'exit-press' });
+  ok(same(r.effects, [{ type: 'check' }]) && r.state.exit.asked === false && r.state.exit.confidence === null, 'exit: Check with no pick checks at once');
+  // (ask: 'once', the older setting) a press with no pick asks once and checks nothing
+  const onceExit = toExit(SS.plan(FULL, { config: { exit: { ask: 'once' } } })).state;
+  ok(SS.view(onceExit).exit.checkNow === false, 'config: ask "once" -> Check waits for a pick or for the question');
+  r = SS.step(onceExit, { type: 'exit-press' });
   ok(same(r.effects, [{ type: 'ask-confidence', key: 'ss-sure-first' }]) && r.state.exit.decided === false && SS.view(r.state).exit.asked === true && SS.view(r.state).exit.checkNow === true && same(SS.view(r.state).hide, HIDE), 'exit: Check with no pick asks "How sure are you?" once, and nothing is checked');
   ok(same(SS.step(r.state, { type: 'exit-press' }).effects, [{ type: 'check' }]), 'exit: the next press checks anyway (she is never held)');
   r = SS.step(atExit, { type: 'confidence', level: 'kind' });
@@ -357,13 +364,14 @@ function toExit(plan, opts) {
   v = SS.view(r.state);
   ok(v.hide.length === 0 && v.exit.decided === true && v.exit.ok === false && v.exit.canPick === false && v.exit.canSkip === false && v.canNext === true && v.problem.finished === false, 'view: after the first Check the hide list is off and the usual feedback returns');
   const decided = r.state;
-  // a later Check never changes it, nor a later pick, nor "Not sure yet"
+  // a later Check never changes it, nor a later pick, nor "I'd like hints"
   r = SS.step(decided, { type: 'exit-checked', ok: true, verdict: 'right' });
   ok(r.state.exit.ok === false && r.state.exit.decided === true && r.state.exit.fixed === true && r.effects.length === 0, 'exit: a later Check never changes the result (she fixed it: kept apart)');
   ok(SS.teacherSummary(r.state).exit.ok === false && SS.closing(r.state).exit === 'not-yet' && SS.view(r.state).exit.ok === false && SS.view(r.state).problem.finished === true, 'exit: the result stays as first checked everywhere');
   ok(SS.step(decided, { type: 'problem-done', key: plan.exit.key, alone: false }).state.exit.ok === false, 'exit: solving it afterwards never changes the result');
   ok(SS.step(decided, { type: 'confidence', level: 'very' }).state.exit.confidence === 'not-very', 'exit: the pick is fixed once checked');
-  ok(same(SS.step(decided, { type: 'exit-skip' }).state, decided) && same(SS.step(decided, { type: 'exit-press' }).state, decided), 'exit: "Not sure yet" and the confidence ask are over once checked');
+  ok(same(SS.step(decided, { type: 'exit-skip' }).state, decided) && same(SS.step(decided, { type: 'exit-press' }).state, decided), 'exit: "I\'d like hints" and the confidence ask are over once checked');
+  ok(same(SS.step(decided, { type: 'exit-skip', verdict: 'right' }).state, decided), 'exit: ... whatever is on the sheet then');
   r = SS.step(r.state, { type: 'next' });
   ok(same(r.effects, [{ type: 'closing' }]) && r.state.phase === 'done' && SS.view(r.state).step === 'done' && same(SS.view(r.state).line.map((x) => x.state), ['done', 'done', 'done', 'done', 'now']), 'flow: then the closing screen');
   ok(SS.view(r.state).canStop === false && SS.view(r.state).canNext === false && SS.view(r.state).hide.length === 0, 'view: nothing to stop or hide on the closing screen');
@@ -372,14 +380,24 @@ function toExit(plan, opts) {
   ok(same(closed.effects, [{ type: 'closed' }]) && closed.state.phase === 'closed' && SS.closing(closed.state).finished === true && same(SS.step(closed.state, { type: 'start' }).state, closed.state), 'flow: close ends the session for good');
   ok(same(SS.teacherSummary(closed.state), Object.assign({}, SS.teacherSummary(r.state))), 'teacher: the summary is the same after close');
 
-  // right on the first Check; solved exit through problem-done alone; "Not sure yet"
+  // right on the first Check; solved exit through problem-done alone; "I'd like hints"
   r = SS.step(atExit, { type: 'exit-checked', ok: true });
   ok(r.state.exit.decided && r.state.exit.ok === true && r.state.exit.confidence === null && SS.view(r.state).hide.length === 0 && SS.view(r.state).problem.finished === true, 'exit: right on the first Check (ok alone, with no verdict and no pick)');
   r = SS.step(atExit, { type: 'problem-done', key: plan.exit.key, alone: true });
   ok(r.state.exit.decided && r.state.exit.ok === true && types(r.effects)[0] === 'exit-decided', 'exit: the page reporting the exit problem finished is its first Check');
   r = SS.step(atExit, { type: 'exit-skip' });
-  ok(same(types(r.effects), ['exit-decided', 'unhide', 'next-ready']) && r.effects[0].skipped === true && r.state.exit.ok === false && SS.view(r.state).hide.length === 0, 'exit: "Not sure yet" counts as not yet, and the help comes back');
-  ok(SS.closing(r.state).sentence === 'ss-close-notyet' && SS.teacherSummary(r.state).exit.ok === false && SS.teacherSummary(r.state).exitSkipped === true, 'exit: "Not sure yet" on the closing screen and for the teacher');
+  ok(same(types(r.effects), ['exit-decided', 'unhide', 'next-ready']) && r.effects[0].skipped === true && r.state.exit.ok === false && SS.view(r.state).hide.length === 0, 'exit: "I\'d like hints" on an empty sheet counts as not yet, and the help comes back');
+  ok(SS.closing(r.state).sentence === 'ss-close-notyet' && SS.teacherSummary(r.state).exit.ok === false && SS.teacherSummary(r.state).exitSkipped === true, 'exit: "I\'d like hints" on the closing screen and for the teacher');
+  // step Q6: with lines typed it runs the first check, and what the engine says is the result (never "skipped" over real
+  // work); work that is not finished, a line that can't be read and an empty sheet have no result to keep: hints first
+  [['right', true, false], ['not-yet', false, false], ['unfinished', false, true], ['unreadable', false, true], ['empty', false, true]].forEach((c) => {
+    const h = SS.step(atExit, { type: 'exit-skip', verdict: c[0] });
+    ok(same(h.effects, [{ type: 'exit-decided', ok: c[1], skipped: c[2] }, { type: 'unhide' }, { type: 'next-ready' }]) && h.state.exit.ok === c[1] && h.state.exit.skipped === c[2] && SS.view(h.state).hide.length === 0 && SS.view(h.state).canNext === true, 'exit: "I\'d like hints" over ' + c[0] + ' work: decided, ' + (c[2] ? 'hints asked first' : c[1] ? 'solved on the first check' : 'not yet on the first check'));
+    ok(SS.closing(h.state).sentence === (c[1] ? 'ss-close-right' : 'ss-close-notyet'), 'exit: ... and the closing sentence says the same (' + c[0] + ')');
+    const w = SS.teacherWords(SS.teacherSummary(h.state)).tutor.join(' ');
+    ok(w.indexOf('Exit question: ' + (c[2] ? 'not yet (the student asked for hints first).' : c[1] ? 'solved on the first check.' : 'not yet on the first check.')) >= 0 && !/Not sure yet/.test(w), 'teacher: ... and so does the tutor view\'s line, with no button name that is gone (' + c[0] + '): ' + w);
+    ok(SS.step(h.state, { type: 'exit-checked', ok: true, verdict: 'right' }).state.exit.ok === c[1], 'exit: ... kept after a later Check (' + c[0] + ')');
+  });
   // exit rules by config
   const strict = toExit(SS.plan(FULL, { config: { exit: { ask: 'required', unfinishedTries: 0 } } })).state;
   r = SS.step(strict, { type: 'exit-press' });
@@ -522,7 +540,10 @@ function toExit(plan, opts) {
     { name: 'not yet, fixed after', evs: [{ type: 'exit-checked', ok: false, verdict: 'not-yet' }, { type: 'exit-checked', ok: true, verdict: 'right' }, { type: 'problem-done', key: plan.exit.key, alone: false }], exit: 'not-yet' },
     { name: 'unfinished twice', evs: [{ type: 'exit-checked', ok: false, verdict: 'unfinished' }, { type: 'exit-checked', ok: false, verdict: 'unfinished' }], exit: 'not-yet' },
     { name: 'unfinished, then right', evs: [{ type: 'exit-checked', ok: false, verdict: 'unfinished' }, { type: 'exit-checked', ok: true, verdict: 'right' }], exit: 'right' },
-    { name: 'Not sure yet', evs: [{ type: 'exit-skip' }], exit: 'not-yet', skipped: true }
+    { name: 'hints asked, nothing typed', evs: [{ type: 'exit-skip' }], exit: 'not-yet', skipped: true },
+    { name: 'hints asked over right work', evs: [{ type: 'exit-skip', verdict: 'right' }], exit: 'right' },
+    { name: 'hints asked over a slip', evs: [{ type: 'exit-skip', verdict: 'not-yet' }], exit: 'not-yet' },
+    { name: 'hints asked in the middle', evs: [{ type: 'exit-skip', verdict: 'unfinished' }], exit: 'not-yet', skipped: true }
   ];
   let combos = 0;
   LEVELS.forEach((level) => RESULTS.forEach((res) => {
@@ -544,7 +565,7 @@ function toExit(plan, opts) {
     ok(!/Private|very sure, but/.test(words.details) && words.tutor.some((l) => /^Private: /.test(l)) === mismatch, what + ': the private line is in the tutor view only, never in the card\'s clause');
     ok(same(sum.recheck, ['t']), what + ': the target skill is on the recheck list');
   }));
-  ok(combos === 24, 'closing: every combination of confidence and result (' + combos + ')');
+  ok(combos === 36, 'closing: every combination of confidence and result (' + combos + ')');
   // the keys the module names
   ok(same([SS.keys.right, SS.keys.notYet, SS.keys.unsure], ['ss-close-right', 'ss-close-notyet', 'ss-close-unsure']), 'closing: the three sentence keys');
 }
@@ -843,6 +864,7 @@ const realMs = Date.now() - t0;
       let ev = type === null ? pickOf([null, undefined, 7, 'start', {}]) : { type };
       if (type === 'problem-done') ev = pickOf([{ type, key: v0.problem ? v0.problem.key : pickOf(all.concat(['zz'])), alone: rnd() < 0.5 }, { type, alone: rnd() < 0.5 }, { type, key: pickOf(all.concat(['zz'])), alone: pickOf([true, false, undefined, 'yes']) }]);
       if (type === 'confidence') ev.level = pickOf(['very', 'kind', 'not-very', 'no', undefined]);
+      if (type === 'exit-skip' && rnd() < 0.7) ev.verdict = pickOf(['right', 'not-yet', 'unfinished', 'unreadable', 'empty', 'odd']);
       if (type === 'exit-checked') { ev.ok = rnd() < 0.5; if (rnd() < 0.7) ev.verdict = pickOf(['right', 'not-yet', 'unfinished', 'unreadable', 'empty', 'odd']); }
       if (type === 'review-done') ev.results = pickOf([[], [{ id: 'found-powers', ok: true }], [{ id: 'found-powers', ok: 'yes', words: 'my words' }], null, 'x']);
       if (type === 'outside') ev.key = pickOf(all.concat(['zz', undefined]));

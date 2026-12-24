@@ -22,7 +22,7 @@ Built for a research grant on using AI to help kids learn, starting with the NY 
 2. Type each step on its own line, or upload a photo and confirm how it was read.
 3. Press **Check my work**. Correct lines get a check mark, the first wrong line is highlighted, and later lines wait.
 4. Read the coach's question. If still stuck: a more specific nudge, then a worked example of a *different* problem, then a guided step (the move to make, never the line). Last of all, on a built-in practice problem only, **Show the full solution** lists the problem's own solution, checked by the math engine; a problem finished after it counts as solved with help.
-5. Fix the line and check again. When every step checks out, explain one step in their own words.
+5. Fix the line and check again. When every step checks out, the page says so and **Next problem** is right there, inside the window. Under it one closed line, **More for this problem**, holds the extras: naming the skills the problem used, explaining one step in their own words, and what they just practiced. It opens by itself when explaining a step is the last thing a skill needs.
 
 **On a phone.** While a student writes a line, one row of math keys sits over the phone's keyboard with **Check** at its end. A line that is too long gets smaller, and fades at the edge where it goes on. Delete shows on the line being written, and a deleted line can be put back for ten seconds.
 
@@ -99,9 +99,10 @@ be taken again (it only adds done skills), for example when a save code is lost.
 quick check-up lost its two steps and its step proof, so it does not feel like a test (below). A word problem (and, as
 first built, a quick check-up question) starts with
 the question itself: the student says in a few words what it wants ("In your own words", never graded, with a quiet
-**Skip**), then picks what the answer will be from three choices ("What is it asking?": the right one comes from the
-math engine's reading of the problem, the other two are misreadings of the same problem; a miss gets one hint and one
-more try, then the right one is shown). The work then opens with the student's words and **Find: …** over it. In the
+**Skip** that skips both steps), then picks what the answer will be from three choices ("What is it asking?": the
+right one comes from the math engine's reading of the problem, the other two are misreadings of the same problem; a
+miss gets one hint and one more try, then the right one is shown). A story whose line 1 is done for the student has
+neither step. The work then opens with the student's words and **Find: …** over it. In the
 check-up a right answer counts only with one step of the student's own before it (a one-line question needs only the
 answer); the answer alone is asked once for a step. To keep the check-up short (the owner's choice of December 19,
 2026), a plain check-up question (a Simplify, an Evaluate, a Factor, one equation or inequality to solve) skips the
@@ -129,8 +130,10 @@ a teacher's link, "My own problem" and "Check my work" are as before.
 new student's way in was **Start today's session**, and the check-up an outlined button, **Check what I already know
 (optional)**, under the session on Practice and in its card on the Skill tree tab (both stay as the way to run it again). One card per screen names a skill in one sentence with a sample problem
 and three buttons, **I can do this**, **Not sure** and **New to me**; "I can do this" opens one question (at most 6
-questions and 10 cards). Every region ends with the same line, "Got it. We'll work on this one together.", so nothing
-is given away. The done screen marks the skills found as done, names the skill to begin with ("Your starting point:
+questions and 10 cards), and **New to me** on two topics in a row ends it. Every topic ends with the same line, "Got it.
+We try a little of each topic.", so nothing is given away. A student who gets everything right starts one step above it;
+a skill asked and missed that is not the starting point is named beside it ("Also worth practicing: …"), marked on the
+tree and listed on the teacher's card (step Q9). The done screen marks the skills found as done, names the skill to begin with ("Your starting point:
 …") over one big **Start today's session** button (at most 3 starting points are marked on the tree, each labeled
 "Your starting point"; the first is "Next on your path"), plus **Show your teacher**, whose card gets a check-up row
 and one line to copy onto a group sheet. A region check (a quiet offer in a region's header, or "Check this region" in
@@ -182,10 +185,11 @@ a solve on your own earns 10 XP and one with help 4, never zero and nothing ever
 solved it" says which, and the rocket counts a helped solve at half a problem.
 
 **Reading help and "Find the mistake" (six improvements, Part 1).** **Find the mistake** is its own topic on the
-Practice tab and a box in each skill's drawer on the tree, for a skill the student has practiced: "Here is a student's
+Practice tab and a box in each skill's drawer on the tree, for a skill the student has practiced (a teacher's link opens
+any skill's rounds, and `?find=<skill>` opens straight on one; with the teacher view on every skill is offered): "Here is a student's
 work." (a practice problem's sample work with its planted slip, never a real student's) with numbered lines. The
 student taps the line with the first slip, chooses what happened from three choices, says in their own words what the
-line should have done (never graded), and writes the corrected line, which the math engine checks; then the slip line
+line should have done (never graded, and **Skip** is fine), and writes the corrected line, which the math engine checks; then the slip line
 and the corrected line show side by side with the name of the move, and **Try one like it** opens one fresh problem
 with the same move. "Spotted it" and 3 XP come only when the first tap was the slip line; a round never counts toward
 finishing a skill. 510 problems in 90 skills are offered today. **Read aloud**: one speaker button per card (the
@@ -207,10 +211,12 @@ is not done, else the next skill on the path), with a progress line and no timer
 skill is a day old or more, one **worked example**, **4 practice problems** from easy to harder with all the usual
 help (for a skill never tried, line 1 of the first one is done for the student), one problem **mixed in** from a
 related skill that is already done, and then **One more on your own**: a new problem with "How sure are you about this
-answer?" asked before Check and no hints, examples, pictures, coach or Find the mistake until its first Check, which
-decides and stays as first checked. The closing screen shows what was practiced and one sentence about the last
-problem, never a count. **Stop for now** keeps the place for the visit. Session problems count toward progress, XP and
-class totals exactly like the same problems outside a session. The **Quick review** asks a few typed final answers on
+answer?" beside Check (picking is up to the student) and no hints, examples, pictures, coach or Find the mistake until
+its first Check, which decides and stays as first checked. **I'd like hints** brings the help back; with lines typed it
+is that first Check. The closing screen shows what was practiced and one sentence about the last problem, never a
+count. After **Done for today** the card says the session is done and to come back tomorrow, over a clean sheet, with a
+quiet **Do one more session**. **Stop for now** keeps the place for the visit. Session problems count toward progress,
+XP and class totals exactly like the same problems outside a session. The **Quick review** asks a few typed final answers on
 skills finished before (in practice after a save code from an earlier day is loaded: as the session's first step, or
 as a card beside the code): "Still got it." makes the skill fresh today and earns 2 XP; a miss shows the worked lines
 with their move names, marks the skill "ready for a refresh" and brings one more problem of it back at the end. Done
@@ -335,7 +341,7 @@ typed lines ──────────────────────�
 | `docs/like-terms-pilot.md` | The V5 like-terms pilot for the owner's review: each problem, its answer and solution, the planted mistake, and each likely mistake with what the engine calls it, its first hint and its picture card. Written by `node scripts/pilot-review.js`; `npm test` fails while it is out of date. |
 | `docs/regents-practice.md` | "Regents practice" for a teacher: what it is, each NYSED document used and for what, how credit is worked out with two worked examples, the error type of each of the 73 mistakes (16 rows to confirm), the pass line from six conversion charts, the questions by part and category, the clusters with no question yet, and what to check by hand. `npm test` fails when its numbers and the data disagree. |
 | `scripts/coach-eval.js`, `scripts/coach-eval-score.js`, `scripts/coach-eval-slips.json`, `scripts/coach-eval-mock.json` | The AI coach quality check (six improvements, Part 4): the command the owner runs with a key, its scorer (seven checks on one hint), the 60 hand-written slips it sends, and 105 made-up replies for the tests and the dry run. See "Checking the AI coach". |
-| `test/aria/` | 28 recorded snapshots of what the page gives a screen reader on 8 screens. The browser tests compare the page with them. See "Screen readers". |
+| `test/aria/` | 31 recorded snapshots of what the page gives a screen reader on 8 screens. The browser tests compare the page with them. See "Screen readers". |
 | `docs/page-size.md` | The page's size and speed for the owner: what the page is made of, the sizes and load times before and after Part 4 of the six improvements, the two targets (neither met), and what each next step would cost. |
 | `data/learn.json`, `docs/learn-review.md` | The Learn lines of "Today's session" (ideas step 8): 2 or 3 short lines per skill in English and Spanish, and the page that lists them all for a teacher to skim (written by `node scripts/learn-review.js`; `npm test` fails while it is out of date). |
 | `docs/screen-reader-checklist.md` | A script of about 35 minutes a person runs with NVDA and VoiceOver, with what each step should announce. Nobody has run it yet. |
@@ -397,10 +403,10 @@ The live numbers are in [`test/REPORT.md`](test/REPORT.md), which `npm test` rew
 - The save code (T4): 500 round trips; every one of 2,852 typos and 76 swaps caught; 20 characters for a new student, about 40 after the check-up, at most 73; the rocket's two counts round-trip and an older code still loads (`test/savecode.js`)
 - The card code (ideas step 6, `test/cardcode.js`): 20,000 random cards and the cards of 3,000 random visits through `handoff()` round-trip; every one of 281,356 typos and 8,373 swaps caught on 400 codes, and none of 9,076 dropped and 9,076 added characters read (the test allows 1 in 100); a save code is named as one; a line copied with its "Card code:" label reads; a privacy fuzz (names, problem text, work, dates and class codes added to 3,000 cards never come back); the words of every item; 4 characters for an empty card, 16 for a typical one, at most 34 seen: 51 checks
 - The game layer (T5): Regents weights adding up to 100 from NYSED's ranges, streaks and freeze days, abilities, the rocket's parts, upgrades, trail, decorations and journey stops with a next upgrade always in view, 5 original boss problems the engine finishes, the XP kinds (10 alone, 4 with help, never zero, never taken away) and the rocket's half weight for helped solves, and class pacing (ideas step 5: `pace()` on four records and every unit, the session's target and the quest from the paced path): 1,101 checks (`test/game.js`)
-- "Which move comes first?" (Algebra 1 plan, Part 2): the ten sort equations verified by the engine (one solution each, every example first line ok), the bins, the state machine (any legal pick accepted, the recommended one marked, never a line of work shown), the unlock rule, mixed sets from a seed, `moveTaken` on the first lines: 747 checks (`test/which.js`)
+- "Which move comes first?" (Algebra 1 plan, Part 2): the ten sort equations verified by the engine (one solution each, every example first line ok), the bins, the state machine (any legal pick accepted, the recommended one marked, never a line of work shown), the unlock rule, mixed sets from a seed, `moveTaken` on the first lines, the count of picked and solved problems that the end of a mixed set is said from: 776 checks (`test/which.js`)
 - Generated content (parts 2 to 4): 1,386 practice problems and 1,135 check-up items over 141 skills regenerate byte for byte from one seed, 423 worked examples (303 generated) all finished by the engine (`test/content.js`, `test/examples.js`)
 - Spanish: every skill's name and description, with the same math as the English (`test/strings-selftest.js`)
-- Find the mistake (`test/find.js`): 510 items in 90 skills out of 1,450 practice problems, each checked again without the module (first flagged line = the planted line, the planted mistake named, three real and different choices), 510 corrected lines accepted and 510 planted lines not accepted by the engine, 2,550 scripted and 600 random rounds, 142,710 texts shown before the fix through the leak guard in English and Spanish: 442,831 checks
+- Find the mistake (`test/find.js`): 510 items in 90 skills out of 1,450 practice problems, each checked again without the module (first flagged line = the planted line, the planted mistake named, three real and different choices), 510 corrected lines accepted and 510 planted lines not accepted by the engine, 2,550 scripted and 600 random rounds, 142,710 texts shown before the fix through the leak guard in English and Spanish: 442,811 checks
 - Read aloud (`test/speak.js`): 164 English and 152 Spanish table cases of math read as words, every spelling the engine reads and every key of the math keyboard, 22,047 texts of the app read in their language (never thrown, empty or with a raw symbol left), 20,000 random strings, and the voice choice (never a voice that is not on the device): 178,020 checks
 - Math words you can tap (`test/glossary.js`): 48 words, `mark()` over every text students read, every practice problem against every word's example (the leak guard, look-alikes, examples that state the answer), the wording rules on every meaning and example in both languages: 377,887 checks
 - Page speed, December 23, 2026 (step Q10; `scripts/load-time.js`, on a machine that was also doing other work; details in [`docs/page-size.md`](docs/page-size.md)): on a slow phone connection the check-up's first card can be used after 9.7 s from `server/index.js` (13.2 s before this step, measured in the same sitting), 7.7 s of it the download; the longest time the page can't answer a tap while it starts went from 5.0 s to 1.6 s.
@@ -648,7 +654,7 @@ it alone: `/?unit=quadratics`, `/?class=K7M2QX&unit=linear-equations`. Each regi
 too (`equations`, `stats`, `Lines and graphs`; the list is in [`docs/teacher-links.md`](docs/teacher-links.md)). Each
 student's "Next on your path", today's quest and "Today's session" then pick skills of that unit. When the unit's
 skills still need others, they pick the skills that lead into it, nearest first, and one line says "This skill comes
-first."; when nothing is left in the unit, the usual path comes back with one line. The skill tree tab opens on the
+first." (on the check-up's last screen, the session's card and the lesson); when nothing is left in the unit, the usual path comes back with one line. The skill tree tab opens on the
 unit when the student has a skill there to practice now (else on the world map, as usual), and regions off the way say
 "Your class is on …", but nothing is locked. With a set, typed problems, a skill or a standard in the same link, those
 are the Practice list and the unit steers the path. A unit the page does not know shows one kind line, and the page
@@ -711,7 +717,8 @@ shown only on the end screen. Nothing is timed.
 grade 6 on average (rule 5). Today every kind averages grade 3 or below.
 
 **Projector view.** With the teacher view on, a "Find the mistake" round has a "Show on a projector" button: the
-round alone, in big text, for a class to read and talk through together. Escape or "Leave projector view" ends it.
+round alone across the whole screen, its problem, lines, question and choices at 32 px or more, for a class to read and
+talk through together. Escape or "Leave projector view" ends it.
 
 **The first hint on its own** is a switch that stays off (`hints.autoFirst` in `src/steps-config.js`): the first
 hint waits behind "I'd like a hint", so the student tries first.
@@ -792,7 +799,7 @@ An older browser does not get a blank page. It gets the page's title and one pla
 - Today's session picks its numbers from first guesses in the config (4 practice problems, 2 review questions, one mixed problem); no classroom has tried them yet. A stopped session can be picked up again for the rest of the visit, not given up.
 - AI hints can take a few seconds; worked examples take longer because each one is verified. On the coach server, hints stop after 10 seconds and examples and photos after 30, then the page falls back to built-in hints.
 - Regents practice gives a likely credit, not a rating: the sentence follows NYSED's General Rules as far as the math engine can see. It cannot check an explanation or a label ("your teacher checks this"), cannot see whether a required method was used, and on systems, graphs and data lists a slip keeps only the credit the work had already reached (or "a teacher would decide"). Which mistake counts as computational or conceptual is our reading of the Rating Guide, for a teacher to confirm (`docs/regents-practice.md`). The exam's figures from NYSED's Educator Guide are as quoted in the owner's prompt, not yet checked against NYSED. No question shows a picture to read, and the grid marks points without drawing lines.
-- The page is 3,869.8 KB raw (1,211.8 KB gzipped; 3,801.7 KB and 1,190.2 KB before steps Q10, Q1, Q7, Q16 and Q11 (loading, no dead ends, help in view, short skill names, the skill search), 3,757.8 KB and 1,164.2 KB before step A2's new questions, 3,603.1 KB and 1,126.9 KB before steps R5b, R6 and R7 of the "Trail" rebuild (the win moments after their review, the check-up and session screens, the Skill tree tab) and step Q3 (slips named as what the student did), 3,541.6 KB and 1,114.0 KB before the "Trail" rebuild's steps R1 to R5 and the rounding step A1, 3,497.4 KB and 1,118.3 KB before the "Marked Work" redesign's second pass, 3,445.8 KB and 1,101.7 KB before the opening check-up, the Teacher app's sign-in and "I get lost here" of December 20 and 21, 2026, 3,423.2 KB and 1,094.3 KB before the student-side polish of December 18, 2026, 3,362.0 KB and 1,077.9 KB before main's changes of December 18, 2026 and "What is it asking?", 3,157.8 KB and 1,024.2 KB before the Simplify review's version 1 prototype was merged in, 3,131.4 KB and 1,006.2 KB before ideas step 8, 3,125.9 KB and 1,004.6 KB before ideas step 7, 3,106.4 KB and 999.4 KB before ideas step 6, 3,099.1 KB and 997.5 KB before ideas step 5, 3,078.7 KB and 992.2 KB before ideas step 3, 3,042.3 KB and 982.1 KB before build steps 7 to 10 and ideas steps 1 and 2 of December 2026, 2,992.2 KB and 968.6 KB before build steps 1 to 6, 2,888.9 KB and 941.3 KB before the December 2026 feel review's proposals up to 4.7, 2,804.7 KB and 920.2 KB before the friendly look, 2,694.7 KB and 889.7 KB before the November 2026 review fixes) and takes about 6.6 s on a slow phone connection before Check can be used. The targets of 1,800 KB and 3 s are not met (the size target not met by 2,070 KB); the ways to get there (packing or minifying the page's code, starting before all the data has arrived) are the owner's decision ([`docs/page-size.md`](docs/page-size.md)). A browser older than the versions under "Browser support" gets a plain message, not the app.
+- The page is 3,930.6 KB raw (1,229.0 KB gzipped; 3,869.8 KB and 1,211.8 KB before steps Q2, Q12, Q6 and Q13 (Next in view, Regents and the picker, the session's steps, the other ways to practice), 3,801.7 KB and 1,190.2 KB before steps Q10, Q1, Q7, Q16 and Q11 (loading, no dead ends, help in view, short skill names, the skill search), 3,757.8 KB and 1,164.2 KB before step A2's new questions, 3,603.1 KB and 1,126.9 KB before steps R5b, R6 and R7 of the "Trail" rebuild (the win moments after their review, the check-up and session screens, the Skill tree tab) and step Q3 (slips named as what the student did), 3,541.6 KB and 1,114.0 KB before the "Trail" rebuild's steps R1 to R5 and the rounding step A1, 3,497.4 KB and 1,118.3 KB before the "Marked Work" redesign's second pass, 3,445.8 KB and 1,101.7 KB before the opening check-up, the Teacher app's sign-in and "I get lost here" of December 20 and 21, 2026, 3,423.2 KB and 1,094.3 KB before the student-side polish of December 18, 2026, 3,362.0 KB and 1,077.9 KB before main's changes of December 18, 2026 and "What is it asking?", 3,157.8 KB and 1,024.2 KB before the Simplify review's version 1 prototype was merged in, 3,131.4 KB and 1,006.2 KB before ideas step 8, 3,125.9 KB and 1,004.6 KB before ideas step 7, 3,106.4 KB and 999.4 KB before ideas step 6, 3,099.1 KB and 997.5 KB before ideas step 5, 3,078.7 KB and 992.2 KB before ideas step 3, 3,042.3 KB and 982.1 KB before build steps 7 to 10 and ideas steps 1 and 2 of December 2026, 2,992.2 KB and 968.6 KB before build steps 1 to 6, 2,888.9 KB and 941.3 KB before the December 2026 feel review's proposals up to 4.7, 2,804.7 KB and 920.2 KB before the friendly look, 2,694.7 KB and 889.7 KB before the November 2026 review fixes) and takes about 6.6 s on a slow phone connection before Check can be used. The targets of 1,800 KB and 3 s are not met (the size target not met by 2,131 KB); the ways to get there (packing or minifying the page's code, starting before all the data has arrived) are the owner's decision ([`docs/page-size.md`](docs/page-size.md)). A browser older than the versions under "Browser support" gets a plain message, not the app.
 - Screen readers: nobody has listened to the page with one yet. The recorded snapshots prove names, kinds and order on 8 screens, in English, with the built-in hints; the checklist for a person has not been run, and five things it lists need a design decision.
 - The AI coach's hints have never been through the quality check: it needs the owner's key. Four of its seven checks are rough, and it looks at the first hint only.
 - Not ready for real students: the teacher dashboard and the privacy documents still need a school's review and a signed data-privacy agreement. Class totals are a guide: anyone with a class code can add counts.

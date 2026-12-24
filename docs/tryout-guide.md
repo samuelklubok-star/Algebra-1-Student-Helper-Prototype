@@ -119,9 +119,11 @@ one: a code from an earlier day does not have what came after it.
 - The quick check-up comes first (a few minutes). At its end they press **Start today's session**. It starts with "Learn the idea": two or three short lines and one worked
   example. Then come practice problems, one step per line.
 - Walk around. When a line is marked to look at again, ask the student to read that line aloud before you help.
-- On the pacing link, a new student may start below your unit, on a skill that leads into it. The session card says
-  so: **Your class is on … This skill comes first.** A student who finished the check-up quickly can run it again later
+- On the pacing link, a new student may start below your unit, on a skill that leads into it. The check-up's last
+  screen, the lesson and the session card say so: **Your class is on … This skill comes first.** A student who finished the check-up quickly can run it again later
   with **Run the quick check-up again**, which only adds done skills.
+- After **Done for today** the page says **You finished today’s session. Come back tomorrow for the next one.** A
+  student with time left can press **Do one more session**.
 - One session does not finish a skill by itself. Today a skill is done only when, in one visit, a student solves three
   of its problems with no hints, explains one step, solves one a new way, and solves one more later in the visit after
   two problems of other skills (the skill's panel on the Skill tree tab lists what is still to do). The save code keeps
@@ -146,16 +148,20 @@ one: a code from an earlier day does not have what came after it.
 
 ### Day 3: find the mistake
 
-- With the whole class: on your device (the link with no class code), with the teacher view on, work one problem
-  first ("Find the mistake" offers skills you have practiced). Then go to Pick a problem → **Or pick a problem myself**
-  (or **Pick another problem**) → **Other ways to practice** → **Find the mistake**. Press **F11** (full screen) before
-  you project, so the address with `teacher=1` is not on the screen, then press **Show on a projector**. Talk through
-  one round together.
+- With the whole class: on your device (the link with no class code), turn on the teacher view. Then go to Pick a
+  problem → **Or pick a problem myself** (or **Pick another problem**) → **Other ways to practice** → **Find the
+  mistake**. With the teacher view on, every skill that has a round is there: press **More skills** and search for
+  yours. Press **F11** (full screen) before you project, so the address with `teacher=1` is not on the screen, then
+  press **Show on a projector**: the problem, the lines, the question and the choices fill the screen, and nothing else
+  is on it. Talk through one round together. Escape leaves the big view.
+- Give students the skill's own link. In the Teacher app, under **Links for students**, open **Make a link to a
+  standard, a worksheet or a unit**, choose **Find the mistake, on one skill**, pick the skill, keep the class code, and
+  press **Make the link**. It opens on a round, also when the skill is still locked for a student. (With the week's usual
+  link, "Find the mistake" offers the skills a student has practiced.)
 - Students do two or three rounds on their own, then today's session.
 - Hand out the "Find the mistake" sheet as the exit ticket.
-- Board: **Type your save code first. Pick a problem → Other ways to practice → Find the mistake ("Encuentra el
-  desliz"). Find the first slip. Say what happened. Then write the line it should be. Write down your save code at the
-  end.**
+- Board: **Open today's link. Find the first slip. Say what happened. Then write the line it should be. Then type your
+  save code (Skill tree tab) and start today's session. Write down your save code at the end.**
 
 ### Day 4: your own problems
 

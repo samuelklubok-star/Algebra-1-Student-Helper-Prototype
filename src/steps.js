@@ -1659,19 +1659,31 @@
   // src/steps-config.js, one per shape, a system's example in its own two letters), never by its answer, so a changed
   // example can never point at the answer; an example the checker can't read for the question gives null;
   // test/steps.js checks that no question in the bank or the check-up items has it as its finished answer.
-  function answerShape(P) {
+  // a question of whole numbers alone (step Q9): on the question as written nothing but whole numbers, + − · × ÷, a
+  // whole-number power and ( ). No fraction bar, point or root, so "Like 2.75" would be a strange example for it
+  function wholeQuestion(text) {
+    var m = /^\s*[a-záéíóúñ]+\s+([\s\S]*?)\s*\.?\s*$/i.exec(String(text || ''));
+    return !!m && /^(?:[\d\s+\-−·*×÷()²³]|\^\s*\d)+$/.test(m[1]);
+  }
+  function answerShape(P, text) {
     var ans = String(P.answerText || '');
     if (P.kind === 'statement') return P.topic === 'inequality' ? ((ans.match(/<=|>=|[<>≤≥]/g) || []).length > 1 ? 'compound' : 'ineq') : / or |,/.test(ans) ? 'two' : 'eq';
-    if (P.kind === 'expr') return P.verb === 'factor' ? 'factor' : P.numeric ? 'num' : P.verb === 'simplify' ? 'expr' : null;
+    if (P.kind === 'expr') return P.verb === 'factor' ? 'factor' : P.numeric ? (wholeQuestion(text) ? 'int' : 'num') : P.verb === 'simplify' ? 'expr' : null;
     if (P.kind === 'system') return 'system';
     if (P.kind === 'vertex-point' || (P.kind === 'graph' && /^\(.*,.*\)$/.test(ans))) return 'point';
     return null;
+  }
+  // the shape alone, for the page (the check-up's keys: an inequality question shows its signs first)
+  function answerKind(text) {
+    var P = null;
+    try { P = S.analyzeProblem(text); } catch (e) { P = null; }
+    return P && P.ok ? answerShape(P, text) : null;
   }
   function answerLike(text) {
     var P = null, AL = (getConfig() || {}).answerLike || {}, key, ex;
     try { P = S.analyzeProblem(text); } catch (e) { P = null; }
     if (!P || !P.ok) return null;
-    key = answerShape(P);
+    key = answerShape(P, text);
     if (!key || typeof AL[key] !== 'string') return null;
     var vs = P.variables || [];
     ex = AL[key].split('{v}').join(P.variable || 'x').split('{v1}').join(vs[0] || 'x').split('{v2}').join(vs[1] || 'y');
@@ -1777,6 +1789,6 @@
 
   return { plan: plan, menu: menu, visual: visual, example: example, hasExample: hasExample, warmLeak: warmLeak, numberStep: numberStep,
     moveTaken: moveTaken, skillForMove: skillForMove, skillsUsed: skillsUsed, compareSkills: compareSkills,
-    readProblem: readProblem, sameProblem: sameProblem, answerLike: answerLike, doneStep: doneStep, judgeAnswer: judgeAnswer,
+    readProblem: readProblem, sameProblem: sameProblem, answerLike: answerLike, answerKind: answerKind, doneStep: doneStep, judgeAnswer: judgeAnswer,
     ownLines: ownLines, answerOnly: answerOnly, guessTried: guessTried, answerOnlyConfig: aoConfig };
 }));
