@@ -1368,7 +1368,7 @@ this one describes the layout at more length, file by file. If they disagree, th
   update of the last two weeks; `on: true` brings version 1 back, and `test/core.js` and `E2E_CORE=1` turn it on to check it;
   always off for
   `dist/full.html`, which `build.js` writes one line apart), read through `featureOn(id)` in `src/app.js`; `test/core.js`
-  checks it. Main's features added after the proof each have an id (49 in `CORE_IDS`: version 1's 32 and these 17) and a
+  checks it. Main's features added after the proof each have an id (50 in `CORE_IDS`: version 1's 32, these 17 and step B's `season`) and a
   core choice by the review's rule (core = one sheet, one help button, the teacher link and the short card; the teacher's
   things stay on the teacher's side, the teacher view behind the teacher link or word; everything else off); the full
   page shows every one as main does. Kept on the core page (`core.keep`):
@@ -1408,6 +1408,7 @@ this one describes the layout at more length, file by file. If they disagree, th
   - `projector` – the projector view of "Find the mistake" (needs `find`): off with Find the mistake.
   - `auto-first` – hint 1 on its own on a new slip: nothing opens by itself but the rung-0 picture (it also needs
     `hints.autoFirst`, false by default on both pages).
+  - `season` – the winter looks and their group in the Display panel (step B), as with `accents`.
   On the teacher page only (`core.teacherPage`; `dist/teacher.html` has no core switch, so on for every host): `reteach`,
   "What to reteach tomorrow" (nothing of it is on the student page). The teacher page knows what the student page at /
   does: `build.js` writes `window.StepCheckStudentPage` (`{ core, cardcode, pacing }`, by `featureOn`'s rule from

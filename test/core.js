@@ -4,7 +4,7 @@
  * test/calm-budget.json's controls in the first window (10 since the "Marked Work" redesign brought line 1, Check and the hint door into it; 8 since the tree, the check-up and Today's session came back; 5 before), and Check in it unless the budget's checkInView is false and at most 60 words above line 1, at 390 and 1366 px, English and Spanish, on the
  * opening problem, a picked story problem and a teacher's set), the review's flows, the door's last rung on the panel's
  * cases (V1-05), main's features added after the proof on both pages, and the switch matrix (core off, core on as
- * shipped, all off, each of the 49 ids kept with its needs, each id off alone, a few bundles: the page's featureOn is the
+ * shipped, all off, each of the 50 ids kept with its needs, each id off alone, a few bundles: the page's featureOn is the
  * switch's rule, every keep row turns its id on, 0 page errors, Check works, the door or the coach's hint works). The
  * static part also checks each new id's core choice and that CLAUDE.md and the review's 3.8 list name it. The browser
  * part is left out, with a line saying so, when dist/standalone.html or Chromium is missing, or with CORE_NO_BROWSER=1;

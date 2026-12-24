@@ -170,6 +170,7 @@
     //   auto-first    hint 1 on its own on a new slip (off: nothing opens by itself but the rung-0 picture; it also
     //                 needs hints.autoFirst in src/steps-config.js, false by default on both pages)
     //   note-words    the mark of a line that is a note about the step (messy work) (kept: a line's status in words, rule 6)
+    //   season        the winter looks and their group in the Display panel (step B; off, as accents)
     // The teacher page's own features (dist/teacher.html carries no core switch, so they are on there on every host):
     //   reteach       "What to reteach tomorrow" (the teacher page only; nothing of it is on the student page)
     // Never switchable (no id): Check and the line marks, the leak guard and verifyExample, the hint door and rungs 1-3,
