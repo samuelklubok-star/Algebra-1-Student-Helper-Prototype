@@ -213,6 +213,7 @@ const EN = [
   ['Thinking…', 'Thinking'],
   ['← World map', 'World map'],
   ['Like 0H58-04W8-0S00', 'Like 0 H 5 8, 0 4 W 8, 0 S 0 0'],
+  ['Like 1H58-04W8', 'Like 1 H 5 8, 0 4 W 8'],   // (step C2: the example under the box, a version 2 code's length)
   ['**Hint:** look at `2x` again.', 'Hint: look at 2 x again.']
 ];
 

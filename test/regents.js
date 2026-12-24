@@ -707,6 +707,13 @@ if (POOL.length) {
   }
   ok(outside === 0 && total > 1500, `200 sets with statuses: every item's main skill is done, ready for a refresh or being worked on (${outside} of ${total} outside)`);
   ok(mixedOutside > 300, `"Mix in every topic" draws from every skill (${mixedOutside} items on other skills)`);
+  // step C2: a skill done today is one of the student's own, exactly as a done one: the same sets, question for question
+  let moved = 0;
+  for (let seed = 1; seed <= 60; seed++) {
+    const a = RG.set({ items: BIG, seed, setNumber: seed, statusOf }), b = RG.set({ items: BIG, seed, setNumber: seed, statusOf: (id) => (status[id] === 'done' ? 'today' : status[id]) });
+    if (a.items.map((x) => x.id).join() !== b.items.map((x) => x.id).join()) moved++;
+  }
+  ok(moved === 0, `60 sets with the done skills "done today": the same questions (${moved} differ)`);
   // the short-set rule (Part 3 decisions): fewer than set.minItems questions from the student's own skills, and the set
   // mixes in every topic by itself and says so (autoMix); minItems 0 brings back the plain rule
   const NOMIN = { set: { minItems: 0 } };
