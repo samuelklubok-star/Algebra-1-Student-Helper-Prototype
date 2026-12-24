@@ -4112,7 +4112,8 @@
       // the AI coach's example is a worked problem too: the practice path never asks for it, or its answer, later
       if (item.example && state.topic === 'path' && state.path) pathSend({ type: 'avoid', text: item.example.problem });
       renderFeedback(); renderTeacher();
-      if (H.landNext) { H.landNext = false; if (!state.stale) pmLand('[data-fk="hint-' + (item.level || level) + '"]'); }   // (the student is typing: the focus stays in the line)
+      // (the student types, or went back to a line while the coach thought: the focus stays in that line, and the hint is said)
+      if (H.landNext) { var at = document.activeElement; H.landNext = false; if (!state.stale && !(at && at.classList && at.classList.contains('line-input'))) pmLand('[data-fk="hint-' + (item.level || level) + '"]'); }
     }).then(null, function () {
       // a throw above (a reply or a render that went wrong): the thinking row and its Stop never stay (review 14a-9)
       if (state.hint !== H || !H.loading) return;

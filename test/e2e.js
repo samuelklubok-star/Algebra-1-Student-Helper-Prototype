@@ -31001,6 +31001,14 @@ async function helpInViewChecks(browser) {
     await page.click('[data-fk="show-example"]'); await page.focus('#line-1'); await page.keyboard.press('End'); await page.keyboard.press('Backspace'); await page.waitForTimeout(300); await settle(page);
     const b = await box(page), foc = await page.evaluate(() => document.activeElement.id);
     ok('in view, typing while the coach thinks: the focus stays in the line and the box is the kept help, with no thinking row', foc === 'line-1' && b.kept && b.buttons === 0, JSON.stringify([foc, b.kept, b.open, b.buttons]));
+    // (found when a busy computer gave the answer first: the student is back in the line and has not typed yet. The hint that
+    // came took the focus out of the line, so the next keys went nowhere)
+    await page.evaluate(() => { window.__aiDelay = 400; });
+    await work(page, 'Solve 2x + 5 = 13', ['2x = 8', 'x = 6']); await check(page);
+    await page.click(RUNG); await page.waitForSelector('[data-fk="pm-thinking"]'); await page.focus('#line-1');
+    await page.waitForSelector('#feedback-body [data-fk="hint-1"]'); await settle(page);
+    const back = await page.evaluate(() => [document.activeElement.id, document.getElementById('feedback-body').getAttribute('aria-live')]);
+    ok('in view, back in the line while the coach thinks: the hint that comes leaves the focus in the line, and is said', back[0] === 'line-1' && back[1] === 'polite', JSON.stringify(back));
     ok('in view, the AI coach: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
