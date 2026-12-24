@@ -1668,6 +1668,7 @@
     if (state.prefilled[i]) { delete state.prefilled[i]; applyStatuses(); }
     if (state.sampleShown) { state.sampleShown = false; renderProblemLine(); }
     markStale();
+    ssExitTyped(input.value);
     helpKeptSync();
     exploreSheetEdited();
     gdTypedSync();
@@ -12717,6 +12718,13 @@
   }
   function ssPickSure(level) { ssSend({ type: 'confidence', level: level }); }
   function ssExitPress() { ssSend({ type: 'exit-press' }); }
+  // "Write your work first, then press Check my work." is true only while nothing is written (step Q6)
+  function ssExitTyped(text) {
+    if (!SSN.note || SSN.note.key !== 'ss-exit-empty' || !String(text).trim()) return;
+    SSN.note = null;
+    var n = $('ss-exit-note');
+    if (n) n.remove();
+  }
   // "I'd like hints" on "One more on your own" (step Q6): over lines typed it is the first Check. What the engine says of
   // real work is the result, never "skipped", and the same check runs as any check, so every line has its mark and the
   // hints start from it. With nothing typed there is nothing to check: the hints come back and the lines wait.
@@ -12807,7 +12815,7 @@
     if (A.none) { ssSend({ type: 'example-seen', none: true }); return r.effects; }
     if (A.check) { ssExitCheck(); return r.effects; }
     if (A.focus) {
-      ssFocus(A.focus);
+      ssFocus(A.closed && !$(A.focus) ? 'pick-title' : A.focus);   // (step Q6: with every skill done no session is offered any more, so its card is gone)
       // a Check that doesn't count yet: the note and the picks stay in view, and no line is left half under the bar
       if (A.focus === 'ss-exit-note' || A.focus === 'ss-sure-ask') landClean([$(A.focus), $('ss-sure')]);
     }

@@ -6098,6 +6098,10 @@ async function sessionTruthChecks(browser) {
       await page.click('#btn-check'); await settle(page);
       v = await at(page);
       ok(N + ': Check on an empty sheet says "' + S['ss-exit-empty'] + '" and asks for no pick', v.note === S['ss-exit-empty'] && v.decided === 'false', JSON.stringify(v));
+      await page.fill('#line-0', '3'); await settle(page);
+      v = await at(page);
+      ok(N + ': ... and once something is written that line is gone (it stayed, over the work it asked for)', v.note === null && v.decided === 'false' && v.check === true, JSON.stringify(v));
+      await page.fill('#line-0', '');
       await page.click('#ss-exit-skip'); await settle(page);
       v = await at(page);
       ok(N + ': with nothing typed there is nothing to check: "' + S['ss-exit-skipped'] + '", no line marked, Check filled, "' + S['ss-finish'] + '" outlined', v.verdict === S['ss-exit-skipped'] && v.marks.every((x) => x === '') && v.check === true && v.finish === false, JSON.stringify(v));
@@ -6153,6 +6157,23 @@ async function sessionTruthChecks(browser) {
     const other = STR[lang === 'en' ? 'es' : 'en'];
     ok(N + ', the tree tab the next day: the session is offered again as usual (the page in the other language)', t.btn === other['ss-start'] && t.note !== other['ss-done-today'], JSON.stringify(t));
     ok(N + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // every skill done by the time the session is closed (a save code loaded over the closing screen): there is no next session,
+  // so no card says when it is, and the focus is on the page's own heading, never lost
+  {
+    const { page, ctx, errors } = await newPage(browser, Object.assign({}, SHIPPED));
+    await openOn(page, PLAIN);
+    const pe = await toLast(page);
+    await typeLines(page, pe.solution); await page.click('#btn-check'); await settle(page);
+    if (await page.$('#ss-finish')) {
+      await finish(page); await page.click('#view-tab-tree');
+      await page.fill('#save-input', SCODE.encode({ day: TODAY, done: ALL, fresh: Object.fromEntries(ALL.map((x) => [x, TODAY])), xp: 90, streak: 0, freezes: 0, abilities: [], solved: 9, quests: 0 })); await page.press('#save-input', 'Enter'); await settle(page);
+      await page.click('#view-tab-practice'); await settle(page); await page.click('#ss-close'); await settle(page);
+      const v = await page.evaluate(() => { const a = document.activeElement; return { focus: a ? a.id || a.tagName : null, seen: !!a && a.getClientRects().length > 0, card: !!document.getElementById('ss-note'), start: !!document.getElementById('ss-start') }; });
+      ok('session, after the last skill of all: no card about the next session, and the focus is on a heading of the page', !v.card && !v.start && v.focus === 'pick-title' && v.seen, JSON.stringify(v));
+    }
+    ok('session, after the last skill of all: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
   // one more session starts from the quiet button, and its lesson has nothing of the last one's
@@ -33145,12 +33166,12 @@ async function trailChecks(browser) {
     for (let seed = 1; seed <= (lang === 'en' ? 6 : 1); seed++) {
       const { page, ctx, errors } = await newPage(browser, { viewport: { width: 1366, height: 768 }, query: lang === 'es' ? '?lang=es' : '', init: '(() => { let s = ' + (seed * 7919) + '; Math.random = () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; }; })();' });
       await page.click('#ss-start'); await page.waitForSelector('#ss-learn-go');
-      got.push(await page.evaluate(() => { const st = document.getElementById('ss-stage'), pic = st.querySelector('[data-pic="numberLine"] svg[role="img"], svg[role="img"]'); return { skill: document.getElementById('ss-idea').dataset.skill, idea: document.getElementById('ss-idea').textContent, heads: Array.from(st.querySelectorAll('h3')).map((x) => x.textContent), pic: !!st.querySelector('[data-pic="numberLine"] svg[role="img"]'), label: pic ? pic.getAttribute('aria-label') : null,
+      got.push(await page.evaluate(() => { const st = document.getElementById('ss-stage'), pic = st.querySelector('[data-pic="numberLine"] svg[role="img"], svg[role="img"]'); return { skill: document.getElementById('ss-idea').dataset.skill, idea: document.getElementById('ss-idea').textContent, heads: Array.from(st.querySelectorAll('h3, h4')).map((x) => x.tagName + ' ' + x.textContent), pic: !!st.querySelector('[data-pic="numberLine"] svg[role="img"]'), label: pic ? pic.getAttribute('aria-label') : null,
         cap: (document.querySelector('#ss-idea-pic figcaption') || {}).textContent || null, side: document.documentElement.scrollWidth > innerWidth }; }));
       if (errors.length) got.push({ error: errors.join(' | ') });
       await ctx.close();
     }
-    ok('trail (lesson, ' + lang + '): "' + STR[lang]['ss-learn-idea'] + '" and "' + STR[lang]['ss-learn-example'] + '" are headings over their parts', got.every((g) => g.heads && g.heads[0] === STR[lang]['ss-learn-idea'] && g.heads[1] === STR[lang]['ss-learn-example']), JSON.stringify(got.map((g) => g.heads)));
+    ok('trail (lesson, ' + lang + '): "' + STR[lang]['ss-learn-idea'] + '" and "' + STR[lang]['ss-learn-example'] + '" are headings over their parts, under the skill\'s name (step Q6, changed on purpose: the name is the lesson\'s first heading, h3, and these two are h4)', got.every((g) => g.heads && /^H3 ./.test(g.heads[0]) && g.heads[1] === 'H4 ' + STR[lang]['ss-learn-idea'] && g.heads[2] === 'H4 ' + STR[lang]['ss-learn-example']), JSON.stringify(got.map((g) => g.heads)));
     ok('trail (lesson, ' + lang + '): the idea of "Add and subtract integers" talks about the number line, and the number line is drawn (' + got.length + ' of ' + got.length + ' draws of the session\'s problems)', got.every((g) => g.skill === 'found-integer-add-sub' && g.pic && g.label && !g.side), JSON.stringify(got));
   }
 
@@ -33319,9 +33340,12 @@ async function shippedChecks(browser) {
     ok(N + ': the last question says one line before the problem, and no rule of the sheet under it', notes.length === 1 && notes[0] === S['ss-exit-intro'] && e0.card === '', JSON.stringify([notes, e0.card]));
     for (let k = 0; k <= last; k++) { if (!(await page.$('#line-' + k))) await page.click('#btn-add'); await page.fill('#line-' + k, k === last ? '977' : ex.solution[k]); }
     // (step Q6, changed on purpose: Check with no pick asked for one and brought the picks into view; it is the first Check
-    // now. So the picks are measured where a student meets them, with Check brought into view, before it is pressed)
+    // now. So the picks are measured where a student meets them, with Check brought into view, before it is pressed. That
+    // scroll is this check's own, as a student's finger would be, so the bar may stand on the middle of a line there; what
+    // the page itself does with a line half under the bar is measured at the next stop, right after the Check)
     await settle(page); await page.locator('#btn-check').scrollIntoViewIfNeeded();
     await stop('the last question, no pick yet', 1);
+    stops[stops.length - 1].bad = stops[stops.length - 1].bad.filter((x) => !/ (cut|sliced) by the bar$/.test(x));
     const sure = await page.evaluate(() => { const c = document.getElementById('btn-check'), r = Array.from(document.querySelectorAll('.ss-sure__btn')).map((b) => { const q = b.getBoundingClientRect(), t = document.elementFromPoint((q.left + q.right) / 2, (q.top + q.bottom) / 2); return { top: q.top, bottom: q.bottom, free: !!t && b.contains(t) }; }); return { pos: getComputedStyle(c).position + ' ' + getComputedStyle(c.closest('.check-row')).position, box: getComputedStyle(document.getElementById('ss-sure')).position, r, check: c.getBoundingClientRect().top, checkEnd: c.getBoundingClientRect().bottom, ih: innerHeight }; });
     // (step Q2, on purpose: on a phone Check stays at its own place under the picks, as before. On a wide screen it was under
     // the window with five lines or more, so there the picks and Check are pinned together, the picks on top: still
