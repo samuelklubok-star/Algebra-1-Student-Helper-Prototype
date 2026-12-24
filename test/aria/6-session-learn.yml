@@ -1,0 +1,27 @@
+- heading "Two-step equations" [level=3]
+- button "Read the idea and the example aloud"
+- heading "The idea" [level=4]
+- list:
+  - listitem:
+    - paragraph:
+      - text: A two-step
+      - button "equation"
+      - text: does two operations to x .
+  - listitem:
+    - paragraph: "Undo them in reverse order: first the adding or subtracting."
+  - listitem:
+    - paragraph: Then undo the multiplying or dividing to get x alone.
+- heading "An example" [level=4]
+- paragraph: Solve 5x − 7 = 18
+- 'img "A tape diagram. The top bar: 5 boxes of x. The bottom bar: 18, then the 7 that was taken away from the x boxes. The two bars are the same length."': x x x x x 18 7
+- paragraph: Get lost? Press the line where it stops making sense.
+- list:
+  - listitem:
+    - 'button "Line 1: 5 x equals 25. I get lost here."': 5x = 25
+    - paragraph: Move Undo adding or subtracting (on both sides)
+    - paragraph: Why 7 was taken away, so add 7 to both sides.
+  - listitem:
+    - 'button "Line 2: x equals 5. I get lost here."': x = 5
+    - paragraph: Move Undo multiplying or dividing (on both sides)
+    - paragraph: Why Divide both sides by 5.
+- button "I read it. Start practicing"
