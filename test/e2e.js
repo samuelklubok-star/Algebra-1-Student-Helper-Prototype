@@ -20024,6 +20024,322 @@ async function feel49Checks(browser) {
   ok('feel-4-9: nothing sent anywhere', sent.length === 0, sent.join(' | '));
 }
 
+// ---- the winter looks (step B): Holiday and Winter, picked by the student in the Display panel for the visit. Two still
+// strips outside the page, a layer behind it (trees and, with "Let it snow", at most 12 flakes) in the empty desk on either
+// side. What must hold: nothing of the page changes color or place, nothing stands over anything, and none of it is in
+// print, forced colors, the projector, a Regents set, the check-up or a session's last question. E2E_ONLY=look-season runs
+// these checks alone. (On a page without the looks every pick below finds nothing to press, and the checks say so.)
+async function lookSeasonChecks(browser) {
+  const STR = require('../src/strings.js'), LC = require('../src/look-config.js'), PDATA = require('../src/problems.js'), SCODE = require('../src/savecode.js');
+  const DS = (LC.display && LC.display.season) || { choices: [] }, LOOKS = ['holiday', 'winter'], sol = PDATA.problems.find((q) => q.id === 'lin-1').solution;
+  const sent = [], outside = (page) => page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent.push(r.method() + ' ' + u); });
+  const stored = (page) => page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0 && document.cookie === '' &&
+    (typeof indexedDB === 'undefined' || typeof indexedDB.databases !== 'function' ? Promise.resolve(true) : indexedDB.databases().then((d) => d.length === 0)));
+  const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 60)))));
+  const openPanel = async (page) => { if (await page.evaluate(() => document.getElementById('display-panel').hidden)) await page.click('#display-toggle'); await page.waitForSelector('#display-panel fieldset'); };
+  const pick = async (page, g, c) => { await openPanel(page); const at = 'label.dp-opt[for="dp-' + g + '-' + c + '"]'; if (!(await page.evaluate((s) => { const e = document.querySelector(s); return !!e && e.getClientRects().length > 0; }, at))) return false; await page.click(at); return true; };
+  const close = async (page) => { if (!(await page.evaluate(() => document.getElementById('display-panel').hidden))) await page.click('#dp-close'); await page.evaluate(() => { if (document.activeElement) document.activeElement.blur(); }); await settle(page); };
+  const look = async (page, c, snow) => { const a = await pick(page, 'season', c), b = snow ? await pick(page, 'snow', 'on') : true; await close(page); return a && b; };
+  const attr = (page) => page.evaluate(() => document.documentElement.getAttribute('data-season'));
+  // what of a winter look is on the page, and where: window px. The flakes are read at both ends of their sway
+  const see = (page) => page.evaluate(() => {
+    const box = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width, h: r.height }; }, on = (e) => !!e && e.getClientRects().length > 0, all = (s) => Array.from(document.querySelectorAll(s));
+    const strip = (w) => { const e = document.querySelector('.season-strip--' + w); return on(e) ? box(e) : null; }, app = document.querySelector('.page--app');
+    const fl = all('.season-flake').filter(on), sway = document.getAnimations().filter((a) => a.animationName === 'season-sway'), flakes = [];
+    [0, 1].forEach((end) => { sway.forEach((a) => { const tm = a.effect.getComputedTiming(); a.pause(); a.currentTime = tm.delay + tm.duration * (end ? 0.9999 : 0) + tm.duration * 200; }); fl.forEach((f) => flakes.push(box(f))); }); sway.forEach((a) => a.play());
+    // the page's own column: everything of the page that can be seen under the top bar
+    const own = all('.page--app > main *, .page--app .foot, .page--app .foot *').filter((e) => on(e) && !e.closest('#display-panel') && e.checkVisibility()).map(box).filter((r) => r.w > 1 && r.h > 1);
+    const layer = document.querySelector('.season-layer'), ls = layer ? getComputedStyle(layer) : null, bg = getComputedStyle(document.body);
+    return { season: document.documentElement.getAttribute('data-season'), snowing: document.documentElement.classList.contains('is-snowing'), top: strip('top'), foot: strip('foot'), layer: ls ? ls.display : 'none', layerZ: ls ? ls.zIndex : null, press: all('.season-layer, .season-strip').map((e) => getComputedStyle(e).pointerEvents).join(),
+      hiddenAll: all('.season-layer, .season-strip').every((e) => e.getAttribute('aria-hidden') === 'true' && e.textContent === '' && !e.querySelector('a, button, input, [tabindex], title, desc')), n: all('.season-layer, .season-strip').length,
+      flakes, count: fl.length, trees: all('.season-side .season-tree').filter(on).map(box), stripTrees: all('.season-strip .season-tree').filter(on).length, falls: document.getAnimations().filter((a) => a.animationName === 'season-fall').map((a) => a.effect.getComputedTiming().duration), moving: document.getAnimations().filter((a) => /^season/.test(a.animationName || '')).length,
+      col: own.length ? { l: Math.min.apply(null, own.map((r) => r.l)), r: Math.max.apply(null, own.map((r) => r.r)) } : null, app: box(app), bar: box(document.querySelector('.masthead')), texture: /gradient/.test(bg.backgroundImage), w: document.documentElement.clientWidth, ih: window.innerHeight, side: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+  });
+  // the strips against everything of the page, at every stop of a scroll from top to bottom (what is pinned or fixed moves)
+  const overlaps = (page) => page.evaluate(async () => {
+    const out = [], H = window.innerHeight, y0 = window.scrollY, strips = Array.from(document.querySelectorAll('.season-strip')).filter((e) => e.getClientRects().length), total = document.documentElement.scrollHeight;
+    for (let y = 0; ; y += Math.floor(H / 2)) {
+      window.scrollTo(0, y); await new Promise((r) => requestAnimationFrame(() => r()));
+      const own = Array.from(document.body.querySelectorAll('*')).filter((e) => !e.closest('.season-layer, .season-strip') && !/^(SCRIPT|STYLE|TEMPLATE)$/.test(e.tagName) && e.getClientRects().length && e.checkVisibility() && !e.classList.contains('skip-link') && !e.closest('.sr-only'));
+      strips.forEach((s) => { const a = s.getBoundingClientRect(); own.forEach((e) => { const b = e.getBoundingClientRect(); if (b.width > 1 && b.height > 1 && b.left < a.right - 0.5 && b.right > a.left + 0.5 && b.top < a.bottom - 0.5 && b.bottom > a.top + 0.5) out.push(s.className + ' @' + Math.round(window.scrollY) + ': ' + (e.id || e.className || e.tagName)); }); });
+      if (y + H >= total) break;
+    }
+    window.scrollTo(0, y0);
+    return out;
+  });
+  // every element of the page, its computed colors and its place in the page (the Display panel aside): what must not change
+  const paint = (page) => page.evaluate(() => {
+    document.getAnimations().forEach((x) => { if (typeof CSSTransition !== 'undefined' && x instanceof CSSTransition) x.finish(); });
+    const app = document.querySelector('.page--app'), a0 = app.getBoundingClientRect(), out = {}, count = {};
+    [document.documentElement, app].concat(Array.from(app.querySelectorAll('*'))).filter((e) => !e.closest('#display-panel') && e.id !== 'display-toggle' && !e.closest('#display-toggle')).forEach((e) => {
+      const s = getComputedStyle(e), r = e.getBoundingClientRect(), base = e.tagName + '#' + e.id + '.' + (e.getAttribute('class') || ''), k = base + '~' + (count[base] = (count[base] || 0) + 1);
+      out[k] = [s.color, s.backgroundColor, s.backgroundImage, s.borderTopColor, s.borderLeftColor, s.boxShadow, s.fill, s.stroke, s.outlineColor, e === app || e === document.documentElement || !e.getClientRects().length ? '' : [r.left - a0.left, r.top - a0.top, r.width, r.height].map((v) => Math.round(v * 2) / 2).join()].join(' | ');
+    });
+    const root = getComputedStyle(document.documentElement), tk = {};
+    ['--pen', '--pen-ink', '--pen-soft', '--focus', '--go', '--ok', '--warn', '--mark', '--here', '--celebrate', '--ink', '--sheet', '--desk', '--night', '--rule'].forEach((n) => { tk[n] = root.getPropertyValue(n).trim(); });
+    return { out, tk, n: Object.keys(out).length };
+  });
+  const differ = (a, b) => Object.keys(a.out).filter((k) => a.out[k] !== b.out[k]).concat(Object.keys(b.out).filter((k) => !(k in a.out))).map((k) => k.slice(0, 80) + ': ' + a.out[k] + ' -> ' + b.out[k]);
+  const away = (v) => !v.top && !v.foot && v.layer === 'none' && v.count === 0 && v.trees.length === 0 && v.moving === 0 && !v.texture;
+  const note = (page) => page.evaluate(() => { const e = document.querySelector('.dp-season-wait'); return !!e && e.getClientRects().length > 0 ? e.textContent : null; });
+  const solve = async (page) => { for (let i = 0; i < sol.length; i++) { if (i >= (await page.$$('#lines .row')).length) await page.click('#btn-add'); await page.fill('#line-' + i, sol[i]); } await page.click('#btn-check'); await page.waitForSelector('#work.is-solved'); };
+
+  // ---- A. keyboard only: each look, "Let it snow", and None again
+  {
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 1920, height: 1000 } });
+    outside(page);
+    await page.focus('#display-toggle'); await page.keyboard.press('Enter');
+    const focus = () => page.evaluate(() => (document.activeElement || {}).id || '');
+    for (let i = 0; i < 12 && (await focus()) !== 'dp-season-none'; i++) await page.keyboard.press('Tab');
+    const g = await page.evaluate(() => { const f = document.querySelector('#display-panel fieldset[data-group="season"]'); return f ? { legend: f.querySelector('legend').textContent, words: Array.from(f.querySelectorAll('label.dp-opt')).map((l) => l.textContent.trim()), type: Array.from(f.querySelectorAll('input')).map((x) => x.type).join(), on: (f.querySelector('input:checked') || {}).value, after: f.previousElementSibling && f.previousElementSibling.dataset.group, snow: !!document.querySelector('#display-panel fieldset[data-group="snow"]') } : null; });
+    ok('look-season: the Display panel has "' + STR.en['dp-season'] + '" after the text size: None, Holiday and Winter in words, radio buttons, None checked; no "Let it snow" while none is picked', !!g && g.legend === 'Winter look' && g.words.join() === 'None,Holiday,Winter' && g.type === 'radio,radio,radio' && g.on === 'none' && g.after === 'text' && !g.snow && DS.choices.join() === 'none,holiday,winter', JSON.stringify(g));
+    ok('look-season, keyboard: Tab reaches the checked "None"', (await focus()) === 'dp-season-none', await focus());
+    ok('look-season: nothing of a winter look is on the page at the start', (await attr(page)) === null && (await see(page)).n === 0 && !!g, JSON.stringify(await attr(page)));
+    for (const c of LOOKS) {
+      await page.keyboard.press('ArrowRight'); await settle(page);
+      const v = await see(page), s = await page.evaluate(() => { const f = document.querySelector('#display-panel fieldset[data-group="snow"]'); return f ? { legend: f.querySelector('legend').textContent, words: Array.from(f.querySelectorAll('label.dp-opt')).map((l) => l.textContent.trim()).join(), on: f.querySelector('input:checked').value, note: f.querySelector('.dp-snow-note').textContent } : null; });
+      ok('look-season, keyboard: the arrow key picks ' + c + ' at once: data-season="' + c + '", the two strips and the layer; the focus stays on it; "Let it snow" is there now, Off', v.season === c && (await focus()) === 'dp-season-' + c && !!v.top && !!v.foot && v.layer === 'block' && !!s && s.legend === 'Let it snow' && s.words === 'On,Off' && s.on === 'off' && s.note === STR.en['dp-snow-note'], JSON.stringify([v.season, await focus(), s]));
+      ok('look-season (' + c + '): still at first: no flake and nothing moving', v.count === 0 && v.moving === 0 && !v.snowing && v.season === c, JSON.stringify([v.count, v.moving]));
+    }
+    await page.keyboard.press('Tab');
+    ok('look-season, keyboard: the next Tab is "Let it snow", on Off', (await focus()) === 'dp-snow-off', await focus());
+    await page.keyboard.press('ArrowLeft'); await settle(page);
+    const v = await see(page);
+    ok('look-season, keyboard: an arrow turns the snow on: html.is-snowing, at most 12 flakes, each fall 12 seconds or longer', (await focus()) === 'dp-snow-on' && v.snowing && v.count > 0 && v.count <= 12 && v.falls.length === v.count && v.falls.every((x) => x >= 12000), JSON.stringify([v.snowing, v.count, v.falls]));
+    await page.keyboard.press('Shift+Tab');
+    for (let i = 0; i < 2; i++) await page.keyboard.press('ArrowLeft');
+    await settle(page);
+    const n = await see(page);
+    ok('look-season, keyboard: "None" takes every piece off the page: no data-season, no is-snowing, no strip, layer or flake, and "Let it snow" is gone; the focus stays on None', v.season === 'winter' && n.season === null && !n.snowing && n.n === 0 && n.moving === 0 && (await focus()) === 'dp-season-none' && !(await page.$('#display-panel fieldset[data-group="snow"]')), JSON.stringify([n.season, n.snowing, n.n, await focus()]));
+    ok('look-season: picked again after the snow was on, a look starts still', (await pick(page, 'season', 'holiday')) && !(await see(page)).snowing && (await page.evaluate(() => (document.querySelector('input[name="dp-snow"]:checked') || {}).value)) === 'off');
+    const mem = await pageMemory(page, 'LOOK', function () { return { d: this.display.season, s: this.snow }; });
+    ok('look-season: the picks live in the page\'s memory only: nothing stored, nothing sent, no page errors', !!mem && mem.d === 'holiday' && mem.s === false && await stored(page) && sent.length === 0 && errors.length === 0, JSON.stringify(mem) + sent.concat(errors).join(' | '));
+    await page.reload(); await page.waitForSelector('#row-0');
+    ok('look-season: the page opened again starts with none', !!mem && mem.d === 'holiday' && (await attr(page)) === null && (await see(page)).n === 0);
+    await ctx.close();
+  }
+
+  // ---- B. nothing but the student's own pick sets it: not a mark on <html>, not the address, not a teacher's switch
+  {
+    const set = '(() => { const set = () => { if (document.documentElement) { document.documentElement.setAttribute("data-season", "holiday"); document.documentElement.classList.add("is-snowing"); return true; } return false; }; if (!set()) new MutationObserver((m, o) => { if (set()) o.disconnect(); }).observe(document, { childList: true }); })();';
+    for (const [what, opts] of [['data-season already on <html>', { init: set }], ['?season=holiday&look=winter&snow=on#season-winter', { query: '?season=holiday&dp-season=winter&look=winter&snow=on' }]]) {
+      const { page, ctx, errors } = await newPage(browser, opts);
+      const v = await see(page); await openPanel(page);
+      ok('look-season: a page opened with ' + what + ' starts with none: nothing on the page, "None" checked in the panel', v.season === null && !v.snowing && v.n === 0 && (await page.evaluate(() => (document.querySelector('input[name="dp-season"]:checked') || {}).value)) === 'none' && errors.length === 0, JSON.stringify([v.season, v.snowing, v.n]));
+      if (opts.query) {
+        await close(page); await teacherSwitch(page, '#teacher-toggle', true);
+        const words = await page.evaluate(() => Array.from(document.querySelectorAll('button, input, select, label, option')).filter((e) => !e.closest('#display-panel')).map((e) => (e.textContent + ' ' + (e.getAttribute('aria-label') || '') + ' ' + e.id)).join(' | '));
+        ok('look-season: no switch or button of the teacher\'s tools names a winter look', words.length > 200 && !/winter look|holiday look|let it snow|season/i.test(words) && !!(await page.$('input[name="dp-season"], #display-toggle')) && DS.choices.length === 3, (words.match(/.{30}(winter look|holiday|snow|season).{30}/i) || [''])[0]);
+      }
+      await ctx.close();
+    }
+  }
+
+  // ---- C. at every width, both looks, with the snow on: where the pieces are
+  for (const c of LOOKS) {
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 1920, height: 1080 }, dark: c === 'winter' });
+    const got = await look(page, c, true), T = 'look-season (' + c + (c === 'winter' ? ', dark' : '') + ', ';
+    for (const [w, h] of [[1920, 1080], [1536, 864], [1366, 768], [1280, 720], [1024, 768], [900, 800], [768, 1024], [640, 900], [390, 844], [320, 640]]) {
+      await page.setViewportSize({ width: w, height: h }); await settle(page);
+      const v = await see(page), over = await overlaps(page), gap = v.col ? Math.min(v.col.l, v.w - v.col.r) : 0, N = T + w + ' px): ';
+      ok(N + 'the two strips are there, the whole width, at most 3rem high: one right above the top bar, one under the footer, and at the window\'s foot or below it', got && !!v.top && !!v.foot && [v.top, v.foot].every((b) => b.l <= 0.5 && b.r >= v.w - 0.5 && b.h > 20 && b.h <= 48.5) && v.top.t === 0 && Math.abs(v.top.b - v.bar.t) <= 0.5 && Math.abs(v.foot.t - v.app.b) <= 0.5 && v.foot.b >= v.ih - 1.5 && v.stripTrees > 0, JSON.stringify([v.top, v.foot, v.bar, v.app.b]));
+      ok(N + 'no strip stands over or under anything of the page, at any stop of the scroll; none takes a press or is read', got && over.length === 0 && /^none(,none)*$/.test(v.press) && v.hiddenAll, over.slice(0, 4).join(' ; ') + v.press);
+      ok(N + 'no sideways scroll', got && v.side <= 0, String(v.side));
+      if (w < 640) ok(N + 'on a phone the strips alone: the layer is display: none, the desk has no texture, nothing moves', got && v.layer === 'none' && v.count === 0 && v.trees.length === 0 && v.moving === 0 && !v.texture, JSON.stringify([v.layer, v.count, v.moving, v.texture]));
+      else ok(N + (gap >= 48 ? v.count + ' flakes' : 'no flake') + (gap >= 96 ? ' and ' + v.trees.length + ' trees' : ' and no tree') + ' in ' + Math.round(gap) + ' px of empty desk on each side: flakes from 3rem, trees from 6rem, all of them clear of the page\'s column, the layer behind the page',
+        got && v.layer === 'block' && v.layerZ === '-1' && v.texture && (gap >= 48 ? v.count > 0 && v.count <= 12 : v.count === 0) && (gap >= 96 ? v.trees.length > 0 : v.trees.length === 0) && v.flakes.concat(v.trees).every((f) => f.r <= v.col.l + 0.5 || f.l >= v.col.r - 0.5), JSON.stringify([gap, v.col, v.count, v.trees.length, v.flakes.filter((f) => f.r > v.col.l + 0.5 && f.l < v.col.r - 0.5).slice(0, 2)]));
+    }
+    ok(T + 'every width): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- D. nothing of the page changes: every element's colors and place, with a flagged line and its coach note, and solved
+  for (const c of LOOKS) for (const dark of [false, true]) {
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 1366, height: 768 }, dark }), T = 'look-season (' + c + (dark ? ', dark' : ', light') + '): ';
+    await page.click('#btn-check'); await page.waitForSelector('.row.is-wrong'); await askHint(page);
+    for (const state of ['a flagged line, its mark, the coach\'s note and a hint', 'a solved problem, its line marks and the Done stamp']) {
+      if (/solved/.test(state)) { await solve(page); await page.waitForTimeout(1500); }
+      await pick(page, 'season', 'none'); await close(page);
+      const a = await paint(page), got = await look(page, c, true), b = await paint(page), d = differ(a, b);
+      ok(T + state + ': not one of ' + a.n + ' elements of the page changes its colors or its place, and no token of the page changes, the pen included', got && (await attr(page)) === c && a.n > 100 && d.length === 0 && JSON.stringify(a.tk) === JSON.stringify(b.tk) && a.tk['--pen'].length > 3, d.slice(0, 3).join(' ;; '));
+    }
+    const pens = {};
+    for (const p of LC.display.accent.choices) { await pick(page, 'accent', p); pens[p] = await page.evaluate(() => getComputedStyle(document.getElementById('line-0')).color); }
+    ok(T + 'the pen color group still works with the look on: five pens, five colors of the student\'s line', (await attr(page)) === c && new Set(Object.values(pens)).size === 5, JSON.stringify(pens));
+    ok(T + 'no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- E. less motion, the snow switch, forced colors, print (the browser's own, a printed sheet, the hand-off card)
+  {
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 1920, height: 1000 }, init: PRINT_STUB });
+    const plainPrint = await (async () => { await page.emulateMedia({ media: 'print' }); const p = await paint(page), b = await page.evaluate(() => getComputedStyle(document.body).backgroundColor + getComputedStyle(document.body).backgroundImage); await page.emulateMedia({ media: null }); return { p, b }; })();
+    const got = await look(page, 'holiday', true), v0 = await see(page);
+    ok('look-season: with room beside the page the snow falls', got && v0.count > 0 && v0.moving >= v0.count, JSON.stringify([v0.count, v0.moving]));
+    await page.emulateMedia({ reducedMotion: 'reduce' }); await settle(page);
+    let v = await see(page); await openPanel(page);
+    const grp = () => page.evaluate(() => ['season', 'snow'].map((g) => { const f = document.querySelector('#display-panel fieldset[data-group="' + g + '"]'); return !!f && f.getClientRects().length > 0; }));
+    ok('look-season, reduced motion: no flake and no animation at all; the strips, the trees and the texture stay, still; "Let it snow" is not offered', got && v.count === 0 && v.moving === 0 && !!v.top && !!v.foot && v.trees.length > 0 && v.texture && (await page.evaluate(() => document.getAnimations().length)) === 0 && (await grp()).join() === 'true,false', JSON.stringify([v.count, v.moving, v.trees.length, await grp()]));
+    await page.emulateMedia({ reducedMotion: 'no-preference' }); await pick(page, 'snow', 'off'); await settle(page);
+    v = await see(page);
+    ok('look-season: "Let it snow" off: no flake and nothing moving; the strips and the trees stay', got && !v.snowing && v.count === 0 && v.moving === 0 && !!v.top && !!v.foot && v.trees.length > 0, JSON.stringify([v.snowing, v.count, v.moving, v.trees.length]));
+    await pick(page, 'snow', 'on');
+    await page.emulateMedia({ forcedColors: 'active' }); await settle(page);
+    v = await see(page);
+    ok('look-season, forced colors: every piece is display: none and the two groups, which could do nothing there, are not in the panel', got && v.season === 'holiday' && away(v) && (await grp()).join() === 'false,false', JSON.stringify([v.top, v.foot, v.layer, await grp()]));
+    await page.emulateMedia({ forcedColors: 'none' }); await close(page);
+    await page.emulateMedia({ media: 'print' });
+    v = await see(page);
+    const pr = await page.evaluate(() => getComputedStyle(document.body).backgroundColor + getComputedStyle(document.body).backgroundImage), pd = differ(plainPrint.p, await paint(page));
+    ok('look-season, print: no strip, no layer, no texture, and the printed page has the colors it has without a look', got && v.season === 'holiday' && away(v) && pr === plainPrint.b && pd.length === 0, JSON.stringify([v.top, v.layer, pr, plainPrint.b]) + pd.slice(0, 2).join(' ;; '));
+    for (const cls of ['is-printing', 'hp-printing']) {
+      await page.evaluate((k) => (k === 'is-printing' ? document.documentElement : document.body).classList.add(k), cls);
+      v = await see(page);
+      ok('look-season, print (' + cls + '): none of it on the paper either', got && v.season === 'holiday' && away(v), JSON.stringify([v.top, v.foot, v.layer, v.texture]));
+      await page.evaluate((k) => (k === 'is-printing' ? document.documentElement : document.body).classList.remove(k), cls);
+    }
+    await page.emulateMedia({ media: null }); await settle(page);
+    v = await see(page);
+    ok('look-season: back on the screen the look is there again', got && !!v.top && !!v.foot && v.count > 0 && errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- F. the check-up (the one the page opens on): the look waits, and says so; it comes with the first lesson
+  for (const [lang, w, h] of [['en', 1366, 768], ['es', 390, 844]]) {
+    const S = STR[lang], { page, ctx, errors } = await newPage(browser, { openCheckup: true, openOnly: true, mode: 'quick', viewport: { width: w, height: h }, touch: w < 500, query: lang === 'es' ? '?lang=es' : '' }), T = 'look-season, check-up (' + lang + ', ' + w + ' px): ';
+    await page.waitForSelector('#qc-can');
+    const a = await paint(page), got = await pick(page, 'season', 'winter'), said = await note(page);
+    ok(T + 'the panel says the look comes later: "' + S['dp-season-wait'] + '"', got && !!S['dp-season-wait'] && said === S['dp-season-wait'], String(said));
+    await close(page);
+    let v = await see(page); const d = differ(a, await paint(page));
+    ok(T + 'the opening card has none of it: no strip, no layer, no texture, not one element changed', got && v.season === 'winter' && away(v) && d.length === 0, JSON.stringify([v.top, v.foot, v.layer, v.texture]) + d.slice(0, 2).join(' ;; '));
+    if (await page.$('#qc-can')) { await page.click('#qc-can'); await page.waitForSelector('#qc-answer'); v = await see(page); ok(T + 'nor has its question', got && v.season === 'winter' && away(v), JSON.stringify([v.top, v.foot, v.layer])); await qcMiss(page); await page.waitForTimeout(420); }
+    for (let i = 0; i < 30 && !(await page.$('#qc-go')); i++) { const id = await page.evaluate(() => ['qc-new', 'qc-notsure-yet', 'qc-skip', 'qc-next'].find((x) => { const e = document.getElementById(x); return !!e && e.getClientRects().length > 0; })); if (id) await page.click('#' + id); else if (await page.$('#qc-answer')) await qcMiss(page); await page.waitForTimeout(420); }
+    await page.click('#qc-go'); await page.waitForSelector('#ss-learn-go'); await page.waitForTimeout(420);
+    v = await see(page); await openPanel(page);
+    ok(T + 'the first lesson has the look, and the note is gone from the panel', got && !!v.top && !!v.foot && (w < 500 || v.trees.length > 0) && (await note(page)) === null, JSON.stringify([v.top, v.foot, v.trees.length, await note(page)]));
+    ok(T + 'nothing stored, no page errors', await stored(page) && errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- G. Today's session: the look is beside the narrower column with the snow clear of it; the last question has none
+  {
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 1366, height: 768 } }), T = 'look-season, session (1366 px): ';
+    const got = await look(page, 'holiday', true);
+    await page.click('#ss-start'); await page.waitForSelector('#ss-learn-go'); await settle(page);
+    const step = () => page.evaluate(() => { const b = document.querySelector('.ss-bar'), t = document.getElementById('ss-step-title'); return (b && b.dataset.step) || (t && t.dataset.step) || null; });
+    let v = await see(page), over = await overlaps(page);
+    ok(T + 'the lesson: ' + v.count + ' flakes and ' + v.trees.length + ' trees in the empty desk beside the column (' + Math.round(v.col ? v.col.l : 0) + ' px), none over it; no strip over anything', got && v.count > 0 && v.count <= 12 && v.trees.length > 0 && !!v.top && !!v.foot && v.flakes.concat(v.trees).every((f) => f.r <= v.col.l + 0.5 || f.l >= v.col.r - 0.5) && over.length === 0, JSON.stringify([v.count, v.trees.length, v.col, over.slice(0, 3)]));
+    await page.click('#ss-learn-go'); await settle(page);
+    v = await see(page); over = await overlaps(page);
+    ok(T + 'a practice problem with Check pinned: the same, and no strip over Check', got && v.count > 0 && !!v.foot && v.flakes.concat(v.trees).every((f) => f.r <= v.col.l + 0.5 || f.l >= v.col.r - 0.5) && over.length === 0, JSON.stringify([v.count, v.col, over.slice(0, 3)]));
+    for (let i = 0; i < 12 && (await step()) !== 'exit'; i++) { if (await page.$('#ss-learn-go')) await page.click('#ss-learn-go'); else await moreClick(page, '#ss-next'); await settle(page); }
+    v = await see(page);
+    ok(T + '"One more on your own" has none of it: no strip, no layer, no flake, no texture', got && (await step()) === 'exit' && v.season === 'holiday' && away(v), JSON.stringify([await step(), v.top, v.foot, v.layer, v.count, v.texture]));
+    await openPanel(page);
+    ok(T + 'and the panel says when the look is back', got && (await note(page)) === STR.en['dp-season-wait'], String(await note(page)));
+    await close(page); await page.click('#ss-stop'); await settle(page);
+    v = await see(page);
+    ok(T + '"Stop for now": the look is back with the usual page', got && !!v.top && !!v.foot && v.layer === 'block' && errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- H. a Regents set (an ordinary one and "like the real test"), and a round on the projector
+  {
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 1920, height: 1000 } });
+    await page.evaluate(() => { window.StepCheckTreeConfig.regents.minDone = 0; });
+    const got = await look(page, 'winter', true);
+    for (const day of [false, true]) {
+      await page.click('#view-tab-tree'); await page.waitForSelector('#rg-start');
+      let v = await see(page);
+      ok('look-season: the skill tree tab has the look' + (day ? ' again' : ''), got && !!v.top && !!v.foot && v.count > 0 && v.flakes.every((f) => f.r <= v.col.l + 0.5 || f.l >= v.col.r - 0.5), JSON.stringify([v.top, v.count, v.col]));
+      if (day) { if (await page.$('label[for="rg-day"]')) await page.click('label[for="rg-day"]'); }
+      await page.click('#rg-start'); await page.waitForSelector('#rg-title'); await settle(page);
+      v = await see(page);
+      ok('look-season: a Regents set' + (day ? ' (test day)' : '') + ' has none of it', got && v.season === 'winter' && away(v), JSON.stringify([v.top, v.foot, v.layer, v.count]));
+      if (!day) { await page.click('#rg-stop').catch(() => {}); await settle(page); }
+    }
+    ok('look-season (Regents): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  {
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 1920, height: 1000 } });
+    await solve(page); await page.click('#tab-find'); await page.waitForSelector('#find[data-phase="list"][data-ready="true"]');
+    await page.click('.find-skill[data-skill="lin-distribute"]'); await page.waitForSelector('#find[data-phase="spot"]');
+    await teacherSwitch(page, '#teacher-toggle', true); await page.waitForSelector('#find-proj');
+    const got = await look(page, 'holiday', true), v0 = await see(page);
+    await page.focus('#find-proj'); await page.keyboard.press('Enter'); await page.waitForFunction(() => document.documentElement.classList.contains('is-projector')); await settle(page);
+    const v = await see(page);
+    ok('look-season: projector view has none of it (a round of "Find the mistake" had the look before)', got && !!v0.top && v0.count > 0 && v.season === 'holiday' && away(v), JSON.stringify([v.top, v.foot, v.layer, v.count]));
+    await page.keyboard.press('Escape'); await page.waitForFunction(() => !document.documentElement.classList.contains('is-projector')); await settle(page);
+    ok('look-season: and out of projector view it is back', got && !!(await see(page)).top && errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- I. a phone: the row of keys over the keyboard and the pinned Check (step Q8), the panel's words in Spanish, the
+  // largest text at 320 px, and the teacher's page, which has no look at all
+  {
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 390, height: 844 }, touch: true, init: PHONE_KB, query: '?lang=es' }), T = 'look-season, phone (390 px): ', S = STR.es;
+    await openPanel(page);
+    const w = await page.evaluate(() => { const f = document.querySelector('#display-panel fieldset[data-group="season"]'); return f ? [f.querySelector('legend').textContent].concat(Array.from(f.querySelectorAll('label.dp-opt')).map((l) => l.textContent.trim())).join() : ''; });
+    ok(T + 'the group in Spanish', w === 'Estilo de invierno,Ninguno,Fiestas,Invierno' && w === [S['dp-season'], S['dp-season-none'], S['dp-season-holiday'], S['dp-season-winter']].join(), w);
+    const got = await pick(page, 'season', 'winter');
+    ok(T + '"Let it snow" is not offered where no snow can fall', got && !(await pick(page, 'snow', 'on')));
+    await close(page);
+    await page.tap('#line-0'); await settle(page); await page.evaluate(() => window.__kb(300)); await settle(page);
+    const at = () => page.evaluate(() => { const b = (q) => { const e = document.querySelector(q); return e && e.getClientRects().length ? e.getBoundingClientRect().toJSON() : null; }; return { keys: b('#key-strip'), check: b('#btn-check'), foot: b('.season-strip--foot'), top: b('.season-strip--top') }; });
+    const k = await at();
+    ok(T + 'while the row of keys is over the keyboard the strip under the footer is away', got && !!k.keys && !k.foot, JSON.stringify([k.keys, k.foot]));
+    await page.evaluate(() => { window.scrollTo(0, 1e6); }); await settle(page);
+    const k2 = await at();
+    ok(T + 'and at the page\'s end nothing of a winter look is under or over the keys or Check', got && !!k2.keys && !k2.foot && (!k2.top || k2.top.bottom <= 0 || k2.top.bottom <= k2.check.top), JSON.stringify(k2));
+    await page.evaluate(() => { document.activeElement.blur(); window.__kb(0); window.scrollTo(0, 0); }); await settle(page);
+    const over = await overlaps(page), k3 = await at();
+    ok(T + 'the keyboard away: the strip is back at the page\'s end, and no stop of the scroll has it under or over the pinned Check', got && !k3.keys && !!k3.foot && !!k3.check && over.length === 0, JSON.stringify([k3, over.slice(0, 3)]));
+    ok(T + 'nothing stored, no page errors', await stored(page) && errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  for (const lang of ['en', 'es']) {
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 320, height: 640 }, query: lang === 'es' ? '?lang=es' : '' });
+    await pick(page, 'text', 'xl'); const got = await pick(page, 'season', 'holiday'); await settle(page);
+    const f = await page.evaluate(() => { const p = document.getElementById('display-panel'), r = p.getBoundingClientRect(), g = document.querySelector('#display-panel fieldset[data-group="season"]'); return { in: r.left >= 0 && r.right <= window.innerWidth && p.scrollWidth <= p.clientWidth, kids: !!g && Array.from(g.querySelectorAll('.dp-opt__face, legend')).every((e) => { const b = e.getBoundingClientRect(); return b.left >= r.left && b.right <= r.right + 0.5 && b.height >= (e.tagName === 'LEGEND' ? 1 : 44); }) }; });
+    await close(page); const v = await see(page);
+    ok('look-season (' + lang + ', 320 px, Extra large text): the group fits the panel, 44 px targets; the strips are at most 3rem and as wide as the window', got && f.in && f.kids && !!v.top && v.top.h <= 60 && v.foot.h <= 60 && v.top.w <= v.w + 0.5 && errors.length === 0, JSON.stringify([f, v.top, v.foot]) + errors.join(' | '));
+    await ctx.close();
+  }
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1920, height: 1000 } }), page = await ctx.newPage(), html = fs.readFileSync(path.join(ROOT, 'dist', 'teacher.html'), 'utf8');
+    await page.route('https://artifact.test/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: html }));
+    await page.goto('https://artifact.test/teacher', { waitUntil: 'domcontentloaded' });
+    const bg = () => page.evaluate(() => { const s = getComputedStyle(document.body); return s.backgroundColor + s.backgroundImage + getComputedStyle(document.querySelector('.page') || document.body).minHeight; }), a = await bg();
+    const hasLook = await page.evaluate(() => /data-season="winter"/.test(Array.from(document.styleSheets).map((s) => { try { return Array.from(s.cssRules).map((r) => r.cssText).join(' '); } catch (e) { return ''; } }).join(' ')));
+    await page.evaluate(() => document.documentElement.setAttribute('data-season', 'winter'));
+    ok('look-season: the teacher\'s page is never decorated: not even with the mark put on it by hand (its stylesheet is the shared one)', hasLook && (await bg()) === a && (await page.$$('.season-strip, .season-layer, #dp-season-winter')).length === 0, String(hasLook));
+    await ctx.close();
+  }
+
+  // ---- J. the teacher's card, the save code and version 1: the look is in none of them
+  {
+    const cards = [];
+    for (const change of [false, true]) {
+      const { page, ctx } = await newPage(browser, { viewport: { width: 1366, height: 900 } });
+      const got = change ? await look(page, 'holiday', true) : true;
+      await solve(page); await page.click('#ho-show'); await page.waitForSelector('#ho-card');
+      const card = await page.evaluate(() => { const c = document.getElementById('ho-card'), out = [c].concat(Array.from(c.querySelectorAll('*'))).map((e) => { const s = getComputedStyle(e); return s.color + s.backgroundColor + s.backgroundImage; }).join(); return { text: c.textContent, out }; });
+      await page.click('#view-tab-tree'); await openTreeMore(page);
+      const code = await page.evaluate(() => { const m = /\b[0-9A-Z]{4}(?:-[0-9A-Z]{1,4}){3,}\b/.exec(document.getElementById('view-tree').textContent); return m ? m[0] : null; });
+      cards.push({ got, text: card.text, out: card.out, code });
+      await ctx.close();
+    }
+    ok('look-season: the "Show your teacher" card is word for word and color for color the same with a look on', cards[1].got && cards[0].text.length > 50 && cards[0].text === cards[1].text && cards[0].out === cards[1].out && !/holiday|snow|winter/i.test(cards[1].text), cards[1].text.slice(0, 200));
+    if (cards[0].code) ok('look-season: the save code is the same with a look on', cards[1].got && cards[0].code === cards[1].code && !!SCODE.decode(cards[1].code), JSON.stringify([cards[0].code, cards[1].code]));
+    const { page, ctx, errors } = await newPage(browser, { init: CORE_ON.replace(/ *$/, '') });
+    const core = await page.evaluate(() => window.StepCheckLookConfig.core.on); await openPanel(page);
+    ok('look-season: version 1 of the page (core on) does not offer the winter looks', core === true && DS.choices.length === 3 && !(await page.$('#display-panel fieldset[data-group="season"]')) && !!(await page.$('#display-panel fieldset[data-group="text"]')) && errors.length === 0, String(core) + errors.join(' | '));
+    await ctx.close();
+  }
+}
+
 async function lookDisplayChecks(browser) {
   const STR = require('../src/strings.js'), LC = require('../src/look-config.js'), PDATA = require('../src/problems.js');
   const DC = LC.display, sol = (id) => PDATA.problems.find((q) => q.id === id).solution;
@@ -20077,13 +20393,13 @@ async function lookDisplayChecks(browser) {
     ok('look-display: with nothing picked, everyone gets the same look: no data-accent, data-theme or data-text (teal, the device\'s light or dark, the default size)', !a0.accent && !a0.theme && !a0.text && l0.rootPx === 16 && DC.accent.start === 'teal' && DC.theme.start === 'device' && DC.text.start === 'default', JSON.stringify(a0));
     await page.click('#display-toggle');
     let v = await panelView(page);
-    ok('look-display: Display opens the panel (aria-expanded true): a title, Close, the note that choices last for the visit, and four groups, each a fieldset with its legend and native radio buttons',
-      await isOpen(page) && v.title === STR.en['dp-title'] && v.close.trim() === STR.en['dp-close'] && v.note === STR.en['dp-note'] && v.groups.map((g) => g.g).join() === 'accent,theme,text,sound' &&
+    ok('look-display: Display opens the panel (aria-expanded true): a title, Close, the note that choices last for the visit, and five groups (step B adds the winter look, on purpose), each a fieldset with its legend and native radio buttons',
+      await isOpen(page) && v.title === STR.en['dp-title'] && v.close.trim() === STR.en['dp-close'] && v.note === STR.en['dp-note'] && v.groups.map((g) => g.g).join() === 'accent,theme,text,season,sound' &&
       v.groups.every((g) => g.legend === STR.en['dp-' + g.g] && g.opts.length >= 2 && g.opts.every((o) => o.type === 'radio' && o.name === 'dp-' + g.g && o.words === STR.en['dp-' + g.g + '-' + o.c] && o.h >= 44 && o.w >= 44)), JSON.stringify(v));
     const acc = v.groups[0];
-    ok('look-display: the five accents in the config\'s order, each a color dot (aria-hidden) and its name in words; teal, the device, default and sound off are checked (sound starts off since step Q10, on before)',
+    ok('look-display: the five accents in the config\'s order, each a color dot (aria-hidden) and its name in words; teal, the device, default, no winter look and sound off are checked (sound starts off since step Q10, on before)',
       acc.opts.map((o) => o.c).join() === DC.accent.choices.join() && acc.opts.every((o) => o.dot && o.dotHidden) && new Set(acc.opts.map((o) => o.dot)).size === 5 &&
-      v.groups.map((g) => g.opts.filter((o) => o.checked).map((o) => o.c).join()).join() === 'teal,device,default,off', JSON.stringify(v.groups.map((g) => g.opts.map((o) => o.c + (o.checked ? '*' : '')))));
+      v.groups.map((g) => g.opts.filter((o) => o.checked).map((o) => o.c).join()).join() === 'teal,device,default,none,off', JSON.stringify(v.groups.map((g) => g.opts.map((o) => o.c + (o.checked ? '*' : '')))));
     ok('look-display: the checked choice shows a check icon AND a 2 px edge and bold words; the others have neither (never color alone)',
       v.groups.every((g) => g.opts.every((o) => o.checked ? o.check && o.edge === 2 && o.bold : !o.check && o.edge === 1 && !o.bold)), JSON.stringify(v.groups.map((g) => g.opts.map((o) => [o.c, o.check, o.edge, o.bold]))));
     // each pen: the attribute and the colour of the student's own line. (Changed on purpose in step R1, "Trail": a pen
@@ -20121,30 +20437,30 @@ async function lookDisplayChecks(browser) {
     ok('look-display: a press outside the panel (the Practice tab) closes it', !(await isOpen(page)));
     await openPanel(page);
     v = await panelView(page);
-    ok('look-display: Sound Off stays picked after the panel closes and opens again', v.groups[3].opts.find((o) => o.checked).c === 'off', JSON.stringify(v.groups[3]));
+    ok('look-display: Sound Off stays picked after the panel closes and opens again', v.groups[4].opts.find((o) => o.checked).c === 'off', JSON.stringify(v.groups[4]));
     await pick(page, 'sound', 'on');
     await page.keyboard.press('Escape');
     await openPanel(page);
     v = await panelView(page);
-    ok('look-display: Sound On picked again: the panel says On', v.groups[3].opts.find((o) => o.checked).c === 'on', JSON.stringify(v.groups[3]));
+    ok('look-display: Sound On picked again: the panel says On', v.groups[4].opts.find((o) => o.checked).c === 'on', JSON.stringify(v.groups[4]));
     // the teacher's switch: Off forced, and why
     await page.click('#view-tab-tree');
     await teacherSwitch(page, '#tree-tutor', true);
     await page.check('#tutor-sound-off');
     await openPanel(page);
     v = await panelView(page);
-    const sg = v.groups[3];
+    const sg = v.groups[4];
     ok('look-display: under the teacher\'s "Sounds off for everyone on this device", the Sound group shows Off, cannot be changed, and says why in words',
       sg.disabled && sg.opts.find((o) => o.checked).c === 'off' && sg.why === STR.en['dp-sound-teacher'] && (await page.$eval('#display-panel fieldset[data-group="sound"]', (f) => f.getAttribute('aria-describedby') === 'dp-sound-why')), JSON.stringify(sg));
     await page.uncheck('#tutor-sound-off');
     await openPanel(page);
     v = await panelView(page);
-    ok('look-display: the teacher\'s switch off again: the Sound group is free and says On', !v.groups[3].disabled && v.groups[3].why === null && v.groups[3].opts.find((o) => o.checked).c === 'on', JSON.stringify(v.groups[3]));
+    ok('look-display: the teacher\'s switch off again: the Sound group is free and says On', !v.groups[4].disabled && v.groups[4].why === null && v.groups[4].opts.find((o) => o.checked).c === 'on', JSON.stringify(v.groups[4]));
     await teacherSwitch(page, '#tree-tutor', false);
     ok('look-display: the Display button is on the skill tree tab too, in the same header', await page.isVisible('#display-toggle'));
     // what the page keeps: the choices in memory only (a plain object), and nothing stored or sent
     const mem = await pageMemory(page, 'LOOK', function () { return this.display; });
-    ok('look-display: the choices live in the page\'s memory (a plain object of the three picks)', !!mem && JSON.stringify(Object.keys(mem).sort()) === '["accent","text","theme"]' && mem.accent === 'coral', JSON.stringify(mem));
+    ok('look-display: the choices live in the page\'s memory (a plain object of the four picks; the winter look is the fourth since step B)', !!mem && JSON.stringify(Object.keys(mem).sort()) === '["accent","season","text","theme"]' && mem.season === 'none' && mem.accent === 'coral', JSON.stringify(mem));
     ok('look-display: nothing stored (only the teacher-view toggle may be), nothing sent, no page errors', await stored(page) && sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
     await ctx.close();
   }
@@ -20204,7 +20520,7 @@ async function lookDisplayChecks(browser) {
 
   // ---- C. the hand-off card and the class totals are the same whatever is picked
   const solveSample = async (page) => { const l = sol('lin-1'); for (let i = 0; i < l.length; i++) { if (i >= (await page.$$('#lines .row')).length) await page.click('#btn-add'); await page.fill('#line-' + i, l[i]); } await page.click('#btn-check'); };
-  const pickAll = async (page) => { await pick(page, 'accent', 'violet'); await pick(page, 'theme', 'dark'); await pick(page, 'text', 'xl'); await pick(page, 'sound', 'off'); await page.click('#dp-close'); };
+  const pickAll = async (page) => { await pick(page, 'accent', 'violet'); await pick(page, 'theme', 'dark'); await pick(page, 'text', 'xl'); await pick(page, 'season', 'holiday'); await pick(page, 'snow', 'on'); await pick(page, 'sound', 'off'); await page.click('#dp-close'); };   // (step B: a winter look and its snow too)
   {
     const cards = [];
     for (const change of [false, true]) {
@@ -20218,7 +20534,7 @@ async function lookDisplayChecks(browser) {
       await ctx.close();
     }
     ok('look-display: the "Show your teacher" card is word for word the same with every display choice changed (it never mentions them)', cards[0].length > 50 && cards[0] === cards[1] &&
-      !/accent|violet|dark|extra large|text size|display/i.test(cards[1]), cards.map((c) => c.slice(0, 200)).join(' || '));
+      !/accent|violet|dark|extra large|text size|display|winter|holiday|snow/i.test(cards[1]), cards.map((c) => c.slice(0, 200)).join(' || '));
   }
   {
     const os = require('os');
@@ -20253,7 +20569,7 @@ async function lookDisplayChecks(browser) {
     await page.click('#display-toggle');
     const v = await panelView(page);
     ok('look-display, Spanish: the panel\'s title, Close, note, legends and every choice in Spanish',
-      v.title === STR.es['dp-title'] && v.close.trim() === STR.es['dp-close'] && v.note === STR.es['dp-note'] && v.groups.length === 4 &&
+      v.title === STR.es['dp-title'] && v.close.trim() === STR.es['dp-close'] && v.note === STR.es['dp-note'] && v.groups.length === 5 &&
       v.groups.every((g) => g.legend === STR.es['dp-' + g.g] && g.opts.every((o) => o.words === STR.es['dp-' + g.g + '-' + o.c])), JSON.stringify(v));
     await page.click('#lang-toggle');
     ok('look-display, Spanish: the language button closes the panel; the Display button says "' + STR.en['dp-btn'] + '" in English', !(await isOpen(page)) && (await text(page, '#display-toggle')).trim() === STR.en['dp-btn']);
@@ -24443,6 +24759,7 @@ let browser;
   // E2E_ONLY=feel-3-3 runs the checks of the feel review's 3.3 alone (celebrations that name what the student did)
   if (process.env.E2E_ONLY === 'feel-3-3') { await feel33Checks(browser); await finish(); return; }
   // E2E_ONLY=look-display runs the friendly look's Display panel checks alone (step 5)
+  if (process.env.E2E_ONLY === 'look-season') { await lookSeasonChecks(browser); await finish(); return; }   // (step B: the winter looks)
   if (process.env.E2E_ONLY === 'look-display') { await lookDisplayChecks(browser); await finish(); return; }
   // E2E_ONLY=feel-2-3 runs proposal 2.3's checks alone (bigger grid squares and number-line marks on a phone)
   if (process.env.E2E_ONLY === 'feel-2-3') { await feelGridChecks(browser); await finish(); return; }
@@ -30970,6 +31287,7 @@ let browser;
 
   // ------------------------------------------------ the friendly look: the Display panel (accent, theme, text size, sound)
   await lookDisplayChecks(browser);
+  await lookSeasonChecks(browser);   // (step B: the winter looks)
 
   // ------------------------------------------------ the review of December 2026, proposal 1.1: kind words on the tree
   await feel11Checks(browser);

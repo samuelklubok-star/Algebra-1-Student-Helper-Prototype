@@ -1006,6 +1006,8 @@ this one describes the layout at more length, file by file. If they disagree, th
 - `src/look-art.js` – the small decorative pictures (`window.StepCheckArt`: stars, plane, notebook, burst, sparkle) as
   plain data and `draw()`: no faces, no digits or words, colors from the page's tokens, `aria-hidden`, at most one per
   screen (`docs/design-system.md`). UMD, plain ES5. Tested by `test/look-pieces.js`.
+  Step B adds `tree`, `pine`, `flake` and `drift` for the winter looks: colors from the `--season-*` tokens only, never a
+  status color, the sun or the pen, and never in an `.art-slot`, the sheet or the top bar.
 - `src/sound.js` – soft sounds made with Web Audio oscillators (`window.StepCheckSound.create()`: cues `solve`, `skill`,
   `tick`, never one for a mistake; nothing before the first press, muted, class-off, while Read aloud speaks or the page
   is hidden). Played by `src/app.js`'s celebrations and sound section (`sndInit`, `sndPlay`). UMD, plain ES5, no
@@ -1039,6 +1041,17 @@ this one describes the layout at more length, file by file. If they disagree, th
   (`E2E_ONLY=save-line`); the help notion is `solveHelp()`, the tree's own; a clean solve after a warm-up answer on screen says `cele-example`,
   feel review 1.3; an example from "See an example" or "What's next?" level 4 is help since owner decision 3) and the tutor view's "Sounds off for everyone on this device" switch (memory only) are in `src/app.js`. UMD, plain ES5.
   Tested by `test/look-pieces.js` and `test/e2e.js` (`E2E_ONLY=look-celebrate`, Web Audio replaced by a recorder).
+- The winter looks (step B, `docs/design-system.md` "Winter looks"): Holiday and Winter, picked by the student in the Display
+  panel for the visit (`display.season` in `src/look-config.js`, `data-season` on `<html>`), with "Let it snow"
+  (`LOOK.snow`, `html.is-snowing`) under it while one is picked. Off for everyone; memory only; `dpInit` takes a
+  `data-season` already on the page off, and no link, address key or teacher switch may ever set it. `seasonDraw` in
+  `src/app.js` puts the pieces beside `.page--app`, never in it: `.season-strip--top`, `.season-strip--foot` and
+  `.season-layer` (z-index -1); what stands where is the `season` section of `src/look-config.js`. The last block of
+  `src/style.css` says where they show: ONE rule sets `--season-show: none` for the check-up, a Regents set, a session's last
+  question and the projector (a new screen that must stay plain goes in that rule); print and forced colors have none;
+  `--season-col` is the page's own column, so flakes (3rem of empty desk) and trees (6rem) never stand beside less.
+  A season changes no token but the four `--season-*`. Feature id `season` (off in core mode). Words: `dp-season*`,
+  `dp-snow*`. Tested by `test/tokens.js`, `test/look-pieces.js` and `test/e2e.js` (`E2E_ONLY=look-season`).
 - `server/index.js` – AI coach server: serves `dist/standalone.html` and `POST /api/coach`
   (Anthropic SDK; key from `ANTHROPIC_API_KEY`). Logs no student text. `test/server.js`
   tests it with the API mocked. Also serves `/teacher` (the Teacher app; `/teacher/` and `/teachers` answer 302 to it)

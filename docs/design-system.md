@@ -39,7 +39,7 @@ and region colors never change. Each pen clears 4.5:1 on the sheet, the desk and
 a color (its lightness differs from `--ink`'s, with real chroma), stays at least 30 degrees of OKLCH hue from the
 green, the amber and the pink, and is told from the pink under simulated protanopia, deuteranopia and tritanopia
 (all checked). Each pen has a light and a dark set; the dark set's selectors carry one more attribute so it wins in
-dark mode. The Display panel sets `data-accent` (and `data-theme`, `data-text`) for the visit only ("Display settings"
+dark mode. The Display panel sets `data-accent` (and `data-theme`, `data-text`, `data-season`) for the visit only ("Display settings"
 below).
 
 **Device settings, followed by default.**
@@ -1192,6 +1192,44 @@ five older pieces of `src/look-art.js` take `--sun` and `--go` where they took t
 pictures drawn from the student's own line (`src/pictures.js`, `src/visuals.js`) are not decoration: they show the
 math, with "?" where a value would be worked out.
 
+A winter look the student picked in the Display panel is the one exception to "at most one drawing per screen", and it
+stands outside the page, never on it ("Winter looks" below).
+
+### Winter looks
+
+Two looks for the season, Holiday and Winter (step B). Off for everyone until a student picks one in the Display panel,
+for that visit only. They add to the desk around the page and change nothing of the page: no token of Trail changes, and
+no element of the page changes its color or its place (checked in the browser, element by element).
+
+**The pieces** (`src/look-art.js`: `tree`, `pine`, `flake`, `drift`; what stands where is `season` in `src/look-config.js`):
+- **Two still strips**, at every width: snow and trees above the top bar (2.5 units high) and under the footer (3 units).
+  A unit is 1rem, .85rem below 40rem, so a strip is never taller than 3rem. They are boxes of their own outside
+  `.page--app`, in the page's normal flow, so nothing pinned or fixed can meet them; the one under the footer is away
+  while the row of keys stands over a phone's keyboard.
+- **The layer behind the page**, from 40rem up: a soft white at the foot of the desk (a gradient), and in the empty desk
+  beside the page's own column a bank of snow with two or three trees where there is 6rem or more on each side, a few
+  more from 12rem. The column is measured as it is on that screen (`--season-col`: 46rem below 64rem and in "Today's
+  session", else 82.5rem), so a laptop at 1366 px has trees beside a session and only the strips beside the usual page.
+- **"Let it snow"**, a switch of its own, off at first: ten flakes where the empty desk is 3rem or wider, each falling for
+  `--dur-snow` (16 s) or longer, .75rem clear of the column. CSS only.
+
+**The drawing.** The same language as the check-up's hills: flat shapes, straight edges, no outline, no gloss. A tree is
+three or four tiers, each a lit half and a shaded half (`--season-a`, `--season-b`); trees farther off are the same
+piece, smaller and paler. Snow lies in patches inside a tier, not as a rim around it. A flake is six thin arms. The
+Holiday look's star and baubles are orchid, not red or gold: red sits on the hue of "you are here", gold on the hue of
+"look again" and on the sun of a solved problem.
+
+**Where none of it shows**, by one rule in `src/style.css` (it sets `--season-show: none`): the check-up (the opening one,
+the quick one, the full one), an open Regents set and "Like the real day", the last question of "Today's session", the
+projector. Also print (every way), forced colors, the teacher's page, and version 1 of the page (core mode). While a
+screen holds it back, the panel says "You will see this look when you are done here." Under reduced motion no flake
+falls (`--dur-snow` is 0) and "Let it snow" is not offered; the still pieces stay.
+
+**Contrast.** The pieces are decoration (`aria-hidden`, no press), but they still keep 3:1 on the desk, so they read as
+drawings and not as dirt. White snow in light cannot (1.28:1 on the lavender): the trees it lies on and the night bar
+under it hold it instead. The words that sit on the whitest desk keep 4.5:1. The numbers are in "Winter looks" of the
+generated part, checked by `test/tokens.js`; the browser checks are `E2E_ONLY=look-season`.
+
 ### Icons
 
 **Icons by role** (step R2; `StepCheckIcons.role(name)`): what a control or a mark does decides its icon, so one job
@@ -1315,12 +1353,15 @@ nothing picked everyone gets the same default look (the indigo pen, the device's
 - **The panel** is a disclosure, not a dialog: it sits right after its button in the page (so Tab goes from the button
   into it) and is drawn under the header's top row at the right, `--sheet` with a `--rule-strong` edge, a 4 px pen edge
   on top, `--radius` and `--shadow-2`, never wider than the page (`min(30rem, 100%)`). It holds a title, a Close button
-  (the `close` icon and the word), one line saying the choices last until the page is closed, and four groups, each a
+  (the `close` icon and the word), one line saying the choices last until the page is closed, and five groups, each a
   `fieldset` with a `legend` and native radio buttons (the arrow keys move between them):
   - **Color**: five pills, each a dot of that accent's own pen (`--swatch-teal` ... `--swatch-green`, each equal to its
     accent's `--pen` in light and dark, checked by `test/tokens.js`) and its name in words.
   - **Light or dark**: "Same as my device" (no `data-theme`), "Light", "Dark".
   - **Text size**: "Default" (no `data-text`), "Large", "Extra large".
+  - **Winter look** (step B): "None" (no `data-season`), "Holiday", "Winter". While one is picked, **Let it snow**
+    ("On", "Off", Off at first; `html.is-snowing`) stands right under it; picking None takes it away again. "Let it snow" is
+    not there on a phone or under reduced motion, and neither group is there in forced colors: they could do nothing.
   - **Sound**: "On", "Off" (Off at the start). While the teacher's switch is on, the group shows Off, is disabled and
     says "Your teacher turned sound off on this device." (`aria-describedby`); with a link that says `sound=off`, "Your
     teacher’s link keeps sound off."
@@ -1328,7 +1369,7 @@ nothing picked everyone gets the same default look (the indigo pen, the device's
   `--ink` edge and the `--pen-soft` fill: never color alone. Keyboard focus is the page's 3 px `--focus` ring around the
   pill. In forced colors the edges are `ButtonText`, the checked edge `Highlight`, a disabled group `GrayText`; the dots
   keep their color with a `CanvasText` edge (the word beside each says its name).
-- **Each choice applies at once**: `data-accent`, `data-theme` or `data-text` on `<html>` (the stylesheet's own look,
+- **Each choice applies at once**: `data-accent`, `data-theme`, `data-text` or `data-season` on `<html>` (the stylesheet's own look,
   `plain` in the config, has no attribute), and a picture on screen is drawn again at the new text size (`picRelayout`).
   The radio itself says the choice as it is picked, so nothing else is announced (nothing is read twice).
 - **Closing**: Close and Escape close the panel and put focus back on the Display button; a press outside it, or Tab
@@ -1348,6 +1389,8 @@ nothing picked everyone gets the same default look (the indigo pen, the device's
 | `theme.start` / `theme.plain` | `device` / `device` | |
 | `text.choices` | `default, large, xl` | the three text sizes |
 | `text.start` / `text.plain` | `default` / `default` | |
+| `season.choices` | `none, holiday, winter` | the winter looks (step B) |
+| `season.start` / `season.plain` | `none` / `none` | nothing but the student's own pick changes it: a `data-season` already on the page is taken off, and no link or teacher switch sets it |
 
 Sound on / off has no key of its own: it starts as `sound.on` says. `test/look-pieces.js` checks that every
 choice has its rules in `src/style.css` and its words in both languages; the browser checks are the `look-display` group

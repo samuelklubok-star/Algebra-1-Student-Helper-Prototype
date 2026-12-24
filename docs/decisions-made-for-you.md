@@ -62,6 +62,14 @@ Decided in the brief, for the steps still to come (each takes effect when its st
 - **Q15: the browser is never asked to save the teacher key.** Nothing stored, on a shared machine least of all.
 - **Q16: I draft the 141 short skill names in both languages,** marked "not yet read by a teacher", with a switch back to the long names.
 - **B: a picked winter look gets two still strips, above the top bar and under the footer.** Without them it would show nothing on a phone, and you asked for a snowy whole page.
+- **B: "beside the page" means beside the page's own column on that screen.** The page's box is as wide as the window on most laptops, so by the box there would never be room. In "Today's session" the column is narrow and a 1366 px laptop shows trees and snow on both sides. On the usual page at that size there is no room, and the strips carry the look.
+- **B: the Holiday star and baubles are orchid, not red or gold.** Red is the color of "you are here" and gold the color of "look again" and of a solved problem's sun. A decoration must never look like a message.
+- **B: white snow is under 3:1 on the light desk (1.28:1).** Nothing white can be more on lavender. The trees and the dark top bar hold it at 4.4:1 or more; every other winter color keeps the 3:1 rule on the desk.
+- **B: with "Let it snow" off, or with less motion asked for, the trees beside the page stay.** Only the falling flakes go. The brief said the layer is hidden "or still"; a still picture bothers nobody.
+- **B: the look also waits during the full check-up,** and through the whole last step of a session, not only until its first Check. A look that came back in the middle of a question would be a surprise.
+- **B: the panel says when a look is waiting,** "You will see this look when you are done here." Without it a student who picks one on the first screen would think the button is broken.
+- **B: "Let it snow" is not offered where no snow can fall** (a phone, less motion asked for), and neither group is there in forced colors. Picking None, then a look again, starts with the snow off.
+- **B: the strip under the footer is away while the row of keys stands over a phone's keyboard.** The keys are fixed at the foot of the window and would cover it.
 - **Steps F and G (per-student records) are not run.** Step E's decision document is written, and they wait for written privacy approval.
 - **No dependency is added, in any step.** Where a step seemed to need one, it is noted here and skipped.
 

@@ -1056,6 +1056,21 @@ presses "Read my work"; it is kept on the page until the problem is used and sto
 **What it shows:** the projector view shows the round and nothing else, so a save code or a student's card on the same page is
 never on the wall.
 
+## The winter looks (step B, December 2026)
+
+A student can pick a winter look, Holiday or Winter, in the Display panel, and turn on "Let it snow". Everyone starts with
+neither.
+
+**What stays in memory, for the visit only:** which look was picked and whether the snow is on, beside the pen color and
+the text size. It is gone when the page is closed.
+
+**What is stored or sent:** nothing. The look is not in the save code, the class totals, the hand-off card or a request to
+the AI coach. No link and no teacher's switch can set it, so it says nothing about the student to anyone. The pictures are
+drawn by the page itself; none is loaded from another site.
+
+**Why it asks and is not on by itself:** not every student keeps the same holidays. "Holiday" is a choice a student makes
+for their own screen, "Winter" has no holiday in it, and the check-up, Regents practice and print never show either.
+
 ## Risks and what was done about them
 
 | Risk | What the prototype does | What is left |

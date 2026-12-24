@@ -124,7 +124,8 @@ is 48 px tall today and 56 px in the mockup (step R3).
 Small original drawings are back: the trail scene on the check-up, the hill card, the rocket. At most one per screen;
 never a face, a digit or a word; never inside the sheet; `aria-hidden`; drawn from the picture-only tokens (`--sun`,
 the hills, `--sky`) and the pink for a pin or a flag. They are placed in steps R5, R6 and R7. The pictures drawn from
-the student's own line (`src/pictures.js`, `src/visuals.js`) are not decoration and keep their rules.
+the student's own line (`src/pictures.js`, `src/visuals.js`) are not decoration and keep their rules. A winter look a
+student picks in the Display panel (step B) changes no token of Trail: it only adds snow and trees around the page.
 
 ### Words
 

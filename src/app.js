@@ -45,9 +45,10 @@
   // names each and its core choice): an id not in this list is today's page (true); a static test keeps unknown ids out
   var CORE_IDS = ['tree', 'game', 'session', 'checkup', 'full-checkup', 'unlock', 'savecode', 'review', 'regents', 'find', 'naming', 'explain',
     'which', 'path', 'explore', 'whats-next', 'see-example', 'sample-on-load', 'warmup', 'rungs-4-5', 'found', 'skill-moment', 'balance-auto',
-    'idle-offers', 'sound', 'accents', 'season', 'ai', 'photo', 'other-ways', 'topic-pills', 'copy-line', 'solve-kind',
+    'idle-offers', 'sound', 'accents', 'ai', 'photo', 'other-ways', 'topic-pills', 'copy-line', 'solve-kind',
     'cardcode', 'save-line', 'learn', 'pacing', 'print-recheck', 'print-skill', 'print-exit', 'print-find', 'link-maker', 'answer-only',
-    'check-work', 'school', 'brief', 'regents-day', 'projector', 'auto-first', 'note-words'];
+    'check-work', 'school', 'brief', 'regents-day', 'projector', 'auto-first', 'note-words',
+    'season'];   // (step B: the winter looks)
   // an older on/off key that already turns a feature off says off here too, on every page
   function coreOldKeyOff(id) {
     var L = window.StepCheckLookConfig || {}, PCc = window.StepCheckPicturesConfig || {}, NC = window.StepCheckStepsConfig || {};
