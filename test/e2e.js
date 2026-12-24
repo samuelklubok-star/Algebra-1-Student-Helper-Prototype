@@ -6815,7 +6815,8 @@ async function sessionChecks(browser) {
       }
       const stDone = await treeStatus(page, SKILL);
       const o = await offerBoth(page);
-      ok('session, a skill done by solving, no check-up: "' + SKILL + '" is done, and both tabs still offer "Check what I already know (optional)" with "About ' + QK_MIN + ' minutes. Skip it if you like." (never "Run the quick check-up again")', probs.length === 3 && others.length === 2 && (stDone === 'done' || stDone === 'refresh') && firstOffer(o, 'en'), stDone + ' ' + JSON.stringify(o));
+      // (step C2, on purpose: a skill finished in one visit is "Done today", still to be solved once on a later day)
+      ok('session, a skill done by solving, no check-up: "' + SKILL + '" is done today, and both tabs still offer "Check what I already know (optional)" with "About ' + QK_MIN + ' minutes. Skip it if you like." (never "Run the quick check-up again")', probs.length === 3 && others.length === 2 && stDone === 'today' && firstOffer(o, 'en'), stDone + ' ' + JSON.stringify(o));
       ok('session, a skill done by solving, no check-up: no page errors', errors.length === 0, errors.join(' | '));
       await ctx.close();
     }
@@ -7087,7 +7088,7 @@ async function sessionChecks(browser) {
     await page.waitForSelector('#ss-next-fb');
     await focusId(page, 'ss-next-fb');
     await page.keyboard.press('Enter');
-    // problems 3 and 4 on her own; then the mixed problem, right before the last question
+    // problems 3 and 4 on her own; then the mixed problems, right before the last question
     for (let i = 3; i <= SCFG.practice; i++) {
       v = await ss(page);
       keys.push(v.key);
@@ -7097,19 +7098,26 @@ async function sessionChecks(browser) {
       await page.keyboard.press('Enter');
     }
     ok('session, Practice: the ' + SCFG.practice + ' practice problems are different problems of the skill', new Set(keys).size === SCFG.practice && keys.every((k) => byId[k].skills.includes(TARGET)), keys.join());
+    // (step C2, on purpose: two short problems of two other skills, one before, so that the last question comes after a
+    // change of skill twice and can finish the skill)
+    const mixedKeys = [], mixedSkills = [];
+    for (let i = 1; i <= SCFG.interleave; i++) {
     v = await ss(page);
-    const mixedKey = v.key, mixedSkill = v.skill;
-    ok('session, keyboard: the mixed problem is "Problem ' + m + ' of ' + m + '", from another skill that is already done, with "Here is one from a skill you already finished. Mixing skills helps you remember."; the progress line still says Practice', v.step === 'mixed' && v.title === 'Practice: Problem ' + m + ' of ' + m &&
+    const mixedKey = v.key, mixedSkill = v.skill, at = SCFG.practice + i;
+    ok('session, keyboard: mixed problem ' + i + ' is "Problem ' + at + ' of ' + m + '", from another skill that is already done, with "Here is one from a skill you already finished. Mixing skills helps you remember."; the progress line still says Practice', v.step === 'mixed' && v.title === 'Practice: Problem ' + at + ' of ' + m && !mixedSkills.includes(mixedSkill) &&
       mixedSkill !== TARGET && !byId[mixedKey].skills.includes(TARGET) && byId[mixedKey].skills.includes(mixedSkill) && v.notes.includes(STR.en['ss-mixed-note']) && lineStr(v) === 'review:done learn:done practice:now exit:todo done:todo' && v.focus === 'ss-step-title', JSON.stringify({ k: v.key, s: v.skill, n: v.notes }));
+    mixedKeys.push(mixedKey);
+    mixedSkills.push(mixedSkill);
     await kbLines(page, byId[mixedKey].solution, 0);
     await page.waitForSelector('#ss-next-fb');
     await focusId(page, 'ss-next-fb');
     await page.keyboard.press('Enter');
+    }
     // "One more on your own"
     v = await ss(page);
     const exitKey = v.key, pe = byId[exitKey];
-    ok('session, keyboard: right after the mixed problem comes "One more on your own" (the focus on the heading): a new problem of the skill, an empty sheet, its one line of words', v.step === 'exit' && v.title === STR.en['ss-step-exit'] && v.focus === 'ss-step-title' && v.skill === TARGET && pe.skills.includes(TARGET) &&
-      !keys.includes(exitKey) && exitKey !== mixedKey && v.lines.join('') === '' && v.notes.join('|') === STR.en['ss-exit-intro'] && !/One step per line/.test(v.fb || '') && lineStr(v) === 'review:done learn:done practice:done exit:now done:todo' && v.lineLabel === 'Today’s session, step 4 of 5: One more on your own.', JSON.stringify(v.notes) + v.key);
+    ok('session, keyboard: right after the mixed problems comes "One more on your own" (the focus on the heading): a new problem of the skill, an empty sheet, its one line of words', v.step === 'exit' && v.title === STR.en['ss-step-exit'] && v.focus === 'ss-step-title' && v.skill === TARGET && pe.skills.includes(TARGET) &&
+      !keys.includes(exitKey) && !mixedKeys.includes(exitKey) && v.lines.join('') === '' && v.notes.join('|') === STR.en['ss-exit-intro'] && !/One step per line/.test(v.fb || '') && lineStr(v) === 'review:done learn:done practice:done exit:now done:todo' && v.lineLabel === 'Today’s session, step 4 of 5: One more on your own.', JSON.stringify(v.notes) + v.key);
     ok('session, last question: "How sure are you about this answer?" with "Very sure", "Kind of sure", "Not very sure" sits right over Check, and "I’d like hints" beside Check', !!v.sure && v.sure.decided === 'false' && v.sure.ask === STR.en['ss-sure-ask'] && idOf(v.sure.buttons) === 'ss-sure-very,ss-sure-kind,ss-sure-not-very' &&
       v.sure.buttons.map((b) => b.words.replace(/^[○●]/, '')).join('|') === 'Very sure|Kind of sure|Not very sure' && v.sure.buttons.every((b) => b.pressed === 'false') && v.sure.group === 'ss-sure-ask' && v.skip && (await text(page, '#ss-exit-skip')) === 'I’d like hints' &&
       await page.evaluate(() => { const s = document.getElementById('ss-sure'), c = document.getElementById('btn-check'), k = document.getElementById('ss-exit-skip'); return !!(s.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING) && c.nextElementSibling === k && !c.disabled; }) && tall(v.sure.buttons) && v.skipH >= 44, JSON.stringify(v.sure));
@@ -7190,8 +7198,8 @@ async function sessionChecks(browser) {
     await page.waitForSelector('#ss-close-title');
     let c = await closing(page);
     ok('session, keyboard: the closing screen: "You finished today’s session" (the focus on it), every step done on the progress line, the sheet put away', c.title === STR.en['ss-close-title'] && c.focus === 'ss-close-title' && c.line === 'review:done learn:done practice:done exit:done done:now' && c.workHidden, JSON.stringify(c));
-    ok('session, closing: "What you just practiced" with the skill lit on its region\'s small map and both skills by name (the session\'s skill first)', c.heading === STR.en['tx-practiced'] && c.practiced.map((x) => x.id).join() === TARGET + ',' + mixedSkill && c.lit.join() === TARGET &&
-      c.map.includes(SK(TARGET)) && c.practiced[0].words.includes(SK(TARGET)) && c.practiced[1].label === fill('en', 'strip-go-aria', { skill: SK(mixedSkill) }) && c.practiced.every((x) => x.h >= 44), JSON.stringify(c.practiced) + c.map);
+    ok('session, closing: "What you just practiced" with the skill lit on its region\'s small map and every skill by name (the session\'s skill first)', c.heading === STR.en['tx-practiced'] && c.practiced.map((x) => x.id).join() === [TARGET].concat(mixedSkills).join() && c.lit.join() === TARGET &&
+      c.map.includes(SK(TARGET)) && c.practiced[0].words.includes(SK(TARGET)) && mixedSkills.every((id, i) => c.practiced[i + 1].label === fill('en', 'strip-go-aria', { skill: SK(id) })) && c.practiced.every((x) => x.h >= 44), JSON.stringify(c.practiced) + c.map);
     ok('session, closing: ONE sentence about the last question, with "today": "You solved one more on your own today."; and, because she was not very sure, "You weren’t sure, and you solved it on your own."', c.sentence === STR.en['ss-close-right'] && /today/.test(c.sentence) && c.exit === 'right' && c.extra === STR.en['ss-close-unsure'], c.sentence + ' / ' + c.extra);
     // (step R5, on purpose: the closing screen shows the skill's own progress as pips, "n of 3 on your own": the one
     // count allowed there. It is taken out before the text is searched for any other count; never XP or a streak.)
@@ -7234,7 +7242,7 @@ async function sessionChecks(browser) {
     const tut = await tutorRows(page);
     ok('session, tutor view: the full rows: the target skill (no "first seen in the app today" after a save code), the review by skill, practice alone / with help with "line 1 done by the app", the mixed problem, the last question, how sure', tut.rows.length === 6 &&
       tut.rows[0] === 'Target skill: ' + LONG(TARGET) + '.' && !tut.rows.some((r) => /first seen/.test(r)) && /^Review: still got it 1, needs a refresh 1 \(.+: still got it; .+: needs a refresh\)\.$/.test(tut.rows[1]) && tut.rows[1].includes(LONG(rv1.skill) + ': still got it') && tut.rows[1].includes(LONG(rv2.skill) + ': needs a refresh') &&
-      tut.rows[2] === 'Practice: alone 2, with help 2 (of 4); problem 1 had line 1 done by the app.' && tut.rows[3] === 'Mixed in from ' + LONG(mixedSkill) + ': solved alone.' && tut.rows[4] === 'Exit question: solved on the first check.' && tut.rows[5] === 'Before checking, the student felt: not very sure.', JSON.stringify(tut.rows));
+      tut.rows[2] === 'Practice: alone 2, with help 2 (of 4); problem 1 had line 1 done by the app.' && tut.rows[3] === 'Mixed in from ' + mixedSkills.map(LONG).join(', ') + ': alone 2, with help 0 (of 2).' && tut.rows[4] === 'Exit question: solved on the first check.' && tut.rows[5] === 'Before checking, the student felt: not very sure.', JSON.stringify(tut.rows));
     ok('session, tutor view: no private line when the last question was solved; the full card carries the clause and the recheck list', tut.priv.length === 0 && /^Today's session on /.test(tut.full) && tut.recheck.includes(LONG(TARGET)), JSON.stringify(tut));
     ok('session: the quest box says the quest is done', (await text(page, '#tree-quest')).includes(fill('en', 'quest-done', { xp: require('../src/tree-config.js').game.xp.quest })), await text(page, '#tree-quest'));
     ok('session: the XP went up (the review\'s right answer, the solves, the quest); nothing was taken away', Number(await text(page, '#hud-xp')) > xp0);
@@ -7375,11 +7383,15 @@ async function sessionChecks(browser) {
     ok('session, skip rule (one problem left): the world map\'s session button opens it; the worked example comes first and its button says "I read it. Go on" (there is no practice of the skill left)', v.step === 'learn' && v.stageButtons[0].words.includes(STR.en['ss-learn-on']) && v.line.map((x) => x.id).includes('exit'), JSON.stringify(v.line) + JSON.stringify(v.stageButtons));
     await page.click('#ss-learn-go');
     v = await ss(page);
-    const hasMixed = v.step === 'mixed';
-    ok('session, skip rule (one problem left): only the mixed problem stands before the last question ("Problem 1 of 1")', hasMixed && v.title === 'Practice: Problem 1 of 1' && !byId[v.key].skills.includes(TARGET), v.step + ' ' + v.title);
-    const mixedSkill = v.skill;
-    if (hasMixed) { await solveHere(page); await page.waitForSelector('#ss-next-fb'); await page.click('#ss-next-fb'); }
-    v = await ss(page);
+    // (step C2, on purpose: the two mixed problems stand there now)
+    const mixedSkills = [];
+    for (let i = 1; i <= SCFG.interleave; i++) {
+      ok('session, skip rule (one problem left): only the mixed problems stand before the last question ("Problem ' + i + ' of ' + SCFG.interleave + '")', v.step === 'mixed' && v.title === 'Practice: Problem ' + i + ' of ' + SCFG.interleave && !byId[v.key].skills.includes(TARGET), v.step + ' ' + v.title);
+      if (v.step !== 'mixed') break;
+      mixedSkills.push(v.skill);
+      await solveHere(page); await page.waitForSelector('#ss-next-fb'); await page.click('#ss-next-fb');
+      v = await ss(page);
+    }
     ok('session, skip rule (one problem left): the one problem left is "One more on your own"', v.step === 'exit' && v.key === keep.id, v.step + ' ' + v.key);
     // "I'd like hints" with nothing typed counts as not yet (over typed lines it is the first Check: sessionTruthChecks, step Q6)
     await page.click('#ss-exit-skip');
@@ -7389,7 +7401,7 @@ async function sessionChecks(browser) {
     await page.click('#ss-finish');
     await page.waitForSelector('#ss-close-title');
     const c = await closing(page);
-    ok('session, closing after "I’d like hints": "Today’s last problem needs another look next time.", no extra line; what was practiced is the mixed skill and the session\'s own', c.sentence === STR.en['ss-close-notyet'] && c.extra === null && c.practiced.map((x) => x.id).join() === TARGET + ',' + mixedSkill, JSON.stringify(c.practiced) + c.sentence);
+    ok('session, closing after "I’d like hints": "Today’s last problem needs another look next time.", no extra line; what was practiced is the mixed skills and the session\'s own', c.sentence === STR.en['ss-close-notyet'] && c.extra === null && c.practiced.map((x) => x.id).join() === [TARGET].concat(mixedSkills).join(), JSON.stringify(c.practiced) + c.sentence);
     ok('session: the quest was not done before (0 of its problems), and it is done when the session ends: "Today’s quest is done."', /\(0 of \d\)/.test(questBefore) && !!c.quest && c.quest.includes(STR.en['game-quest']), questBefore + ' / ' + c.quest);
     await page.click('#ss-close');
     const tut = await tutorRows(page);

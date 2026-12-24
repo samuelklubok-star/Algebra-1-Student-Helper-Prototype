@@ -12974,7 +12974,7 @@
       iconAs(f.ok ? 'check' : 'look', 'rv-verdict__icon'), t(f.key));
     box.appendChild(head);
     if (f.ok && f.xp) box.appendChild(h('p', { class: 'rv-xp', id: 'rv-xp', text: t('rv-xp', { n: f.xp }) }));
-    if (f.ok && run.fully && run.fully[f.skill]) box.appendChild(h('p', { class: 'rv-fully', id: 'rv-fully' }, iconAs('check', 'rv-line__icon'), h('strong', { text: skillName(f.skill) + '. ' }), t('rv-fully')));
+    if (f.ok && run.fully && run.fully[f.skill]) box.appendChild(h('p', { class: 'rv-fully', id: 'rv-fully' }, iconAs('check', 'rv-line__icon'), h('span', null, h('strong', { text: skillName(f.skill) + '. ' }), t('rv-fully'))));
     if (!f.ok) {
       // the problem again, her answer beside it, then how it comes out: each line of the problem's own solution with its move
       var p = practice(q.id), story = q.story ? problemWords(p || q).story : null;
