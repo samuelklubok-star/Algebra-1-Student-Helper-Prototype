@@ -2250,6 +2250,7 @@ a { color: var(--go-ink); }
 .page--app #pick-panel[data-wide]:has(> #pick-fold:not([open])) { padding-bottom: 0; border-color: transparent; background: none; box-shadow: none; }
 @media (max-width: 39.99rem) { .page--app #pick-panel[data-wide] { margin-inline: -16px; padding-inline: var(--space-4); border-inline: 0; border-radius: 0; box-shadow: none; } }
 #view-practice > #pick-panel[data-wide] { margin-bottom: calc(-1 * var(--gap-2)); }
+@container app (min-width: 40rem) and (max-width: 61.99rem) { #view-practice > #pick-panel[data-wide]:has(> #pick-fold[open]) { margin-bottom: 0; } }
 @container app (min-width: 62rem) { #view-practice > #pick-panel[data-wide] { margin-bottom: var(--gap-2); padding-top: var(--space-1); } }
 .page--app #view-practice[data-way]:not([hidden]) { min-height: max(100vh, var(--side-min, 0px)); }
 #view-practice > #here:not([hidden]):has(+ #pick-panel:not([data-wide]):not([hidden])) { margin-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-bottom-color: var(--rule); box-shadow: none; }
@@ -39940,7 +39941,7 @@ StepCheckBoot.add("app.js", (function () {
           selectTopic(tp.id);
           var a = document.activeElement;
           if (!a || a === document.body) focusEl($('tab-' + tp.id));
-          if (pfIsMode(tp.id)) { if (pfOn() && PF.made && pfWork()) $('pick-fold').open = false; modeOpened(); }
+          if (pfIsMode(tp.id)) { if (pfOn() && PF.made && pfWork()) $('pick-fold').open = $('mode-fold').open = false; modeOpened(); }
         }
       }, topicLabel(tp)));
     });
@@ -51599,7 +51600,7 @@ StepCheckBoot.add("app.js", (function () {
     var b = $('rg-item-toggle');
     if (!b) return;
     b.focus({ preventScroll: true });
-    if (RGS.sheetOpen) modeLandFit([b], [$('rg-item-sheet')]); else modeLandFit([$('regents'), $('problem-line'), $('lines')], [b]);
+    if (RGS.sheetOpen) modeLandFit([b], [$('rg-item-sheet')]); else modeLandFit([$('regents'), $('problem-line'), $('lines'), $('rg-question'), $('rg-choices'), b], [b]);
   }
   function rgSheetBox(pre, level, open, toggle) {
     if (!RGREF || !RGREF.groups) return null;

@@ -996,7 +996,7 @@
           // the pills are drawn again: a pick by keyboard keeps its place on the picked pill (unless the topic moved the focus on)
           var a = document.activeElement;
           if (!a || a === document.body) focusEl($('tab-' + tp.id));
-          if (pfIsMode(tp.id)) { if (pfOn() && PF.made && pfWork()) $('pick-fold').open = false; modeOpened(); }   // "Trail", step R8: its card comes into the window (step Q12: also for the way that was on already)
+          if (pfIsMode(tp.id)) { if (pfOn() && PF.made && pfWork()) $('pick-fold').open = $('mode-fold').open = false; modeOpened(); }   // "Trail", step R8: its card comes into the window (step Q12: also for the way that was on already)
         }
       }, topicLabel(tp)));
     });
@@ -15352,7 +15352,7 @@
     var b = $('rg-item-toggle');
     if (!b) return;
     b.focus({ preventScroll: true });
-    if (RGS.sheetOpen) modeLandFit([b], [$('rg-item-sheet')]); else modeLandFit([$('regents'), $('problem-line'), $('lines')], [b]);
+    if (RGS.sheetOpen) modeLandFit([b], [$('rg-item-sheet')]); else modeLandFit([$('regents'), $('problem-line'), $('lines'), $('rg-question'), $('rg-choices'), b], [b]);
   }
   function rgSheetBox(pre, level, open, toggle) {
     if (!RGREF || !RGREF.groups) return null;
