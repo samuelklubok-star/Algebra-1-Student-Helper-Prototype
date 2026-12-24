@@ -47999,6 +47999,8 @@ StepCheckBoot.add("app.js", (function () {
   function modeRoom(from) {
     stickSync();
     var ih = window.innerHeight || document.documentElement.clientHeight, sel = '#regents:not([hidden]) .rg-bar', bar = document.querySelector(sel), over = bar && from && (bar.compareDocumentPosition(from) & 4) ? stuck(sel) : 0, foot = footCover();
+    var pin = foot && from ? pinnedEl() : null, pr = pin && pin.getBoundingClientRect(), fr = pin && from.getBoundingClientRect();
+    if (pr && fr.width && (pr.right <= fr.left || pr.left >= fr.right)) foot = 0;
     return { lo: Math.max(topCover(), over) + 8, hi: ih - (foot ? foot + 12 : 8) };
   }
   function modeLandFit(firsts, lasts, opts) {
@@ -48479,10 +48481,7 @@ StepCheckBoot.add("app.js", (function () {
     if (!tp) return;
     selectTopic(tp.id);
     var b = document.querySelector('#topic-body .problem-btn');
-    if (!b) return;
-    b.focus({ preventScroll: true });
-    var r = b.getBoundingClientRect();
-    if (pickBeside() && r.top >= topCover() && r.bottom <= window.innerHeight - 8) modeTurn(); else modeLandFit([$('pick-title')], [b]);
+    if (b) { b.focus({ preventScroll: true }); modeLandFit([$('pick-title')], [b]); }
   }
   function fmLabel(v, id, over) {
     var k = 'find-ch-' + id, plain = (T[lang] && T[lang][k]) || T.en[k];
@@ -50470,8 +50469,8 @@ StepCheckBoot.add("app.js", (function () {
     } catch (e) { sc = null; }
     GD.scene = sc && sc.ok ? sc : null;
     GD.bw = bw;
-    clear(GD.board);
     var svg = GD.scene ? V.draw(GD.scene, document, t) : null;
+    clear(GD.board);
     if (svg) GD.board.appendChild(svg);
     GD.typedSig = sig;
     if (GD.typedNote) {
