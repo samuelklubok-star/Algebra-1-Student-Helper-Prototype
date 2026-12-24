@@ -14404,7 +14404,7 @@
       msg.appendChild(ul);
       if (O.note) msg.appendChild(h('p', { class: 'field-note', text: O.note }));
     } else if (confirming) msg.appendChild(h('p', { class: 'field-note own-confirm-note', text: t('own-confirm-note') }));
-    else msg.appendChild(h('p', { class: 'field-note', text: t('custom-note') }));
+    else msg.appendChild(h('p', { class: 'field-note' }, mathKeep(t('custom-note'))));
     // "Check my work" (build step 3): the steps already on paper, one per line, checked as soon as the problem is used
     var work = h('textarea', { id: 'own-work', class: 'mode__box mode__box--math', rows: '4', autocomplete: 'off', spellcheck: 'false', 'aria-describedby': 'own-work-note' });
     work.value = O.work || '';

@@ -2733,6 +2733,7 @@ a { color: var(--go-ink); }
 .page--app .mode__title { margin: 0; min-width: 0; font-size: var(--t-xl); overflow-wrap: break-word; text-wrap: balance; }
 .page--app .mode__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); min-width: 0; }
 .page--app .mode__bar > .trail { flex: none; }
+.page--app .which-look { margin-top: var(--space-5); padding-top: var(--space-4); border-top: 1px solid var(--rule); }
 .page--app .mode__head--links { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-4); }
 .page--app .mode__head--links > .mode__title { grid-row: 2; grid-column: 1 / -1; }
 .page--app .mode__links { grid-row: 1; grid-column: 2; display: flex; flex-wrap: wrap; justify-content: flex-end; column-gap: var(--space-5); margin-block: -.75rem; }
@@ -50824,7 +50825,7 @@ StepCheckBoot.add("app.js", (function () {
       msg.appendChild(ul);
       if (O.note) msg.appendChild(h('p', { class: 'field-note', text: O.note }));
     } else if (confirming) msg.appendChild(h('p', { class: 'field-note own-confirm-note', text: t('own-confirm-note') }));
-    else msg.appendChild(h('p', { class: 'field-note', text: t('custom-note') }));
+    else msg.appendChild(h('p', { class: 'field-note' }, mathKeep(t('custom-note'))));
     var work = h('textarea', { id: 'own-work', class: 'mode__box mode__box--math', rows: '4', autocomplete: 'off', spellcheck: 'false', 'aria-describedby': 'own-work-note' });
     work.value = O.work || '';
     work.addEventListener('input', function () { O.work = work.value; });

@@ -29069,6 +29069,7 @@ let browser;
       await typeLines(page, probM('lin-2').solution);
       await page.click('#tab-which');
       for (const it of WDM.items) { await page.click('label[for="wm-' + it.id + '-' + it.bins.recommended + '"]'); await page.waitForSelector('#wm-fb-' + it.id); }
+      await page.click('#wm-go-S10');   // (step Q13: "Finish the sort")
       await page.click('#which-mixed');
       await page.waitForSelector('#which-pick:not([hidden])');
       let mixedId = null, rounds = 0;
@@ -31851,7 +31852,8 @@ async function frameChecks(browser) {
     await tap(page, 'label[for="wm-S1-distribute"]'); await page.waitForSelector('.which .choice.is-tried');
     await stop('which: not a first move', 0, S['tab-which']); tried.which = await drawn(page, '.which .choice.is-tried');
     await tap(page, 'label[for="wm-S1-combine"]'); await page.waitForSelector('.which .choice.is-right');
-    await stop('which: a first move', 0, S['tab-which']); right.which = await drawn(page, '.which .choice.is-right');
+    await stop('which: a first move', 1, S['tab-which']);   // (changed on purpose, step Q13: none was filled; now "Next equation" is, once the pick works)
+    right.which = await drawn(page, '.which .choice.is-right');
 
     // ---- My own problem: Check waits until there is something to check, then it leads
     await pill('custom'); await page.waitForSelector('#own-box');
@@ -32152,7 +32154,9 @@ async function frameFixChecks(browser) {
     await still(page);
     return page.evaluate(() => window.__hits.slice());
   };
-  const sortAll = async (page) => { for (const it of SORT) { await tap(page, 'label[for="wm-' + it.id + '-' + it.bins.recommended + '"]'); await page.waitForSelector('#wm-fb-' + it.id); } await tap(page, 'label[for="wmr-' + SORT[SORT.length - 1].id + '-rewrite"]'); await page.waitForSelector('#wm-rfb-' + SORT[SORT.length - 1].id); };
+  // (changed on purpose, step Q13: the sort's end came with the last reason answered; now "Finish the sort" opens it, and no
+  // reason is asked after the recommended move)
+  const sortAll = async (page) => { for (const it of SORT) { await tap(page, 'label[for="wm-' + it.id + '-' + it.bins.recommended + '"]'); await page.waitForSelector('#wm-fb-' + it.id); } await tap(page, '#wm-go-' + SORT[SORT.length - 1].id); await page.waitForSelector('#which-ready'); };
   const openSort = async (page, pill) => { await pill('which'); await page.waitForSelector('#view-practice[data-way="which"] .which'); if (await seen(page, '#which-start')) await tap(page, '#which-start'); await page.waitForSelector('#which-items'); };
   // the bank problem on the sheet (without its verb: a Spanish page says "Resuelve")
   const bare = (s) => String(s).replace(/\s/g, '').replace(/^(Solve|Resuelve|Simplify|Simplifica|Factor(?:iza)?)/, ''), onSheet = async (page) => { const w = bare(await text(page, '#problem-line')); return BANK.find((p) => p.text && bare(p.text) === w); };
@@ -32165,7 +32169,7 @@ async function frameFixChecks(browser) {
     await openSort(page, pill);
     await sortAll(page);
     const end = await hidden(page, ['#which-ready', '#which-mixed']);
-    ok(N + 'the last reason of the sort answered, what was sorted and the filled "' + S['wm-mixed-btn'] + '" are in the window', end.length === 0, end.join(', '));
+    ok(N + '"' + S['wm-finish'] + '" pressed, what was sorted and the filled "' + S['wm-mixed-btn'] + '" are in the window', end.length === 0, end.join(', '));
     await tap(page, '#which-mixed'); await page.waitForSelector('#which-pick:not([hidden])');
     const count = await page.evaluate(() => Number((/(\d+)\D*$/.exec(document.querySelector('.which .mode__title').textContent) || [])[1]));
     // nothing picked, nothing solved
@@ -32283,8 +32287,12 @@ async function frameFixChecks(browser) {
     for (const it of SORT.slice(0, 2)) {
       const at = 'the sort, ' + it.text + ', ';
       await tap(page, 'label[for="wm-' + it.id + '-' + it.bins.recommended + '"]'); await page.waitForSelector('#wm-fb-' + it.id);
-      const h1 = await hidden(page, ['#wm-item-' + it.id + ' .mode__problem', '#wm-fb-' + it.id, 'label[for="wm-' + it.id + '-' + it.bins.recommended + '"]', '#wm-rq-' + it.id]);
-      ok(N + at + 'a move picked: the equation, what is said about it, the pick and the next question are in the window', h1.length === 0, h1.join(', '));
+      const h1 = await hidden(page, ['#wm-item-' + it.id + ' .mode__problem', '#wm-fb-' + it.id, 'label[for="wm-' + it.id + '-' + it.bins.recommended + '"]', '#wm-go-' + it.id]);
+      ok(N + at + 'a move picked: the equation, what is said about it, the pick and "' + S['wm-next-eq'] + '" are in the window', h1.length === 0, h1.join(', '));
+      // (step Q13: the reason is asked after another pick)
+      await tap(page, 'label[for="wm-' + it.id + '-both-sides"]'); await page.waitForSelector('#wm-rq-' + it.id);
+      const h1b = await hidden(page, ['#wm-fb-' + it.id, 'label[for="wm-' + it.id + '-both-sides"]', '#wm-rq-' + it.id]);
+      ok(N + at + 'another move picked: what is said about it, the pick and the reason question are in the window', h1b.length === 0, h1b.join(', '));
       for (const r of ['rewrite', 'takes']) {
         await tap(page, 'label[for="wmr-' + it.id + '-' + r + '"]'); await page.waitForSelector('#wm-rfb-' + it.id);
         const h2 = await hidden(page, ['#wm-rq-' + it.id, '#wm-rfb-' + it.id, 'label[for="wmr-' + it.id + '-rewrite"]', 'label[for="wmr-' + it.id + '-takes"]']);
@@ -32348,6 +32356,10 @@ async function frameFixChecks(browser) {
     const n1 = await text(page, '#which-nav-count');
     ok('after a press (' + wide(o.vp) + '): "Next" pressed twice ' + gap + ' ms apart in the sort goes on by one equation', /\b2\b/.test(n1), n1);
     await two('which: previous equation', '#which-nav-prev');
+    await tap(page, 'label[for="wm-S1-combine"]'); await page.waitForSelector('#wm-go-S1');
+    await two('which: next equation, under the pick', '#wm-go-S1');
+    const n2 = await text(page, '#which-nav-count');
+    ok('after a press (' + wide(o.vp) + '): "Next equation" pressed twice ' + gap + ' ms apart goes on by one equation and picks nothing', /\b2\b/.test(n2) && !(await page.$('#wm-fb-S2')), n2);
     await sortAll(page);
     await two('which: mixed practice', '#which-mixed');
     await two('which: skip an equation', '#which-next');
@@ -32507,15 +32519,16 @@ async function frameFixChecks(browser) {
     ok(N + 'no page errors', errors.length === 0, errors.join(' | '));
   });
 
-  // ---- 14. "Pick a problem", on "Find the mistake" before anything is practiced: the page moves only when it must
+  // ---- 14. The filled button on "Find the mistake" before anything is practiced (changed on purpose, step Q13: it said "Pick
+  // a problem" and opened the list beside it; now it opens a problem of the skill the page names)
   await part('Find before any practice (en, 1366x768)', async (open) => {
     const { page, ctx } = await newPage(browser, Object.assign({}, SHIPPED, { openCheckup: false, openOnly: false, viewport: LAPTOP })); open.push(ctx);
     await page.waitForSelector('#row-0');
     if (!(await seen(page, '#tab-find'))) { if (!(await seen(page, '#mode-fold-sum'))) await tap(page, '#pick-fold-sum'); if (!(await seen(page, '#tab-find'))) await tap(page, '#mode-fold-sum'); }
     await tap(page, '#tab-find'); await page.waitForSelector('#find-pick-problem'); await still(page);
-    const y0 = await page.evaluate(() => scrollY); await tap(page, '#find-pick-problem'); await page.waitForSelector('#topic-body .problem-btn');
-    const h = await hidden(page, ['#topic-body .problem-btn']), y1 = await page.evaluate(() => scrollY);
-    ok('one look (en, 1366x768): "Pick a problem" on Find the mistake shows the list beside it and leaves the page where it is', h.length === 0 && Math.abs(y1 - y0) <= 60, h.join(', ') + ' moved ' + (y1 - y0));
+    await tap(page, '#find-pick-problem'); await page.waitForSelector('#line-0', { state: 'visible' }); await still(page);
+    const h = await hidden(page, ['#problem-line', '#line-0', '#btn-check']);
+    ok('one look (en, 1366x768): "' + STR.en['tree-practice'] + '" on Find the mistake opens a problem with the focus on line 1, both in the window with Check', h.length === 0 && await page.evaluate(() => document.activeElement.id === 'line-0'), h.join(', '));
   });
 }
 
