@@ -22989,9 +22989,12 @@ async function treeReviewChecks(browser) {
     const w = await where(page);   // read as it was drawn by the loading itself: no other redraw
     ok('tree-review, 4. right after a save code: today\'s quest is marked on the region of the skill the strip names (it sat on "' + q0 + '", the quest of before)', w.view === '#map' && !!w.skill && unitOf[w.skill] !== 'foundations' && w.questUnits.join() === unitOf[w.skill] && w.map.join() === unitOf[w.skill] && w.quest.includes(nameEn(w.skill)), JSON.stringify(w));
     ok('tree-review, 3. right after a save code: "Start here today", not "You are here"; one skill in every place', w.kicker === STR.en['tx-today'] && w.badge.words === STR.en['tx-today'] && w.session === w.skill && w.from === 'path', JSON.stringify(w));
-    ok('tree-review, 3. "Next on your path" stays with the skill\'s own branch of the map: what it opens, or its region', !!w.next && (w.next.kind === 'opens' ? needsOf[w.next.id].includes(w.skill) : w.next.kind === 'region' && unitOf[w.next.id] === unitOf[w.skill]), JSON.stringify([w.skill, w.next]));
+    await page.click('#tree-back-see');   // (step Q4, on purpose: "Next on your path" waits while "Welcome back" shows; "See my tree" brings it)
+    const wn = await where(page);
+    ok('tree-review, 3. "Next on your path" stays with the skill\'s own branch of the map: what it opens, or its region', w.next === null && wn.skill === w.skill && !!wn.next && (wn.next.kind === 'opens' ? needsOf[wn.next.id].includes(wn.skill) : wn.next.kind === 'region' && unitOf[wn.next.id] === unitOf[wn.skill]), JSON.stringify([w.skill, w.next, wn.next]));
     // a done skill is never where the student is: finish-by-code of that skill moves on
     await loadCode(page, codeFor(MAPJ.map((s) => s.id).filter((id) => id !== 'lin-two-step' && !opensOf['lin-two-step'].includes(id))));
+    await page.click('#tree-back-see');   // (step Q4, as above)
     const w3 = await where(page), others = MAPJ.map((s) => s.id).filter((id) => id === 'lin-two-step' || opensOf['lin-two-step'].includes(id));
     ok('tree-review, 3. a map with almost everything done: the strip names a skill that is still to do, and what it opens comes next', w3.skill === 'lin-two-step' && w3.session === 'lin-two-step' && !!w3.next && w3.next.kind === 'opens' && others.includes(w3.next.id), JSON.stringify(w3));
     ok('tree-review, 3 and 4 (a save code): no page errors', errors.length === 0, errors.join(' | '));
@@ -27629,8 +27632,8 @@ let browser;
       const pf = await page.evaluate(pageFacts);
       ok('skill tree: no page scroll sideways at 1280 px on the world map', pf.pageW <= pf.winW && pf.cards === 11, JSON.stringify(pf));
       const ord = await page.evaluate(treeOrder);
-      ok('skill tree: the check-up comes first and the tree right after it (the session box, the legend\'s fold, the tutor summary and the naming bar between); the rocket bar, the quest, the missions and the toolbox (in "My rocket and tools", review 4.9) and the save code follow, in the markup and on the screen',
-        ord.domOrder && ord.screenOrder && ord.first === 'tree-diag' && ord.between.join() === 'tree-you,tree-tutor-summary,tree-name' && /* (R7: the strip, with the session's start box in it, sits right under the check-up) */ ord.shown.includes('tree-hud') && ord.questIn && ord.shown.includes('ss-tree') && ord.shown.includes('tree-save'), JSON.stringify(ord));
+      ok('skill tree: the check-up comes first and the tree right after it (the session box, the Quick review\'s place, the tutor summary and the naming bar between); the rocket bar, the quest, the missions and the toolbox (in "My rocket and tools", review 4.9) and the save code follow, in the markup and on the screen',
+        ord.domOrder && ord.screenOrder && ord.first === 'tree-diag' && ord.between.join() === 'tree-you,rv-slot-tree,tree-tutor-summary,tree-name' && /* (R7: the strip, with the session's start box in it, sits right under the check-up; step Q4, on purpose: then the Quick review's place, empty until a save code loads; it was under the save code) */ ord.shown.includes('tree-hud') && ord.questIn && ord.shown.includes('ss-tree') && ord.shown.includes('tree-save'), JSON.stringify(ord));
       const small = await page.evaluate(treeSmallText);
       ok('skill tree at 1280 px: no visible words under 12 px on the world map (the cards, the rocket\'s words)', small.length === 0, small.slice(0, 8).join(' | '));
       // every region's climb: every skill once, every link once (a line inside a region, a chip across regions)
