@@ -12725,13 +12725,18 @@ async function fixes2026Students(browser) {
         qs.push(await text(page, '.warm-problem'));
         await page.click('[data-fk="warm-skip"]');
         qs[i] += ' => ' + (await text(page, '.warm-shown'));
-        await page.click(i < 2 ? '[data-fk="warm-next"]' : '[data-fk="warm-back"]');
+        if (!(await page.$('[data-fk="warm-next"]'))) break;   // (step D3: an easy problem has fewer than three questions)
+        await page.click('[data-fk="warm-next"]');
       }
+      await page.click('[data-fk="warm-back"]');
       return qs;
     };
     const a = await warmQs('pool-found-gcf-2', ['1/6']);
-    ok('fix 2-7: an arithmetic slip on Simplify 3/6 warms up on simplifying fractions (three other problems of that skill, each with its answer), not 17 − 9',
-      a.length === 3 && a.every((q) => /Simplify \d+\/\d+ => Answer\s*\d+\/\d+$/.test(q) && !q.includes('3/6')) && !a.join().includes('17'), JSON.stringify(a));
+    // (changed in step D3: "Simplify 3/6" is a level 1 problem, so only the level 1 problems of its skill are asked, never
+    // the harder two that made it three questions before)
+    const easy = PD.problems.filter((x) => x.text && !x.story && x.skills[0] === byId['pool-found-gcf-2'].skills[0] && x.id !== 'pool-found-gcf-2' && x.level === 1).map((x) => x.text);
+    ok('fix 2-7: an arithmetic slip on Simplify 3/6 warms up on simplifying fractions (the other easy problems of that skill, each with its answer), not 17 − 9',
+      a.length >= 1 && a.length === Math.min(3, easy.length) && a.every((q) => easy.includes(q.split(' => ')[0].trim())) && a.every((q) => /Simplify \d+\/\d+ => Answer\s*\d+\/\d+$/.test(q) && !q.includes('3/6')) && !a.join().includes('17'), JSON.stringify(a));
     // review S-1: a warm-up problem whose answer was shown counts as solved with help when it is opened and solved later
     {
       const q0 = a[0].split(' => ')[0].replace(/\s+/g, ' ').trim();
@@ -14765,11 +14770,11 @@ async function feel13Checks(browser) {
     await page.click('#btn-check');
     for (let k = 0; k < 3 && !(await page.$('#warm-input')); k++) { await tryAgain(page); await page.waitForSelector('#feedback-body .verdict, #warm-input'); }
     await page.waitForSelector('#warm-input');
-    const shown = await warmThrough(page);
+    const shown = await warmThrough(page);   // (changed in step D3: one question, not three: lin-8 has level 2, and the guard refuses the level 1 question)
     await fillLines(page, sol('lin-8'));
     await page.click('#btn-check');
     const c = await cele(page);
-    ok('feel-1-3: after the warm-up showed its answers, a solve with no hint says "with a look at an example" (the warm-up is not help: the "solved on your own" XP line)', shown.length === 3 && !!c && c.kind === 'example' && c.words === STR.en['cele-example'] && (await text(page, '#feedback-body')).includes(xpAlone('en')), JSON.stringify({ c, shown }));
+    ok('feel-1-3: after the warm-up showed its answers, a solve with no hint says "with a look at an example" (the warm-up is not help: the "solved on your own" XP line)', shown.length === 1 && !!c && c.kind === 'example' && c.words === STR.en['cele-example'] && (await text(page, '#feedback-body')).includes(xpAlone('en')), JSON.stringify({ c, shown }));
     ok('feel-1-3 (warm-up): nothing stored, nothing sent, no page errors', await stored(page) && sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
     await ctx.close();
   }
@@ -19396,7 +19401,7 @@ async function dec3Checks(browser) {
     await ctx.close();
   }
 
-  // ---- C. the warm-up (three questions on other problems, its answers shown) stays not help
+  // ---- C. the warm-up (questions on other problems, its answers shown) stays not help
   {
     const { page, ctx, errors } = await newPage(browser, {});
     outside(page);
@@ -19405,10 +19410,10 @@ async function dec3Checks(browser) {
     await page.click('#btn-check');
     for (let k = 0; k < 3 && !(await page.$('#warm-input')); k++) { await tryAgain(page); await page.waitForSelector('#feedback-body .verdict, #warm-input'); }
     await page.waitForSelector('#warm-input');
-    const shown = await warmThrough(page);
+    const shown = await warmThrough(page);   // (changed in step D3: one question, not three: lin-8 has level 2, and the guard refuses the level 1 question)
     await solveBy(page, 'lin-8');
     const c = await cele(page), body = await text(page, '#feedback-body');
-    ok('dec-3: after the warm-up, the solve is still on her own ("' + STR.en['cele-example'] + '", +' + XP.solvedAlone + ' XP)', shown.length === 3 && !!c && c.kind === 'example' && body.includes(xp('en', 'game-xp-alone', XP.solvedAlone)), JSON.stringify({ c, shown }));
+    ok('dec-3: after the warm-up, the solve is still on her own ("' + STR.en['cele-example'] + '", +' + XP.solvedAlone + ' XP)', shown.length === 1 && !!c && c.kind === 'example' && body.includes(xp('en', 'game-xp-alone', XP.solvedAlone)), JSON.stringify({ c, shown }));
     const t = await card(page);
     ok('dec-3: the teacher card after the warm-up says "Finished alone: 1. With help: 0."', t.includes('Finished alone: 1. With help: 0.'), t.slice(0, 300));
     ok('dec-3 (warm-up): nothing stored, nothing sent, no page errors', await stored(page) && sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
