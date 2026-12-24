@@ -28274,8 +28274,9 @@ let browser;
       await teacherSwitch(page, '#tree-tutor', false);
       await page.focus('.tree-node[data-id="found-combine-like-terms"]');
       await page.keyboard.press('Enter');
+      // (step C1, on purpose: the last thing to do was "Explain one step in your own words")
       ok('tree progress: an open skill shows what is left to do and "Practice this skill"', (await page.$$eval('#tree-details .tree-check', (cs) => cs.map((c) => c.textContent.trim() + ' ' + c.dataset.done).join('|'))) ===
-        'Solve 3 on your own: 0 of 3 false|Solve one a new way false|Solve one later in this visit false|Explain one step in your own words false' && !!(await page.$('#tree-details .tree-practice')));
+        'Solve 3 on your own: 0 of 3 false|Solve one a new way false|Solve one later in this visit false|After a solve, name the skill you used in one step false' && !!(await page.$('#tree-details .tree-practice')));
       await page.focus('#tree-details .tree-practice');
       await page.keyboard.press('Enter');
       // the problem that opens: the skill's easiest (with section 5's pool, a generated one comes before expr-13)
@@ -28307,12 +28308,12 @@ let browser;
       // (step Q2, on purpose: the box "More for this problem" opens by itself with one line; the feedback's own sentence for
       // it, "To finish the skill “…”, explain one step below.", would say it a second time)
       const need = await page.evaluate(() => { const d = document.getElementById('more-fold'), n = document.getElementById('more-need'); return { open: d.open, line: n.hidden ? '' : n.textContent }; });
-      ok('tree progress: after 3 problems, the box under Next opens by itself and asks for one explained step', (await text(page, '#tree-strip')).includes(': 3 of 3 solved on your own.') && need.open && need.line === 'One more thing to finish this skill.' && !fb.includes('explain one step below'), JSON.stringify(need) + fb.slice(0, 400));
+      ok('tree progress: after 3 problems, the box under Next opens by itself and asks for one named step', (await text(page, '#tree-strip')).includes(': 3 of 3 solved on your own.') && need.open && need.line === 'One more thing to finish this skill.' && !fb.includes('explain one step below'), JSON.stringify(need) + fb.slice(0, 400));
       ok('tree progress: not done before the explanation', (await statusOf(page, 'found-combine-like-terms')).startsWith('open|'));
-      // (step C1, on purpose: writing about a step is thanked and counts for nothing; a step named on the tree finishes it)
-      await page.fill('#explain-text', 'I put the x terms together');
-      await page.click('[data-fk="explain-done"]');
-      ok('tree progress: "Done explaining" (no AI coach) thanks the student and finishes nothing', !(await text(page, '#feedback-body')).includes('You finished') && (await text(page, '#more-body')).includes('Thanks for explaining. You can read it with your teacher.') && !(await statusOf(page, 'found-combine-like-terms')).startsWith('done|'));
+      // (step C1, on purpose: a sentence written in the box finished the skill here; now a step named on the tree does, and
+      // on this one-line solve naming is all the box holds. E2E_ONLY=q2 and counting write a sentence: it finishes nothing)
+      const inBox = await page.evaluate(() => ({ naming: !!document.querySelector('#more-body #nm-open'), writing: !!document.getElementById('explain-text') }));
+      ok('tree progress: on a one-line solve the box offers naming the skills, and nothing to write', inBox.naming && !inBox.writing, JSON.stringify(inBox));
       await page.click('#view-tab-practice');
       await nameSteps(page, 'found-combine-like-terms');
       fb = await text(page, '#feedback-body');
@@ -28424,7 +28425,15 @@ let browser;
       await page.click('#view-tab-tree');
       ok('tree progress: help asked for marks "Working on it"', (await statusOf(page, 'found-one-step-equation')).startsWith('working|'));
       await treeOpen(page, 'found-one-step-equation');
-      ok('tree progress (AI coach on): "Check my explanation" counts as the explained step, whatever the verdict', !!(await page.$('#tree-details .tree-check[data-todo="explain"][data-done="true"]')) && (await text(page, '#tree-details .tree-check[data-todo="explain"]')).includes('Explain one step in your own words (done)'));
+      // (step C1, on purpose: the sentence was the explained step here; now it is writing the coach reads, and a step named
+      // on the tree is what counts)
+      const todo = () => page.$eval('#tree-details .tree-check[data-todo="explain"]', (e) => e.dataset.done + '|' + e.textContent.trim());
+      const said = await todo();
+      await page.click('#view-tab-practice');
+      await nameSteps(page, 'found-one-step-equation');
+      await treeOpen(page, 'found-one-step-equation');
+      const namedOne = await todo();
+      ok('tree progress (AI coach on): "Check my explanation" counts for nothing, whatever the verdict; a step named on the tree is the explained step', said === 'false|After a solve, name the skill you used in one step' && namedOne.startsWith('true|After a solve, name the skill you used in one step') && namedOne.includes('done'), said + ' -> ' + namedOne);
       ok('tree progress (AI mock): no page errors', errors.length === 0, errors.join(' | '));
       await ctx.close();
     }
