@@ -6,6 +6,11 @@
  *   notebook  an open notebook with a few soft lines (empty states)
  *   burst     short rounded rays and dots (a finished skill)
  *   sparkle   a tiny cluster of four-point sparkles (the solve check)
+ * and four winter pieces, drawn only while the student has picked a winter look (step B; src/look-config.js, season):
+ *   tree      a Christmas tree: three tiers, a star, a few baubles
+ *   pine      a slim pine with snow on its tip and its tiers
+ *   flake     one snowflake
+ *   drift     the soft top edge of a snowbank, as wide as its box
  * Colors are the page's custom properties in the fill and stroke attributes (var(--celebrate), var(--sun), var(--go),
  * var(--ink-3), var(--sheet)), and every shape also has a class (art-celebrate, art-mark, art-pen, art-ink, art-sheet;
  * the class names are the older ones, kept as hooks) so forced-colors CSS can override it.
@@ -20,6 +25,10 @@
  *   scene(name)             plain data { viewBox, width, height, shapes: [{ tag, attrs }] } (a fresh copy), or null
  *   draw(name, doc, opts)   an <svg> element built with doc.createElementNS and setAttribute only, or null
  *                           opts.width / opts.height (default the scene's), opts.className (extra classes)
+ * The winter pieces take their colors from the season's own tokens (var(--season-a), -b, -c and var(--season-snow),
+ * classes art-season-a, -b, -c and art-snow), never from a status color, the sun or the pen. They stand on the desk (a
+ * layer behind the page, a strip above the top bar and one under the footer), never on the sheet, in a picture's place
+ * or in the top bar, and they do not count toward "one picture on a screen".
  * No DOM at load time, no storage, network, clock or console. UMD: Node require / window.StepCheckArt. Plain ES5.
  */
 (function (root, factory) {
@@ -29,7 +38,8 @@
   'use strict';
 
   var SVG_NS = 'http://www.w3.org/2000/svg';
-  var COLOR = { celebrate: 'var(--celebrate)', mark: 'var(--sun)', pen: 'var(--go)', ink: 'var(--ink-3)', sheet: 'var(--sheet)' };
+  var COLOR = { celebrate: 'var(--celebrate)', mark: 'var(--sun)', pen: 'var(--go)', ink: 'var(--ink-3)', sheet: 'var(--sheet)',
+    'season-a': 'var(--season-a)', 'season-b': 'var(--season-b)', 'season-c': 'var(--season-c)', snow: 'var(--season-snow)' };
 
   function r1(n) { return String(Math.round(n * 10) / 10); }
   function starPath(cx, cy, outer, inner) {
@@ -136,8 +146,65 @@
     ] };
   }
 
-  var PIECES = { stars: stars, plane: plane, notebook: notebook, burst: burst, sparkle: sparkle };
-  var NAMES = ['stars', 'plane', 'notebook', 'burst', 'sparkle'];
+  // ---- the winter pieces (step B). Flat shapes with straight edges, as the trees and hills of the trail's own scenes: no
+  // outline, the lit half and the shaded half of a tree in two tints, snow as a third. They read at 24 px and at 140.
+  function flat(d, color) { return { tag: 'path', attrs: { d: d, fill: COLOR[color], 'class': 'art-' + color } }; }
+  // one tier of a tree: its tip at (cx, top), its foot at y = foot, half as wide as w; half: only its right, shaded side
+  function tier(cx, top, foot, w, half) { return 'M' + r1(cx) + ' ' + r1(top) + 'L' + r1(cx + w) + ' ' + r1(foot) + 'H' + r1(half ? cx : cx - w) + 'Z'; }
+  // straight lines through points given as shares of a tier's half width and height, from its tip
+  function poly(cx, top, w, k, pts) {
+    var d = '', i;
+    for (i = 0; i < pts.length; i++) d += (i ? 'L' : 'M') + r1(cx + pts[i][0] * w) + ' ' + r1(top + pts[i][1] * k);
+    return d + 'Z';
+  }
+  // a tree from the ground up: [half width, top, foot] of each tier on a trunk; snowy: snow lies on every tier
+  function tiers(cx, list, trunk, snowy) {
+    var out = [flat('M' + r1(cx - trunk) + ' ' + list[0][2] + 'h' + r1(2 * trunk) + 'V84h' + r1(-2 * trunk) + 'Z', 'season-b')], i, w, top, foot, k, up;
+    for (i = 0; i < list.length; i++) {
+      w = list[i][0]; top = list[i][1]; foot = list[i][2]; k = foot - top;
+      out.push(flat(tier(cx, top, foot, w, false), 'season-a'));
+      out.push(flat(tier(cx, top, foot, w, true), 'season-b'));
+      // snow: on the top tier it covers the tip; on a lower one it lies just under the tier above, inside this tier's own
+      // edges, so the tree keeps its outline against a pale sky
+      if (snowy) {
+        up = i + 1 < list.length ? (list[i + 1][2] - top) / k : 0;   // (how far down this tier the one above reaches)
+        out.push(flat(poly(cx, top, w, k, i === list.length - 1 ? [[0, 0], [0.42, 0.42], [0.1, 0.36], [-0.12, 0.5], [-0.3, 0.38], [-0.52, 0.52]] :
+          [[0.12 - up, up - 0.04], [up - 0.14, up - 0.04], [up - 0.04, up + 0.14], [0.08, up + 0.07], [-0.06, up + 0.2], [-0.18, up + 0.1], [-up - 0.04, up + 0.25]]), 'snow'));
+      }
+    }
+    return out;
+  }
+  function tree() {
+    return { viewBox: '0 0 60 84', width: 60, height: 84, shapes: tiers(30, [[27, 43, 76], [21, 27, 55], [14, 12, 34]], 3.5, false).concat([
+      dot(19, 69, 2.8, 'season-c'), dot(37, 65, 2.8, 'snow'), dot(24, 48, 2.5, 'snow'), dot(36, 45, 2.5, 'season-c'), dot(29, 28, 2.2, 'snow'),
+      flat(starPath(30, 10, 9, 4), 'season-c')
+    ]) };
+  }
+  function pine() {
+    return { viewBox: '0 0 44 84', width: 44, height: 84, shapes: tiers(22, [[20, 42, 77], [15.5, 22, 55], [10.5, 3, 32]], 2.5, true) };
+  }
+  // six thin arms, each with one pair of twigs
+  function flake() {
+    var d = '', i, j, a, b, R = 10.5, t = 6, s = 3.6;
+    for (i = 0; i < 6; i++) {
+      a = -Math.PI / 2 + i * Math.PI / 3;
+      d += 'M12 12L' + r1(12 + R * Math.cos(a)) + ' ' + r1(12 + R * Math.sin(a));
+      for (j = -1; j < 2; j += 2) {
+        b = a + j * Math.PI / 4;
+        d += 'M' + r1(12 + t * Math.cos(a)) + ' ' + r1(12 + t * Math.sin(a)) + 'l' + r1(s * Math.cos(b)) + ' ' + r1(s * Math.sin(b));
+      }
+    }
+    return { viewBox: '0 0 24 24', width: 24, height: 24, shapes: [line(d, 'snow', '1.7')] };
+  }
+  // the snowbank keeps its shape at every width: the box is filled from its foot and the sides are cut (slice)
+  function drift() {
+    return { viewBox: '0 0 1600 40', width: 1600, height: 40, fit: 'xMidYMax slice', shapes: [
+      flat('M0 24C90 12 190 9 300 18S500 31 620 24S820 6 960 13S1180 29 1290 22S1500 8 1600 16V40H0Z', 'snow')
+    ] };
+  }
+
+  var PIECES = { stars: stars, plane: plane, notebook: notebook, burst: burst, sparkle: sparkle, tree: tree, pine: pine, flake: flake, drift: drift };
+  var NAMES = ['stars', 'plane', 'notebook', 'burst', 'sparkle', 'tree', 'pine', 'flake', 'drift'];
 
   function names() { return NAMES.slice(); }
 
@@ -156,6 +223,7 @@
     el.setAttribute('height', String(opts.height != null ? opts.height : sc.height));
     el.setAttribute('aria-hidden', 'true');
     el.setAttribute('focusable', 'false');
+    if (sc.fit) el.setAttribute('preserveAspectRatio', sc.fit);
     el.setAttribute('class', 'art art--' + name + (opts.className ? ' ' + String(opts.className) : ''));
     var i, s, k, child;
     for (i = 0; i < sc.shapes.length; i++) {

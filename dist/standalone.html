@@ -106,6 +106,7 @@
   --dur-quick: 160ms;
   --dur-solve: 600ms;
   --dur-skill: 1400ms;
+  --dur-snow: 16000ms;
   --ease-out: cubic-bezier(.22, 1, .36, 1);
   --row: 3.5rem;
   --gutter: 5.25rem;
@@ -165,6 +166,14 @@
 :root[data-theme="dark"][data-accent="violet"] { --pen: #e3b5ff; --pen-ink: #14123a; --pen-soft: #35265c; }
 :root[data-theme="dark"][data-accent="blue"] { --pen: #8fc0ff; --pen-ink: #14123a; --pen-soft: #1f2d5c; }
 :root[data-theme="dark"][data-accent="green"] { --pen: #7fd0d4; --pen-ink: #14123a; --pen-soft: #1c3350; }
+:root[data-season="holiday"] { --season-a: #2a4c32; --season-b: #14361d; --season-c: #a75eac; --season-snow: #ffffff; }
+:root[data-season="winter"] { --season-a: #4d7ca4; --season-b: #173852; --season-c: #2d86ab; --season-snow: #ffffff; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"])[data-season="holiday"] { --season-a: #4b916e; --season-b: #376a50; --season-c: #ad6fb2; --season-snow: #bccaf4; }
+  :root:not([data-theme="light"])[data-season="winter"] { --season-a: #5a81a4; --season-b: #426a8c; --season-c: #a5defa; --season-snow: #bccaf4; }
+}
+:root[data-theme="dark"][data-season="holiday"] { --season-a: #4b916e; --season-b: #376a50; --season-c: #ad6fb2; --season-snow: #bccaf4; }
+:root[data-theme="dark"][data-season="winter"] { --season-a: #5a81a4; --season-b: #426a8c; --season-c: #a5defa; --season-snow: #bccaf4; }
 @media (prefers-contrast: more) {
   :root { --rule: #766fae; --ink-2: #3a3766; --ink-3: #423f6c; }
   :root[data-theme="dark"] { --rule: #8f8bc6; --ink-2: #e2e0f6; --ink-3: #d6d3f0; }
@@ -173,7 +182,7 @@
   :root:not([data-theme="light"]) { --rule: #8f8bc6; --ink-2: #e2e0f6; --ink-3: #d6d3f0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  :root { --dur-quick: 0ms; --dur-solve: 0ms; --dur-skill: 0ms; }
+  :root { --dur-quick: 0ms; --dur-solve: 0ms; --dur-skill: 0ms; --dur-snow: 0ms; }
 }
 @font-face { font-family: 'Bricolage Fallback'; src: local('Arial'), local('Helvetica'), local('Liberation Sans'), local('DejaVu Sans'); size-adjust: 97%; ascent-override: 96%; descent-override: 26%; line-gap-override: 0%; }
 @font-face { font-family: 'Atkinson Fallback'; src: local('Arial'), local('Helvetica'), local('Liberation Sans'), local('DejaVu Sans'); size-adjust: 101%; ascent-override: 94%; descent-override: 24%; line-gap-override: 0%; }
@@ -3101,6 +3110,66 @@ a { color: var(--go-ink); }
   #view-practice[data-way] > #work > .check-row > .check-hint { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
   :root:has(.page--app #view-practice[data-way]:not([hidden]) > #work:not([hidden])) { scroll-padding-bottom: max(5.5rem, var(--pin-foot, 0px)); }
 }
+.season-layer, .season-strip, .dp-season-wait { display: none; }
+:root[data-season] body:has(> .page--app) { --season-show: block; --season-wait: none; --season-unit: .85rem; --season-col: 46rem; --season-page: calc(100dvh - 5.5 * var(--season-unit)); position: relative; }
+@media (min-width: 40rem) { :root[data-season] body:has(> .page--app) { --season-unit: 1rem; --season-land: linear-gradient(to top, color-mix(in srgb, var(--season-snow) var(--season-white), transparent), transparent min(44rem, 70%)); --season-white: 46%; } }
+@media (min-width: 64rem) { :root[data-season] body:has(> .page--app) { --season-col: 82.5rem; } :root[data-season] body:has(> .page--app.is-session > #main > #view-practice:not([hidden])) { --season-col: 46rem; } }
+:root[data-season]:is(.is-projector, .is-rg-day, :has(.page.is-opening), :has(#view-tree:not([hidden]) :is(.tree-panel.is-qc-focus, #diag-problem)), :has(#view-practice:not([hidden]) :is(#regents:not([hidden]), .ss-bar[data-step="exit"]))) body:has(> .page--app) {
+  --season-show: none; --season-wait: block; --season-page: 0; --season-land: none;
+}
+@media screen and (forced-colors: none) {
+  :root[data-season] :is(.season-layer, .season-strip) { display: var(--season-show, none); }
+  :root[data-season] .dp-season-wait { display: var(--season-wait, none); }
+  :root[data-season] .page--app { min-height: var(--season-page, 0); }
+  :root[data-season]:not(.is-printing) body:has(> .page--app) { background-image: var(--season-land, none); background-repeat: no-repeat; }
+  :root[data-season].is-strip .season-strip--foot { display: none; }
+}
+.season-strip { position: relative; height: calc(2.5 * var(--season-unit)); overflow: hidden; pointer-events: none; }
+.season-strip--foot { height: calc(3 * var(--season-unit)); }
+.season-tree { position: absolute; bottom: calc(.35 * var(--season-unit)); width: auto; height: calc(var(--tall) * var(--season-unit)); }
+.season-tree--l { left: calc(var(--at) * var(--season-unit)); }
+.season-tree--r { right: calc(var(--at) * var(--season-unit)); }
+.season-tree--m { left: calc(var(--at) * 1%); }
+.season-tree.is-far { opacity: .32; }
+.season-bank { position: absolute; left: 0; bottom: calc(-1 * var(--season-unit)); width: 100%; height: calc(2.5 * var(--season-unit)); opacity: var(--season-front, 1); }
+.season-bank--back { bottom: calc(-.35 * var(--season-unit)); opacity: var(--season-back, .5); transform: scaleX(-1); }
+:root[data-season="winter"] .season-bank--back { --season-back: .16; }
+:root[data-season="winter"] .season-bank--back .art-snow { fill: var(--season-c); }
+.season-strip--foot .season-bank { bottom: calc(-.7 * var(--season-unit)); }
+.season-strip--foot .season-bank--back { bottom: 0; }
+.season-strip--foot .season-tree { bottom: calc(.5 * var(--season-unit)); }
+@media (max-width: 39.99rem) { .season-tree--m { display: none; } }
+@media (prefers-color-scheme: dark) { :root[data-season]:not([data-theme="light"]) body { --season-front: .36; --season-back: .17; --season-white: 9%; } }
+:root[data-season][data-theme="dark"] body { --season-front: .36; --season-back: .17; --season-white: 9%; }
+.season-layer { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.season-side { position: absolute; top: 0; bottom: 0; width: max(0px, calc((100% - var(--season-col)) / 2)); overflow: hidden; container: season-side / inline-size; }
+.season-side--l { left: 0; }
+.season-side--r { right: 0; }
+.season-ground, .season-flake { display: none; position: absolute; }
+.season-ground { left: 0; right: 0; bottom: 0; height: 10rem; --season-unit: 1rem; -webkit-mask-image: linear-gradient(to right, black 70%, transparent); mask-image: linear-gradient(to right, black 70%, transparent); }
+.season-ground .season-bank { bottom: calc(-.45 * var(--season-unit)); }
+.season-ground .season-bank--back { bottom: calc(.35 * var(--season-unit)); }
+.season-ground .season-tree { bottom: .5rem; }
+.season-side--r .season-ground { -webkit-mask-image: linear-gradient(to left, black 70%, transparent); mask-image: linear-gradient(to left, black 70%, transparent); }
+.season-ground .is-wide { display: none; }
+@media (max-width: 39.99rem) { :root[data-season] .season-layer { display: none; } }
+@container season-side (min-width: 6rem) { .season-ground { display: block; } }
+@container season-side (min-width: 12rem) { .season-ground .is-wide { display: block; } }
+.season-flake { top: 0; width: calc(var(--size) * 1rem); height: calc(var(--size) * 1rem); }
+.season-side--l .season-flake { left: calc(var(--x) * (100% - var(--size) * 1rem - 1.25rem)); }
+.season-side--r .season-flake { right: calc(var(--x) * (100% - var(--size) * 1rem - 1.25rem)); }
+@media (prefers-reduced-motion: no-preference) {
+  @container season-side (min-width: 3rem) {
+    :root.is-snowing .season-flake { display: block; animation: season-fall calc(var(--dur-snow) * var(--slow)) linear infinite, season-sway calc(var(--dur-snow) * .3) ease-in-out infinite alternate;
+      animation-delay: calc(var(--dur-snow) * var(--slow) * var(--start) * -1), calc(var(--dur-snow) * var(--start) * -1); }
+  }
+}
+.season-side--r .season-flake { --sway: -.5rem; }
+@keyframes season-fall { from { translate: 0 -2rem; } to { translate: 0 calc(100vh + 1rem); } }
+@keyframes season-sway { from { transform: translateX(0); } to { transform: translateX(var(--sway, .5rem)); } }
+@media (max-width: 39.99rem) { .dp-group--snow { display: none; } }
+@media (prefers-reduced-motion: reduce) { .dp-group--snow { display: none; } }
+@media (forced-colors: active) { .dp-group--season, .dp-group--snow { display: none; } }
 
 :root {
   --tile-x2: #edf0fe; --tile-x2-edge: #335cbb;
@@ -17859,6 +17928,9 @@ StepCheckBoot.add("strings.js", (function () {
     'dp-theme': 'Light or dark', 'dp-theme-device': 'Same as my device', 'dp-theme-light': 'Light', 'dp-theme-dark': 'Dark',
     'dp-text': 'Text size', 'dp-text-default': 'Default', 'dp-text-large': 'Large', 'dp-text-xl': 'Extra large',
     'dp-sound': 'Sound', 'dp-sound-on': 'On', 'dp-sound-off': 'Off', 'dp-sound-teacher': 'Your teacher turned sound off on this device.', 'dp-sound-link': 'Your teacher’s link keeps sound off.',
+    'dp-season': 'Winter look', 'dp-season-none': 'None', 'dp-season-holiday': 'Holiday', 'dp-season-winter': 'Winter',
+    'dp-season-wait': 'You will see this look when you are done here.',
+    'dp-snow': 'Let it snow', 'dp-snow-on': 'On', 'dp-snow-off': 'Off', 'dp-snow-note': 'Snow falls beside your work when the window has room.',
     'cele-alone': 'You did every step on your own.',
     'cele-example': 'You did every step yourself, with a look at an example.',
     'cele-help': 'You got there with some help, and that counts as practice.',
@@ -19564,6 +19636,9 @@ StepCheckBoot.add("strings.js", (function () {
     'dp-theme': 'Claro u oscuro', 'dp-theme-device': 'Como mi dispositivo', 'dp-theme-light': 'Claro', 'dp-theme-dark': 'Oscuro',
     'dp-text': 'Tamaño del texto', 'dp-text-default': 'Normal', 'dp-text-large': 'Grande', 'dp-text-xl': 'Muy grande',
     'dp-sound': 'Sonido', 'dp-sound-on': 'Activado', 'dp-sound-off': 'Desactivado', 'dp-sound-teacher': 'Tu maestra o maestro apagó el sonido en este dispositivo.', 'dp-sound-link': 'El enlace de tu maestra o maestro deja el sonido apagado.',
+    'dp-season': 'Estilo de invierno', 'dp-season-none': 'Ninguno', 'dp-season-holiday': 'Fiestas', 'dp-season-winter': 'Invierno',
+    'dp-season-wait': 'Verás este estilo cuando termines aquí.',
+    'dp-snow': 'Que nieve', 'dp-snow-on': 'Sí', 'dp-snow-off': 'No', 'dp-snow-note': 'La nieve cae al lado de tu trabajo si la ventana tiene espacio.',
     'cele-alone': 'Hiciste cada paso por tu cuenta.',
     'cele-example': 'Hiciste cada paso tú, después de mirar un ejemplo.',
     'cele-help': 'Llegaste con un poco de ayuda, y eso también cuenta como práctica.',
@@ -38889,7 +38964,21 @@ StepCheckBoot.add("look-config.js", (function () {
     display: {
       accent: { choices: ['teal', 'coral', 'violet', 'blue', 'green'], start: 'teal', plain: 'teal' },
       theme: { choices: ['device', 'light', 'dark'], start: 'device', plain: 'device' },
-      text: { choices: ['default', 'large', 'xl'], start: 'default', plain: 'default' }
+      text: { choices: ['default', 'large', 'xl'], start: 'default', plain: 'default' },
+      season: { choices: ['none', 'holiday', 'winter'], start: 'none', plain: 'none' }
+    },
+    season: {
+      piece: { holiday: 'tree', winter: 'pine' },
+      top: [['l', 0.4, 1.1, 1], ['l', 1.5, 1.5, 1], ['l', 2.2, 1.7, 0], ['l', 3.6, 2, 0], ['l', 5.1, 1.45, 0], ['l', 6.4, 1.25, 1], ['l', 7.4, 0.9, 1],
+        ['m', 37, 0.8, 1], ['m', 38, 1.1, 1], ['m', 69.5, 0.95, 1], ['m', 70.6, 1.25, 1], ['m', 72, 0.85, 1],
+        ['r', 9.2, 1, 1], ['r', 7.9, 1.4, 1], ['r', 6.5, 1.75, 0], ['r', 5.2, 1.35, 0], ['r', 3.2, 1.95, 0], ['r', 2, 1.3, 1], ['r', 0.5, 1.55, 1]],
+      foot: [['l', 0.5, 1.5, 1], ['l', 1.9, 1.1, 1], ['l', 3.4, 1.85, 1], ['l', 4.5, 2.4, 0], ['l', 6.2, 1.75, 0], ['l', 7.6, 1.5, 1],
+        ['m', 41, 0.95, 1], ['m', 42.2, 1.25, 1], ['m', 60, 1.05, 1],
+        ['r', 9, 1.1, 1], ['r', 7.6, 1.6, 1], ['r', 6.2, 2, 0], ['r', 4.3, 2.5, 0], ['r', 2.8, 1.65, 0], ['r', 1.7, 1.35, 1], ['r', 0.3, 1.75, 1]],
+      side: [['l', 4, 4.5, 1, 6], ['l', 0.6, 7, 0, 6], ['l', 10.4, 3.5, 1, 12], ['l', 7.2, 5, 0, 12],
+        ['r', 0.3, 4, 1, 6], ['r', 1.5, 6, 0, 6], ['r', 9.6, 4.25, 1, 12], ['r', 6.3, 7.5, 0, 12]],
+      flakes: [['l', 0.12, 0.8, 1.15, 0.05], ['l', 0.78, 0.55, 1.5, 0.3], ['l', 0.42, 1, 1, 0.52], ['l', 0.95, 0.65, 1.3, 0.7], ['l', 0.25, 0.5, 1.7, 0.86],
+        ['r', 0.7, 0.9, 1.05, 0.14], ['r', 0.2, 0.55, 1.6, 0.36], ['r', 0.9, 0.7, 1.35, 0.58], ['r', 0.48, 0.5, 1.75, 0.72], ['r', 0.05, 1, 1.2, 0.93]]
     },
     practice: { fold: true, wordShare: 0.5, openSkill: 'lin-two-step', calmSample: true },
     teachers: { word: 'lighthouse' },
@@ -39064,7 +39153,8 @@ StepCheckBoot.add("look-art.js", (function () {
   'use strict';
 
   var SVG_NS = 'http://www.w3.org/2000/svg';
-  var COLOR = { celebrate: 'var(--celebrate)', mark: 'var(--sun)', pen: 'var(--go)', ink: 'var(--ink-3)', sheet: 'var(--sheet)' };
+  var COLOR = { celebrate: 'var(--celebrate)', mark: 'var(--sun)', pen: 'var(--go)', ink: 'var(--ink-3)', sheet: 'var(--sheet)',
+    'season-a': 'var(--season-a)', 'season-b': 'var(--season-b)', 'season-c': 'var(--season-c)', snow: 'var(--season-snow)' };
 
   function r1(n) { return String(Math.round(n * 10) / 10); }
   function starPath(cx, cy, outer, inner) {
@@ -39169,8 +39259,56 @@ StepCheckBoot.add("look-art.js", (function () {
     ] };
   }
 
-  var PIECES = { stars: stars, plane: plane, notebook: notebook, burst: burst, sparkle: sparkle };
-  var NAMES = ['stars', 'plane', 'notebook', 'burst', 'sparkle'];
+  function flat(d, color) { return { tag: 'path', attrs: { d: d, fill: COLOR[color], 'class': 'art-' + color } }; }
+  function tier(cx, top, foot, w, half) { return 'M' + r1(cx) + ' ' + r1(top) + 'L' + r1(cx + w) + ' ' + r1(foot) + 'H' + r1(half ? cx : cx - w) + 'Z'; }
+  function poly(cx, top, w, k, pts) {
+    var d = '', i;
+    for (i = 0; i < pts.length; i++) d += (i ? 'L' : 'M') + r1(cx + pts[i][0] * w) + ' ' + r1(top + pts[i][1] * k);
+    return d + 'Z';
+  }
+  function tiers(cx, list, trunk, snowy) {
+    var out = [flat('M' + r1(cx - trunk) + ' ' + list[0][2] + 'h' + r1(2 * trunk) + 'V84h' + r1(-2 * trunk) + 'Z', 'season-b')], i, w, top, foot, k, up;
+    for (i = 0; i < list.length; i++) {
+      w = list[i][0]; top = list[i][1]; foot = list[i][2]; k = foot - top;
+      out.push(flat(tier(cx, top, foot, w, false), 'season-a'));
+      out.push(flat(tier(cx, top, foot, w, true), 'season-b'));
+      if (snowy) {
+        up = i + 1 < list.length ? (list[i + 1][2] - top) / k : 0;
+        out.push(flat(poly(cx, top, w, k, i === list.length - 1 ? [[0, 0], [0.42, 0.42], [0.1, 0.36], [-0.12, 0.5], [-0.3, 0.38], [-0.52, 0.52]] :
+          [[0.12 - up, up - 0.04], [up - 0.14, up - 0.04], [up - 0.04, up + 0.14], [0.08, up + 0.07], [-0.06, up + 0.2], [-0.18, up + 0.1], [-up - 0.04, up + 0.25]]), 'snow'));
+      }
+    }
+    return out;
+  }
+  function tree() {
+    return { viewBox: '0 0 60 84', width: 60, height: 84, shapes: tiers(30, [[27, 43, 76], [21, 27, 55], [14, 12, 34]], 3.5, false).concat([
+      dot(19, 69, 2.8, 'season-c'), dot(37, 65, 2.8, 'snow'), dot(24, 48, 2.5, 'snow'), dot(36, 45, 2.5, 'season-c'), dot(29, 28, 2.2, 'snow'),
+      flat(starPath(30, 10, 9, 4), 'season-c')
+    ]) };
+  }
+  function pine() {
+    return { viewBox: '0 0 44 84', width: 44, height: 84, shapes: tiers(22, [[20, 42, 77], [15.5, 22, 55], [10.5, 3, 32]], 2.5, true) };
+  }
+  function flake() {
+    var d = '', i, j, a, b, R = 10.5, t = 6, s = 3.6;
+    for (i = 0; i < 6; i++) {
+      a = -Math.PI / 2 + i * Math.PI / 3;
+      d += 'M12 12L' + r1(12 + R * Math.cos(a)) + ' ' + r1(12 + R * Math.sin(a));
+      for (j = -1; j < 2; j += 2) {
+        b = a + j * Math.PI / 4;
+        d += 'M' + r1(12 + t * Math.cos(a)) + ' ' + r1(12 + t * Math.sin(a)) + 'l' + r1(s * Math.cos(b)) + ' ' + r1(s * Math.sin(b));
+      }
+    }
+    return { viewBox: '0 0 24 24', width: 24, height: 24, shapes: [line(d, 'snow', '1.7')] };
+  }
+  function drift() {
+    return { viewBox: '0 0 1600 40', width: 1600, height: 40, fit: 'xMidYMax slice', shapes: [
+      flat('M0 24C90 12 190 9 300 18S500 31 620 24S820 6 960 13S1180 29 1290 22S1500 8 1600 16V40H0Z', 'snow')
+    ] };
+  }
+
+  var PIECES = { stars: stars, plane: plane, notebook: notebook, burst: burst, sparkle: sparkle, tree: tree, pine: pine, flake: flake, drift: drift };
+  var NAMES = ['stars', 'plane', 'notebook', 'burst', 'sparkle', 'tree', 'pine', 'flake', 'drift'];
 
   function names() { return NAMES.slice(); }
 
@@ -39189,6 +39327,7 @@ StepCheckBoot.add("look-art.js", (function () {
     el.setAttribute('height', String(opts.height != null ? opts.height : sc.height));
     el.setAttribute('aria-hidden', 'true');
     el.setAttribute('focusable', 'false');
+    if (sc.fit) el.setAttribute('preserveAspectRatio', sc.fit);
     el.setAttribute('class', 'art art--' + name + (opts.className ? ' ' + String(opts.className) : ''));
     var i, s, k, child;
     for (i = 0; i < sc.shapes.length; i++) {
@@ -39374,7 +39513,7 @@ StepCheckBoot.add("app.js", (function () {
   function coreOn() { return CORE_CFG.on; }
   var CORE_IDS = ['tree', 'game', 'session', 'checkup', 'full-checkup', 'unlock', 'savecode', 'review', 'regents', 'find', 'naming', 'explain',
     'which', 'path', 'explore', 'whats-next', 'see-example', 'sample-on-load', 'warmup', 'rungs-4-5', 'found', 'skill-moment', 'balance-auto',
-    'idle-offers', 'sound', 'accents', 'ai', 'photo', 'other-ways', 'topic-pills', 'copy-line', 'solve-kind',
+    'idle-offers', 'sound', 'accents', 'season', 'ai', 'photo', 'other-ways', 'topic-pills', 'copy-line', 'solve-kind',
     'cardcode', 'save-line', 'learn', 'pacing', 'print-recheck', 'print-skill', 'print-exit', 'print-find', 'link-maker', 'answer-only',
     'check-work', 'school', 'brief', 'regents-day', 'projector', 'auto-first', 'note-words'];
   function coreOldKeyOff(id) {
@@ -42931,7 +43070,7 @@ StepCheckBoot.add("app.js", (function () {
   }
 
   var LKC = window.StepCheckLookConfig || {}, SNDM = window.StepCheckSound;
-  var LOOK = { seen: {}, skills: {}, cele: null, found: null, burst: null, saveLine: null, rocketFrom: null, rocketAt: null, watch: null, player: null, muted: false, classOff: false, linkSound: false, display: {}, dpOpen: false };
+  var LOOK = { seen: {}, skills: {}, cele: null, found: null, burst: null, saveLine: null, rocketFrom: null, rocketAt: null, watch: null, player: null, muted: false, classOff: false, linkSound: false, display: {}, dpOpen: false, snow: false };
   function celeCfg() { return LKC.celebrate || {}; }
   function celeOn() { return celeCfg().on !== false; }
   function sndPlay(cue) { if (LOOK.player) LOOK.player.play(cue); }
@@ -43210,14 +43349,14 @@ StepCheckBoot.add("app.js", (function () {
     sndRender();
   }
 
-  var DPC = LKC.display || null, DP_GROUPS = ['accent', 'theme', 'text'], DP_ATTR = { accent: 'data-accent', theme: 'data-theme', text: 'data-text' };
+  var DPC = LKC.display || null, DP_GROUPS = ['accent', 'theme', 'text', 'season'], DP_ATTR = { accent: 'data-accent', theme: 'data-theme', text: 'data-text', season: 'data-season' };
   var picScaleNow = 1;
   function dpInit() {
     var b = $('display-toggle'), panel = $('display-panel');
     if (!b || !panel) return;
     if (!DPC) { b.hidden = true; return; }
     DP_GROUPS.forEach(function (g) {
-      var c = DPC[g] || {}, was = document.documentElement.getAttribute(DP_ATTR[g]);
+      var c = DPC[g] || {}, was = g === 'season' ? null : document.documentElement.getAttribute(DP_ATTR[g]);
       LOOK.display[g] = was && (c.choices || []).indexOf(was) >= 0 ? was : c.start || (c.choices || [])[0] || null;
     });
     dpApply(null, true);
@@ -43265,9 +43404,10 @@ StepCheckBoot.add("app.js", (function () {
       h('button', { type: 'button', class: 'btn btn--quiet dp__close', id: 'dp-close', onclick: function () { dpShow(false, true); } }, iconAs('close', 'dp__close-icon'), t('dp-close'))));
     panel.appendChild(h('p', { class: 'dp__note', text: t('dp-note') }));
     if (coreOn()) panel.appendChild(h('p', { class: 'dp__note dp__zoom', text: t(coarse() ? 'zoom-note-touch' : 'zoom-note') }));
-    (coreOn() ? ['text', 'theme'].concat(featureOn('accents') ? ['accent'] : []) : DP_GROUPS).forEach(function (g) {
-      panel.appendChild(dpGroup(g, (DPC[g] || {}).choices || [], LOOK.display[g]));
+    (coreOn() ? ['text', 'theme'].concat(featureOn('accents') ? ['accent'] : [], ['season']) : DP_GROUPS).forEach(function (g) {
+      if (DPC[g] && (g !== 'season' || featureOn('season'))) panel.appendChild(dpGroup(g, DPC[g].choices || [], LOOK.display[g]));
     });
+    dpSeasonSync();
     if (LOOK.player) panel.appendChild(dpGroup('sound', ['on', 'off'], dpSoundNow()));
     dpSync();
   }
@@ -43295,8 +43435,10 @@ StepCheckBoot.add("app.js", (function () {
       sndRender();
       return;
     }
+    if (g === 'snow') { LOOK.snow = c === 'on'; seasonDraw(); return; }
     LOOK.display[g] = c;
     dpApply(g, false);
+    if (g === 'season') dpSeasonSync();
   }
   function dpApply(only, quiet) {
     var root = document.documentElement;
@@ -43305,7 +43447,62 @@ StepCheckBoot.add("app.js", (function () {
       var v = LOOK.display[g], plain = (DPC[g] || {}).plain;
       if (!v || v === plain) root.removeAttribute(DP_ATTR[g]); else root.setAttribute(DP_ATTR[g], v);
     });
+    if (!only || only === 'season') seasonDraw();
     if (!quiet && (!only || only === 'text')) picRelayout();
+  }
+  function seasonNow() {
+    var c = DPC && DPC.season, v = LOOK.display.season;
+    return c && v && v !== c.plain && featureOn('season') ? v : null;
+  }
+  function seasonPiece(name, cls, vars) {
+    var svg = window.StepCheckArt ? window.StepCheckArt.draw(name, document, { className: cls }) : null, k;
+    if (svg) for (k in vars || {}) svg.style.setProperty('--' + k, String(vars[k]));
+    return svg;
+  }
+  function seasonStrip(where, tree, list) {
+    var box = h('div', { class: 'season-strip season-strip--' + where, 'aria-hidden': 'true' });
+    add(box, seasonPiece('drift', 'season-bank season-bank--back'));
+    list.forEach(function (x) { add(box, seasonPiece(tree, 'season-tree season-tree--' + x[0] + (x[3] ? ' is-far' : ''), { at: x[1], tall: x[2] })); });
+    add(box, seasonPiece('drift', 'season-bank'));
+    return box;
+  }
+  function seasonDraw() {
+    var S = LKC.season || {}, now = seasonNow(), tree = now && (S.piece || {})[now], page = document.querySelector('.page--app');
+    document.documentElement.classList.toggle('is-snowing', !!tree && LOOK.snow);
+    if (!tree) LOOK.snow = false;
+    if (!page || LOOK.seasonOn === (tree || null)) return;
+    LOOK.seasonOn = tree || null;
+    Array.prototype.forEach.call(document.querySelectorAll('.season-layer, .season-strip'), function (el) { el.parentNode.removeChild(el); });
+    if (!tree) return;
+    var layer = h('div', { class: 'season-layer', 'aria-hidden': 'true' });
+    ['l', 'r'].forEach(function (side) {
+      var box = h('div', { class: 'season-side season-side--' + side }), ground = h('div', { class: 'season-ground' });
+      (S.flakes || []).slice(0, 12).forEach(function (f) {
+        if (f[0] === side) add(box, seasonPiece('flake', 'season-flake', { x: f[1], size: f[2], slow: Math.max(1, f[3]), start: f[4] }));
+      });
+      add(ground, seasonPiece('drift', 'season-bank season-bank--back'));
+      (S.side || []).forEach(function (x) { if (x[0] === side) add(ground, seasonPiece(tree, 'season-tree season-tree--' + side + (x[3] ? ' is-far' : '') + (x[4] > 6 ? ' is-wide' : ''), { at: x[1], tall: x[2] })); });
+      add(ground, seasonPiece('drift', 'season-bank'));
+      box.appendChild(ground);
+      layer.appendChild(box);
+    });
+    page.parentNode.insertBefore(layer, page);
+    page.parentNode.insertBefore(seasonStrip('top', tree, S.top || []), page);
+    page.parentNode.insertBefore(seasonStrip('foot', tree, S.foot || []), page.nextSibling);
+  }
+  function dpSeasonSync() {
+    var fs = document.querySelector('#display-panel fieldset[data-group="season"]'), snow = document.querySelector('#display-panel fieldset[data-group="snow"]');
+    if (!fs) return;
+    if (!fs.querySelector('.dp-season-wait')) fs.appendChild(h('p', { class: 'dp__note dp-season-wait', text: t('dp-season-wait') }));
+    if (seasonNow() && !snow) {
+      snow = dpGroup('snow', ['on', 'off'], LOOK.snow ? 'on' : 'off');
+      snow.appendChild(h('p', { class: 'dp__note dp-snow-note', text: t('dp-snow-note') }));
+      fs.parentNode.insertBefore(snow, fs.nextSibling);
+    } else if (!seasonNow() && snow) {
+      var had = snow.contains(document.activeElement);
+      snow.parentNode.removeChild(snow);
+      if (had && fs.querySelector('input:checked')) fs.querySelector('input:checked').focus();
+    }
   }
   function dpSync() {
     var fs = document.querySelector('#display-panel fieldset[data-group="sound"]');

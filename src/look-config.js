@@ -1,6 +1,6 @@
 /*
  * Algebra Step Checker: the one config file for the friendly look: the small celebrations, the soft sounds and the
- * display settings (accent, light or dark, text size). Change the numbers here, never in src/app.js or src/sound.js.
+ * display settings (accent, light or dark, text size, a winter look). Change the numbers here, never in src/app.js or src/sound.js.
  * UMD like src/engine.js: Node require / window.StepCheckLookConfig. Plain ES5.
  */
 (function (root, factory) {
@@ -45,9 +45,9 @@
     // Each group is a set of radio buttons in this order; `start` is what everyone gets with nothing picked (the same
     // look for every student); `plain` is the stylesheet's own look for that group, shown with no attribute on <html>
     // (teal with no data-accent, the device's light or dark with no data-theme, the browser's text size with no
-    // data-text). Any other choice sets the attribute: data-accent, data-theme or data-text (src/style.css has a block
-    // for each; test/look-pieces.js checks that every choice here has one). The Sound group beside them (On, Off) starts
-    // as sound.on says. Choices last for the visit only, in memory: nothing is stored or sent.
+    // data-text). Any other choice sets the attribute: data-accent, data-theme, data-text or data-season (src/style.css has
+    // a block for each; test/look-pieces.js checks that every choice here has one). The Sound group beside them (On, Off)
+    // starts as sound.on says. Choices last for the visit only, in memory: nothing is stored or sent.
     // The accent is the colour of the student's own pen: it colours their own lines and nothing else ("Trail", December
     // 2026: actions are the go violet, whatever the pen). The ids are the old slot names, kept as hooks: teal = indigo
     // (the default), coral = brown, violet = purple, blue = blue, green = teal ink. Five pens stay (the owner's
@@ -56,7 +56,38 @@
     display: {
       accent: { choices: ['teal', 'coral', 'violet', 'blue', 'green'], start: 'teal', plain: 'teal' },
       theme: { choices: ['device', 'light', 'dark'], start: 'device', plain: 'device' },
-      text: { choices: ['default', 'large', 'xl'], start: 'default', plain: 'default' }
+      text: { choices: ['default', 'large', 'xl'], start: 'default', plain: 'default' },
+      // step B: a winter look the student picks. Nothing but this group sets it: a data-season already on <html> is taken
+      // off when the page starts (the other three groups keep theirs), and no address key, link or teacher switch has it.
+      season: { choices: ['none', 'holiday', 'winter'], start: 'none', plain: 'none' }
+    },
+    // The winter looks (step B; docs/design-system.md, "Winter looks"): what stands where while one is picked. They change
+    // no color, size or word of the page: they add still strips of snow and trees above the top bar and under the footer,
+    // trees in the empty desk beside the page, and falling snow there when the student turns "Let it snow" on. All of it
+    // is drawn by src/look-art.js, aria-hidden, behind the page or outside it, never over anything.
+    //   piece    which tree each look draws
+    //   top, foot   the two strips. A tree is [side, at, height, far]: side 'l' or 'r' = so many units in from that end of
+    //            the strip, 'm' = that many % of the way across (wide windows only); height in units; far 1 = a pale tree
+    //            behind the others. A unit is 1rem, .85rem on a phone (--season-unit in src/style.css, which also has the
+    //            strips' own heights: 2.5 and 3 units, never more than 3rem).
+    //   side     the trees at the foot of the empty desk beside the page: [side, at, height, far, room], in rem, counted
+    //            from the window's edge; a tree shows only where that desk is at least `room` rem wide (6 or 12)
+    //   flakes   the falling snow, at most 12: [side, across, size, slow, start]: across 0 to 1 of the empty desk's width,
+    //            size in rem, slow = times --dur-snow (never under 1, so no fall is quicker than the token), start = how
+    //            much of its fall is already behind it when the snow starts. Snow falls only where that desk is at least
+    //            3rem wide.
+    season: {
+      piece: { holiday: 'tree', winter: 'pine' },
+      top: [['l', 0.4, 1.1, 1], ['l', 1.5, 1.5, 1], ['l', 2.2, 1.7, 0], ['l', 3.6, 2, 0], ['l', 5.1, 1.45, 0], ['l', 6.4, 1.25, 1], ['l', 7.4, 0.9, 1],
+        ['m', 37, 0.8, 1], ['m', 38, 1.1, 1], ['m', 69.5, 0.95, 1], ['m', 70.6, 1.25, 1], ['m', 72, 0.85, 1],
+        ['r', 9.2, 1, 1], ['r', 7.9, 1.4, 1], ['r', 6.5, 1.75, 0], ['r', 5.2, 1.35, 0], ['r', 3.2, 1.95, 0], ['r', 2, 1.3, 1], ['r', 0.5, 1.55, 1]],
+      foot: [['l', 0.5, 1.5, 1], ['l', 1.9, 1.1, 1], ['l', 3.4, 1.85, 1], ['l', 4.5, 2.4, 0], ['l', 6.2, 1.75, 0], ['l', 7.6, 1.5, 1],
+        ['m', 41, 0.95, 1], ['m', 42.2, 1.25, 1], ['m', 60, 1.05, 1],
+        ['r', 9, 1.1, 1], ['r', 7.6, 1.6, 1], ['r', 6.2, 2, 0], ['r', 4.3, 2.5, 0], ['r', 2.8, 1.65, 0], ['r', 1.7, 1.35, 1], ['r', 0.3, 1.75, 1]],
+      side: [['l', 4, 4.5, 1, 6], ['l', 0.6, 7, 0, 6], ['l', 10.4, 3.5, 1, 12], ['l', 7.2, 5, 0, 12],
+        ['r', 0.3, 4, 1, 6], ['r', 1.5, 6, 0, 6], ['r', 9.6, 4.25, 1, 12], ['r', 6.3, 7.5, 0, 12]],
+      flakes: [['l', 0.12, 0.8, 1.15, 0.05], ['l', 0.78, 0.55, 1.5, 0.3], ['l', 0.42, 1, 1, 0.52], ['l', 0.95, 0.65, 1.3, 0.7], ['l', 0.25, 0.5, 1.7, 0.86],
+        ['r', 0.7, 0.9, 1.05, 0.14], ['r', 0.2, 0.55, 1.6, 0.36], ['r', 0.9, 0.7, 1.35, 0.58], ['r', 0.48, 0.5, 1.75, 0.72], ['r', 0.05, 1, 1.2, 0.93]]
     },
     // One way in on Practice (docs/review-2026-12-feel.md, 4.1). With `fold: true` the topic pills and the problem list
     // of "Pick a problem" sit in a native <details>: closed under "Or pick a problem myself" while today's session's card
@@ -106,6 +137,7 @@
     //   idle-offers   the What's next? and Explore idle offers
     //   sound         the soft sounds and the Display panel's Sound group (sound.on above is only whether they start on)
     //   accents       the Display panel's accent colors (the friendly look)
+    //   season        the Display panel's winter looks and "Let it snow" (step B)
     //   ai            the AI coach: off until docs/coach-eval.md shows a pass (rule 3 unchanged)
     //   other-ways    the "Other ways to practice" fold
     //   topic-pills   the 8 topic pills (the full page's picker); core uses "Pick what to practice"

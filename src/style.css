@@ -109,6 +109,7 @@
   --dur-quick: 160ms;
   --dur-solve: 600ms;
   --dur-skill: 1400ms;
+  --dur-snow: 16000ms;   /* one flake's fall, the quickest one (a winter look with "Let it snow" on, step B) */
   --ease-out: cubic-bezier(.22, 1, .36, 1);
 
   --row: 3.5rem;     /* one written line (56 px) */
@@ -174,6 +175,20 @@
 :root[data-theme="dark"][data-accent="violet"] { --pen: #e3b5ff; --pen-ink: #14123a; --pen-soft: #35265c; }
 :root[data-theme="dark"][data-accent="blue"] { --pen: #8fc0ff; --pen-ink: #14123a; --pen-soft: #1f2d5c; }
 :root[data-theme="dark"][data-accent="green"] { --pen: #7fd0d4; --pen-ink: #14123a; --pen-soft: #1c3350; }
+/* The winter looks (the Display panel's "Winter look", step B): four picture colors each and nothing else. No token above
+   changes with a winter look: the desk, the sheet, the inks, the pen and every mark stay. -a and -b are a tree's lit and
+   shaded half, -c the star and the baubles (Holiday) or an ice blue (Winter), -snow the snow. They color pieces of
+   src/look-art.js outside the page only. test/tokens.js: 3:1 on the desk (white snow in light excepted: it clears 3:1 on
+   the trees it lies on), 30 degrees of hue from "look again" and "you are here", apart from every status color in every
+   simulated vision. */
+:root[data-season="holiday"] { --season-a: #2a4c32; --season-b: #14361d; --season-c: #a75eac; --season-snow: #ffffff; }
+:root[data-season="winter"] { --season-a: #4d7ca4; --season-b: #173852; --season-c: #2d86ab; --season-snow: #ffffff; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"])[data-season="holiday"] { --season-a: #4b916e; --season-b: #376a50; --season-c: #ad6fb2; --season-snow: #bccaf4; }
+  :root:not([data-theme="light"])[data-season="winter"] { --season-a: #5a81a4; --season-b: #426a8c; --season-c: #a5defa; --season-snow: #bccaf4; }
+}
+:root[data-theme="dark"][data-season="holiday"] { --season-a: #4b916e; --season-b: #376a50; --season-c: #ad6fb2; --season-snow: #bccaf4; }
+:root[data-theme="dark"][data-season="winter"] { --season-a: #5a81a4; --season-b: #426a8c; --season-c: #a5defa; --season-snow: #bccaf4; }
 /* prefers-contrast: more: stronger dividers and softer inks */
 @media (prefers-contrast: more) {
   :root { --rule: #766fae; --ink-2: #3a3766; --ink-3: #423f6c; }
@@ -184,7 +199,7 @@
 }
 /* reduced motion: every duration is zero, so every animation and transition shows its end state at once */
 @media (prefers-reduced-motion: reduce) {
-  :root { --dur-quick: 0ms; --dur-solve: 0ms; --dur-skill: 0ms; }
+  :root { --dur-quick: 0ms; --dur-solve: 0ms; --dur-skill: 0ms; --dur-snow: 0ms; }
 }
 /* the device faces the web faces fall back to, sized to the web faces' own width and height, so a line keeps its
    length when Bricolage Grotesque or Atkinson Hyperlegible Next arrives (or never does) */
@@ -3983,3 +3998,87 @@ a { color: var(--go-ink); }
   #view-practice[data-way] > #work > .check-row > .check-hint { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
   :root:has(.page--app #view-practice[data-way]:not([hidden]) > #work:not([hidden])) { scroll-padding-bottom: max(5.5rem, var(--pin-foot, 0px)); }   /* (as tall as the pinned row really is: two rows of buttons with extra large text, step Q7) */
 }
+
+/* ==================================================================================================================
+   The winter looks (step B): Holiday and Winter, picked by the student in the Display panel for the visit (data-season on
+   <html>; src/app.js seasonDraw puts the pieces on the page, src/look-config.js season says what stands where). Still
+   strips of snow and trees above the top bar and under the footer at every width; from 40rem up a little snow on the desk
+   and a layer behind the page, whose trees and falling snow show only in the empty desk on either side. Nothing here
+   colors, moves or covers anything of the page: the strips are boxes of their own outside it, the layer lies under it.
+   ================================================================================================================== */
+.season-layer, .season-strip, .dp-season-wait { display: none; }
+/* where it shows: --season-show, one switch for the strips and the layer. --season-unit: the strips' unit (a phone's are
+   a little smaller). --season-col: the page's own column, so what is left beside it is empty desk */
+:root[data-season] body:has(> .page--app) { --season-show: block; --season-wait: none; --season-unit: .85rem; --season-col: 46rem; --season-page: calc(100dvh - 5.5 * var(--season-unit)); position: relative; }
+@media (min-width: 40rem) { :root[data-season] body:has(> .page--app) { --season-unit: 1rem; --season-land: linear-gradient(to top, color-mix(in srgb, var(--season-snow) var(--season-white), transparent), transparent min(44rem, 70%)); --season-white: 46%; } }
+@media (min-width: 64rem) { :root[data-season] body:has(> .page--app) { --season-col: 82.5rem; } :root[data-season] body:has(> .page--app.is-session > #main > #view-practice:not([hidden])) { --season-col: 46rem; } }
+/* where it does not: the projector, a Regents day and any open Regents set, the check-up (the opening one, the quick one,
+   the full one), the last question of Today's session. The panel then says when the look will show */
+:root[data-season]:is(.is-projector, .is-rg-day, :has(.page.is-opening), :has(#view-tree:not([hidden]) :is(.tree-panel.is-qc-focus, #diag-problem)), :has(#view-practice:not([hidden]) :is(#regents:not([hidden]), .ss-bar[data-step="exit"]))) body:has(> .page--app) {
+  --season-show: none; --season-wait: block; --season-page: 0; --season-land: none;
+}
+@media screen and (forced-colors: none) {
+  :root[data-season] :is(.season-layer, .season-strip) { display: var(--season-show, none); }
+  :root[data-season] .dp-season-wait { display: var(--season-wait, none); }
+  :root[data-season] .page--app { min-height: var(--season-page, 0); }   /* (a short page: the strip under the footer stands at the window's foot) */
+  :root[data-season]:not(.is-printing) body:has(> .page--app) { background-image: var(--season-land, none); background-repeat: no-repeat; }
+  :root[data-season].is-strip .season-strip--foot { display: none; }   /* (the row over a phone's keyboard, step Q8, is at the window's foot) */
+}
+
+/* the strips */
+.season-strip { position: relative; height: calc(2.5 * var(--season-unit)); overflow: hidden; pointer-events: none; }
+.season-strip--foot { height: calc(3 * var(--season-unit)); }
+.season-tree { position: absolute; bottom: calc(.35 * var(--season-unit)); width: auto; height: calc(var(--tall) * var(--season-unit)); }
+.season-tree--l { left: calc(var(--at) * var(--season-unit)); }
+.season-tree--r { right: calc(var(--at) * var(--season-unit)); }
+.season-tree--m { left: calc(var(--at) * 1%); }
+.season-tree.is-far { opacity: .32; }
+.season-bank { position: absolute; left: 0; bottom: calc(-1 * var(--season-unit)); width: 100%; height: calc(2.5 * var(--season-unit)); opacity: var(--season-front, 1); }
+.season-bank--back { bottom: calc(-.35 * var(--season-unit)); opacity: var(--season-back, .5); transform: scaleX(-1); }
+/* the far bank of the Winter look is ice blue */
+:root[data-season="winter"] .season-bank--back { --season-back: .16; }
+:root[data-season="winter"] .season-bank--back .art-snow { fill: var(--season-c); }
+.season-strip--foot .season-bank { bottom: calc(-.7 * var(--season-unit)); }
+.season-strip--foot .season-bank--back { bottom: 0; }
+.season-strip--foot .season-tree { bottom: calc(.5 * var(--season-unit)); }
+@media (max-width: 39.99rem) { .season-tree--m { display: none; } }
+/* night snow is dim: the same bank, thinner */
+@media (prefers-color-scheme: dark) { :root[data-season]:not([data-theme="light"]) body { --season-front: .36; --season-back: .17; --season-white: 9%; } }
+:root[data-season][data-theme="dark"] body { --season-front: .36; --season-back: .17; --season-white: 9%; }
+
+/* the layer behind the page: two boxes, each exactly the empty desk on its side */
+.season-layer { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.season-side { position: absolute; top: 0; bottom: 0; width: max(0px, calc((100% - var(--season-col)) / 2)); overflow: hidden; container: season-side / inline-size; }
+.season-side--l { left: 0; }
+.season-side--r { right: 0; }
+.season-ground, .season-flake { display: none; position: absolute; }
+.season-ground { left: 0; right: 0; bottom: 0; height: 10rem; --season-unit: 1rem; -webkit-mask-image: linear-gradient(to right, black 70%, transparent); mask-image: linear-gradient(to right, black 70%, transparent); }
+.season-ground .season-bank { bottom: calc(-.45 * var(--season-unit)); }
+.season-ground .season-bank--back { bottom: calc(.35 * var(--season-unit)); }
+.season-ground .season-tree { bottom: .5rem; }
+.season-side--r .season-ground { -webkit-mask-image: linear-gradient(to left, black 70%, transparent); mask-image: linear-gradient(to left, black 70%, transparent); }
+.season-ground .is-wide { display: none; }
+@media (max-width: 39.99rem) { :root[data-season] .season-layer { display: none; } }
+@container season-side (min-width: 6rem) { .season-ground { display: block; } }
+@container season-side (min-width: 12rem) { .season-ground .is-wide { display: block; } }
+
+/* "Let it snow": at most 12 flakes, only where the empty desk is 3rem wide or more, each falling for --dur-snow or longer.
+   .75rem of the desk beside the page's column stays clear of them */
+.season-flake { top: 0; width: calc(var(--size) * 1rem); height: calc(var(--size) * 1rem); }
+.season-side--l .season-flake { left: calc(var(--x) * (100% - var(--size) * 1rem - 1.25rem)); }
+.season-side--r .season-flake { right: calc(var(--x) * (100% - var(--size) * 1rem - 1.25rem)); }
+@media (prefers-reduced-motion: no-preference) {
+  @container season-side (min-width: 3rem) {
+    :root.is-snowing .season-flake { display: block; animation: season-fall calc(var(--dur-snow) * var(--slow)) linear infinite, season-sway calc(var(--dur-snow) * .3) ease-in-out infinite alternate;
+      animation-delay: calc(var(--dur-snow) * var(--slow) * var(--start) * -1), calc(var(--dur-snow) * var(--start) * -1); }
+  }
+}
+.season-side--r .season-flake { --sway: -.5rem; }
+@keyframes season-fall { from { translate: 0 -2rem; } to { translate: 0 calc(100vh + 1rem); } }
+@keyframes season-sway { from { transform: translateX(0); } to { transform: translateX(var(--sway, .5rem)); } }
+
+/* the panel: "Let it snow" is there only where snow can fall (not on a phone, not with less motion asked for, not in
+   forced colors, where no winter look shows at all) */
+@media (max-width: 39.99rem) { .dp-group--snow { display: none; } }
+@media (prefers-reduced-motion: reduce) { .dp-group--snow { display: none; } }
+@media (forced-colors: active) { .dp-group--season, .dp-group--snow { display: none; } }
