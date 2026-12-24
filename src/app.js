@@ -8896,7 +8896,7 @@
       if (Gn.named) rows.push({ k: 'named', xp: Gn.named });
     }
     var sum = rows.reduce(function (a, x) { return a + x.xp; }, 0), adds = !!Gn && rows.length > 0 && sum === Gn.xp + (Gn.pre || 0) + (Gn.named || 0);
-    var head = h('div', { class: 'skill-block__head' }, h('span', { class: 'skill-block__stamp', 'aria-hidden': 'true', text: stampWords(N.done[0]) }), title,
+    var head = h('div', { class: 'skill-block__head' }, h('span', { class: 'skill-block__stamp' + (nodeStatus(N.done[0]) === 'today' ? ' skill-block__stamp--today' : ''), 'aria-hidden': 'true', text: stampWords(N.done[0]) }), title,
       adds && skillXp ? h('span', { class: 'xp-chip xp-chip--head', id: 'skill-xp', 'data-xp': String(skillXp), text: '+' + skillXp + ' XP' }) : null);
     sec.appendChild(head);
     var inner = h('div', { class: 'skill-block__body' });
