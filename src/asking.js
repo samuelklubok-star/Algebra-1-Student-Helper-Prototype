@@ -340,6 +340,17 @@
     return out;
   }
 
+  // ------------------------------------------------------------------ which screen comes when
+  // The first screen of a problem, and the one after "In your own words". has: { words, pick } this problem has the step;
+  // plain: a plain check-up question (plainCheckup); given: line 1 is done for the student (step Q6); skipped: she
+  // pressed Skip, which skips both steps (ownWords.skipBoth)
+  function firstStage(has0, cfg) {
+    var C = config(cfg);
+    if (has0.plain || (has0.given && !C.whenGiven)) return 'work';
+    return has0.words ? 'words' : has0.pick ? 'pick' : 'work';
+  }
+  function nextStage(has0, cfg) { return has0.pick && !(has0.skipped && config(cfg).ownWords.skipBoth) ? 'pick' : 'work'; }
+
   // ------------------------------------------------------------------ the pick
   function pickInit(built, cfg) {
     var C = cfg && cfg.pick ? cfg : config(cfg);
@@ -391,15 +402,17 @@
 
   // ------------------------------------------------------------------ the teacher's words (English, ids and counts)
   // rows: { where: 'word' | 'checkup', skill, goal, words: 'typed' | 'skipped' | 'off', pick: 'first' | 'second' |
-  // 'shown' | 'none' | 'plain', proof: 'step' | 'asked' | 'answer-only' | 'single' | null }. 'plain': a plain check-up
-  // question (plainCheckup), where the pick is not asked; the clause counts only the questions that had the pick
+  // 'shown' | 'none' | 'plain' | 'skipped' | 'given', proof: 'step' | 'asked' | 'answer-only' | 'single' | null }.
+  // 'plain': a plain check-up question (plainCheckup), where the pick is not asked; 'skipped': Skip skipped both steps;
+  // 'given': line 1 was done by the app (step Q6). The clause counts only the questions that had the pick
   var PICK_WORDS = { first: 'right first time', second: 'right on the second try', shown: 'shown after two tries', none: 'no pick (no three safe choices)',
-    plain: 'not asked (a plain question)' };
+    plain: 'not asked (a plain question)', skipped: 'skipped', given: 'not asked (line 1 was done by the app)' };
+  var NO_PICK = { none: 1, plain: 1, skipped: 1, given: 1 };
   var WORDS_WORDS = { typed: 'typed', skipped: 'skipped', off: 'not asked' };
   var PROOF_WORDS = { step: 'showed a step', asked: 'showed a step when asked', 'answer-only': 'answer only twice (counted as a miss)', single: 'one-line question (answer only is fine)' };
   function teacherSummary(rows) {
     rows = (rows || []).filter(function (r) { return !!r; });
-    var picks = rows.filter(function (r) { return r.pick && r.pick !== 'none' && r.pick !== 'plain'; }), first = picks.filter(function (r) { return r.pick === 'first'; }).length;
+    var picks = rows.filter(function (r) { return r.pick && !NO_PICK[r.pick]; }), first = picks.filter(function (r) { return r.pick === 'first'; }).length;
     return { picks: picks.length, first: first, line: picks.length ? 'Read the question: ' + first + ' of ' + picks.length + ' right first time.' : '',
       rows: rows.map(function (r) {
         return { where: r.where === 'checkup' ? 'check-up' : 'word problem', skill: r.skill || null, goal: r.goal || null,
@@ -408,6 +421,7 @@
   }
 
   return { applies: applies, plainCheckup: plainCheckup, build: build, plan: plan, questionOf: questionOf, letOf: letOf, askedUnit: askedUnit, unitsOf: unitsOf,
+    firstStage: firstStage, nextStage: nextStage,
     pickInit: pickInit, pickStep: pickStep, pickView: pickView, ownWordsOk: ownWordsOk, proof: proof, teacherSummary: teacherSummary,
     fill: fill, config: config, UNITS: UNITS.map(function (u) { return u.id; }), GOALS: Object.keys(GOALS), STATS: Object.keys(STATS) };
 }));
