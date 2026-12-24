@@ -5383,8 +5383,8 @@
   // done. Nothing is drawn while they type either. (state.pageCheck: the only check so far is the page's own)
   function quietStart() { return bandOn() && ssOnSheet() && !!state.pageCheck && !!(SSN.given && SSN.given[state.problemId]); }
   // nor a rule of the sheet ("One step per line …") on the session's last question: its one line says what to do
-  // (nor on "My own problem" before there is one: it named a Check my work that is not there yet)
-  function quietReady() { return bandOn() && !state.result && (ssExitPending() || ownWaiting()); }
+  // (nor on "My own problem" before there is one, nor in "Like the real day": it named a Check my work that is not there)
+  function quietReady() { return bandOn() && !state.result && (ssExitPending() || ownWaiting() || rgDay()); }
   // the feedback box speaks politely, except while the picture helper is open or a redraw is kept quiet (liveQuiet)
   function feedbackLiveValue() { return state.liveQuiet || (exploreIsOpen() && !state.feedbackLive) ? 'off' : 'polite'; }
   function renderFeedbackBox(body) {

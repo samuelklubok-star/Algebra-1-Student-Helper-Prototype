@@ -49,6 +49,14 @@ Decided in the brief, for the steps still to come (each takes effect when its st
 - **Q10: if math.js comes after the 15 seconds, the page starts anyway.** The message goes away by itself, and nobody has to press Reload.
 - **Q10: `sound=off` in a link turns the Sound choice off for that student page,** with a sentence that says the link did it. The teacher's own switch on the page still wins. The link maker has a box for it, not pressed at the start.
 - **Q12: no second way into Regents practice.** `CLAUDE.md` says there is one.
+- **Q12: "Pick something else" is one line, and one press opens everything behind it.** With two folds inside each other a student would press twice to see "Find the mistake" again.
+- **Q12: the picker stays open when there is nothing to work on yet** ("Find the mistake" on the first day). Folding it would leave only a sentence on the screen. "Which move comes first?" folds even while it is locked, because its card has buttons that open the problems that unlock it.
+- **Q12: a press on a way moves the keyboard to its title,** also when the press came from the keyboard. The pill it was on is folded away, and a lost focus would start again at the top of the page. One Shift + Tab goes back to the line.
+- **Q12: opening any way counts as having started,** so "Today's session" becomes the slim strip over it. Before, "Which move comes first?" alone kept the session's big card.
+- **Q12: in a Regents question the credit and "Next question" stand under Check my work on every screen,** not only on a phone. One place is easier to learn, and the yellow card then holds only the note and its hints.
+- **Q12: "Next question" stays outlined after a right answer with no steps** (1 of 2 credits). The step says "until full credit", and the sentence above it says how to earn the rest. It can still be pressed at any time.
+- **Q12: the formula sheet is kept as the student leaves it until the set ends.** A new set starts with it closed. "Like the real day" starts with it open.
+- **Q12: "Like the real day" no longer says "Then press Check my work".** That button is not there in that view.
 - **Q13: a teacher's link may open a locked skill's "Find the mistake" rounds,** as a teacher's link already opens the teacher's problems.
 - **Q14: the card is "Card for your teacher" everywhere,** and Spanish terms follow the teacher's picks in `docs/spanish-terms.md` where filled in. Every changed Spanish string is listed for a Spanish-speaking teacher to read.
 - **Q15: the browser is never asked to save the teacher key.** Nothing stored, on a shared machine least of all.

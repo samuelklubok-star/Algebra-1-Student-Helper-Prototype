@@ -1952,7 +1952,11 @@ this one describes the layout at more length, file by file. If they disagree, th
   work that earned part of its credits is "Question 8:" and the looking-back sentence, so the credits are said once. A
   grid question with two lines that cross says how to show them (`rg-grid-cross`: the grid marks points and draws no
   line). The formula sheet (`rgSheet`: our own layout, a list under headings, each formula with its words) is a toggle
-  above every question, closed below `regents.sheetClosedBelowPx`, and in the toolbox. Counting: a right first pick
+  under every question and its work, closed at every width at the start of a set (`regents.sheetStartsOpen`; open in "Like
+  the real day") and then as the student leaves it (`RGS.sheetOpen`), and in the toolbox. Step Q12: `#rg-after` (the
+  credit, "Next question" / "Stop for now", the sheet) is the last part of `#work`, under the Check row and outside
+  `#feedback`, so the coach's card holds the note and its hints alone and the sheet is as wide as the work; "Next question"
+  is `btn--ghost` until `credit().key` is `full`. Counting: a right first pick
   sends the `solved` event with `guess`, a miss `flagged` and a `stumble`; shown work goes through `progressCheck`;
   the class totals hear `regents.classProblem` (`custom`) with their five fields. Teacher (English): one clause under
   the hand-off card's Details (`regentsTeacherClause`), the rows in the tutor view (`regentsTutorRows`). Words: `rg-`
@@ -2343,6 +2347,11 @@ this one describes the layout at more length, file by file. If they disagree, th
   - Practice tab (4.1 to 4.4, 4.7). The picker folds (`PF`: `pfMake`, `pfSync`, `pfReveal`, `#pick-fold`, `#mode-fold`,
     `#mode-tabs`; `practice.fold` in `src/look-config.js`; `pk-` keys): closed under "Or pick a problem myself" while the
     session card shows, "Pick another problem" once a problem is open; anything that focuses inside it calls `pfReveal`.
+    Step Q12, while a way to practice is on (`find`, `which`, `custom`, `path`): `pfSync` folds both folds each time a way, a
+    round or a problem of it starts (`pfWay`), so the picker is one quiet line, "Pick something else" (`pk-else`), and one
+    press opens both with the focus on the line. It stays open while the way has nothing to work on (`pfWork`, `pfBack`:
+    "Find the mistake" for a new student). A new way in calls `modeOpened()` or `wayLand(to)`: the card starts at the top of
+    the window (under the line on one column), and the focus goes to its title. `E2E_ONLY=pick-else`.
     Older browser checks run with the fold off (`NO_FOLD` in `newPage`, `serverPage` and the hand-made student pages;
     `{ fold: true }` or `E2E_FOLD=1` turns it on). After a finished problem one filled "Next problem" (`#next-win`,
     `nextWinBox` / `nextWinFocus`) takes the focus after the student's own Check, waits under a classification's reason
@@ -2464,7 +2473,7 @@ npm run check        # build + every Node test file + every browser check, in pa
                      # (first: npx playwright install --with-deps chromium)
 npm run test:e2e                               # build + browser tests only (about 15 minutes)
 E2E_ONLY=find node test/e2e.js                 # one browser section alone, after a build. The names: aria, both,
-                     # asking, cardcode, es-lines, classes, explorer, find, frame, frame-press, lost, gloss, handoff, inview, natural, own, pacing, quick, regents, review, school, links, links-plus, dead-ends, access, print, print-more, reteach, brief, regents-day, save-line, learn, small, selfhost, guess, keep, regents-link, measure, session, shipped, size, speak, teacher-app, teacher-look, trail, used, win,
+                     # asking, cardcode, es-lines, classes, explorer, find, frame, frame-press, pick-else, lost, gloss, handoff, inview, natural, own, pacing, quick, regents, review, school, links, links-plus, dead-ends, access, print, print-more, reteach, brief, regents-day, save-line, learn, small, selfhost, guess, keep, regents-link, measure, session, shipped, size, speak, teacher-app, teacher-look, trail, used, win,
                      # usedcredit, tree-trail, tree-review, fixes and fixes-…, look-…, feel-1-1 to feel-1-5, feel-2-1 to feel-2-5, feel-3-1
                      # to feel-3-4, feel-4-1 to feel-4-15, dec-1, dec-3, dec-6, dec-7, dec-9 (the E2E_ONLY === lines near the end of
                      # test/e2e.js are the list)

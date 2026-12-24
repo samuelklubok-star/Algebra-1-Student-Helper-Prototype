@@ -2401,7 +2401,7 @@ a { color: var(--go-ink); }
   .page--app #work.is-solved:not(.is-warm):not(.is-asking) #feedback-body > .band-next > .btn--primary { pointer-events: auto; position: sticky; bottom: var(--space-3); z-index: 6; width: 100%; box-shadow: 0 3px 0 var(--go-edge), 0 0 0 6px var(--sheet); }
 }
 @media (max-width: 39.99rem) and (min-height: 30rem) {
-  .page--app #work.is-solved:not(.is-warm) #feedback-body > .rg-way, .page--app #work.is-solved:not(.is-warm) #feedback-body > .rg-way > .mode__acts { display: contents; }
+  .page--app #work.is-solved:not(.is-warm) #feedback-body > .rg-way:has(#rg-next.btn--primary), .page--app #work.is-solved:not(.is-warm) #feedback-body > .rg-way:has(#rg-next.btn--primary) > .mode__acts { display: contents; }
   .page--app #work.is-solved:not(.is-warm) #feedback-body > .rg-way > .rg-credit:empty { display: none; }
   .page--app #work.is-solved:not(.is-warm) #feedback-body > .rg-way #rg-next.btn--primary { position: sticky; bottom: var(--space-3); z-index: 6; min-height: 3.25rem; margin: 0; width: 100%; justify-content: center; box-shadow: 0 3px 0 var(--go-edge), 0 0 0 6px var(--sheet); }
   .page--app #work.is-solved:not(.is-warm) #feedback-body > .rg-way #rg-stop { align-self: flex-start; }
@@ -2920,6 +2920,7 @@ a { color: var(--go-ink); }
 @media (max-width: 39.99rem) and (min-height: 30rem) {
   .page--app #work .check-row > .rg-way, .page--app #work .check-row > .rg-way > .mode__acts { display: contents; }
   .page--app #work .check-row > .rg-way .btn { margin-inline: 16px; margin-top: var(--space-3); align-self: flex-start; }
+  .page--app #work .check-row > .rg-way #rg-stop { margin-inline-start: calc(16px - var(--space-3) - 2px); }
   .page--app #work .check-row > .rg-way #rg-hand-in { position: sticky; bottom: var(--space-3); z-index: 6; flex: none; align-self: stretch; box-shadow: 0 3px 0 var(--go-edge), 0 0 0 6px var(--sheet); }
 }
 .page--app .rg-credit { display: none; flex-direction: column; gap: var(--space-2); max-width: 40rem; padding: var(--space-3) var(--space-4); border: 1px solid var(--edge); border-radius: var(--radius); background: var(--sheet-2); }
