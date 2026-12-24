@@ -18959,7 +18959,7 @@
     initClasses();
     openTreeLink();   // a tree link (#map, #branch-…, #skill-…) opens the tree tab; Practice stays as it is underneath
     qcOpenInit();   // the opening check-up (December 20, 2026): the quick check-up's first card, unless a teacher's link chose problems
-    if (linkFindOn() && state.topic === 'find' && fmView()) modeLandFit([$('find-title')], [$('find-lines')]);   // (?find=, step Q13: the round is what the page opened for, also on a small phone)
+    if (linkFindOn() && state.topic === 'find' && fmView()) modeLandFit([$('find-title'), $('find-problem'), $('find-step')], [$('find-lines')]);   // (?find=, step Q13: the round is what the page opened for, also on a small phone; a round of five lines does not fit there under its title, so from its problem or its question)
     mkInit();   // K24: "Make a link for my class" (the teacher's link itself opened above, before the opening problem)
     skipInit();       // K22: "Skip to my work", and line 1 takes the focus on a wide screen with a fine pointer (empty sheet only)
   }
