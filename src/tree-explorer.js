@@ -791,13 +791,15 @@
   }
   // What a skill's progress record still needs once its count on your own is met (the review of December 2026,
   // proposal 1.1): a "3 of 3" card names what is left, so it never reads as finished, or as work that didn't count.
-  // From src/progress.js view(): 'explain' (one step explained), 'varied' (a solve a new way), 'spaced' (a solve later in
-  // this visit), in that order; [] while the count is short or nothing else is missing. Ids only; the done rule is
+  // From src/progress.js view(): 'explain' (one step explained: named on the tree since step C1), 'worked' (a solve a guess
+  // can't give, step C1), 'varied' (a solve a new way), 'spaced' (a solve later in this visit), in that order; [] while the
+  // count is short or nothing else is missing. Ids only; the done rule is
   // progress.js's and does not change here.
   function leftToDo(v) {
     var out = [];
     if (!v || !(v.clean >= v.need) || v.status === 'done' || v.status === 'refresh') return out;
     if (v.needExplanation && !v.explained) out.push('explain');
+    if ((v.worked || 0) < (v.needWorked || 0)) out.push('worked');
     if ((v.varied || 0) < (v.needVaried || 0)) out.push('varied');
     if ((v.spaced || 0) < (v.needSpaced || 0)) out.push('spaced');
     return out;
@@ -805,7 +807,7 @@
   // Whether the student has worked on a skill this visit (a check, a solve, help, a flagged line or a step explained):
   // a locked skill with work says the work is kept (proposal 1.1). From src/progress.js view().
   function startedOn(v) {
-    return !!(v && (v.clean > 0 || v.attempts > 0 || v.helped > 0 || v.flagged > 0 || v.explained));
+    return !!(v && (v.clean > 0 || v.attempts > 0 || v.helped > 0 || v.answerOnly > 0 || v.flagged > 0 || v.explained));
   }
   // A region as a student sees it: its rows bottom up with the coming-soon skills left out unless the switch is on, and
   // how many were left out. A coming-soon skill never blocks the skills after it (src/progress.js), so hiding it hides
@@ -1524,7 +1526,7 @@
       // left, the "+ …" line below names it (proposal 1.1)
       var v0 = S ? S.view[id] : null;
       if (v0 && (sb.code === 'working' || (sb.code === 'open' || sb.code === 'locked') && v0.clean > 0)) {
-        var v = v0, dots = h('span', { 'class': 'te-dots', 'aria-hidden': 'true' }), mine = W('tx-own', { n: Math.min(v.clean, v.need), need: v.need });
+        var v = v0, dots = h('span', { 'class': 'te-dots', 'aria-hidden': 'true' }), mine = W(v.row ? 'tx-own-row' : 'tx-own', { n: Math.min(v.clean, v.need), need: v.need });
         // a pip for each problem to solve on her own, filled for each one done (the words beside them say it)
         for (var d = 0; d < v.need; d++) dots.appendChild(h('span', { 'class': 'te-dot' + (d < v.clean ? ' is-on' : '') }));
         state.appendChild(h('span', { 'class': 'te-skill__progress' }, [dots, ' ' + mine]));
@@ -1532,7 +1534,7 @@
         // the count is met but the skill is not done: name what is left (proposal 1.1), so "3 of 3" never reads as finished
         var left = leftToDo(v);
         if (left.length) {
-          var leftWords = left.map(function (x) { return W('tx-left-' + x); });
+          var leftWords = left.map(function (x) { return W('tx-left-' + (x === 'explain' && !PG.config.done.explanation.written ? 'name' : x)); });
           body.appendChild(h('span', { 'class': 'te-skill__left', 'data-left': left.join(' ') }, [leftWords.map(function (w) { return '+ ' + w; }).join(' · ')]));
           label += ' ' + W('tx-left-aria', { list: leftWords.join(', ') });
         }

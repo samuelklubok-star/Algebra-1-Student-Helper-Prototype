@@ -703,7 +703,7 @@
   // a problem with steps; the full worked solution shown (hint 5); help the done rule counts; a flagged line fixed with
   // no help; else clean. The tree's own notion of help (solveHelp), so the dashboard and the card agree.
   function attemptPath(A, r) {
-    if (aoIs(r)) return 'answer';
+    if (aoNow(r)) return 'answer';
     if (A.help.some(function (x) { return x.kind === 'hint-5'; })) return 'shown';
     if (!solveHelp(A).clean) return 'help';
     return Object.keys(A.mistakes).length ? 'alone' : 'clean';
@@ -857,6 +857,8 @@
     treeNote: null,        // under "You solved it": the skill tree's line (T2)
     strip: null,           // the "What you just practiced" card after a finished problem (Tree, part 1): the node it counted toward
     guessFirst: {},        // guessable problems (Part 4 review): { problem key: 'right' | 'missed' }, the first check that picked, this visit only
+    guessBack: {},         // ... and the questions asked again (step C1): { problem key: true }
+    aoGuessed: {},         // problems whose answer was guessed with no work this visit (step C1): { problem key: true }
     lines: [''],
     result: null,
     stale: false,
@@ -1204,7 +1206,10 @@
       if (clr && !clr.hidden) note.appendChild(h('button', { type: 'button', class: 'btn btn--quiet example-note__clear', id: 'btn-sample-clear', onclick: function () { if (!clr.disabled) clr.click(); } }, t('btn-clear')));
     }
     var went = $('went-note');   // step Q1: where "Next problem" went, until the next new work
-    if (went) { went.hidden = !state.went; went.textContent = state.went ? t(state.went.key, { skill: skillName(state.went.skill) }) : ''; }
+    if (went) {
+      var goes = state.sampleShown ? '' : rowBackNow() ? t('pk-back') : state.went ? t(state.went.key, { skill: skillName(state.went.skill) }) : '';   // (a missed question that came back says so: step C1)
+      went.hidden = !goes; went.textContent = goes;
+    }
     $('btn-sample').disabled = !bankTopic();
     calmSync();
     dataPlotRender();   // the plot a data problem names (Part 4, item 13)
@@ -4290,7 +4295,8 @@
     LOOK.seen[sig] = true;
     var A = state.attempt && state.attempt.key === problemKey() ? state.attempt : null, sh = solveHelp(A);
     var kind = sh.clean ? (celeLooked(A) ? 'example' : 'alone') : sh.given ? 'given' : 'help', line = r.lastOkIndex >= 0 ? r.lastOkIndex : r.lines.length - 1;
-    if (celeOn()) LOOK.cele = { result: r, kind: kind, line: line, at: Date.now(), move: celeMove(r, sh, A), answerOnly: kind === 'alone' && celeAnswerOnly(r, sh, A) };
+    // (step C1: work that counts as the answer alone never reads as "You did every step on your own.")
+    if (celeOn()) LOOK.cele = { result: r, kind: kind, line: line, at: Date.now(), move: celeMove(r, sh, A), answerOnly: kind === 'alone' && (celeAnswerOnly(r, sh, A) || (aoPractice() && !!A && A.answerOnly === true)) };
     if (!celebrateSkills(done)) sndPlay('solve');
   }
   // a clean solve after a warm-up showed one of its answers: the kind line says "with a look at an example", so the
@@ -5189,7 +5195,7 @@
     if (state.topic !== 'link' && !linkOnSheet() && bankTopic() && walkList() && !walkNext()) {   // in a teacher's set its own end screen (#set-end) says it
       // K08: every problem of this skill done or seen today: one line and "Pick another problem" (the picker)
       body.appendChild(h('div', { class: 'coach-actions next-win next-win--end' },
-        h('p', { class: 'field-note next-end', text: t(walkList() && (walkList().kind === 'word' || walkList().kind === 'set') ? 'next-end-list' : 'next-end-skill') }),   // a teacher's set is a list too (review 12)
+        h('p', { class: 'field-note next-end', text: walkList().kind === 'skill' && rowWaitWords(walkList().skill) || t(walkList().kind === 'word' || walkList().kind === 'set' ? 'next-end-list' : 'next-end-skill') }),   // a teacher's set is a list too (review 12); a skill whose questions are all used says when one comes back (step C1)
         h('button', { type: 'button', class: 'btn btn--primary next-win__btn', id: 'next-win', 'data-fk': 'next-win', onclick: function () {
           if (coreOn()) { CP.touched = true; coreOpenPicker(); return; }
           var f = $('pick-fold'); if (f) f.open = true; var tab = document.querySelector('#topic-tabs [aria-selected="true"]'); if (tab) { pfReveal(tab); tab.focus(); }
@@ -7937,9 +7943,12 @@
     if (!(MAP && MAP.length) || !PG || tree.prog) return;   // K16: on the skill map alone (no tree tab needed)
     // the merge: the catalog may already be there (a teacher's link reads the skill lists through coreCat() first, in
     // boot), so the record starts whenever it has not
-    if (!tree.cat) tree.cat = PG.catalog(MAP, D.problems, D.typedSkillIds || []);
+    if (!tree.cat) tree.cat = PG.catalog(MAP, D.problems, D.typedSkillIds || [], progOpts());
     tree.prog = PG.init();
   }
+  // step C1, item 3: naming a step is the done rule's explanation, so a page that never offers naming (the core page, or
+  // the feature off) asks for none (src/progress.js catalog)
+  function progOpts() { return { naming: featureOn('naming') && bandOn() }; }
   function progSend(ev) {
     if (!recReady()) return [];
     var before = {}, after = [];
@@ -8013,8 +8022,20 @@
     return !!p && !p.story && (p.solution || []).length >= NX.answerOnlyConfig().minSolutionLines && NX.ownLines(r).work === 1;
   }
   function aoGuess(r) { return aoBare(r) && typeof NX.guessTried === 'function' && !!NX.guessTried(r); }
+  // step C1, item 1: the answer alone is practice (progress.answerOnlyCounts false in src/tree-config.js; true: it counts
+  // toward done as it did before). On a problem whose answer was guessed on this visit (state.aoGuessed: "x = 2" flagged
+  // with no step before it), work that only says the problem or the answer again is the answer alone too (src/steps.js
+  // noStep), so a guess never turns into work by saying the problem another way.
+  function aoPractice() { return !!(PG && PG.config && PG.config.answerOnlyCounts !== true); }
+  function aoNow(r) {
+    if (aoIs(r)) return true;
+    var A = state.attempt, p = bankTopic() ? practice(state.problemId) : null;
+    return !!(aoPractice() && p && !p.story && !(A && A.sample) && state.aoGuessed[problemKey()] && NX && typeof NX.noStep === 'function' &&
+      (p.solution || []).length >= NX.answerOnlyConfig().minSolutionLines && NX.noStep(r, p.solution));
+  }
   function aoGuessNote(r) {
     if (!NX || typeof NX.guessTried !== 'function' || (state.attempt && state.attempt.sample)) return;
+    if (typeof NX.guessSaid === 'function' && NX.guessSaid(r)) state.aoGuessed[problemKey()] = true;   // kept for the visit (aoNow)
     var key = problemKey(), tried = state.aoTried || (state.aoTried = {}), list = tried[key] || (tried[key] = []), g = NX.guessTried(r);
     if (!g) { if (r && r.ok && NX.ownLines(r).work > 1) tried[key] = []; return; }   // a step written: the count starts again
     if (list.indexOf(g) >= 0) return;
@@ -8039,54 +8060,72 @@
     if (!recReady() || !A || A.key !== problemKey() || !skills.length) return;
     if (!A.attempted && !A.sample) { A.attempted = true; progSend({ type: 'attempt', key: progressKey(), skills: skills, warmOnly: warmUp }); }   // the first check of the problem (item 4a: spacing, the guard)
     if (!A.sample && !opts.byModel) youWorkedOn(skills[0]);   // "You are here" follows the work (youNow)
-    if (r.firstWrong >= 0 && !opts.byModel && !A.sample) progSend({ type: 'flagged', key: progressKey(), skills: skills, warmOnly: warmUp });   // a sample's planted slip is not the student's
+    if (r.firstWrong >= 0 && !opts.byModel && !A.sample) {   // a sample's planted slip is not the student's
+      var flagEv = { type: 'flagged', key: progressKey(), skills: skills, warmOnly: warmUp };
+      if (guessIs(r) && guessMissed()) { flagEv.guess = true; if (guessAsked()) flagEv.back = true; }   // a first pick that missed (step C1, item 2: the miss rule)
+      progSend(flagEv);
+    }
     inNoteCheck(r);   // a meaning question: the pick made, and whether the first pick was the key (Part 4, item 14)
     if (!opts.byModel && !A.xpAttempt) { A.xpAttempt = true; var xp0 = tree.meta.xp; gameXp('attempt'); A.xpTry = tree.meta.xp - xp0; }   // (kept, so the solve's line can name it)
     if (r.state !== 'complete') return;
     if (clWaits(r)) return;   // a one-word classification counts once its reason is picked (extension 7)
     if (inWaits(r)) return;   // a meaning question counts once the student's own words are saved (Part 4, item 14)
     if (A.progressed) {   // solved again (checked again, fixed, or after Clear): the same strip (the used skills of these lines)
-      if (A.answerOnly && !aoIs(r)) { A.answerOnly = false; progSend({ type: 'work-shown', key: progressKey() }); }   // "answer only" no longer (build step 2)
-      if (A.stripInfo) state.strip = stripRecord(r, A.stripInfo);   // with the skills named for this work (stripRecord)
       // nothing new was given: the streak, XP, quest, skill done and skill opened lines were said once (review 3-14)
       var N0 = state.treeNote;
       if (N0 && N0.key === problemKey()) { N0.game = null; N0.done = []; N0.opened = []; }
+      if (A.answerOnly && !aoNow(r)) workShown(r, A, skills);   // the answer alone before, a step now (build step 2; step C1)
+      if (A.stripInfo) state.strip = stripRecord(r, A.stripInfo);   // with the skills named for this work (stripRecord)
       return;
     }
     A.progressed = true;
     var sh = solveHelp(A), help = sh.help;
     var solvedEv = { type: 'solved', key: progressKey(), skills: skills, help: help }, inF = inSolvedFields(r);
     if (inF) solvedEv.interpret = inF;   // a meaning question: first pick right, words saved (Part 4, item 14)
-    if (guessIs(r)) solvedEv.guess = { firstTry: guessFirstRight() };   // a problem a guess can answer (Part 4 review)
+    if (guessIs(r)) { solvedEv.guess = { firstTry: guessFirstRight() }; if (guessAsked()) solvedEv.guess.back = true; }   // a problem a guess can answer (Part 4 review; back: asked again, step C1)
     if (warmUp) solvedEv.warmOnly = true;   // a warm-up: counts toward nothing, for its skill and for the skills of its steps (step A2)
-    if (aoIs(r)) { solvedEv.answerOnly = true; A.answerOnly = true; }   // only the answer line on a problem with steps: "answer only" on the teacher card (build step 2)
+    if (aoNow(r)) { solvedEv.answerOnly = true; A.answerOnly = true; }   // only the answer line on a problem with steps: "answer only" on the teacher card (build step 2), and practice (step C1)
     // credit 'used' (step K): the step skills of this work count too; while naming the skills is offered they wait
     var stepIds = warmUp ? [] : usStepSkills(r, skills), hold = stepIds.length > 0 && usHold(r);
     if (stepIds.length && !hold) solvedEv.used = stepIds;
     var sev = msSolvedEvent(whichSolvedEvent(solvedEv)), prevMove = tree.prog.lastMove || null;   // item 4a: the first move taken, when item 2 did not set it
     var changes = progSend(sev);
     A.usCredited = hold ? [] : stepIds;   // the explanation after it counts for them too (progressExplained)
-    if (hold) {
-      var held = tree.usHeld || (tree.usHeld = {}), pk = progressKey();
-      A.usPkey = pk;
-      if (!Object.prototype.hasOwnProperty.call(held, pk)) held[pk] = { key: sev.key, pkey: pk, tkey: problemKey(), skills: skills.slice(), used: stepIds, words: 0, P: nmRead(problemText()), steps: usStepNumbers(r),
-        help: help.slice(), mixed: sev.mixed === true, firstMove: typeof sev.firstMove === 'string' ? sev.firstMove : null, prevMove: prevMove, interpret: sev.interpret || null, guess: sev.guess || null };
-    }
+    if (hold) { A.usPkey = progressKey(); if (!usHeldFor(A.usPkey)) usKeep(r, sev, stepIds, prevMove); }
     var clean = sh.clean, given = sh.given, ao = !!solvedEv.answerOnly;
     // trial step 3: the answer alone on a problem with steps earns the with-help amount (never zero, nothing taken away)
-    // and its own line; it still counts on the tree as before (the owner's choice: label it, keep counting)
+    // and its own line. Step C1: it is practice on the tree too, until a step is shown (aoPractice)
     var game = gameReady() ? gameSolved(warmUp ? [] : skills, clean && !ao, changes) : null;   // (a warm-up is no step of today's quest, "Solve 2 problems: {skill}", as in the session's own count: step A2)
     if (game && given) game.why = 'given';
     else if (game && ao && clean) game.why = 'answer';
-    var main = skills[0], v = PG.view(tree.cat, tree.prog, main, today());
-    state.treeNote = { key: problemKey(), skill: main, view: v, done: changes.filter(function (c) { return c.now === 'done'; }).map(function (c) { return c.id; }),
-      opened: changes.filter(function (c) { return c.was === 'locked' && (c.now === 'open' || c.now === 'working'); }).map(function (c) { return c.id; }), game: game };
+    var main = skills[0];
     var guessed = guessIs(r) && !guessFirstRight();   // right on a later try: counts toward nothing (Part 4 review)
     // step R5: why this solve does not count toward done, for the band's pips (null: it counts)
-    state.treeNote.whyNot = warmUp ? 'warm' : given ? 'given' : guessed ? 'guess' : !clean ? 'help' : null;
-    A.stripInfo = { skill: main, clean: clean, given: given, guess: guessed, warm: warmUp };
+    treeNoteSet(main, changes, game, warmUp ? 'warm' : given ? 'given' : guessed ? 'guess' : !clean ? 'help' : ao && aoPractice() ? 'answer' : null);
+    A.stripInfo = { skill: main, clean: clean, given: given, guess: guessed, warm: warmUp, answer: clean && ao && aoPractice() };
     state.strip = stripRecord(r, A.stripInfo);   // the "What you just practiced" card (Tree, part 1), with the skills the problem used
     ssProblemDone(progressKey(), clean, main);   // "Today's session" keeps alone / with help (it counts nothing itself)
+  }
+  // what the tree has to say about the work just finished, under "You solved it" (treeNoteBox, bandPips)
+  function treeNoteSet(main, changes, game, whyNot) {
+    state.treeNote = { key: problemKey(), skill: main, view: PG.view(tree.cat, tree.prog, main, today()), done: changes.filter(function (c) { return c.now === 'done'; }).map(function (c) { return c.id; }),
+      opened: changes.filter(function (c) { return c.was === 'locked' && (c.now === 'open' || c.now === 'working'); }).map(function (c) { return c.id; }), game: game, whyNot: whyNot };
+  }
+  // Step C1, item 1: the answer alone was checked before, and the same problem holds a step now. It counts from here on,
+  // for the skills of these lines, with the help there was by now, as any solve. The solve's XP was given with the
+  // answer and is not given twice; a skill this finishes and today's quest earn theirs (gameWorkShown).
+  function workShown(r, A, skills) {
+    A.answerOnly = false;
+    if (!aoPractice()) { progSend({ type: 'work-shown', key: progressKey() }); return; }   // it counted all along: only the teacher card's mark goes
+    var pk = progressKey(), sh = solveHelp(A), was = usHeldFor(pk), last = tree.prog.lastPrev, stepIds = usStepSkills(r, skills), hold = stepIds.length > 0 && usHold(r);
+    var ev = msSolvedEvent({ type: 'work-shown', key: pk, skills: skills, help: sh.help });
+    if (stepIds.length && !hold) ev.used = stepIds;
+    var changes = progSend(ev);
+    A.usCredited = hold ? [] : stepIds;
+    if (hold) { A.usPkey = pk; usKeep(r, ev, stepIds, was ? was.prevMove : last && last.key === pk ? last.prev : null); }
+    var game = gameReady() ? gameWorkShown(skills, sh.clean, changes) : null;
+    treeNoteSet(skills[0], changes, game, sh.given ? 'given' : !sh.clean ? 'help' : null);
+    A.stripInfo = { skill: skills[0], clean: sh.clean, given: sh.given, guess: false, warm: false, answer: false };
   }
   // The help on a finished problem, the one notion of "on your own" and "with help" (the tree's done rule, the XP line,
   // the session's record and the celebration's kind line all read it): A's help, plus line 1 done for her (a Finish
@@ -8116,7 +8155,7 @@
   // Its numbers live only in src/tree-config.js (usedSkills); without it, the display is on with no small maps.
   function usCfg() { var C = window.StepCheckTreeConfig && window.StepCheckTreeConfig.usedSkills; return C || {}; }
   function stripRecord(r, info) {
-    var out = { key: problemKey(), pkey: progressKey(), sig: nmSig(r), skill: info.skill, clean: info.clean, given: !!info.given, guess: info.guess, warm: !!info.warm, used: [info.skill], steps: [], nameable: false };
+    var out = { key: problemKey(), pkey: progressKey(), sig: nmSig(r), skill: info.skill, clean: info.clean, given: !!info.given, guess: info.guess, warm: !!info.warm, answer: !!info.answer, used: [info.skill], steps: [], nameable: false };
     var nm = tree.nmNamedSig && Object.prototype.hasOwnProperty.call(tree.nmNamedSig, out.sig) ? tree.nmNamedSig[out.sig] : null;
     if (nm && nm.length) out.named = nm.slice();
     if (usCfg().light === false) return out;   // the main skill alone, as before
@@ -8224,6 +8263,13 @@
   }
   function usStepNumbers(r) { var u = null; try { u = nmUsed(r); } catch (e) { u = null; } return u && u.ok ? u.steps.map(function (st) { return st.to; }) : []; }
   function usHold(r) { var on = false; try { on = nmOffered(r); } catch (e) { on = false; } return on && !nmNamedAll(progressKey()); }
+  // the solve's record while its step skills wait (`words`: written with the older rule's box; `named`: a step was named,
+  // step C1)
+  function usKeep(r, sev, stepIds, prevMove) {
+    var pk = progressKey();
+    (tree.usHeld || (tree.usHeld = {}))[pk] = { key: sev.key, pkey: pk, tkey: problemKey(), skills: sev.skills.slice(), used: stepIds, words: 0, named: false, P: nmRead(problemText()), steps: usStepNumbers(r),
+      help: sev.help.slice(), mixed: sev.mixed === true, firstMove: typeof sev.firstMove === 'string' ? sev.firstMove : null, prevMove: prevMove, interpret: sev.interpret || null, guess: sev.guess || null, answerOnly: sev.answerOnly === true };
+  }
   function usHeldFor(pkey) { return tree.usHeld && Object.prototype.hasOwnProperty.call(tree.usHeld, pkey) ? tree.usHeld[pkey] : null; }
   // the student moved on from a problem whose step skills wait: sent now, unless its naming is open (left to finish)
   function usLeave(pkey) {
@@ -8249,9 +8295,10 @@
     var ev = { type: 'used', key: H.key, skills: H.skills, used: H.used, help: H.help, mixed: H.mixed, firstMove: H.firstMove, prevMove: H.prevMove };
     if (H.interpret) ev.interpret = H.interpret;
     if (H.guess) ev.guess = H.guess;
+    if (H.answerOnly) ev.answerOnly = true;
     var changes, fin = celeCollect(function () {
       changes = progSend(ev);
-      if (H.words) changes = changes.concat(progSend({ type: 'explained', skills: [], used: H.used, words: H.words }));
+      if (H.words || H.named) changes = changes.concat(progSend({ type: 'explained', skills: [], used: H.used, words: H.words, named: H.named }));
     });
     if (!leaving) celebrateSkills(fin);   // the skills she named finished one: its moment (not when she moves on)
     var g = gameReady() ? gameExplainedDone(changes) : null;   // a skill done earns its XP, as from a solve
@@ -8296,9 +8343,10 @@
     // said why this one is practice, once (step Q2)
     if (!Sp.clean) return Sp.given ? t('strip-progress', { skill: name, n: Math.min(v.clean, v.need), need: v.need }) : t('strip-help', { skill: name });
     if (Sp.guess) return t('strip-guess', { skill: name });   // a guessable problem right on a later try (Part 4 review)
+    if (Sp.answer && v.status !== 'done' && v.status !== 'refresh' && v.status !== 'soon') return t('strip-answer', { skill: name });   // the answer alone (step C1)
     if (v.status === 'done') return t('strip-done', { skill: name });
     if (v.status === 'soon') return t('strip-soon', { skill: name });
-    return t('strip-progress', { skill: name, n: Math.min(v.clean, v.need), need: v.need });
+    return t(v.row ? 'strip-row' : 'strip-progress', { skill: name, n: Math.min(v.clean, v.need), need: v.need });
   }
   var SVG_NS = 'http://www.w3.org/2000/svg';
   function svgNode(name, attrs) { var e = document.createElementNS(SVG_NS, name); Object.keys(attrs).forEach(function (k) { if (k === 'text') e.textContent = attrs[k]; else e.setAttribute(k, String(attrs[k])); }); return e; }
@@ -8425,16 +8473,24 @@
   // you use?", "Explain one step in your own words" and "What you just practiced". A native <details>, closed for each
   // newly finished work and open as long as the student has it open (MORE, memory only). A one-line solve offers neither
   // naming nor explaining (more.minLines in src/steps-config.js); the credit of its steps waits as before (usHold).
-  // One exception, the owner's rule until the done rule changes: when explaining a step is the only thing the problem's
-  // skill still lacks, the box opens by itself with one line that says so, on a one-line solve too, and what is asked
-  // for comes first. While the work is edited, flagged or not finished the box is away.
-  var MORE = { key: null, open: false, need: false, asked: false };
+  // One exception: when explaining a step is the only thing the problem's skill still lacks, the box opens by itself with
+  // one line that says so, on a one-line solve too, and what is asked for comes first. Step C1: that is naming a step
+  // ("Which skills did you use?": explainWay), never the box for the student's own words, which is there as practice and
+  // counts toward nothing; a problem that offers no naming, or was named already, asks for nothing. While the work is
+  // edited, flagged or not finished the box is away.
+  var MORE = { key: null, open: false, need: false, asked: null };
+  function wordsCount() { return !!(PG && PG.config && PG.config.done.explanation.written === true); }
+  // what this finished work can explain a step with: 'name' (a step named on the tree), 'words' (the older rule), or null
+  function explainWay(r) {
+    if (wordsCount()) return explainHere(r) ? 'words' : null;
+    return bandOn() && nmOffered(r) && !nmNamedAll(progressKey()) ? 'name' : null;
+  }
   function solvedNow() { var r = state.result; return !!r && !!r.ok && r.state === 'complete' && !state.stale; }
   function moreLong(r) { return nmLineIdx(r).length >= (((NXC || {}).more || {}).minLines || 1); }
   // explaining a step is the last thing left for the problem's skill (the tree note's old rule: ideas step 9 review)
   function explainLeft() {
     var N = state.treeNote, v = N && N.view;
-    if (!progReady() || !N || N.key !== problemKey() || !v || v.status === 'soon' || v.status === 'done' || v.status === 'refresh' || N.done.indexOf(N.skill) >= 0) return false;
+    if (!progReady() || !N || N.key !== problemKey() || !v || v.status === 'soon' || (v.status === 'locked' && !v.unlocked) || v.status === 'done' || v.status === 'refresh' || N.done.indexOf(N.skill) >= 0) return false;
     var left = TE && TE.leftToDo ? TE.leftToDo(v) : ['explain'];
     return v.clean >= v.need && !!v.needExplanation && !v.explained && left.length === 1 && left[0] === 'explain';
   }
@@ -8446,19 +8502,17 @@
     if (!box || !body) return null;
     body.setAttribute('aria-live', feedbackLiveValue());
     clear(body);
-    var on = bandOn() && solvedNow(), need = on && explainHere(r) && explainLeft(), key = problemKey(), fresh = MORE.key !== key;
-    if (fresh || !on) { MORE.key = on ? key : null; MORE.open = MORE.need = MORE.asked = false; }
-    // asked for by the exception: the explaining stays first in the box for this work, so after "Done explaining" its
-    // words ("Thanks for explaining …") and the focus are where the student was
-    if (need) MORE.asked = true;
+    var on = bandOn() && solvedNow(), way = on && explainLeft() ? explainWay(r) : null, need = !!way, key = problemKey(), fresh = MORE.key !== key;
+    if (fresh || !on) { MORE.key = on ? key : null; MORE.open = MORE.need = false; MORE.asked = null; }
+    // asked for by the exception: it stays first in the box for this work, so after it is done its words and the focus
+    // are where the student was
+    if (need) MORE.asked = way;
     line.hidden = !need;
     line.textContent = need ? t('more-need') : '';
     if (on) {
-      if (MORE.asked) renderExplain(body, r);
-      if (moreLong(r)) {
-        nmOfferBox(body, r);
-        if (!MORE.asked && explainHere(r)) renderExplain(body, r);
-      }
+      if (MORE.asked === 'words') renderExplain(body, r);
+      if (moreLong(r) || MORE.asked === 'name') nmOfferBox(body, r, need);
+      if (moreLong(r) && MORE.asked !== 'words' && explainHere(r)) renderExplain(body, r);
     }
     var show = on && (!!body.firstChild || !!$('tree-strip').firstChild);
     if (!show) { box.hidden = true; if (!on) box.open = false; return body; }
@@ -8472,21 +8526,30 @@
     if (nx && need) nx.setAttribute('aria-describedby', 'more-need');   // heard with Next, which has the focus
     return body;
   }
-  // true when the explanation finished a skill (its "You finished …!" moment, celebrateSkills)
+  // A step written about in the student's own words. It counts toward nothing (step C1, item 3; src/progress.js keeps the
+  // older rule behind progress.done.explanation.written). True when it finished a skill (its "You finished …!" moment)
   function progressExplained(text) {
-    var words = String(text || '').trim().split(/\s+/).filter(Boolean).length, skills = attemptSkills();
+    return explainedSend({ words: String(text || '').trim().split(/\s+/).filter(Boolean).length });
+  }
+  // the done rule's explanation for the problem on the sheet: { words } or { named: true } (nmCheck)
+  function explainedSend(how) {
+    var skills = attemptSkills();
     if (!skills.length) return false;
     // credit 'used': the step skills the solve counted for hear the explanation too; held ones keep it for usRelease
-    var A = state.attempt, ev = { type: 'explained', skills: skills, words: words, warmOnly: warmUpNow() }, H = usHeldFor(progressKey());
-    if (H) H.words = Math.max(H.words, words);
+    var A = state.attempt, ev = { type: 'explained', skills: skills, warmOnly: warmUpNow() }, H = usHeldFor(progressKey());
+    if (how.named) ev.named = true; else ev.words = how.words || 0;
+    if (H) { if (how.named) H.named = true; else H.words = Math.max(H.words, ev.words); }
     else if (A && A.key === problemKey() && A.usCredited && A.usCredited.length) ev.used = A.usCredited.slice();
-    var changes, fin = celeCollect(function () { changes = progSend(ev); });
-    var g2 = gameReady() ? gameExplainedDone(changes) : null;
-    var moment = celebrateSkills(fin);   // the explanation finished a skill: its moment
-    if (state.treeNote && state.treeNote.key === problemKey()) {
-      state.treeNote.view = PG.view(tree.cat, tree.prog, state.treeNote.skill, today());
-      changes.forEach(function (c) { if (c.now === 'done') state.treeNote.done.push(c.id); else if (c.was === 'locked') state.treeNote.opened.push(c.id); });
-      if (g2 && state.treeNote.game) { state.treeNote.game.xp += g2.xp; state.treeNote.game.abilities = state.treeNote.game.abilities.concat(g2.abilities); state.treeNote.game.parts = (state.treeNote.game.parts || []).concat(g2.parts || []); }
+    return noteMore(function () { return progSend(ev); });
+  }
+  // something came after the solve that can finish a skill (send() gives the changes): its moment, its XP, and what the
+  // tree says about this work. True when it finished one
+  function noteMore(send) {
+    var changes, fin = celeCollect(function () { changes = send(); }), g2 = gameReady() ? gameExplainedDone(changes) : null, moment = celebrateSkills(fin), N = state.treeNote;
+    if (N && N.key === problemKey()) {
+      N.view = PG.view(tree.cat, tree.prog, N.skill, today());
+      changes.forEach(function (c) { var list = c.now === 'done' ? N.done : c.was === 'locked' ? N.opened : null; if (list && list.indexOf(c.id) < 0) list.push(c.id); });
+      if (g2 && N.game) { N.game.xp += g2.xp; N.game.abilities = N.game.abilities.concat(g2.abilities); N.game.parts = (N.game.parts || []).concat(g2.parts || []); }
     }
     return moment;
   }
@@ -8597,8 +8660,10 @@
     if (Gn) {
       if (Gn.pre) rows.push({ k: 'check', xp: Gn.pre });
       (Gn.parts || []).forEach(function (pt) { rows.push({ k: pt.k === 'solve' ? 'solve-' + (Gn.why || 'alone') : pt.k, xp: pt.xp }); if (pt.k === 'skill') skillXp += pt.xp; });
+      // step C1: naming the skills can be what finished it, and its XP is part of what the problem added
+      if (Gn.named) rows.push({ k: 'named', xp: Gn.named });
     }
-    var sum = rows.reduce(function (a, x) { return a + x.xp; }, 0), adds = !!Gn && rows.length > 0 && sum === Gn.xp + (Gn.pre || 0);
+    var sum = rows.reduce(function (a, x) { return a + x.xp; }, 0), adds = !!Gn && rows.length > 0 && sum === Gn.xp + (Gn.pre || 0) + (Gn.named || 0);
     var head = h('div', { class: 'skill-block__head' }, h('span', { class: 'skill-block__stamp', 'aria-hidden': 'true', text: t('stamp-done') }), title,
       adds && skillXp ? h('span', { class: 'xp-chip xp-chip--head', id: 'skill-xp', 'data-xp': String(skillXp), text: '+' + skillXp + ' XP' }) : null);
     sec.appendChild(head);
@@ -8641,7 +8706,7 @@
       // asked only when explaining is the last thing left (ideas step 9 review: with a mixed or a later solve still to
       // come, "To finish …, explain one step" promised a finish the explanation could not give). Step Q2: where the box
       // for it opens by itself, its own line says it ("One more thing to finish this skill."), once
-      var explain = explainLeft() && !(state.result && state.result.ok && explainHere(state.result));
+      var explain = wordsCount() && explainLeft() && !(state.result && state.result.ok && explainHere(state.result));   // (only the older rule asks for words)
       // the explain line names the skill, so "finish" never reads as "Finish today's session" beside it (review 1.2)
       if (!card) lines.push(t('tree-fb-progress', { skill: skillName(N.skill), n: Math.min(v.clean, v.need), need: v.need }) + (explain ? ' ' + t('tree-fb-explain', { skill: skillName(N.skill) }) : ''));
       else if (explain) lines.push(t('tree-fb-explain', { skill: skillName(N.skill) }));
@@ -8685,15 +8750,29 @@
   // visit, nor one finished this visit (in "Today's session" or with help: solving it again would not count, ideas step 9
   // review). A plain problem before a story while the skill has no solve yet (step Q1: a story asks for its equation
   // first), and always with opts.plain. opts.skip: keys left out too (walkSkip).
+  // Step C1, item 2: for a skill with the miss rule, never a question whose first try is in; with none left, one whose
+  // right pick was never finished (its reason or its words), or a missed one that may come back.
   function skillProblem(id, opts) {
-    var v = PG.view(tree.cat, tree.prog, id, today()), r = tree.prog.skills[id] || {}, solved = r.clean || [], skip = (opts && opts.skip) || {};
-    var cands = gradedProblems(v.problems).filter(function (pid) { return solved.indexOf(pid) < 0 && !state.session.finished[pid] && practice(pid) && !reviewShown(pid) && !skip[pid]; });
+    var v = PG.view(tree.cat, tree.prog, id, today()), r = tree.prog.skills[id] || {}, solved = r.clean || [], skip = (opts && opts.skip) || {}, G = rowOf(id);
+    var fresh = gradedProblems(v.problems).filter(function (pid) { return solved.indexOf(pid) < 0 && practice(pid) && !reviewShown(pid) && !(G && G.tried.indexOf(pid) >= 0); });
+    var cands = fresh.filter(function (pid) { return !state.session.finished[pid] && !skip[pid]; });
+    if (!cands.length && G) cands = G.back.concat(fresh).filter(function (pid) { var p = practice(pid); return !!p && !p.warmOnly && !(opts && opts.skip && pid === state.problemId); });
+    cands = workedFirst(v, cands);
     var plain = (opts && opts.plain) || !(solved.length || (r.helped || []).length);
     return (plain && cands.filter(function (pid) { return !practice(pid).story; })[0]) || cands[0] || null;
+  }
+  // a skill with both kinds of problem needs a solve a guess can't give (progress.guess.worked): once only that is left of
+  // its count, the problems with no choices come first
+  function workedFirst(v, list) {
+    var left = (v.needWorked || 0) - (v.worked || 0);
+    if (left <= 0 || v.clean < v.need - left) return list;
+    var own = list.filter(function (pid) { return guessKinds().indexOf((practice(pid) || {}).kind) < 0; });
+    return own.length ? own : list;
   }
   function practiceSkill(id, opts) {
     if (!skillOpenNow(id)) { selectSkill(id); return; }   // open skills only: a locked skill shows what it needs first, on the tree
     var v = PG.view(tree.cat, tree.prog, id, today()), next = skillProblem(id, opts);
+    if (!next && rowOf(id)) { selectSkill(id); return; }   // every question used (step C1): the drawer says when one comes back
     showView('practice');
     if (next) {
       selectTopic(practice(next).topic);
@@ -10160,7 +10239,8 @@
   function gameWeights() { return tree.weights || (tree.weights = GM.weights(MAP)); }
   function unitOf(id) { var n = treeIndex()[id]; return n ? n.unit : null; }
   function gameXp(kind) { if (gameReady()) { tree.meta = GM.xp(tree.meta, kind); codeSync(); } }
-  function gamePathAll() { return GM.path(tree.cat.ids, gameWeights(), function (id) { return PG.status(tree.cat, tree.prog, id, today()); }, isStuckId, qcMode() === 'quick' && QK ? qcShownIds() : []); }   // never a stuck skill (item 4a)
+  function gamePathAll() { return GM.path(tree.cat.ids, gameWeights(), function (id) { return PG.status(tree.cat, tree.prog, id, today()); }, notNow, qcMode() === 'quick' && QK ? qcShownIds().filter(function (id) { return !rowWaits(id); }) : []); }   // never a stuck skill (item 4a), nor one whose questions are all used (step C1)
+  function notNow(id) { return isStuckId(id) || rowWaits(id); }
   // the path the page uses: steered to the class's unit when a ?unit= link names one (ideas step 5), else as it is
   function gamePace() { return GM.pace(gamePathAll(), { unit: paceUnit(), cat: tree.cat, statusOf: nodeStatus }); }
   function gamePath() { return paceUnit() && GM.pace ? gamePace().ids : gamePathAll(); }
@@ -10218,7 +10298,7 @@
   function gameQuest() {
     if (!tree.quest || tree.quest.day !== today()) tree.quest = GM.quest(today(), gamePath(), leastFresh());
     // the quest's skill got stuck (item 4a): the quest moves to the next skill on the path (the refresh part is kept)
-    if (!tree.quest.done && tree.quest.skill && isStuckId(tree.quest.skill)) {
+    if (!tree.quest.done && tree.quest.skill && notNow(tree.quest.skill)) {
       var was = tree.quest, Qn = GM.quest(today(), gamePath(), was.refresh);
       Qn.refreshed = was.refreshed; tree.quest = Qn;
     }
@@ -10241,6 +10321,32 @@
     GM.abilitiesFor(isDoneId).forEach(function (a) { if (have.indexOf(a) < 0) { have.push(a); fresh.push(a); } });
     return fresh;
   }
+  // earn(k, kind): the XP of a kind, kept as a row of the note (the finished skill's ledger)
+  function gameEarn(note) {
+    return function (k, xpKind) { var b0 = tree.meta.xp; gameXp(xpKind); if (tree.meta.xp !== b0) note.parts.push({ k: k, xp: tree.meta.xp - b0 }); };
+  }
+  // today's quest hears a solve that counts (clean: with no help, and with a step shown)
+  function gameQuestSolve(skills, clean, note, earn) {
+    var Q = gameQuest();
+    if (!Q.done && clean) {
+      if (Q.skill && skills.indexOf(Q.skill) >= 0) Q.solved = Math.min(Q.need, Q.solved + 1);
+      if (Q.refresh && skills.indexOf(Q.refresh) >= 0) Q.refreshed = true;
+      if ((!Q.skill || Q.solved >= Q.need) && (!Q.refresh || Q.refreshed)) { Q.done = true; note.quest = true; earn('quest', 'quest'); tree.meta.quests = (tree.meta.quests || 0) + 1; }
+    }
+    // the quest done by its old rule in the middle of "Today's session": the line says the session goes on (kinder
+    // words, Dec 2026 review 1.2); not on the last question, where "Finish today's session" is the next step
+    if (note.quest) { var sv = ssView(); note.questSession = !!sv && sv.phase === 'running' && sv.step !== 'exit' && sv.step !== 'done'; }
+  }
+  // A step shown on a problem whose answer alone was checked before (workShown): the solve's XP was given then. What it
+  // adds now: a skill it finishes and today's quest. null when it adds nothing (no XP line)
+  function gameWorkShown(skills, clean, changes) {
+    var before = tree.meta.xp, note = { xp: 0, abilities: [], quest: false, launch: null, bossRetry: null, streak: null, why: null, solveXp: 0, pre: 0, parts: [] }, earn = gameEarn(note);
+    changes.forEach(function (c) { if (c.now === 'done' && c.was !== 'done' && c.was !== 'refresh') earn('skill', 'skillDone'); });
+    note.abilities = gameAbilities();
+    gameQuestSolve(skills, clean, note, earn);
+    note.xp = tree.meta.xp - before;
+    return note.xp || note.abilities.length || note.quest ? note : null;
+  }
   // A problem finished on the Practice tab (called by progressCheck)
   function gameSolved(skills, clean, changes) {
     // rewards (Part 2, item 5): a solve with no help earns the full XP, a solve with help a smaller amount, never zero;
@@ -10255,7 +10361,7 @@
     // step R5: every XP this solve adds, by what it was for (the skill block's ledger): each row is what tree.meta.xp
     // grew by at that moment, so the rows always add up to note.xp
     note.parts = [];
-    var earn = function (k, xpKind) { var b0 = tree.meta.xp; gameXp(xpKind); if (tree.meta.xp !== b0) note.parts.push({ k: k, xp: tree.meta.xp - b0 }); };
+    var earn = gameEarn(note);
     earn('solve', kind);
     tree.meta.solved = (tree.meta.solved || 0) + 1;   // the rocket's upgrades (part 2, section 7): every problem solved counts (the save code carries this count)
     if (!clean) tree.meta.helped = (tree.meta.helped || 0) + 1;   // ... a solve with help at the config weight (memory only, this visit)
@@ -10265,15 +10371,7 @@
     tree.meta = m;
     changes.forEach(function (c) { if (c.now === 'done' && c.was !== 'done' && c.was !== 'refresh') earn('skill', 'skillDone'); });
     note.abilities = gameAbilities();
-    var Q = gameQuest();
-    if (!Q.done && clean) {
-      if (Q.skill && skills.indexOf(Q.skill) >= 0) Q.solved = Math.min(Q.need, Q.solved + 1);
-      if (Q.refresh && skills.indexOf(Q.refresh) >= 0) Q.refreshed = true;
-      if ((!Q.skill || Q.solved >= Q.need) && (!Q.refresh || Q.refreshed)) { Q.done = true; note.quest = true; earn('quest', 'quest'); tree.meta.quests = (tree.meta.quests || 0) + 1; }
-    }
-    // the quest done by its old rule in the middle of "Today's session": the line says the session goes on (kinder
-    // words, Dec 2026 review 1.2); not on the last question, where "Finish today's session" is the next step
-    if (note.quest) { var sv = ssView(); note.questSession = !!sv && sv.phase === 'running' && sv.step !== 'exit' && sv.step !== 'done'; }
+    gameQuestSolve(skills, clean, note, earn);
     // a boss problem: solved with no help is a launch
     if (state.topic === 'custom' && state.boss && S.normalize(problemText(), { keepVerb: true }) === S.normalize(state.boss.problem, { keepVerb: true })) {
       if (clean && tree.meta.abilities.indexOf('launch-' + state.boss.branch) < 0) {
@@ -10457,7 +10555,7 @@
   function youNow() {
     var out = { id: null, from: null, open: false, sure: false }, T0 = window.StepCheckSession, run = SSN.st && SSN.st.plan ? SSN.st.plan.target : null;
     if (!progReady()) return out;
-    var path = gameReady() ? gamePath() : [], o = run || !T0 ? null : { startHere: paceStart(qcStartHere()), worked: paceStart(youWorked()), path: path, statusOf: nodeStatus };
+    var path = gameReady() ? gamePath() : [], o = run || !T0 ? null : { startHere: paceStart(qcStartHere().filter(function (s) { return !rowWaits(s.id); })), worked: paceStart(youWorked()), path: path, statusOf: nodeStatus };
     var got = run || (o && T0.target(o)) || null;
     out.id = got || path[0] || null;
     out.from = run ? 'session' : (got && T0.targetSource(o)) || (out.id ? 'path' : null);
@@ -10469,7 +10567,7 @@
   }
   function youHere() { return youNow().id; }
   // the skills worked on this visit (a problem checked: its main skill), the last one first; never a stuck one; memory only
-  function youWorked() { return (tree.worked || []).filter(function (id) { return !isStuckId(id); }); }
+  function youWorked() { return (tree.worked || []).filter(function (id) { return !notNow(id); }); }
   function youWorkedOn(id) { if (id) tree.worked = [id].concat((tree.worked || []).filter(function (x) { return x !== id; })); }
   // how much the check-ups of this visit found (a check-up left at once found nothing)
   function qcFoundCount() { var F = tree.qcFound; return (F ? F.right.length + F.credited.length + F.canThen.length + F.newTo.length : 0) + (tree.diagLast ? 1 : 0); }
@@ -12781,6 +12879,8 @@
     // behind one, is a session problem (the mixed problem comes from the same done skills the review draws from)
     var qs = full ? ssReviewQs() : [], asked = {};
     qs.forEach(function (q) { asked[q.id] = true; if (q.alt) asked[q.alt.id] = true; });
+    var G = rowOf(target);
+    if (G) G.tried.forEach(function (id) { asked[id] = true; });   // a question whose first try is in can't count for the target (step C1)
     SSN.rvQs = full ? qs : SSN.rvQs;
     return SS.gather({ target: target, cat: tree.cat, problems: D.problems.filter(function (p) { return !reviewShown(p.id) && !asked[p.id]; }), statusOf: nodeStatus,
       solved: ssSolvedKeys(), seen: ssSeenKeys(), guessable: DG && DG.guessable ? function (text) { return DG.guessable(text); } : null, check: full ? S.check : null,
@@ -13161,7 +13261,7 @@
     if (!v || !v.need) return null;
     var n = Math.min(v.clean, v.need), p = h('p', { class: 'pips ' + (cls || ''), 'data-n': String(n), 'data-need': String(v.need) }), i;
     for (i = 0; i < v.need; i++) p.appendChild(h('span', { class: 'pips__pip' + (i < n ? ' is-on' : ''), 'aria-hidden': 'true' }));
-    p.appendChild(h('span', { class: 'pips__words', text: t('tx-own', { n: n, need: v.need }) }));
+    p.appendChild(h('span', { class: 'pips__words', text: t(v.row ? 'tx-own-row' : 'tx-own', { n: n, need: v.need }) }));
     return p;
   }
   // The "You are here" card of an open problem (in #pick-panel, over "Pick another problem"): the problem's main skill
@@ -13933,9 +14033,18 @@
     // the student's own second look); the student picks again
     W.wrong = true;
     if (W.tried.indexOf(W.picked) < 0) W.tried.push(W.picked);
+    reasonMissed();
     W.picked = null;
     W.status = t('cl-why-not');
     renderFeedback();
+  }
+  // step C1, item 2: the first try of a one-word question is its word and its reason (progress.guess.reason), so a first
+  // reason that does not fit is a miss, kept for the miss rule alone (src/progress.js 'missed')
+  function reasonMissed() {
+    var A = state.attempt, skills = attemptSkills(), G = PG && PG.config && PG.config.guess;
+    if (!G || G.reason !== true || !guessFirstRight() || !recReady() || !A || A.key !== problemKey() || A.sample || !skills.length) return;
+    state.guessFirst[problemKey()] = 'missed';
+    progSend({ type: 'missed', key: progressKey(), skills: skills, back: guessAsked(), warmOnly: warmUpNow() });
   }
   function clWhyBox(body, r) {
     if (!r || r.problem.kind !== 'classify' || !r.reasons || !r.reasons.length) return;
@@ -14025,12 +14134,31 @@
     return kinds.indexOf(r.problem.guessAs || '') >= 0 || kinds.indexOf(r.problem.kind || '') >= 0;
   }
   function guessNoteCheck(r, opts) {
-    if (!guessIs(r) || (opts && opts.byModel) || inSampleOnSheet()) return;
-    var k = problemKey();
-    if (Object.prototype.hasOwnProperty.call(state.guessFirst, k)) return;   // the first check that picked is kept
-    if (r.firstWrong >= 0) state.guessFirst[k] = 'missed';
-    else if (r.state === 'complete') state.guessFirst[k] = 'right';
+    if (!guessIs(r) || (opts && opts.byModel) || inSampleOnSheet() || (r.firstWrong < 0 && r.state !== 'complete')) return;
+    var k = problemKey(), A = state.attempt, had = Object.prototype.hasOwnProperty.call(state.guessFirst, k);
+    // step C1, item 2: a missed question that came back (rowBackNow): its first pick now is a first try again, once
+    var again = had && guessMissed() && !!A && A.key === k && !A.guessPick && rowBackNow();
+    if (A && A.key === k) A.guessPick = true;
+    if (had && !again) return;   // the first check that picked is kept
+    if (again) state.guessBack[k] = true;
+    state.guessFirst[k] = r.firstWrong >= 0 ? 'missed' : 'right';
   }
+  function guessAsked() { return state.guessBack[problemKey()] === true; }
+  // ---- step C1, item 2: a skill whose every counting question can be answered by a guess (src/progress.js guessable,
+  // numbers in progress.interpret of src/tree-config.js). A question whose first try is in is not opened for that skill
+  // again, so the page never serves one that can't count; once every question was used, a missed one may come back after
+  // a few other problems. Until then the skill waits: the path, "You are here" and the quest go on without it, and one
+  // kind line says when it comes back.
+  // rowOf(id): the record of such a skill that is not done yet (null for every other skill)
+  function rowOf(id) {
+    if (!id || !recReady() || typeof PG.guessable !== 'function') return null;
+    var G = PG.guessable(tree.cat, tree.prog, id, { seen: typeof RVS !== 'undefined' ? RVS.shown : {} }), st = G && !G.met ? PG.status(tree.cat, tree.prog, id, today()) : 'done';
+    return st === 'done' || st === 'refresh' ? null : G;
+  }
+  function rowWaits(id) { var G = rowOf(id); return !!G && !G.left && !G.back.length; }
+  function rowWaitWords(id) { var G = rowOf(id); return !G || G.left || G.back.length ? '' : G.over ? t('row-over') : t(G.wait === 1 ? 'row-wait-1' : 'row-wait', { n: G.wait }); }
+  // the problem on the sheet is a missed question that may be asked again now
+  function rowBackNow() { var k = progressKey(); return bankTopic() && attemptSkills().some(function (id) { var G = rowOf(id); return !!G && G.back.indexOf(k) >= 0; }); }
   function guessMissed() { return state.guessFirst[problemKey()] === 'missed'; }
   function guessFirstRight() { return state.guessFirst[problemKey()] === 'right'; }
 
@@ -14772,7 +14900,7 @@
   // "Which skills did you use?" under "You solved it": the naming of this work (going, or checked: its counts and "See
   // your skills", never a fresh offer once it was checked); other lines for a problem already named say naming them is
   // practice (the card shows the full set then, and the spent XP keys give no naming XP again)
-  function nmOfferBox(body, r) {
+  function nmOfferBox(body, r, need) {   // need: naming a step is all the problem's skill still lacks (moreRender)
     if (!nmOffered(r)) return;
     var sig = nmSig(r), mine = NM && NM.sig === sig ? NM : nmDoneFor(sig);
     var box = h('div', { class: 'nm-offer', id: 'nm-offer' }, h('span', { class: 'nm-offer__icon', 'aria-hidden': 'true' }, icon('tree')));
@@ -14780,7 +14908,7 @@
     col.appendChild(h('h3', { class: 'nm-offer__title', text: t('nm-open-title') }));
     if (mine && mine.out) col.appendChild(h('p', { class: 'nm-offer__counts', text: t('nm-counts', mine.out.counts) }));
     else if (nmNamedAll(progressKey())) col.appendChild(h('p', { class: 'nm-offer__again', text: t('nm-open-again') }));
-    else col.appendChild(h('p', { text: t('nm-open-note') }));
+    else col.appendChild(h('p', { class: need ? 'nm-offer__need' : null, text: t(need ? 'nm-open-need' : 'nm-open-note') }));
     col.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'nm-open', 'data-fk': 'nm-open', onclick: nmOpen },
       mine && mine.out ? t('nm-see-btn') : mine && (mine.picks.some(function (p) { return p.length; }) || mine.unsure.some(Boolean)) ? t('nm-resume-btn') : t('nm-open-btn')));
     box.appendChild(col);
@@ -14939,8 +15067,10 @@
     if (bar) { clear(bar); bar.hidden = true; }
     showView('practice');
     renderFeedback();
-    var b = $('nm-open'), mf = $('more-fold');
+    var b = $('nm-open'), mf = $('more-fold'), fin = $('skill-block-title');
     if (b && mf) mf.open = MORE.open = true;   // (the button the student pressed is in "More for this problem")
+    // step C1: the naming finished a skill, so the first way back lands on "You finished …!" and its save code, once
+    if (fin && NM && NM.out && NM.out.done.length && !NM.out.seen) { NM.out.seen = true; fin.tabIndex = -1; fin.focus({ preventScroll: true }); fin.scrollIntoView({ block: 'center' }); return; }
     if (b) { b.focus(); b.scrollIntoView({ block: 'center' }); }
   }
   // the student's own terms when a step put like terms together ("3x and 5x"), read exactly with StepCheck.terms; null
@@ -14980,7 +15110,8 @@
     if (!NM || NM.phase === 'done') return;
     if (nmEndIfStale()) { renderNameBar(); return; }
     if (nmShownFor(NM.pkey)) { NM.active = false; nmStopPicking(); renderNameBar(); return; }   // the skills were shown: no naming XP
-    var by = nmMapBy(), out = { steps: [], whole: null, xp: 0, counts: { m: 0, c: 0, d: 0, u: 0 }, lit: [], again: false }, evs = [];
+    var by = nmMapBy(), out = { steps: [], whole: null, xp: 0, counts: { m: 0, c: 0, d: 0, u: 0 }, lit: [], again: false, done: [], step: null }, evs = [];
+    var first = !nmNamedAll(NM.pkey), wasDone = tree.cat.ids.filter(isDoneId), main = attemptSkills()[0], v0 = PG.view(tree.cat, tree.prog, main, today());
     var stepBest = {};   // a seen skill's best step result: 'match' beats 'close' beats 'different'
     var RANK = { match: 3, close: 2, different: 1 };
     var note = function (id, res) { if (!stepBest[id] || RANK[res] > RANK[stepBest[id]]) stepBest[id] = res; };
@@ -15021,17 +15152,29 @@
       if (!gk[NM.pkey + '|' + (ev.step == null ? 'all' : ev.step)]) xpList.push({ result: ev.result, from: ev.from || null });
     });
     out.again = NM.steps.some(function (st) { return gk[NM.pkey + '|' + st.to]; }) || !!gk[NM.pkey + '|all'];
-    var changes = [];
-    evs.forEach(function (ev) { if (!ev.dup) { var e2 = {}; for (var f in ev) if (f !== 'dup' && f !== 'from') e2[f] = ev[f]; changes = changes.concat(progSend(e2)); } });
     if (gameReady()) {
       var given = (tree.nmXp || (tree.nmXp = {}))[NM.pkey] || 0, res = GM.namedXp(tree.meta, xpList, given);
       tree.meta = res.meta; tree.nmXp[NM.pkey] = given + res.xp; out.xp = res.xp;
-      if (changes.length) gameExplainedDone(changes);   // only with progress.identifyCountsAsExplained on can naming finish a skill
+      if (out.xp && state.treeNote && state.treeNote.key === NM.key && state.treeNote.game) state.treeNote.game.named = (state.treeNote.game.named || 0) + out.xp;   // (a row of the finished skill's ledger)
     }
+    // step C1, item 3: a step named as the checker saw it is the done rule's explanation, for that skill (the 'named'
+    // events) and for every skill this problem counts toward (nmExplains). Only the first naming of a problem: after it
+    // the page has shown the skills
+    noteMore(function () {
+      var changes = [];
+      evs.forEach(function (ev) { if (!ev.dup) { var e2 = {}; for (var f in ev) if (f !== 'dup' && f !== 'from') e2[f] = ev[f]; changes = changes.concat(progSend(e2)); } });
+      return changes;
+    });
+    if (first && nmExplains(evs, whole)) explainedSend({ named: true });
     // the feedback is shown: these steps (and the whole problem) earn no more XP this visit
     NM.steps.forEach(function (st) { gk[NM.pkey + '|' + st.to] = true; });
     gk[NM.pkey + '|all'] = true;
     usRelease(NM.pkey, false);   // credit 'used': named, so the step skills count now
+    // what the results say about finishing: the skills this naming finished, else where the problem's own skill stands
+    out.done = tree.cat.ids.filter(function (id) { return isDoneId(id) && wasDone.indexOf(id) < 0; });
+    var v1 = PG.view(tree.cat, tree.prog, main, today());
+    if (first && v1 && v1.needExplanation && out.done.indexOf(main) < 0 && !isDoneId(main) && !v0.explained) out.step = v1.explained ? 'done' : v1.clean >= v1.need ? 'next' : null;
+    out.main = main;
     NM.out = out; NM.phase = 'done'; NM.status = '';
     nmStopPicking();
     (tree.nmNamedSig || (tree.nmNamedSig = {}))[NM.sig] = out.lit.slice();   // the named marks follow this work (stripRecord)
@@ -15042,6 +15185,14 @@
     renderFeedback();
     renderSession();
     nmFocus('nm-results-title');
+  }
+  // does this naming explain the problem's skills? A step matched; or, where the checker can say no step's skill (a
+  // one-line solve it isn't sure of), a match for the whole problem with no more picks than a step may hold
+  function nmExplains(evs, whole) {
+    if (!PG.config.identifyCountsAsExplained) return false;
+    if (evs.some(function (ev) { return ev.scope === 'step' && ev.result === 'match'; })) return true;
+    if (NM.steps.some(function (st) { return st.sure && st.skills.length; })) return false;
+    return nmWholeList().length <= (NMC().maxPicks || 1) && whole.results.some(function (r) { return r.result === 'match'; });
   }
   // one feedback row: an icon and the status in words, the student's pick, the sentence
   // each result's line icon (src/look-icons.js), always beside its words
@@ -15162,6 +15313,9 @@
       h('span', { class: 'nm-count nm-count--different' }, nmIcon('different', 'nm-count__icon'), ' ', t('nm-tag-different') + ' ' + c.d),
       h('span', { class: 'nm-count nm-count--notsure' }, nmIcon('notsure', 'nm-count__icon'), ' ', t('nm-tag-notsure') + ' ' + c.u)));
     bar.appendChild(h('p', { class: 'field-note nm-counts-note', id: 'nm-counts-note', text: t('nm-counts-note') }));
+    // step C1, item 3: what this naming did for "done"
+    O.done.forEach(function (id) { bar.appendChild(h('p', { class: 'nm-finished', 'data-skill': id }, nmIcon('match', 'nm-count__icon'), ' ', t('tree-fb-done', { skill: skillName(id) }))); });
+    if (O.step) bar.appendChild(h('p', { class: 'nm-step-note', id: 'nm-step-note', 'data-step': O.step, text: t(O.step === 'done' ? 'nm-step-done' : 'nm-step-next', { skill: skillName(O.main) }) }));
     if (O.xp > 0) bar.appendChild(h('p', { class: 'nm-xp', id: 'nm-xp' }, iconAs('star', 'nm-xp__icon'), ' ', t('nm-xp', { n: O.xp })));
     else if (O.again) bar.appendChild(h('p', { class: 'field-note nm-again-note', id: 'nm-again-note', text: t('nm-again-note') }));
     bar.appendChild(h('p', { class: 'field-note', text: t('nm-free') }));
@@ -15479,7 +15633,7 @@
           P.xp = g ? g.xp : 0;
         }
       } else {
-        progSend({ type: 'flagged', key: item.id, skills: skills });
+        progSend({ type: 'flagged', key: item.id, skills: skills, guess: res.firstTry === true || v.tries === 0 });   // (a first pick that missed: the miss rule hears it, step C1)
         var home = res.mistake ? D.skillOfMistake(res.mistake) : null;
         if (home) progSend({ type: 'stumble', id: home, flagged: skills.indexOf(home) >= 0 });
       }
@@ -16252,12 +16406,16 @@
             h('span', null, words, ok ? h('span', { class: 'sr-only', text: ' (' + t('tree-do-met') + ')' }) : null)));
         };
         var own = { n: Math.min(v.clean, v.need), need: v.need };
-        item('own', v.clean >= v.need, t(v.interpret ? 'tree-in-count' : 'tree-do-own', own));
+        item('own', v.clean >= v.need, t(v.interpret ? 'tree-in-count' : v.row ? 'tree-row-count' : 'tree-do-own', own));
+        if (v.needWorked) item('worked', v.worked >= v.needWorked, t('tree-do-worked'));   // step C1: one a guess can't answer
         if (v.needVaried) item('varied', (v.varied || 0) >= v.needVaried, t(v.needVaried === 1 ? 'tree-do-varied' : 'tree-do-varied-n', { n: v.needVaried }));
         if (v.needSpaced) item('spaced', (v.spaced || 0) >= v.needSpaced, t(v.needSpaced === 1 ? 'tree-do-spaced' : 'tree-do-spaced-n', { n: v.needSpaced }));
-        if (v.needExplanation) item('explain', !!v.explained, t('tree-do-explain'));
+        if (v.needExplanation) item('explain', !!v.explained, t(wordsCount() ? 'tree-do-explain' : 'tree-do-name'));
         stBox.appendChild(todoList);
-        if (v.interpret) stBox.appendChild(h('p', { class: 'tree-status__note', text: t('tree-in-rule') }));
+        if (v.interpret || v.row) stBox.appendChild(h('p', { class: 'tree-status__note', 'data-rule': v.row ? 'row' : 'first', text: v.interpret ? t(v.row ? 'tree-in-rule-row' : 'tree-in-rule', { need: v.need, window: v.window }) : t(v.needExplanation ? 'tree-row-rule' : 'tree-row-rule-why') }));
+        if (v.answerOnly > 0 && aoPractice() && v.clean < v.need) stBox.appendChild(h('p', { class: 'tree-status__note', 'data-rule': 'answer', text: t('tree-do-answer') }));   // step C1, item 1
+        var rowWords = rowWaitWords(n.id);
+        if (rowWords) stBox.appendChild(h('p', { class: 'tree-status__note', id: 'tree-row-wait', text: rowWords }));   // every question used (step C1, item 2)
         if (v.status === 'working') stBox.appendChild(h('p', { class: 'tree-status__kind', text: t('tree-note-working') }));   // a kind word after a slip or a hint
         // the varied note names the mixed set only for the skills it draws from (steps-config which.mixedSkills)
         var mixedHere = !!(WMC && (WMC.mixedSkills || []).indexOf(n.id) >= 0);
@@ -16275,7 +16433,7 @@
       // right after a passed unlock check its box above already carries "Practice this skill" (one button, not two)
       var unlPassed = !!(tree.unlock && tree.unlock.id === n.id && tree.unlock.finished && tree.unlock.result && tree.unlock.result.passed);
       var mainBtn = null;
-      if (!unlPassed && (v.status === 'open' || v.status === 'working' || v.status === 'refresh' || v.unlocked && v.status === 'locked')) {
+      if (!unlPassed && !rowWaits(n.id) && (v.status === 'open' || v.status === 'working' || v.status === 'refresh' || v.unlocked && v.status === 'locked')) {
         mainBtn = h('button', { type: 'button', class: 'btn btn--primary tree-practice', onclick: function () { practiceSkill(n.id); } }, t('tree-practice'));
         if (!head) stBox.appendChild(mainBtn);
       } else if (head && unlockReady() && v.status === 'locked' && !v.unlocked && unlockOffered(n.id) && !(tree.unlock && tree.unlock.id === n.id)) mainBtn = unlockOfferBtn(n.id);
@@ -16356,7 +16514,9 @@
   function tutorDetails(n, v) {
     var dl = h('dl'), row = function (k, val) { dl.appendChild(h('dt', { text: k })); dl.appendChild(h('dd', { text: val })); };
     var help = Object.keys(v.help).map(function (k) { return (HELP_NAMES[k] || k) + ' × ' + v.help[k]; });
-    row(v.interpret ? 'Right on the first pick, with their words' : 'Solved with no help', v.clean + ' of ' + v.need + (v.needExplanation ? (v.explained ? ', step explained' : ', no step explained yet (after a solve, the student says in their own words why one step works)') : ''));
+    row(v.interpret ? 'Right on the first pick, with their words' : 'Solved with no help', v.clean + ' of ' + v.need + (v.needExplanation ? (v.explained ? ', step explained' : !wordsCount() ? ', no step named yet (after a solve, under “Which skills did you use?”, the student names the skill of one step on the tree)' : ', no step explained yet (after a solve, the student says in their own words why one step works)') : ''));
+    if (v.row) row('How it counts', v.need + ' right first tries in the last ' + v.window + (v.interpret ? '' : ', the word and its reason together') + ': a guess can answer these questions');
+    if (v.answerOnly) row('Answer alone, no steps shown', v.answerOnly + (aoPractice() ? ' (practice until a step is shown)' : ' (counted)'));
     row('Solved with help', String(v.helped));
     row('Help used', help.length ? help.join(', ') : 'none');
     row('Lines flagged', String(v.flagged));
@@ -17926,7 +18086,7 @@
   }
   function coreCat() {
     if (tree.cat) return tree.cat;
-    if (MAP && MAP.length && PG) tree.cat = PG.catalog(MAP, D.problems, D.typedSkillIds || []);
+    if (MAP && MAP.length && PG) tree.cat = PG.catalog(MAP, D.problems, D.typedSkillIds || [], progOpts());
     return tree.cat;
   }
   function skillOrderOf(id) { var cat = coreCat(); return cat && PG && PG.skillOrder ? PG.skillOrder(cat, id, coreById()) : []; }
@@ -17956,9 +18116,12 @@
     var W = walkList();
     if (!W) return null;
     var skip = opts && opts.keepUnfinished ? (function () { var s = {}; s[state.problemId] = true; return s; }()) : walkSkip();
-    var at = W.ids.indexOf(state.problemId), n = W.ids.length;
-    for (var k = 1; k <= n; k++) { var q = W.ids[(at + k + n) % n]; if (!skip[q]) return q; }
-    return null;
+    var at = W.ids.indexOf(state.problemId), n = W.ids.length, k, list = [], G = W.kind === 'skill' ? rowOf(W.skill) : null;
+    if (G && !(opts && opts.keepUnfinished)) G.tried.forEach(function (id) { skip[id] = true; });   // its first try is in (step C1): never served for the skill again
+    for (k = 1; k <= n; k++) { var q = W.ids[(at + k + n) % n]; if (!skip[q]) list.push(q); }
+    if (W.kind === 'skill' && list.length && recReady()) list = workedFirst(PG.view(tree.cat, tree.prog, W.skill, today()) || {}, list);
+    if (!list.length && G) list = G.back.filter(function (id) { return id !== state.problemId && W.ids.indexOf(id) >= 0; });   // ... but a missed one that may come back
+    return list[0] || null;
   }
   // open problem n of a list and make the list the walk (the clean place for K23's ?skill= / ?set= / &from=)
   function openList(ids, n, opts) {

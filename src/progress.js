@@ -273,7 +273,7 @@
     var out = { need: W.need, n: r.row ? W.need : Math.min(W.need, rowNow(W, r).right), met: !!r.row, tries: firsts.length, total: c.count, left: left.length, tried: firsts.map(function (x) { return x.key; }), back: [], wait: null, over: false };
     if (left.length || r.done || r.row) return out;
     firsts.forEach(function (x, i) {
-      if (x.ok || seen[x.key] || firsts.some(function (y, j) { return j !== i && y.key === x.key; }) || cameBack(r) >= C.most) return;
+      if (x.ok || !has(c.problems, x.key) || seen[x.key] || firsts.some(function (y, j) { return j !== i && y.key === x.key; }) || cameBack(r) >= C.most) return;
       var more = C.after - othersSince(state, x);
       if (more <= 0) out.back.push(x.key);
       else if (out.wait === null || more < out.wait) out.wait = more;

@@ -1248,7 +1248,7 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .nm-row__col { min-width: 0; display: flex; flex-direction: column; gap: .15rem; }
 .nm-row__col p { margin: 0; overflow-wrap: anywhere; }
 .nm-row__pick { font-size: var(--t-xs); color: var(--ink-2); }
-.nm-lit { margin: 0; font-weight: 600; }
+.nm-lit, .nm-finished { margin: 0; font-weight: 600; }
 .tree-node__named { display: block; font-size: var(--t-xs); font-weight: 700; color: var(--ok); }
 .tree-node--named { box-shadow: inset 0 0 0 2px var(--ok); }
 .tree-named { margin: .4rem 0; font-weight: 700; color: var(--ok); }
@@ -17842,6 +17842,7 @@ html { scrollbar-gutter: stable; }
     // step Q1: "Next problem" left a kind of problem that is not open yet for the skill the path has next: one line under the
     // problem says so; pk-went-on: the same after the last problem of a skill
     'pk-went': 'Problems like that one open later on your path. Next up: {skill}.', 'pk-went-on': 'Next up: {skill}.',
+    'pk-back': 'You saw this question before, and now it’s back. A right first try counts this time.',
     // the Practice / Skill tree tabs and the skill tree (T1); skill names and descriptions stay English until T6
     'aria-views': 'Sections', 'view-practice': 'Practice', 'view-tree': 'Skill tree',
     'tree-title': 'Your skill tree',
@@ -17864,6 +17865,12 @@ html { scrollbar-gutter: stable; }
     'tree-todo': 'To finish this skill:',
     'tree-do-own': 'Solve {need} on your own: {n} of {need}', 'tree-do-varied': 'Solve one a new way', 'tree-do-varied-n': 'Solve {n} a new way',
     'tree-do-spaced': 'Solve one later in this visit', 'tree-do-spaced-n': 'Solve {n} later in this visit', 'tree-do-explain': 'Explain one step in your own words', 'tree-do-met': 'done',
+    // step C1: naming a step is what counts; one solve a guess can't give; the answer alone; the skills with first tries
+    'tree-do-name': 'After a solve, name the skill you used in one step', 'tree-do-worked': 'Solve one that has no choices to pick from',
+    'tree-do-answer': 'An answer alone is practice. Show one step, and a solve can count here.',
+    'tree-row-count': 'Get {need} in a row right on the first try: {n} of {need}',
+    'tree-row-rule': 'A pick can be a lucky guess, so only a right first try counts.',
+    'tree-row-rule-why': 'A word can be a lucky guess. So your first word and your first reason both need to fit.',
     'tree-progress-key': 'A new way: from the mixed set, or with a different first move than the problem before. Later: after {others} problems of other skills.',
     'tree-progress-key-move': 'A new way: with a different first move than the problem before. Later: after {others} problems of other skills.',
     'tree-need-varied': 'One more solve from the mixed set, or starting with a different first move, finishes this.',
@@ -17888,6 +17895,9 @@ html { scrollbar-gutter: stable; }
     'strip-help': '{skill}: solved with help, and that’s how you learn. Solve one on your own to count it toward done.',
     'strip-warm': '{skill}: a good warm-up. This one does not count for the skill yet.',
     'strip-guess': '{skill}: right on a later try, and that’s good practice. Only a right first try counts toward done here.',
+    // step C1: the answer alone is practice; a skill a guess can answer counts first tries (its own count on the card)
+    'strip-answer': '{skill}: the answer alone, and that’s practice. Show one step to count it toward done.',
+    'strip-row': '{skill}: {n} of {need} right on the first try.',
     'strip-done': '{skill}: done.', 'strip-soon': '{skill}: solved on your own.',
     'strip-go': 'Open it on your tree', 'strip-go-aria': 'Open “{skill}” on your tree',
     // step Q2: the one closed box under a finished problem's Next, and its line when explaining is all a skill still needs
@@ -18185,10 +18195,11 @@ html { scrollbar-gutter: stable; }
     'ab-formula-key-tip': 'When factoring is hard, the quadratic formula works on every quadratic.',
     'game-xp': '+{n} XP in all.', 'game-xp-with-check': '+{n} XP in all, with +{a} for checking your work.',
     'lg-aria': 'XP from this problem', 'lg-check': 'Checking your work', 'lg-solve-alone': 'Solved on your own', 'lg-solve-help': 'Solved with help', 'lg-solve-given': 'Solved with line 1 done for you',
-    'lg-solve-answer': 'The answer alone', 'lg-skill': 'Skill finished', 'lg-quest': 'Today’s quest', 'lg-launch': 'Mission launch', 'lg-total': 'Total',
+    'lg-solve-answer': 'The answer alone', 'lg-skill': 'Skill finished', 'lg-quest': 'Today’s quest', 'lg-launch': 'Mission launch', 'lg-named': 'Naming the skills', 'lg-total': 'Total',
     'band-own': '{n} of {need} for this skill', 'band-why-given': 'Line 1 was done for you, so this one is practice. The next ones can count.',
     'band-why-help': 'You used help, so this one is practice. The next ones can count.', 'band-why-guess': 'You got it on a later try, so this one is practice. The next ones can count.',
     'band-why-warm': 'Good warm-up. This one does not count for the skill yet.',
+    'band-why-answer': 'This one is practice for now. Write a step, then your answer, and it can count.',
     'ss-save-title': 'Save your progress',
     'game-ability': 'New tool for your toolbox: {name}.',
     'game-quest': 'Today’s quest is done.',
@@ -18261,7 +18272,7 @@ html { scrollbar-gutter: stable; }
     'tx-lit-goal': 'Your goal: {skill}. Its route is lit, step by step.',
     'tx-lit-clear': 'Clear the highlight',
     'tx-role-selected': 'Picked', 'tx-role-need': 'Needed first', 'tx-role-opens': 'Opens up', 'tx-role-step': 'Step {n}', 'tx-role-goal': 'Goal',
-    'tx-own': '{n} of {need} on your own',
+    'tx-own': '{n} of {need} on your own', 'tx-own-row': '{n} of {need} right on the first try', 'tx-left-name': 'name one step', 'tx-left-worked': 'one with no choices',
     // a card whose count is met but whose skill is not done names what is left (proposal 1.1)
     'tx-left-explain': 'explain one step', 'tx-left-varied': 'one solved a new way', 'tx-left-spaced': 'one more later in this visit', 'tx-left-aria': 'Still to do: {list}.',
     'tx-needs': 'Needs:',
@@ -18935,6 +18946,9 @@ html { scrollbar-gutter: stable; }
     'core-ex-sequences': 'arithmetic and geometric patterns', 'core-ex-quadratics': 'x², factor and solve, the quadratic formula, parabolas',
     'core-ex-statistics': 'mean, median, box plots, scatter plots', 'core-ex-word': 'stories: write the equation, then solve it', 'core-set-title': 'Problems from your teacher', 'core-set-line': 'Problem {n} of {total} from your teacher · {skill}', 'core-set-line-noskill': 'Problem {n} of {total} from your teacher',
     'next-end-skill': 'You did every problem in this skill today.',
+    'row-wait': 'You tried every question for this skill. One can come back after {n} more problems.',
+    'row-wait-1': 'You tried every question for this skill. One can come back after one more problem.',
+    'row-over': 'You tried every question for this skill today. They will be here again on another day.',
     'ladder-core': 'Hint {n} of {max}', 'ladder-core-0': 'No hints yet', 'door-region': 'Hint', 'ladder-core-pic': 'Picture, then hint {n} of {max}',
     'door-move': 'The next move is: {move}.', 'door-look-part': 'In line {n}, look at {part}.',
     'door-end': 'Still stuck? Show your teacher line {n}, or try a different problem.',
@@ -19357,6 +19371,8 @@ html { scrollbar-gutter: stable; }
     // nm-what-combine-terms names the student's own terms ({terms}: "3x and 5x", joined with nm-and) when the engine reads them
     'nm-open-title': 'Which skills did you use?',
     'nm-open-note': 'Name each step on your skill tree, then the whole problem.',
+    'nm-open-need': 'Name the skill you used in one step. One match is all this skill still needs.',
+    'nm-step-done': 'You named a step. That part of “{skill}” is done.', 'nm-step-next': 'Name a step on another problem to finish “{skill}”.',
     'nm-open-again': 'You named the skills of this problem before. Naming these lines is just for practice.',
     'nm-open-btn': 'Name the skills',
     'nm-resume-btn': 'Keep naming',
@@ -19558,6 +19574,7 @@ html { scrollbar-gutter: stable; }
     'in-line': 'the choice in line {n}',
     'tree-in-count': 'Pick right on the first try, then write the meaning in your own words: {n} of {need}',
     'tree-in-rule': 'A choice can be a lucky guess, so only a first pick that is right counts, with the meaning in your own words.',
+    'tree-in-rule-row': 'A choice can be a lucky guess. So {need} of your last {window} first picks need to be right.',
     'mt-input-output-swap': 'the input and the output',
     'mt-non-viable-answer': 'values the story allows',
     'mt-intercept-axis-swap': 'the x-intercept and the y-intercept',
@@ -19691,6 +19708,7 @@ html { scrollbar-gutter: stable; }
     'pk-waiting': 'Más problemas de aquí se abren cuando terminas habilidades en tu árbol.',
     'pk-waiting-none': 'Estos problemas se abren cuando terminas habilidades en tu árbol.',
     'pk-went': 'Los problemas como ese se abren más adelante en tu camino. Ahora sigue: {skill}.', 'pk-went-on': 'Ahora sigue: {skill}.',
+    'pk-back': 'Ya viste esta pregunta, y ahora vuelve. Esta vez, acertar al primer intento cuenta.',
     'aria-views': 'Secciones', 'view-practice': 'Práctica', 'view-tree': 'Árbol de habilidades',
     'tree-title': 'Tu árbol de habilidades',
     'tree-intro': 'Cada región del mapa es una parte de Álgebra 1. Abre una región y avanza habilidad por habilidad, de arriba hacia abajo.',
@@ -19708,6 +19726,11 @@ html { scrollbar-gutter: stable; }
     'tree-todo': 'Para terminar esta habilidad:',
     'tree-do-own': 'Resuelve {need} por tu cuenta: {n} de {need}', 'tree-do-varied': 'Resuelve uno de otra manera', 'tree-do-varied-n': 'Resuelve {n} de otra manera',
     'tree-do-spaced': 'Más tarde en esta visita, resuelve uno', 'tree-do-spaced-n': 'Más tarde en esta visita, resuelve {n}', 'tree-do-explain': 'Explica un paso con tus propias palabras', 'tree-do-met': 'hecho',
+    'tree-do-name': 'Después de resolver, nombra la habilidad que usaste en un paso', 'tree-do-worked': 'Resuelve uno sin opciones para elegir',
+    'tree-do-answer': 'La respuesta sola es práctica. Muestra un paso, y lo que resuelves puede contar aquí.',
+    'tree-row-count': 'Logra {need} seguidos bien al primer intento: {n} de {need}',
+    'tree-row-rule': 'Una elección puede salir bien por suerte, así que solo cuenta acertar al primer intento.',
+    'tree-row-rule-why': 'Una palabra puede salir bien por suerte. Por eso, tu primera palabra y tu primera razón tienen que ser las correctas.',
     'tree-progress-key': 'De otra manera: del grupo mixto, o con un primer movimiento distinto al del problema anterior. Más tarde: después de {others} problemas de otras habilidades.',
     'tree-progress-key-move': 'De otra manera: con un primer movimiento distinto al del problema anterior. Más tarde: después de {others} problemas de otras habilidades.',
     'tree-need-varied': 'Resuelve uno más del grupo mixto, o uno que empiece con un primer movimiento distinto, y queda terminada.',
@@ -19732,6 +19755,8 @@ html { scrollbar-gutter: stable; }
     'strip-help': '{skill}: resuelto con ayuda, y así se aprende. Resuelve uno por tu cuenta para que cuente para «hecha».',
     'strip-warm': '{skill}: un buen calentamiento. Este todavía no cuenta para la habilidad.',
     'strip-guess': '{skill}: bien en otro intento, y eso es buena práctica. Aquí solo cuenta para «hecha» si sale bien al primer intento.',
+    'strip-answer': '{skill}: solo la respuesta, y eso es práctica. Muestra un paso para que cuente para «hecha».',
+    'strip-row': '{skill}: {n} de {need} bien al primer intento.',
     'strip-done': '{skill}: hecha.', 'strip-soon': '{skill}: resuelto por tu cuenta.',
     'strip-go': 'Ábrela en tu árbol', 'strip-go-aria': 'Abrir «{skill}» en tu árbol',
     'more-fold': 'Más sobre este problema', 'more-need': 'Una cosa más para terminar esta habilidad.', 'next-win': 'Siguiente problema',
@@ -20007,10 +20032,11 @@ html { scrollbar-gutter: stable; }
     'ab-formula-key-tip': 'Cuando factorizar es difícil, la fórmula cuadrática funciona con toda cuadrática.',
     'game-xp': '+{n} XP en total.', 'game-xp-with-check': '+{n} XP en total, con +{a} por revisar tu trabajo.',
     'lg-aria': 'XP de este problema', 'lg-check': 'Revisar tu trabajo', 'lg-solve-alone': 'Resuelto por tu cuenta', 'lg-solve-help': 'Resuelto con ayuda', 'lg-solve-given': 'Resuelto con la línea 1 ya hecha',
-    'lg-solve-answer': 'Solo la respuesta', 'lg-skill': 'Habilidad terminada', 'lg-quest': 'El reto de hoy', 'lg-launch': 'Lanzamiento de misión', 'lg-total': 'Total',
+    'lg-solve-answer': 'Solo la respuesta', 'lg-skill': 'Habilidad terminada', 'lg-quest': 'El reto de hoy', 'lg-launch': 'Lanzamiento de misión', 'lg-named': 'Nombrar las habilidades', 'lg-total': 'Total',
     'band-own': '{n} de {need} para esta habilidad', 'band-why-given': 'La línea 1 ya estaba hecha, así que este es de práctica. Los siguientes pueden contar.',
     'band-why-help': 'Usaste ayuda, así que este es de práctica. Los siguientes pueden contar.', 'band-why-guess': 'Lo lograste en otro intento, así que este es de práctica. Los siguientes pueden contar.',
     'band-why-warm': 'Buen calentamiento. Este todavía no cuenta para la habilidad.',
+    'band-why-answer': 'Por ahora, este es de práctica. Escribe un paso y luego tu respuesta, y puede contar.',
     'ss-save-title': 'Guarda tu progreso',
     'game-ability': 'Nueva herramienta en tu caja: {name}.',
     'game-quest': 'El reto de hoy está terminado.',
@@ -20082,7 +20108,7 @@ html { scrollbar-gutter: stable; }
     'tx-lit-goal': 'Tu meta: {skill}. Su camino está iluminado, paso a paso.',
     'tx-lit-clear': 'Quitar el resaltado',
     'tx-role-selected': 'Elegida', 'tx-role-need': 'Se necesita antes', 'tx-role-opens': 'Abre', 'tx-role-step': 'Paso {n}', 'tx-role-goal': 'Meta',
-    'tx-own': '{n} de {need} por tu cuenta',
+    'tx-own': '{n} de {need} por tu cuenta', 'tx-own-row': '{n} de {need} bien al primer intento', 'tx-left-name': 'nombra un paso', 'tx-left-worked': 'uno sin opciones',
     'tx-left-explain': 'explica un paso', 'tx-left-varied': 'uno resuelto de otra manera', 'tx-left-spaced': 'uno más, más tarde en esta visita', 'tx-left-aria': 'Falta: {list}.',
     'tx-needs': 'Necesita:',
     'tx-regions': 'Regiones', 'tx-back-map': 'Mapa del mundo', 'tx-prev': 'Antes: {name}', 'tx-next': 'Siguiente: {name}',
@@ -20727,6 +20753,9 @@ html { scrollbar-gutter: stable; }
     'core-ex-sequences': 'patrones aritméticos y geométricos', 'core-ex-quadratics': 'x², factorizar y resolver, la fórmula cuadrática, parábolas',
     'core-ex-statistics': 'media, mediana, diagramas de caja, diagramas de dispersión', 'core-ex-word': 'problemas verbales: escribe la ecuación y luego resuélvela', 'core-set-title': 'Problemas de tu maestra o maestro', 'core-set-line': 'Problema {n} de {total} de tu maestra o maestro · {skill}', 'core-set-line-noskill': 'Problema {n} de {total} de tu maestra o maestro',
     'next-end-skill': 'Hoy hiciste todos los problemas de esta destreza.',
+    'row-wait': 'Ya probaste todas las preguntas de esta habilidad. Una puede volver después de {n} problemas más.',
+    'row-wait-1': 'Ya probaste todas las preguntas de esta habilidad. Una puede volver después de un problema más.',
+    'row-over': 'Hoy ya probaste todas las preguntas de esta habilidad. Otro día estarán aquí de nuevo.',
     'ladder-core': 'Pista {n} de {max}', 'ladder-core-0': 'Todavía sin pistas', 'door-region': 'Pista', 'ladder-core-pic': 'Dibujo, luego pista {n} de {max}',
     'door-move': 'El siguiente paso es: {move}.', 'door-look-part': 'En la línea {n}, mira {part}.',
     'door-end': '¿Sigues sin poder? Muéstrale la línea {n} a tu maestra o maestro, o intenta otro problema.',
@@ -20896,6 +20925,7 @@ html { scrollbar-gutter: stable; }
     'in-line': 'la opción de la línea {n}',
     'tree-in-count': 'Elige bien a la primera y escribe el significado con tus palabras: {n} de {need}',
     'tree-in-rule': 'Una opción puede salir bien por suerte, así que solo cuenta una primera elección correcta, con el significado en tus palabras.',
+    'tree-in-rule-row': 'Una opción puede salir bien por suerte. Por eso, {need} de tus últimas {window} primeras elecciones tienen que ser correctas.',
     'mt-input-output-swap': 'la entrada y la salida',
     'mt-non-viable-answer': 'los valores que pueden pasar en la historia',
     'mt-intercept-axis-swap': 'los interceptos en x y en y',
@@ -21247,6 +21277,8 @@ html { scrollbar-gutter: stable; }
     'nm-what-interpret': 'decir qué significa en la historia',
     'nm-open-title': '¿Qué habilidades usaste?',
     'nm-open-note': 'Nombra cada paso en tu árbol de habilidades y luego todo el problema.',
+    'nm-open-need': 'Nombra la habilidad que usaste en un paso. Acertar una es lo único que falta para esta habilidad.',
+    'nm-step-done': 'Nombraste un paso. Esa parte de «{skill}» está hecha.', 'nm-step-next': 'Nombra un paso en otro problema para terminar «{skill}».',
     'nm-open-again': 'Ya nombraste las habilidades de este problema. Nombrar estas líneas es solo para practicar.',
     'nm-open-btn': 'Nombrar las habilidades',
     'nm-resume-btn': 'Seguir nombrando',
