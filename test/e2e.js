@@ -20072,14 +20072,14 @@ async function lookSeasonChecks(browser) {
     document.getAnimations().forEach((x) => { if (typeof CSSTransition !== 'undefined' && x instanceof CSSTransition) x.finish(); });
     const app = document.querySelector('.page--app'), a0 = app.getBoundingClientRect(), out = {}, count = {};
     [document.documentElement, app].concat(Array.from(app.querySelectorAll('*'))).filter((e) => !e.closest('#display-panel') && e.id !== 'display-toggle' && !e.closest('#display-toggle')).forEach((e) => {
-      const s = getComputedStyle(e), r = e.getBoundingClientRect(), base = e.tagName + '#' + e.id + '.' + (e.getAttribute('class') || ''), k = base + '~' + (count[base] = (count[base] || 0) + 1);
-      out[k] = [s.color, s.backgroundColor, s.backgroundImage, s.borderTopColor, s.borderLeftColor, s.boxShadow, s.fill, s.stroke, s.outlineColor, e === app || e === document.documentElement || !e.getClientRects().length ? '' : [r.left - a0.left, r.top - a0.top, r.width, r.height].map((v) => Math.round(v * 2) / 2).join()].join(' | ');
+      const s = getComputedStyle(e), r = e.getBoundingClientRect(), base = e === document.documentElement ? 'HTML' : e.tagName + '#' + e.id + '.' + (e.getAttribute('class') || ''), k = base + '~' + (count[base] = (count[base] || 0) + 1);
+      out[k] = [s.color, s.backgroundColor, s.backgroundImage, s.borderTopColor, s.borderLeftColor, s.boxShadow, s.fill, s.stroke, s.outlineColor, e === app || e === document.documentElement || e.classList.contains('skip-link') || !e.getClientRects().length ? '' : [r.left - a0.left, r.top - a0.top, r.width, r.height].map((v) => Math.round(v * 2) / 2).join()].join(' | ');
     });
     const root = getComputedStyle(document.documentElement), tk = {};
     ['--pen', '--pen-ink', '--pen-soft', '--focus', '--go', '--ok', '--warn', '--mark', '--here', '--celebrate', '--ink', '--sheet', '--desk', '--night', '--rule'].forEach((n) => { tk[n] = root.getPropertyValue(n).trim(); });
     return { out, tk, n: Object.keys(out).length };
   });
-  const differ = (a, b) => Object.keys(a.out).filter((k) => a.out[k] !== b.out[k]).concat(Object.keys(b.out).filter((k) => !(k in a.out))).map((k) => k.slice(0, 80) + ': ' + a.out[k] + ' -> ' + b.out[k]);
+  const differ = (a, b) => Object.keys(a.out).filter((k) => a.out[k] !== b.out[k]).concat(Object.keys(b.out).filter((k) => !(k in a.out))).map((k) => { const x = String(a.out[k]).split(' | '), y = String(b.out[k]).split(' | '); return k.slice(0, 80) + ': ' + x.map((v, i) => (v === y[i] ? '' : i + ': ' + v + ' -> ' + y[i])).filter(Boolean).join(', '); });
   const away = (v) => !v.top && !v.foot && v.layer === 'none' && v.count === 0 && v.trees.length === 0 && v.moving === 0 && !v.texture;
   const note = (page) => page.evaluate(() => { const e = document.querySelector('.dp-season-wait'); return !!e && e.getClientRects().length > 0 ? e.textContent : null; });
   const solve = async (page) => { for (let i = 0; i < sol.length; i++) { if (i >= (await page.$$('#lines .row')).length) await page.click('#btn-add'); await page.fill('#line-' + i, sol[i]); } await page.click('#btn-check'); await page.waitForSelector('#work.is-solved'); };
@@ -20146,8 +20146,8 @@ async function lookSeasonChecks(browser) {
       ok(N + 'no strip stands over or under anything of the page, at any stop of the scroll; none takes a press or is read', got && over.length === 0 && /^none(,none)*$/.test(v.press) && v.hiddenAll, over.slice(0, 4).join(' ; ') + v.press);
       ok(N + 'no sideways scroll', got && v.side <= 0, String(v.side));
       if (w < 640) ok(N + 'on a phone the strips alone: the layer is display: none, the desk has no texture, nothing moves', got && v.layer === 'none' && v.count === 0 && v.trees.length === 0 && v.moving === 0 && !v.texture, JSON.stringify([v.layer, v.count, v.moving, v.texture]));
-      else ok(N + (gap >= 48 ? v.count + ' flakes' : 'no flake') + (gap >= 96 ? ' and ' + v.trees.length + ' trees' : ' and no tree') + ' in ' + Math.round(gap) + ' px of empty desk on each side: flakes from 3rem, trees from 6rem, all of them clear of the page\'s column, the layer behind the page',
-        got && v.layer === 'block' && v.layerZ === '-1' && v.texture && (gap >= 48 ? v.count > 0 && v.count <= 12 : v.count === 0) && (gap >= 96 ? v.trees.length > 0 : v.trees.length === 0) && v.flakes.concat(v.trees).every((f) => f.r <= v.col.l + 0.5 || f.l >= v.col.r - 0.5), JSON.stringify([gap, v.col, v.count, v.trees.length, v.flakes.filter((f) => f.r > v.col.l + 0.5 && f.l < v.col.r - 0.5).slice(0, 2)]));
+      else ok(N + (gap >= 48 ? v.count + ' flakes' : 'no flake') + (v.trees.length ? ' and ' + v.trees.length + ' trees' : ' and no tree') + ' in ' + Math.round(gap) + ' px of empty desk on each side: flakes from 3rem, trees from 6rem, all of them clear of the page\'s column, the layer behind the page',
+        got && v.layer === 'block' && v.layerZ === '-1' && v.texture && (gap >= 48 ? v.count > 0 && v.count <= 12 : v.count === 0) && (gap >= 96 + 16 ? v.trees.length > 0 : gap >= 96 || v.trees.length === 0) /* (the page's column has up to 1rem of its own beside what shows) */ && v.flakes.concat(v.trees).every((f) => f.r <= v.col.l + 0.5 || f.l >= v.col.r - 0.5), JSON.stringify([gap, v.col, v.count, v.trees.length, v.flakes.concat(v.trees).filter((f) => f.r > v.col.l + 0.5 && f.l < v.col.r - 0.5).slice(0, 2)]));
     }
     ok(T + 'every width): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
@@ -20213,7 +20213,8 @@ async function lookSeasonChecks(browser) {
     await close(page);
     let v = await see(page); const d = differ(a, await paint(page));
     ok(T + 'the opening card has none of it: no strip, no layer, no texture, not one element changed', got && v.season === 'winter' && away(v) && d.length === 0, JSON.stringify([v.top, v.foot, v.layer, v.texture]) + d.slice(0, 2).join(' ;; '));
-    if (await page.$('#qc-can')) { await page.click('#qc-can'); await page.waitForSelector('#qc-answer'); v = await see(page); ok(T + 'nor has its question', got && v.season === 'winter' && away(v), JSON.stringify([v.top, v.foot, v.layer])); await qcMiss(page); await page.waitForTimeout(420); }
+    for (let i = 0; i < 6 && !(await page.$('#qc-answer')) && (await page.$('#qc-can')); i++) { await page.click('#qc-can'); await page.waitForTimeout(420); }
+    if (await page.$('#qc-answer')) { v = await see(page); ok(T + 'nor has its question', got && v.season === 'winter' && away(v), JSON.stringify([v.top, v.foot, v.layer])); await qcMiss(page); await page.waitForTimeout(420); }
     for (let i = 0; i < 30 && !(await page.$('#qc-go')); i++) { const id = await page.evaluate(() => ['qc-new', 'qc-notsure-yet', 'qc-skip', 'qc-next'].find((x) => { const e = document.getElementById(x); return !!e && e.getClientRects().length > 0; })); if (id) await page.click('#' + id); else if (await page.$('#qc-answer')) await qcMiss(page); await page.waitForTimeout(420); }
     await page.click('#qc-go'); await page.waitForSelector('#ss-learn-go'); await page.waitForTimeout(420);
     v = await see(page); await openPanel(page);

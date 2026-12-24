@@ -38978,8 +38978,8 @@ StepCheckBoot.add("look-config.js", (function () {
       foot: [['l', 0.5, 1.5, 1], ['l', 1.9, 1.1, 1], ['l', 3.4, 1.85, 1], ['l', 4.5, 2.4, 0], ['l', 6.2, 1.75, 0], ['l', 7.6, 1.5, 1],
         ['m', 41, 0.95, 1], ['m', 42.2, 1.25, 1], ['m', 60, 1.05, 1],
         ['r', 9, 1.1, 1], ['r', 7.6, 1.6, 1], ['r', 6.2, 2, 0], ['r', 4.3, 2.5, 0], ['r', 2.8, 1.65, 0], ['r', 1.7, 1.35, 1], ['r', 0.3, 1.75, 1]],
-      side: [['l', 4, 4.5, 1, 6], ['l', 0.6, 7, 0, 6], ['l', 10.4, 3.5, 1, 12], ['l', 7.2, 5, 0, 12],
-        ['r', 0.3, 4, 1, 6], ['r', 1.5, 6, 0, 6], ['r', 9.6, 4.25, 1, 12], ['r', 6.3, 7.5, 0, 12]],
+      side: [['l', 3, 4.2, 1, 6], ['l', 0.6, 7, 0, 6], ['l', 9.4, 3.5, 1, 12], ['l', 7.2, 5, 0, 12],
+        ['r', 0.3, 4, 1, 6], ['r', 1.5, 6, 0, 6], ['r', 8.9, 4.25, 1, 12], ['r', 6.3, 7.5, 0, 12]],
       flakes: [['l', 0.12, 0.8, 1.15, 0.05], ['l', 0.78, 0.55, 1.5, 0.3], ['l', 0.42, 1, 1, 0.52], ['l', 0.95, 0.65, 1.3, 0.7], ['l', 0.25, 0.5, 1.7, 0.86],
         ['r', 0.7, 0.9, 1.05, 0.14], ['r', 0.2, 0.55, 1.6, 0.36], ['r', 0.9, 0.7, 1.35, 0.58], ['r', 0.48, 0.5, 1.75, 0.72], ['r', 0.05, 1, 1.2, 0.93]]
     },
@@ -39517,9 +39517,10 @@ StepCheckBoot.add("app.js", (function () {
   function coreOn() { return CORE_CFG.on; }
   var CORE_IDS = ['tree', 'game', 'session', 'checkup', 'full-checkup', 'unlock', 'savecode', 'review', 'regents', 'find', 'naming', 'explain',
     'which', 'path', 'explore', 'whats-next', 'see-example', 'sample-on-load', 'warmup', 'rungs-4-5', 'found', 'skill-moment', 'balance-auto',
-    'idle-offers', 'sound', 'accents', 'season', 'ai', 'photo', 'other-ways', 'topic-pills', 'copy-line', 'solve-kind',
+    'idle-offers', 'sound', 'accents', 'ai', 'photo', 'other-ways', 'topic-pills', 'copy-line', 'solve-kind',
     'cardcode', 'save-line', 'learn', 'pacing', 'print-recheck', 'print-skill', 'print-exit', 'print-find', 'link-maker', 'answer-only',
-    'check-work', 'school', 'brief', 'regents-day', 'projector', 'auto-first', 'note-words'];
+    'check-work', 'school', 'brief', 'regents-day', 'projector', 'auto-first', 'note-words',
+    'season'];
   function coreOldKeyOff(id) {
     var L = window.StepCheckLookConfig || {}, PCc = window.StepCheckPicturesConfig || {}, NC = window.StepCheckStepsConfig || {};
     if (id === 'found') return !!(PCc.visuals && PCc.visuals.found && PCc.visuals.found.on === false);
