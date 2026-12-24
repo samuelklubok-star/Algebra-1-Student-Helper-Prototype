@@ -51632,7 +51632,7 @@ StepCheckBoot.add("app.js", (function () {
     renderFeedback();
     var b = $('nm-open'), mf = $('more-fold'), fin = $('skill-block-title');
     if (b && mf) mf.open = MORE.open = true;
-    if (fin && NM && NM.out && NM.out.done.length && !NM.out.seen) { NM.out.seen = true; fin.tabIndex = -1; fin.focus({ preventScroll: true }); fin.scrollIntoView({ block: 'center' }); return; }
+    if (fin && NM && NM.out && NM.out.done.length && !NM.out.seen) { NM.out.seen = true; fin.tabIndex = -1; fin.focus({ preventScroll: true }); if ($('save-line')) saveLineIntoView(); else fin.scrollIntoView({ block: 'center' }); return; }
     if (b) { b.focus(); b.scrollIntoView({ block: 'center' }); }
   }
   function nmCombined(fromText, toText) {

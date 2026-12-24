@@ -15070,7 +15070,7 @@
     var b = $('nm-open'), mf = $('more-fold'), fin = $('skill-block-title');
     if (b && mf) mf.open = MORE.open = true;   // (the button the student pressed is in "More for this problem")
     // step C1: the naming finished a skill, so the first way back lands on "You finished …!" and its save code, once
-    if (fin && NM && NM.out && NM.out.done.length && !NM.out.seen) { NM.out.seen = true; fin.tabIndex = -1; fin.focus({ preventScroll: true }); fin.scrollIntoView({ block: 'center' }); return; }
+    if (fin && NM && NM.out && NM.out.done.length && !NM.out.seen) { NM.out.seen = true; fin.tabIndex = -1; fin.focus({ preventScroll: true }); if ($('save-line')) saveLineIntoView(); else fin.scrollIntoView({ block: 'center' }); return; }
     if (b) { b.focus(); b.scrollIntoView({ block: 'center' }); }
   }
   // the student's own terms when a step put like terms together ("3x and 5x"), read exactly with StepCheck.terms; null

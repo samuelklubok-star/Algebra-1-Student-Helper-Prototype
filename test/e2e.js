@@ -1464,6 +1464,14 @@ async function ownTap(page, id) {
   await page.waitForSelector('#tree-details #nm-use, #tree-details #nm-remove-it');
 }
 async function ownPick(page, id) { await ownTap(page, id); await page.click('#nm-use'); await page.waitForSelector('#tree-name .nm-chip[data-id="' + id + '"]'); }
+// Step C1, item 3: the explanation the done rule asks for is a step named in "Which skills did you use?" (writing in the
+// box counts for nothing). Every step named with this skill, "Check my skills", then back to the work
+async function nameSteps(page, id) {
+  await page.click('#nm-open'); await page.waitForSelector('#nm-bar-title');
+  while (!(await page.$('#nm-check'))) { await ownPick(page, id); await page.click('#nm-next'); }
+  await page.click('#nm-check'); await page.waitForSelector('#nm-results-title');
+  await page.click('#nm-back'); await page.waitForFunction(() => !document.getElementById('view-practice').hidden);
+}
 async function ownChecks(browser) {
   const SK = (id) => SKILL_NAME[id].replace(/\s*\[enrichment\]\s*$/, '');
   // ---- no AI coach: the box, the kind note, the photo option hidden; type, solve, name each step, the whole, check
@@ -1621,12 +1629,13 @@ async function ownChecks(browser) {
     const det = await text(page, '#tree-details');
     ok('own: the skill\'s drawer says "Named it on your own: 1" for this visit', det.includes('Named it on your own: 1'), det.slice(0, 300));
     await page.keyboard.press('Escape');
-    // the tutor view's row for the skill: still no step explained (identifyCountsAsExplained is off by default)
+    // the tutor view's row for the skill. Changed on purpose in step C1 (item 3): a step named as the checker saw it is the
+    // explanation the done rule asks for (progress.identifyCountsAsExplained is on), so the row says it; one solve is still one
     await teacherSwitch(page, '#tree-tutor', true);
     await page.click('#tree-explorer .tree-node[data-id="lin-combine-first"]');
     await page.waitForSelector('#tree-details .tree-tutor-box');
     const tut = await text(page, '#tree-details .tree-tutor-box');
-    ok('own: naming the skills alone doesn\'t finish a skill (the done rule is unchanged: no step explained, not done)', lit.status !== 'done' && lit.status !== 'refresh' && tut.includes('1 of 3, no step explained yet'), lit.status + ' ' + tut.slice(0, 300));
+    ok('own: a step named is the explained step, and with 1 solve of 3 the skill is not finished by it', lit.status !== 'done' && lit.status !== 'refresh' && tut.includes('1 of 3, step explained'), lit.status + ' ' + tut.slice(0, 300));
     await page.keyboard.press('Escape');
     await teacherSwitch(page, '#tree-tutor', false);
     // back to the work: "What you just practiced" names the matched skill; the hand-off card has the naming row
@@ -5345,7 +5354,7 @@ async function usedCreditChecks(browser) {
     let su = await snap(U.page), sa = await snap(A.page);
     ok('used credit (' + lang + '): while naming is offered, nothing on the page differs from credit "all" (every word, label and live region, the teacher card, every skill\'s status, XP, save code, tutor view, the step skill\'s panel)',
       diff(su, sa) === '' && countOf(su.panel) === 0 && !!(await U.page.$('#nm-open')) && Object.keys(su.status).length === 141, diff(su, sa) || su.panel.slice(0, 200));
-    // the step explained in the student's own words while naming waits: still nothing differs
+    // a step written about in the student's own words while naming waits: still nothing differs
     for (const P of [U, A]) { await P.page.fill('#explain-text', lang === 'es' ? 'junté los términos con x' : 'I put the x terms together'); await P.page.click('[data-fk="explain-done"]'); }
     su = await snap(U.page); sa = await snap(A.page);
     ok('used credit (' + lang + '): a step explained while naming waits: still nothing differs', diff(su, sa) === '', diff(su, sa));
@@ -5355,10 +5364,12 @@ async function usedCreditChecks(browser) {
     const pu = await pick(U.page), pa = await pick(A.page);
     ok('used credit (' + lang + '): with the tree as the naming\'s picker, nothing differs (words, labels, statuses)', JSON.stringify(pu) === JSON.stringify(pa), JSON.stringify(pu).slice(0, 300));
     for (const P of [U, A]) { await P.page.click('#nm-back'); await P.page.waitForSelector('#us-show', { state: 'attached' }); await stripFold(P.page); await P.page.click('#us-show'); }
-    // "Show the skills it used": the credit lands with 'used'; 'all' gives the old record
+    // "Show the skills it used": the credit lands with 'used'; 'all' gives the old record. Changed on purpose in step C1
+    // (item 3): the words written before counted as the explanation; a step named on the tree is what counts, and showing
+    // the skills names none, so neither page has an explained step
     const pU = await panel(U.page), pA = await panel(A.page);
     const explained = /step explained(?! yet)/;
-    ok('used credit (' + lang + '): "Show the skills it used" sends the step skill\'s credit: 1 solved on its own, the explanation counted', countOf(pU) === 1 && explained.test(pU), pU.slice(0, 300));
+    ok('used credit (' + lang + '): "Show the skills it used" sends the step skill\'s credit: 1 solved on its own; the words written in the box explained nothing', countOf(pU) === 1 && !explained.test(pU), pU.slice(0, 300));
     ok('used credit (' + lang + '): with credit "all" the step skill gets nothing (the old record)', countOf(pA) === 0 && !explained.test(pA), pA.slice(0, 300));
     if (lang === 'en') {
       await U.page.click('#ho-show');
@@ -5383,6 +5394,7 @@ async function usedCreditChecks(browser) {
     ok('used credit (named): before the naming, the step skill has nothing', countOf(await panel(page)) === 0);
     await usedNameBoth(page);
     ok('used credit (named): after "Check my skills", the step skill counts the solve', countOf(await panel(page)) === 1);
+    ok('used credit (named): and the step named is its explained step (step C1, item 3)', /step explained(?! yet)/.test(await panel(page)), (await panel(page)).slice(0, 300));
     ok('used credit (named): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
@@ -6614,7 +6626,8 @@ async function sessionChecks(browser) {
     };
     const firstOffer = (o, lg) => o.practice === STR[lg]['qc-start'] && o.tree === STR[lg]['qc-start'] && o.practiceNote === fill(lg, 'qc-optional-note', { minutes: QK_MIN }) && o.treeNote === fill(lg, 'qc-optional-note', { minutes: QK_MIN }) &&
       o.title === STR[lg]['qc-title'] && !o.card.includes(STR[lg]['qc-again-text']) && !o.card.includes(STR[lg]['qc-again']) && /btn--ghost/.test(o.practiceCls) && /btn--ghost/.test(o.treeCls);
-    // English: three problems of an open skill solved alone, one step explained in her own words, with two problems of
+    // English: three problems of an open skill solved alone, one step named (step C1, on purpose: it was a sentence written
+    // in the box, which counts for nothing now), with two problems of
     // another skill in between (the done rule wants one solve spaced and one varied): the skill is done. (step Q2, on purpose:
     // the first problem is one line long, and a one-line solve offers no explaining, so the step is explained after the last
     // one, where it is the only thing left and the page opens "More for this problem" by itself)
@@ -6626,7 +6639,7 @@ async function sessionChecks(browser) {
       for (let i = 0; i < order.length; i++) {
         await openBank(page, order[i].id);
         await solveOnPage(page, order[i]);
-        if (i === order.length - 1) { await page.waitForFunction(() => { const d = document.getElementById('more-fold'), e = document.getElementById('explain-text'); return !!d && d.open && !!e && e.checkVisibility(); }); await page.fill('#explain-text', 'I added the two numbers and kept the sign of the bigger one.'); await page.click('[data-fk="explain-done"]'); }
+        if (i === order.length - 1) { await page.waitForFunction(() => { const d = document.getElementById('more-fold'), e = document.getElementById('nm-open'); return !!d && d.open && !!e && e.checkVisibility(); }); await nameSteps(page, SKILL); }
       }
       const stDone = await treeStatus(page, SKILL);
       const o = await offerBoth(page);
@@ -12089,7 +12102,8 @@ async function fixes2026Teachers(browser) {
     ok('12-7: "Also needed for done" names the different first move and the solve after other skills\' problems, with counts',
       rows.some((r) => /^Also needed for done: a solve on their own that starts with a different first move than the problem before, or one from the mixed set: [01] of 1 · a solve on their own after 2 problems of other skills: 0 of 1$/.test(r)), all);
     ok('12-7: "Since the last solve on their own" says the problems tried and the full solutions shown', rows.indexOf('Since the last solve on their own: 0 problems tried, 0 with the full solution shown') >= 0, all);
-    ok('12-7: "Solved with no help" says what explaining a step means', rows.indexOf('Solved with no help: 1 of 3, no step explained yet (after a solve, the student says in their own words why one step works)') >= 0, all);
+    // (step C1, on purpose: the explained step is one named on the tree, and the row says so)
+    ok('12-7: "Solved with no help" says what is still to do and where', rows.indexOf('Solved with no help: 1 of 3, no step named yet (after a solve, under “Which skills did you use?”, the student names the skill of one step on the tree)') >= 0, all);
     ok('12-7: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
@@ -13721,20 +13735,22 @@ async function ariaChecks(browser) {
       await ctx.close();
     }
     // flow 9 (ideas step 9): a link from a teacher and a finished skill, with its save code under "You finished …!". It has
-    // no snapshot, so it is driven on the page as written: the address, the five lines and the explanation are the sheet's
-    // own (its code spans), and the page says the sheet's words in the sheet's order
+    // no snapshot, so it is driven on the page as written: the address and the five lines are the sheet's own (its code
+    // spans), and the page says the sheet's words in the sheet's order. Steps 9.5 and 9.6 changed on purpose in step C1
+    // (item 3): what finishes the skill is a step named on the tree, where it was a sentence written in the box
     {
       const E = STR.en, ENG = require('../src/engine.js');
       const spans = (n) => (rowOf(n).split('|')[2] || '').match(/`[^`]+`/g) || [], code = (n) => spans(n).map((x) => x.slice(1, -1));
-      const query = code('9.1').filter((x) => /^\?p=/.test(x))[0] || '', answers = code('9.2').concat(code('9.3'), code('9.4')), why = code('9.5')[0] || '';
+      const query = code('9.1').filter((x) => /^\?p=/.test(x))[0] || '', answers = code('9.2').concat(code('9.3'), code('9.4'));
       const skill = MAPN.find((s) => s.id === 'found-integer-add-sub').shortName, five = ENG.fillMessage(E['link-intro'], { n: 5 });
       // (step Q2, on purpose: the box "More for this problem" opens by itself with one line where the feedback said "To finish
       // the skill “…”, explain one step below.", and the words in Next's place have the focus)
       const doneW = ENG.fillMessage(E['tree-fb-done'], { skill: skill }), toFinish = E['more-need'];
-      ok('aria, the checklist, flow 9: it gives the address, five lines to type and an explanation, and the page\'s words in the page\'s order',
-        !!query && answers.length === 5 && why.length > 10 && inOrder(rowOf('9.1'), [E['tab-link'], five]) && inOrder(rowOf('9.2'), [E['done-t'], E['cele-alone'], E['next-win']]) &&
-        inOrder(rowOf('9.4'), [E['done-t'], E['link-done'], E['next-win'], toFinish, E['more-fold']]) && inOrder(rowOf('9.5'), [E['explain-label'], E['explain-done'], E['explain-check'], E['explain-saved']]) &&
-        inOrder(rowOf('9.6'), [E['done-t'], doneW, E['lg-aria'], E['lg-total'], E['save-title'], E['save-copy'], E['save-line'], E['link-done']]), JSON.stringify({ query, answers, why }));   // (step R5b: the block, then the words in Next's place)
+      const use1 = ENG.fillMessage(E['nm-use'], { n: 1 }), step1 = [ENG.fillMessage(E['nm-step-of'], { k: 1, n: 1 }), ENG.fillMessage(E['nm-step-first'], { n: 1 })];
+      ok('aria, the checklist, flow 9: it gives the address, five lines to type and the skill to name, and the page\'s words in the page\'s order',
+        !!query && answers.length === 5 && inOrder(rowOf('9.1'), [E['tab-link'], five]) && inOrder(rowOf('9.2'), [E['done-t'], E['cele-alone'], E['next-win']]) &&
+        inOrder(rowOf('9.4'), [E['done-t'], E['link-done'], E['next-win'], toFinish, E['more-fold']]) && inOrder(rowOf('9.5'), [E['nm-open-title'], E['nm-open-btn'], E['branch-foundations'], skill, use1, E['nm-to-whole'], E['nm-check'], E['nm-open-need'], step1[0], step1[1], E['nm-results'], doneW]) && inOrder(rowOf('9.6'), [E['nm-back-work'], E['done-t']]) &&
+        inOrder(rowOf('9.6'), [E['done-t'], doneW, E['lg-aria'], E['lg-total'], E['save-title'], E['save-copy'], E['save-line'], E['link-done']]), JSON.stringify({ query, answers }));   // (step R5b: the block, then the words in Next's place)
       const { page, ctx, errors } = await fresh({ query: query });
       const start = { intro: (await text(page, '#link-intro')).trim(), tab: await page.getAttribute('#tab-link', 'aria-selected') };
       const seen = [];
@@ -13753,12 +13769,24 @@ async function ariaChecks(browser) {
       ok('aria, the checklist, flow 9: followed as written the link opens "' + E['tab-link'] + '" with "' + five + '", each line checks out alone, and the focus lands on "' + E['next-win'] + '" (' + seen.map((x) => x.focus || '-').join(', ') + ')',
         start.intro === five && start.tab === 'true' && seen.length === 5 && seen.every((x) => x.fb.includes(E['done-t']) && x.fb.includes(E['cele-alone'])) && seen.slice(0, 4).every((x) => x.focus === 'next-win'),
         JSON.stringify({ start, seen: seen.map((x) => [x.problem, x.focus, x.fb.slice(0, 90)]) }));
-      const end9 = await page.evaluate(() => { const d = document.getElementById('more-fold'), n = document.getElementById('more-need'), l = document.getElementById('link-done'), e = document.getElementById('explain-text'); return { open: d.open, need: n.hidden ? '' : n.textContent, said: l.getAttribute('aria-describedby'), focus: document.activeElement.id, after: !!(l.compareDocumentPosition(d) & 4), first: !!e && document.getElementById('more-body').firstElementChild.contains(e) }; });
-      ok('aria, the checklist, step 9.4: the last problem says "' + E['link-done'] + '" in place of "' + E['next-win'] + '", with the focus on it, and "' + toFinish + '" is heard with it; "' + E['more-fold'] + '" is open right after it, the explaining first',
+      const end9 = await page.evaluate(() => { const d = document.getElementById('more-fold'), n = document.getElementById('more-need'), l = document.getElementById('link-done'), e = document.getElementById('nm-open'); return { open: d.open, need: n.hidden ? '' : n.textContent, said: l.getAttribute('aria-describedby'), focus: document.activeElement.id, after: !!(l.compareDocumentPosition(d) & 4), first: !!e && document.getElementById('more-body').firstElementChild.contains(e) }; });
+      ok('aria, the checklist, step 9.4: the last problem says "' + E['link-done'] + '" in place of "' + E['next-win'] + '", with the focus on it, and "' + toFinish + '" is heard with it; "' + E['more-fold'] + '" is open right after it, the naming first',
         last.fb.includes(E['link-done']) && !(await page.$('#next-win')) && end9.open && end9.need === toFinish && end9.said === 'more-need' && end9.focus === 'link-done' && end9.after && end9.first, JSON.stringify(end9) + last.fb.slice(0, 300));
-      await page.fill('#explain-text', why);
-      await page.click('[data-fk="explain-done"]');
+      // the sheet's own buttons, by the names it gives them
+      const press = async (sel, name) => { const w = (await page.$eval(sel, (e) => { const c = e.cloneNode(true); c.querySelectorAll('[aria-hidden="true"]').forEach((x) => x.remove()); return c.textContent; })).replace(/\s+/g, ' ').trim(); await page.focus(sel); await page.keyboard.press('Enter'); return name && !w.includes(name) ? sel + ' is "' + w + '"' : ''; };
+      const off9 = [await press('#nm-open', E['nm-open-btn'])];
+      await page.waitForSelector('#nm-bar-title');
+      const step9 = await page.evaluate(() => document.getElementById('nm-bar-title').textContent + '|' + document.activeElement.id);
+      off9.push(await press('#tree-explorer .te-board [data-unit="foundations"]', E['branch-foundations'])); await page.waitForSelector('#tree-explorer .tree-node[data-id="found-integer-add-sub"]');
+      off9.push(await press('#tree-explorer .tree-node[data-id="found-integer-add-sub"]', skill)); await page.waitForSelector('#nm-use');
+      off9.push(await press('#nm-use', use1)); await page.waitForSelector('#nm-next');
+      off9.push(await press('#nm-next', E['nm-to-whole'])); await page.waitForSelector('#nm-check');
+      off9.push(await press('#nm-check', E['nm-check'])); await page.waitForSelector('#nm-results-title');
+      const res9 = await page.evaluate(() => ({ focus: document.activeElement.id, title: document.getElementById('nm-results-title').textContent, fin: (document.querySelector('.nm-finished') || {}).textContent || '' }));
+      off9.push(await press('#nm-back', E['nm-back-work']));
       await page.waitForSelector('#save-line');
+      const land9 = await page.evaluate(() => document.activeElement.id);
+      ok('aria, the checklist, step 9.5: every button has the name the sheet gives it, the step is said, and the end lands on "' + E['nm-results'] + '" with "' + doneW + '"', off9.every((x) => x === '') && step1.every((w) => step9.includes(w)) && /\|nm-bar-title$/.test(step9) && res9.focus === 'nm-results-title' && res9.title === E['nm-results'] && res9.fin.includes(doneW), JSON.stringify([off9, step9, res9]));
       const fin = await page.evaluate(() => {
         const el = document.getElementById('save-line'), sr = el.querySelector('.sr-only'), code = document.getElementById('save-line-code');
         return { fb: document.getElementById('feedback-body').innerText.replace(/\s+/g, ' '), more: document.getElementById('more-body').innerText.replace(/\s+/g, ' '), focus: document.activeElement.dataset.fk || '', sr: sr ? sr.textContent : '', code: code ? code.textContent : '', hidden: code ? !!code.closest('[aria-hidden="true"]') : false,
@@ -13767,9 +13795,9 @@ async function ariaChecks(browser) {
       // (step R5b, on purpose: the finished skill's block follows the band, the save code's box is its last part with
       // "Copy code" as its one control, and the words that stand in for Next come after the block)
       const order = [E['done-t'], doneW, E['lg-total'], E['save-title'], E['save-line'], E['link-done']].map((w) => fin.fb.indexOf(w));
-      ok('aria, the checklist, steps 9.5 and 9.6: "' + E['explain-done'] + '" says "' + E['explain-saved'] + '", and the feedback reads "' + doneW + '", the ledger, the save code spelled once, "' + E['save-line'] + '", then "' + E['link-done'] + '"',
-        fin.more.includes(E['explain-saved']) /* (step Q2: in the box, where the student is) */ && fin.focus === 'explain-done' && order.every((at, k) => at >= 0 && (!k || at > order[k - 1])) && fin.hidden && fin.sr === E['save-title'] + ': ' + spellSave(fin.code) + '.' && fin.controls === 'sb-copy' && errors.length === 0,
-        JSON.stringify({ order, sr: fin.sr, code: fin.code, hidden: fin.hidden, controls: fin.controls, errors }));
+      ok('aria, the checklist, step 9.6: "' + E['nm-back-work'] + '" lands on the finished skill, and the feedback reads "' + doneW + '", the ledger, the save code spelled once, "' + E['save-line'] + '", then "' + E['link-done'] + '"',
+        land9 === 'skill-block-title' && order.every((at, k) => at >= 0 && (!k || at > order[k - 1])) && fin.hidden && fin.sr === E['save-title'] + ': ' + spellSave(fin.code) + '.' && fin.controls === 'sb-copy' && errors.length === 0,
+        JSON.stringify({ land9, order, sr: fin.sr, code: fin.code, hidden: fin.hidden, controls: fin.controls, errors }));
       await ctx.close();
     }
     // step 9.0 (ideas step 9 review): the pacing line is read with "Start today's session"; driven from the sheet's address
@@ -15233,6 +15261,7 @@ async function selfhostChecks(browser) {
 // Step D2 (the grading audit's B.5): no fix earns XP of its own. A flagged line fixed with no help asked, then the
 // problem solved, earns the first check (2) and the solve with no help (10): 12, what a clean solve earns and never more.
 // The XP on the tree, the XP in the save code and the lines under "You solved it" agree, in English and Spanish.
+// Step C1, item 1: the answer alone is practice; a step written after it counts the solve; the problem said again is no step.
 async function guessChecks(browser) {
   const os = require('os');
   const STR = require('../src/strings.js');
@@ -15366,6 +15395,73 @@ async function guessChecks(browser) {
         ok(tag + ': fixed to "2" with no help, the skill finished: "' + total + '", and the tree and the save code show ' + all, c2.shown.includes(aloneLine) && led[led.length - 1] === total && led.includes(T['lg-check'] + ' +' + XP.attempt + ' XP') && x2.hud === all && x2.code === all && lines.every((l) => !FIXW.test(l)),
           JSON.stringify(x2) + ' ' + lines.join(' | ') + ' / ' + led.join(' | '));
         ok(tag + ': no page errors (the typed problem)', errors.length === 0, errors.join(' | '));
+        await ctx.close();
+      }
+    }
+  }
+
+  // ---- step C1, item 1: an answer with no step shown is practice for its skill (progress.answerOnlyCounts false); a step
+  // written after it counts the solve, and pays nothing twice; answers tried, then a line that only says the problem
+  // again, then the answer, is still the answer alone. The switch the other way brings back the counting before the step
+  {
+    const PD = require('../src/problems.js'), ENG = require('../src/engine.js'), say = (lang, key, params) => ENG.fillMessage(STR[lang][key], params);
+    const COUNTS = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckTreeConfig"); let c; Object.defineProperty(window, "StepCheckTreeConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.progress) v.progress.answerOnlyCounts = true; if (prev && prev.set) prev.set(v); else c = v; } }); })();';
+    const lin2 = PD.problems.find((p) => p.id === 'lin-2'), SK = lin2.skills[0];   // Solve 5x − 7 = 3x + 9
+    const typeCheck = async (page, lines) => {
+      const rows = await page.evaluate(() => document.querySelectorAll('#lines .line-input').length);
+      for (let i = 0; i < Math.max(lines.length, rows); i++) {
+        if (!(await page.$('#line-' + i))) await page.press('#line-' + (i - 1), 'Enter');
+        await page.fill('#line-' + i, lines[i] || '');
+      }
+      await page.press('#line-0', 'Control+Enter');
+      await page.waitForFunction(() => document.getElementById('feedback-body').textContent.trim().length > 0);
+      await page.waitForTimeout(300);
+      return page.evaluate(() => ({ why: (document.querySelector('.band-pips--why') || {}).textContent || '', card: (document.querySelector('#tree-strip .tree-strip__line') || {}).textContent || '', band: (document.querySelector('#feedback-body > .solved-band') || {}).innerText || '',
+        need: !document.getElementById('more-need') || document.getElementById('more-need').hidden ? '' : document.getElementById('more-need').textContent, open: !!(document.getElementById('more-fold') || {}).open }));
+    };
+    const tree = async (page) => {
+      await treeOpen(page, SK);
+      const v = await page.evaluate(() => ({ hud: Number(document.getElementById('hud-xp').textContent.replace(/\D/g, '')), box: (document.querySelector('#tree-details .tree-status') || {}).textContent || '' }));
+      await page.click('#view-tab-practice');
+      return v;
+    };
+    const steps = lin2.solution, last = steps[steps.length - 1];
+    for (const [lang, vp] of [['en', { width: 1366, height: 768 }], ['es', { width: 390, height: 844 }]]) {
+      const T = STR[lang], q = lang === 'es' ? '?lang=es' : '', tag = 'answer alone (' + lang + ' ' + vp.width + ')';
+      const has = (s, k, v) => s.includes(say(lang, k, v)), solved = (n) => say(lang, 'tree-do-own', { n, need: 3 });
+      {
+        const { page, ctx, errors } = await newPage(browser, { viewport: vp, query: q });
+        await page.click('.problem-btn[data-id="lin-2"]');
+        const a = await typeCheck(page, [last]);
+        ok(tag + ': the solve is kind and says it is practice for now, and what makes it count', a.why === T['band-why-answer'] && a.band.includes(T['cele-answer-only']) && a.card.includes(T['strip-answer'].split('{skill}')[1]) && a.need === '' && !a.open, JSON.stringify(a));
+        const x1 = await tree(page);
+        ok(tag + ': the skill stands at 0 of 3, and its panel says that a step makes a solve count; the XP is the first check and the answer alone', has(x1.box, 'tree-do-answer') && x1.box.includes(solved(0)) && x1.hud === XP.attempt + XP.solvedWithHelp, JSON.stringify([x1, solved(0)]));
+        const b = await typeCheck(page, steps);
+        const x2 = await tree(page);
+        ok(tag + ': the steps written on the same problem: the solve counts now (1 of 3), and no line about the answer alone', b.why === '' && !b.card.includes(T['strip-answer'].split('{skill}')[1]) && x2.box.includes(solved(1)) && !has(x2.box, 'tree-do-answer'), JSON.stringify([b, x2]));
+        ok(tag + ': and the solve is not paid twice', x2.hud === x1.hud, x1.hud + ' ' + x2.hud);
+        ok(tag + ': no page errors', errors.length === 0, errors.join(' | '));
+        await ctx.close();
+      }
+      {
+        const { page, ctx, errors } = await newPage(browser, { viewport: vp, query: q });
+        await page.click('.problem-btn[data-id="lin-2"]');
+        for (const g of ['x = 100', 'x = 101', 'x = 102', 'x = 103']) await typeCheck(page, [g]);
+        const a = await typeCheck(page, ['3x + 9 = 5x − 7', last]);
+        ok(tag + ': four answers tried, the problem said the other way round, then the answer: still the answer alone', a.why === T['band-why-answer'] && a.band.includes(T['cele-answer-only']) && !a.band.includes(T['game-xp-alone'].split('{n}')[0]), JSON.stringify(a));
+        const x1 = await tree(page);
+        ok(tag + ': and the skill stands at 0 of 3, with the XP of the first check and the answer alone', x1.box.includes(solved(0)) && x1.hud === XP.attempt + XP.solvedWithHelp, JSON.stringify(x1));
+        const b = await typeCheck(page, ['3x + 9 = 5x − 7', steps[0], last]);
+        const x2 = await tree(page);
+        ok(tag + ': one real step written into it, and it counts (1 of 3)', b.why === '' && x2.box.includes(solved(1)), JSON.stringify([b, x2]));
+        ok(tag + ': no page errors (the problem said again)', errors.length === 0, errors.join(' | '));
+        await ctx.close();
+      }
+      {
+        const { page, ctx, errors } = await newPage(browser, { viewport: vp, query: q, init: COUNTS });
+        await page.click('.problem-btn[data-id="lin-2"]');
+        const a = await typeCheck(page, [last]), x = await tree(page);
+        ok(tag + ': with progress.answerOnlyCounts true the answer alone counts as before the step (1 of 3), and no line says otherwise', a.why === '' && x.box.includes(solved(1)) && !has(x.box, 'tree-do-answer') && a.band.includes(T['cele-answer-only']) && errors.length === 0, JSON.stringify([a, x]) + errors.join(' | '));
         await ctx.close();
       }
     }
@@ -19142,7 +19238,8 @@ async function answerOnlyChecks(browser) {
   const card = async (page) => { await page.click('#ho-show'); await page.waitForSelector('#ho-card'); const t = await text(page, '#ho-card'); await page.click('#ho-show'); return t; };
   for (const c of [{ lang: 'en', opts: {} }, { lang: 'es', opts: { query: '?lang=es', viewport: { width: 320, height: 640 } } }]) {
     const { page, ctx, errors } = await newPage(browser, c.opts);
-    // the answer alone, on a problem with steps: it counts, and the card says so
+    // the answer alone, on a problem with steps: the teacher card says so (since step C1 it is practice, not a solve that
+    // counts: section "guess"; the card's own words did not change)
     await open(page, 'lin-2');   // Solve 5x − 7 = 3x + 9 (three worked lines)
     await fillLines(page, ['x = 8']);
     await check(page);
@@ -20448,16 +20545,16 @@ async function feel11Checks(browser) {
       const left = b.querySelector('.te-skill__left'), r = left && left.getBoundingClientRect();
       return { status: b.dataset.status, label: b.getAttribute('aria-label'), text: b.textContent, left: left ? left.textContent : null, keys: left ? left.dataset.left : null, w: r ? r.width : 0, fits: r ? r.right <= document.documentElement.clientWidth + 1 : false };
     });
-    const keys = (card.keys || '').split(' ').filter(Boolean), words = keys.map((k) => W['tx-left-' + k]);
-    ok(L.tag + ': the card says 3 of 3 and what is left, starting with explaining one step; the status is unchanged (open, not done)',
+    const keys = (card.keys || '').split(' ').filter(Boolean), words = keys.map((k) => W['tx-left-' + (k === 'explain' ? 'name' : k)]);   // (step C1, on purpose: the step to explain is one to name)
+    ok(L.tag + ': the card says 3 of 3 and what is left, starting with naming one step; the status is unchanged (open, not done)',
       card.status === 'open' && card.text.includes(W['tx-own'].replace('{n}', '3').replace('{need}', '3')) && keys[0] === 'explain' &&
       card.left === words.map((w) => '+ ' + w).join(' · ') && card.w > 0 && card.fits, JSON.stringify(card));
     ok(L.tag + ': the card\'s label says the same in words', card.label.includes(W['tx-left-aria'].replace('{list}', words.join(', '))), card.label);
-    ok(L.tag + ': with more than explaining one step left, the third solve\'s feedback does not say "To finish …, explain one step" (explaining would not finish it yet)',
+    ok(L.tag + ': with more than naming one step left, the third solve\'s feedback does not say "To finish …" (naming would not finish it yet)',
       keys.length > 1 && !fb3.includes(W['tree-fb-explain'].split('{skill}')[0]), JSON.stringify({ keys, fb: fb3.slice(0, 300) }));
     // the drawer still has its own notes (unchanged), and naming what is left on the card leaks no answer: words only
     await treeOpen(page, SKILL);
-    ok(L.tag + ': the drawer keeps its "explain one step" note and its button', (await page.$$eval('#tree-details .tree-check[data-todo="explain"][data-done="false"]', (x) => x.map((e) => e.textContent.trim()).join())) === W['tree-do-explain'] && !!(await page.$('#tree-details .tree-practice')));
+    ok(L.tag + ': the drawer says to name one step, and keeps its button', (await page.$$eval('#tree-details .tree-check[data-todo="explain"][data-done="false"]', (x) => x.map((e) => e.textContent.trim()).join())) === W['tree-do-name'] && !!(await page.$('#tree-details .tree-practice')));
     if (L.tag.includes('keyboard')) {
       // by keyboard: the card takes focus and Enter opens its drawer, focus on the title
       await treeShow(page, LOCKED_MAIN);
@@ -23017,7 +23114,7 @@ async function treeReviewChecks(browser) {
     await show(page, '#skill-' + id);
     const drawer = () => page.evaluate(() => { const p = document.getElementById('te-panel'), t = p.textContent; return { text: t, items: Array.from(p.querySelectorAll('.tree-check')).map((c) => ({ key: c.dataset.todo, done: c.dataset.done, tag: c.tagName, words: c.textContent.trim() })), marks: Array.from(p.querySelectorAll('.tree-marks__item')).map((x) => x.dataset.mark), status: (p.querySelector('.tree-head__status') || {}).textContent, box: p.querySelector('.tree-status__title').textContent.trim() }; });
     const d0 = await drawer(), need = 3;
-    const wantItems = [W['tree-do-own'].replace('{need}', need).replace('{n}', 0).replace('{need}', need), W['tree-do-varied'], W['tree-do-spaced'], W['tree-do-explain']];
+    const wantItems = [W['tree-do-own'].replace('{need}', need).replace('{n}', 0).replace('{need}', need), W['tree-do-varied'], W['tree-do-spaced'], W['tree-do-name']];   // (step C1, on purpose: the explained step is a named one)
     ok('tree-review, 9. the drawer of an open skill (' + L.lang + '): what is left is a list of things to do, true to the done rule; its status is said once; the skill the student is on is never "Next on your path"', d0.box === W['tree-todo'] && d0.items.map((x) => x.words).join('|') === wantItems.join('|') && d0.items.every((x) => x.done === 'false' && x.tag === 'LI') && d0.text.replace(/Opens up/g, '').split(W['tree-st-open']).length === 2 && !d0.marks.includes('next') && d0.marks.includes('today'), JSON.stringify(d0).slice(0, 700));
     await page.click('#te-panel .tree-practice');
     await page.waitForSelector('#view-practice:not([hidden]) #line-0');
@@ -23833,22 +23930,21 @@ async function saveLineChecks(browser) {
     await ctx.close();
   }
 
-  // ---- G. the explanation that finishes the skill (the done rule's explanation on): "You finished …!" and the line,
-  // drawn far above the explain box, come into view; the focus stays on "Done explaining"
+  // ---- G. the explanation that finishes the skill (the done rule's explanation on): back from naming the step, "You
+  // finished …!" and the line come into view, with the focus on the heading. Changed on purpose in step C1 (item 3): the
+  // explanation is a step named on the tree; before, it was a sentence in the box and the focus stayed on its button
   const EXPLAIN = ONE.replace('v.progress.done.explanation.need = false;', 'v.progress.done.explanation.need = true;');
   for (const vp of [{ width: 390, height: 844 }, { width: 1366, height: 768 }]) {
     const { page, ctx, errors } = await newPage(browser, { init: EXPLAIN, viewport: vp });
     await solveOwn(page, 'Simplify −5 + 7', '2');
     // (step Q2, on purpose: the one line over the open box asks for it, not a sentence in the feedback)
     const before = await line(page), ask = await page.evaluate((w) => { const n = document.getElementById('more-need'); return document.getElementById('more-fold').open && !n.hidden && n.textContent === w && n.checkVisibility(); }, STR.en['more-need']);
-    await page.fill('#explain-text', 'I added the two numbers because seven is more');
-    await page.focus('[data-fk="explain-done"]');
-    await page.keyboard.press('Enter');
+    await nameSteps(page, SK);
     await page.waitForSelector('#save-line');
     const w = await where(page), L = await line(page);
-    ok('save-line, ' + vp.width + '×' + vp.height + ': the solve asks for an explanation (no line yet); "Done explaining" finishes the skill, and "You finished …!" with the save code line comes into the window (tree note top ' + (w && w.noteTop) + ', line bottom ' + (w && w.bottom) + ' of ' + (w && w.ih) + ')',
+    ok('save-line, ' + vp.width + '×' + vp.height + ': the solve asks for a step to name (no line yet); naming it finishes the skill, and back at the work "You finished …!" with the save code line comes into the window (tree note top ' + (w && w.noteTop) + ', line bottom ' + (w && w.bottom) + ' of ' + (w && w.ih) + ')',
       ask && before === null && shown(w) && !!L && L.lines === 1 && L.afterDone && (await text(page, '#feedback-body')).includes(ENG.fillMessage(STR.en['tree-fb-done'], { skill: NAME(SK) })), JSON.stringify(w));
-    ok('save-line, ' + vp.width + ' px, after the explanation: the focus did not move (still "Done explaining")', !!w && w.focus === 'explain-done', JSON.stringify(w));
+    ok('save-line, ' + vp.width + ' px, after the explanation: the focus is on "You finished …!"', !!w && w.focus === 'skill-block-title', JSON.stringify(w));
     ok('save-line (G, ' + vp.width + ' px): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
@@ -24102,12 +24198,26 @@ async function moreChecks(browser) {
     await ctx.close();
   }
 
-  // ---- 5. the one exception (the owner's rule for now): explaining a step is all the skill still lacks
+  // ---- 5. the one exception: a step to explain is all the skill still lacks. Changed on purpose in step C1 (item 3): what
+  // counts is a step named in "Which skills did you use?", so the box opens on the naming, on a one-line solve too, and the
+  // box for the student's own words counts for nothing. The older rule (progress.done.explanation.written true and
+  // identifyCountsAsExplained false) keeps the checks this part had before the step ("the words count")
+  const nameAs = async (page, id) => {
+    await page.focus('#nm-open'); await page.keyboard.press('Enter'); await page.waitForSelector('#nm-bar-title');
+    while (!(await page.$('#nm-check'))) {
+      await page.evaluate((h) => { location.hash = h; }, '#skill-' + id);
+      await page.waitForSelector('#nm-use[data-id="' + id + '"]'); await page.focus('#nm-use'); await page.keyboard.press('Enter');
+      await page.waitForSelector('#nm-next'); await page.focus('#nm-next'); await page.keyboard.press('Enter'); await settle(page);
+    }
+    await page.focus('#nm-check'); await page.keyboard.press('Enter'); await page.waitForSelector('#nm-results-title');
+    return page.evaluate(() => ({ done: Array.from(document.querySelectorAll('#tree-name .nm-finished')).map((e) => e.textContent.trim()), step: (document.getElementById('nm-step-note') || {}).textContent || '', xp: Number(((document.getElementById('nm-xp') || {}).textContent || '').replace(/\D/g, '')) }));
+  };
+  const WORDS = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckTreeConfig"); let c; Object.defineProperty(window, "StepCheckTreeConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.progress) { v.progress.identifyCountsAsExplained = false; v.progress.done.explanation.written = true; } if (prev && prev.set) prev.set(v); else c = v; } }); })();';
   for (const [vp, lang] of [[LAP, 'en'], [PHONE, 'es']]) {
     const W = STR[lang], touch = vp.width < 600;
-    for (const mode of ['a session', 'a one-line solve']) {
-      const N = 'only the explanation is left (' + mode + ', ' + vp.width + 'x' + vp.height + ', ' + lang + ')';
-      const { page, ctx, errors } = await newPage(browser, { viewport: vp, touch, mode: 'quick', init: rule(true), query: lang === 'es' ? '?lang=es' : '' });
+    for (const [mode, words] of [['a session', false], ['a one-line solve', false], ['a session', true], ['a one-line solve', true]]) {
+      const N = 'only the explanation is left (' + mode + (words ? ', the words count' : '') + ', ' + vp.width + 'x' + vp.height + ', ' + lang + ')';
+      const { page, ctx, errors } = await newPage(browser, { viewport: vp, touch, mode: 'quick', init: rule(true) + (words ? WORDS : ''), query: lang === 'es' ? '?lang=es' : '' });
       let v = null, id = 'next-win';
       if (mode === 'a session') {
         id = 'ss-next-fb';
@@ -24124,12 +24234,31 @@ async function moreChecks(browser) {
           await page.click('#ss-next-fb');
         }
       } else { await ownProblem(page, (lang === 'es' ? 'Simplifica' : 'Simplify') + ' −5 + 7'); await typeAll(page, ['2']); await press(page, 'keys', 0); await page.waitForSelector('#next-win'); await still(page); v = await look(page); }
-      ok(N + ': "' + W['more-fold'] + '" is open by itself with the one line "' + W['more-need'] + '", the explaining first in it', v.box.open && v.need === W['more-need'] && /explain/.test(v.box.first) && v.box.seen.includes('explaining') && (mode === 'a session' || !v.box.has.includes('naming')), JSON.stringify([v.box, v.need]));
+      if (words) ok(N + ': "' + W['more-fold'] + '" is open by itself with the one line "' + W['more-need'] + '", the explaining first in it', v.box.open && v.need === W['more-need'] && /explain/.test(v.box.first) && v.box.seen.includes('explaining') && (mode === 'a session' || !v.box.has.includes('naming')), JSON.stringify([v.box, v.need]));
+      else ok(N + ': "' + W['more-fold'] + '" is open by itself with the one line "' + W['more-need'] + '", the naming first in it with what counts, and nothing there says the words count', v.box.open && v.need === W['more-need'] && /nm-offer/.test(v.box.first) && v.box.seen.includes('naming') && (await text(page, '#nm-offer')).includes(W['nm-open-need']) && (mode === 'a session') === v.box.has.includes('explaining'), JSON.stringify([v.box, v.need]));
       ok(N + ': Next is still in the window with the focus, and the line is heard with it; the line is in the window too', v.next.inWin && v.focus === id && v.heard.includes(W['more-need']) && v.needIn, JSON.stringify([v.next, v.focus, v.heard, v.needIn]));
-      await page.fill('#explain-text', lang === 'es' ? 'Junté los números porque van juntos' : 'I did the same thing to both sides each time');
-      await page.focus('[data-fk="explain-done"]'); await page.keyboard.press('Enter'); await still(page);
-      const w = await look(page), after = await page.evaluate(() => ({ block: !!document.getElementById('skill-block'), thanks: document.getElementById('more-body').textContent }));
-      ok(N + ': "' + W['explain-done'] + '" finishes the skill; the line goes, the thanks is under the words, the focus stays on the button, and the box stays open', after.block && w.need === '' && after.thanks.includes(W['explain-saved']) && w.focus === 'explain-done' && w.box.open, JSON.stringify([after.block, w.need, w.focus, w.box.open]));
+      if (words) {
+        await page.fill('#explain-text', lang === 'es' ? 'Junté los números porque van juntos' : 'I did the same thing to both sides each time');
+        await page.focus('[data-fk="explain-done"]'); await page.keyboard.press('Enter'); await still(page);
+        const w = await look(page), after = await page.evaluate(() => ({ block: !!document.getElementById('skill-block'), thanks: document.getElementById('more-body').textContent }));
+        ok(N + ': "' + W['explain-done'] + '" finishes the skill; the line goes, the thanks is under the words, the focus stays on the button, and the box stays open', after.block && w.need === '' && after.thanks.includes(W['explain-saved']) && w.focus === 'explain-done' && w.box.open, JSON.stringify([after.block, w.need, w.focus, w.box.open]));
+      } else {
+        const why = lang === 'es' ? 'Junté los números porque van juntos' : 'I did the same thing to both sides each time';
+        if (mode === 'a session') {   // the student's own words: thanked, and nothing more
+          await page.fill('#explain-text', why); await page.focus('[data-fk="explain-done"]'); await page.keyboard.press('Enter'); await still(page);
+          const w = await look(page), b = await page.evaluate(() => ({ block: !!document.getElementById('skill-block'), thanks: document.getElementById('more-body').textContent }));
+          ok(N + ': the step written about is thanked, finishes nothing, and the line stays', !b.block && b.thanks.includes(W['explain-saved']) && w.need === W['more-need'] && w.box.open, JSON.stringify([b.block, w.need, w.box.open]));
+        }
+        const main = mode === 'a session' ? 'lin-two-step' : 'found-integer-add-sub';
+        const out = await nameAs(page, mode === 'a session' ? 'found-one-step-equation' : 'found-integer-add-sub');
+        const fin = await page.evaluate((id) => (document.querySelector('.nm-finished[data-skill="' + id + '"]') || {}).textContent || '', main);
+        ok(N + ': a step named as the checker saw it finishes the skill, and the page says so where the student is', fin.trim() !== '' && out.done.length === 1 && out.step === '', JSON.stringify([out, fin]));
+        await page.focus('#nm-back'); await page.keyboard.press('Enter'); await page.waitForSelector('#skill-block'); await still(page);
+        const w = await look(page), led = await page.evaluate(() => ({ rows: Array.from(document.querySelectorAll('#ledger .ledger__row')).map((r) => [r.dataset.k, Number(r.querySelector('dd').dataset.xp)]) }));
+        ok(N + ': back at the work, the focus is on "You finished …!", the line is gone, and Next is on the page', w.focus === 'skill-block-title' && w.need === '' && !!w.next, JSON.stringify([w.focus, w.need, w.next]));
+        const total = led.rows.filter((x) => x[0] === 'total')[0], sum = led.rows.filter((x) => x[0] !== 'total').reduce((x, y) => x + y[1], 0);
+        ok(N + ': its ledger has a row for the naming, and adds up', led.rows.some((x) => x[0] === 'named' && x[1] === out.xp) && !!total && total[1] === sum, JSON.stringify([led.rows, out.xp]));
+      }
       ok(N + ': no page errors', errors.length === 0, errors.join(' | '));
       await ctx.close();
     }
@@ -24149,6 +24278,166 @@ async function moreChecks(browser) {
     await page.waitForSelector('#next-win'); await still(page);
     const v = await look(page);
     ok(N + ': the reason given, Next is in the window with the focus, and "' + STR.en['cl-why-yes'] + '" is heard with it', v.next.inWin && v.focus === 'next-win' && v.heard.includes(STR.en['cl-why-yes']) && quiet(v), JSON.stringify([v.next, v.focus, v.heard]));
+    ok(N + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+}
+
+// Step C1 (E2E_ONLY=counting): what counts toward "done" on the page. Item 2: a skill whose questions a guess can answer
+// counts right first tries over the last ones; a skill of one-word questions needs the first reason too; when every
+// question is used, one kind line and nothing more to press until a missed one may come back, and it counts then. Item 3:
+// a problem that offers no naming, or one already named, asks for nothing; the teacher's rows say what is missing.
+async function countingChecks(browser) {
+  const STR = require('../src/strings.js'), PD = require('../src/problems.js'), ENG = require('../src/engine.js'), SCODE = require('../src/savecode.js'), MAP = require('../data/skills.json'), CF = require('../src/tree-config.js').progress;
+  const say = (lang, key, params) => ENG.fillMessage(STR[lang][key], params), byId = Object.fromEntries(PD.problems.map((p) => [p.id, p])), smap = Object.fromEntries(MAP.map((x) => [x.id, x]));
+  const LAP = { width: 1366, height: 768 }, PHONE = { width: 390, height: 844 };
+  const today = (() => { const d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); })();
+  const conf = (body) => '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckTreeConfig"); let c; Object.defineProperty(window, "StepCheckTreeConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.progress) { const g = v.progress, d = g.done; ' + body + ' } if (prev && prev.set) prev.set(v); else c = v; } }); })();';
+  // a student with a save code: every skill under `id` is done, `id` is open
+  const load = async (page, id) => {
+    const under = new Set(), add = (x) => (smap[x].prerequisites || []).forEach((q) => { if (!under.has(q)) { under.add(q); add(q); } });
+    add(id);
+    const done = [...under];
+    await page.click('#view-tab-tree');
+    await page.fill('#save-input', SCODE.encode({ day: today, done, fresh: Object.fromEntries(done.map((x) => [x, today])), xp: 40, streak: 0, freezes: 0, abilities: [], solved: 3, quests: 0 }));
+    await page.press('#save-input', 'Enter'); await page.waitForSelector('#save-note');
+  };
+  const calm = (page) => page.waitForFunction(() => !document.documentElement.classList.contains('is-turning'));
+  const typeAll = async (page, lines) => {
+    for (let k = 0; k < lines.length; k++) { if (!(await page.$('#line-' + k))) await page.press('#line-' + (k - 1), 'Enter'); await page.fill('#line-' + k, lines[k]); }
+    await page.press('#line-0', 'Control+Enter'); await page.waitForTimeout(150);
+  };
+  // the bank problem on the sheet, by the question's own words
+  const flat = (x) => String(x).replace(/\s+/g, '');
+  const here = async (page, id, lang) => {
+    const words = flat(await page.evaluate(() => document.getElementById('problem-line').innerText));
+    return PD.problems.filter((p) => p.skills[0] === id).find((p) => { const say1 = flat(String((lang === 'es' && p.storyEs) || p.story || '').replace(/\[[^\]]*\]/g, '')); return say1 && words.includes(say1.slice(0, 40)); }) || null;
+  };
+  // a meaning question: a first pick that is right or not, the right pick, then the student's own words
+  const meaning = async (page, p, right) => {
+    const P = ENG.analyzeProblem(p.target || p.text), key = P.interpret.key;
+    if (!right) { await typeAll(page, ['ABCD'.split('').find((x) => x !== key)]); }
+    await typeAll(page, [key]);
+    await page.waitForSelector('#in-words'); await page.fill('#in-words', 'it tells how much'); await page.focus('[data-fk="in-words-save"]'); await page.keyboard.press('Enter');
+    await page.waitForSelector('#next-win, .next-end'); await page.waitForTimeout(120);
+  };
+  const box = async (page, id) => {
+    await treeOpen(page, id);
+    const v = await page.evaluate(() => ({ status: document.querySelector('#tree-details .tree-status') ? document.getElementById('te-panel').innerText : '', words: (document.querySelector('#tree-details .tree-status') || {}).textContent || '', wait: (document.getElementById('tree-row-wait') || {}).textContent || '', practice: !!document.querySelector('#tree-details .tree-practice') }));
+    v.state = await page.$eval('#tree-explorer .tree-node[data-id="' + id + '"]', (b) => b.dataset.status + '|' + b.textContent);
+    return v;
+  };
+  const card = (page) => page.evaluate(() => (document.querySelector('#tree-strip .tree-strip__line') || {}).textContent || '');
+  const more = (page) => page.evaluate(() => { const b = document.getElementById('more-fold'), n = document.getElementById('more-need'); return { open: !!b && !b.hidden && b.open, need: n && !n.hidden ? n.textContent : '', naming: !!document.querySelector('#more-body #nm-offer') }; });
+  const I = CF.interpret, IN = 'expr-interpret-context';
+
+  // ---- 1. meaning questions: 5 of the last 7 first picks. A missed first pick is practice, and the fifth right one finishes
+  {
+    const N = 'counting (meaning questions, en)', { page, ctx, errors } = await newPage(browser, { viewport: LAP });
+    await load(page, IN);
+    const b0 = await box(page, IN);
+    ok(N + ': the panel says how many first picks and why', b0.words.includes(say('en', 'tree-in-count', { n: 0, need: I.firstTryRight })) && b0.words.includes(say('en', 'tree-in-rule-row', { need: I.firstTryRight, window: I.window })), JSON.stringify(b0));
+    await page.click('.tree-practice'); await calm(page);
+    const row = [1, 1, 0, 1, 1, 0, 1], seen = [], cards = [], blocks = [];
+    for (let i = 0; i < row.length; i++) {
+      const p = await here(page, IN, 'en');
+      if (!p || seen.includes(p.id)) throw new Error('counting: question ' + (i + 1) + ' is not a new one of the skill (' + (p && p.id) + ')');
+      seen.push(p.id);
+      await meaning(page, p, !!row[i]);
+      cards.push(await card(page)); blocks.push(await page.evaluate(() => (document.getElementById('skill-block-title') || {}).textContent || ''));
+      if (i < row.length - 1) { await page.focus('#next-win'); await page.keyboard.press('Enter'); await calm(page); }
+    }
+    ok(N + ': a right first pick counts and a missed one does not: 1, 2, 2, 3, 4, 4, then finished', [0, 1, 3, 4].every((i, k) => cards[i].includes(say('en', 'strip-row', { skill: '', n: k + 1, need: I.firstTryRight }).replace(/^: /, ''))) && [2, 5].every((i) => !/\d of \d/.test(cards[i])), JSON.stringify(cards));
+    ok(N + ': two right picks finish nothing; the fifth right one of the last seven does', blocks.slice(0, 6).every((x) => x === '') && blocks[6] !== '', JSON.stringify(blocks));
+    ok(N + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- 2. every question used and the rule not met: one kind line, nothing to press; later a missed question comes back
+  {
+    const N = 'counting (every question used, es)', { page, ctx, errors } = await newPage(browser, { viewport: PHONE, touch: true, query: '?lang=es' });
+    await load(page, IN);
+    await box(page, IN); await page.focus('.tree-practice'); await page.keyboard.press('Enter'); await calm(page);
+    const all = PD.problems.filter((p) => p.skills[0] === IN), row = all.map((x, i) => (i < 4 ? 1 : 0)), played = [];
+    for (let i = 0; i < row.length; i++) {
+      const p = await here(page, IN, 'es');
+      if (!p || played.includes(p.id)) throw new Error('counting: question ' + (i + 1) + ' is not a new one (' + (p && p.id) + ')');
+      played.push(p.id);
+      await meaning(page, p, !!row[i]);
+      if (i < row.length - 1) { await page.focus('#next-win'); await page.keyboard.press('Enter'); await calm(page); }
+    }
+    // the first missed one is the fifth of nine: four other problems since, so one more before it may come back
+    const w1 = STR.es['row-wait-1'], b1 = await box(page, IN);
+    ok(N + ': all ' + all.length + ' questions used, the rule not met: the skill is still being worked on, with one kind line, and no button that would open nothing', /^working\|/.test(b1.state) && b1.wait === w1 && !b1.practice, JSON.stringify([b1.state.slice(0, 40), b1.wait, b1.practice]));
+    await page.click('#view-tab-practice');
+    ok(N + ': the line is on the Practice tab too', (await page.evaluate(() => document.getElementById('view-practice').innerText)).includes(w1));
+    await page.click('#tab-linear'); await page.click('.problem-btn[data-id="lin-8"]'); await calm(page);
+    await typeAll(page, byId['lin-8'].solution); await page.waitForSelector('#next-win');
+    const b2 = await box(page, IN);
+    ok(N + ': one problem of another skill later the line is gone and the button is back', b2.wait === '' && b2.practice, JSON.stringify(b2));
+    await page.focus('.tree-practice'); await page.keyboard.press('Enter'); await calm(page);
+    const p = await here(page, IN, 'es'), note = await page.evaluate(() => { const e = document.getElementById('went-note'); return e && !e.hidden ? e.textContent : ''; });
+    ok(N + ': it opens the question missed first, and says it was seen before and counts now', !!p && p.id === played[4] && note.includes(STR.es['pk-back']), JSON.stringify([p && p.id, played[4], note]));
+    const before = await card(page);
+    await meaning(page, p, true);
+    const after = await card(page);
+    ok(N + ': a right first try on it counts', /\d de \d/.test(after) && after !== before, after);
+    ok(N + ': no page errors, nothing stored', errors.length === 0 && await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0 && document.cookie === ''), errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- 3. a one-word question: the first word and the first reason both; and a skill that needs one solve a guess can't give
+  {
+    const N = 'counting (a word and its reason, en)', SK = 'found-classify-rational', { page, ctx, errors } = await newPage(browser, { viewport: LAP });
+    await load(page, SK);
+    const word = async (id, firstReason) => {
+      const p = byId[id], text = p.target || p.text;
+      await page.evaluate(() => document.getElementById('view-tab-practice').click());
+      await page.click('#tab-' + p.topic); if (!(await page.isVisible('.problem-btn[data-id="' + id + '"]').catch(() => false))) await page.click('#more-practice'); await page.click('.problem-btn[data-id="' + id + '"]'); await calm(page);
+      await typeAll(page, p.solution);
+      const rs = ENG.check(text, p.solution).reasons, right = rs.findIndex((x) => x.right), press = async (k) => { await page.focus('#cl-why-' + k); await page.keyboard.press('Space'); await page.focus('[data-fk="cl-why-check"]'); await page.keyboard.press('Enter'); await page.waitForTimeout(120); };
+      if (!firstReason) await press((right + 1) % rs.length);
+      await press(right); await page.waitForSelector('#next-win');
+      return card(page);
+    };
+    const c1 = await word('pool-found-classify-rational-1', false);
+    const b1 = await box(page, SK);
+    ok(N + ': the right word with another reason first is practice', !/\d of \d/.test(c1) && b1.words.includes(say('en', 'tree-row-count', { n: 0, need: 3 })) && b1.words.includes(STR.en['tree-row-rule-why']), JSON.stringify([c1, b1.words]));
+    const c2 = await word('pool-found-classify-rational-2', true);
+    ok(N + ': the right word and the right reason, first try, counts', c2.includes(say('en', 'strip-row', { skill: '', n: 1, need: 3 }).replace(/^: /, '')), c2);
+    await load(page, 'func-compare');
+    const b3 = await box(page, 'func-compare');
+    ok(N + ': a skill of choices with some problems a guess cannot answer asks for one of those', b3.words.includes(STR.en['tree-do-worked']), b3.words);
+    ok(N + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- 4. item 3: nothing is said to be missing where the problem offers no way to give it
+  for (const [lang, vp] of [['en', LAP], ['es', PHONE]]) {
+    const W = STR[lang], N = 'counting (naming, ' + lang + ')', SK = 'linf-point-on-line';
+    const { page, ctx, errors } = await newPage(browser, { viewport: vp, touch: vp.width < 600, query: lang === 'es' ? '?lang=es' : '', init: conf('d.problems = 1; d.varied.need = 0; d.spaced.need = 0;') });
+    await load(page, SK);
+    await page.click('#view-tab-practice');
+    const open = async (id) => { const p = byId[id]; await page.click('#tab-' + p.topic); if (!(await page.isVisible('.problem-btn[data-id="' + id + '"]').catch(() => false))) await page.click('#more-practice'); await page.click('.problem-btn[data-id="' + id + '"]'); await calm(page); return p; };
+    // (a meaning question of a skill whose other problems offer the naming)
+    await meaning(page, await open('pool-linf-point-on-line-11'), true);
+    const a = await more(page), ba = await box(page, SK);
+    ok(N + ': after a solve that offers no naming, nothing on the page says one more thing is missing', a.need === '' && !a.open && !a.naming, JSON.stringify(a));
+    ok(N + ': the skill is not finished, and its panel says what is left: one step to name after a solve', !/^done/.test(ba.state) && ba.words.includes(W['tree-do-name']) && ba.state.includes(W['tx-left-name']), JSON.stringify([ba.state, ba.words]));
+    await page.click('#view-tab-practice');
+    const two = PD.problems.find((p) => p.skills[0] === SK && p.solution.length > 1 && CF.done.explanation.noNaming.indexOf(ENG.analyzeProblem(p.target || p.text).kind) < 0);
+    await open(two.id); await typeAll(page, two.solution); await page.waitForSelector('#next-win'); await page.waitForTimeout(150);
+    const b = await more(page);
+    ok(N + ': on a problem that offers it, the box opens on the naming with the one line', b.need === W['more-need'] && b.open && b.naming, JSON.stringify([two.id, b]));
+    // "I'm not sure" for every step and an empty whole list: no match, so the line goes, and the page says where one can still come from
+    await page.focus('#nm-open'); await page.keyboard.press('Enter'); await page.waitForSelector('#nm-bar-title');
+    while (!(await page.$('#nm-check'))) { await page.focus('#nm-unsure'); await page.keyboard.press('Enter'); await page.waitForTimeout(80); }
+    await page.focus('#nm-check'); await page.keyboard.press('Enter'); await page.waitForSelector('#nm-results-title');
+    const step = await page.evaluate(() => (document.getElementById('nm-step-note') || {}).textContent || '');
+    ok(N + ': "I\'m not sure" everywhere finishes nothing, costs nothing, and says that a step on another problem can', step === say(lang, 'nm-step-next', { skill: await page.evaluate(() => document.getElementById('nm-step-note') ? (document.getElementById('nm-step-note').textContent.match(/[“«]([^”»]+)[”»]/) || [])[1] : '') }) && !(await page.$('.nm-finished')), step);
+    await page.focus('#nm-back'); await page.keyboard.press('Enter'); await page.waitForTimeout(200);
+    const c = await more(page);
+    ok(N + ': back at the work nothing asks for the naming again', c.need === '', JSON.stringify(c));
     ok(N + ': no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
@@ -24330,6 +24619,8 @@ let browser;
   if (process.env.E2E_ONLY === 'controls') { await controlsChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'ladder') { await ladderChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'q2') { await moreChecks(browser); await finish(); return; }
+  // E2E_ONLY=counting runs step C1's checks of what counts toward "done" alone
+  if (process.env.E2E_ONLY === 'counting') { await countingChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'win') { await winChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'es-lines') { await esLinesChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'trail') { await trailChecks(browser); await finish(); return; }
@@ -28012,10 +28303,14 @@ let browser;
       const need = await page.evaluate(() => { const d = document.getElementById('more-fold'), n = document.getElementById('more-need'); return { open: d.open, line: n.hidden ? '' : n.textContent }; });
       ok('tree progress: after 3 problems, the box under Next opens by itself and asks for one explained step', (await text(page, '#tree-strip')).includes(': 3 of 3 solved on your own.') && need.open && need.line === 'One more thing to finish this skill.' && !fb.includes('explain one step below'), JSON.stringify(need) + fb.slice(0, 400));
       ok('tree progress: not done before the explanation', (await statusOf(page, 'found-combine-like-terms')).startsWith('open|'));
+      // (step C1, on purpose: writing about a step is thanked and counts for nothing; a step named on the tree finishes it)
       await page.fill('#explain-text', 'I put the x terms together');
       await page.click('[data-fk="explain-done"]');
+      ok('tree progress: "Done explaining" (no AI coach) thanks the student and finishes nothing', !(await text(page, '#feedback-body')).includes('You finished') && (await text(page, '#more-body')).includes('Thanks for explaining. You can read it with your teacher.') && !(await statusOf(page, 'found-combine-like-terms')).startsWith('done|'));
+      await page.click('#view-tab-practice');
+      await nameSteps(page, 'found-combine-like-terms');
       fb = await text(page, '#feedback-body');
-      ok('tree progress: "Done explaining" (no AI coach) finishes the skill, said in the feedback', fb.includes('You finished “' + NAME('found-combine-like-terms') + '”!') && (await text(page, '#more-body')).includes('Thanks for explaining. You can read it with your teacher.'), fb.slice(0, 500));
+      ok('tree progress: a step named on the tree finishes the skill, said in the feedback', fb.includes('You finished “' + NAME('found-combine-like-terms') + '”!'), fb.slice(0, 500));
       await page.click('#tree-strip .tree-strip__go');
       ok('tree progress: "Open it on your tree" opens the tree on the done skill, marked "Done"', await page.evaluate(() => {
         const b = document.querySelector('.tree-node[data-id="found-combine-like-terms"]');
@@ -28267,10 +28562,9 @@ let browser;
         }
         st = await strip(page);
         ok('on your tree: the third clean solve says "3 of 3 solved on your own"', st.n === 1 && st.text === NAME('found-combine-like-terms') + ': 3 of 3 solved on your own.', JSON.stringify(st));
-        await page.fill('#explain-text', 'I put the x terms together');
-        await page.click('[data-fk="explain-done"]');
+        await nameSteps(page, 'found-combine-like-terms');   // (step C1, on purpose: a sentence written in the box counted here)
         st = await strip(page);
-        ok('on your tree: once the explained step finishes the skill, the strip says "done."', st.n === 1 && st.text === NAME('found-combine-like-terms') + ': done.', JSON.stringify(st));
+        ok('on your tree: once a named step finishes the skill, the strip says "done."', st.n === 1 && st.text === NAME('found-combine-like-terms') + ': done.', JSON.stringify(st));
         // Clear empties it
         await page.click('#view-tab-practice');
         await moreClick(page, '#btn-clear');
@@ -29750,12 +30044,11 @@ let browser;
       }
       const LCF = [['Solve 3x + 2x = 40', ['5x = 40', 'x = 8']], ['Solve 4x + 3x = 21', ['7x = 21', 'x = 3']], ['Solve 2x + 5x = 14', ['7x = 14', 'x = 2']], ['Solve 6x + 2x = 32', ['8x = 32', 'x = 4']]];
       for (let i = 0; i < 3; i++) await solveTyped(page, LCF[i][0], LCF[i][1]);
-      await page.fill('#explain-text', 'I put the x terms together first');
-      await page.click('[data-fk="explain-done"]');
+      await nameSteps(page, SK);   // (step C1, on purpose: the explained step is a named one)
       const strip3 = await text(page, '#tree-strip .tree-strip__text');
       ok('mastery: the strip after the third solve alone says "3 of 3 solved on your own", never "done!"', strip3 === NAME(SK) + ': 3 of 3 solved on your own.', strip3);
       const p3 = await openNode(page, SK);
-      ok('mastery: three solves alone in a row with the same first move and the explained step: 3 of 3 on your own and the step ticked, the new way and the later one still to do, not done, with both notes (the mixed set named: the skill is in it)',
+      ok('mastery: three solves alone in a row with the same first move and a step named: 3 of 3 on your own and the step ticked, the new way and the later one still to do, not done, with both notes (the mixed set named: the skill is in it)',
         p3.progress === 'own 3 of 3 · varied to do · spaced to do · explain done' && p3.status !== 'done' && p3.explained && !p3.stays &&
         p3.notes.join('|') === 'varied: One more solve from the mixed set, or starting with a different first move, finishes this.|spaced: One more solve later in this visit, after 2 problems of other skills, finishes this.', JSON.stringify(p3));
       // two problems of another skill (the same first move, so only the spacing changes), then a fourth: "1 later in this visit"
@@ -29769,8 +30062,7 @@ let browser;
       // a skill the mixed set does not draw from: the varied note names only the first move (fix f)
       // (step Q2, on purpose: two lines, because a one-line solve offers no explaining; the first move is the same)
       await solveTyped(page, 'Simplify 4n + 2n + 1 + 3', ['6n + 1 + 3', '6n + 4']);
-      await page.fill('#explain-text', 'I added the n terms');
-      await page.click('[data-fk="explain-done"]');
+      await nameSteps(page, 'found-combine-like-terms');
       const pF = await openNode(page, 'found-combine-like-terms');
       ok('mastery: a skill outside the mixed set: "3 of 3 · 0 mixed · 0 later", the varied note names only a different first move, and the spaced note',
         pF.progress === 'own 3 of 3 · varied to do · spaced to do · explain done' && pF.status !== 'done' &&
@@ -30098,9 +30390,11 @@ let browser;
     await askHint(page);
     const hintCalls = await page.evaluate((mine) => { const c = (window.__calls || []).filter((x) => x.kind === 'hint1' || x.kind === 'hint2'); return { n: c.length, clean: c.every((x) => !/\[\s*(?:key|tag|skill)\b/i.test(x.input) && x.input.indexOf(mine) < 0) }; }, MINE);
     ok('meaning question: a hint asked after the words are saved reaches the coach with neither the markup nor the student\'s words', hintCalls.n > 0 && hintCalls.clean, JSON.stringify(hintCalls));
-    // the node panel: a second pick counts toward nothing
+    // the node panel: a second pick counts toward nothing. Changed on purpose in step C1 (item 2): five of the last seven
+    // first picks need to be right (two right ones were enough before, which a guess could reach), so the panel says 5
+    const INR = require('../src/tree-config.js').progress.interpret, need5 = INR.firstTryRight;
     const n0 = await nodePanel(page, 'stat-correlation-causation');
-    ok('meaning question: the node panel counts first-try-right solves with their words (0 of 2 after a second pick) and says why', n0.interpret === 'true' && /0 of 2/.test(n0.count) && /lucky guess/.test(n0.text), JSON.stringify(n0));
+    ok('meaning question: the node panel counts first-try-right solves with their words (0 of ' + need5 + ' after a second pick) and says why', n0.interpret === 'true' && n0.count.includes('0 of ' + need5) && /lucky guess/.test(n0.text), JSON.stringify(n0));
     // Part 4 review: a first pick that missed stays missed after leaving the problem and coming back (memory only)
     const P4 = byIdP('pool-stat-correlation-causation-5'), I4 = ENG.analyzeProblem(P4.text).interpret, miss4 = I4.letters.find((L) => L !== I4.key);
     await openPool(page, P4.id);
@@ -30114,9 +30408,11 @@ let browser;
     await writeWords(page, 'Things that are linked do not always cause each other');
     const back4 = await text(page, '.in-words__status');
     const n0b = await nodePanel(page, 'stat-correlation-causation');
-    ok('meaning question: a first pick that missed still counts toward nothing after leaving the problem and coming back', /more than one pick/.test(back4) && !/first try/.test(back4) && /0 of 2/.test(n0b.count), JSON.stringify({ back4, n0b }));
-    // two more, right on the first pick: the skill is done
-    for (const id of ['pool-stat-correlation-causation-3', 'pool-stat-correlation-causation-6']) {
+    ok('meaning question: a first pick that missed still counts toward nothing after leaving the problem and coming back', /more than one pick/.test(back4) && !/first try/.test(back4) && n0b.count.includes('0 of ' + need5), JSON.stringify({ back4, n0b }));
+    // five more, right on the first pick, after the two that missed: five of the last seven, so the skill is done
+    for (const id of [3, 6, 1, 4, 7].map((n) => 'pool-stat-correlation-causation-' + n)) {
+      const st = await treeStatus(page, 'stat-correlation-causation');
+      if (st === 'done') ok('meaning question (' + id + '): not done before the fifth right first pick', false, st);
       const Pk = byIdP(id), kk = ENG.analyzeProblem(Pk.text).interpret;
       await openPool(page, id);
       await page.fill('#line-0', kk.keyText.en);   // the key's words this time
@@ -30126,7 +30422,7 @@ let browser;
     }
     const n2 = await nodePanel(page, 'stat-correlation-causation');
     const st2 = await treeStatus(page, 'stat-correlation-causation');
-    ok('meaning question: two first-try-right solves with their words finish the skill', st2 === 'done', JSON.stringify({ st2, n2 }));
+    ok('meaning question: ' + need5 + ' right first picks of the last ' + INR.window + ' finish the skill', st2 === 'done', JSON.stringify({ st2, n2 }));
     // "See an example": another question with its chosen choice, no markup, never this question
     await openPool(page, 'pool-stat-correlation-causation-9');
     await page.focus('#btn-example');
@@ -30648,6 +30944,7 @@ let browser;
   await ladderChecks(browser);   // "Trail", step R4: one help ladder per moment
   await winChecks(browser);   // "Trail", step R5: the solved band, a finished skill's block, the numbers that add up
   await moreChecks(browser);   // step Q2: after any solve Next is in the window with the focus, the rest in one closed box
+  await countingChecks(browser);   // step C1: what counts toward "done"
   await esLinesChecks(browser);   // step A2: an answer in words is in Spanish wherever the page writes the line
   await trailChecks(browser);   // "Trail", step R6: the check-up's trail and cards, the session's bar and its one column
   await frameChecks(browser);   // "Trail", step R8: the one frame of the other ways to practice and the asking steps
