@@ -11028,6 +11028,9 @@
   function modeRoom(from) {
     stickSync();
     var ih = window.innerHeight || document.documentElement.clientHeight, sel = '#regents:not([hidden]) .rg-bar', bar = document.querySelector(sel), over = bar && from && (bar.compareDocumentPosition(from) & 4) ? stuck(sel) : 0, foot = footCover();
+    // (a pinned Check covers its own column only: beside the work, the list of problems has the window to its edge)
+    var pin = foot && from ? pinnedEl() : null, pr = pin && pin.getBoundingClientRect(), fr = pin && from.getBoundingClientRect();
+    if (pr && fr.width && (pr.right <= fr.left || pr.left >= fr.right)) foot = 0;
     return { lo: Math.max(topCover(), over) + 8, hi: ih - (foot ? foot + 12 : 8) };
   }
   // The most of a step the window holds (step R8's review: a landing on the button alone left out what the button is
@@ -14075,8 +14078,10 @@
     } catch (e) { sc = null; }
     GD.scene = sc && sc.ok ? sc : null;
     GD.bw = bw;
-    clear(GD.board);
+    // (drawn before the old picture goes: with the board empty for a moment the page was half a window shorter, and near its
+    // end the browser moved it under the finger, so the next point of a line would have landed somewhere else)
     var svg = GD.scene ? V.draw(GD.scene, document, t) : null;
+    clear(GD.board);
     if (svg) GD.board.appendChild(svg);
     GD.typedSig = sig;
     if (GD.typedNote) {
