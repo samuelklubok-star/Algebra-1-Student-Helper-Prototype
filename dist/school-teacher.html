@@ -21888,7 +21888,8 @@ StepCheckBoot.add("tree-config.js", (function () {
         credit: 'used',
         explanation: { need: true, minWords: 3, written: false, noNaming: ['interpret', 'classify', 'graph', 'graph-choose', 'graph-compare'] },
         varied: { need: 1 },
-        spaced: { need: 1, others: 2 }
+        spaced: { need: 1, others: 2 },
+        laterDay: true
       },
       stuck: { attempts: 8, fullSolutions: 2 },
       findCountsAsSolve: false,
@@ -22280,6 +22281,9 @@ StepCheckBoot.add("progress.js", (function () {
     }
     return list;
   }
+  function laterDay(R) { return R.done.laterDay === true; }
+  function isAgain(R, r) { return !!r && r.done === true && r.again === true && laterDay(R); }
+  function solvedAgain(r, day) { if (r.again === true && day && r.doneOn && days(r.doneOn, day) > 0) delete r.again; }
   function settle(R, cat, state, today) {
     var changed = true;
     while (changed) {
@@ -22288,6 +22292,7 @@ StepCheckBoot.add("progress.js", (function () {
         var id = cat.ids[i], r = state.skills[id];
         if (!r || r.done || !cat.byId[id].canFinish || !meetsRule(R, cat, r, id) || !isOpen(cat, state, id)) continue;
         r.done = true; r.doneOn = today || null; r.freshOn = today || null; r.source = 'practice';
+        if (laterDay(R)) r.again = true;
         changed = true;
       }
     }
@@ -22339,7 +22344,8 @@ StepCheckBoot.add("progress.js", (function () {
         if (!helped && ev.answerOnly === true) { if (!(r.answerOnly instanceof Array)) r.answerOnly = []; if (!has(r.answerOnly, key)) r.answerOnly.push(key); }
         else if (!helped && r.answerOnly instanceof Array) r.answerOnly = r.answerOnly.filter(function (x) { return x !== key; });
         if (!helped) { r.stuck = false; r.fulls = []; r.attempts = []; }
-        if (!helped && r.done && ev.today) r.freshOn = ev.today;
+        if (!helped && laterDay(R) && ev.today) r.solvedOn = ev.today;
+        if (!helped && r.done && ev.today) { r.freshOn = ev.today; solvedAgain(r, ev.today); }
         if (!helped && r.done) r.stale = false;
       }
       if ((guessOff || (ev.interpret && ev.interpret.firstTry !== true)) && !warm) for (i = 0; i < ids.length; i++) noteFirst(R, cat, next, ids[i], evKey, false, !!(ev.guess && ev.guess.back === true));
@@ -22380,18 +22386,25 @@ StepCheckBoot.add("progress.js", (function () {
       next.skills[ev.id].unlocked = false; next.skills[ev.id].unlockedBy = null;
     } else if (ev.type === 'restore' && cat.byId[ev.id]) {
       var rr = rec(next, ev.id);
-      if (!rr.done) { rr.done = true; rr.doneOn = ev.doneOn || ev.today || null; rr.freshOn = ev.freshOn || ev.today || null; rr.source = 'code'; }
-      else if (ev.freshOn && (!rr.freshOn || ev.freshOn > rr.freshOn)) rr.freshOn = ev.freshOn;
+      var fromDay = ev.doneOn || ev.today || null, still = ev.again === true && laterDay(R);
+      if (!rr.done) {
+        rr.done = true; rr.doneOn = fromDay; rr.freshOn = ev.freshOn || ev.today || null; rr.source = 'code';
+        if (still) { rr.again = true; solvedAgain(rr, rr.solvedOn); if (rr.again !== true && rr.solvedOn > rr.freshOn) rr.freshOn = rr.solvedOn; }
+      } else {
+        if (ev.freshOn && (!rr.freshOn || ev.freshOn > rr.freshOn)) rr.freshOn = ev.freshOn;
+        if (rr.again === true && (!still || (fromDay && rr.doneOn && days(fromDay, rr.doneOn) > 0))) delete rr.again;
+      }
     } else if (ev.type === 'mark-done' && cat.byId[ev.id]) {
       var m = rec(next, ev.id);
       if (!m.done) { m.done = true; m.doneOn = ev.today || null; m.freshOn = ev.today || null; m.source = ev.source || 'tutor'; }
+      else solvedAgain(m, ev.today);
     } else if (ev.type === 'stumble' && cat.byId[ev.id]) {
       var sm = rec(next, ev.id);
       if (sm.done) sm.stale = true; else if (!ev.flagged) sm.flagged++;
     } else if (ev.type === 'reviewed' && cat.byId[ev.id]) {
       var rv = next.skills[ev.id];
       if (rv && rv.done) {
-        if (ev.ok === true) { if (ev.today && (!rv.freshOn || ev.today > rv.freshOn)) rv.freshOn = ev.today; rv.stale = false; }
+        if (ev.ok === true) { if (ev.today && (!rv.freshOn || ev.today > rv.freshOn)) rv.freshOn = ev.today; rv.stale = false; solvedAgain(rv, ev.today); }
         else rv.stale = true;
       }
     }
@@ -22404,9 +22417,11 @@ StepCheckBoot.add("progress.js", (function () {
   var NAMED = ['match', 'close', 'different', 'notsure'];
   function namedScore(n) { return n ? n.match + n.close / 2 : 0; }
   function helpCount(r) { var n = 0; for (var k in r.help) if (Object.prototype.hasOwnProperty.call(r.help, k)) n += r.help[k]; return n; }
+  function isDone(st) { return st === 'done' || st === 'today' || st === 'refresh'; }
   function status(cat, state, id, today, opts) {
     var R = rules(opts), r = state.skills[id], c = cat.byId[id];
     if (!c) return null;
+    if (isAgain(R, r)) return r.stale || (today && r.doneOn && days(r.doneOn, today) > 0) ? 'refresh' : 'today';
     if (r && r.done) return r.stale || (today && r.freshOn && days(r.freshOn, today) >= R.refresh.days) ? 'refresh' : 'done';
     if (!c.canFinish) return 'soon';
     if (!isOpen(cat, state, id)) return 'locked';
@@ -22421,6 +22436,7 @@ StepCheckBoot.add("progress.js", (function () {
     return { id: id, status: status(cat, state, id, today, opts), clean: W ? (r.row ? W.need : Math.min(W.need, rowNow(W, r).right)) : r.clean.length, need: W ? W.need : inSk ? R.interpret.firstTryRight : R.done.problems, explained: r.explained,
       row: !!W, window: W ? W.window : 0, solves: r.clean.length, worked: workedCount(r), needWorked: workedNeed(R, cat, id),
       interpret: inSk, needExplanation: needsExplaining(R, cat, id), missing: missing(cat, state, id), unlocked: r.unlocked, unlockedBy: r.unlockedBy || null, source: r.source, doneOn: r.doneOn,
+      again: isAgain(R, r), againNow: isAgain(R, r) && !!today && !!r.doneOn && days(r.doneOn, today) > 0,
       helped: withHelp(r).length, answerOnly: onlyAnswers(r).length, flagged: r.flagged, help: copy(r.help), problems: c.problems.slice(), canFinish: c.canFinish,
       varied: r.varied, spaced: r.spaced, needVaried: inSk ? 0 : needOf(R.done.varied), needSpaced: inSk ? 0 : needOf(R.done.spaced), attempts: r.attempts.length, fulls: r.fulls.length, stuck: r.stuck === true,
       named: namedScore(r.named) };
@@ -22643,13 +22659,16 @@ StepCheckBoot.add("progress.js", (function () {
       recheck: recheck.filter(function (id) { return has(checked, id) || has(credited, id); }) };
   }
 
-  function snapshot(cat, state) {
-    var done = [], fresh = {};
+  function snapshot(cat, state, opts) {
+    var R = rules(opts), done = [], fresh = {}, again = [];
     for (var i = 0; i < cat.ids.length; i++) {
       var r = state.skills[cat.ids[i]];
-      if (r && r.done) { done.push(cat.ids[i]); if (r.freshOn) fresh[cat.ids[i]] = r.freshOn; }
+      if (!r || !r.done) continue;
+      done.push(cat.ids[i]);
+      if (isAgain(R, r)) { again.push(cat.ids[i]); if (r.doneOn) fresh[cat.ids[i]] = r.doneOn; }
+      else if (r.freshOn) fresh[cat.ids[i]] = r.freshOn;
     }
-    return { done: done, fresh: fresh };
+    return { done: done, fresh: fresh, again: again };
   }
 
   function problemLevel(p) { if (!p) return 3; if (p.level) return p.level; var n = (p.solution || []).length; return n <= 1 ? 1 : n === 2 ? 2 : 3; }
@@ -22727,7 +22746,7 @@ StepCheckBoot.add("progress.js", (function () {
     }
     return { key: 'cele-alone', params: {} };
   }
-  return { catalog: catalog, init: init, step: step, status: status, view: view, guessable: guessable, suggest: suggest, tutor: tutor, handoff: handoff, snapshot: snapshot, config: CONFIG.progress, handoffConfig: CONFIG.handoff,
+  return { catalog: catalog, init: init, step: step, status: status, isDone: isDone, view: view, guessable: guessable, suggest: suggest, tutor: tutor, handoff: handoff, snapshot: snapshot, config: CONFIG.progress, handoffConfig: CONFIG.handoff,
     skillOrder: skillOrder, nextInSkill: nextInSkill, problemLevel: problemLevel, pressed: pressed, competence: competence, pickerModel: pickerModel };
 }));
 
@@ -23537,10 +23556,11 @@ StepCheckBoot.add("savecode.js", (function () {
     'stat-two-way-table', 'stat-conditional-association', 'stat-scatter-association', 'stat-regression-line',
     'stat-interpret-slope-intercept', 'stat-correlation-r', 'stat-correlation-causation'
   ];
-  var LISTS = { 1: V1 };
+  var LISTS = { 1: V1, 2: V1 };
   var ABILITIES = ['zero-pairs', 'check-number', 'flip-group', 'balance', 'factor-finder', 'graph-glasses', 'pattern-spotter', 'formula-key',
     'launch-expressions', 'launch-linear-equations', 'launch-systems', 'launch-exponential', 'launch-quadratics', 'launch-foundations'];
-  var VERSION = 1;
+  var VERSION = 2;
+  var XP_BITS = [0, 9, 13, 20], STREAK_BITS = [0, 3, 6, 10], PLACE_BITS = 8;
 
   function dayNum(s) {
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || '');
@@ -23559,7 +23579,13 @@ StepCheckBoot.add("savecode.js", (function () {
     while (x > 1) { x >>= 1; n++; }
     this.put(0, n); this.put(v, n + 1);
   };
+  Writer.prototype.sized = function (value, lengths) {
+    var k = 0;
+    while (k < 3 && value >= Math.pow(2, lengths[k])) k++;
+    this.put(k, 2); this.put(value, lengths[k]);
+  };
   function Reader(bits) { this.bits = bits; this.i = 0; }
+  Reader.prototype.sized = function (lengths) { return this.get(lengths[this.get(2)]); };
   Reader.prototype.get = function (n) {
     var v = 0;
     for (var k = 0; k < n; k++) { if (this.i >= this.bits.length) throw new Error('short'); v = v * 2 + this.bits[this.i++]; }
@@ -23582,34 +23608,46 @@ StepCheckBoot.add("savecode.js", (function () {
     return [Math.floor(sum / 32), sum % 32];
   }
 
+  function bitRuns(bits) {
+    var rs = runs(bits), rw = new Writer();
+    rw.put(bits[0], 1);
+    for (var k = 0; k < rs.length; k++) rw.gamma(rs[k].n);
+    return rw.bits;
+  }
   function encode(snap) {
     var list = LISTS[VERSION], w = new Writer(), today = dayNum(snap.day), i;
-    var done = {}, k;
+    var done = {}, again = {}, k;
     (snap.done || []).forEach(function (id) { done[id] = true; });
+    (snap.again || []).forEach(function (id) { again[id] = true; });
     w.put(VERSION, 6);
     w.put(clamp(today, 4095), 12);
-    w.put(clamp(snap.xp, 1048575), 20);
-    w.put(clamp(snap.streak, 1023), 10);
+    w.sized(clamp(snap.xp, 1048575), XP_BITS);
+    w.sized(clamp(snap.streak, 1023), STREAK_BITS);
     w.put(clamp(snap.freezes, 7), 3);
     var mask = 0;
     (snap.abilities || []).forEach(function (a) { var b = ABILITIES.indexOf(a); if (b >= 0) mask |= 1 << b; });
-    w.put(mask, 16);
-    var bits = list.map(function (id) { return done[id] ? 1 : 0; }), rs = runs(bits), rw = new Writer();
-    rw.put(bits[0], 1);
-    for (k = 0; k < rs.length; k++) rw.gamma(rs[k].n);
-    if (rw.bits.length < list.length) { w.put(1, 1); w.bits = w.bits.concat(rw.bits); }
-    else { w.put(0, 1); w.bits = w.bits.concat(bits); }
-    var fresh = [];
-    for (i = 0; i < list.length; i++) {
-      if (!done[list[i]]) continue;
-      var f = snap.fresh && snap.fresh[list[i]] ? today - dayNum(snap.fresh[list[i]]) : 0;
-      fresh.push(f >= 14 ? 2 : f >= 7 ? 1 : 0);
+    w.put(mask ? 1 : 0, 1);
+    if (mask) w.put(mask, 16);
+    var bits = list.map(function (id) { return done[id] ? 1 : 0; }), ids = list.filter(function (id) { return done[id]; });
+    if (!ids.length) w.put(0, 2);
+    else {
+      var pw = new Writer(), rb = bitRuns(bits);
+      pw.gamma(ids.length);
+      for (i = 0; i < list.length; i++) if (bits[i]) pw.put(i, PLACE_BITS);
+      var way = pw.bits.length <= rb.length && pw.bits.length <= bits.length ? 1 : rb.length < bits.length ? 2 : 3;
+      w.put(way, 2);
+      w.bits = w.bits.concat(way === 1 ? pw.bits : way === 2 ? rb : bits);
+      var age = function (id) { return snap.fresh && snap.fresh[id] ? today - dayNum(snap.fresh[id]) : 0; };
+      var stand = ids.map(function (id) { return again[id] ? 3 : age(id) >= 14 ? 2 : age(id) >= 7 ? 1 : 0; });
+      var sr = runs(stand), sw = new Writer();
+      if (sr.length === 1 && (stand[0] === 0 || stand[0] === 3)) w.put(stand[0] ? 1 : 0, 2);
+      else {
+        for (k = 0; k < sr.length; k++) { sw.put(sr[k].v, 2); sw.gamma(sr[k].n); }
+        if (sw.bits.length < stand.length * 2) { w.put(2, 2); w.bits = w.bits.concat(sw.bits); }
+        else { w.put(3, 2); for (k = 0; k < stand.length; k++) w.put(stand[k], 2); }
+      }
+      for (k = 0; k < ids.length; k++) if (again[ids[k]]) w.put(age(ids[k]) > 0 ? 1 : 0, 1);
     }
-    var fr = runs(fresh), fw = new Writer();
-    for (k = 0; k < fr.length; k++) { fw.put(fr[k].v, 2); fw.gamma(fr[k].n); }
-    if (fw.bits.length < fresh.length * 2) { w.put(1, 1); w.bits = w.bits.concat(fw.bits); }
-    else { w.put(0, 1); for (k = 0; k < fresh.length; k++) w.put(fresh[k], 2); }
-    w.put(1, 1);
     w.gamma(clamp(snap.solved, 4095) + 1);
     w.gamma(clamp(snap.quests, 1023) + 1);
     while (w.bits.length % 5) w.bits.push(0);
@@ -23620,12 +23658,57 @@ StepCheckBoot.add("savecode.js", (function () {
     return s.replace(/(.{4})(?=.)/g, '$1-');
   }
 
+  var MIN = 8;
   function clean(code) {
     return String(code || '').toUpperCase().replace(/[\s\-–—_.]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1');
   }
+  function readRuns(r, n) {
+    var out = [], bit = r.get(1);
+    while (out.length < n) {
+      var len = r.gamma();
+      if (out.length + len > n) return null;
+      while (len--) out.push(bit);
+      bit = 1 - bit;
+    }
+    return out;
+  }
+  function read2(r, list) {
+    var today = r.get(12), snap = { day: dayStr(today), xp: r.sized(XP_BITS), streak: r.sized(STREAK_BITS), freezes: r.get(3), abilities: [], done: [], fresh: {}, again: [], version: 2 }, i, k, n;
+    var mask = r.get(1) ? r.get(16) : 0;
+    for (i = 0; i < ABILITIES.length; i++) if (mask & (1 << i)) snap.abilities.push(ABILITIES[i]);
+    var way = r.get(2), bits = null;
+    if (way === 1) {
+      n = r.gamma();
+      if (n > list.length) return null;
+      for (var last = -1; n > 0; n--) { var at = r.get(PLACE_BITS); if (at <= last || at >= list.length) return null; snap.done.push(list[at]); last = at; }
+    } else if (way) {
+      if (way === 2) bits = readRuns(r, list.length);
+      else for (bits = []; bits.length < list.length;) bits.push(r.get(1));
+      if (!bits) return null;
+      snap.done = list.filter(function (id, j) { return bits[j]; });
+    }
+    if (snap.done.length) {
+      var count = snap.done.length, stand = [], how = r.get(2);
+      while (stand.length < count) {
+        var v = how > 1 ? r.get(2) : how ? 3 : 0;
+        n = how > 2 ? 1 : how > 1 ? r.gamma() : count;
+        if (stand.length + n > count) return null;
+        while (n--) stand.push(v);
+      }
+      for (k = 0; k < count; k++) {
+        var id0 = snap.done[k];
+        if (stand[k] === 3) snap.again.push(id0);
+        snap.fresh[id0] = dayStr(today - (stand[k] === 3 ? r.get(1) : 7 * stand[k]));
+      }
+    }
+    snap.solved = r.gamma() - 1; snap.quests = r.gamma() - 1;
+    if (r.bits.length - r.i > 4) return null;
+    while (r.i < r.bits.length) if (r.get(1)) return null;
+    return snap;
+  }
   function decode(code) {
     var s = clean(code), vals = [], i;
-    if (s.length < 10) return { ok: false, reason: s.length ? 'short' : 'empty' };
+    if (s.length < MIN) return { ok: false, reason: s.length ? 'short' : 'empty' };
     for (i = 0; i < s.length; i++) {
       var v = ALPHABET.indexOf(s.charAt(i));
       if (v < 0) return { ok: false, reason: 'letters' };
@@ -23638,7 +23721,8 @@ StepCheckBoot.add("savecode.js", (function () {
     try {
       var r = new Reader(bits), version = r.get(6), list = LISTS[version];
       if (!list) return { ok: false, reason: version > VERSION ? 'newer' : 'typo' };
-      var today = r.get(12), snap = { day: dayStr(today), xp: r.get(20), streak: r.get(10), freezes: r.get(3), abilities: [], done: [], fresh: {}, version: version };
+      if (version === 2) { var two = read2(r, list); return two ? { ok: true, snapshot: two } : { ok: false, reason: 'typo' }; }
+      var today = r.get(12), snap = { day: dayStr(today), xp: r.get(20), streak: r.get(10), freezes: r.get(3), abilities: [], done: [], fresh: {}, again: [], version: version };
       var mask = r.get(16);
       for (i = 0; i < ABILITIES.length; i++) if (mask & (1 << i)) snap.abilities.push(ABILITIES[i]);
       var asRuns = r.get(1), bit = asRuns ? r.get(1) : 0, got = 0, doneList = [];
@@ -26700,17 +26784,17 @@ StepCheckBoot.add("steps-config.js", (function () {
       same: { tries: 3, maxSteps: 5 } },
     session: {
       steps: ['review', 'learn', 'practice', 'mixed', 'exit'],
-      review: 2, practice: 4, interleave: 1,
+      review: 2, practice: 4, interleave: 2,
       line: { max: 5, order: ['review', 'learn', 'practice', 'exit', 'done'], mixedAs: 'practice' },
       targetStatuses: ['open', 'working'],
-      levels: { practice: [1, 2, 2, 3], exit: 2, mixed: 2 },
+      levels: { practice: [1, 2, 2, 3], exit: 2, mixed: 1 },
       finish: { minLines: 2 },
       plainFirst: true,
       exit: { ask: 'optional', unfinishedTries: 1, guessable: 'last',
         hide: ['hint', 'example', 'whats-next', 'whats-next-idle', 'explore', 'picture-cards', 'coach', 'find'],
         keep: ['glossary', 'read-aloud'] },
       confidence: ['very', 'kind', 'not-very'],
-      related: { sameBranch: true }
+      related: { sameBranch: true, open: true }
     }
   };
 }));
@@ -28749,7 +28833,7 @@ StepCheckBoot.add("session.js", (function () {
       if (cat) return cat.byId[id] ? cat.byId[id].unit : null;
       return typeof o.unitOf === 'function' ? o.unitOf(id) : (o.unitOf || {})[id];
     };
-    var isDone = typeof o.isDone === 'function' ? o.isDone : function (id) { var s = typeof o.statusOf === 'function' ? o.statusOf(id) : null; return s === 'done' || s === 'refresh'; };
+    var isDone = typeof o.isDone === 'function' ? o.isDone : function (id) { var s = typeof o.statusOf === 'function' ? o.statusOf(id) : null; return s === 'done' || s === 'today' || s === 'refresh'; };
     if (!tgt) return out;
     seen[tgt] = true;
     var level = prereqsOf(tgt).slice();
@@ -28770,18 +28854,35 @@ StepCheckBoot.add("session.js", (function () {
     }
     return out;
   }
+  function mixable(o, opts) {
+    o = o || {};
+    var R = rules(opts), tgt = o.target, cat = o.cat || null, ids = o.ids || (cat && cat.ids) || [], out = [], seen = {}, i;
+    if (!tgt) return out;
+    var avoid = typeof o.avoid === 'function' ? o.avoid : function () { return false; };
+    var st = typeof o.statusOf === 'function' ? o.statusOf : function (id) { return typeof o.isDone === 'function' && o.isDone(id) ? 'done' : null; };
+    var unitOf = function (id) { return cat ? (cat.byId[id] ? cat.byId[id].unit : null) : typeof o.unitOf === 'function' ? o.unitOf(id) : (o.unitOf || {})[id]; };
+    var add = function (id, done) { if (id !== tgt && !seen[id] && !avoid(id)) { seen[id] = true; out.push({ skill: id, done: done }); } };
+    related(o, opts).forEach(function (id) { add(id, true); });
+    if (!R.related.open) return out;
+    for (i = 0; i < ids.length; i++) { var s = st(ids[i]); if (s === 'done' || s === 'today' || s === 'refresh') add(ids[i], true); }
+    var unit = unitOf(tgt), isOpen = function (id) { var x = st(id); return x === 'open' || x === 'working'; };
+    for (i = 0; i < ids.length; i++) if (unitOf(ids[i]) === unit && isOpen(ids[i])) add(ids[i], false);
+    for (i = 0; i < ids.length; i++) if (isOpen(ids[i])) add(ids[i], false);
+    return out;
+  }
   function gather(o, opts) {
     o = o || {};
     var R = rules(opts), tgt = o.target || null, rel = [], i;
     var base = { problems: o.problems, solved: o.solved, seen: o.seen, guessable: o.guessable };
     var practice = tgt ? candidates(merge(base, { skill: tgt, check: o.check, finish: !o.hasAttempts }), opts) : [];
-    var ids = tgt && count(R.interleave, 0) > 0 ? related(o, opts) : [];
+    var ids = tgt && count(R.interleave, 0) > 0 ? mixable(o, opts) : [];
     for (i = 0; i < ids.length && rel.length < count(R.interleave, 0) + 2; i++) {
-      var c = candidates(merge(base, { skill: ids[i], finish: false }), opts).filter(function (x) { return !has(x.skills, tgt); });
-      if (c.length) rel.push({ skill: ids[i], problems: c });
+      var c = candidates(merge(base, { skill: ids[i].skill, finish: false }), opts).filter(function (x) { return !has(x.skills, tgt); });
+      if (c.length) rel.push({ skill: ids[i].skill, problems: c, done: ids[i].done });
     }
     var out = { target: tgt, hasAttempts: !!o.hasAttempts, reviewDue: o.reviewDue, example: o.example, learnLines: o.learnLines, practiceProblems: practice, relatedDone: rel,
       solved: o.solved, seen: o.seen, seed: o.seed };
+    if (typeof o.usesTarget === 'function') out.usesTarget = o.usesTarget;
     if (own(o, 'exitProblem')) out.exitProblem = o.exitProblem;
     return out;
   }
@@ -28875,16 +28976,30 @@ StepCheckBoot.add("session.js", (function () {
     else if (practice.length < wantPractice) skipped.push({ step: 'practice', reason: 'fewer-problems', planned: practice.length });
 
     var mixed = [], wantMixed = count(R.interleave, 0), rel = isArr(o.relatedDone) ? o.relatedDone : [], hadSkill = false;
-    for (i = 0; i < rel.length && mixed.length < wantMixed; i++) {
+    var uses = typeof o.usesTarget === 'function' ? o.usesTarget : function () { return false; };
+    var fit = function (c) { return !isSeen(c) && !c.guess && !(plainFirst && c.story); };
+    var pools = [];
+    for (i = 0; i < rel.length; i++) {
       var sk = rel[i] && idOf(rel[i].skill ? rel[i].skill : rel[i]);
       if (!sk || sk === tgt) continue;
       hadSkill = true;
-      var M = shuffled(norm(rel[i].problems || (rel[i].key ? [rel[i].key] : []), sk).filter(function (c) { return notSolved(c) && !used[c.key] && !has(c.skills, tgt); }), rnd);
-      if (!M.length) continue;
-      var m = M[best(M, count(L.mixed, 2), function (c) { return !isSeen(c) && !c.guess; })];
-      used[m.key] = true;
-      mixed.push({ key: m.key, skill: sk, level: m.level });
+      pools.push({ skill: sk, done: rel[i].done !== false,
+        list: shuffled(norm(rel[i].problems || (rel[i].key ? [rel[i].key] : []), sk).filter(function (c) { return notSolved(c) && !used[c.key] && !has(c.skills, tgt); }), rnd) });
     }
+    [true, false].forEach(function (done) {
+      for (var round = 0; round < wantMixed; round++) {
+        pools.forEach(function (pool) {
+          if (pool.done !== done || mixed.length >= wantMixed || pool.took > round) return;
+          while (pool.list.length) {
+            var m = take(pool.list, best(pool.list, count(L.mixed, 1), fit));
+            if (used[m.key] || uses(m.key)) continue;
+            used[m.key] = true; pool.took = (pool.took || 0) + 1;
+            mixed.push({ key: m.key, skill: pool.skill, level: m.level, done: pool.done });
+            break;
+          }
+        });
+      }
+    });
     if (!mixed.length) skipped.push({ step: 'mixed', reason: !wantMixed ? 'off' : hadSkill ? 'no-related-problem' : 'no-related-done' });
 
     var due = o.reviewDue === true ? count(R.review, 0) : isArr(o.reviewDue) ? o.reviewDue.length : count(Number(o.reviewDue), 0);
@@ -28924,7 +29039,7 @@ StepCheckBoot.add("session.js", (function () {
     st.plan = copy(plan0);
     st.phase = 'ready';
     st.plan.steps.forEach(function (s) {
-      if (s.id === 'practice' || s.id === 'mixed') (s.problems || []).forEach(function (p) { st.problems.push({ key: p.key, skill: p.skill, role: s.id, finish: p.finish === true, status: 'todo', alone: null }); });
+      if (s.id === 'practice' || s.id === 'mixed') (s.problems || []).forEach(function (p) { st.problems.push({ key: p.key, skill: p.skill, role: s.id, finish: p.finish === true, status: 'todo', alone: null, other: s.id === 'mixed' && p.done === false ? true : undefined }); });
       if (s.id === 'exit') st.exit = { key: s.key, guess: s.guess === true, confidence: null, asked: false, decided: false, ok: null, skipped: false, unfinished: 0, fixed: false, dropped: null };
     });
     return st;
@@ -29072,7 +29187,7 @@ StepCheckBoot.add("session.js", (function () {
       hide: hiding ? P.rules.hide.slice() : [], keep: P.rules.keep.slice(),
       exit: null, next: null, canNext: false, canStop: running && id !== 'done', canKeepGoing: st.phase === 'paused', canClose: st.phase !== 'closed' };
     if (id === 'review') { out.m = s.count; }
-    if (c) { out.n = st.problems.indexOf(c) + 1; out.m = st.problems.length; out.problem = { key: c.key, skill: c.skill, role: c.role, finish: c.finish, finished: c.status !== 'todo' }; }
+    if (c) { out.n = st.problems.indexOf(c) + 1; out.m = st.problems.length; out.problem = { key: c.key, skill: c.skill, role: c.role, finish: c.finish, finished: c.status !== 'todo', other: c.other === true }; }
     if (id === 'exit' && X && !X.dropped) {
       out.problem = { key: X.key, skill: P.target, role: 'exit', finish: false, finished: X.decided && (X.ok || X.fixed) };
       out.exit = { key: X.key, choices: P.rules.confidence.map(function (lv) { return { level: lv, key: KEYS.confidence[lv] || null, picked: X.confidence === lv }; }),
@@ -29086,6 +29201,13 @@ StepCheckBoot.add("session.js", (function () {
       out.canNext = !!out.next;
     }
     return out;
+  }
+
+  function exitMixed(state) {
+    var st = state || {}, n = 0, done = 0;
+    if (!valid(st) || !st.exit) return false;
+    st.problems.forEach(function (p) { if (p.role === 'mixed') { n++; if (p.status === 'done') done++; } });
+    return n > 0 && done === n;
   }
 
   function uniq(list) { var out = []; list.forEach(function (x) { if (x && !has(out, x)) out.push(x); }); return out; }
@@ -29122,7 +29244,7 @@ StepCheckBoot.add("session.js", (function () {
       review: P.review ? { planned: P.review.count, done: !!rev, results: rev ? copy(rev) : [], stillGotIt: rev ? rev.filter(function (r) { return r.ok; }).length : 0, needsRefresh: rev ? rev.filter(function (r) { return !r.ok; }).length : 0 } : null,
       learn: P.learn ? { seen: !!(st.learn && st.learn.seen) } : null,
       practice: practice,
-      mixed: P.mixed.length ? { skills: P.mixed.map(function (m) { return m.skill; }), alone: mixedT.alone, helped: mixedT.helped, left: mixedT.left } : null,
+      mixed: P.mixed.length ? { skills: uniq(P.mixed.map(function (m) { return m.skill; })), planned: P.mixed.length, alone: mixedT.alone, helped: mixedT.helped, left: mixedT.left } : null,
       exit: decided ? { id: P.target, ok: X.ok } : null,
       exitPlanned: !!P.exit, exitSkipped: decided && X.skipped, exitGuess: !!X && X.guess, exitLeftOut: !!X && !!X.dropped,
       confidence: decided ? X.confidence : null,
@@ -29144,7 +29266,8 @@ StepCheckBoot.add("session.js", (function () {
     lines.push('Target skill: ' + name(sum.target) + (sum.firstSeenToday ? ' (first seen in the app today).' : '.'));
     if (sum.review) lines.push('Review: ' + (sum.review.done ? 'still got it ' + sum.review.stillGotIt + ', needs a refresh ' + sum.review.needsRefresh + (sum.review.results.length ? ' (' + sum.review.results.map(function (r) { return name(r.id) + ': ' + (r.ok ? 'still got it' : 'needs a refresh'); }).join('; ') + ')' : '') + '.' : 'not done.'));
     lines.push('Practice: alone ' + p.alone + ', with help ' + p.helped + (p.left ? ', left unfinished ' + p.left : '') + ' (of ' + p.planned + ')' + (p.lineOneDone ? '; problem 1 had line 1 done by the app.' : '.'));
-    if (sum.mixed) lines.push('Mixed in from ' + sum.mixed.skills.map(name).join(', ') + ': ' + (sum.mixed.alone ? 'solved alone.' : sum.mixed.helped ? 'solved with help.' : sum.mixed.left ? 'left unfinished.' : 'not reached.'));
+    if (sum.mixed) lines.push('Mixed in from ' + sum.mixed.skills.map(name).join(', ') + ': ' + (sum.mixed.alone + sum.mixed.helped + sum.mixed.left > 1 || (sum.mixed.planned || 1) > 1 ? 'alone ' + sum.mixed.alone + ', with help ' + sum.mixed.helped + (sum.mixed.left ? ', left unfinished ' + sum.mixed.left : '') + ' (of ' + (sum.mixed.planned || 1) + ').'
+      : sum.mixed.alone ? 'solved alone.' : sum.mixed.helped ? 'solved with help.' : sum.mixed.left ? 'left unfinished.' : 'not reached.'));
     lines.push('Exit question: ' + exitWords + (sum.exitGuess && sum.exit ? ' (a pick-one question).' : '.'));
     if (sum.confidence) lines.push('Before checking, the student felt: ' + SURE[sum.confidence] + '.');
     if (sum.tutorOnly && sum.tutorOnly.fixedAfter) lines.push('The student fixed the exit question afterwards (the result above is the first check).');
@@ -29167,7 +29290,7 @@ StepCheckBoot.add("session.js", (function () {
     return out;
   }
 
-  return { target: target, targetSource: targetSource, primary: primary, reviewCard: reviewCard, hasAttempts: hasAttempts, related: related, candidates: candidates,
+  return { target: target, targetSource: targetSource, primary: primary, reviewCard: reviewCard, hasAttempts: hasAttempts, related: related, mixable: mixable, exitMixed: exitMixed, candidates: candidates,
     finishLine: finishLine, levelOf: levelOf, gather: gather, learnLines: learnLines, plan: plan, init: init, step: step, view: view, closing: closing, teacherSummary: teacherSummary,
     teacherWords: teacherWords, questCounts: questCounts, exitVerdict: exitVerdict, keys: KEYS, config: CONFIG.session, VERSION: VERSION };
 }));

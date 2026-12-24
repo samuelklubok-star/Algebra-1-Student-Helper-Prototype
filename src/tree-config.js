@@ -82,7 +82,14 @@
         // must be spaced (the solve came after `spaced.others` or more problems of other skills since the student's
         // last try of this skill). One solve may count for both. 0 and 0 bring back the plain rule.
         varied: { need: 1 },
-        spaced: { need: 1, others: 2 }
+        spaced: { need: 1, others: 2 },
+        // A later day (step C2, item 5). true (the default): a skill that meets the rule in one visit is "Done today.
+        // Check again another day.": it opens the skills after it, its XP is paid, and it never goes back; one more
+        // solve with no help (or a right answer in the "Quick review") on a later day finishes it for good, and from
+        // that day on the tree says it is ready for a refresh until then. The save code carries which skills still need
+        // that solve. A skill the check-up, the unlock check or the tutor marked done, or an older save code brought
+        // back, needs no later day. false is the rule before step C2: done at once, for good.
+        laterDay: true
       },
       // The wheel-spinning guard (item 4a): a skill not done yet is `stuck` after `attempts` problems tried (checked at
       // least once) with no solve with no help, or after `fullSolutions` full solutions (hint 5) since its last clean

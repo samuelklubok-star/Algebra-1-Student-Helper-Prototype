@@ -47,10 +47,12 @@
  *      { type: 'unlock', id } / { type: 'relock', id }                   the tutor opens a locked skill, or undoes it
  *      { type: 'unlock-check', id }                                       the unlock check passed (part 2, section 6)
  *      { type: 'mark-done', id, source, today }                          the check-up (T3)
- *      { type: 'restore', id, doneOn, freshOn }                          a save code (T4)
+ *      { type: 'restore', id, doneOn, freshOn, again }                   a save code (T4); again: true, done on one day only
+ *                                                                        (step C2: `again` below)
  *      { type: 'stumble', id, flagged }                                   a mistake of this skill's kind (small steps, 1e)
  *      { type: 'reviewed', id, ok, today }                                a review question on a done skill (src/review.js):
- *                                                                        ok: fresh today, "ready for a refresh" cleared;
+ *                                                                        ok: fresh today, "ready for a refresh" cleared (and
+ *                                                                        on a later day the solve that finishes it for good);
  *                                                                        not ok: "ready for a refresh"; nothing else changes
  *      { type: 'named', id, result, scope, key, step, picked, move, seen } a step ('step') or the whole problem ('problem')
  *                                                                        named on the tree (Part B; src/steps.js compareSkills):
@@ -72,9 +74,16 @@
  *    status, never a lockout) after `stuck.attempts` problems tried since its last clean solve, or `stuck.fullSolutions`
  *    problems whose full solution was shown since then; a clean solve clears it. suggest(cat, state, id) -> { prereq, sibling } for a stuck skill: the nearest
  *    prerequisite not done and one other open skill of the same unit.
- *  - status(cat, state, id, today): 'done' | 'refresh' | 'locked' | 'working' | 'open' | 'soon'.
+ *    A later day (step C2, progress.done.laterDay): a skill that meets the rule is done at once (it opens the skills after
+ *    it, and it never goes back) and keeps `again`: true until one more solve with no help, or a right answer in the
+ *    "Quick review", on a day after the day it was done. Until then its status is 'today' on that day ("Done today. Check
+ *    again another day.") and 'refresh' from the next day on. A skill the check-up, the unlock check or the tutor marked
+ *    done, or a version 1 save code brought back, has no `again`. With laterDay false nothing ever has it: the rule as it was.
+ *  - status(cat, state, id, today): 'done' | 'today' | 'refresh' | 'locked' | 'working' | 'open' | 'soon'.
+ *  - isDone(status): true for the three statuses of a done skill ('done', 'today', 'refresh').
  *  - view(cat, state, id, today): the status plus what the page shows (problems solved with no help, the need, the
- *    explanation, the skills still to do under a locked one, the help used, the varied and spaced counts, stuck).
+ *    explanation, the skills still to do under a locked one, the help used, the varied and spaced counts, stuck; again: a
+ *    solve on a later day is still to come; againNow: and today is a later day).
  *  - guessable(cat, state, id, { seen }): the miss rule (step C1, item 2) of a skill whose every counting problem a guess
  *    can answer, or null: its first tries in order (`firsts`: a problem key, right or missed, and its place among the
  *    tries; memory only), how many of the last `window` were right, the questions left, and the missed ones that may be
@@ -346,6 +355,13 @@
     }
     return list;
   }
+  // ---- a later day (step C2). `again` is on a record only while the solve on a later day is still to come, so a record
+  // with laterDay off is the record it always was.
+  function laterDay(R) { return R.done.laterDay === true; }
+  function isAgain(R, r) { return !!r && r.done === true && r.again === true && laterDay(R); }
+  // a solve with no help, or a right answer in the "Quick review", on `day`: after the day the skill was done it is the
+  // one that finishes it for good
+  function solvedAgain(r, day) { if (r.again === true && day && r.doneOn && days(r.doneOn, day) > 0) delete r.again; }
   function settle(R, cat, state, today) {
     var changed = true;
     while (changed) {
@@ -354,6 +370,7 @@
         var id = cat.ids[i], r = state.skills[id];
         if (!r || r.done || !cat.byId[id].canFinish || !meetsRule(R, cat, r, id) || !isOpen(cat, state, id)) continue;
         r.done = true; r.doneOn = today || null; r.freshOn = today || null; r.source = 'practice';
+        if (laterDay(R)) r.again = true;   // done today; one more solve on a later day (step C2)
         changed = true;
       }
     }
@@ -426,7 +443,8 @@
         if (!helped && ev.answerOnly === true) { if (!(r.answerOnly instanceof Array)) r.answerOnly = []; if (!has(r.answerOnly, key)) r.answerOnly.push(key); }
         else if (!helped && r.answerOnly instanceof Array) r.answerOnly = r.answerOnly.filter(function (x) { return x !== key; });
         if (!helped) { r.stuck = false; r.fulls = []; r.attempts = []; }   // a clean solve clears the guard and starts its counts again
-        if (!helped && r.done && ev.today) r.freshOn = ev.today;   // solving it again keeps a done skill fresh
+        if (!helped && laterDay(R) && ev.today) r.solvedOn = ev.today;   // (the day of the last solve with no help: 'restore' reads it)
+        if (!helped && r.done && ev.today) { r.freshOn = ev.today; solvedAgain(r, ev.today); }   // solving it again keeps a done skill fresh, and on a later day finishes it for good
         if (!helped && r.done) r.stale = false;                     // and clears a "ready for a refresh" from a slip
       }
       // a first pick that missed (step C1, item 2): kept for the skills with the miss rule
@@ -480,11 +498,20 @@
     } else if (ev.type === 'restore' && cat.byId[ev.id]) {
       // from a save code (T4): done, with the dates it carries; a skill already done keeps the fresher date
       var rr = rec(next, ev.id);
-      if (!rr.done) { rr.done = true; rr.doneOn = ev.doneOn || ev.today || null; rr.freshOn = ev.freshOn || ev.today || null; rr.source = 'code'; }
-      else if (ev.freshOn && (!rr.freshOn || ev.freshOn > rr.freshOn)) rr.freshOn = ev.freshOn;
+      var fromDay = ev.doneOn || ev.today || null, still = ev.again === true && laterDay(R);
+      if (!rr.done) {
+        rr.done = true; rr.doneOn = fromDay; rr.freshOn = ev.freshOn || ev.today || null; rr.source = 'code';
+        // (step C2) solved with no help this visit, before the code was typed: that is the later day's solve
+        if (still) { rr.again = true; solvedAgain(rr, rr.solvedOn); if (rr.again !== true && rr.solvedOn > rr.freshOn) rr.freshOn = rr.solvedOn; }
+      } else {
+        if (ev.freshOn && (!rr.freshOn || ev.freshOn > rr.freshOn)) rr.freshOn = ev.freshOn;
+        // (step C2) done again this visit and done on an earlier day in the code, or done for good in the code
+        if (rr.again === true && (!still || (fromDay && rr.doneOn && days(fromDay, rr.doneOn) > 0))) delete rr.again;
+      }
     } else if (ev.type === 'mark-done' && cat.byId[ev.id]) {
       var m = rec(next, ev.id);
       if (!m.done) { m.done = true; m.doneOn = ev.today || null; m.freshOn = ev.today || null; m.source = ev.source || 'tutor'; }
+      else solvedAgain(m, ev.today);   // (step C2) marked done by a check on a later day
     } else if (ev.type === 'stumble' && cat.byId[ev.id]) {
       // a mistake of this skill's kind (small steps, part 1): a done skill stays done and glows "ready for a refresh"
       // until it is solved again with no help; a skill not done yet counts it as a flagged line ("working on it")
@@ -497,7 +524,7 @@
       // changes: a review answer is not a solve (no clean solve, no help, no attempt).
       var rv = next.skills[ev.id];
       if (rv && rv.done) {
-        if (ev.ok === true) { if (ev.today && (!rv.freshOn || ev.today > rv.freshOn)) rv.freshOn = ev.today; rv.stale = false; }
+        if (ev.ok === true) { if (ev.today && (!rv.freshOn || ev.today > rv.freshOn)) rv.freshOn = ev.today; rv.stale = false; solvedAgain(rv, ev.today); }
         else rv.stale = true;
       }
     }
@@ -511,9 +538,12 @@
   var NAMED = ['match', 'close', 'different', 'notsure'];
   function namedScore(n) { return n ? n.match + n.close / 2 : 0; }
   function helpCount(r) { var n = 0; for (var k in r.help) if (Object.prototype.hasOwnProperty.call(r.help, k)) n += r.help[k]; return n; }
+  function isDone(st) { return st === 'done' || st === 'today' || st === 'refresh'; }
   function status(cat, state, id, today, opts) {
     var R = rules(opts), r = state.skills[id], c = cat.byId[id];
     if (!c) return null;
+    // step C2: done on one day only: 'today' on that day, and from the next day on ready for the solve that finishes it
+    if (isAgain(R, r)) return r.stale || (today && r.doneOn && days(r.doneOn, today) > 0) ? 'refresh' : 'today';
     if (r && r.done) return r.stale || (today && r.freshOn && days(r.freshOn, today) >= R.refresh.days) ? 'refresh' : 'done';
     if (!c.canFinish) return 'soon';
     if (!isOpen(cat, state, id)) return 'locked';
@@ -531,6 +561,7 @@
       // worked / needWorked: of a skill with both kinds of problem, the solves a guess can't give
       row: !!W, window: W ? W.window : 0, solves: r.clean.length, worked: workedCount(r), needWorked: workedNeed(R, cat, id),
       interpret: inSk, needExplanation: needsExplaining(R, cat, id), missing: missing(cat, state, id), unlocked: r.unlocked, unlockedBy: r.unlockedBy || null, source: r.source, doneOn: r.doneOn,
+      again: isAgain(R, r), againNow: isAgain(R, r) && !!today && !!r.doneOn && days(r.doneOn, today) > 0,   // a later day (step C2)
       helped: withHelp(r).length, answerOnly: onlyAnswers(r).length, flagged: r.flagged, help: copy(r.help), problems: c.problems.slice(), canFinish: c.canFinish,
       // mastery within a visit (item 4a): the varied and spaced solves against their need, the problems tried and the
       // problems with a full solution since the last clean solve, and the guard
@@ -827,14 +858,19 @@
       recheck: recheck.filter(function (id) { return has(checked, id) || has(credited, id); }) };
   }
 
-  // What a save code keeps (T4): the done skills and how fresh each one is. Nothing else from the record.
-  function snapshot(cat, state) {
-    var done = [], fresh = {};
+  // What a save code keeps (T4): the done skills, how fresh each one is and (step C2) which of them still need a solve on
+  // a later day (their date is the day they were done, so the code knows whether "later" has come). Nothing else from
+  // the record.
+  function snapshot(cat, state, opts) {
+    var R = rules(opts), done = [], fresh = {}, again = [];
     for (var i = 0; i < cat.ids.length; i++) {
       var r = state.skills[cat.ids[i]];
-      if (r && r.done) { done.push(cat.ids[i]); if (r.freshOn) fresh[cat.ids[i]] = r.freshOn; }
+      if (!r || !r.done) continue;
+      done.push(cat.ids[i]);
+      if (isAgain(R, r)) { again.push(cat.ids[i]); if (r.doneOn) fresh[cat.ids[i]] = r.doneOn; }
+      else if (r.freshOn) fresh[cat.ids[i]] = r.freshOn;
     }
-    return { done: done, fresh: fresh };
+    return { done: done, fresh: fresh, again: again };
   }
 
   // K08: one order for a skill's problems, used by "Next problem", "Practice this skill" and the core picker. The problems
@@ -927,6 +963,6 @@
     }
     return { key: 'cele-alone', params: {} };
   }
-  return { catalog: catalog, init: init, step: step, status: status, view: view, guessable: guessable, suggest: suggest, tutor: tutor, handoff: handoff, snapshot: snapshot, config: CONFIG.progress, handoffConfig: CONFIG.handoff,
+  return { catalog: catalog, init: init, step: step, status: status, isDone: isDone, view: view, guessable: guessable, suggest: suggest, tutor: tutor, handoff: handoff, snapshot: snapshot, config: CONFIG.progress, handoffConfig: CONFIG.handoff,
     skillOrder: skillOrder, nextInSkill: nextInSkill, problemLevel: problemLevel, pressed: pressed, competence: competence, pickerModel: pickerModel };
 }));
