@@ -1735,6 +1735,66 @@
     } catch (e) { return false; }
   }
 
+  // Step D3: the size of a problem with no level of its own, by the signs in it (+, −, ×, ÷, a power, a product with no
+  // sign written). null for one with words in it past its verb: its size is not in its signs.
+  function signCount(text) {
+    var s = S.normalize(String(text == null ? '' : text)).replace(/^\s*[a-z\u00e0-\u00ff]{3,}\b/, '').replace(/\b(?:abs|sqrt)\b/g, '');
+    if (/[a-z\u00e0-\u00ff]{3,}/.test(s)) return null;
+    s = s.replace(/\s+/g, '').replace(/([0-9a-z)])(?=[a-z(])/g, '$1*');
+    return (s.match(/[+\-*\/^±]/g) || []).length;
+  }
+  // The questions of a warm-up (section 1d, step D3): easiest first, never harder than the open problem, a pure choice.
+  // o: { type: the mistake, set: its questions in data/warmups.json, want: how many at most,
+  //      open: the open problem's text, level: its level 1 to 3, or null for one that has none (typed by the student, made
+  //        by the path): then the level 1 questions, and a harder one only when it has no more signs than the problem,
+  //      seen: ids asked already this visit, fresh: true to leave those out altogether,
+  //      refuse(item): true when its answer would give the open problem away (warmLeak and the same problem),
+  //      own: true for a slip with no kind of step of its own, whose questions are plain problems of `skill` in `problems`;
+  //        skip(p): one not to ask (opened, solved, asked this visit), guessable(text), levelOf(p): a problem's level }
+  // -> [{ id: 'type#place' or 'problem:id', item }]. [] when nothing is easy enough: then there is no warm-up.
+  function warmSet(o) {
+    var seen = o.seen || {}, size = o.level ? 0 : signCount(o.open), out = [], i;
+    var easy = function (level, text, story) {
+      if (level <= 1) return true;
+      if (o.level) return level <= o.level;
+      var n = story ? null : signCount(text);
+      return n !== null && size !== null && n <= size;
+    };
+    var byLevel = function (a, b) { return a.level - b.level || a.at - b.at; };
+    var rows = (o.set || []).map(function (it, k) { return { id: o.type + '#' + k, item: it, level: it.level || 1, at: k }; })
+      .filter(function (x) { return easy(x.level, x.item.check || x.item.text, x.item.story) && !(o.fresh && seen[x.id]) && !o.refuse(x.item); });
+    var isNew = rows.filter(function (x) { return !seen[x.id]; }), old = rows.filter(function (x) { return seen[x.id]; });
+    rows = (isNew.length >= o.want ? isNew : isNew.concat(old)).slice(0, o.want).sort(byLevel);
+    if (o.own && o.skill) {
+      var list = (o.problems || []).map(function (p, k) { return { p: p, at: k }; })
+        .filter(function (x) { var p = x.p; return p.text && !p.story && p.skills && p.skills[0] === o.skill && !seen['problem:' + p.id] && !(o.skip && o.skip(p)); })
+        .map(function (x) { x.level = o.levelOf(x.p); return x; }).filter(function (x) { return easy(x.level, x.p.text, false); }).sort(byLevel);
+      for (i = 0; i < list.length && out.length < o.want; i++) {
+        var p = list[i].p, last = p.solution[p.solution.length - 1], r = null;
+        if ((o.guessable && o.guessable(p.text)) || o.refuse({ text: p.text })) continue;
+        try { r = S.check(p.text, [last]); } catch (e) { r = null; }
+        if (r && r.ok && r.state === 'complete') out.push({ id: 'problem:' + p.id, item: { level: list[i].level, text: p.text, textEs: p.textEs, answer: last } });
+      }
+      if (out.length && out.length >= rows.length) return out;   // as many as the mistake's own set has for this problem: they ask its kind of step
+    }
+    return rows.map(function (x) { return { id: x.id, item: x.item }; });
+  }
+  // Step D3: true when this kind of slip came up on each of the `times` problems the student checked right before the one
+  // on the sheet, and this is its first time on this one. checked: the keys of the problems checked this visit, the latest
+  // last; cameUp: the page's "came up this visit" rows ({ spot: key + '#' + line, type, types }). A slip with no name
+  // ("other", a bare guess too) never counts, and a problem between them without this slip starts the count again.
+  function slipRepeats(o) {
+    var on = function (key) {
+      return (o.cameUp || []).some(function (x) {
+        var s = String(x.spot);
+        return s.slice(0, s.lastIndexOf('#')) === key && (x.types || [x.type]).indexOf(o.type) >= 0;
+      });
+    };
+    if (!(o.times >= 1) || !o.type || o.type === 'other' || on(o.key)) return false;
+    var before = (o.checked || []).filter(function (k) { return k !== o.key; }).slice(-o.times);
+    return before.length === o.times && before.every(on);
+  }
+
   // "Answer only" and answers tried without work (build step 2). The student's own lines of a check: not empty, not a
   // note about the step, not a copy of the problem. Plain data: { work: how many, line: the one line's index or -1 }.
   function ownLines(r) {
@@ -1787,7 +1847,7 @@
     return { a: a, b: m[3], dir: m[2] === '+' ? 'right' : 'left' };
   }
 
-  return { plan: plan, menu: menu, visual: visual, example: example, hasExample: hasExample, warmLeak: warmLeak, numberStep: numberStep,
+  return { plan: plan, menu: menu, visual: visual, example: example, hasExample: hasExample, warmLeak: warmLeak, warmSet: warmSet, slipRepeats: slipRepeats, signCount: signCount, numberStep: numberStep,
     moveTaken: moveTaken, skillForMove: skillForMove, skillsUsed: skillsUsed, compareSkills: compareSkills,
     readProblem: readProblem, sameProblem: sameProblem, answerLike: answerLike, answerKind: answerKind, doneStep: doneStep, judgeAnswer: judgeAnswer,
     ownLines: ownLines, answerOnly: answerOnly, guessTried: guessTried, answerOnlyConfig: aoConfig };
