@@ -5446,14 +5446,15 @@ async function reviewChecks(browser) {
     await page.keyboard.press('Enter');
     await page.waitForSelector('#rv-box');
     let v = await rv(page);
-    ok('review: a code from ten days ago with five done skills: the card "Quick review: 3 questions" shows beside the save code, with Start and Not today', v.phase === 'offer' && v.slot === 'rv-slot-tree' && v.title === fill('en', 'rv-offer-title', { n: RCFG.count }) && v.title === 'Quick review: 3 questions' &&
+    ok('review: a code from ten days ago with five done skills: the card "Quick review: 3 questions" shows, with Start and Not today', v.phase === 'offer' && v.slot === 'rv-slot-tree' && v.title === fill('en', 'rv-offer-title', { n: RCFG.count }) && v.title === 'Quick review: 3 questions' &&
       v.body === STR.en['rv-offer-body'] && v.buttons.map((b) => b.id).join() === 'rv-start,rv-not-today' && v.buttons[0].words.includes('Start') && v.buttons[1].words === 'Not today' && v.label === 'Quick review', JSON.stringify(v));
-    ok('review: the card never takes the focus (it stays on the "Welcome back" line), and it sits right after the save code', v.focus === 'save-note' && !v.focusIn &&
-      await page.evaluate(() => document.getElementById('tree-save').nextElementSibling.id === 'rv-slot-tree'), v.focus);
+    // (step Q4, on purpose: the card was under the save code, a screen or more below; it is over the map now, right under "Welcome back")
+    ok('review: the card never takes the focus (it stays on "Welcome back"), and it sits right under it, over the map', v.focus === 'tree-back-title' && !v.focusIn &&
+      await page.evaluate(() => document.getElementById('tree-you').nextElementSibling.id === 'rv-slot-tree' && !!(document.getElementById('rv-slot-tree').compareDocumentPosition(document.getElementById('tree-explorer')) & Node.DOCUMENT_POSITION_FOLLOWING)), v.focus);
     ok('review: Start and Not today are at least 44 px tall', tall(v), JSON.stringify(v.buttons));
     await page.screenshot({ path: path.join(SHOTS, 'review-offer.png'), fullPage: false });
     const xp0 = await hudXp(page);
-    // Start by keyboard only: Tab from the "Welcome back" line reaches Start; Enter starts
+    // Start by keyboard only: Tab from "Welcome back" reaches Start (after the session's own buttons, over the map); Enter starts
     const reached = await tabUntil(page, () => document.activeElement && document.activeElement.id === 'rv-start');
     await page.keyboard.press('Enter');
     v = await rv(page);
@@ -6242,7 +6243,7 @@ async function sessionChecks(browser) {
   // the closing screen
   const closing = (page) => page.evaluate(() => {
     const $ = (id) => document.getElementById(id), st = $('ss-stage'), tx = (id) => ($(id) ? $(id).textContent : null), map = st.querySelector('svg[role="img"]');
-    return { title: tx('ss-close-title'), sentence: tx('ss-close-sentence'), exit: $('ss-close-sentence') ? $('ss-close-sentence').dataset.exit : null, extra: tx('ss-close-extra'), quest: tx('ss-close-quest'), text: st.textContent,
+    return { title: tx('ss-close-title'), sentence: tx('ss-close-sentence'), exit: $('ss-close-sentence') ? $('ss-close-sentence').dataset.exit : null, extra: tx('ss-close-extra'), quest: tx('ss-close-quest'), text: st.textContent.replace(tx('ss-code-text') || '\u0000', ' '),   // (step Q4: without the save code, whose letters and digits are no count and no word)
       practiced: Array.from(st.querySelectorAll('.ss-practiced__list button')).map((b) => ({ id: b.dataset.id, words: b.textContent, label: b.getAttribute('aria-label'), h: Math.round(b.getBoundingClientRect().height) })),
       heading: (st.querySelector('.ss-practiced__title') || {}).textContent || null, map: map ? map.getAttribute('aria-label') : null, lit: map ? Array.from(map.querySelectorAll('.is-lit')).map((d) => d.getAttribute('data-id')) : [],
       buttons: Array.from(st.querySelectorAll('button')).filter((x) => x.getClientRects().length && !x.closest('.ss-practiced') && !x.closest('.ho-card') && !x.closest('.ss-code')).map((x) => ({ id: x.id, words: x.textContent, h: Math.round(x.getBoundingClientRect().height) })),
@@ -6861,10 +6862,10 @@ async function sessionChecks(browser) {
       const pics = Array.from(st.querySelectorAll('.tree-strip__pic svg, .art-slot svg')).filter((e) => e.getClientRects().length > 0).length, prog = document.getElementById('ss-close-progress');
       return { tag: tt.tagName, size: parseFloat(getComputedStyle(tt).fontSize), base: parseFloat(getComputedStyle(document.documentElement).fontSize), disc: !!head && !!head.querySelector('.ss-close__disc[aria-hidden="true"] svg'), sentAfterHead: !!head && head.nextElementSibling === document.getElementById('ss-close-sentence'),
         progIn: prog && prog.closest('li') ? prog.closest('li').querySelector('button').getAttribute('data-id') : null, pics, card: !!cs && cs.borderTopWidth !== '0px' && cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && parseFloat(cs.paddingLeft) >= 12,
-        cardTitle: ((code && code.querySelector('.ss-code__title')) || {}).textContent || null, cardBtn: !!code && !!code.querySelector('#ss-save'), wide: document.documentElement.scrollWidth > window.innerWidth };
+        cardTitle: ((code && code.querySelector('.ss-code__title')) || {}).textContent || null, cardCode: ((code && code.querySelector('#ss-code-text')) || {}).textContent || '', cardCopy: !!code && !!code.querySelector('#ss-code-copy'), wide: document.documentElement.scrollWidth > window.innerWidth };
     });
-    ok('session, closing (step R5): a real heading (h2, ' + cl.size + ' px, the larger tick beside it), the one sentence right under it, the session\'s skill with its pips under its name, at most one picture (' + cl.pics + '), and the save code in a card of its own ("' + cl.cardTitle + '") with "Save my progress" as before',
-      cl.tag === 'H2' && cl.size >= 1.5 * cl.base && cl.disc && cl.sentAfterHead && cl.progIn === TARGET && cl.pics <= 1 && cl.card && cl.cardTitle === STR.en['ss-save-title'] && cl.cardBtn && !cl.wide, JSON.stringify(cl));   // (step R5b: the card is named for what is in it, "Save your progress" over the button)
+    ok('session, closing (step R5): a real heading (h2, ' + cl.size + ' px, the larger tick beside it), the one sentence right under it, the session\'s skill with its pips under its name, at most one picture (' + cl.pics + '), and the save code in a card of its own ("' + cl.cardTitle + '") with "Copy code"',   // (step Q4, on purpose: the code itself, no longer behind "Save my progress")
+      cl.tag === 'H2' && cl.size >= 1.5 * cl.base && cl.disc && cl.sentAfterHead && cl.progIn === TARGET && cl.pics <= 1 && cl.card && cl.cardTitle === STR.en['save-title'] && /^([0-9A-Z]{1,4}-)+[0-9A-Z]{1,4}$/.test(cl.cardCode) && cl.cardCopy && !cl.wide, JSON.stringify(cl));   // (step R5b: the card is named for what is in it)
     // (step R5b, on purpose: the filled "Done for today" comes first, then "Show your teacher")
     ok('session, closing: the usual ways on: Close first, then "Show your teacher", each at least 44 px tall', idOf(c.buttons) === 'ss-close,ss-teacher' && c.buttons[1].words === STR.en['ho-show'] && c.buttons[0].words === STR.en['ss-close-btn'] && tall(c.buttons), JSON.stringify(c.buttons));
     ok('session, closing: the session is today\'s quest, and it is done', c.quest === null || c.quest.includes(STR.en['game-quest']), String(c.quest));
@@ -9926,7 +9927,7 @@ async function fixes2026Words(browser) {
     r = await newPage(browser, en ? {} : { query: '?lang=es' });
     await load(r.page, '0H84-0018-0400-0704-C2M4-8');
     const note = await text(r.page, '#save-note');
-    ok('fix 9a-13 (' + lang + '): a code with one done skill says "1 done skill"', note === (en ? 'Welcome back. Your tree is loaded with 1 done skill.' : 'Hola de nuevo. Tu árbol está cargado con 1 habilidad hecha.'), note);
+    ok('fix 9a-13 (' + lang + '): a code with one done skill says "1 done skill"', note === (en ? 'Your tree is loaded with 1 done skill.' : 'Tu árbol está cargado con 1 habilidad hecha.'), note);   // (step Q4, on purpose: "Welcome back" is a heading of its own now)
     await load(r.page, '0H84-0018-0400-062G-1WR2-JMJS');
     const ms = await r.page.$$eval('.mission__state', (els) => els.map((e) => e.textContent));
     ok('fix 9a-13 (' + lang + '): with one skill left the mission says "Finish 1 more skill"', ms.indexOf(en ? 'Finish 1 more skill to unlock the launch.' : 'Termina 1 habilidad más para abrir el lanzamiento.') >= 0, ms.join(' | '));
@@ -10757,7 +10758,7 @@ async function fixes2026A11y(browser) {
     await page.press('#save-input', 'Enter');
     await page.waitForSelector('#save-note');
     const typo = await box();
-    ok('a11y 10-15 (' + lang + '): a code that does not match marks the box invalid and described by the note, which keeps its focus and role', typo.invalid === 'true' && typo.by === 'save-note' && typo.note === STR[lang]['save-typo'] && typo.role === 'status' && typo.focus === 'save-note', JSON.stringify(typo));
+    ok('a11y 10-15 (' + lang + '): a code that does not match marks the box invalid and described by the note, which keeps its role; the focus stays in the box', typo.invalid === 'true' && typo.by === 'save-note' && typo.note === STR[lang]['save-typo'] && typo.role === 'status' && typo.focus === 'save-input', JSON.stringify(typo));   // (step Q4, on purpose: it was on the note)
     await page.fill('#save-input', '');
     await page.click('#save-load');
     const empty = await box();
@@ -12340,13 +12341,11 @@ async function fixes2026Students(browser) {
     await page.waitForSelector('#ss-exit-verdict');
     await page.click('#ss-finish');
     await page.waitForSelector('#ss-close-title');
-    // the owner's "Save my progress" (December 2026, E2E_ONLY=dec-6): the code waits behind the button
-    await page.click('#ss-save');
-    await page.waitForSelector('#ss-code-text');
+    await page.waitForSelector('#ss-code-text');   // (step Q4, on purpose: the code is there without a press; E2E_ONLY=dec-6)
     const c = await page.evaluate(() => ({ line: (document.getElementById('ss-code-line') || {}).textContent || null, code: (document.getElementById('ss-code-text') || {}).textContent || null,
       label: document.getElementById('ss-code-text') ? document.getElementById('ss-code-text').getAttribute('aria-label') : null, copy: (document.getElementById('ss-code-copy') || {}).textContent || null,
       copyH: document.getElementById('ss-code-copy') ? document.getElementById('ss-code-copy').getBoundingClientRect().height : 0 }));
-    ok('fix 2-11: after "Save my progress" the session\'s closing screen shows the save code with what to do with it next time, and a Copy button', c.line === STR.en['ss-close-code'] && /^[0-9A-Z]{4}(-[0-9A-Z]{2,4})+$/.test(c.code || '') &&
+    ok('fix 2-11: the session\'s closing screen shows the save code with what to do with it next time, and a Copy button', c.line === STR.en['ss-close-code'] && /^[0-9A-Z]{4}(-[0-9A-Z]{2,4})+$/.test(c.code || '') &&
       c.label === 'Save code: ' + spellSave(c.code) && c.copy === 'Copy code' && c.copyH >= 44, JSON.stringify(c));
     // review S-4: the Quick review covers done skills only, so the line never promises a review of today's skill
     ok('fix S-4: the save code line says why to bring it back without promising a review (English and Spanish)',
@@ -15209,7 +15208,7 @@ async function guessChecks(browser) {
 }
 
 // trial step 4: keeping progress between visits: "Have a save code?" on the Practice tab, and the browser's own leave
-// warning while a finished skill is in no save code the student kept (a Copy, "Save my progress") or loaded
+// warning while a finished skill is in no save code the student was shown (E2E_ONLY=comeback has the rest) or loaded
 async function keepProgressChecks(browser) {
   const STR = require('../src/strings.js'), SC = require('../src/savecode.js');
   const ONE = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckTreeConfig"); let c; Object.defineProperty(window, "StepCheckTreeConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.progress) { v.progress.done.problems = 1; v.progress.done.explanation.need = false; v.progress.done.varied.need = 0; v.progress.done.spaced.need = 0; } if (prev && prev.set) prev.set(v); else c = v; } }); })();';
@@ -15246,8 +15245,9 @@ async function keepProgressChecks(browser) {
       await page.fill('#pr-save-input', code);
       await page.click('#pr-save-go');
       await page.waitForFunction((want) => (document.getElementById('pr-save-note') || {}).textContent === want, T['save-loaded-one']);
-      const okv = await page.evaluate(() => ({ focus: document.activeElement && document.activeElement.id, input: !!document.getElementById('pr-save-input') }));
-      ok('progress (' + lang + '): a code that loads says so, the focus on its note, the box put away', okv.focus === 'pr-save-note' && !okv.input, JSON.stringify(okv));
+      const okv = await page.evaluate(() => ({ focus: document.activeElement && document.activeElement.id, title: (document.getElementById('pr-back-title') || {}).textContent, desc: (document.getElementById('pr-back-title') || document.body).getAttribute('aria-describedby'), input: !!document.getElementById('pr-save-input') }));
+      // (step Q4, on purpose: "Welcome back" takes the focus, described by the line that says what came back; it was on the line)
+      ok('progress (' + lang + '): a code that loads says so under "' + T['back-title'] + '", the focus on it, the box put away', okv.focus === 'pr-back-title' && okv.title === T['back-title'] && okv.desc === 'pr-save-note' && !okv.input, JSON.stringify(okv));
       await page.click('#view-tab-tree');
       await page.waitForSelector('#save-code');
       const st = await treeStatus(page, 'found-distribute');
@@ -15256,8 +15256,14 @@ async function keepProgressChecks(browser) {
       await solveOwn(page, lang === 'es' ? 'Resuelve x + 2 = 5' : 'Solve x + 2 = 5', 'x = 3');
       ok('progress (' + lang + '): after a Check the box stays where it was, with the loaded code\'s note (nothing above line 1 moves)', await page.evaluate((want) => !document.getElementById('pr-save').hidden && (document.getElementById('pr-save-note') || {}).textContent === want, T['save-loaded-one']));
       ok('progress (' + lang + '): no page errors', errors.length === 0, errors.join(' | '));
-      ok('progress (' + lang + '): no warning on leaving: the skill done is the loaded code\'s', !(await leaves(page)));
+      // (step Q4, on purpose: the problem solved since the code is in no code, so the browser asks now; it did not)
+      ok('progress (' + lang + '): a problem solved after the code loaded: the browser asks before leaving', await leaves(page));
       await ctx.close();
+      const L = await newPage(browser, { query: lang === 'es' ? '?lang=es' : '' });
+      await L.page.click('#pr-save-sum'); await L.page.fill('#pr-save-input', code); await L.page.click('#pr-save-go');
+      await L.page.waitForSelector('#pr-back-title');
+      ok('progress (' + lang + '): no warning on leaving: the skill done is the loaded code\'s', !(await leaves(L.page)));
+      await L.ctx.close();
     }
     // B. the leave warning: a skill finished this visit and kept in no code
     {
@@ -15279,6 +15285,285 @@ async function keepProgressChecks(browser) {
       ok('progress (' + lang + '): after Copy, no warning on leaving', !(await leaves(page)));
       await ctx.close();
     }
+  }
+}
+
+// Step Q4: the save code is offered, coming back works, leaving asks first. E2E_ONLY=comeback runs these checks alone.
+//  A. the browser's Back inside the check-up: the card before, as "Go back" does; from the first card it leaves the page;
+//     a check-up that is over leaves no press that does nothing; Practice in the middle, a reload
+//  B. the browser's own leave question (Chromium asks only after a real press on the page): typed lines, a card answered,
+//     a session, XP since the code was last shown; never on an untouched page, on the first card, or right after a code
+//  C. the session's closing screen: the code in the window without a press, at 1366 x 768 and 390 x 844; the teacher's
+//     card opens in the window with its code first, and is five items or fewer
+//  D. "Welcome back": over the map with the focus, XP and streak, the session first, the check-up one quiet line, the review
+//     over the map; "See my tree"; the same after the tree's own box; the block on Practice
+//  E. the focus after a code that does not read (three boxes) and after joining a class; the "Your code" panel's sentence
+async function comeBackChecks(browser) {
+  const STR = require('../src/strings.js'), SC = require('../src/savecode.js'), ENG = require('../src/engine.js'), PDATA = require('../src/problems.js');
+  const fill = (lg, key, params) => ENG.fillMessage(STR[lg][key], params || {});
+  const dayStr = (back) => { const d = new Date(Date.now() - (back || 0) * 86400000); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
+  const TEN = ['found-integer-add-sub', 'found-integer-mult-div', 'found-fraction-simplify', 'found-fraction-add-sub', 'found-fraction-mult-div', 'found-one-step-equation', 'found-exponents', 'found-order-of-operations', 'found-distribute', 'found-coordinate-plane']
+    .filter((id) => SC.lists[1].indexOf(id) >= 0);
+  const codeOf = (list, back, streak) => SC.encode({ day: dayStr(back), done: list, fresh: Object.fromEntries(list.map((id) => [id, dayStr(back)])), xp: 1240, streak: streak == null ? 3 : streak, freezes: 0, abilities: [], solved: 31, quests: 2 });
+  const OLD = codeOf(TEN, 1), NEW = codeOf(TEN, 0), BAD = 'ABCD-EFGH-JKMN';
+  const open = (opts) => newPage(browser, Object.assign({ openCheckup: true, mode: 'quick', before: true }, opts || {}));
+  const turned = (page) => page.waitForFunction(() => !document.documentElement.classList.contains('is-turning'));
+  const settle = async (page) => { await turned(page); await page.waitForTimeout(350); };
+  // the check-up's answers wait for the hand to come off the last one (0.4 s) and the page for its turn (is-turning)
+  const press = async (page, id) => { await page.waitForSelector('#' + id); await turned(page); await page.waitForTimeout(450); await page.click('#' + id); };
+  const at = (page) => page.evaluate(() => { const x = document.getElementById('qc-head'), $ = (id) => !!document.getElementById(id); return { url: location.href, skill: x ? x.dataset.skill || null : null, kind: $('qc-can') ? 'card' : $('qc-answer') ? 'question' : $('qc-done') ? 'done' : $('qc-yes') ? 'anyway' : null, back: $('qc-back'),
+    first: $('qc-open-title'), focus: document.activeElement ? document.activeElement.id : null, tree: !document.getElementById('view-tree').hidden, line: (document.getElementById('line-0') || {}).value }; });
+  const kindIs = (page, kind, skill) => page.waitForFunction(([k, s]) => { const id = { card: 'qc-can', question: 'qc-answer', done: 'qc-done' }[k], x = document.getElementById('qc-head'); return !!document.getElementById(id) && (!s || (!!x && x.dataset.skill === s)); }, [kind, skill || null], { timeout: 5000 }).then(() => true, () => false);
+  const back = (page) => page.goBack({ timeout: 5000 }).catch(() => null);
+  // leaving: is the browser's question asked? (the page stays: "Stay" is pressed)
+  const asks = async (page) => {
+    let asked = false;
+    const on = async (d) => { if (d.type() === 'beforeunload') asked = true; await d.dismiss().catch(() => {}); };
+    page.on('dialog', on);
+    await page.evaluate(() => { setTimeout(() => { location.href = 'https://other.test/away'; }, 0); }).catch(() => {});
+    await page.waitForTimeout(400);
+    page.off('dialog', on);
+    return asked;
+  };
+  // (a page that is not asked is gone: the caller closes it)
+  const inWin = (page, sel) => page.evaluate((s) => { const e = document.querySelector(s); if (!e || !e.checkVisibility()) return null; const r = e.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), ih: innerHeight, ok: r.top >= 0 && r.bottom <= innerHeight && r.right <= innerWidth && r.left >= 0 }; }, sel);
+  const clean = (page) => page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0 && document.cookie === '');
+
+  // ---- A. Back inside the check-up
+  {
+    const N = 'comeback, Back in the check-up';
+    const { page, ctx, errors } = await open();
+    await kindIs(page, 'card');
+    const c1 = await at(page);
+    await press(page, 'qc-can'); await kindIs(page, 'card');
+    await page.waitForFunction((s) => document.getElementById('qc-head').dataset.skill !== s, c1.skill);
+    const c2 = await at(page);
+    await press(page, 'qc-can'); await kindIs(page, 'question');
+    const q = await at(page);
+    ok(N + ': three screens, the address the same on each (nothing of the check-up is in it)', c1.first && c2.kind === 'card' && c2.back && q.kind === 'question' && c1.url === c2.url && c2.url === q.url, JSON.stringify([c1, c2, q]));
+    await back(page);
+    let ok1 = await kindIs(page, 'card', c2.skill), v = ok1 ? await at(page) : { url: page.url() };
+    ok(N + ': the browser\'s Back from the third screen shows the second card again, the focus on its heading; the page is not left', ok1 && v.url === c2.url && v.back && v.focus === 'qc-head', JSON.stringify(v));
+    if (!ok1) { await ctx.close(); } else {
+      await page.goForward({ timeout: 3000 }).catch(() => null);
+      await page.waitForTimeout(300);
+      v = await at(page);
+      ok(N + ': Forward has no answer to give, so the card stays', v.kind === 'card' && v.skill === c2.skill, JSON.stringify(v));
+      await back(page);
+      ok1 = await kindIs(page, 'card', c1.skill);
+      v = await at(page);
+      ok(N + ': Back again: the first card, with "I have a save code" and no "Go back"', ok1 && v.first && !v.back && !!(await page.$('#qc-open-code')), JSON.stringify(v));
+      // the card's own "Go back" and the browser's Back take the same steps, in any order
+      await press(page, 'qc-can'); await kindIs(page, 'card', c2.skill);
+      await press(page, 'qc-new'); await page.waitForFunction((s) => { const x = document.getElementById('qc-head'); return x && x.dataset.skill !== s; }, c2.skill);
+      await press(page, 'qc-back'); await kindIs(page, 'card', c2.skill);
+      await page.waitForTimeout(150);
+      await back(page);
+      ok(N + ': after "Go back" on the card, the browser\'s Back takes the next step back (no press that does nothing)', await kindIs(page, 'card', c1.skill), JSON.stringify(await at(page).catch(() => page.url())));
+      await back(page);
+      await page.waitForTimeout(300);
+      ok(N + ': from the first card Back leaves the page (the owner\'s choice), with no question asked', page.url() === 'https://other.test/', page.url());
+      ok(N + ': no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
+  {
+    // a check-up that is over: its done screen is on the entry the check-up began on
+    const N = 'comeback, Back after the check-up';
+    const { page, ctx, errors } = await open();
+    const over = async () => { for (let i = 0; i < 40 && !(await page.$('#qc-done')); i++) { const id = await page.evaluate(() => ['qc-new', 'qc-skip', 'qc-notsure-yet', 'qc-next'].find((x) => document.getElementById(x))); await press(page, id); await page.waitForTimeout(60); } };
+    await press(page, 'qc-can'); await kindIs(page, 'card');
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('#qc-open-title');
+    await page.waitForTimeout(300);
+    await press(page, 'qc-can'); await page.waitForFunction(() => !!document.getElementById('qc-back'));
+    await back(page);
+    ok(N + ': after a reload in the middle the page opens on the first card, and Back works there as before', await page.waitForSelector('#qc-open-title', { timeout: 4000 }).then(() => true, () => false) && page.url().startsWith('https://artifact.test/'), page.url());
+    await over();
+    const d = await at(page);
+    ok(N + ': the done screen', d.kind === 'done', JSON.stringify(d));
+    await press(page, 'qc-go');
+    await page.waitForSelector('#ss-line');
+    page.on('dialog', (x) => x.accept().catch(() => {}));
+    await back(page);
+    await page.waitForTimeout(400);
+    ok(N + ': no entry of it is left behind: one Back leaves the page, as from any first screen (the browser asks first: a session is on)', page.url() === 'https://other.test/', page.url());
+    ok(N + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  {
+    // run again from the tree tab, with the Practice tab in the middle: each Back is the screen before, on the right tab
+    const N = 'comeback, Back in a check-up from the tree tab';
+    const { page, ctx, errors } = await newPage(browser, { mode: 'quick', before: true });
+    await page.click('#view-tab-tree');
+    await page.waitForSelector('#qc-start');
+    await turned(page);
+    await page.click('#qc-start'); await kindIs(page, 'card');
+    const c1 = await at(page);
+    await press(page, 'qc-new'); await page.waitForFunction((s) => { const x = document.getElementById('qc-head'); return x && x.dataset.skill !== s; }, c1.skill);
+    const c2 = await at(page);
+    await page.click('#view-tab-practice'); await page.waitForSelector('#line-0', { state: 'visible' });
+    await back(page); await page.waitForTimeout(250);
+    const b1 = await at(page);
+    await back(page); await page.waitForTimeout(250);
+    const b2 = await at(page);
+    await back(page); await page.waitForTimeout(250);
+    const b3 = await at(page);
+    ok(N + ': Practice, then Back three times: the second card on the tree tab, the first card, then the page before the check-up (Practice)', b1.tree && b1.skill === c2.skill && b2.tree && b2.skill === c1.skill && !b2.back && !b3.tree, JSON.stringify([b1, b2, b3]));
+    ok(N + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- B. leaving asks first
+  {
+    const N = 'comeback, leaving';
+    const fresh = async (opts) => newPage(browser, Object.assign({ before: true }, opts || {}));
+    let P = await fresh();
+    await P.page.click('.masthead h1');   // (a real press: without one Chromium never asks)
+    ok(N + ': the page as it opens (the sample on the sheet, nothing done): no question', !(await asks(P.page)));
+    await P.ctx.close();
+    P = await fresh();
+    await moreClick(P.page, '#btn-clear');
+    await P.page.click('#line-0'); await P.page.keyboard.type('2x + 6 = 14');
+    ok(N + ': a line typed: the browser asks', await asks(P.page));
+    ok(N + ': "Stay" keeps the line', (await P.page.inputValue('#line-0')) === '2x + 6 = 14');
+    await P.page.fill('#line-0', '');
+    ok(N + ': the line taken out again: no question', !(await asks(P.page)));
+    await P.ctx.close();
+    // the check-up: not on its first card, yes once a card is answered; Back mid check-up never asks (it stays on the page)
+    P = await open();
+    await P.page.click('#qc-open-title');
+    ok(N + ': the check-up\'s first card, nothing answered: no question', !(await asks(P.page)));
+    await P.ctx.close();
+    P = await open();
+    await press(P.page, 'qc-can'); await P.page.waitForSelector('#qc-back');
+    ok(N + ': a card answered: the browser asks', await asks(P.page));
+    await P.ctx.close();
+    // XP and a solve since the code was last shown: asked, until "Your code" shows the code again
+    P = await fresh();
+    await customProblem(P.page, 'Solve x + 2 = 5');
+    await P.page.fill('#line-0', 'x = 3'); await P.page.click('#btn-check');
+    await P.page.waitForSelector('#feedback-body .verdict--ok');
+    ok(N + ': a problem solved, its XP in no code the student saw: the browser asks', await asks(P.page));
+    await turned(P.page);
+    await P.page.click('#code-toggle'); await P.page.waitForSelector('#code-pop-code');
+    ok(N + ': the "Your code" panel\'s sentence says what to press next time ("' + STR.en['qc-open-code'] + '"), and never "below" (no box to type in is there)', (await text(P.page, '#code-panel .dp__note')) === STR.en['ss-close-code'] && !/below/i.test(await text(P.page, '#code-panel')) && STR.en['ss-close-code'].includes('“' + STR.en['qc-open-code'] + '”') && STR.es['ss-close-code'].includes('«' + STR.es['qc-open-code'] + '»'), await text(P.page, '#code-panel'));
+    ok(N + ': the code shown: no question', !(await asks(P.page)));
+    await P.ctx.close();
+    ok(N + ': no page errors', P.errors.length === 0, P.errors.join(' | '));
+  }
+
+  // ---- C. the closing screen, and the teacher's card
+  for (const c of [{ n: '1366 x 768', vp: { width: 1366, height: 768 }, lang: 'en' }, { n: '390 x 844, Spanish', vp: { width: 390, height: 844 }, lang: 'es', touch: true }, { n: '320 x 568', vp: { width: 320, height: 568 }, lang: 'en', small: true }]) {
+    const N = 'comeback, the closing screen (' + c.n + ')', S = STR[c.lang];
+    const { page, ctx, errors } = await newPage(browser, { viewport: c.vp, touch: !!c.touch, before: true, query: c.lang === 'es' ? '?lang=es' : '' });
+    await page.click('#pr-save-sum'); await page.fill('#pr-save-input', NEW); await page.click('#pr-save-go');
+    await page.waitForSelector('#pr-back-title');
+    await turned(page);
+    await page.click('#ss-start');
+    await page.waitForSelector('#ss-step-title');
+    if (c.n === '1366 x 768') ok(N + ': a session under way: the browser asks before leaving', await asks(page));
+    const step = () => page.getAttribute('#ss-step-title', 'data-step');
+    for (let i = 0; i < 12 && (await step()) !== 'exit'; i++) { await turned(page); if (await page.$('#rv-stop')) await page.click('#rv-stop'); else await moreClick(page, (await step()) === 'learn' ? '#ss-learn-go' : '#ss-next'); await page.waitForTimeout(80); }
+    const p = PDATA.problems.find(((k) => (q) => q.id === k)(await page.getAttribute('#ss-step-title', 'data-key')));
+    await page.click('#ss-sure-kind');
+    for (let i = 0; i < p.solution.length; i++) { if (!(await page.$('#line-' + i))) await page.press('#line-' + (i - 1), 'Enter'); await page.fill('#line-' + i, p.solution[i]); }
+    await page.click('#btn-check');
+    await page.waitForSelector('#ss-exit-verdict');
+    await turned(page);
+    await page.click('#ss-finish');
+    await page.waitForSelector('#ss-close-title');
+    await settle(page);
+    const code = await inWin(page, '#ss-code-text'), copy = await inWin(page, '#ss-code-copy'), done = await inWin(page, '#ss-close');
+    const said = await page.evaluate(() => ({ code: (document.getElementById('ss-code-text') || {}).textContent || '', line: (document.getElementById('ss-code-line') || {}).textContent || '', wide: document.documentElement.scrollWidth > innerWidth, primary: Array.from(document.querySelectorAll('#view-practice .btn--primary')).filter((b) => b.checkVisibility()).map((b) => b.id).join() }));
+    const dec = SC.decode(said.code);
+    ok(N + ': the save code is there with Copy and no press' + (c.small ? '' : ', all in the window with "' + S['ss-close-btn'] + '"') + '; it reads back; one filled button', !!code && !!copy && (c.small || (code.ok && copy.ok && !!done && done.ok)) && dec.ok && dec.snapshot.done.length >= TEN.length && said.line === S['ss-close-code'] && !said.wide && said.primary === 'ss-close', JSON.stringify([code, copy, done, said]));
+    // the teacher's card: opened, it is in the window with its code first
+    await turned(page);
+    await page.click('#ss-teacher');
+    await page.waitForSelector('#ho-card-ss .ho-code'); await settle(page);
+    const card = await page.evaluate(() => {
+      const k = document.getElementById('ho-card-ss'), r = k.getBoundingClientRect(), cc = k.querySelector('.ho-code__code'), t0 = k.querySelector('.ho-card__title'), items = Array.from(k.querySelectorAll('.ho-short > li')), hd = document.querySelector('.ss-head'), hs = hd && getComputedStyle(hd).position === 'sticky' ? hd.getBoundingClientRect().bottom : 0;
+      return { top: Math.round(r.top), bottom: Math.round(r.bottom), ih: innerHeight, codeTop: Math.round(cc.getBoundingClientRect().top), codeBottom: Math.round(cc.getBoundingClientRect().bottom), titleTop: Math.round(t0.getBoundingClientRect().top), under: Math.round(hs), first: items.length ? !!(cc.compareDocumentPosition(items[0]) & Node.DOCUMENT_POSITION_FOLLOWING) : true, items: items.length,
+        size: parseFloat(getComputedStyle(cc).fontSize), itemSize: items.length ? parseFloat(getComputedStyle(items[0]).fontSize) : 0, focus: document.activeElement === t0, wide: document.documentElement.scrollWidth > innerWidth };
+    });
+    ok(N + ': "' + S['ho-show'] + '" opens the card in the window (' + card.top + ' to ' + card.bottom + ' of ' + card.ih + '), the focus on its title, its code first and larger than its lines; ' + card.items + ' items, five or fewer', card.titleTop >= card.under && card.bottom <= card.ih && card.first && card.size > card.itemSize && card.focus && card.items <= 5 && !card.wide, JSON.stringify(card));
+    await turned(page);
+    await page.click('#ss-teacher'); await page.waitForSelector('#ho-card-ss', { state: 'detached' });
+    await page.click('#ss-close');
+    await page.waitForTimeout(100);
+    ok(N + ': "' + S['ss-close-btn'] + '", then leaving: no question, the code was shown', !(await asks(page)));
+    ok(N + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- D. "Welcome back"
+  const welcome = (page) => page.evaluate(() => {
+    const $ = (id) => document.getElementById(id), vis = (e) => !!e && !!e.checkVisibility && e.checkVisibility() && e.getClientRects().length > 0, box = (e) => { if (!vis(e)) return null; const r = e.getBoundingClientRect(); return { top: Math.round(r.top), left: Math.round(r.left), bottom: Math.round(r.bottom), right: Math.round(r.right), cls: String(e.className) }; };
+    return { title: vis($('tree-back-title')) ? $('tree-back-title').textContent : null, line: vis($('tree-back-line')) ? $('tree-back-line').textContent : null, focus: document.activeElement ? document.activeElement.id : null, xp: vis($('hud-xp')) ? $('hud-xp').textContent : null, streak: vis($('hud-streak')) ? $('hud-streak').textContent : null,
+      block: box($('tree-you')), head: box($('tree-back-title')), start: box($('ss-start-tree')), see: box($('tree-back-see')), seeWords: $('tree-back-see') ? $('tree-back-see').textContent : null, checkup: box($('qc-start')), review: box($('rv-box')), map: box($('te-map-title')) || box(document.querySelector('.te-search')), quest: vis(document.querySelector('.you-quest')), path: vis($('tree-you-path')) && $('tree-you-path').textContent.trim().length > 0,
+      primaries: Array.from(document.querySelectorAll('#view-tree .btn--primary')).filter(vis).map((b) => b.id).join(), ih: innerHeight, wide: document.documentElement.scrollWidth > innerWidth };
+  });
+  for (const c of [{ n: '1366 px', vp: { width: 1366, height: 768 }, lang: 'en' }, { n: '390 px, Spanish', vp: { width: 390, height: 844 }, lang: 'es', touch: true }, { n: '320 px, dark', vp: { width: 320, height: 568 }, lang: 'en', dark: true, small: true }]) {
+    const N = 'comeback, "Welcome back" (' + c.n + ')', S = STR[c.lang];
+    const { page, ctx, errors } = await open({ viewport: c.vp, touch: !!c.touch, dark: !!c.dark, query: c.lang === 'es' ? '?lang=es' : '' });
+    await page.click('#qc-open-code'); await page.fill('#qc-open-input', OLD); await page.press('#qc-open-input', 'Enter');
+    await page.waitForSelector('#tree-back-title'); await settle(page);
+    let w = await welcome(page);
+    ok(N + ': a block over the map: "' + S['back-title'] + '" with the focus on it, the skills that came back, 1240 XP and the 3-day streak', w.title === S['back-title'] && w.line === fill(c.lang, 'save-loaded', { n: TEN.length }) && w.focus === 'tree-back-title' && w.xp === '1240' && w.streak === '3' && w.head.top >= 0 && w.head.bottom < w.ih && w.block.top < w.map.top && !w.wide, JSON.stringify(w));
+    ok(N + ': "' + S['ss-start'] + '" is its one filled button, then an outlined "' + S['diag-close'] + '"' + (c.small ? '' : ', both in the window') + '; the check-up is one quiet line after them; no quest and no path line while it shows', w.primaries === 'ss-start-tree' && !!w.see && w.seeWords === S['diag-close'] && /btn--ghost/.test(w.see.cls) && (c.small || (w.start.bottom <= w.ih && w.see.bottom <= w.ih)) &&
+      !!w.checkup && /btn--quiet/.test(w.checkup.cls) && w.checkup.top >= w.start.bottom && w.checkup.top >= w.see.bottom && !w.quest && !w.path, JSON.stringify(w));
+    ok(N + ': the "Quick review" card is under the block and over the map', !!w.review && w.review.top >= w.block.bottom && w.review.bottom <= w.map.top && Math.abs(w.review.left - w.block.left) <= 1, JSON.stringify([w.block, w.review, w.map]));
+    ok(N + ': leaving asks nothing: the code holds all of it', await page.evaluate(() => { const e = new Event('beforeunload', { cancelable: true }); window.dispatchEvent(e); return !e.defaultPrevented; }));
+    await turned(page);
+    await page.click('#tree-back-see');
+    w = await welcome(page);
+    const map = await page.evaluate(() => { const m = document.getElementById('te-map-title'), r = m.getBoundingClientRect(); return { focus: document.activeElement === m, top: Math.round(r.top), ih: innerHeight }; });
+    ok(N + ': "' + S['diag-close'] + '" puts the block away and lands on the map\'s heading', w.title === null && w.see === null && map.focus && map.top >= 0 && map.top < map.ih / 2, JSON.stringify([w.title, map]));
+    ok(N + ': the strip has its quest again', w.quest === true, JSON.stringify(w.quest));
+    ok(N + ': nothing stored, no page errors', (await clean(page)) && errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  {
+    // the tree's own box, at the bottom of the tab: the block is brought into the window; a skill opened from it, "Start"
+    const N = 'comeback, a code in the tree\'s own box';
+    const { page, ctx, errors } = await newPage(browser, { mode: 'quick', viewport: { width: 1366, height: 768 } });
+    await page.click('#view-tab-tree');
+    await page.fill('#save-input', BAD); await page.press('#save-input', 'Enter'); await page.waitForSelector('#save-note');
+    const sel = await page.evaluate(() => { const i = document.getElementById('save-input'), n = document.getElementById('save-note').getBoundingClientRect(); return { focus: document.activeElement === i, all: i.selectionStart === 0 && i.selectionEnd === i.value.length && i.value.length > 0, note: n.top >= 0 && n.bottom <= innerHeight }; });
+    ok(N + ': a code that does not read: the focus stays in the box with the code selected, its line in the window', sel.focus && sel.all && sel.note, JSON.stringify(sel));
+    await page.keyboard.type(OLD); await page.keyboard.press('Enter');
+    await page.waitForSelector('#tree-back-title'); await settle(page);
+    const w = await welcome(page);
+    ok(N + ': typing goes over it; the code that loads brings "Welcome back" into the window with the focus', w.focus === 'tree-back-title' && w.head.top >= 0 && w.start.bottom <= w.ih && w.see.bottom <= w.ih, JSON.stringify(w));
+    await turned(page);
+    await page.click('#ss-start-tree'); await page.waitForSelector('#ss-line');
+    await page.click('#view-tab-tree');
+    ok(N + ': "Start today\'s session" starts it, and the block is gone when the tab opens again', (await welcome(page)).title === null);
+    ok(N + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  for (const lg of ['en', 'es']) {
+    // Practice's own box: the same block where the student typed the code; the sheet stays as it was
+    const N = 'comeback, a code on Practice (' + lg + ')', S = STR[lg];
+    const { page, ctx, errors } = await newPage(browser, { mode: 'quick', viewport: lg === 'es' ? { width: 320, height: 640 } : { width: 1366, height: 768 }, query: lg === 'es' ? '?lang=es' : '' });
+    const line0 = await page.inputValue('#line-0');
+    await page.click('#pr-save-sum'); await page.fill('#pr-save-input', BAD); await page.click('#pr-save-go'); await page.waitForSelector('#pr-save-note');
+    const sel = await page.evaluate(() => { const i = document.getElementById('pr-save-input'), n = document.getElementById('pr-save-note').getBoundingClientRect(); return { focus: document.activeElement === i, all: i.selectionStart === 0 && i.selectionEnd === i.value.length && i.value.length > 0, note: n.top >= 0 && n.bottom <= innerHeight }; });
+    ok(N + ': a code that does not read: the focus stays in the box with the code selected, its line in the window', sel.focus && sel.all && sel.note, JSON.stringify(sel));
+    await page.keyboard.type(OLD); await page.keyboard.press('Enter');
+    await page.waitForSelector('#pr-back-title'); await settle(page);
+    const b = await page.evaluate(() => { const e = document.getElementById('pr-back'), r = document.getElementById('pr-back-title').getBoundingClientRect(); return { text: e.innerText.replace(/\s+/g, ' '), focus: document.activeElement.id, top: Math.round(r.top), bottom: Math.round(r.bottom), ih: innerHeight, btns: Array.from(e.querySelectorAll('button')).map((x) => x.id + ':' + x.className + ':' + Math.round(x.getBoundingClientRect().height)), primary: Array.from(document.querySelectorAll('#view-practice .btn--primary')).filter((x) => x.checkVisibility()).map((x) => x.id), line: document.getElementById('line-0').value, wide: document.documentElement.scrollWidth > innerWidth }; });
+    ok(N + ': "' + S['back-title'] + '" in the box\'s place with the focus, the skills, the XP and the streak, "' + S['ss-start'] + '" and "' + S['diag-close'] + '", both outlined (the session card has the filled one) and at least 44 px tall; the sheet as it was', b.focus === 'pr-back-title' && b.top >= 0 && b.bottom <= b.ih && b.text.includes(fill(lg, 'save-loaded', { n: TEN.length })) && b.text.includes('1240 XP') && b.text.includes('3 ' + S['hud-streak']) &&
+      b.btns.map((x) => x.split(':')[0]).join() === 'pr-back-start,pr-back-see' && b.btns.every((x) => /btn--ghost/.test(x) && Number(x.split(':')[2]) >= 44) && !b.primary.some((x) => /^pr-back/.test(x)) && b.line === line0 && !b.wide, JSON.stringify(b));
+    await turned(page);
+    await page.click('#pr-back-see');
+    const m = await page.evaluate(() => ({ tree: !document.getElementById('view-tree').hidden, map: document.activeElement === document.getElementById('te-map-title'), back: !!document.getElementById('tree-back-title') }));
+    ok(N + ': "' + S['diag-close'] + '" opens the tree tab on the map\'s heading', m.tree && m.map && !m.back, JSON.stringify(m));
+    await page.click('#view-tab-practice');
+    ok(N + ': back on Practice one line says what the code brought; "' + S['prs-sum'] + '" is not asked again', !(await page.$('#pr-back')) && (await text(page, '#pr-save-note')) === fill(lg, 'save-loaded', { n: TEN.length }) && !(await page.$('#pr-save-sum')));
+    ok(N + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
   }
 }
 
@@ -23093,6 +23378,7 @@ async function dec6Checks(browser) {
     const $ = (id) => document.getElementById(id), st = $('ss-stage'), vis = (e) => !!e && e.getClientRects().length > 0 && e.checkVisibility(), a = document.activeElement;
     const one = (e) => { if (!e) return null; const r = e.getBoundingClientRect(), s = getComputedStyle(e); return { words: e.textContent, cls: e.className, h: Math.round(r.height), left: Math.round(r.left), right: Math.round(r.right), shown: vis(e), ink: s.color, bg: s.backgroundColor, border: s.borderTopStyle, expanded: e.getAttribute('aria-expanded') }; };
     const code = $('ss-code-text');
+    // (step Q4, on purpose: `save`, the outlined "Save my progress", is gone: the code is there without a press)
     return { save: one($('ss-save')), copy: one($('ss-code-copy')), line: $('ss-code-line') ? $('ss-code-line').textContent : null, lineDesc: $('ss-code-line') ? $('ss-code-line').getAttribute('aria-describedby') : null,
       code: code ? code.textContent : null, label: code ? code.getAttribute('aria-label') : null, codeBorder: code ? getComputedStyle(code).borderTopStyle : null, codeRight: code ? Math.round(code.getBoundingClientRect().right) : 0,
       note: $('ss-code-note') ? $('ss-code-note').textContent : null, codeOnScreen: /[0-9A-Z]{4}-[0-9A-Z]{4}-/.test(st.textContent),
@@ -23127,37 +23413,32 @@ async function dec6Checks(browser) {
     const { page, ctx, errors } = await newPage(browser, {});
     outside(page);
     await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: 'https://artifact.test' }).catch(() => {});
-    await toClosing(page);
-    let f = await facts(page);
-    ok('dec-6: the closing screen has one outlined "Save my progress" (at least 44 px), after the closing lines and before "Show your teacher"; no save code on the screen until it is pressed', !!f.save && f.save.words === STR.en['ss-save-btn'] && /btn--ghost/.test(f.save.cls) && !/btn--primary/.test(f.save.cls) && f.save.h >= 44 &&
-      f.save.expanded === null && f.saveInCode && f.afterLines && f.code === null && f.line === null && !f.codeOnScreen, JSON.stringify(f));
-    ok('dec-6: the closing screen\'s focus and its one filled button are as before (the focus on its heading, "Done for today" the only primary)', f.focus === 'ss-close-title' && f.primaries.join() === 'ss-close', JSON.stringify([f.focus, f.primaries]));
-    const order = await tabOrder(page);
-    // (step R5b, on purpose: the filled "Done for today" comes first, before "Show your teacher")
-    ok('dec-6: by keyboard: the practiced skills, then "Save my progress", "Done for today" and "Show your teacher", in that order', order.slice(-3).join() === 'ss-save,ss-close,ss-teacher' && order.slice(0, -3).length >= 1 && order.slice(0, -3).every((x) => /^skill:/.test(x)), order.join(' > '));
     // The clipboard belongs to the whole browser, not to this page: an earlier check (fix 2-11's Copy, or the save box's)
     // may already have copied this very code, the same skills on the same day. Put a known value there first.
     await page.evaluate(async () => { try { await navigator.clipboard.writeText('dec-6: nothing copied yet'); } catch (e) { /* no clipboard: clip() reads null */ } });
     const clip0 = await clip(page);
-    await page.focus('#ss-save');
-    await page.keyboard.press('Enter');
-    await page.waitForSelector('#ss-code-text');
-    f = await facts(page);
-    ok('dec-6: Enter on "Save my progress" shows the code in its place: one line on what to do with it (write it down or copy it; type it on the Skill tree tab next time), the code with its letters spoken one by one, and "Copy code"; the focus on the line, which the code describes', f.save === null && f.line === STR.en['ss-close-code'] &&
-      /write this code down or copy it/i.test(f.line) && /next time/i.test(f.line) && /Skill tree/.test(f.line) && CODE_RE.test(f.code || '') && f.label === 'Save code: ' + spellSave(f.code) && !!f.copy && f.copy.words === STR.en['save-copy'] && f.copy.h >= 44 &&
-      f.focus === 'ss-code-line' && f.lineDesc === 'ss-code-text' && f.note === '', JSON.stringify(f));
-    ok('dec-6: pressing "Save my progress" copies nothing (only "Copy code" does)', (await clip(page)) === clip0 && clip0 !== f.code, String(clip0));
+    await toClosing(page);
+    let f = await facts(page);
+    // (step Q4, on purpose: the code was behind an outlined "Save my progress"; most students left without it. No button
+    // changed its look for this: the code is simply there)
+    ok('dec-6: the closing screen shows the save code without a press, after the closing lines: one line on what to do with it (write it down or copy it; "' + STR.en['qc-open-code'] + '" next time), the code with its letters spoken one by one, and an outlined "Copy code"; no "Save my progress"', f.save === null && f.afterLines && f.line === STR.en['ss-close-code'] &&
+      /write this code down or copy it/i.test(f.line) && /next time/i.test(f.line) && f.line.includes(STR.en['qc-open-code']) && CODE_RE.test(f.code || '') && f.label === 'Save code: ' + spellSave(f.code) && !!f.copy && f.copy.words === STR.en['save-copy'] && /btn--ghost/.test(f.copy.cls) && f.copy.h >= 44 && f.note === '', JSON.stringify(f));
+    ok('dec-6: the closing screen\'s focus and its one filled button are as before (the focus on its heading, "Done for today" the only primary)', f.focus === 'ss-close-title' && f.primaries.join() === 'ss-close', JSON.stringify([f.focus, f.primaries]));
+    const order = await tabOrder(page);
+    // (step R5b, on purpose: the filled "Done for today" comes first, before "Show your teacher")
+    ok('dec-6: by keyboard: the practiced skills, then "Copy code", "Done for today" and "Show your teacher", in that order', order.slice(-3).join() === 'ss-code-copy,ss-close,ss-teacher' && order.slice(0, -3).length >= 1 && order.slice(0, -3).every((x) => /^skill:/.test(x)), order.join(' > '));
+    ok('dec-6: showing the code copies nothing (only "Copy code" does)', (await clip(page)) === clip0 && clip0 !== f.code, String(clip0));
     await page.screenshot({ path: path.join(SHOTS, 'dec-6-save-code-en.png'), fullPage: true });
     madeCode = f.code;
     const dec = SCODE.decode(madeCode);
     ok('dec-6: the code reads back: every skill the loaded code had is still done in it', dec.ok && done0.every((id) => dec.snapshot.done.indexOf(id) >= 0), JSON.stringify({ ok: dec.ok, reason: dec.reason, n: dec.ok ? dec.snapshot.done.length : 0 }));
-    // Tab from the line: "Copy code", then the closing screen's own buttons as before
-    await tabKey(page);
+    // "Copy code" by keyboard, then the closing screen's own buttons as before
+    await page.focus('#ss-code-copy');
     const atCopy = await page.evaluate(() => document.activeElement.id);
     await page.keyboard.press('Enter');
     await page.waitForFunction(() => document.getElementById('ss-code-note').textContent !== '', null, { timeout: 5000 }).catch(() => {});
     const cp = { note: (await facts(page)).note, clip: await clip(page) };
-    ok('dec-6: Tab from the line reaches "Copy code"; Enter copies the code and says so (or says this browser can\'t, and to write it down)', atCopy === 'ss-code-copy' && ((cp.note === STR.en['save-copied'] && cp.clip === madeCode) || cp.note === STR.en['save-copy-failed']), atCopy + ' ' + JSON.stringify(cp));
+    ok('dec-6: Enter on "Copy code" copies the code and says so (or says this browser can\'t, and to write it down)', atCopy === 'ss-code-copy' && ((cp.note === STR.en['save-copied'] && cp.clip === madeCode) || cp.note === STR.en['save-copy-failed']), atCopy + ' ' + JSON.stringify(cp));
     await tabKey(page);
     const n1 = await page.evaluate(() => document.activeElement.id);
     await tabKey(page);
@@ -23170,7 +23451,7 @@ async function dec6Checks(browser) {
     await page.click('#ss-teacher');
     await page.waitForSelector('#ho-card-ss');
     f = await facts(page);
-    ok('dec-6: opening "Show your teacher" redraws the screen with the code still shown (the same code) and no "Save my progress" again', f.save === null && f.code === madeCode && f.line === STR.en['ss-close-code'], JSON.stringify(f));
+    ok('dec-6: opening "Show your teacher" redraws the screen with the code still shown (the same code)', f.save === null && f.code === madeCode && f.line === STR.en['ss-close-code'], JSON.stringify(f));
     await page.click('#ss-teacher');
     madeXp = await text(page, '#hud-xp');
     madeDone = doneOf(await treeAllStatus(page));
@@ -23188,7 +23469,7 @@ async function dec6Checks(browser) {
     await loadCode(page, madeCode);
     const note = await text(page, '#save-note');
     const back = doneOf(await treeAllStatus(page));
-    ok('dec-6: typed into the tree\'s box on a new visit, the code loads ("Welcome back…") with the same done skills and the same XP', note === STR.en['save-loaded'].replace('{n}', String(madeDone.length)) && JSON.stringify(back) === JSON.stringify(madeDone) &&
+    ok('dec-6: typed into the tree\'s box on a new visit, the code loads ("Your tree is loaded with…") with the same done skills and the same XP', note === STR.en['save-loaded'].replace('{n}', String(madeDone.length)) && JSON.stringify(back) === JSON.stringify(madeDone) &&
       (await text(page, '#hud-xp')) === madeXp, note + ' | ' + back.length + ' / ' + madeDone.length + ' | XP ' + (await text(page, '#hud-xp')) + ' / ' + madeXp);
     ok('dec-6 (load): nothing stored', await stored(page));
     ok('dec-6 (load): no page errors', errors.length === 0, errors.join(' | '));
@@ -23211,15 +23492,9 @@ async function dec6Checks(browser) {
     const { page, ctx, errors } = await newPage(browser, { query: '?lang=es', viewport: { width: 320, height: 720 }, dark: true });
     outside(page);
     await toClosing(page);
-    let f = await facts(page);
-    ok('dec-6, Spanish 320 px, dark: "Guardar mi progreso", outlined, at least 44 px, inside the width, its words not its background; no code yet', !!f.save && f.save.words === STR.es['ss-save-btn'] && /btn--ghost/.test(f.save.cls) && f.save.h >= 44 && f.save.left >= 0 && f.save.right <= 320 &&
-      f.save.ink !== f.save.bg && f.code === null && !f.codeOnScreen && f.pageW <= f.winW, JSON.stringify(f));
-    await page.screenshot({ path: path.join(SHOTS, 'dec-6-closing-es-320-dark.png'), fullPage: true });
-    await page.click('#ss-save');
-    await page.waitForSelector('#ss-code-text');
-    f = await facts(page);
-    ok('dec-6, Spanish 320 px: the line, the code ("Código: …") and "Copiar código" in Spanish, all inside the width, no page scroll sideways', f.line === STR.es['ss-close-code'] && /Árbol de habilidades/.test(f.line) && CODE_RE.test(f.code || '') && f.label === 'Código: ' + spellSave(f.code) &&
-      f.copy.words === STR.es['save-copy'] && f.copy.right <= 320 && f.codeRight <= 320 && f.pageW <= f.winW && f.focus === 'ss-code-line', JSON.stringify(f));
+    const f = await facts(page);
+    ok('dec-6, Spanish 320 px, dark: the line, the code ("Código: …") and "Copiar código" in Spanish, all inside the width, no page scroll sideways', f.line === STR.es['ss-close-code'] && f.line.includes(STR.es['qc-open-code']) && CODE_RE.test(f.code || '') && f.label === 'Código: ' + spellSave(f.code) &&
+      f.copy.words === STR.es['save-copy'] && f.copy.h >= 44 && f.copy.ink !== f.copy.bg && f.copy.left >= 0 && f.copy.right <= 320 && f.codeRight <= 320 && f.pageW <= f.winW, JSON.stringify(f));
     await page.screenshot({ path: path.join(SHOTS, 'dec-6-save-code-es-320-dark.png'), fullPage: true });
     const tc = await treeCode(page);
     ok('dec-6, Spanish: the same code as the tree tab\'s box', tc.code === f.code, tc.code + ' / ' + f.code);
@@ -23228,16 +23503,13 @@ async function dec6Checks(browser) {
     await ctx.close();
   }
 
-  // ---- D. forced colors: the button keeps its edge, and so does the code
+  // ---- D. forced colors: the code keeps its box, "Copy code" its edge
   {
     const { page, ctx, errors } = await newPage(browser, { forced: true, viewport: { width: 390, height: 844 } });
     outside(page);
     await toClosing(page);
-    const f0 = await facts(page);
-    await page.click('#ss-save');
-    await page.waitForSelector('#ss-code-text');
     const f = await facts(page);
-    ok('dec-6, forced colors: "Save my progress" keeps an edge, and the code its dashed box, "Copy code" an edge', !!f0.save && f0.save.border === 'solid' && f.codeBorder === 'dashed' && !!f.copy && f.copy.border !== 'none', JSON.stringify([f0.save && f0.save.border, f.codeBorder, f.copy && f.copy.border]));
+    ok('dec-6, forced colors: the code keeps its dashed box and "Copy code" its edge', f.codeBorder === 'dashed' && !!f.copy && f.copy.border === 'solid', JSON.stringify([f.codeBorder, f.copy && f.copy.border]));
     ok('dec-6 (forced): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
@@ -23448,7 +23720,7 @@ async function learnChecks(browser) {
 
 // ------------------------------------------------ ideas step 7: the save code under "You finished …!" (review item 254)
 // A skill finished by the student's work gets ONE line under its "You finished …!": "Your save code: 0H74-…. Write it down.
-// Next time, type it on the Skill tree tab." The code is the tree tab's box's code, its letters read one by one by a screen
+// Next time, press “I have a save code”." The code is the tree tab's box's code, its letters read one by one by a screen
 // reader, a pause between the groups (a spelled copy that is not selectable), never a control and never a focus move; once
 // per finished skill per visit (a later check, or another problem of the done skill, has none); after the tree tab changed
 // the progress, back on Practice the line shows the new code; with the celebrations turned off the line still shows.
@@ -23593,9 +23865,10 @@ async function saveLineChecks(browser) {
   });
   const shown = (w) => !!w && w.noteTop >= 0 && w.bottom <= w.ih;
 
-  // ---- E. the words say where the code goes next time, by the tab's own label (English and Spanish)
-  ok('save-line: the words name the tab the code is typed on next time, by its own label ("' + STR.en['view-tree'] + '" / "' + STR.es['view-tree'] + '"), and Spanish no longer says "guardar" twice',
-    STR.en['save-line'].includes(STR.en['view-tree'] + ' tab') && /next time/i.test(STR.en['save-line']) && STR.es['save-line'].includes('pestaña ' + STR.es['view-tree']) && /próxima vez/i.test(STR.es['save-line']) &&
+  // ---- E. the words say where the code goes next time, by the button's own label (English and Spanish)
+  // (step Q4, on purpose: they named the Skill tree tab, but the page opens on the check-up with the tabs away, where the way in is "I have a save code")
+  ok('save-line: the words name the button to press next time, by its own label ("' + STR.en['qc-open-code'] + '" / "' + STR.es['qc-open-code'] + '"), and Spanish no longer says "guardar" twice',
+    STR.en['save-line'].includes('“' + STR.en['qc-open-code'] + '”') && /next time/i.test(STR.en['save-line']) && STR.es['save-line'].includes('«' + STR.es['qc-open-code'] + '»') && /próxima vez/i.test(STR.es['save-line']) &&
     !/guardar/.test(STR.es['save-line']), STR.en['save-line'] + ' | ' + STR.es['save-line']);
 
   // ---- F. the "Quick review" answered under the feedback while the line is on screen: the line follows the record
@@ -24106,6 +24379,8 @@ let browser;
   if (process.env.E2E_ONLY === 'measure') { await measureChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'regents-link') { await regentsLinkChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'keep') { await keepProgressChecks(browser); await finish(); return; }
+  // E2E_ONLY=comeback: step Q4, the save code offered, Back in the check-up, the leave question, "Welcome back"
+  if (process.env.E2E_ONLY === 'comeback') { await comeBackChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'guess') { await guessChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'selfhost') { await selfhostChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'regents-day') { await regentsDayChecks(browser); await finish(); return; }
@@ -24115,7 +24390,7 @@ let browser;
   // E2E_ONLY=messy: build step 1, messy lines read and slips around words still flagged
   if (process.env.E2E_ONLY === 'messy') { await messyChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'natural') { await naturalChecks(browser); await finish(); return; }
-  // E2E_ONLY=dec-6 runs the owner's decision 6 of the feel review alone ("Save my progress" on the session's closing screen)
+  // E2E_ONLY=dec-6 runs the save code on the session's closing screen alone (the owner's decision 6 of the feel review; step Q4)
   if (process.env.E2E_ONLY === 'dec-6') { await dec6Checks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'open-checkup') { await openCheckupChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'open-only') { await openOnlyChecks(browser); await finish(); return; }
@@ -28246,12 +28521,13 @@ let browser;
       const typo = code.slice(0, 5) + (code[5] === 'A' ? 'B' : 'A') + code.slice(6);
       await page.fill('#save-input', typo);
       await page.press('#save-input', 'Enter');
-      ok('save code: a typo is caught, kindly, with focus on the note', (await text(page, '#save-note')).includes('That code doesn’t match. Check each letter and number, then try again.') &&
-        await page.evaluate(() => document.activeElement.id === 'save-note') && (await doneIds(page)) === '');
+      // (step Q4, on purpose: the focus stays in the box with the typed code selected; it was on the note)
+      ok('save code: a typo is caught, kindly, with the focus in the box and the code in it selected', (await text(page, '#save-note')).includes('That code doesn’t match. Check each letter and number, then try again.') &&
+        await page.evaluate(() => { const i = document.getElementById('save-input'); return document.activeElement === i && i.value.length > 0 && i.selectionStart === 0 && i.selectionEnd === i.value.length; }) && (await doneIds(page)) === '');
       await page.fill('#save-input', code.toLowerCase().replace(/-/g, ' '));
       await page.click('#save-load');
       ok('save code: loading it in a new visit brings the tree back (any case, spaces instead of dashes)', (await doneIds(page)) === saved &&
-        /Welcome back\. Your tree is loaded with \d+ done skills\./.test(await text(page, '#save-note')), (await text(page, '#save-note')));
+        /^Your tree is loaded with \d+ done skills\.$/.test(await text(page, '#save-note')) && (await text(page, '#tree-back-title')) === 'Welcome back', (await text(page, '#save-note')));
       ok('save code: the loaded tree makes the same code', (await page.$eval('#save-code', (e) => e.textContent)) === code);
       ok('save code (load): no page errors', errors.length === 0, errors.join(' | '));
       await ctx.close();
@@ -30464,6 +30740,7 @@ let browser;
   await selfhostChecks(browser);
   await guessChecks(browser);
   await keepProgressChecks(browser);
+  await comeBackChecks(browser);   // step Q4
   await regentsLinkChecks(browser);
   await measureChecks(browser);
 
@@ -30519,7 +30796,7 @@ let browser;
   await feel412Checks(browser);
   // ------------------------------------------------ review 4.13: keep the student's place (docs/review-2026-12-feel.md)
   await feel413Checks(browser);
-  // ------------------------------------------------ the owner's decision 6: "Save my progress" on the session's closing screen
+  // ------------------------------------------------ the owner's decision 6, step Q4: the save code on the session's closing screen
   await dec6Checks(browser);
 
   // ------------------------------------------------ screen readers: the ARIA snapshots of 8 key flows (test/aria/)
@@ -31001,23 +31278,24 @@ async function openCheckupChecks(browser) {
     // empty, then a typo: the box's own kind lines, the check-up stays
     await page.keyboard.press('Enter');
     await page.waitForSelector('#qc-open-note');
-    ok(N + ': nothing typed: "' + S['save-empty'] + '", the focus on that line', (await text(page, '#qc-open-note')) === S['save-empty'] && (await page.evaluate(() => document.activeElement.id)) === 'qc-open-note');
+    // (step Q4, on purpose: the focus stays in the box; it was on the line)
+    ok(N + ': nothing typed: "' + S['save-empty'] + '", the focus still in the box', (await text(page, '#qc-open-note')) === S['save-empty'] && (await page.evaluate(() => document.activeElement.id)) === 'qc-open-input');
     await page.fill('#qc-open-input', 'ABCD-EFGH-JKMN');
     await page.press('#qc-open-input', 'Enter');
     await page.waitForFunction((w) => (document.getElementById('qc-open-note') || {}).textContent === w, S['save-typo']);
     let f = await look(page);
-    const inv = await page.evaluate(() => ({ inv: document.getElementById('qc-open-input').getAttribute('aria-invalid'), desc: document.getElementById('qc-open-input').getAttribute('aria-describedby'), typed: document.getElementById('qc-open-input').value }));
+    const inv = await page.evaluate(() => ({ inv: document.getElementById('qc-open-input').getAttribute('aria-invalid'), desc: document.getElementById('qc-open-input').getAttribute('aria-describedby'), typed: document.getElementById('qc-open-input').value, sel: document.getElementById('qc-open-input').selectionEnd - document.getElementById('qc-open-input').selectionStart, focus: document.activeElement.id }));
     await shot(page, 'code-typo-en');
-    ok(N + ': a code that does not read: "' + S['save-typo'] + '", the box invalid and described by it, the typed code kept; still the check-up, no tabs', inv.inv === 'true' && inv.desc === 'qc-open-note' && inv.typed === 'ABCD-EFGH-JKMN' && f.can && !f.tabs && f.tree, JSON.stringify([inv, f.can, f.tabs]));
+    ok(N + ': a code that does not read: "' + S['save-typo'] + '", the box invalid and described by it, the typed code kept and selected, the focus in the box; still the check-up, no tabs', inv.inv === 'true' && inv.desc === 'qc-open-note' && inv.typed === 'ABCD-EFGH-JKMN' && inv.sel === inv.typed.length && inv.focus === 'qc-open-input' && f.can && !f.tabs && f.tree, JSON.stringify([inv, f.can, f.tabs]));
     // a code that loads
     await page.fill('#qc-open-input', CODE);
     await page.press('#qc-open-input', 'Enter');
-    await page.waitForSelector('#qc-open-loaded');
-    await page.waitForFunction(() => document.activeElement && document.activeElement.id === 'qc-open-loaded');
+    // (step Q4, on purpose: "Welcome back" and its line, in the strip over the map; it was one grey line)
+    await page.waitForFunction(() => document.activeElement && document.activeElement.id === 'tree-back-title');
     f = await look(page);
     await shot(page, 'code-loaded-en');
-    ok(N + ': a code that loads ends the check-up: the world map with the tabs back, the line "' + fill('en', 'save-loaded', { n: 3 }) + '" at the top with the focus',
-      f.tree && f.map && f.tabs && !f.can && !f.focusMode && (await text(page, '#qc-open-loaded')) === fill('en', 'save-loaded', { n: 3 }), JSON.stringify([f.tree, f.map, f.tabs, f.can]));
+    ok(N + ': a code that loads ends the check-up: the world map with the tabs back, "' + S['back-title'] + '" with the focus and "' + fill('en', 'save-loaded', { n: 3 }) + '" at the top',
+      f.tree && f.map && f.tabs && !f.can && !f.focusMode && (await text(page, '#tree-back-title')) === S['back-title'] && (await text(page, '#tree-back-line')) === fill('en', 'save-loaded', { n: 3 }), JSON.stringify([f.tree, f.map, f.tabs, f.can]));
     ok(N + ': "Today\'s session" is the map\'s start button, and the tree\'s own save box shows no second loaded line', !!(await page.$('#ss-start-tree')) && !(await page.$('#save-note')));
     const sts = [];
     for (const id of DONE3) sts.push(await treeStatus(page, id));
@@ -31040,8 +31318,8 @@ async function openCheckupChecks(browser) {
     ok(N + ': the kind line in Spanish, no page scroll sideways', (await text(page, '#qc-open-note')) === S['save-typo'] && !(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)));
     await shot(page, 'code-typo-es-320');
     await page.fill('#qc-open-input', CODE); await page.press('#qc-open-input', 'Enter');
-    await page.waitForSelector('#qc-open-loaded');
-    ok(N + ': a code that loads: the loaded line in Spanish, the map', (await text(page, '#qc-open-loaded')) === fill('es', 'save-loaded', { n: 3 }) && (await look(page)).map);
+    await page.waitForSelector('#tree-back-title');
+    ok(N + ': a code that loads: "' + S['back-title'] + '" and its line in Spanish, the map', (await text(page, '#tree-back-title')) === S['back-title'] && (await text(page, '#tree-back-line')) === fill('es', 'save-loaded', { n: 3 }) && (await look(page)).map);
     ok(N + ': no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
@@ -31327,7 +31605,7 @@ async function openOnlyChecks(browser) {
     await page.waitForSelector('#qc-open-code');
     await page.click('#qc-open-code');
     await page.fill('#qc-open-input', code); await page.press('#qc-open-input', 'Enter');
-    await page.waitForSelector('#qc-open-loaded');
+    await page.waitForSelector('#tree-back-title');
     await page.click('#view-tab-practice');
     const pills = await page.$$eval('#topic-tabs [role="tab"]', (ts) => ts.map((x) => x.id.replace(/^tab-/, '')));
     ok('open-only (a save code that opens every skill): every kind of problem has its pill, and no list says some wait', PDATA.topics.every((tp) => pills.includes(tp.id)) && !(await page.$('#pk-waiting')), JSON.stringify(pills));
@@ -34358,7 +34636,7 @@ async function winChecks(browser) {
     await page.waitForSelector('#ss-close-title'); await settle(page);
     await page.evaluate(() => window.scrollTo(0, 0));
     const f = await page.evaluate(() => {
-      const $ = (id) => document.getElementById(id), cs = (e) => getComputedStyle(e), sk = document.querySelector('#ss-practiced .ss-skill'), teach = $('ss-teacher'), close = $('ss-close'), save = $('ss-save'), lit = document.querySelector('#ss-practiced .te-mini__dot.is-lit'), role = document.querySelector('#ss-practiced .te-mini__role');
+      const $ = (id) => document.getElementById(id), cs = (e) => getComputedStyle(e), sk = document.querySelector('#ss-practiced .ss-skill'), teach = $('ss-teacher'), close = $('ss-close'), save = $('ss-code-copy'), lit = document.querySelector('#ss-practiced .te-mini__dot.is-lit'), role = document.querySelector('#ss-practiced .te-mini__role');
       const last = document.querySelector('#ss-line .ss-line__step[data-step="done"]'), mark = last && last.querySelector('.trail__mark.is-done'), r = close.getBoundingClientRect(), acts = Array.from(close.parentNode.querySelectorAll('button')).map((b) => b.id);
       return { skillCls: sk ? sk.className : null, skillEdge: sk ? cs(sk).borderTopWidth + ' ' + cs(sk).borderTopColor : null, ghostEdge: save ? cs(save).borderTopWidth + ' ' + cs(save).borderTopColor : null, acts, closeTop: Math.round(r.top), closeBottom: Math.round(r.bottom), ih: window.innerHeight, primary: close.classList.contains('btn--primary'),
         lit: lit ? lit.getAttribute('class') : null, litFill: lit ? cs(lit).fill : null, role: !!role, star: !!document.querySelector('#ss-practiced .te-mini__star:not(.te-mini__role)'), lastState: last ? last.getAttribute('data-state') : null, lastTick: !!mark && mark.getClientRects().length > 0 && !!mark.querySelector('svg'),
@@ -34366,12 +34644,10 @@ async function winChecks(browser) {
     });
     ok('win, the closing screen (' + c.name + '): the filled "Done for today" comes first of the two buttons and is inside the first window (' + f.closeTop + ' to ' + f.closeBottom + ' of ' + f.ih + ')',
       at === 'closing' && f.acts.join() === 'ss-close,ss-teacher' && f.primary && f.closeTop >= 0 && f.closeBottom <= f.ih && !f.wide, JSON.stringify(f));
-    ok('win, the closing screen (' + c.name + '): the skill is a secondary button (the edge of "Save my progress": ' + f.ghostEdge + '), on the small map it is drawn in the system\'s roles (' + f.lit + '), not a dark star, and the last stop "Done" has its tick; the card is titled "' + f.title + '" over its button',
-      /btn--ghost/.test(f.skillCls || '') && !/(^| )us-skill( |$)/.test(f.skillCls || '') && f.skillEdge === f.ghostEdge && /is-(done|here)/.test(f.lit || '') && f.role && !f.star && f.lastTick && f.title === STR.en['ss-save-title'], JSON.stringify(f));
-    await page.click('#ss-save');
-    await page.waitForSelector('#ss-code-text');
+    ok('win, the closing screen (' + c.name + '): the skill is a secondary button (the edge of "Copy code": ' + f.ghostEdge + '), on the small map it is drawn in the system\'s roles (' + f.lit + '), not a dark star, and the last stop "Done" has its tick; the card is titled "' + f.title + '" over the code',   // (step Q4, on purpose: the code is there without a press)
+      /btn--ghost/.test(f.skillCls || '') && !/(^| )us-skill( |$)/.test(f.skillCls || '') && f.skillEdge === f.ghostEdge && /is-(done|here)/.test(f.lit || '') && f.role && !f.star && f.lastTick && f.title === STR.en['save-title'], JSON.stringify(f));
     const g = await page.evaluate(() => { const c = document.getElementById('ss-code-text'); return { title: document.querySelector('#ss-code .ss-code__title').textContent, boxed: getComputedStyle(c).borderTopStyle + ' ' + getComputedStyle(c).borderTopWidth, groups: Array.from(c.querySelectorAll('.save-line__g')).every((x) => x.getClientRects().length === 1), text: c.textContent, copy: !!document.getElementById('ss-code-copy'), wide: document.documentElement.scrollWidth > window.innerWidth }; });
-    ok('win, the closing screen (' + c.name + '): "Save my progress" shows the code in the same 1 px box, every group whole, with Copy beside it, and the card is now titled "' + g.title + '"',
+    ok('win, the closing screen (' + c.name + '): the code is in the same 1 px box, every group whole, with Copy beside it',
       g.title === STR.en['save-title'] && g.boxed === 'solid 1px' && g.groups && /^([0-9A-Z]{1,4}-)+[0-9A-Z]{1,4}$/.test(g.text) && g.copy && !g.wide && errors.length === 0, JSON.stringify(g) + errors.join('|'));
     await ctx.close();
   }

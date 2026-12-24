@@ -214,7 +214,7 @@ this one describes the layout at more length, file by file. If they disagree, th
   (`earn`), plus `pre`: NEVER show an XP number that is not what `tree.meta.xp` grew by (`E2E_ONLY=win` compares them
   with `#hud-xp`). `foundRefit` lays "See what you found" out for the column it gets. The session's closing screen
   (`.ss-close__head`, the sentence of `SS.closing()` right under it, `#ss-close-progress` with the skill's pips,
-  `#ss-code` as a card named `ss-save-title` or `save-title`, `#ss-close` before `#ss-teacher`; `practicedMap`'s
+  `#ss-code` as a card named `save-title` with the code in it (step Q4), `#ss-close` before `#ss-teacher`; `practicedMap`'s
   `role` draws the skill green with a tick or pink with the pin) shows no XP or streak number. Two more things are
   measured, never guessed: `headPlace` puts "Read the problem
   aloud" at the end of the head's row or under the problem (`#work.speak-under`), and `pinSync` says whether the
@@ -497,8 +497,7 @@ this one describes the layout at more length, file by file. If they disagree, th
   "Stop for now"; its done screen is the usual one ("Your starting point: …", "Start today's session"). The first card's
   foot is "I have a save code" (`qcOpenFoot`, `OPEN.code`): the tree's save box logic, now `saveLoadBox` (the tree's box
   and this one), and `loadCode(text, 'open')`: a code that does not read gets the box's own kind line (`#qc-open-note`),
-  one that loads ends the check-up (`qcOpenEnd('code')`) and shows the world map with the loaded line at the top of
-  `#tree-diag` (`#qc-open-loaded`, focused; the tree's box shows no second one). `diagnostic.openSkip` (`set`, `p`,
+  one that loads ends the check-up (`qcOpenEnd('code')`) and shows the world map under "Welcome back" (step Q4, below). `diagnostic.openSkip` (`set`, `p`,
   `skill`, `standard`: a teacher's link that chooses problems, as query keys) skips it; `?unit=`, `?class=`, `?lang=`,
   `?teacher=1` and a tree hash link do not. `OPEN` (state null / 'open' / 'code' / 'finished') is memory only: never
   again this visit, again after a reload. Quick mode only (`qcMode() === 'quick'`). `qcOpenInit` runs in `boot` after
@@ -621,7 +620,7 @@ this one describes the layout at more length, file by file. If they disagree, th
   frozen: a new skill map adds version 2. Nothing is stored: the code is shown, copied on request and typed back in
   (`docs/privacy/privacy-review.md` lists exactly what it holds). `src/progress.js` gives `snapshot()` and takes
   `restore` events. UMD (`window.StepCheckSaveCode`), plain ES5. Tested by `test/savecode.js`. Shown in three places: the
-  tree tab's box, "Save my progress" on the closing screen of "Today's session" (owner's decision 6) and, since ideas step 7,
+  tree tab's box, the closing screen of "Today's session" (owner's decision 6, step Q4) and, since ideas step 7,
   one line under "You finished …!" (below under `src/look-config.js`).
 - Trial step 2, three engine fixes (cases `TR2-…` in `test/cases.js`): statistics (`checkData`): once every asked
   value is found, a later line of bare numbers that answers none of them (the count, the sum, the largest value) is
@@ -764,9 +763,8 @@ this one describes the layout at more length, file by file. If they disagree, th
 - Keeping progress (trial step 4, `src/app.js` near the save code): "Have a save code?" on the Practice tab (`#pr-save`,
   `prSaveRender`, `prSaveLoad` through the tree box's `loadCode`; a closed `details` above "Pick a problem", until a code
   is loaded (it stays through the visit, so a Check moves nothing above line 1); the `prs-sum` key and the save box's words) and the
-  browser's own leave warning (`beforeunload`, `saveUnseen()`): only while the record holds more done skills than the
-  last code the student kept (a Copy, "Save my progress") or loaded (`saveSeen`, `tree.seenDone`); the line under "You
-  finished …!" does not count as kept. Nothing is stored or sent. `test/e2e.js` `E2E_ONLY=keep`.
+  browser's own leave warning (`beforeunload`, `leaveLoses()`; what it covers is under step Q4, below). Nothing is stored
+  or sent. `test/e2e.js` `E2E_ONLY=keep`.
 - The teacher's Regents link and the trial's guide (trial step 5): `?regents=1` (`REGENTS_LINK` in `src/app.js`, read
   once) opens a Regents practice set at once, every topic mixed in, whatever is done (`RGS.link`, which `rgOffered`
   reads); `&day=1` (`REGENTS_DAY`) starts it "Like the real day". `docs/trial-teacher-guide.md` is the one-page guide for
@@ -1810,12 +1808,13 @@ this one describes the layout at more length, file by file. If they disagree, th
   / `teacherSummary`. Right: "Still got it", a `reviewed` event to `src/progress.js` (fresh today, "ready for a refresh"
   cleared; done never goes back) and `review.xp`. Not right: the problem's own worked lines with their move names,
   `reviewed` not ok ("ready for a refresh"), "Practice this skill" and one redo of the same skill as the last question
-  (one try; it never changes freshness or XP). An `opened` event (a question's problem was opened on the Practice tab,
+  (one try; it never changes freshness or XP; step Q4: "Question n of m" never changes its m, the redo is not counted
+  in it and is named "One more try on this skill", `rv-redo-title`). An `opened` event (a question's problem was opened on the Practice tab,
   where every help is: `rvOpened` in `src/app.js`) swaps a question still to come for another problem of its skill, or
   leaves it out with no result. Ids and true / false only; every number is the `review` section of
   `src/tree-config.js`. UMD (`window.StepCheckReview`), plain ES5, no DOM, storage, clock or network. `src/app.js`'s
-  "Quick review" section draws one box (`#rv-box`) in one of three places: beside a just-loaded save code on the tree
-  tab (`reviewOnCode`), under the feedback of the first problem solved after "Not today" (`reviewSolved`; a second
+  "Quick review" section draws one box (`#rv-box`) in one of three places: under "Welcome back" and over the map after a
+  save code loads on the tree tab (`reviewOnCode`, `#rv-slot-tree`; step Q4), under the feedback of the first problem solved after "Not today" (`reviewSolved`; a second
   "Not today" ends it for the visit), and at the top of Practice when "Today's session" asks
   (`reviewOfferOnPractice(focus)`); `reviewRunInSession(host, { count, questions, onDone, stop, practice })` runs it
   as the session's first step (not when the stand-alone review was taken, or declined twice, this visit:
@@ -1878,6 +1877,27 @@ this one describes the layout at more length, file by file. If they disagree, th
   check-up's done screen and the lesson. Tests: `test/session.js`, `test/asking.js`, and in `test/e2e.js`
   `sessionTruthChecks` (in `E2E_ONLY=session`: whole sessions with no opt-outs; every button and line a session note
   names is on the page while the note is), with checks in `asking`, `learn` and `pacing`.
+- Step Q4, the save code is offered, coming back works, leaving asks first (`src/app.js`; memory only; the code format
+  is unchanged). (1) The closing screen shows the code (decision 6, above). (2) Leaving: `leaveLoses()` is true while
+  `saveUnseen()` (done skills, XP or solves over `tree.seen`, which `saveSeen()` sets whenever the code is copied, loaded,
+  or shown by the closing screen or the "Your code" panel; the box under "You finished …!" does not count),
+  `checkupLoses()` (a check-up with a card answered or an answer typed, until its done screen is left; not a stopped one),
+  `sessionLoses()` (a session under way, not a stopped one) or `linesLose()` (lines the student typed and has not
+  finished; never the sample or a line done for them). The page never blocks leaving. (3) Back inside the check-up: `QH`,
+  `qhSync()` (called by `renderQuick`) gives each card after the first a history entry with the same address and the
+  state `{ qc, n, r }` (which run, how deep, how many entries of the run are under it; nothing about the student), and
+  `qhPop()` turns the browser's Back into the check-up's own `back`; the card's "Go back" steps the history back too, a
+  check-up that ends goes back to the entry it began on, and Forward shows the card that is there. From the first card
+  Back leaves the page. The full check-up has no entries. A new `pushState` or `replaceState` must keep the state of a
+  check-up card's entry (`qhState()`, `setClassInUrl`). (4) After a code loads: `tree.back`, `backRender()` (`#tree-back`,
+  the first thing in the strip `#tree-you`: the heading `#tree-back-title` with the focus, `#tree-back-line`, the strip's
+  own XP, streak and "Start today's session", then `#tree-back-see` "See my tree", which lands on the map's heading; while
+  it shows, `.is-back` hides the quest, the goals and the path line, and after a code the check-up's button is a quiet
+  one) and on Practice `prBackRender()` (`#pr-back`, in the box's place, both buttons outlined; then only its line stays).
+  `backDone()` puts it away at the first thing the student does next. (5) `hoCard`'s closed card has its code first
+  (`hoCodeLine` right under the title) and `hoLand(card)` puts it at the window's top with the focus on its title.
+  (6) `saveAgain(id)`: a code that does not read keeps the focus in its box with the code selected; joining a class puts
+  the focus on `#class-text`, not on "Leave class". `E2E_ONLY=comeback`.
 - The Learn lines (ideas step 8): `data/learn.json` holds, for every skill, 2 or 3 short lines in English and Spanish
   that explain the idea of the skill before its worked example (`skills: { id: { en: [...], es: [...] } }`, the
   writers' rules in its `about`: at most 12 words a line, a piece of math counting as one, one sentence, grade 6, no
@@ -1942,7 +1962,7 @@ this one describes the layout at more length, file by file. If they disagree, th
   shows only when explaining is the last thing left (`TE.leftToDo(v)` is `['explain']`; since step Q2 the full page says
   it over the open box instead, `more-need`); "Practice this skill"
   (`practiceSkill`) skips a problem finished this visit (`state.session.finished`), whose repeat would not count; a save
-  code with no done skill says `save-loaded-none` ("Welcome back. Your XP and streak are loaded."); the teacher
+  code with no done skill says `save-loaded-none` ("Your XP and streak are loaded."); the teacher
   dashboard names a generated problem "A practice problem: <skill name>" (`problemName` in `src/teacher.js`, from
   `pool-<skill>-<n>` and `window.StepCheckSkills`); the teacher view's key button is "Problems with the answer key"
   (the key of the sheet just printed since Step Q15; "New problems" is its own button). `test/aria/` runs with the fold on, and its flow 9 checks step 9.0 (the pacing line
@@ -2463,9 +2483,9 @@ this one describes the layout at more length, file by file. If they disagree, th
     example" when it showed one) and `next-4` ("What's next?" level 4 when it showed one), named apart from `hint-3` so the
     card's deepest hint rung stays true; `example-none`, `next-4-none`, levels 1 to 3 and the warm-up are not help.
     `E2E_ONLY=dec-3`.
-  - 6, "Save my progress": the closing screen of "Today's session" has one outlined `#ss-save` (`ss-save-btn`) that shows
-    the save code in its place (`#ss-code-line`, `ss-close-code`, focused; then `saveCodeRow(code, ids, done)`, the same
-    code-and-Copy row as the tree's box, from `saveCode()`; `SSN.saveShown`, memory only). The box stays on the tree tab.
+  - 6, the save code on the closing screen of "Today's session": `#ss-code` holds `#ss-code-line` (`ss-close-code`) and
+    `saveCodeRow(code, ids, done)`, the same code-and-Copy row as the tree's box, from `saveCode()`. It was behind an
+    outlined "Save my progress"; since step Q4 it is there without a press. The box stays on the tree tab.
     `E2E_ONLY=dec-6`.
   - 7, the check-up's starting point moves to the nearest open skill under a miss (under `src/diagnostic.js` above).
     `test/quick-sim.js` and `scripts/quick-checkup-sim.js` print `missBranch` and `plotFromIneq`; `START=low` prints the
@@ -2516,7 +2536,7 @@ npm run check        # build + every Node test file + every browser check, in pa
                      # (first: npx playwright install --with-deps chromium)
 npm run test:e2e                               # build + browser tests only (about 15 minutes)
 E2E_ONLY=find node test/e2e.js                 # one browser section alone, after a build. The names: aria, both,
-                     # asking, cardcode, es-lines, classes, explorer, find, frame, frame-press, pick-else, lost, gloss, handoff, inview, natural, own, pacing, q2, quick, regents, review, school, links, links-plus, dead-ends, access, print, print-more, reteach, brief, regents-day, save-line, learn, small, selfhost, guess, keep, regents-link, measure, session, shipped, size, speak, teacher-app, teacher-look, trail, used, win,
+                     # asking, cardcode, comeback, es-lines, classes, explorer, find, frame, frame-press, pick-else, lost, gloss, handoff, inview, natural, own, pacing, q2, quick, regents, review, school, links, links-plus, dead-ends, access, print, print-more, reteach, brief, regents-day, save-line, learn, small, selfhost, guess, keep, regents-link, measure, session, shipped, size, speak, teacher-app, teacher-look, trail, used, win,
                      # usedcredit, tree-trail, tree-review, fixes and fixes-…, look-…, feel-1-1 to feel-1-5, feel-2-1 to feel-2-5, feel-3-1
                      # to feel-3-4, feel-4-1 to feel-4-15, dec-1, dec-3, dec-6, dec-7, dec-9 (the E2E_ONLY === lines near the end of
                      # test/e2e.js are the list)

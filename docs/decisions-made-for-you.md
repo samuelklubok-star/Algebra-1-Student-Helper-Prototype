@@ -418,3 +418,13 @@ Decided in the brief, for the steps still to come (each takes effect when its st
 - **Q6, a save code from another visit takes "You finished today's session" away.** On a shared computer the next student has not finished anything yet.
 - **Q6, "Do one more session" is outlined on both tabs.** A filled button would ask for more right after the page said the work is done.
 - **Q6, the lesson's heading for the skill uses its short name,** as every other place a student reads it (step Q16).
+- **Q4, the sentence beside a save code says "Next time, press “I have a save code”".** It named the Skill tree tab, but the page opens on the check-up, where the tabs are not there yet and that button is the way in.
+- **Q4, the browser does not ask before leaving from the check-up's first card, or when only the sample was looked at.** Nothing would be lost. It does ask from the check-up's last screen, because no save code holds the starting point named there.
+- **Q4, the code counts as shown on the session's last screen and in the "Your code" panel,** and when it is copied or loaded. The small box under "You finished …!" does not count: it is one of many things there, and asking once too often loses nothing.
+- **Q4, a check-up that was stopped, and a session that was stopped, do not ask before leaving.** The student chose to stop. A skill, XP or typed line not yet in a shown code still asks.
+- **Q4, the browser's Forward button does nothing inside the check-up.** An answer that was taken back is not given again by itself. The longer check-up in the teacher notes has no Back steps of its own, as before.
+- **Q4, "Welcome back" is the top of the "You are here" strip, not one more card.** While it shows, today's quest, the goals and "Next on your path" wait, so there are two buttons to choose from. They are back as soon as the student does something.
+- **Q4, after a code loads the check-up is still there as one quiet button under the session.** A student whose code is old may want it.
+- **Q4, a code typed on Practice keeps the student there.** The same "Welcome back" stands where the code was typed, so work on the sheet and a teacher's set stay in place. Its two buttons are outlined, because the session's card beside it has the filled one.
+- **Q4, a second try in the Quick review is named "One more try on this skill",** with no number, so "Question 3 of 3" is still the last one counted.
+- **Q4, joining a class puts the focus on the line that says so.** It was on "Leave class", where one more Enter took the student out again.

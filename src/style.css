@@ -3537,6 +3537,12 @@ a { color: var(--go-ink); }
 }
 /* the closing screen: every box as wide as the column, the skill beside its small map */
 .page--app .ss-stage > .ss-code { max-width: none; }
+/* (step Q4: a phone: the code is here without a press, and "Done for today" is still in the window with it) */
+@media (max-width: 30rem) {
+  .page--app .ss-stage > .ss-code { margin: 0; padding-block: var(--space-2) var(--space-3); }
+  .page--app .ss-stage > .ss-code .ss-close__line { margin-bottom: 0; font-size: var(--t-sm); }
+  .page--app .ss-stage > .ss-code .save-code { font-size: var(--t-sm); letter-spacing: .05em; }
+}
 .page--app .ss-stage .ss-practiced { column-gap: var(--space-6); }
 .page--app .ss-stage .ss-practiced .tree-strip__pic { flex: 0 0 auto; }
 

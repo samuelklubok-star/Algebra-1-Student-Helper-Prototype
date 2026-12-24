@@ -96,8 +96,8 @@ done skills to work with. No recorded snapshot yet.
 | 0.1 | Load the page in a new tab and listen, pressing nothing. | You are on a heading, read first: **Quick check-up**, then **Welcome! Let’s find where you start.** The page does not say a number of questions or minutes. | ☐ | |
 | 0.2 | Read on. | **Just getting started.** (how far along you are, in words), a sentence about one skill as a heading, **For example**, one example problem, the heading **Can you do this?**, then the buttons **I can do this** (and **Good. Next card.**), **Not sure**, **New to me**, the line **No grades here. You just find your first skill.**, **Been here before?** and **I have a save code**. There is no **Stop for now** and no button to skip, and the two tabs **Practice** and **Skill tree** are not there yet. | ☐ | |
 | 0.3 | Press **I have a save code**. | It says that it opened ("expanded"), and you land in a text box named **Have a save code? Type it here.** Then the button **Load my tree**. | ☐ | |
-| 0.4 | Type `ABCD-EFGH` and press **Load my tree**. | **That code doesn’t match. Check each letter and number, then try again.**, read by itself. You are still on the check-up. | ☐ | |
-| 0.5 | Clear the box and type the save code of flow 7, `0H60-00CG-0000-042M-V153-4J0J-W2MB-GKN` (the dashes can be left out), then press **Load my tree**. | You are taken to: **Welcome back. Your tree is loaded with 10 done skills.** You are on the Skill tree tab's world map, and the tabs **Practice** and **Skill tree** are back. | ☐ | |
+| 0.4 | Type `ABCD-EFGH` and press **Load my tree**. | **That code doesn’t match. Check each letter and number, then try again.**, read by itself. You are still in the text box, and what you typed is selected, so typing goes over it. | ☐ | |
+| 0.5 | Type over it the save code of flow 7, `0H60-00CG-0000-042M-V153-4J0J-W2MB-GKN` (the dashes can be left out), then press **Load my tree**. | You land on a heading, **Welcome back**, and with it **Your tree is loaded with 10 done skills.** After it: your XP and streak in words, **Start today’s session** and **See my tree**, then the world map. You are on the Skill tree tab, and the tabs **Practice** and **Skill tree** are back. | ☐ | |
 | 0.6 | Move to the tabs and press **Practice**. | **Practice** is now "selected". Flow 1 starts here. | ☐ | |
 
 ### Flow 1: type a problem and check it (4 minutes)
@@ -204,8 +204,9 @@ named **Your final answer**, the group **Insert a math symbol** and the button *
 
 This flow stops before the session's last screen (`6-session-closing.yml`). A student who finishes hears there: the
 heading **You finished today’s session**, one sentence about the last question, **What you just practiced** with the
-skill as a button and how many of its problems are solved on your own, **Your save code** with the button
-**Save my progress**, then **Card for your teacher** and **Done for today**. No XP number and no streak is read there.
+skill as a button and how many of its problems are solved on your own, **Your save code** with one
+line on what to do with it, the code spelled letter by letter and the button **Copy code**, then **Done for today** and
+**Card for your teacher**. No XP number and no streak is read there.
 After **Done for today** you land on one sentence at the top of the Practice tab, **You finished today’s session. Come
 back tomorrow for the next one.**, and the button after it is **Do one more session** (`6-session-done-today.yml`).
 
@@ -220,7 +221,7 @@ nothing about any person):
 
 | # | Do | You should hear | OK? | Notes |
 |---|---|---|---|---|
-| 7.1 | If you did flow 0, the code is loaded already: go on to 7.2. Otherwise, on the Skill tree tab, find the box **Have a save code? Type it here.**, type the code (the dashes can be left out) and press **Load my tree**. | You are taken to: **Welcome back. Your tree is loaded with 10 done skills.** | ☐ | |
+| 7.1 | If you did flow 0, the code is loaded already: go on to 7.2. Otherwise, on the Skill tree tab, find the box **Have a save code? Type it here.**, type the code (the dashes can be left out) and press **Load my tree**. | You land on the heading **Welcome back**, and with it **Your tree is loaded with 10 done skills.** | ☐ | |
 | 7.2 | Find the button **Regents practice · 9 questions** (the number can differ) and read around it. | **Questions like the ones on the Regents. Nothing is timed.**, then a switch named **Mix in every topic** (it says "off" or "not checked") and **This adds topics you have not finished yet.**, then a second switch, **Like the real day**, with **Bigger text, the formula sheet open and no hints. You see how each question went at the end.** Leave both switches off. | ☐ | |
 | 7.3 | Press **Regents practice · 9 questions**. | You land on the heading **Question 1 of 9**. Around it: **Regents practice · 9 questions** and **Multiple choice · 2 credits**. The row of small stops beside the heading is not read (the heading says the count). | ☐ | |
 | 7.4 | Read the question. | The question, **Choose one answer.**, and a group **Choices** with four buttons named **(1) …**, **(2) …**, **(3) …**, **(4) …**; after **Next question** and **Stop for now**, the button **Show the formula sheet**. | ☐ | |
