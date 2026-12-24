@@ -29049,10 +29049,11 @@ let browser;
       fb = await text(page, '#feedback-body');
       ok('tree progress: a step named on the tree finishes the skill, said in the feedback', fb.includes('You finished “' + NAME('found-combine-like-terms') + '”!'), fb.slice(0, 500));
       await page.click('#tree-strip .tree-strip__go');
-      ok('tree progress: "Open it on your tree" opens the tree on the done skill, marked "Done"', await page.evaluate(() => {
+      // (step C2, on purpose: finished in this visit, so it is "Done today", and the panel asks for another day)
+      ok('tree progress: "Open it on your tree" opens the tree on the done skill, marked "Done today"', await page.evaluate(() => {
         const b = document.querySelector('.tree-node[data-id="found-combine-like-terms"]');
-        return !document.getElementById('view-tree').hidden && b.dataset.status === 'done' && b.textContent.includes('Done') && b.getAttribute('aria-current') === 'true' && document.activeElement.id === 'te-panel-title' &&
-          document.getElementById('tree-details').textContent.includes('This skill stays done.');
+        return !document.getElementById('view-tree').hidden && b.dataset.status === 'today' && b.textContent.includes('Done today') && b.getAttribute('aria-current') === 'true' && document.activeElement.id === 'te-panel-title' &&
+          document.getElementById('tree-details').textContent.includes('Check again another day.');
       }));
       // (with the pool, "standard form" also waits on the integer skills, so it stays locked; the done skill leaves its needs)
       await treeOpen(page, 'expr-poly-standard-form');
@@ -29309,7 +29310,8 @@ let browser;
         ok('on your tree: the third clean solve says "3 of 3 solved on your own"', st.n === 1 && st.text === NAME('found-combine-like-terms') + ': 3 of 3 solved on your own.', JSON.stringify(st));
         await nameSteps(page, 'found-combine-like-terms');   // (step C1, on purpose: a sentence written in the box counted here)
         st = await strip(page);
-        ok('on your tree: once a named step finishes the skill, the strip says "done."', st.n === 1 && st.text === NAME('found-combine-like-terms') + ': done.', JSON.stringify(st));
+        // (step C2, on purpose: it said "done.")
+        ok('on your tree: once a named step finishes the skill, the strip says "done today. Check again another day."', st.n === 1 && st.text === NAME('found-combine-like-terms') + ': done today. Check again another day.', JSON.stringify(st));
         // Clear empties it
         await page.click('#view-tab-practice');
         await moreClick(page, '#btn-clear');
@@ -30772,7 +30774,7 @@ let browser;
       // (step R7's review: the done rule as things to do; here as data: "own 1 of 3 · varied to do · spaced done · explain to do")
       const todo = Array.from(d.querySelectorAll('.tree-status__progress .tree-check')).map((c) => c.dataset.todo + ' ' + (c.dataset.todo === 'own' ? (c.textContent.match(/\d+ (?:of|de) \d+/) || [''])[0] : c.dataset.done === 'true' ? 'done' : 'to do'));
       return { status: b.dataset.status, progress: todo.length ? todo.join(' · ') : null, notes: Array.from(d.querySelectorAll('.tree-status__note')).map((p) => p.dataset.need + ': ' + p.textContent),
-        explained: !!d.querySelector('.tree-check[data-todo="explain"][data-done="true"]'), stays: /This skill stays done|Esta habilidad queda hecha/.test(d.textContent),
+        explained: !!d.querySelector('.tree-check[data-todo="explain"][data-done="true"]'), stays: /This skill stays done|Esta habilidad queda hecha/.test(d.textContent), again: /Check again another day\.|Compruébalo otro día\./.test(d.textContent),
         stuck: d.querySelector('.tree-stuck') ? { text: d.querySelector('.tree-stuck p').textContent, links: Array.from(d.querySelectorAll('.tree-stuck .tree-go')).map((l) => l.textContent.trim()) } : null, practice: !!d.querySelector('.tree-practice') };
     }, id);
     const openNode = async (page, id) => { await page.click('#view-tab-tree'); await treeShow(page, id); await treeOpen(page, id); return panel(page, id); };
@@ -30849,9 +30851,10 @@ let browser;
         await page.waitForSelector('#which-pick:not([hidden])');
       }
       const stripM = await text(page, '#tree-strip .tree-strip__text');
-      ok('mastery: a mixed-practice solve of the skill finishes it: the strip says "done."', !!mixedId && stripM === NAME(SK) + ': done.', mixedId + ' ' + stripM);
+      // (step C2, on purpose, here and in the panel: finished in one visit is "done today")
+      ok('mastery: a mixed-practice solve of the skill finishes it: the strip says "done today. Check again another day."', !!mixedId && stripM === NAME(SK) + ': done today. Check again another day.', mixedId + ' ' + stripM);
       const pM = await openNode(page, SK);
-      ok('mastery: the node panel: done, "This skill stays done."', pM.status === 'done' && pM.stays && !pM.stuck, JSON.stringify(pM));
+      ok('mastery: the node panel: done today, "Check again another day."', pM.status === 'today' && pM.again && !pM.stays && !pM.stuck, JSON.stringify(pM));
       const tutM = await page.evaluate(() => { document.getElementById('tree-tutor').click(); const t = document.getElementById('tree-details').textContent; document.getElementById('tree-tutor').click(); return t.slice(t.indexOf('Also needed for done'), t.indexOf('Also needed for done') + 320); });
       // (the mixed solve is spaced too when other mixed problems came before it: 1 or 2 of 1; the rows are in plain words
       // since review fix 12-7, in place of the "Mastery: varied …" row)
@@ -31173,7 +31176,7 @@ let browser;
     // five more, right on the first pick, after the two that missed: five of the last seven, so the skill is done
     for (const id of [3, 6, 1, 4, 7].map((n) => 'pool-stat-correlation-causation-' + n)) {
       const st = await treeStatus(page, 'stat-correlation-causation');
-      if (st === 'done') ok('meaning question (' + id + '): not done before the fifth right first pick', false, st);
+      if (/^(done|today|refresh)$/.test(st)) ok('meaning question (' + id + '): not done before the fifth right first pick', false, st);
       const Pk = byIdP(id), kk = ENG.analyzeProblem(Pk.target || Pk.text).interpret;   // (a question with a story keeps its choices in target)
       await openPool(page, id);
       await page.fill('#line-0', kk.keyText.en);   // the key's words this time
@@ -31183,7 +31186,7 @@ let browser;
     }
     const n2 = await nodePanel(page, 'stat-correlation-causation');
     const st2 = await treeStatus(page, 'stat-correlation-causation');
-    ok('meaning question: ' + need5 + ' right first picks of the last ' + INR.window + ' finish the skill', st2 === 'done', JSON.stringify({ st2, n2 }));
+    ok('meaning question: ' + need5 + ' right first picks of the last ' + INR.window + ' finish the skill (done today: step C2)', st2 === 'today', JSON.stringify({ st2, n2 }));
     // "See an example": another question with its chosen choice, no markup, never this question
     await openPool(page, 'pool-stat-correlation-causation-9');
     await page.focus('#btn-example');
