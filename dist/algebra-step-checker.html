@@ -19312,7 +19312,7 @@ StepCheckBoot.add("strings.js", (function () {
     'ss-close-notyet': 'Today’s last problem is a good place to start next time.',
     'ss-close-unsure': 'You weren’t sure, and you still solved it on your own.',
     'ss-close-btn': 'Done for today',
-    'ss-close-code': 'Write this code down or copy it. Next time, press “I have a save code” to get your finished skills and XP back.',
+    'ss-close-code': 'Write this code down or copy it. Next time, press “I have a save code” to get your finished skills back.',
     'ss-close-done': 'This skill is done.', 'ss-close-left': 'Not finished yet. Still to do: {list}.', 'ss-close-own': 'solve {n} more on your own',
     'ss-close-row': 'get {n} more right on the first try', 'ss-close-name': 'Name a step',
     'vz-contrast': 'A balance scale, before and after.',
@@ -21181,7 +21181,7 @@ StepCheckBoot.add("strings.js", (function () {
     'ss-close-notyet': 'El último problema de hoy es un buen lugar para empezar la próxima vez.',
     'ss-close-unsure': 'No tenías mucha confianza, y aun así lo resolviste por tu cuenta.',
     'ss-close-btn': 'Terminar por hoy',
-    'ss-close-code': 'Anota este código o cópialo. La próxima vez, presiona «Ya tengo un código» para recuperar tus habilidades hechas y tu XP.',
+    'ss-close-code': 'Anota este código o cópialo. La próxima vez, presiona «Ya tengo un código» para recuperar tus habilidades hechas.',
     'ss-close-done': 'Esta habilidad está hecha.', 'ss-close-left': 'Todavía no está terminada. Falta: {list}.', 'ss-close-own': 'resolver {n} más por tu cuenta',
     'ss-close-row': 'acertar {n} más al primer intento', 'ss-close-name': 'Nombrar un paso',
     'game-xp-alone': 'Resuelto por tu cuenta: +{n} XP.',
@@ -29004,21 +29004,22 @@ StepCheckBoot.add("session.js", (function () {
 
     var mixed = [], wantMixed = count(R.interleave, 0), rel = isArr(o.relatedDone) ? o.relatedDone : [], hadSkill = false;
     var uses = typeof o.usesTarget === 'function' ? o.usesTarget : function () { return false; };
-    var fit = function (c) { return !isSeen(c) && !c.guess && !(plainFirst && c.story); };
+    var fit = function (c) { return !isSeen(c) && !(plainFirst && c.story); };
     var pools = [];
     for (i = 0; i < rel.length; i++) {
       var sk = rel[i] && idOf(rel[i].skill ? rel[i].skill : rel[i]);
       if (!sk || sk === tgt) continue;
       hadSkill = true;
-      pools.push({ skill: sk, done: rel[i].done !== false,
-        list: shuffled(norm(rel[i].problems || (rel[i].key ? [rel[i].key] : []), sk).filter(function (c) { return notSolved(c) && !used[c.key] && !has(c.skills, tgt); }), rnd) });
+      var all = shuffled(norm(rel[i].problems || (rel[i].key ? [rel[i].key] : []), sk).filter(function (c) { return notSolved(c) && !used[c.key] && !has(c.skills, tgt); }), rnd);
+      pools.push({ skill: sk, done: rel[i].done !== false, steps: all.filter(notGuess), picks: all.filter(function (c) { return c.guess; }) });
     }
-    [true, false].forEach(function (done) {
+    [['steps', true], ['steps', false], ['picks', true], ['picks', false]].forEach(function (pass) {
+      var kind = pass[0], done = pass[1];
       for (var round = 0; round < wantMixed; round++) {
         pools.forEach(function (pool) {
           if (pool.done !== done || mixed.length >= wantMixed || pool.took > round) return;
-          while (pool.list.length) {
-            var m = take(pool.list, best(pool.list, count(L.mixed, 1), fit));
+          while (pool[kind].length) {
+            var m = take(pool[kind], best(pool[kind], count(L.mixed, 1), fit));
             if (used[m.key] || uses(m.key)) continue;
             used[m.key] = true; pool.took = (pool.took || 0) + 1;
             mixed.push({ key: m.key, skill: pool.skill, level: m.level, done: pool.done });

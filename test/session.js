@@ -220,6 +220,11 @@ const ids = (plan) => plan.steps.map((s) => s.id);
     ok(same(m4.map((x) => x.key), ['r1-b']), 'plan: a problem that uses the target skill in a step is not mixed in');
     const m5 = SS.plan(Object.assign({}, FULL, { relatedDone: [{ skill: 'r1', problems: [K('r1-s', 'r1', { story: true }), K('r1-g', 'r1', { guess: true }), K('r1-p', 'r1', { level: 2 })] }] }), { config: { interleave: 1 } }).mixed;
     ok(same(m5.map((x) => x.key), ['r1-p']), 'plan: a plain problem that takes work before a story or one a guess can answer');
+    const picksOnly = { skill: 'r1', done: true, problems: [K('r1-g', 'r1', { guess: true }), K('r1-h', 'r1', { guess: true })] };
+    const m6 = SS.plan(Object.assign({}, FULL, { relatedDone: [picksOnly, openB, openC] })).mixed;
+    ok(same(m6.map((x) => x.key), ['o1-a', 'o2-a']), 'plan: a pick-one question (no steps to write) is not mixed in while a problem with steps is left, not even from a done skill');
+    const m7 = SS.plan(Object.assign({}, FULL, { relatedDone: [picksOnly, openB] })).mixed;
+    ok(m7.length === 2 && m7[0].key === 'o1-a' && m7[1].skill === 'r1', 'plan: ... and it is taken when nothing else is left');
     const q5 = SS.plan(Object.assign({}, FULL, { relatedDone: [{ skill: 't', problems: ['zz'] }] }));
     ok(q5.mixed.length === 0, 'plan: the target skill is never its own related skill');
   }
@@ -797,6 +802,7 @@ STUDENTS.forEach((student, si) => {
     ok(plans.every(({ id, plan }) => plan.ok && plan.mixed.length === R.interleave && (under(id).length === 0 || plan.mixed[0].done === true)), 'real bank, returning student: two mixed problems, a finished skill\'s first whenever the target has a skill under it');
     ok(plans.every(({ plan }) => plan.review && plan.review.count === 2), 'real bank, returning student: the review gets 2 questions');
   }
+  if (si <= 1) ok(plans.every(({ plan }) => plan.mixed.every((m) => !guessable(byProblem[m.key].target || byProblem[m.key].text))), 'real bank, student ' + (si + 1) + ': no mixed problem is a pick-one question');
   if (si === 2) ok(plans.every(({ plan }) => plan.ok && plan.practice.every((x) => !x.finish) && !plan.firstSeen), 'real bank, working student: no Finish problem');
   if (si === 3) ok(plans.every(({ id, plan }) => plan.ok && plan.practice.length === 0 && plan.exit && plan.exit.key === cat.byId[id].problems[0]), 'real bank, one problem left: it is the exit question and practice is skipped');
   if (si === 4) ok(sm.none === CAN.length && plans.every(({ plan }) => plan.reason === 'no-problems'), 'real bank, every problem solved: no session');

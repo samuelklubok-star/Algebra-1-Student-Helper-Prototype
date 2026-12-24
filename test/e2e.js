@@ -7218,7 +7218,10 @@ async function sessionChecks(browser) {
     ok('session, closing (step R5): a real heading (h2, ' + cl.size + ' px, the larger tick beside it), the one sentence right under it, the session\'s skill with its pips under its name, at most one picture (' + cl.pics + '), and the save code in a card of its own ("' + cl.cardTitle + '") with "Copy code"',   // (step Q4, on purpose: the code itself, no longer behind "Save my progress")
       cl.tag === 'H2' && cl.size >= 1.5 * cl.base && cl.disc && cl.sentAfterHead && cl.progIn === TARGET && cl.pics <= 1 && cl.card && cl.cardTitle === STR.en['save-title'] && /^([0-9A-Z]{1,4}-)+[0-9A-Z]{1,4}$/.test(cl.cardCode) && cl.cardCopy && !cl.wide, JSON.stringify(cl));   // (step R5b: the card is named for what is in it)
     // (step R5b, on purpose: the filled "Done for today" comes first, then "Show your teacher")
-    ok('session, closing: the usual ways on: Close first, then "Show your teacher", each at least 44 px tall', idOf(c.buttons) === 'ss-close,ss-teacher' && c.buttons[1].words === STR.en['ho-show'] && c.buttons[0].words === STR.en['ss-close-btn'] && tall(c.buttons), JSON.stringify(c.buttons));
+    // (step C2, on purpose: the skill's own line says what is still to do, and this walk left the naming: "Name a step" is
+    // the button of that line. The ways on under the code are the same two as before)
+    ok('session, closing: the usual ways on: Close first, then "Show your teacher", each at least 44 px tall; over them the skill\'s line with "Name a step", the one thing left', idOf(c.buttons) === 'ss-close-name,ss-close,ss-teacher' && c.buttons[2].words === STR.en['ho-show'] && c.buttons[1].words === STR.en['ss-close-btn'] && c.buttons[0].words === STR.en['ss-close-name'] && tall(c.buttons) &&
+      c.text.includes(SK(TARGET) + '. ' + fill('en', 'ss-close-left', { list: STR.en['tx-left-name'] })), JSON.stringify(c.buttons) + c.text);
     ok('session, closing: the session is today\'s quest, and it is done', c.quest === null || c.quest.includes(STR.en['game-quest']), String(c.quest));
     await page.screenshot({ path: path.join(SHOTS, 'session-closing.png'), fullPage: true });
     // the teacher's card: item 2, the recheck list, one clause under Details
@@ -7513,13 +7516,13 @@ async function sessionChecks(browser) {
       v.lineLabel === 'Sesión de hoy, paso 1 de 4: Aprende.' && v.label === STR.es['ss-aria'] && fits(v) && tall(v.buttons.concat(v.stageButtons)) && v.stageButtons[0].words.includes(STR.es['ss-learn-go']), JSON.stringify(v.line) + v.lineLabel + JSON.stringify(v.stageButtons));
     await page.click('#ss-learn-go');
     // practice: the same kind of slip on two problems (it comes up twice), each fixed; the rest solved
-    let slips = 0, mixedSeen = false;
+    let slips = 0; const mixedSeen = [];
     const slipOf = (p) => { const w = wrongLines(p); if (!w) return null; const r = ENG.check(p.target || p.text, w, p.story ? { word: true } : undefined); const id = PDATA.pickMistake(r); return id && id !== 'other' ? { lines: w, id: id } : null; };
     let slipId = null;
     for (let i = 0; i < 8; i++) {
       v = await ss(page);
       if (v.step === 'exit') break;
-      if (v.step === 'mixed') mixedSeen = true;
+      if (v.step === 'mixed') mixedSeen.push({ key: v.key, skill: v.skill, notes: v.notes });
       // (the December 2026 review, 4.7: "Saltar este" is in the sheet's "Más" list, opened here to measure it)
       const skipEs = i === 0 ? await (async () => { await openMore(page); return page.evaluate(() => { const b = document.querySelector('#sheet-more #ss-next'); return b ? { words: b.textContent.trim(), h: b.getBoundingClientRect().height } : null; }); })() : null;
       if (i === 0) ok('session, Spanish, 320 px: "Practica: Problema 1 de ' + v.title.split(' de ')[1] + '" fits, with "Parar por ahora" in the box and "Saltar este" in "Más", each at least 44 px tall', v.title.startsWith('Practica: Problema 1 de ') && fits(v) && tall(v.buttons) &&
@@ -7573,7 +7576,9 @@ async function sessionChecks(browser) {
     const tutF = await tutorRows(page);
     ok('session, tutor view, no save code this visit: "Target skill: … (first seen in the app today)."', tutF.rows[0] === 'Target skill: ' + LONG(goal) + ' (first seen in the app today).', JSON.stringify(tutF.rows));
     ok('session, Spanish, 320 px: nothing was sent anywhere, nothing is stored, no page errors', sent.length === 0 && clean(await stored(page)) && errors.length === 0, sent.join() + errors.join(' | '));
-    ok('session, Spanish: the mixed problem needs a done skill, and a new student has none yet (so it was left out)', mixedSeen === false);
+    // (step C2, on purpose: a new student has no done skill, and the mixed problems were left out; now they come from
+    // skills that are open, with a line that is true for her)
+    ok('session, Spanish: a new student has no done skill yet: the ' + SCFG.interleave + ' mixed problems come from open skills, with "' + STR.es['ss-mixed-note-open'] + '"', mixedSeen.length === SCFG.interleave && mixedSeen.every((x) => x.skill !== goal && x.notes.includes(STR.es['ss-mixed-note-open'])), JSON.stringify(mixedSeen));
     await ctx.close();
   }
 

@@ -423,24 +423,26 @@
 
     // (d) the interleaved problems (step C2: session.interleave of them, so the last question is a spaced solve): short
     // ones, one from each skill, the done skills first, nearest first; a done skill gives a second one before a skill the
-    // student has not done yet gives its first
+    // student has not done yet gives its first. A pick-one question has no steps to write, so it is taken only when no
+    // other problem is left.
     var mixed = [], wantMixed = count(R.interleave, 0), rel = isArr(o.relatedDone) ? o.relatedDone : [], hadSkill = false;
     var uses = typeof o.usesTarget === 'function' ? o.usesTarget : function () { return false; };
-    var fit = function (c) { return !isSeen(c) && !c.guess && !(plainFirst && c.story); };
+    var fit = function (c) { return !isSeen(c) && !(plainFirst && c.story); };
     var pools = [];
     for (i = 0; i < rel.length; i++) {
       var sk = rel[i] && idOf(rel[i].skill ? rel[i].skill : rel[i]);
       if (!sk || sk === tgt) continue;
       hadSkill = true;
-      pools.push({ skill: sk, done: rel[i].done !== false,
-        list: shuffled(norm(rel[i].problems || (rel[i].key ? [rel[i].key] : []), sk).filter(function (c) { return notSolved(c) && !used[c.key] && !has(c.skills, tgt); }), rnd) });
+      var all = shuffled(norm(rel[i].problems || (rel[i].key ? [rel[i].key] : []), sk).filter(function (c) { return notSolved(c) && !used[c.key] && !has(c.skills, tgt); }), rnd);
+      pools.push({ skill: sk, done: rel[i].done !== false, steps: all.filter(notGuess), picks: all.filter(function (c) { return c.guess; }) });
     }
-    [true, false].forEach(function (done) {
+    [['steps', true], ['steps', false], ['picks', true], ['picks', false]].forEach(function (pass) {
+      var kind = pass[0], done = pass[1];
       for (var round = 0; round < wantMixed; round++) {
         pools.forEach(function (pool) {
           if (pool.done !== done || mixed.length >= wantMixed || pool.took > round) return;
-          while (pool.list.length) {
-            var m = take(pool.list, best(pool.list, count(L.mixed, 1), fit));
+          while (pool[kind].length) {
+            var m = take(pool[kind], best(pool[kind], count(L.mixed, 1), fit));
             if (used[m.key] || uses(m.key)) continue;   // (one that uses the target skill in a step is no problem of another skill)
             used[m.key] = true; pool.took = (pool.took || 0) + 1;
             mixed.push({ key: m.key, skill: pool.skill, level: m.level, done: pool.done });
