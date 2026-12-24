@@ -3739,6 +3739,7 @@ a { color: var(--go-ink); }
 .page--app .which-pick > * { margin: 0; }
 .page--app .which-pick > .field-note { margin-top: calc(-1 * var(--space-2)); color: var(--ink-2); }
 .page--app .which-picked { font-size: var(--t-md); font-weight: 700; }
+#work.is-solved .which-fb__go { display: none; }
 .tree-which ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem 1rem; }
 @media (forced-colors: active) { .page--app .which-need__mark { border: 2px solid CanvasText; background: Canvas; color: CanvasText; } .tree-which { border-color: CanvasText; } }
 

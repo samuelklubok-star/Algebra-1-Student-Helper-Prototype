@@ -2429,9 +2429,10 @@
     if (MARGIN.ro !== null) return;
     MARGIN.ro = false;
     if (window.ResizeObserver) {
-      // the problem, the lines and the note: what moves the note; never #work, whose height marginPlace sets
+      // the problem, the lines and the note: what moves the note; never #work, whose height marginPlace sets (step Q13:
+      // and the way's own card over the sheet: "Change the problem" opens its form there and the sheet moves down)
       MARGIN.ro = new ResizeObserver(marginSoon);
-      ['problem-line', 'lines', 'feedback', 'pick-panel', 'ss-box', 'here'].forEach(function (id) { if ($(id)) MARGIN.ro.observe($(id)); });
+      ['problem-line', 'lines', 'feedback', 'pick-panel', 'ss-box', 'here', 'topic-body'].forEach(function (id) { if ($(id)) MARGIN.ro.observe($(id)); });
     }
     window.addEventListener('resize', marginSoon);
     window.addEventListener('resize', stickSync);
@@ -11337,7 +11338,7 @@
       return;
     }
     box.appendChild(h('p', { class: 'which-picked', id: 'which-picked' }, h('span', { id: 'which-pick-title', text: t('wm-picked', { move: t('wm-bin-' + m.pick) }) })));   // (the group's name is the pick now)
-    box.appendChild(modeNote('p', m.verdict === 'none' ? 'again' : 'yes', { class: 'which-fb' + (m.verdict === 'none' ? ' is-not' : ''), id: 'which-pick-fb', 'data-verdict': m.verdict }, whichSay(m.say) + ' ' + t('wm-sheet-open')));
+    box.appendChild(modeNote('p', m.verdict === 'none' ? 'again' : 'yes', { class: 'which-fb' + (m.verdict === 'none' ? ' is-not' : ''), id: 'which-pick-fb', 'data-verdict': m.verdict }, [whichSay(m.say), h('span', { class: 'which-fb__go', text: ' ' + t('wm-sheet-open') })]));   // (the last words go once it is solved)
   }
   // the small box on the three tree nodes: the way in, or the unlock rule while locked
   function whichTreeBox(el, id) {
@@ -11387,7 +11388,7 @@
   // it runs no check of the sheet, so it sends nothing to the class totals. Teacher rows: FMS.rows (ids, counts and
   // true / false only, memory only).
   var FM = featureOn('find') ? window.StepCheckFind : null, FMC = NXC.find || null;   // K16
-  var FMS = { st: null, seed: 0, n: 0, rows: [], row: -1, seen: {}, played: {}, has: {}, words: '', fix: null, typed: '', hint: null, xp: 0, note: null, engine: '', keysOpen: false, fill: 0, P: null, pace: false, projector: false, listOpen: false, typed: '' };
+  var FMS = { st: null, seed: 0, n: 0, rows: [], row: -1, seen: {}, played: {}, has: {}, words: '', fix: null, typed: '', hint: null, xp: 0, note: null, engine: '', keysOpen: false, fill: 0, P: null, pace: false, projector: false, listOpen: false, listTyped: '' };
   function findReady() { return !!(FM && FMC && NX && progReady()); }
   // the Spanish labels and hints go through the module's leak guard too, whatever the page's language is now
   function fmOpts(extra) {
@@ -11541,7 +11542,7 @@
   // the topic is picked: a round under way is as it was; else the list of skills
   function findEnter() {
     if (!findReady()) return;
-    FMS.listOpen = false; FMS.typed = '';
+    FMS.listOpen = false; FMS.listTyped = '';
     resetWork(['']);
     renderAll();
   }
@@ -11774,7 +11775,7 @@
     };
     btn.addEventListener('click', function () {
       FMS.listOpen = !FMS.listOpen;
-      if (!FMS.listOpen) FMS.typed = '';
+      if (!FMS.listOpen) FMS.listTyped = '';
       show();
       if (FMS.listOpen) modeLandFit([btn], [rest.firstChild]); else { filled = false; clear(rest); }
     });
@@ -11786,9 +11787,9 @@
     var M = TE ? treeModel() : null, groups = h('div', { class: 'find-groups', id: 'find-groups', 'data-ready': 'false' }), at = {}, lone = ids.filter(function (id) { return first.indexOf(id) < 0; });
     if (M && ids.length >= (FMC.searchFrom || 0)) {
       var out = h('div', { class: 'find-results', id: 'find-results', hidden: true }), said = h('p', { class: 'field-note', id: 'find-search-note', role: 'status' });
-      var inp = h('input', { type: 'search', id: 'find-search', class: 'mode__box', autocomplete: 'off', spellcheck: 'false', maxlength: '60', placeholder: t('tx-search-try'), value: FMS.typed });
+      var inp = h('input', { type: 'search', id: 'find-search', class: 'mode__box', autocomplete: 'off', spellcheck: 'false', maxlength: '60', placeholder: t('tx-search-try'), value: FMS.listTyped });
       var look = function () {
-        var typed = FMS.typed = inp.value, on = /\S/.test(typed), f = on ? TE.find(M, typed, M.ids.length) : null, hits = [];
+        var typed = FMS.listTyped = inp.value, on = /\S/.test(typed), f = on ? TE.find(M, typed, M.ids.length) : null, hits = [];
         if (f) f.ids.forEach(function (id) { if (hits.length < 2 * FMC.listFirst && ids.indexOf(id) >= 0 && fmHas(id)) hits.push(id); });
         clear(out); groups.hidden = on; out.hidden = !on || !hits.length;
         said.textContent = !on ? '' : !hits.length ? t('find-search-none') : f.near ? t('tx-search-near') : t('tx-search-count', { n: hits.length });
@@ -18494,6 +18495,7 @@
     initClasses();
     openTreeLink();   // a tree link (#map, #branch-…, #skill-…) opens the tree tab; Practice stays as it is underneath
     qcOpenInit();   // the opening check-up (December 20, 2026): the quick check-up's first card, unless a teacher's link chose problems
+    if (linkFindOn() && state.topic === 'find' && fmView()) modeLandFit([$('find-title')], [$('find-lines')]);   // (?find=, step Q13: the round is what the page opened for, also on a small phone)
     mkInit();   // K24: "Make a link for my class" (the teacher's link itself opened above, before the opening problem)
     skipInit();       // K22: "Skip to my work", and line 1 takes the focus on a wide screen with a fine pointer (empty sheet only)
   }

@@ -145,6 +145,8 @@ DATA.items.forEach((it) => {
     noLeak(r.effects, `${it.id} ${bin}: effects`);
     const v = W.view(r.state).items.find((x) => x.id === it.id);
     ok(v.pick === bin && v.verdict === fx.verdict, `${it.id} ${bin}: the view shows the pick and its verdict`);
+    // step Q13: the reason question only after a pick that is not the recommended one (which.reasonAfter)
+    ok(v.askReason === (fx.verdict !== 'recommended'), `${it.id} ${bin}: the reason question after a pick that is not the recommended one, and only then`, v.askReason);
     // the reason: combine and distribute rewrite one side; both sides takes something off both
     ['rewrite', 'takes'].forEach((choice) => {
       const rr = W.step(r.state, { type: 'reason', item: it.id, choice });

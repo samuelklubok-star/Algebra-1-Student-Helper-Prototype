@@ -2907,6 +2907,7 @@ a { color: var(--go-ink); }
 .page--app .which-pick > * { margin: 0; }
 .page--app .which-pick > .field-note { margin-top: calc(-1 * var(--space-2)); color: var(--ink-2); }
 .page--app .which-picked { font-size: var(--t-md); font-weight: 700; }
+#work.is-solved .which-fb__go { display: none; }
 .tree-which ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem 1rem; }
 @media (forced-colors: active) { .page--app .which-need__mark { border: 2px solid CanvasText; background: Canvas; color: CanvasText; } .tree-which { border-color: CanvasText; } }
 .page--app .rg-body { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
@@ -41130,7 +41131,7 @@ StepCheckBoot.add("app.js", (function () {
     MARGIN.ro = false;
     if (window.ResizeObserver) {
       MARGIN.ro = new ResizeObserver(marginSoon);
-      ['problem-line', 'lines', 'feedback', 'pick-panel', 'ss-box', 'here'].forEach(function (id) { if ($(id)) MARGIN.ro.observe($(id)); });
+      ['problem-line', 'lines', 'feedback', 'pick-panel', 'ss-box', 'here', 'topic-body'].forEach(function (id) { if ($(id)) MARGIN.ro.observe($(id)); });
     }
     window.addEventListener('resize', marginSoon);
     window.addEventListener('resize', stickSync);
@@ -48330,7 +48331,7 @@ StepCheckBoot.add("app.js", (function () {
       return;
     }
     box.appendChild(h('p', { class: 'which-picked', id: 'which-picked' }, h('span', { id: 'which-pick-title', text: t('wm-picked', { move: t('wm-bin-' + m.pick) }) })));
-    box.appendChild(modeNote('p', m.verdict === 'none' ? 'again' : 'yes', { class: 'which-fb' + (m.verdict === 'none' ? ' is-not' : ''), id: 'which-pick-fb', 'data-verdict': m.verdict }, whichSay(m.say) + ' ' + t('wm-sheet-open')));
+    box.appendChild(modeNote('p', m.verdict === 'none' ? 'again' : 'yes', { class: 'which-fb' + (m.verdict === 'none' ? ' is-not' : ''), id: 'which-pick-fb', 'data-verdict': m.verdict }, [whichSay(m.say), h('span', { class: 'which-fb__go', text: ' ' + t('wm-sheet-open') })]));
   }
   function whichTreeBox(el, id) {
     if (!whichOffered()) return;
@@ -48364,7 +48365,7 @@ StepCheckBoot.add("app.js", (function () {
   }
 
   var FM = featureOn('find') ? window.StepCheckFind : null, FMC = NXC.find || null;
-  var FMS = { st: null, seed: 0, n: 0, rows: [], row: -1, seen: {}, played: {}, has: {}, words: '', fix: null, typed: '', hint: null, xp: 0, note: null, engine: '', keysOpen: false, fill: 0, P: null, pace: false, projector: false, listOpen: false, typed: '' };
+  var FMS = { st: null, seed: 0, n: 0, rows: [], row: -1, seen: {}, played: {}, has: {}, words: '', fix: null, typed: '', hint: null, xp: 0, note: null, engine: '', keysOpen: false, fill: 0, P: null, pace: false, projector: false, listOpen: false, listTyped: '' };
   function findReady() { return !!(FM && FMC && NX && progReady()); }
   function fmOpts(extra) {
     var o = { es: (T.es && T.es.mistakes) || null };
@@ -48488,7 +48489,7 @@ StepCheckBoot.add("app.js", (function () {
   }
   function findEnter() {
     if (!findReady()) return;
-    FMS.listOpen = false; FMS.typed = '';
+    FMS.listOpen = false; FMS.listTyped = '';
     resetWork(['']);
     renderAll();
   }
@@ -48697,7 +48698,7 @@ StepCheckBoot.add("app.js", (function () {
     };
     btn.addEventListener('click', function () {
       FMS.listOpen = !FMS.listOpen;
-      if (!FMS.listOpen) FMS.typed = '';
+      if (!FMS.listOpen) FMS.listTyped = '';
       show();
       if (FMS.listOpen) modeLandFit([btn], [rest.firstChild]); else { filled = false; clear(rest); }
     });
@@ -48709,9 +48710,9 @@ StepCheckBoot.add("app.js", (function () {
     var M = TE ? treeModel() : null, groups = h('div', { class: 'find-groups', id: 'find-groups', 'data-ready': 'false' }), at = {}, lone = ids.filter(function (id) { return first.indexOf(id) < 0; });
     if (M && ids.length >= (FMC.searchFrom || 0)) {
       var out = h('div', { class: 'find-results', id: 'find-results', hidden: true }), said = h('p', { class: 'field-note', id: 'find-search-note', role: 'status' });
-      var inp = h('input', { type: 'search', id: 'find-search', class: 'mode__box', autocomplete: 'off', spellcheck: 'false', maxlength: '60', placeholder: t('tx-search-try'), value: FMS.typed });
+      var inp = h('input', { type: 'search', id: 'find-search', class: 'mode__box', autocomplete: 'off', spellcheck: 'false', maxlength: '60', placeholder: t('tx-search-try'), value: FMS.listTyped });
       var look = function () {
-        var typed = FMS.typed = inp.value, on = /\S/.test(typed), f = on ? TE.find(M, typed, M.ids.length) : null, hits = [];
+        var typed = FMS.listTyped = inp.value, on = /\S/.test(typed), f = on ? TE.find(M, typed, M.ids.length) : null, hits = [];
         if (f) f.ids.forEach(function (id) { if (hits.length < 2 * FMC.listFirst && ids.indexOf(id) >= 0 && fmHas(id)) hits.push(id); });
         clear(out); groups.hidden = on; out.hidden = !on || !hits.length;
         said.textContent = !on ? '' : !hits.length ? t('find-search-none') : f.near ? t('tx-search-near') : t('tx-search-count', { n: hits.length });
@@ -54319,6 +54320,7 @@ StepCheckBoot.add("app.js", (function () {
     initClasses();
     openTreeLink();
     qcOpenInit();
+    if (linkFindOn() && state.topic === 'find' && fmView()) modeLandFit([$('find-title')], [$('find-lines')]);
     mkInit();
     skipInit();
   }

@@ -56,11 +56,11 @@ const WORDS = { en: {}, es: {} };
 ['en', 'es'].forEach((lang) => Object.keys(T[lang]).filter((k) => /^find-/.test(k) && typeof T[lang][k] === 'string').forEach((k) => { WORDS[lang][k] = T[lang][k]; }));
 // the messages src/find.js sends in `say` effects: each must be in src/strings.js
 const SAID = ['find-spot-yes', 'find-spot-found', 'find-spot-before', 'find-spot-after', 'find-spot-marked', 'find-pick-yes', 'find-pick-again', 'find-pick-shown', 'find-say-more',
-  'find-say-kept', 'find-fix-start', 'find-fix-yes', 'find-fix-again', 'find-fix-same', 'find-fix-side', 'find-fix-unread', 'find-fix-shown'];
+  'find-say-kept', 'find-fix-start', 'find-fix-yes', 'find-fix-again', 'find-fix-same', 'find-fix-side', 'find-fix-unread'];   // (step Q13: find-fix-shown went, on purpose: the end's heading says "Line n, side by side" already)
 // the page's own words that are on screen before the fix step is over (src/app.js renderFindRound), with their blanks:
 // each goes through the leak guard for every item, like the module's messages
 const PAGE_BEFORE = ['find-title', 'find-intro', 'find-step-1', 'find-step-2', 'find-step-3', 'find-step-4', 'find-mark-ok', 'find-mark-after', 'find-mark-slip', 'choice-tried',
-  'choice-yes', 'find-say-note', 'find-say-btn', 'find-said-label', 'find-fix-btn', 'find-hint-tag', 'find-fix-change', 'find-stop-btn', 'pm-hint', 'warm-show-btn'];
+  'choice-yes', 'find-say-note', 'find-say-btn', 'find-say-skip', 'find-said-label', 'find-fix-btn', 'find-hint-tag', 'find-fix-change', 'find-stop-btn', 'pm-hint', 'warm-show-btn'];
 const str = (lang, key) => (typeof T[lang][key] === 'string' ? T[lang][key] : undefined);
 const lineName = (lang, i) => (i > 0 ? T[lang].line.replace('{n}', i) : T[lang]['the-problem']);   // as the page's lineLabel()
 function fill(lang, key, params) {
@@ -447,15 +447,20 @@ ITEMS.forEach((it) => {
   ok(same(types(c.results[4]), ['find-say-more']) && c.results[4].state.phase === 'say' && c.results[5].state.phase === 'fix', `${tag} (c): an empty own-words box asks for a few words first`);
   ok(same(types(c.results[6]), ['find-fix-again']) && c.results[6].state.fixTries === 1 && c.results[6].state.phase === 'fix', `${tag} (c): a fix that does not work gets one more try`);
   ok(same(types(c.results[7]), ['unreadable', 'find-fix-unread']) && c.results[7].state.fixTries === 1 && c.results[8].effects.length === 0 && c.results[8].state.fixTries === 1, `${tag} (c): text the engine cannot read and an empty box are not tries`);
-  ok(same(types(c.results[9]), ['side-by-side', 'find-fix-shown', 'feedback']) && c.results[9].state.phase === 'after' && c.results[9].state.shown && !c.results[9].state.fixed, `${tag} (c): after two fixes that do not work, both lines are shown side by side`);
+  ok(same(types(c.results[9]), ['side-by-side', 'feedback']) && c.results[9].state.phase === 'after' && c.results[9].state.shown && !c.results[9].state.fixed, `${tag} (c): after two fixes that do not work, both lines are shown side by side`);
   ok(c.view.side.shown === true && c.view.side.fixed.line === it.corrected && c.record.fixed === 'shown' && c.record.label === 'shown' && c.record.fixTries === 2, `${tag} (c): the record says shown how`);
 
   // (d) "Show me how" right away; stopping
   let d = run(it, [{ type: 'tap', line: it.slip }, { type: 'pick', id: it.mistake }, { type: 'say', words: 2 }, { type: 'show' }]);
-  ok(same(types(d.results[3]), ['side-by-side', 'find-fix-shown', 'feedback']) && d.state.phase === 'after' && d.record.fixed === 'shown' && d.record.fixTries === 0 && d.record.spotted === true, `${tag} (d): "Show me how" shows both lines; "spotted" stays`);
+  ok(same(types(d.results[3]), ['side-by-side', 'feedback']) && d.state.phase === 'after' && d.record.fixed === 'shown' && d.record.fixTries === 0 && d.record.spotted === true, `${tag} (d): "Show me how" shows both lines; "spotted" stays`);
   let e = run(it, [{ type: 'tap', line: it.slip }, { type: 'stop' }, { type: 'pick', id: it.mistake }]);
   ok(e.state.phase === 'done' && e.state.stopped && e.results[2].effects.length === 0 && e.record.fixed === 'no', `${tag} (e): stopping ends the round; nothing after it counts`);
-  scripted += 5;
+  // (f) "Skip this step" (step Q13): past the own-words step with nothing said; the fix is still the student's, and the corrected
+  //     line stays off the view until it is over; the row says skipped, never a missing answer
+  let g = run(it, [{ type: 'skip' }, { type: 'tap', line: it.slip }, { type: 'skip' }, { type: 'pick', id: it.mistake }, { type: 'say', words: 0 }, { type: 'skip' }, { type: 'skip' }]);
+  ok(g.results[0].state.phase === 'spot' && g.results[2].state.phase === 'label' && g.results[5].effects.length === 0 && g.state.phase === 'fix' && g.record.skipped === true && g.record.said === false && g.record.words === 0, `${tag} (f): Skip works in the own-words step only, says nothing and goes on to the fix`);
+  ok(g.view.side === null && g.view.say.skipped === true && g.view.say.said === false && F.teacherSummary([g.record]).rows[0].ownWords === 'skipped', `${tag} (f): after Skip the corrected line is still not in the view; the teacher's row says "skipped"`);
+  scripted += 6;
 });
 // events that do not fit the phase change nothing
 {
@@ -523,6 +528,17 @@ ITEMS.forEach((it) => {
   ok(!F.offered('open', 0) && !F.offered('locked', 0) && !F.offered('soon', 0) && !F.offered(null, 0) && !F.offered(undefined), 'not offered for a skill that is open, locked or coming soon with no solve');
   ok(F.offered('open', 1) && F.offered('locked', 2) && !F.offered('open', 0), 'offered after one solve this visit');
   ok(!F.offered('open', 1, { config: { offer: { solves: 2 } } }) && F.offered('open', 1, { config: { offer: { statuses: ['open'] } } }), 'the offer rule follows the config');
+  // step Q13: a teacher's link names the skill, or the teacher view is on (`given`): offered whatever its status
+  ok(['locked', 'open', 'soon', null].every((s) => F.offered(s, 0, { given: true })) && !F.offered('locked', 0, { given: false }) && !F.offered('locked', 0, {}), 'given (a teacher\'s way in): a locked skill is offered; without it nothing changes');
+  // order(): the good ones first; every id comes back once
+  {
+    const ST = { a: 'open', b: 'done', c: 'working', d: 'refresh', e: 'done', f: 'locked', g: 'done', h: 'working' }, ON = { b: '2026-12-01', e: '2026-12-09', g: '2026-12-09' }, IDS = Object.keys(ST);
+    const by = (o) => F.order(IDS, Object.assign({ statusOf: (id) => ST[id], freshOf: (id) => ON[id] }, o)).join('');
+    ok(by({}) === 'chdgebaf', 'order: working, ready for a refresh, done (the freshest first, on one day the later one of the map), then the rest', by({}));
+    ok(by({ recent: ['b', 'h'] }) === 'bhcdgeaf', 'order: practiced this visit first, the latest first', by({ recent: ['b', 'h'] }));
+    ok(by({ given: ['f', 'a'], recent: ['a', 'b'] }) === 'fabchdge', 'order: what a teacher\'s link names comes before everything, in the link\'s order', by({ given: ['f', 'a'], recent: ['a', 'b'] }));
+    ok(F.order([], {}).length === 0 && F.order(['x', 'y']).join('') === 'xy' && IDS.join('') === 'abcdefgh', 'order: an empty list, no options, and the list given is not changed');
+  }
 }
 
 // ---------------------------------------------------------------- 7. a random-student fuzz
@@ -538,7 +554,7 @@ let fuzzSteps = 0, fuzzRounds = 0;
     let st = F.init(it, Object.assign({ seed: round, again: round % 7 === 3 }, round % 20 ? { fresh: null } : {})), spottedFx = 0, threw = null;
     const firstTap = { line: null };
     for (let i = 0; i < 40 && st.phase !== 'done'; i++) {
-      const kind = pickOf(['tap', 'tap', 'pick', 'pick', 'say', 'hint', 'fix', 'fix', 'show', 'next', 'stop', 'junk']);
+      const kind = pickOf(['tap', 'tap', 'pick', 'pick', 'say', 'say', 'skip', 'hint', 'fix', 'fix', 'show', 'next', 'stop', 'junk']);
       let ev;
       if (kind === 'tap') ev = { type: 'tap', line: pickOf([0, 1, 2, 3, it.slip, it.slip, -1, 50, 1.5, 'x', undefined]) };
       else if (kind === 'pick') ev = { type: 'pick', id: pickOf(st.choices.concat(['other', 'nope', undefined, 7])) };
@@ -572,7 +588,7 @@ let fuzzSteps = 0, fuzzRounds = 0;
   ok(sum.fixedAlone + sum.shown + sum.notFixed === sum.first && sum.mistakes.reduce((n, m) => n + m.n, 0) === sum.first && sum.first + sum.again === sum.rounds, 'the teacher summary adds up (rounds on an item seen before are left out of the counts)');
   ok(sum.mistakes.every((m) => D.mistakeById(m.id).label === m.label) && /^Find the mistake: spotted \d+ of \d+ on the first tap; fixed \d+ alone/.test(sum.line), `the teacher line is English, with catalog labels ("${sum.line.slice(0, 90)}…")`);
   ok(JSON.stringify(sum).indexOf(SECRET) < 0, 'the teacher summary holds none of the student\'s words');
-  const KEYS = ['item', 'skill', 'mistake', 'phase', 'again', 'spotted', 'found', 'marked', 'otherTaps', 'label', 'said', 'words', 'hint', 'fixTries', 'fixed', 'fresh', 'stopped'];
+  const KEYS = ['item', 'skill', 'mistake', 'phase', 'again', 'spotted', 'found', 'marked', 'otherTaps', 'label', 'said', 'words', 'skipped', 'hint', 'fixTries', 'fixed', 'fresh', 'stopped'];
   ok(rows.every((r) => same(Object.keys(r), KEYS) && Object.keys(r).every((k) => r[k] === null || typeof r[k] === 'boolean' || typeof r[k] === 'number' || (typeof r[k] === 'string' && /^[a-z0-9-]+$/i.test(r[k])))), 'a record row holds ids, counts and true / false only');
   const bySk = F.spottedBySkill(rows);
   ok(Object.keys(bySk).reduce((n, k) => n + bySk[k], 0) === sum.spotted && Object.keys(bySk).every((k) => !!bySkill[k]), '"Spotted it: n" per skill adds up to the spotted rounds');
@@ -580,7 +596,7 @@ let fuzzSteps = 0, fuzzRounds = 0;
   const kinds = { 'seen before this visit': 0, 'yes, first tap': 0, 'yes, after another tap': 0, 'no, the line was marked': 0, 'not reached': 0 };
   sum.rows.forEach((row, i) => { kinds[row.spotted]++; ok(row.spotted === (rows[i].again ? 'seen before this visit' : rows[i].spotted ? 'yes, first tap' : rows[i].found ? 'yes, after another tap' : rows[i].marked ? 'no, the line was marked' : 'not reached'), `teacher row ${i}: the spotted column (${row.spotted})`); });
   ok(Object.keys(kinds).length === 5 && Object.keys(kinds).every((k) => kinds[k] > 0), `the random rounds reach every kind of teacher row (${JSON.stringify(kinds)})`);
-  ok(sum.rows.every((row) => /^(yes|no)/.test(row.fixed) && /^(first pick|second pick|shown|not reached)$/.test(row.label) && /^(none|\d+ words?)$/.test(row.ownWords) && D.mistakeById(row.mistake).label === row.mistakeLabel), 'each teacher row: the mistake by its catalog label, the label pick, a word count, fixed or not');
+  ok(sum.rows.every((row) => /^(yes|no)/.test(row.fixed) && /^(first pick|second pick|shown|not reached)$/.test(row.label) && /^(none|skipped|\d+ words?)$/.test(row.ownWords) && D.mistakeById(row.mistake).label === row.mistakeLabel), 'each teacher row: the mistake by its catalog label, the label pick, a word count, fixed or not');
   ok(F.teacherSummary([]).line === '' && F.teacherSummary(null).rounds === 0 && same(F.spottedBySkill(null), {}), 'no rounds, no teacher line');
   // the state holds no typed line and no words even right after a fix
   const it = ITEMS[0];
