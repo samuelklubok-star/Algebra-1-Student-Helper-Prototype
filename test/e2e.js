@@ -17842,7 +17842,9 @@ async function linksPlusChecks(browser) {
       await page.waitForFunction(() => { const b = document.getElementById('ss-box'); return b && !b.hidden; });
       await page.waitForTimeout(400);
       const sel = first === 'custom' ? '#custom-problem' : first === 'find' ? '#find' : '#topic-body .problem-btn';
-      const v = { fold: await page.$eval('#pick-fold', (f) => f.open), shown: await seen(sel) };
+      // (changed on purpose, step Q12: the picker stayed open round every one of them. "My own problem" folds it to its one
+      // line now, with its card in sight; "Find the mistake" with no skill practiced yet and a kind of problem keep it open)
+      const v = { fold: await page.$eval('#pick-fold', (f) => f.open) === (first !== 'custom'), shown: await seen(sel) };
       ok('links-plus 1c (' + c.what + ', ' + c.w + ' px, ' + c.how + '): "' + first + '" opened from the picker stays in sight when the session\'s card comes back', v.fold && v.shown, JSON.stringify(v));
       ok('links-plus 1c (' + c.what + ', ' + first + '): no page errors', errors.length === 0, errors.join(' | '));
       await ctx.close();
@@ -20799,9 +20801,10 @@ async function feel41Checks(browser) {
     ok('feel-4-1: Tab reaches "My own problem" inside it', await tabTo(page, 'tab-custom'), brief(await view(page)));
     await page.keyboard.press('Enter');
     v = await view(page);
-    ok('feel-4-1: "My own problem" opens its box inside the open folds', v.open && v.modesOpen && v.ownShown && v.topic === 'tab-custom', brief(v));
+    // (changed on purpose, step Q12: the folds stayed open round it; a way to practice folds the picker to one line now)
+    ok('feel-4-1: "My own problem" opens its box, and the picker folds to "Pick something else"', !v.open && !v.modesOpen && v.ownShown && v.topic === 'tab-custom' && v.sum === 'Pick something else', brief(v));
     // back to a kind and a problem by mouse
-    await page.click('#tab-linear');
+    await page.click('#pick-fold-sum'); await page.click('#tab-linear');
     await page.click('#topic-body .problem-btn >> nth=1');
     v = await view(page);
     ok('feel-4-1: a problem picked with the mouse folds it again', v.open === false && v.sum === 'Pick another problem', brief(v));
