@@ -87,6 +87,17 @@ D.problems.forEach((p) => {
   step(['3x − x + 5 + 2', '2x + 7'], 'the like terms of an expression put together', 'Simplify 3x + 5 − x + 2', ['3x − x + 5 + 2', '2x + 7']);
   step(['4(5) + 8', '28'], 'the number put in for the letter', 'Evaluate 4x + 8 for x = 5', ['4(5) + 8', '20 + 8', '28']);
   step(['2 + 12', '14'], 'one part worked out: the checker is sure of no move on this problem, so any new line is a step', 'Simplify 2 + 3 · 4', ['2 + 12', '14']);
+  // (found by the browser check: real work the checker can't name as one move was called no step)
+  const V = '5x − 7 = 3x + 9', VS = ['2x − 7 = 9', '2x = 16', 'x = 8'];
+  step(['3x + 9 = 5x − 7', '2x − 7 = 9', 'x = 8'], 'a step under the problem said the other way round, with its sides swapped back', V, VS);
+  step(['9 = 2x − 7', 'x = 8'], 'a step written with its sides swapped', V, VS);
+  step(['16 = 2x', 'x = 8'], 'two moves in one line, sides swapped', V, VS);
+  step(['2x − 1 = 0 or x + 3 = 0', 'x = 1/2 or x = −3'], 'the factors set to zero, the factoring not written', 'Solve 2x² + 5x − 3 = 0', ['(2x − 1)(x + 3) = 0', '2x − 1 = 0 or x + 3 = 0', 'x = 1/2 or x = −3']);
+  step(['20 + 8', '28'], 'the number put in and a product worked out', 'Evaluate 4x + 8 for x = 5', ['4(5) + 8', '20 + 8', '28']);
+  step(['9 + 6y = 57', 'y = 8'], 'a product worked out', 'Solve 3(3) + 6y = 57', ['9 + 6y = 57', '6y = 48', 'y = 8']);
+  none(['3x + 9 = 5x − 7', 'x = 8'], 'the brief\'s own case', V, VS);
+  none(['9 + 3x = 5x − 7', '5x − 7 = 9 + 3x', 'x = 8'], 'said twice', V, VS);
+  none(['8 ≤ x', 'x ≥ 8'], 'an inequality\'s answer said the other way round', 'Solve 37 ≤ 5x − 3', ['40 ≤ 5x', '8 ≤ x', 'x ≥ 8']);
   ok(NX.noStep(c(['x = 7'], E), ES) === false && NX.noStep(null, ES) === false, 'work that is not finished is not asked');
   // a guess under a line that only says the problem again is a guess too; one under a step is a slip
   const said = (lines, text) => NX.guessSaid(c(lines, text || E));
@@ -104,6 +115,30 @@ D.problems.forEach((p) => {
     if (last.ok && last.state === 'complete') ok(NX.noStep(last, p.solution) === true, p.id + ': its last line alone holds none');
   });
   ok(sols > 200, 'worked solutions looked at: ' + sols);
+  // and one real line of it is enough: every line of a worked solution, as written or with its sides swapped, alone or
+  // under the problem said the other way round, then the answer. Left out: the problem or the answer said again
+  const TURN = { '=': '=', '<': '>', '>': '<', '≤': '≥', '≥': '≤' };
+  const turn = (s) => { const m = String(s).match(/^([^=<>≤≥]+)(=|<|>|≤|≥)([^=<>≤≥]+)$/); return m ? m[3].trim() + ' ' + TURN[m[2]] + ' ' + m[1].trim() : null; };
+  const sq = (x) => (x ? S.normalize(String(x)).replace(/\s+/g, '') : '#');
+  let one = 0; const off = [];
+  D.problems.forEach((p) => {
+    const sol = p.solution || [], text = p.target || p.text;
+    if (p.story || sol.length < C.minSolutionLines) return;
+    const P = S.analyzeProblem(text);
+    if (!P.ok || !C.kinds.includes(P.kind)) return;
+    const last = sol[sol.length - 1], said = P.kind === 'statement' ? turn(P.body) : null;
+    sol.slice(0, -1).forEach((l) => [l, turn(l)].forEach((line) => [null, said].forEach((first) => {
+      if (!line || [P.body, turn(P.body), last, turn(last)].some((x) => sq(x) === sq(line))) return;
+      const lines = (first ? [first] : []).concat([line, last]), r = S.check(text, lines);
+      if (!r.ok || r.state !== 'complete') return;
+      one++;
+      if (NX.noStep(r, sol)) off.push(p.id + ' ' + JSON.stringify(lines));
+    })));
+  });
+  // expr-11's first line spreads one factor over the other and is neither a named move nor the problem again; the three
+  // compound inequalities' line is the answer read from right to left
+  const known = ['expr-11', 'pool-lin-ineq-compound-7', 'pool-lin-ineq-compound-8', 'pool-lin-ineq-compound-9'];
+  ok(one > 1200 && off.every((x) => known.includes(x.split(' ')[0])), 'one real line is a step in ' + one + ' works: ' + off.join(' | ').slice(0, 600));
 }
 
 // ---- 3. the record. Changed on purpose (step C1, item 1): this section said an answer-only solve counts toward done like

@@ -1464,6 +1464,17 @@ async function ownTap(page, id) {
   await page.waitForSelector('#tree-details #nm-use, #tree-details #nm-remove-it');
 }
 async function ownPick(page, id) { await ownTap(page, id); await page.click('#nm-use'); await page.waitForSelector('#tree-name .nm-chip[data-id="' + id + '"]'); }
+// A student with a save code (step C1): every skill under `id` is done, so `id` is open; the code carries 40 XP
+const UNDER_XP = 40;
+async function loadUnder(page, id) {
+  const SC = require('../src/savecode.js'), map = Object.fromEntries(require('../data/skills.json').map((x) => [x.id, x])), day = new Date().toLocaleDateString('en-CA');
+  const under = new Set(), add = (x) => (map[x].prerequisites || []).forEach((q) => { if (!under.has(q)) { under.add(q); add(q); } });
+  add(id);
+  const done = [...under];
+  await page.click('#view-tab-tree');
+  await page.fill('#save-input', SC.encode({ day, done, fresh: Object.fromEntries(done.map((x) => [x, day])), xp: UNDER_XP, streak: 0, freezes: 0, abilities: [], solved: 3, quests: 0 }));
+  await page.press('#save-input', 'Enter'); await page.waitForSelector('#save-note');
+}
 // Step C1, item 3: the explanation the done rule asks for is a step named in "Which skills did you use?" (writing in the
 // box counts for nothing). Every step named with this skill, "Check my skills", then back to the work
 async function nameSteps(page, id) {
@@ -15426,16 +15437,18 @@ async function guessChecks(browser) {
       return v;
     };
     const steps = lin2.solution, last = steps[steps.length - 1];
+    // (a save code with every skill under it done: a locked skill's panel says what opens it, not what is left to do)
+    const openIt = async (page) => { await loadUnder(page, SK); await page.click('#view-tab-practice'); await page.click('#tab-linear'); await page.click('.problem-btn[data-id="lin-2"]'); };
     for (const [lang, vp] of [['en', { width: 1366, height: 768 }], ['es', { width: 390, height: 844 }]]) {
       const T = STR[lang], q = lang === 'es' ? '?lang=es' : '', tag = 'answer alone (' + lang + ' ' + vp.width + ')';
       const has = (s, k, v) => s.includes(say(lang, k, v)), solved = (n) => say(lang, 'tree-do-own', { n, need: 3 });
       {
         const { page, ctx, errors } = await newPage(browser, { viewport: vp, query: q });
-        await page.click('.problem-btn[data-id="lin-2"]');
+        await openIt(page);
         const a = await typeCheck(page, [last]);
         ok(tag + ': the solve is kind and says it is practice for now, and what makes it count', a.why === T['band-why-answer'] && a.band.includes(T['cele-answer-only']) && a.card.includes(T['strip-answer'].split('{skill}')[1]) && a.need === '' && !a.open, JSON.stringify(a));
         const x1 = await tree(page);
-        ok(tag + ': the skill stands at 0 of 3, and its panel says that a step makes a solve count; the XP is the first check and the answer alone', has(x1.box, 'tree-do-answer') && x1.box.includes(solved(0)) && x1.hud === XP.attempt + XP.solvedWithHelp, JSON.stringify([x1, solved(0)]));
+        ok(tag + ': the skill stands at 0 of 3, and its panel says that a step makes a solve count; the XP is the first check and the answer alone', has(x1.box, 'tree-do-answer') && x1.box.includes(solved(0)) && x1.hud === UNDER_XP + XP.attempt + XP.solvedWithHelp, JSON.stringify([x1, solved(0)]));
         const b = await typeCheck(page, steps);
         const x2 = await tree(page);
         ok(tag + ': the steps written on the same problem: the solve counts now (1 of 3), and no line about the answer alone', b.why === '' && !b.card.includes(T['strip-answer'].split('{skill}')[1]) && x2.box.includes(solved(1)) && !has(x2.box, 'tree-do-answer'), JSON.stringify([b, x2]));
@@ -15445,12 +15458,12 @@ async function guessChecks(browser) {
       }
       {
         const { page, ctx, errors } = await newPage(browser, { viewport: vp, query: q });
-        await page.click('.problem-btn[data-id="lin-2"]');
+        await openIt(page);
         for (const g of ['x = 100', 'x = 101', 'x = 102', 'x = 103']) await typeCheck(page, [g]);
         const a = await typeCheck(page, ['3x + 9 = 5x − 7', last]);
         ok(tag + ': four answers tried, the problem said the other way round, then the answer: still the answer alone', a.why === T['band-why-answer'] && a.band.includes(T['cele-answer-only']) && !a.band.includes(T['game-xp-alone'].split('{n}')[0]), JSON.stringify(a));
         const x1 = await tree(page);
-        ok(tag + ': and the skill stands at 0 of 3, with the XP of the first check and the answer alone', x1.box.includes(solved(0)) && x1.hud === XP.attempt + XP.solvedWithHelp, JSON.stringify(x1));
+        ok(tag + ': and the skill stands at 0 of 3, with the XP of the first check and the answer alone', x1.box.includes(solved(0)) && x1.hud === UNDER_XP + XP.attempt + XP.solvedWithHelp, JSON.stringify(x1));
         const b = await typeCheck(page, ['3x + 9 = 5x − 7', steps[0], last]);
         const x2 = await tree(page);
         ok(tag + ': one real step written into it, and it counts (1 of 3)', b.why === '' && x2.box.includes(solved(1)), JSON.stringify([b, x2]));
@@ -15459,7 +15472,7 @@ async function guessChecks(browser) {
       }
       {
         const { page, ctx, errors } = await newPage(browser, { viewport: vp, query: q, init: COUNTS });
-        await page.click('.problem-btn[data-id="lin-2"]');
+        await openIt(page);
         const a = await typeCheck(page, [last]), x = await tree(page);
         ok(tag + ': with progress.answerOnlyCounts true the answer alone counts as before the step (1 of 3), and no line says otherwise', a.why === '' && x.box.includes(solved(1)) && !has(x.box, 'tree-do-answer') && a.band.includes(T['cele-answer-only']) && errors.length === 0, JSON.stringify([a, x]) + errors.join(' | '));
         await ctx.close();
@@ -24291,17 +24304,8 @@ async function countingChecks(browser) {
   const STR = require('../src/strings.js'), PD = require('../src/problems.js'), ENG = require('../src/engine.js'), SCODE = require('../src/savecode.js'), MAP = require('../data/skills.json'), CF = require('../src/tree-config.js').progress;
   const say = (lang, key, params) => ENG.fillMessage(STR[lang][key], params), byId = Object.fromEntries(PD.problems.map((p) => [p.id, p])), smap = Object.fromEntries(MAP.map((x) => [x.id, x]));
   const LAP = { width: 1366, height: 768 }, PHONE = { width: 390, height: 844 };
-  const today = (() => { const d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); })();
   const conf = (body) => '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckTreeConfig"); let c; Object.defineProperty(window, "StepCheckTreeConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.progress) { const g = v.progress, d = g.done; ' + body + ' } if (prev && prev.set) prev.set(v); else c = v; } }); })();';
-  // a student with a save code: every skill under `id` is done, `id` is open
-  const load = async (page, id) => {
-    const under = new Set(), add = (x) => (smap[x].prerequisites || []).forEach((q) => { if (!under.has(q)) { under.add(q); add(q); } });
-    add(id);
-    const done = [...under];
-    await page.click('#view-tab-tree');
-    await page.fill('#save-input', SCODE.encode({ day: today, done, fresh: Object.fromEntries(done.map((x) => [x, today])), xp: 40, streak: 0, freezes: 0, abilities: [], solved: 3, quests: 0 }));
-    await page.press('#save-input', 'Enter'); await page.waitForSelector('#save-note');
-  };
+  const load = loadUnder;
   const calm = (page) => page.waitForFunction(() => !document.documentElement.classList.contains('is-turning'));
   const typeAll = async (page, lines) => {
     for (let k = 0; k < lines.length; k++) { if (!(await page.$('#line-' + k))) await page.press('#line-' + (k - 1), 'Enter'); await page.fill('#line-' + k, lines[k]); }

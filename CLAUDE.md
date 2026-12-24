@@ -1633,8 +1633,10 @@ this one describes the layout at more length, file by file. If they disagree, th
   before the warm-up's third try; `kinds`). Since step C1 a bank solve that is answer only is practice
   (`progress.answerOnlyCounts` false; the page says `strip-answer`, `band-why-answer` and `tree-do-answer`), and
   `noStep(r, solution)` holds back a problem said again in other words after answers were tried with no work (`guessSaid`,
-  `saidAgain`): a step is a line the checker is sure is a move, and nobody is asked for one on a problem where it is sure
-  of none in the worked solution. The solved event carries `answerOnly`, `src/progress.js` keeps the key on the skill (`r.answerOnly`, memory only, not in the save
+  `saidAgain`): a step is a line the checker is sure is a move (`sureMove`, the line before read either way round), an
+  equation with a side that is new math (`newSide`, "8 = 2x"; never the answer in other words) or numbers worked out
+  (`workedOut`), and nobody is asked for one on a problem where the checker is sure of none in the worked solution;
+  `test/answer-only.js` tries every worked line of the bank. The solved event carries `answerOnly`, `src/progress.js` keeps the key on the skill (`r.answerOnly`, memory only, not in the save
   code), and a later check of the same problem with work sends `work-shown`, which takes it off. `handoff()` gives
   `totals.answerOnly` and a row's `answerOnly`; the card reads "Finished alone: 3 (1 with the answer only)". Two different
   answers tried with no work on one problem (`state.aoTried`, memory only) show the `ao-nudge` line over the feedback;

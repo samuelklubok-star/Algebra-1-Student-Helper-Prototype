@@ -1801,7 +1801,9 @@
   // ("3 + 2x = 11" for 2x + 3 = 11) does not turn a guess into work. A step is a line the checker is sure is a move
   // (moveTaken) and that is not the line before it, or the problem, said again: an equation with its pieces in another
   // order (the terms, the sides, parentheses, "*"), an expression with the same pieces in the same order (putting the
-  // terms of an expression in another order is how like terms are grouped, so it can be a step). On a problem where it is
+  // terms of an expression in another order is how like terms are grouped, so it can be a step). A correct equation or
+  // inequality with a side that is new math is a step too, even when it holds several moves at once ("8 = 2x" under
+  // 2(x + 3) = 14), unless it is the answer in other words, and so are numbers worked out (workedOut). On a problem where it is
   // sure of no move, not even in the problem's own worked solution, any line besides the answer that is not the problem
   // or the answer said again is a step: nobody is asked for a step the
   // checker could not see.
@@ -1821,10 +1823,33 @@
     n = n.replace(/[\s()*\u00B7]/g, '');
     return inOrder ? n : n.replace(/>/g, '<').replace(/\u2265/g, '\u2264').split('').sort().join('');
   }
+  // (the line before may be read with its sides swapped: "2x − 7 = 9" under "3x + 9 = 5x − 7" is 3x taken from both sides)
   function sureMove(P, prev, line) {
-    var m = null;
-    try { m = moveTaken(P, prev, line); } catch (e) { m = null; }
-    return !!(m && m.sure && m.moves.length);
+    var from = oneRelation(prev == null ? P.body : prev);
+    return [prev].concat(from ? [from[2] + ' ' + TURN[from[1]] + ' ' + from[0]] : []).some(function (x) {
+      var m = null;
+      try { m = moveTaken(P, x, line); } catch (e) { m = null; }
+      return !!(m && m.sure && m.moves.length);
+    });
+  }
+  // a line with one relation as [side, relation, side], else null ("x = 1 or x = 2", "x = ±3", "no solution", 2x + 3)
+  var TURN = { '=': '=', '<': '>', '>': '<', '<=': '>=', '>=': '<=', '\u2264': '\u2265', '\u2265': '\u2264' };
+  function oneRelation(line) {
+    var m = /^([^=<>\u2264\u2265!\u00B1,;]+?)\s*(<=|>=|=|<|>|\u2264|\u2265)\s*([^=<>\u2264\u2265!\u00B1,;]+)$/.exec(String(line == null ? '' : line).trim());
+    return m && !/\b(or|and|o|y)\b/.test(m[0]) ? [m[1], m[2], m[3]] : null;
+  }
+  // is a side of this line another piece of math than the sides of that one (in either order)? 2x = 8 after 2x + 3 = 11
+  // is; x + x + 3 = 11 and 2x + 3 = 5 + 6 are not, and neither are the same sides swapped
+  function newSide(line, from) {
+    var a = oneRelation(line), b = oneRelation(from);
+    if (!a || !b) return true;
+    return !(spSame(a[0], b[0], 1) && spSame(a[2], b[2], 1)) && !(spSame(a[0], b[2], 1) && spSame(a[2], b[0], 1));
+  }
+  // numbers worked out: an equation or inequality said with fewer pieces than the problem ("9 + 6y = 57" for
+  // 3(3) + 6y = 57), or an Evaluate line with the number put in and something still to work out ("20 + 8" for 4x + 8)
+  function workedOut(P, text, line) {
+    if (P.evaluate) { var n = S.normalize(line); return !hasLetter(n, P.evaluate.variable) && !/^-?\d+(\.\d+)?$/.test(n.replace(/\s+/g, '')); }
+    return P.kind !== 'expr' && text.length < pieces(P.body || P.normalized).length;
   }
   function noStep(r, solution) {
     if (!r || !r.ok || r.state !== 'complete' || !r.problem) return false;
@@ -1837,7 +1862,11 @@
       var last = i === list.length - 1, again = G.again(list[i], prev);
       if (!again && !(last && said)) {
         if (sureMove(P, prev, list[i])) return false;
-        if (!last && G.text(list[i]) !== answer) odd++;
+        if (!last && G.text(list[i]) !== answer) {
+          if (P.kind !== 'expr' && newSide(list[i], prev == null ? P.body : prev) && newSide(list[i], list[list.length - 1])) return false;
+          if (workedOut(P, G.text(list[i]), list[i])) return false;
+          odd++;
+        }
       }
       if (!again) said = false;
       prev = list[i];

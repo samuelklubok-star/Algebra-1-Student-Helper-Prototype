@@ -28084,9 +28084,26 @@ StepCheckBoot.add("steps.js", (function () {
     return inOrder ? n : n.replace(/>/g, '<').replace(/\u2265/g, '\u2264').split('').sort().join('');
   }
   function sureMove(P, prev, line) {
-    var m = null;
-    try { m = moveTaken(P, prev, line); } catch (e) { m = null; }
-    return !!(m && m.sure && m.moves.length);
+    var from = oneRelation(prev == null ? P.body : prev);
+    return [prev].concat(from ? [from[2] + ' ' + TURN[from[1]] + ' ' + from[0]] : []).some(function (x) {
+      var m = null;
+      try { m = moveTaken(P, x, line); } catch (e) { m = null; }
+      return !!(m && m.sure && m.moves.length);
+    });
+  }
+  var TURN = { '=': '=', '<': '>', '>': '<', '<=': '>=', '>=': '<=', '\u2264': '\u2265', '\u2265': '\u2264' };
+  function oneRelation(line) {
+    var m = /^([^=<>\u2264\u2265!\u00B1,;]+?)\s*(<=|>=|=|<|>|\u2264|\u2265)\s*([^=<>\u2264\u2265!\u00B1,;]+)$/.exec(String(line == null ? '' : line).trim());
+    return m && !/\b(or|and|o|y)\b/.test(m[0]) ? [m[1], m[2], m[3]] : null;
+  }
+  function newSide(line, from) {
+    var a = oneRelation(line), b = oneRelation(from);
+    if (!a || !b) return true;
+    return !(spSame(a[0], b[0], 1) && spSame(a[2], b[2], 1)) && !(spSame(a[0], b[2], 1) && spSame(a[2], b[0], 1));
+  }
+  function workedOut(P, text, line) {
+    if (P.evaluate) { var n = S.normalize(line); return !hasLetter(n, P.evaluate.variable) && !/^-?\d+(\.\d+)?$/.test(n.replace(/\s+/g, '')); }
+    return P.kind !== 'expr' && text.length < pieces(P.body || P.normalized).length;
   }
   function noStep(r, solution) {
     if (!r || !r.ok || r.state !== 'complete' || !r.problem) return false;
@@ -28098,7 +28115,11 @@ StepCheckBoot.add("steps.js", (function () {
       var last = i === list.length - 1, again = G.again(list[i], prev);
       if (!again && !(last && said)) {
         if (sureMove(P, prev, list[i])) return false;
-        if (!last && G.text(list[i]) !== answer) odd++;
+        if (!last && G.text(list[i]) !== answer) {
+          if (P.kind !== 'expr' && newSide(list[i], prev == null ? P.body : prev) && newSide(list[i], list[list.length - 1])) return false;
+          if (workedOut(P, G.text(list[i]), list[i])) return false;
+          odd++;
+        }
       }
       if (!again) said = false;
       prev = list[i];
