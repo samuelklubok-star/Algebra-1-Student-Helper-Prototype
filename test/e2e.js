@@ -34675,6 +34675,7 @@ async function winChecks(browser) {
       await page.fill('#line-0', lines[0]);
       await page.click('#btn-check');
       await page.waitForSelector('#lines .row.is-wrong');
+      await pastEarlyWarm(page);   // (changed in step D3: the third and fourth problems in a row with a sign slip open its warm-up first)
       const h1 = await hint1(), zero = h1.includes(mid(L['kh-number-sign-q']));
       ok('win (' + lang + '), "' + prob + '" written as ' + lines[0] + ': hint 1 ' + (asks ? 'asks about the ' + lines[0] + ' and zero' : 'keeps the question about the signs, not "above or below zero"'),
         zero === asks && (asks ? h1.includes(lines[0]) : h1.includes(start(CAT))) && !/(wrote|escribiste) [−-](?!\d)/.test(h1), h1);
