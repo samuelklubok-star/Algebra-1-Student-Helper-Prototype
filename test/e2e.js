@@ -35332,8 +35332,9 @@ async function winChecks(browser) {
       await solveOwn(page, (lang === 'es' ? 'Simplifica' : 'Simplify') + ' −5 + 7', ['2']);
       const v = await band(page), x1 = await hudXp(page), B = v.block || {};
       const sum = (v.rows || []).filter((r) => r.k !== 'total').reduce((a, r) => a + r.xp, 0), tot = (v.rows || []).find((r) => r.k === 'total');
-      ok('win (' + lang + '), a finished skill: the band, then its own block, then Next directly under the block: a heading (' + B.heading + ') "' + B.title + '" with the "' + STR[lang]['stamp-done'] + '" stamp',
-        !!v.block && B.afterBand && !!v.next && v.next.after === 'block' && v.nextButtons.length === 1 && B.heading === 'H4' && B.title === fill(lang, 'tree-fb-done', { skill: B.title.replace(/^.*[“«]|[”»].*$/g, '') }) && B.stamp === STR[lang]['stamp-done'], JSON.stringify(v.block));
+      // (step C2, on purpose: a skill finished in one visit is "Done today", so its stamp says so; it was "Done")
+      ok('win (' + lang + '), a finished skill: the band, then its own block, then Next directly under the block: a heading (' + B.heading + ') "' + B.title + '" with the "' + STR[lang]['stamp-today'] + '" stamp',
+        !!v.block && B.afterBand && !!v.next && v.next.after === 'block' && v.nextButtons.length === 1 && B.heading === 'H4' && B.title === fill(lang, 'tree-fb-done', { skill: B.title.replace(/^.*[“«]|[”»].*$/g, '') }) && B.stamp === STR[lang]['stamp-today'], JSON.stringify(v.block));
       ok('win (' + lang + '), a finished skill is the bigger moment: a filled head (not the band\'s tint), a thicker edge (' + B.edge + ' px over ' + B.bandEdge + '), a stamp of ' + B.stampPx + ' px beside a ' + B.titlePx + ' px heading (the band\'s is ' + B.bandTitlePx + '), and the skill\'s XP as a chip in the head ("' + B.chip + '")',
         B.headBg !== B.bandBg && B.headBg !== B.bodyBg && B.edge > B.bandEdge && B.stampPx >= 1.25 * v.rem && B.titlePx > B.bandTitlePx && B.stampBeside && B.chipInHead && B.chipXp === XP.skillDone && B.chip === '+' + XP.skillDone + ' XP', JSON.stringify(B));
       ok('win (' + lang + '), a finished skill, the landing at 1366x768: the band\'s top (' + v.tops.band + ') and the block\'s head with its heading and chip (' + (B.head && B.head.top) + ' to ' + (B.head && B.head.bottom) + ') are inside the ' + v.ih + ' px window; the focus is on Next',
