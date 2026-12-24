@@ -18876,6 +18876,7 @@ async function feelGridChecks(browser) {
     // a tap: the point (2, 3) is in sight; a tap on it lands there
     await customProblem(page, 'Plot the point (2, 3).');
     await page.waitForSelector('#gd-board svg');
+    await page.waitForFunction(() => !document.documentElement.classList.contains('is-turning'));   // (step R8: the moment after the press, as in "4q grid")
     await page.$eval('#gd-board', (e) => e.scrollIntoView({ block: 'center' }));
     const spot = await page.evaluate(() => {
       const svg = document.querySelector('#gd-board svg'), r = svg.getBoundingClientRect(), k = r.width / svg.viewBox.baseVal.width;
@@ -29580,7 +29581,11 @@ let browser;
     ok('4q grid: the dashed line takes the flagged line 1\'s place (no line 2), the check runs and the grid\'s dashed line finishes it', st.lines.join('|') === 'dashed line y = 2x − 1, shaded above' && st.ok && /^Line 1 written/.test(st.status), JSON.stringify(st.lines));
     // the mouse: a click on the grid point (2, 3) places it
     await customProblem(page, 'Plot the point (2, 3).');
+    // (step R8, changed on purpose: right after the press that opened the problem, no control takes the pointer for a moment,
+    // src/app.js modeTurn, so the end of a double press answers nothing unseen; a hand is slower than this test)
+    await page.waitForFunction(() => !document.documentElement.classList.contains('is-turning'));
     await page.$eval('#gd-board', (e) => e.scrollIntoView({ block: 'center' }));
+    const gridTop = () => page.evaluate(() => Math.round(document.querySelector('#gd-board svg').getBoundingClientRect().top)), topWas = await gridTop();
     const spot = await page.evaluate(() => {
       const svg = document.querySelector('#gd-board svg'), r = svg.getBoundingClientRect(), k = r.width / svg.viewBox.baseVal.width;
       const axes = Array.from(svg.querySelectorAll('line.gd-axis')), hor = axes.find((l) => l.getAttribute('y1') === l.getAttribute('y2')), ver = axes.find((l) => l.getAttribute('x1') === l.getAttribute('x2'));
@@ -29593,6 +29598,11 @@ let browser;
     await page.mouse.click(spot.x, spot.y);
     st = await gridState();
     ok('4q grid: a mouse click places the point under it and focus moves to the grid', st.marks.join('|') === '(2, 3)' && st.focus === 'gd-board' && /Point placed at \(2, 3\)/.test(st.status), JSON.stringify(st));
+    // (found in step R8's full check: drawn again with its board empty for a moment, the page was half a window shorter and
+    // the grid slid down 160 px under the pointer: the second point of a line would have landed somewhere else)
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    const topIs = await gridTop();
+    ok('4q grid: ... and the grid stays where it is under the pointer', Math.abs(topIs - topWas) <= 1, topWas + ' -> ' + topIs);
     await page.click('[data-fk="gd-write"]');
     await page.waitForSelector('#feedback-body .verdict--ok');
     ok('4q grid: written by mouse, "(2, 3)" finishes it', (await gridState()).lines.join('|') === '(2, 3)');
@@ -32330,7 +32340,7 @@ async function frameFixChecks(browser) {
     await tap(page, '#tab-find'); await page.waitForSelector('#find-pick-problem'); await still(page);
     const y0 = await page.evaluate(() => scrollY); await tap(page, '#find-pick-problem'); await page.waitForSelector('#topic-body .problem-btn');
     const h = await hidden(page, ['#topic-body .problem-btn']), y1 = await page.evaluate(() => scrollY);
-    ok('one look (en, 1366x768): "Pick a problem" on Find the mistake shows the list beside it and leaves the page where it is', h.length === 0 && Math.abs(y1 - y0) <= 60, h.join(', ') + ' moved ' + (y1 - y0));
+    ok('one look (en, 1366x768): "Pick a problem" on Find the mistake shows the list beside it and leaves the page where it is', h.length === 0 && Math.abs(y1 - y0) <= 2, h.join(', ') + ' moved ' + (y1 - y0));   // (2, not 60: a pinned Check beside the list no longer counts as over it)
   });
 }
 
@@ -32649,7 +32659,9 @@ async function shippedChecks(browser) {
       await settle(page);
       await stop('problem ' + (i + 2) + ' as it opens', (await vis('#ask-pick-title')) ? 0 : 1);
       // (what can be read there: the page's quiet card is in the document and not on screen until the sheet opens)
-      const said = await page.evaluate(() => document.getElementById('feedback-body').innerText.trim());
+      // (step R8, changed on purpose: while the steps ask, the whole feedback box is off the page, not only its card; the
+      // text of a box that is not drawn is every word in it, so only a box on the screen is read)
+      const said = await page.evaluate(() => { const b = document.getElementById('feedback-body'); return b.getClientRects().length ? b.innerText.trim() : ''; });
       if (await vis('#ask-words')) ok(N + ': problem ' + (i + 2) + ' is a story: no coach\'s card while its asking steps hold the sheet back', said === '', said);
     }
     await toSheet();
