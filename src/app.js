@@ -755,7 +755,7 @@
         if (code && !put) { out.push('class=' + code); put = true; }
       });
       if (code && !put) out.push('class=' + code);
-      window.history.replaceState(null, '', loc.pathname + (out.length ? '?' + out.join('&') : '') + loc.hash);
+      window.history.replaceState(window.history.state, '', loc.pathname + (out.length ? '?' + out.join('&') : '') + loc.hash);
     } catch (e) { /* the address bar just won't show it */ }
   }
   function joinClass(text, fromLink) {
@@ -776,7 +776,7 @@
       }
       renderClassBar(); renderTeacher();
       if (!Classes.code) focusClassInput();
-      else if (!fromLink && $('class-leave')) $('class-leave').focus();
+      else if (!fromLink && $('class-text')) $('class-text').focus();   // step Q4: on the line that says so, never on "Leave class"
     });
   }
   function leaveClass() {
@@ -796,7 +796,7 @@
     bar.hidden = !Classes.available || !(Classes.code || Classes.form || Classes.note);
     if (bar.hidden) { coreBarRender(); return; }
     if (Classes.code) {
-      bar.appendChild(h('p', { class: 'class-bar__text' }, h('strong', { text: t('class-in', { c: Classes.code }) }), ' ' + t('class-note')));
+      bar.appendChild(h('p', { class: 'class-bar__text', id: 'class-text', tabindex: '-1' }, h('strong', { text: t('class-in', { c: Classes.code }) }), ' ' + t('class-note')));
       bar.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', id: 'class-leave', onclick: leaveClass }, t('class-leave')));
     } else if (Classes.form) {
       var input = h('input', {
@@ -9080,7 +9080,7 @@
     // opening: the check-up the page opens on (qcOpenInit), never a region check
     tree.qc = { Q: Q, st: QK.init(Q, { done: qcDoneMap(), used: tree.diagUsed }), region: region || null, note: '', typed: '', again: false, finished: false, stopped: false, marked: 0, teacher: false, otherOpen: false,
       opening: !region && !!(opts && opts.opening) };
-    OPEN.loaded = null;   // the line of a code loaded from the opening check-up goes once another check-up starts
+    backDone();   // "Welcome back" (step Q4) goes once a check-up starts
     if (tree.qc.st.screen.kind === 'done') { qcFinish(); return; }
     renderTree();
     renderQuick(true);
@@ -9093,11 +9093,57 @@
     Gq.note = ''; Gq.typed = ''; Gq.again = false; Gq.endNote = false;
     // what the line over the next card says (qcLine): the student just answered (a card or a question), or went back
     Gq.said = action.type === 'answer' ? 'answer' : action.type === 'rate' || action.type === 'anyway' ? 'rate' : '';
-    // "Back" never stops on a region's end line (it is said on the card after it, not on a screen of its own)
-    if (action.type === 'back') while (Gq.st.screen.kind === 'end' && Gq.st.hist && Gq.st.hist.length) Gq.st = QK.act(Gq.Q, Gq.st, { type: 'back' });
+    // "Back" never stops on a region's end line (it is said on the card after it, not on a screen of its own); action.to:
+    // the browser went back further than one card (qhPop), to the card with this many screens before it
+    if (action.type === 'back') while ((Gq.st.screen.kind === 'end' || Gq.st.hist.length > (action.to == null ? Infinity : action.to)) && Gq.st.hist && Gq.st.hist.length) Gq.st = QK.act(Gq.Q, Gq.st, { type: 'back' });
     else qcSkipEnds(Gq);
     if (Gq.st.screen.kind === 'done') { qcFinish(); return; }
     renderQuick(true);
+  }
+  // ---- the browser's Back inside the check-up (step Q4). Each card after the first gets a history entry of its own (the
+  // address stays as it is), so Back shows the card before, as "Go back" does; from the first card Back leaves the page.
+  // An entry's state is { qc: which check-up, n: its card's place, r: how many of this check-up's entries lie right under
+  // it }. QH.marks[n]: how many screens lie before the card at place n (one "back" may drop several: a region's end, a
+  // question with no fresh item left). qhSync, run each time the check-up is drawn, brings the two in step: a new card adds
+  // an entry, "Go back" goes back in the history too, and a check-up that is over (its done screen, "Stop for now", a save
+  // code) goes back to the entry it began on, so no later Back is a press that does nothing. An entry left ahead (Forward)
+  // or by a check-up from before a reload sends the browser on to where it belongs. Nothing in it is about the student.
+  var QH = { id: null, of: null, marks: [], count: 0, going: false };
+  function qhEntry() { var s = null; try { s = window.history.state; } catch (e) { s = null; } return s && s.qc ? s : null; }
+  function qhPut(n, r, push) { try { window.history[push ? 'pushState' : 'replaceState']({ qc: QH.id, n: n, r: r }, ''); } catch (e) { /* a sandboxed frame: "Go back" on the card is still there */ } }
+  // (it lands a moment later, with a popstate: until then nothing sends the browser on a second time)
+  function qhGo(k) { if (QH.going) return; QH.going = true; try { window.history.go(-k); } catch (e) { QH.going = false; } }
+  function qhRun() { return qcRunning() && qcMode() !== 'full' ? tree.qc : null; }
+  // the state for another entry that shows the check-up (its tab opened again while it runs), or null
+  function qhState() { return qhRun() && QH.id ? { qc: QH.id, n: QH.marks.length - 1, r: 0 } : null; }
+  function qhSync() {
+    var Gq = qhRun(), s = qhEntry(), M = QH.marks, len, top;
+    if (!Gq) {
+      if (QH.id && s && s.qc === QH.id && s.r) qhGo(s.r);
+      QH.id = QH.of = null; QH.marks = [];
+      return;
+    }
+    if (tree.view !== 'tree') return;
+    len = Gq.st.hist.length;
+    if (QH.of !== Gq) {
+      QH.id = Date.now() + '.' + (++QH.count); QH.of = Gq; QH.marks = [len];
+      if (s && s.r) qhGo(s.r); else qhPut(0, 0);   // (the page was loaded again on a later card's entry: qhPop takes the first one over)
+      return;
+    }
+    top = M.length - 1;
+    if (!s && (Gq.opening || treeHash(window.location.hash))) { qhPut(top, 0); s = qhEntry(); }   // (a tree link typed by hand; never Practice's own entry)
+    if (len > M[top]) { M.push(len); qhPut(top + 1, s && s.qc === QH.id && s.n === top ? s.r + 1 : 0, true); return; }
+    while (top && M[top] > len) { M.pop(); top--; }
+    M[top] = len;
+    if (s && s.qc === QH.id && s.n > top) { if (s.r >= s.n - top) qhGo(s.n - top); else qhPut(top, 0); }
+  }
+  function qhPop(e) {
+    var s = e.state && e.state.qc ? e.state : null, Gq = qhRun();
+    QH.going = false;
+    if (!s) return;
+    if (!Gq || s.qc !== QH.id) { if (s.r) qhGo(s.r); else if (Gq && tree.view === 'tree') qhPut(QH.marks.length - 1, 0); return; }
+    if (tree.view !== 'tree') showView('tree', false, false, true);   // back from the Practice tab: the card, as it was
+    if (s.n < QH.marks.length - 1) qcAct({ type: 'back', to: QH.marks[s.n] }); else qhSync();
   }
   // A region's end is no screen of its own (second pass of the redesign): the next card is on a new topic, and the lines
   // over it say so (Gq.endNote; qcLine), so the student presses nothing for it. The module's state goes on as before.
@@ -9430,6 +9476,7 @@
     qcFocusSet();
     el.hidden = !qcReady();
     if (el.hidden) return;
+    qhSync();   // the browser's Back follows the check-up's cards (step Q4)
     el.setAttribute('aria-label', t('qc-aria'));
     el.classList.add('qc');
     el.classList.remove('qc--run');
@@ -9441,8 +9488,6 @@
       // and "Today's session" is the tab's one filled start button (ssRenderTree, right after this card). Since December
       // 20, 2026 the page itself opens on the check-up once a visit (qcOpenInit); after it this card is the way to run it again
       var any = !!tree.qcTaken;   // "again" only once the check-up was really taken this visit (a done skill alone is not that)
-      // a save code loaded from the opening check-up's first card: the line that says so, at the top of the world map
-      if (OPEN.state === 'code' && OPEN.loaded) el.appendChild(h('p', { class: 'field-note save-note qc-open-loaded', id: 'qc-open-loaded', role: 'status', tabindex: '-1', text: t(OPEN.loaded.key, { n: OPEN.loaded.n }) }));
       el = youCheckupSlot(el) || el;   // "Trail", step R7: at rest the check-up is a small button in the "You are here" strip
       el.appendChild(h('h3', { text: any ? t('qc-again-title') : t('qc-title') }));
       if (any) el.appendChild(h('p', { text: t('qc-again-text') }));   // (second pass: the first offer's intro is cut; its button says it)
@@ -9450,7 +9495,9 @@
       if (paused) el.appendChild(h('p', { text: t('qc-stopped') }));
       var row0 = h('div', { class: 'qc-done-acts' });
       if (paused) row0.appendChild(qcBtn('qc-resume', 'btn--ghost', 'next', t('qc-keep-going'), function () { qcResume(paused); }));
-      row0.appendChild(h('button', { type: 'button', class: 'btn btn--ghost qc-btn', id: 'qc-start', 'aria-describedby': any ? null : 'qc-start-note', onclick: function () { tree.qcPaused = qcResumable(); qcStart(null); } }, any ? t('qc-again') : t('qc-start')));
+      // (after a save code loaded this visit, one quiet line under the session's button: the student is not new, step Q4)
+      el.classList.toggle('is-quiet', !!tree.codeLoaded);
+      row0.appendChild(h('button', { type: 'button', class: 'btn ' + (tree.codeLoaded ? 'btn--quiet' : 'btn--ghost') + ' qc-btn', id: 'qc-start', 'aria-describedby': any ? null : 'qc-start-note', onclick: function () { tree.qcPaused = qcResumable(); qcStart(null); } }, any ? t('qc-again') : t('qc-start')));
       el.appendChild(row0);
       // the minutes come from the config: the plan (the whole bank read by the engine) waits for Start (qcStart)
       if (!any) el.appendChild(h('p', { class: 'field-note qc-optional-note', id: 'qc-start-note', text: t('qc-optional-note', { minutes: QK.minutesFor(null) }) }));
@@ -9703,7 +9750,7 @@
     // "Show your teacher": the hand-off card, even before any problem is finished
     var row = h('div', { class: 'qc-foot' });
     if (hoReady()) row.appendChild(h('button', { type: 'button', class: 'btn btn--ghost ho-show qc-btn', id: 'qc-teacher', 'aria-expanded': Gq.teacher ? 'true' : 'false', 'aria-controls': Gq.teacher ? 'ho-card-qc' : null,
-      onclick: function () { Gq.teacher = !Gq.teacher; hoDetailsOpen['ho-card-qc'] = false; renderQuick(false); var tg = Gq.teacher ? $('ho-card-qc') && $('ho-card-qc').querySelector('.ho-card__title') : $('qc-teacher'); if (tg) tg.focus(); } }, t('ho-show')));
+      onclick: function () { Gq.teacher = !Gq.teacher; hoDetailsOpen['ho-card-qc'] = false; renderQuick(false); if (Gq.teacher) hoLand($('ho-card-qc')); else if ($('qc-teacher')) $('qc-teacher').focus(); } }, t('ho-show')));
     row.appendChild(h('button', { type: 'button', class: 'btn btn--quiet qc-btn', id: 'qc-close', onclick: function () {
       Gq.closed = true; renderQuick(false);
       var at = qcShownIds()[0] || first;
@@ -9768,7 +9815,7 @@
   // mode, or no tree on the page. OPEN.state: null (not opened), 'open', 'code' or 'finished'; memory only, so the
   // check-up never opens again this visit and a reload opens it again. Nothing is stored or sent.
   // code: the save box is open; typed: what is typed in it; note: its kind line; loaded: the loaded line on the map
-  var OPEN = { state: null, code: false, typed: '', note: null, loaded: null };
+  var OPEN = { state: null, code: false, typed: '', note: null };
   function qcOpenCfg() { var c = window.StepCheckTreeConfig; return (c && c.diagnostic) || {}; }
   // a teacher's link that chooses problems is in the address (any of diagnostic.openSkip as a query key)
   function qcOpenLink() {
@@ -9962,10 +10009,20 @@
     (tree.codesMade || (tree.codesMade = {}))[code] = visitEarned();
     return code;
   }
+  // A code that did not load (step Q4): the focus stays in its box with the text selected, so the next key types over it;
+  // the box is marked invalid and described by the line under it, which a screen reader reads with the box
+  function saveAgain(id) {
+    var el = $(id), note = el && $(el.getAttribute('aria-describedby'));
+    if (!el) return;
+    el.focus();
+    try { el.select(); } catch (e) { /* the focus alone is enough */ }
+    if (note && note.scrollIntoView) note.scrollIntoView({ block: 'nearest' });   // the line under the box is in the window too
+  }
   // place 'open': typed in the opening check-up's save box (qcOpenFoot): its own kind line on a code that does not read,
-  // and a code that loads ends the check-up and shows the world map with the loaded line at its top (qc-open-loaded)
+  // and a code that loads ends the check-up and shows the tree tab. 'practice': typed in Practice's own box (prSaveLoad).
+  // Nothing: the tree's box. A code that loads shows "Welcome back" where the student is (tree.back, below)
   function loadCode(text, place) {
-    var res = SC.decode(text), opening = place === 'open';
+    var res = SC.decode(text), opening = place === 'open', onPractice = place === 'practice';
     if (!res.ok) {
       // a card code typed here (the two look alike, and both are on the closing screen of "Today's session"): say which
       // code it is, so the student looks for the other one instead of checking each letter of this one
@@ -9974,11 +10031,12 @@
       if (opening) {
         OPEN.note = bad;
         renderQuick(false);
-        if ($('qc-open-note')) $('qc-open-note').focus();
+        saveAgain('qc-open-input');
         return;
       }
       tree.saveNote = bad;
-      renderSave(true);
+      renderSave(false);
+      if (!onPractice) saveAgain('save-input');   // (Practice's own box: prSaveLoad)
       return;
     }
     var sn = res.snapshot;
@@ -9996,9 +10054,11 @@
     if (sn.streak > m.streak) { m.streak = sn.streak; m.streakDay = sn.day > today() ? today() : sn.day; }   // a code dated after today counts as today (review 8-7)
     if (gameReady()) gameAbilities();
     var loaded = { key: V.xp > 0 ? 'save-loaded-kept' : sn.done.length === 1 ? 'save-loaded-one' : sn.done.length ? 'save-loaded' : 'save-loaded-none', n: sn.done.length };   // no done skill: not "0 done skills" (ideas step 9 review)
-    // from the opening check-up the line shows once, at the top of the map (OPEN.loaded), not again beside the tree's box
+    // the line shows once: in "Welcome back" (backRender on the tree tab, prSaveRender on Practice). A code typed in the
+    // tree's own box keeps it there too, for the student who scrolls back down to it
     tree.saveNote = opening ? null : loaded;
-    if (opening) { qcOpenEnd('code'); OPEN.loaded = loaded; } else OPEN.loaded = null;
+    if (opening) qcOpenEnd('code');
+    tree.back = { key: loaded.key, n: loaded.n, at: onPractice ? 'practice' : 'tree' };
     tree.startHere = []; tree.qcMissed = []; tree.worked = []; tree.youOld = { key: problemKey(), found: qcFoundCount() }; tree.codeLoaded = true; if (SSN && !(canon && tree.codesMade && tree.codesMade[canon])) SSN.doneDay = null;   // (step Q6: a code from another visit may be another student's: "You finished today's session" was not said of them)
     saveSeen();   // trial step 4: the loaded code's skills are kept; step N: after a save code the path works as before, and no region check is offered
     tree.saveTyped = '';
@@ -10007,8 +10067,55 @@
     else tree.codeDay = sn && sn.day ? sn.day : tree.codeDay || null;   // (a session is on: its own review step asks instead)
     renderTree();
     renderSession();   // an open teacher card on the Practice tab follows the record (Part 2, item 1)
-    renderSave(!opening);
-    if (opening) { renderQuick(false); if ($('qc-open-loaded')) $('qc-open-loaded').focus(); }   // (renderTree left the box alone while it had the focus)
+    renderSave(false);
+    if (opening) renderQuick(false);   // (renderTree left the box alone while it had the focus)
+    if (!onPractice) { backRender(); backLand(); }
+  }
+  // ---- "Welcome back" (step Q4): what a student sees once a save code has loaded. On the tree tab it is the top of the
+  // "You are here" strip, over the map: the heading (it takes the focus) and what came back; the strip's chips have the
+  // XP and the streak, and its buttons are "Start today's session" (the one filled button) and "See my tree". A code
+  // typed on Practice shows the same block in the box's place there (prSaveRender), so the student's work and a
+  // teacher's set stay where they are. tree.back, memory only: { key, n: the line, at: 'tree' | 'practice' }; it goes with
+  // "See my tree", with the session or a check-up that starts, and when the student changes tabs.
+  function backLine(cls, id) { var N = tree.back; return h('p', { class: cls, id: id, text: t(N.key, { n: N.n }) }); }
+  function backRender() {
+    var el = $('tree-back'), see = $('tree-you-see'), on = !!(tree.back && tree.back.at === 'tree');
+    if (!el || !see) return;
+    var a = document.activeElement, keep = a && a.id && (el.contains(a) || see.contains(a)) ? a.id : null;
+    clear(el); clear(see);
+    el.hidden = see.hidden = !on;
+    if ($('tree-you')) $('tree-you').classList.toggle('is-back', on);
+    if (on) {
+      el.appendChild(h('h3', { class: 'you__back-title', id: 'tree-back-title', tabindex: '-1', 'aria-describedby': 'tree-back-line', text: t('back-title') }));
+      el.appendChild(backLine('you__back-line', 'tree-back-line'));
+      see.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'tree-back-see', onclick: backSee }, t('diag-close')));
+    }
+    youSync();
+    if (keep && $(keep) && document.activeElement !== $(keep)) $(keep).focus({ preventScroll: true });
+  }
+  function backLand() {
+    var y = $('tree-you'), tl = $('tree-back-title');
+    if (!tl) return;
+    if (y && y.scrollIntoView) y.scrollIntoView({ block: 'nearest' });
+    tl.focus({ preventScroll: true });
+  }
+  // the block goes (nothing else on the page changes): the tab is drawn again when it is on screen
+  function backDone() {
+    var at = tree.back && tree.back.at;
+    if (!at) return;
+    tree.back = null;
+    if (at === 'practice') prSaveRender(false); else backRender();
+  }
+  // "See my tree": the world map, with the focus on its heading (from Practice the tree tab opens first)
+  function backSee() {
+    backDone();
+    if (tree.view !== 'tree') showView('tree');
+    if (tree.x && !$('te-map-title')) tree.x.show('#map');
+    var tl = $('te-map-title');
+    if (!tl) return;
+    tl.setAttribute('tabindex', '-1');
+    if (tl.scrollIntoView) tl.scrollIntoView({ block: 'start' });
+    tl.focus({ preventScroll: true });
   }
   // Trial step 4, keeping progress between visits. The page still stores nothing, so the save code is the only way
   // across; two things make it harder to lose:
@@ -10016,14 +10123,29 @@
   //    box's own loader (loadCode), so a student who comes back types the code where they start, not on the tree tab's
   //    closed "My rocket and tools". It stays through the visit (a Check never takes it away, so nothing above line 1
   //    moves); once a code is loaded it holds that code's note only;
-  //  - a leave warning (the browser's own "Leave this page?", beforeunload): only while the record holds more done skills
-  //    than the last save code the student kept (a Copy, "Save my progress") or loaded (tree.seenDone). The line under
-  //    "You finished …!" asks the student to write the code down; it does not count, since a code on screen is not yet
-  //    a code kept. Nothing is stored or sent.
+  //  - a leave warning (the browser's own "Leave this page?", beforeunload; the page never blocks leaving), while leaving
+  //    would lose something (leaveLoses; step Q4 added all but the first): more done skills, XP or solved problems than
+  //    the last save code the student was shown (tree.seen: the session's closing screen, the "Your code" panel, a Copy, a
+  //    loaded code); a check-up with a card answered; a session under way; lines the student typed and has not finished.
+  //    The line under "You finished …!" (#save-line) asks the student to write the code down; it does not count as shown:
+  //    it is small and among other news, and asking once too often loses nothing. Nothing is stored or sent.
   function doneCount() { try { return PG.snapshot(tree.cat, tree.prog).done.length; } catch (e) { return 0; } }
-  function saveSeen() { if (saveReady()) tree.seenDone = doneCount(); }
-  function saveUnseen() { return !!(saveReady() && featureOn('savecode') && doneCount() > (tree.seenDone || 0)); }
-  function prSaveRender(focusNote) {
+  function saveSeen() { if (saveReady()) tree.seen = { done: doneCount(), xp: tree.meta.xp || 0, solved: tree.meta.solved || 0 }; }
+  function saveUnseen() {
+    var S = tree.seen || { done: 0, xp: 0, solved: 0 }, m = tree.meta || {};
+    return !!(saveReady() && featureOn('savecode') && (doneCount() > S.done || (m.xp || 0) > S.xp || (m.solved || 0) > S.solved));
+  }
+  // the first card with nothing answered or typed is nothing to lose: Back from it leaves the page, and no question is
+  // asked. The done screen counts until the student goes on from it: no save code holds the starting point it names
+  function checkupLoses() {
+    var Gq = tree.qc, F = tree.diag;
+    return !!((Gq && !Gq.stopped && !(Gq.finished && Gq.closed) && (Gq.st.hist.length || Gq.typed)) || (F && !F.finished && F.current && (F.typed || F.state.asked.length)));
+  }
+  function sessionLoses() { var v = ssView(); return !!v && v.phase === 'running' && !v.paused; }
+  // the student's own lines (never the opening sample or a line done for them), until the work is finished
+  function linesLose() { return !state.sampleShown && !solvedNow() && state.lines.some(function (l, i) { return !state.prefilled[i] && !!String(l == null ? '' : l).trim(); }); }
+  function leaveLoses() { return saveUnseen() || checkupLoses() || sessionLoses() || linesLose(); }
+  function prSaveRender(land) {
     var el = $('pr-save');
     if (!el) return;
     var show = saveReady() && featureOn('savecode') && !ssHasTab() && !rgOn();
@@ -10035,28 +10157,39 @@
     clear(el);
     var box = h('details', { class: 'pr-save__box', id: 'pr-save-box' }, h('summary', { class: 'pr-save__sum', id: 'pr-save-sum' }, t('prs-sum')));
     if (open || N) box.open = true;
-    if (!N || N.bad) {
-      var bad = !!(N && N.bad);
-      var input = h('input', { type: 'text', id: 'pr-save-input', class: 'save-input', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false',
-        placeholder: t('save-placeholder'), 'aria-invalid': bad ? 'true' : null, 'aria-describedby': bad ? 'pr-save-note' : null });
-      input.value = tree.prSaveTyped || '';
-      input.addEventListener('input', function () { tree.prSaveTyped = input.value; });
-      var go = function () { prSaveLoad(input.value); };
-      input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); go(); } });
-      box.appendChild(h('div', { class: 'save-load' }, h('label', { for: 'pr-save-input', text: t('save-load-label') }),
-        h('div', { class: 'save-row' }, input, h('button', { type: 'button', class: 'btn btn--ghost', id: 'pr-save-go', onclick: go }, t('save-load')))));
-    }
-    if (N) {
-      var note = h('p', { class: 'field-note save-note' + (N.bad ? ' save-note--bad' : ''), id: 'pr-save-note', role: 'status', tabindex: '-1', text: t(N.key, { n: N.n }) });
-      box.appendChild(note);
-    }
+    if (N && !N.bad) { prBackRender(el, N, land, had); return; }
+    var bad = !!N;
+    var input = h('input', { type: 'text', id: 'pr-save-input', class: 'save-input', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false',
+      placeholder: t('save-placeholder'), 'aria-invalid': bad ? 'true' : null, 'aria-describedby': bad ? 'pr-save-note' : null });
+    input.value = tree.prSaveTyped || '';
+    input.addEventListener('input', function () { tree.prSaveTyped = input.value; });
+    var go = function () { prSaveLoad(input.value); };
+    input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+    box.appendChild(h('div', { class: 'save-load' }, h('label', { for: 'pr-save-input', text: t('save-load-label') }),
+      h('div', { class: 'save-row' }, input, h('button', { type: 'button', class: 'btn btn--ghost', id: 'pr-save-go', onclick: go }, t('save-load')))));
+    if (N) box.appendChild(h('p', { class: 'field-note save-note save-note--bad', id: 'pr-save-note', role: 'status', text: t(N.key, { n: N.n }) }));
     el.appendChild(box);
-    // the note takes the focus at once, as the tree's box does (renderSave): no timer, so nothing can look before it lands
-    if (focusNote && N) $('pr-save-note').focus();
+    if (land && N) saveAgain('pr-save-input');
+    else if (had && $(had)) $(had).focus();
+  }
+  // a code that loaded here (step Q4): the "Welcome back" block in the box's place, with the focus on its heading; once
+  // the student has moved on, its line alone stays for the visit (never "Have a save code?" again)
+  function prBackRender(el, N, land, had) {
+    var on = !!(tree.back && tree.back.at === 'practice'), line = h('p', { class: 'field-note save-note', id: 'pr-save-note', text: t(N.key, { n: N.n }) });
+    if (!on) { el.appendChild(line); return; }
+    var W = ssWay(), v = ssView(), xp = tree.meta.xp, streak = GM.streakNow(tree.meta, today());
+    var chip = function (icon0, n, words) { return h('li', { class: 'pr-back__chip' }, iconAs(icon0, 'pr-back__icon'), h('strong', { text: String(n) }), ' ' + words); };
+    el.appendChild(h('div', { class: 'pr-back', id: 'pr-back', role: 'group', 'aria-labelledby': 'pr-back-title' },
+      h('h3', { class: 'pr-back__title', id: 'pr-back-title', tabindex: '-1', 'aria-describedby': 'pr-save-note', text: t('back-title') }), line,
+      gameReady() && (xp || streak) ? h('ul', { class: 'pr-back__chips' }, xp ? chip('star', xp, t('hud-xp')) : null, streak ? chip('flame', streak, t(streak === 1 ? 'hud-streak-one' : 'hud-streak')) : null) : null,
+      // (outlined here: Practice's one filled start button is the session card's)
+      h('div', { class: 'pr-back__acts' }, W.way === 'session' ? h('button', { type: 'button', class: 'btn btn--ghost', id: 'pr-back-start', onclick: ssGo }, t(v ? 'ss-keep-going' : ssDoneToday() ? 'ss-more' : 'ss-start')) : null,
+        treeReady() ? h('button', { type: 'button', class: 'btn btn--ghost', id: 'pr-back-see', onclick: backSee }, t('diag-close')) : null)));
+    if (land) $('pr-back-title').focus();
     else if (had && $(had)) $(had).focus();
   }
   function prSaveLoad(text) {
-    loadCode(text);
+    loadCode(text, 'practice');
     var N = tree.saveNote;
     tree.prSaveNote = N ? { key: N.key, n: N.n, bad: !!N.bad } : null;
     if (N && !N.bad) tree.prSaveTyped = '';
@@ -10104,7 +10237,7 @@
     var b = $('code-toggle'), panel = $('code-panel');
     if (!b || !panel) return;
     CODE.open = !!open && codeAvailable();
-    if (CODE.open) codeRender();
+    if (CODE.open) { codeRender(); saveSeen(); }   // (the code is on screen: step Q4)
     else CODE.note = null;
     panel.hidden = !CODE.open;
     b.setAttribute('aria-expanded', CODE.open ? 'true' : 'false');
@@ -10116,7 +10249,7 @@
     panel.appendChild(h('div', { class: 'dp__head' },
       h('h2', { class: 'dp__title', id: 'code-pop-title', text: t('save-title') }),
       h('button', { type: 'button', class: 'btn btn--quiet dp__close', id: 'code-pop-close', onclick: function () { codeShow(false, true); } }, iconAs('close', 'dp__close-icon'), t('dp-close'))));
-    panel.appendChild(h('p', { class: 'dp__note', text: t('save-text') }));
+    panel.appendChild(h('p', { class: 'dp__note', text: t('ss-close-code') }));   // (step Q4: no box to type in is "below" here)
     panel.appendChild(saveCodeRow(saveCode(), { code: 'code-pop-code', copy: 'code-pop-copy' }, function (ok) { CODE.note = ok ? 'code-pop-copied' : 'save-copy-failed'; codeRender(); var c = $('code-pop-copy'); if (c) c.focus(); }));
     if (CODE.note) panel.appendChild(h('p', { class: 'field-note', role: 'status', text: t(CODE.note) }));
     panel.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', id: 'code-pop-load', onclick: function () {
@@ -10153,7 +10286,7 @@
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); o.onLoad(input.value); } });
     var box = h('div', { class: 'save-load' + (o.cls ? ' ' + o.cls : ''), id: ids.box || null }, h('label', { for: ids.input, text: t('save-load-label') }),
       h('div', { class: 'save-row' }, input, h('button', { type: 'button', class: 'btn btn--ghost', id: ids.load, onclick: function () { o.onLoad(input.value); } }, t('save-load'))));
-    var note = N ? h('p', { class: 'field-note save-note' + (N.bad ? ' save-note--bad' : ''), id: ids.note, role: 'status', tabindex: '-1', text: t(N.key, { n: N.n }) }) : null;
+    var note = N ? h('p', { class: 'field-note save-note' + (N.bad ? ' save-note--bad' : ''), id: ids.note, role: 'status', tabindex: N.bad ? null : '-1', text: t(N.key, { n: N.n }) }) : null;
     return { box: box, note: note };
   }
 
@@ -10448,7 +10581,7 @@
   // (ssRenderTree), the path's own button, the check-up's button at rest (youCheckupSlot) or "Next on your path".
   function youSync() {
     var y = $('tree-you');
-    if (y) y.hidden = !['tree-hud', 'ss-tree', 'tree-you-act', 'tree-you-checkup', 'tree-you-path'].some(function (id) { var e = $(id); return !!e && !e.hidden; });
+    if (y) y.hidden = !['tree-back', 'tree-hud', 'ss-tree', 'tree-you-act', 'tree-you-checkup', 'tree-you-path'].some(function (id) { var e = $(id); return !!e && !e.hidden; });
   }
   // Where the student is: the ONE answer (step R7, after review). The strip's heading, the pin on the map and its climb,
   // the session's button (ssTarget), today's quest (questNow), "Next on your path" (nextNow) and Practice's card
@@ -10848,7 +10981,7 @@
   // mistakes that came up twice or more (handoff.short.repeatMistake.times), "Recheck on paper another day" (the first
   // few skills by name, the whole list under Details when there are more)
   function hoShortList(c) { return CC.draw(document, c, hoCardWords(true)); }
-  // the card code under the closed card (ideas step 6): one line, its letters read one by one by a screen reader (as the
+  // the card code, first on the closed card (ideas step 6; its place and size: step Q4): one line, its letters read one by one by a screen reader (as the
   // save code's label); nothing else is new for the student. Each group of 4 stays whole and a long code wraps after a
   // dash, so it never pushes a phone's page sideways; the space before the screen reader's copy keeps a double-click on
   // the last group to the code alone, and that copy is not selectable (src/style.css), so a copied line is the label and
@@ -10860,7 +10993,7 @@
       groups.push(h('span', { class: 'ho-code__g', text: g }));
     });
     return h('p', { class: 'ho-code', id: (pre || 'ho-card-') + 'code' },
-      h('span', { 'aria-hidden': 'true' }, 'Card code: ', h('code', { class: 'ho-code__code' }, groups)), ' ',
+      h('span', { 'aria-hidden': 'true' }, h('span', { class: 'ho-code__label', text: 'Card code: ' }), h('code', { class: 'ho-code__code' }, groups)), ' ',
       h('span', { class: 'sr-only', text: 'Card code: ' + CC.spell(code) }));
   }
   // The card a caller draws (the merge with main): the core page's is K17's per-problem card (hpCard, version 1); the full
@@ -10950,8 +11083,8 @@
       if (cu) card.appendChild(cu);
     } else {
       var closed = hoCardOf(d);
+      if (featureOn('cardcode')) card.appendChild(hoCodeLine(closed, pre));   // step Q4: first and in large type: it is what the teacher copies from a held-up screen
       card.appendChild(hoShortList(closed));
-      if (featureOn('cardcode')) card.appendChild(hoCodeLine(closed, pre));
       var det = h('details', { class: 'ho-details', id: pre + 'details', open: !!hoDetailsOpen[cid], ontoggle: function () { hoDetailsOpen[cid] = det.open; } },
         h('summary', { class: 'ho-details__summary', text: 'Details' }), h('h4', { text: 'Each skill worked on' }), rowsEl);
       if (d.short.recheckMore) det.appendChild(h('p', { class: 'ho-recheck', text: hoRecheckWords(d.recheck, d) }));
@@ -11007,9 +11140,17 @@
     hoDetailsOpen['ho-card'] = false;   // "Details" starts closed each time the card is opened
     renderSession();
     hpFootSync();
-    var target = open ? ($('ho-card') && $('ho-card').querySelector('.ho-card__title')) : (from === 'foot' ? $('ho-foot') : $('ho-show'));
-    if (open && target && target.scrollIntoView) target.scrollIntoView({ block: 'start' });
+    if (open) { hoLand($('ho-card')); return; }
+    var target = from === 'foot' ? $('ho-foot') : $('ho-show');
     if (target) target.focus({ preventScroll: true });
+  }
+  // a card that just opened, wherever it did (step Q4): its top at the top of the window, so it can be held up at once,
+  // and the focus on its title
+  function hoLand(card) {
+    var tl = card && card.querySelector('.ho-card__title');
+    if (!tl) return;
+    if (card.scrollIntoView) card.scrollIntoView({ block: 'start' });
+    tl.focus({ preventScroll: true });
   }
 
   // ---------------------------------------------------------------- one frame for the other ways to practice ("Trail", step R8)
@@ -12290,7 +12431,7 @@
     // back to where the card was: on the tree, the first skill of the review; on Practice, the problem picker
     var first = v && v.done ? v.done.refresh[0] || v.done.stillGotIt[0] : null, pt = $('pick-title');
     if (place === 'tree' && first) focusSkill(first);
-    else if (place === 'tree' && $('save-title')) { $('save-title').setAttribute('tabindex', '-1'); $('save-title').focus(); }
+    else if (place === 'tree') backSee();   // (step Q4: the card is over the map now)
     else if (pt) { pt.setAttribute('tabindex', '-1'); pt.focus(); }
   }
   // the answer box's phone keys, as in the check-up: the first keys, the rest behind "More keys"
@@ -12345,7 +12486,7 @@
   }
   function rvDrawQuestion(box, run, v) {
     var q = v.question, p = practice(q.id), story = q.story ? problemWords(p || q).story : null, data = glData(q.check, [q.skill]);
-    var head = h('h3', { class: 'rv-title', id: 'rv-title', tabindex: '-1', 'data-skill': q.skill, 'data-key': q.key, 'data-kind': q.redo ? 'redo' : 'question', text: t('rv-progress', { n: v.number, total: v.total }) });
+    var head = h('h3', { class: 'rv-title', id: 'rv-title', tabindex: '-1', 'data-skill': q.skill, 'data-key': q.key, 'data-kind': q.redo ? 'redo' : 'question', text: q.redo ? t('rv-redo-title') : t('rv-progress', { n: v.number, total: v.total }) });   // step Q4: the redo is counted apart, so the total never grows
     box.appendChild(head);
     if (q.redo) box.appendChild(h('p', { class: 'rv-redo', id: 'rv-redo', text: t('rv-redo-intro') }));
     // a story by its words (its equation is never on the page); a plain problem as the Practice tab writes it
@@ -12559,8 +12700,8 @@
   // teacher); given: session problems whose line 1 was done for her; keep: the lines typed on "One more on your own"
   // when it was stopped; note / verdict: the words by the Check button; learn: the worked example picked for the Learn step
   // rvQs: the review questions picked with the plan; rvDone: the results of a review that ended while the session was stopped
-  // teacher / saveShown: the closing screen's "Show your teacher" card is open / "Save my progress" was pressed
-  var SSN = { st: null, past: [], seed: 0, declined: false, opening: false, given: {}, keep: null, note: null, verdict: null, learn: null, rv: null, rvQs: null, rvDone: null, drawn: '', questDone: false, teacher: false, saveShown: false, photoHid: false, unread: 1, engine: null,
+  // teacher: the closing screen's "Show your teacher" card is open
+  var SSN = { st: null, past: [], seed: 0, declined: false, opening: false, given: {}, keep: null, note: null, verdict: null, learn: null, rv: null, rvQs: null, rvDone: null, drawn: '', questDone: false, teacher: false, photoHid: false, unread: 1, engine: null,
     pace: null, slips: {}, paceKeep: null, paceFind: {}, doneDay: null };
   function ssReady() { return !!(SS && SSC && progReady() && GM); }   // K16: game.js loaded; its screens may be off
   function ssView() { return SSN.st && SS ? SS.view(SSN.st) : null; }
@@ -12695,12 +12836,13 @@
     if (SSN.st) { ssGo(); return; }
     var tg = ssTarget();
     if (!tg) return;
+    backDone();   // "Welcome back" (step Q4) has done its work
     if (!SSN.seed) SSN.seed = Math.floor(Math.random() * 2147483646) + 1;   // once a visit: the problems differ from visit to visit
     SSN.rvQs = null; SSN.rvDone = null;
     var plan = SS.plan(ssGather(tg, true));
     if (!plan.ok) { SSN.rvQs = null; ssRender(); return; }
     SSN.st = SS.init(plan);
-    SSN.given = {}; SSN.keep = null; SSN.note = null; SSN.verdict = null; SSN.learn = null; SSN.rv = null; SSN.questDone = false; SSN.teacher = false; SSN.saveShown = false;
+    SSN.given = {}; SSN.keep = null; SSN.note = null; SSN.verdict = null; SSN.learn = null; SSN.rv = null; SSN.questDone = false; SSN.teacher = false;
     SSN.pace = null; SSN.slips = {}; SSN.paceKeep = null; SSN.paceFind = {};
     // the session is today's quest: a quest not begun yet names the session's skill
     questNow();
@@ -12892,7 +13034,7 @@
       // the session is today's quest: done when the session ends (or by the quest's old rule, whichever came first)
       var q = SS.questCounts(SSN.st), Q = gameQuest();
       if (!Q.done && q.finished && q.problems > 0) { Q.done = true; gameXp('quest'); tree.meta.quests = (tree.meta.quests || 0) + 1; SSN.questDone = true; }
-      SSN.teacher = false; SSN.saveShown = false; hoDetailsOpen['ho-card-ss'] = false;
+      SSN.teacher = false; hoDetailsOpen['ho-card-ss'] = false;
       A.all = true; A.focus = 'ss-close-title';
     } else if (e.type === 'closed') { A.closed = true; A.all = true; A.focus = 'ss-note'; }
   }
@@ -13394,7 +13536,7 @@
       iconAs('next', 'ss-btn__icon'), h('span', { text: t('ss-next') }))));
   }
   function ssStage(stage, v, on, redraw) {
-    var sig = !on ? '' : v.phase === 'done' ? 'done|' + lang + '|' + (SSN.teacher ? 1 : 0) + (SSN.saveShown ? 1 : 0) : v.step === 'review' ? 'review' : v.step === 'learn' ? 'learn|' + lang : '';
+    var sig = !on ? '' : v.phase === 'done' ? 'done|' + lang + '|' + (SSN.teacher ? 1 : 0) : v.step === 'review' ? 'review' : v.step === 'learn' ? 'learn|' + lang : '';
     if (sig === 'review') { if (SSN.drawn !== 'review') clear(stage); SSN.drawn = sig; stage.hidden = false; return; }   // the review draws itself in here
     if (sig === SSN.drawn && !redraw) { stage.hidden = !sig; return; }
     SSN.drawn = sig;
@@ -13516,22 +13658,18 @@
     var ssProg = bandOn() && ssTarget && !ssPipsIn ? ownPips(ssTarget, 'ss-close__pips') : null;
     if (ssProg) stage.appendChild(h('div', { class: 'ss-close__progress ss-close__progress--row', id: 'ss-close-progress' }, h('p', { class: 'ss-close__skill', text: skillName(ssTarget) }), ssProg));
     if (!bandOn()) ssLines();
-    // the save code is the only way to keep progress between visits (review 2-11). The owner's choice (December 2026,
-    // the feel review's open item 6): one outlined "Save my progress" here; pressing it shows the code in its place (the
-    // same code the tree tab's box shows, from saveCode, with the same Copy row) and one line on what to do with it.
-    // The box itself stays on the tree tab, under "Missions and tools". Nothing new is stored or sent.
+    // the save code is the only way to keep progress between visits (review 2-11). Step Q4: the code is here without a
+    // press (the same code the tree tab's box shows, from saveCode, with the same Copy row), with one line on what to do
+    // with it. It was behind an outlined "Save my progress" (the owner's choice of December 2026, not reversed: no button
+    // changed its look), and most students left without it. Nothing new is stored or sent.
     if (saveReady()) {
-      var codeBox = h('div', { class: 'ss-code', id: 'ss-code' });
-      // step R5: a card of its own, named for what is in it: "Save your progress" over the button, "Your save code" over the code
-      if (bandOn()) codeBox.appendChild(h('p', { class: 'eyebrow ss-code__title', text: t(SSN.saveShown ? 'save-title' : 'ss-save-title') }));
-      if (!SSN.saveShown) codeBox.appendChild(ssBtn('ss-save', 'btn--ghost', t('ss-save-btn'), ssSaveShow));
-      else {
-        var code = saveCode(), cnote = h('p', { class: 'field-note', id: 'ss-code-note', role: 'status' });
-        codeBox.appendChild(h('p', { class: 'ss-close__line', id: 'ss-code-line', tabindex: '-1', 'aria-describedby': 'ss-code-text', text: t('ss-close-code') }));
-        codeBox.appendChild(saveCodeRow(code, { code: 'ss-code-text', copy: 'ss-code-copy' }, function (ok) { cnote.textContent = t(ok ? 'save-copied' : 'save-copy-failed'); }));
-        codeBox.appendChild(cnote);
-      }
+      var codeBox = h('div', { class: 'ss-code', id: 'ss-code' }), code = saveCode(), cnote = h('p', { class: 'field-note', id: 'ss-code-note', role: 'status' });
+      if (bandOn()) codeBox.appendChild(h('p', { class: 'eyebrow ss-code__title', text: t('save-title') }));   // step R5: a card of its own, named for what is in it
+      codeBox.appendChild(h('p', { class: 'ss-close__line', id: 'ss-code-line', text: t('ss-close-code') }));
+      codeBox.appendChild(saveCodeRow(code, { code: 'ss-code-text', copy: 'ss-code-copy' }, function (ok) { cnote.textContent = t(ok ? 'save-copied' : 'save-copy-failed'); }));
+      codeBox.appendChild(cnote);
       stage.appendChild(codeBox);
+      if (tree.view === 'practice') saveSeen();   // the code was shown: leaving now loses nothing
     }
     var acts = h('div', { class: 'ss-acts' });
     // (step R5: the filled "Done for today" comes first, then the card for the teacher)
@@ -13544,19 +13682,11 @@
     // would leave the student guessing which one closes what (review 11-4)
     if (SSN.teacher) { var hc = teacherCard({ id: 'ho-card-ss' }); if (hc) stage.appendChild(hc); }
   }
-  // "Save my progress": the code shows in the button's place, and the focus moves to its line (the code is read with it)
-  function ssSaveShow() {
-    SSN.saveShown = true; saveSeen();   // trial step 4
-    ssRender();
-    var el = $('ss-code-line');
-    if (el) el.focus();
-  }
   function ssTeacherToggle(open) {
     SSN.teacher = open;
     hoDetailsOpen['ho-card-ss'] = false;   // "Details" starts closed each time the card is opened
     ssRender();
-    var tg = open ? $('ho-card-ss') && $('ho-card-ss').querySelector('.ho-card__title') : $('ss-teacher');
-    if (tg) tg.focus();
+    if (!open) { if ($('ss-teacher')) $('ss-teacher').focus(); } else hoLand($('ho-card-ss'));
   }
   // the world map's one start button, for a new student too (never beside an open check-up screen)
   function ssRenderTree() {
@@ -15770,6 +15900,7 @@
     if (was === 'tree' && name !== 'tree' && tree.x) tree.x.close({ quiet: true });
     raCancel();   // "Read aloud" stops when the tab switches
     glClose(false);   // a math word's open card closes too
+    if (name !== was) backDone();   // "Welcome back" is for the moment after the code (step Q4)
     if (name === 'practice' && was !== 'practice') saveLineSync();   // the save code's line follows the tree tab's changes (ideas step 7)
     tree.view = name;
     ['practice', 'tree'].forEach(function (v) {
@@ -15780,7 +15911,8 @@
     });
     document.querySelector('.page').classList.toggle('is-wide', name === 'tree');
     // back on Practice: a new history entry with no tree link (the tree keeps its view, and its entry, for the way back)
-    if (name === 'practice' && was === 'tree' && treeHash(window.location.hash)) {
+    // (or this is the entry of a card of a running check-up: Back goes to that card again, qhPop)
+    if (name === 'practice' && was === 'tree' && (treeHash(window.location.hash) || (qhRun() && qhEntry()))) {
       try { window.history.pushState(null, '', window.location.pathname + window.location.search); } catch (e) { /* the address keeps it */ }
     }
     if (focusTab) $('view-tab-' + name).focus();
@@ -15799,7 +15931,7 @@
       if (tree.x && tree.start) { var ask = tree.start; tree.start = null; tree.x.show(ask, { push: false }); }
       // the address shows the tree's view, so a link to it works; a new history entry, so Back returns to Practice
       var sh = tree.x ? tree.x.shown() : null;
-      if (sh && !noHistory && window.location.hash !== sh) { try { window.history.pushState(null, '', sh); } catch (e) { /* fine */ } }
+      if (sh && !noHistory && window.location.hash !== sh) { try { window.history.pushState(qhState(), '', sh); } catch (e) { /* fine */ } }
     }
   }
   // a tree link: #map, #branch-<region>, #skill-<id> (any other hash is left alone)
@@ -15837,6 +15969,7 @@
       var hd = tree.tutor && $('tree-tutor-title');
       if (hd) { hd.focus({ preventScroll: true }); hd.scrollIntoView({ block: 'start' }); }
     });
+    window.addEventListener('popstate', qhPop);   // Back inside the check-up (step Q4)
     // Back, Forward or a typed link: an entry with no tree link shows Practice (its work as it was); a tree link shows
     // the tree tab at that view (before the tree is drawn, the tab opens with it; on the tree tab, the tree hears it)
     window.addEventListener('hashchange', function () {
@@ -16011,6 +16144,7 @@
     renderTreeLegend();
     renderNameBar();   // naming the skills (Part B): the bar over the tree while picking
     renderGame();
+    backRender();   // "Welcome back" after a save code (step Q4)
     ssRenderTree();   // "Today's session": the one start button of the world map
     // a question in progress keeps its input as it is
     // (and a code being typed in the opening check-up's save box stays as it is)
@@ -18543,10 +18677,10 @@
     coreInit();   // K19: the calm first screen's frame (core mode only)
     initSpeak();   // "Read aloud": the device's voices are looked for now, and the buttons show when one can read the page
     initGloss();   // "math words you can tap": Escape and a tap outside close the open card
-    // trial step 4: the browser's own "Leave this page?" while a skill done this visit is in no save code the student
-    // saw or loaded (saveUnseen); a reload or a closed tab would lose it, since the page stores nothing
+    // trial step 4, step Q4: the browser's own "Leave this page?" while a reload or a closed tab would lose something
+    // (leaveLoses), since the page stores nothing
     window.addEventListener('beforeunload', function (e) {
-      if (!saveUnseen()) return;
+      if (!leaveLoses()) return;
       e.preventDefault();
       e.returnValue = '';
     });

@@ -1065,7 +1065,6 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 /* the quick check-up (step N): one card per screen, three labeled buttons with icons, at least 44 px tall */
 /* the opening check-up's save box (the owner's decision of December 20, 2026): under the first card, set apart by a dashed rule */
 .qc-open-load { border-top: 1px dashed var(--rule); padding-top: var(--space-3); }
-.qc-open-loaded { font-weight: 700; }
 /* while the opening check-up runs the tabs are away: it comes before any practice (no skip) */
 .page.is-opening #view-tabs { display: none; }
 .qc-choices, .qc-foot, .qc-done-acts, .qc-offer__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
@@ -1309,11 +1308,15 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .ho-details h4 { font-size: var(--t-xs); margin-bottom: 0; color: var(--ink-2); }
 .ho-details .ho-copy, .ho-details p { overflow-wrap: anywhere; }
 #ho-close { align-self: flex-start; }
-/* the card code under the closed card (ideas step 6): one quiet line, the code in the save code's letters. Each group of 4
+/* the card code, first on the closed card and in large type (ideas step 6; its place: step Q4), in the save code's letters. Each group of 4
    stays whole and a long code wraps after a dash (a <wbr> there), so a phone's page never scrolls sideways; the screen
    reader's spelled copy is not selectable, so a copied line is the label and the code. The save code's line under “You
    finished …!” (ideas step 7, .save-line) is drawn the same way */
 .ho-code { color: var(--ink-2); line-height: 1.35; }
+.ho-code__label { display: block; }
+.ho-code .ho-code__code { font-size: var(--t-lg); }
+.ho-card { scroll-margin-top: var(--space-3); }
+@media (max-width: 30rem) { .ho-code .ho-code__code { font-size: var(--t-md); letter-spacing: .05em; } }
 .ho-code__code, .cc-input, .save-line__code { font-family: var(--font-math); font-variant-numeric: tabular-nums slashed-zero; letter-spacing: .08em; }
 .ho-code__code, .save-line__code { font-weight: 700; color: var(--ink); }
 .ho-code__g, .save-line__g { white-space: nowrap; }
@@ -1396,6 +1399,16 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .pr-save { margin: .5rem 0; }
 .pr-save__sum { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--ink); }
 .pr-save .save-load { margin-top: .5rem; }
+/* "Welcome back" on Practice (step Q4): in the box's place, after a code typed there loads */
+.pr-back { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4) var(--space-5); border: 1px solid var(--edge); border-radius: var(--radius-lg); background: var(--sheet); box-shadow: var(--shadow-1); }
+.pr-back > * { margin: 0; }
+.pr-back__title { font-family: var(--font-heading); font-size: var(--t-lg); font-weight: 700; line-height: 1.2; }
+.pr-back .save-note { font-size: var(--t-sm); color: var(--ink-2); }
+.pr-back__chips { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); padding: 0; list-style: none; font-size: var(--t-xs); }
+.pr-back__chip { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 2rem; padding: var(--space-1) var(--space-3) var(--space-1) var(--space-2); border: 1px solid var(--edge); border-radius: var(--radius-pill); background: var(--sheet-2); font-weight: 700; line-height: 1.2; }
+.pr-back__icon { display: inline-grid; flex: none; color: var(--go-ink); }
+.pr-back__icon svg { width: 1rem; height: 1rem; }
+.pr-back__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 /* projector view of "Find the mistake" (build step 10): the round alone, in big text, for a class to read together */
 .is-projector .masthead, .is-projector #class-bar, .is-projector #view-tabs, .is-projector #ss-box, .is-projector #ss-opt,
 .is-projector #rv-slot-top, .is-projector #pick-title, .is-projector #topic-tabs, .is-projector #pick-fold, .is-projector #here,

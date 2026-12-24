@@ -5514,11 +5514,12 @@ async function reviewChecks(browser) {
     ok('review, memory: after a miss the answer is kept only as "Your answer", which is on screen now', mem.length === 1 && mem[0].typed === '' && mem[0].yours === miss2, JSON.stringify(mem));
     ok('review: the tree shows that skill as "ready for a refresh" (still done: done never goes back)', (await treeStatus(page, q2.skill)) === 'refresh');
     await page.screenshot({ path: path.join(SHOTS, 'review-worked.png'), fullPage: false });
-    // question 3 (now "of 4": the redo was added): can't be read twice, so it counts as not yet
+    // question 3: can't be read twice, so it counts as not yet
     await page.click('#rv-next');
     v = await rv(page);
     const q3 = v;
-    ok('review: question 3 of 4 (the redo is the fourth), on a third skill', v.title === 'Question 3 of 4' && v.kind === 'question' && new Set([q1.skill, q2.skill, v.skill]).size === 3 && DONE.includes(v.skill), JSON.stringify(v.title + ' ' + v.skill));
+    // (step Q4: the total never grows after a miss; it said "Question 3 of 4" and the redo "Question 4 of 4")
+    ok('review: still "Question 3 of 3" after a miss (the redo is counted apart), on a third skill', v.title === 'Question 3 of 3' && v.kind === 'question' && new Set([q1.skill, q2.skill, v.skill]).size === 3 && DONE.includes(v.skill), JSON.stringify(v.title + ' ' + v.skill));
     await answer(page, answerOf(q3.key));
     v = await rv(page);
     ok('review: question 3 right: "Still got it.", XP again; the last question is still to come ("Next question")', v.ok === 'true' && v.title.includes(STR.en['rv-right']) && (await hudXp(page)) === xp0 + 2 * RCFG.xp && v.buttons[0].words.includes('Next question'), JSON.stringify(v.title));
@@ -5528,7 +5529,7 @@ async function reviewChecks(browser) {
     await page.click('#rv-next');
     v = await rv(page);
     const q4 = v;
-    ok('review: the redo is the last question: "Question 4 of 4", another problem of the missed skill, "One more like the one from before. Give it a fresh try.", no worked lines', v.title === 'Question 4 of 4' && v.kind === 'redo' && v.skill === q2.skill && v.key !== q2.key &&
+    ok('review: the redo is the last question: "One more try on this skill" (no number), another problem of the missed skill, "One more like the one from before. Give it a fresh try.", no worked lines', v.title === STR.en['rv-redo-title'] && v.title === 'One more try on this skill' && v.kind === 'redo' && v.skill === q2.skill && v.key !== q2.key &&
       byId[v.key].skills[0] === q2.skill && v.redoIntro === STR.en['rv-redo-intro'] && v.worked.length === 0 && v.focus === 'rv-title' && v.buttons.filter((b) => b.id !== 'key').map((b) => b.id).join() === 'rv-keys-more,rv-check,rv-stop', JSON.stringify(v));
     await answer(page, UNREAD);
     v = await rv(page);

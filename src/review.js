@@ -279,15 +279,19 @@
   function init(questions, opts) {
     var R = rules(opts), qs = copy(questions || []).filter(function (q) { return q && q.skill && q.id; });
     return { phase: qs.length ? 'offer' : 'none', questions: qs, at: 0, tries: 0, results: [], redone: {}, last: null,
-      started: false, notToday: 0, reoffered: false, stopped: false, xp: 0,
+      started: false, total: 0, notToday: 0, reoffered: false, stopped: false, xp: 0,
       cfg: { xp: R.xp, redo: R.redo !== false, retries: R.retries } };
   }
   function ask(st) { var q = st.questions[st.at]; return { type: 'question', index: st.at, skill: q.skill, id: q.id, key: q.key, redo: !!q.redo }; }
+  // The counter's numbers are given once, at Start: each question its place, and the total. The total never changes after
+  // that: a redo is counted apart (it has no number), a swapped question keeps its place, and one left out leaves a gap.
   function step(state, ev) {
     var st = copy(state || init([])), fx = [], q = st.questions[st.at] || null;
     if (!ev || !ev.type) return { state: st, effects: fx };
     if (ev.type === 'start' && st.phase === 'offer') {
       st.phase = 'question'; st.started = true; st.at = 0; st.tries = 0;
+      st.total = st.questions.length;
+      st.questions.forEach(function (x, k) { x.number = k + 1; });
       fx.push(ask(st));
     } else if (ev.type === 'not-today' && st.phase === 'offer') {
       st.notToday++;
@@ -321,7 +325,7 @@
           // one redo, as the LAST question: another problem of the same skill, so the last try on it is a fresh one
           if (st.cfg.redo && q.alt && !st.redone[q.skill]) {
             var redo = copy(q.alt);
-            redo.redo = true; redo.alt = null;
+            redo.redo = true; redo.alt = null; redo.number = null;
             st.questions.push(redo);
             st.redone[q.skill] = true;
             added = true;
@@ -344,7 +348,7 @@
         if (i < from || w.key !== ev.key) continue;
         if (w.alt) {
           var sw = copy(w.alt);
-          sw.redo = !!w.redo; sw.laterDay = !!w.laterDay; sw.alt = null;
+          sw.redo = !!w.redo; sw.laterDay = !!w.laterDay; sw.alt = null; sw.number = w.number || null;
           st.questions[i] = sw;
           fx.push({ type: 'replaced', index: i, skill: w.skill, id: sw.id });
         } else {
@@ -382,10 +386,11 @@
   }
   function view(state) {
     var st = state || init([]), q = st.questions[st.at] || null, asking = st.phase === 'question' || st.phase === 'feedback';
-    var v = { phase: st.phase, offer: null, index: null, number: null, total: st.questions.length, question: null, feedback: null, done: null,
+    // number: the question's place, null on a redo ("One more try on this skill": it is counted apart)
+    var v = { phase: st.phase, offer: null, index: null, number: null, total: st.started ? st.total : st.questions.length, question: null, feedback: null, done: null,
       canStop: asking, xp: st.xp };
     if (st.phase === 'offer') v.offer = { count: st.questions.length, second: !!st.reoffered };
-    if (asking && q) { v.index = st.at; v.number = st.at + 1; v.question = showQ(q, st); }
+    if (asking && q) { v.index = st.at; v.number = q.redo ? null : q.number; v.question = showQ(q, st); }
     if (st.phase === 'feedback' && q && st.last) {
       v.feedback = { ok: st.last.ok, skill: q.skill, redo: !!q.redo, worked: st.last.ok ? null : copy(q.worked || []), practice: !st.last.ok,
         redoAdded: !!st.last.redoAdded, xp: st.last.xp, last: st.at >= st.questions.length - 1,
