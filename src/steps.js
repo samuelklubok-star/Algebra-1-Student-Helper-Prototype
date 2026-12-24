@@ -1737,14 +1737,21 @@
 
   // "Answer only" and answers tried without work (build step 2). The student's own lines of a check: not empty, not a
   // note about the step, not a copy of the problem. Plain data: { work: how many, line: the one line's index or -1 }.
+  // (An Evaluate problem is its expression with the letter in it: the engine reads it with the number put in, and that
+  // line is the first step, never a copy; "Subtract A from B" is a sentence, and writing B − (A) is its first step:
+  // step C1.)
+  function copyOf(P) {
+    var t = P && !P.subtractFrom && (P.evaluate ? P.evaluate.expression : P.normalized);
+    try { return t ? S.normalize(String(t)).replace(/\s+/g, '') : ''; } catch (e) { return ''; }
+  }
   function ownLines(r) {
     var out = { work: 0, line: -1 }, i, L, pn;
     if (!r || !r.ok || !(r.lines instanceof Array)) return out;
-    pn = r.problem && r.problem.normalized;
+    pn = copyOf(r.problem);
     for (i = 0; i < r.lines.length; i++) {
       L = r.lines[i];
       if (!L || L.status === 'empty' || !String(L.raw == null ? '' : L.raw).trim()) continue;
-      if (pn && L.normalized === pn) continue;
+      if (pn && String(L.normalized == null ? '' : L.normalized).replace(/\s+/g, '') === pn) continue;
       out.work++; out.line = i;
     }
     if (out.work !== 1) out.line = -1;
@@ -1765,12 +1772,80 @@
   }
   // a check whose only line is a flagged answer ("x = 7", "12"): the answer tried, as the engine read it, else null
   function guessTried(r, opts) {
-    var C = aoConfig(opts && opts.config), o = ownLines(r), L;
+    var C = aoConfig(opts && opts.config), o = ownLines(r);
     if (!r || !r.ok || r.state !== 'wrong' || !r.problem || C.kinds.indexOf(r.problem.kind) < 0) return null;
     if (o.work !== 1 || r.firstWrong !== o.line) return null;
-    L = r.lines[o.line];
+    return bareAnswer(r.lines[o.line]);
+  }
+  function bareAnswer(L) {
     var n = String(L.normalized == null ? '' : L.normalized).replace(/\s+/g, '');
     return /^(?:[a-z]=)?-?[0-9.\/]+$/.test(n) ? n : null;
+  }
+  // step C1: the same guess under a line that only says the problem again in other words ("3 + 2x = 11", then "x = 5")
+  function guessSaid(r, opts) {
+    if (guessTried(r, opts)) return true;
+    var C = aoConfig(opts && opts.config);
+    if (!r || !r.ok || r.state !== 'wrong' || !r.problem || C.kinds.indexOf(r.problem.kind) < 0 || !bareAnswer(r.lines[r.firstWrong])) return false;
+    var G = saidAgain(r.problem), prev = null, i;
+    for (i = 0; i < r.firstWrong; i++) {
+      var L = r.lines[i];
+      if (G.copied(L)) continue;
+      if (!G.again(L.normalized || L.raw, prev)) return false;
+      prev = String(L.normalized || L.raw);
+    }
+    return true;
+  }
+
+  // Step C1, item 1: does this finished work hold no step at all, only the problem or the answer said again? Asked after
+  // answers were tried with no work on the problem (the page), so that one line that says the problem in other words
+  // ("3 + 2x = 11" for 2x + 3 = 11) does not turn a guess into work. A step is a line the checker is sure is a move
+  // (moveTaken) and that is not the line before it, or the problem, said again: an equation with its pieces in another
+  // order (the terms, the sides, parentheses, "*"), an expression with the same pieces in the same order (putting the
+  // terms of an expression in another order is how like terms are grouped, so it can be a step). On a problem where it is
+  // sure of no move, not even in the problem's own worked solution, any line besides the answer that is not the problem
+  // or the answer said again is a step: nobody is asked for a step the
+  // checker could not see.
+  // saidAgain(P): copied(L), an empty line or the problem's own copy; again(line, prev), the problem or the line before
+  // said again; text(line), its pieces.
+  function saidAgain(P) {
+    var ord = P.kind === 'expr', written = P.subtractFrom ? '' : P.evaluate ? P.evaluate.expression : P.body || P.normalized;
+    var body = pieces(written, ord), whole = P.subtractFrom || P.evaluate ? body : pieces(P.normalized, ord), copy = copyOf(P);
+    var text = function (line) { return pieces(line, ord); };
+    return { text: text,
+      copied: function (L) { return !L || L.status === 'empty' || !String(L.raw == null ? '' : L.raw).trim() || !!(copy && String(L.normalized || '').replace(/\s+/g, '') === copy); },
+      again: function (line, prev) { var p = text(line); return p === body || p === whole || (prev != null && p === text(prev)); } };
+  }
+  function pieces(text, inOrder) {
+    var n = '';
+    try { n = S.normalize(String(text == null ? '' : text)); } catch (e) { n = String(text == null ? '' : text); }
+    n = n.replace(/[\s()*\u00B7]/g, '');
+    return inOrder ? n : n.replace(/>/g, '<').replace(/\u2265/g, '\u2264').split('').sort().join('');
+  }
+  function sureMove(P, prev, line) {
+    var m = null;
+    try { m = moveTaken(P, prev, line); } catch (e) { m = null; }
+    return !!(m && m.sure && m.moves.length);
+  }
+  function noStep(r, solution) {
+    if (!r || !r.ok || r.state !== 'complete' || !r.problem) return false;
+    var P = r.problem, G = saidAgain(P), list = [], i, prev = null, odd = 0;
+    for (i = 0; i < r.lines.length; i++) if (!G.copied(r.lines[i])) list.push(String(r.lines[i].normalized || r.lines[i].raw));
+    var answer = list.length ? G.text(list[list.length - 1]) : '';
+    // (the answer straight from the problem, or from the problem said again, is the answer alone, even where it is one move)
+    var said = true;
+    for (i = 0; i < list.length; i++) {
+      var last = i === list.length - 1, again = G.again(list[i], prev);
+      if (!again && !(last && said)) {
+        if (sureMove(P, prev, list[i])) return false;
+        if (!last && G.text(list[i]) !== answer) odd++;
+      }
+      if (!again) said = false;
+      prev = list[i];
+    }
+    if (!odd) return true;
+    var sol = solution instanceof Array ? solution : [];
+    for (i = 0; i < sol.length; i++) if (sureMove(P, i ? sol[i - 1] : null, sol[i])) return true;
+    return false;
   }
 
   // Step Q3 (student-persona-6): a number-only line that is two numbers, one added to or taken from the other, read as
@@ -1790,5 +1865,5 @@
   return { plan: plan, menu: menu, visual: visual, example: example, hasExample: hasExample, warmLeak: warmLeak, numberStep: numberStep,
     moveTaken: moveTaken, skillForMove: skillForMove, skillsUsed: skillsUsed, compareSkills: compareSkills,
     readProblem: readProblem, sameProblem: sameProblem, answerLike: answerLike, answerKind: answerKind, doneStep: doneStep, judgeAnswer: judgeAnswer,
-    ownLines: ownLines, answerOnly: answerOnly, guessTried: guessTried, answerOnlyConfig: aoConfig };
+    ownLines: ownLines, answerOnly: answerOnly, guessTried: guessTried, guessSaid: guessSaid, noStep: noStep, answerOnlyConfig: aoConfig };
 }));

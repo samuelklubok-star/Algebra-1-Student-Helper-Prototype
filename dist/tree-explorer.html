@@ -4521,10 +4521,16 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
     if (!(c.count > 0 && c.guess === c.count) || (R.guess && R.guess.firstTry === false)) return null;
     return { need: R.done.problems, window: R.done.problems + misses, misses: misses };
   }
-  // the first tries in the window: how many were right, and how many missed
+  // where the student stands: the last first tries, back to the one that would be a miss too many (or to the window's
+  // start): how many were right, and how many missed. need - right more right tries finish it, so the count on the page
+  // says what is left to do (a miss in a rule with no misses starts it again)
   function rowNow(W, r) {
-    var last = (r.firsts || []).slice(-W.window), right = last.filter(function (x) { return x.ok; }).length;
-    return { right: right, missed: last.length - right };
+    var list = r.firsts || [], out = { right: 0, missed: 0 };
+    for (var i = list.length - 1; i >= 0 && out.right + out.missed < W.window; i--) {
+      if (!list[i].ok && out.missed >= W.misses) break;
+      if (list[i].ok) out.right++; else out.missed++;
+    }
+    return out;
   }
   function rowMet(W, r) { var n = rowNow(W, r); return n.right >= W.need && n.missed <= W.misses; }
   // a skill with both kinds of problem and none that offers naming needs at least guess.worked solves a guess can't give
@@ -4579,9 +4585,9 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
     if (ok && rowMet(W, r)) r.row = true;
     return ok;
   }
-  // The miss rule as the page reads it, or null: need, n (right in the window; need once it was met), met, tries,
-  // total and left (the counting questions, and those not used yet this visit; seen: keys the page never serves again,
-  // like a question whose worked lines were shown), back (the missed questions that may be asked again now, oldest
+  // The miss rule as the page reads it, or null: need, n (rowNow's right; need once it was met), met, tries, total and
+  // left (the counting questions, and those not used yet this visit; seen: keys the page never serves again, like a
+  // question whose worked lines were shown), tried (the questions whose first try is in), back (the missed questions that may be asked again now, oldest
   // first), wait (with none yet: how many other problems until the next one, else null) and over (every question was
   // used, none can come back this visit).
   function guessable(cat, state, id, opts) {
@@ -4591,7 +4597,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
     var r = fill(copy(state.skills[id] || rec(init(), id))), firsts = r.firsts || [], C = comeBackRule(R);
     var used = function (k) { return !!seen[k] || has(r.clean, k) || has(r.helped, k) || firsts.some(function (x) { return x.key === k; }); };
     var left = c.problems.filter(function (k) { return !c.warm[k] && !used(k); });
-    var out = { need: W.need, n: r.row ? W.need : Math.min(W.need, rowNow(W, r).right), met: !!r.row, tries: firsts.length, total: c.count, left: left.length, back: [], wait: null, over: false };
+    var out = { need: W.need, n: r.row ? W.need : Math.min(W.need, rowNow(W, r).right), met: !!r.row, tries: firsts.length, total: c.count, left: left.length, tried: firsts.map(function (x) { return x.key; }), back: [], wait: null, over: false };
     if (left.length || r.done || r.row) return out;
     firsts.forEach(function (x, i) {
       if (x.ok || seen[x.key] || firsts.some(function (y, j) { return j !== i && y.key === x.key; }) || cameBack(r) >= C.most) return;
@@ -4762,6 +4768,10 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
       // "answer only" on any skill; nothing else in the record moves
       var wk = Object.keys(next.skills);
       for (i = 0; i < wk.length; i++) { var wr = next.skills[wk[i]]; if (wr && wr.answerOnly instanceof Array) wr.answerOnly = wr.answerOnly.filter(function (x) { return x !== evKey; }); }
+    } else if (ev.type === 'missed') {
+      // the first reason picked for a one-word classification did not fit (step C1, item 2; progress.guess.reason): the
+      // miss is kept for the miss rule and nothing else moves (no flagged line, no help, no try of its own)
+      for (i = 0; i < ids.length && !warm; i++) noteFirst(R, cat, next, ids[i], evKey, false, ev.back === true);
     } else if (ev.type === 'flagged') {
       for (i = 0; i < ids.length; i++) rec(next, ids[i]).flagged++;
       if (ev.guess === true && !warm) for (i = 0; i < ids.length; i++) noteFirst(R, cat, next, ids[i], evKey, false, ev.back === true);   // a first pick that missed (step C1, item 2)
@@ -4841,11 +4851,12 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
     var R = rules(opts), r = fill(copy(state.skills[id] || rec(init(), id))), c = cat.byId[id];
     if (!c) return null;
     var inSk = interpretSkill(R, id);   // a meaning-question skill (Part 4, item 14): first-try-right solves with the student's words
-    var W = rowRule(R, cat, id);   // the miss rule (step C1, item 2): `clean` is how many of the last first tries were right
+    var W = rowRule(R, cat, id);   // the miss rule (step C1, item 2)
     return { id: id, status: status(cat, state, id, today, opts), clean: W ? (r.row ? W.need : Math.min(W.need, rowNow(W, r).right)) : r.clean.length, need: W ? W.need : inSk ? R.interpret.firstTryRight : R.done.problems, explained: r.explained,
-      // row: the skill has the miss rule (its count is a run of first tries); solves: every solve that counted this visit;
+      // row: the skill has the miss rule (`clean` is where its first tries stand, rowNow; window: how many of the last
+      // ones count, 0 with no rule); solves: every solve that counted this visit;
       // worked / needWorked: of a skill with both kinds of problem, the solves a guess can't give
-      row: !!W, solves: r.clean.length, worked: workedCount(r), needWorked: workedNeed(R, cat, id),
+      row: !!W, window: W ? W.window : 0, solves: r.clean.length, worked: workedCount(r), needWorked: workedNeed(R, cat, id),
       interpret: inSk, needExplanation: needsExplaining(R, cat, id), missing: missing(cat, state, id), unlocked: r.unlocked, unlockedBy: r.unlockedBy || null, source: r.source, doneOn: r.doneOn,
       helped: withHelp(r).length, answerOnly: onlyAnswers(r).length, flagged: r.flagged, help: copy(r.help), problems: c.problems.slice(), canFinish: c.canFinish,
       // mastery within a visit (item 4a): the varied and spaced solves against their need, the problems tried and the

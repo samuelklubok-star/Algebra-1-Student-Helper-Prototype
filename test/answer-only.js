@@ -20,6 +20,11 @@ ok(NX.answerOnly(c(['x = 8']), SOL) === true, 'the answer alone on a three-line 
 ok(NX.answerOnly(c(['x = 8 is the answer']), SOL) === true, 'with words after it too (build step 1 reads it)');
 ok(NX.answerOnly(c(['2x = 16', 'x = 8']), SOL) === false, 'one step and the answer is work');
 ok(NX.answerOnly(c(['5x − 7 = 3x + 9', 'x = 8']), SOL) === true, 'a copy of the problem is not work');
+// an Evaluate problem: the number put in for the letter is work, however it is spaced; the expression copied is not (C1)
+const EV = 'Evaluate 4x + 8 for x = 5', EVS = ['4(5) + 8', '20 + 8', '28'];
+ok(NX.answerOnly(c(['4 (5) + 8', '28'], EV), EVS) === false && NX.answerOnly(c(['4(5) + 8', '28'], EV), EVS) === false && NX.answerOnly(c(['28'], EV), EVS) === true, 'Evaluate: putting the number in is a step');
+ok(NX.answerOnly(c(['(5x² + 6x) − (2x² + 5x − 3)', '3x² + x + 3'], 'Subtract 2x² + 5x − 3 from 5x² + 6x'), ['5x² + 6x − (2x² + 5x − 3)', '3x² + x + 3']) === false, 'Subtract A from B: writing B − (A) is a step');
+ok(NX.answerOnly(c(['5x − 7=3x+9', 'x = 8']), SOL) === true, 'a copy of the problem with other spacing is not work either');
 ok(NX.answerOnly(c(['add 7 to both sides', 'x = 8']), SOL) === true, 'a note about the step is not work');
 ok(NX.answerOnly(c(['x = 8']), ['x = 8']) === false, 'a problem whose worked solution is one line is never answer only');
 ok(NX.answerOnly(c(['x = 8']), null) === false, 'no worked solution: never answer only');
@@ -53,6 +58,53 @@ D.problems.forEach((p) => {
     if (want) alone++; else never++;
   }
 });
+
+// ---- 2b. step C1, item 1: answers tried with no work, then a line that only says the problem again, then the answer
+// (the open path of the brief). answerOnly() calls that work, because it is two lines; noStep() says there is no step.
+{
+  const E = '2x + 3 = 11', ES = ['2x = 8', 'x = 4'];
+  const none = (lines, why, text, sol) => { const r = c(lines, text || E); ok(r.state === 'complete' && NX.noStep(r, sol || ES) === true, `no step: ${JSON.stringify(lines)} (${why})`); };
+  const step = (lines, why, text, sol) => { const r = c(lines, text || E); ok(r.state === 'complete' && NX.noStep(r, sol || ES) === false, `a step: ${JSON.stringify(lines)} (${why})`); };
+  ok(NX.answerOnly(c(['3 + 2x = 11', 'x = 4'], E), ES) === false, 'a line that says the problem in other words is not "answer only" by itself');
+  none(['x = 4'], 'the answer alone');
+  none(['2x + 3 = 11', 'x = 4'], 'a copy of the problem');
+  none(['3 + 2x = 11', 'x = 4'], 'the terms in another order');
+  none(['11 = 2x + 3', 'x = 4'], 'the sides swapped');
+  none(['(2x + 3) = 11', 'x = 4'], 'parentheses added');
+  none(['2*x + 3 = 11', 'x = 4'], 'a times sign written');
+  none(['2x + 3 = 11', '3 + 2x = 11', '11 = 3 + 2x', 'x = 4'], 'three ways of saying it');
+  none(['x + x + 3 = 11', 'x = 4'], 'a term written as a sum');
+  none(['2x + 3 = 5 + 6', 'x = 4'], 'a number written as a sum');
+  none(['4 = x', 'x = 4'], 'the answer said twice, sides swapped');
+  none(['x = 4', 'x = 4'], 'the answer twice');
+  step(['2x = 8', 'x = 4'], 'one step');
+  step(['2x + 3 - 3 = 11 - 3', 'x = 4'], 'the same number taken from both sides, written out');
+  step(['3 + 2x = 11', '2x = 8', 'x = 4'], 'said again, then a step');
+  step(['3x + 5x = 16', 'x = 2'], 'a term moved', '3x + 5x + 4 = 20', ['8x + 4 = 20', '8x = 16', 'x = 2']);
+  step(['8x + 4 = 20', 'x = 2'], 'like terms combined', '3x + 5x + 4 = 20', ['8x + 4 = 20', '8x = 16', 'x = 2']);
+  none(['(2 + 3 · 4)', '14'], 'parentheses added to an expression', 'Simplify 2 + 3 · 4', ['2 + 12', '14']);
+  none(['3 > x + 1', 'x < 2'], 'an inequality with its sides swapped', 'Solve x + 1 < 3', ['x + 1 - 1 < 3 - 1', 'x < 2']);
+  step(['3x − x + 5 + 2', '2x + 7'], 'the like terms of an expression put together', 'Simplify 3x + 5 − x + 2', ['3x − x + 5 + 2', '2x + 7']);
+  step(['4(5) + 8', '28'], 'the number put in for the letter', 'Evaluate 4x + 8 for x = 5', ['4(5) + 8', '20 + 8', '28']);
+  step(['2 + 12', '14'], 'one part worked out: the checker is sure of no move on this problem, so any new line is a step', 'Simplify 2 + 3 · 4', ['2 + 12', '14']);
+  ok(NX.noStep(c(['x = 7'], E), ES) === false && NX.noStep(null, ES) === false, 'work that is not finished is not asked');
+  // a guess under a line that only says the problem again is a guess too; one under a step is a slip
+  const said = (lines, text) => NX.guessSaid(c(lines, text || E));
+  ok(said(['x = 5']) && said(['2x + 3 = 11', 'x = 5']) && said(['3 + 2x = 11', 'x = 5']) && said(['3 + 2x = 11', '11 = 3 + 2x', 'x = 5']), 'guessSaid: the answer tried alone, or under the problem said again');
+  ok(!said(['2x = 8', 'x = 5']) && !said(['3 + 2x = 11', '2x = 8', 'x = 5']) && !said(['2x = 14']) && !said(['3 + 2x = 11', '2x = 14']) && !said(['x = 4']) && !said(['3 + 2x = 11', 'x = 4']), 'guessSaid: not under a step, not a line that is no answer, not the right answer');
+  // the fairness rule on the whole bank: a problem's own worked solution always holds a step
+  let sols = 0;
+  D.problems.forEach((p) => {
+    if (p.story || !p.solution || p.solution.length < C.minSolutionLines) return;
+    const r = S.check(p.target || p.text, p.solution);
+    if (!r.ok || r.state !== 'complete' || !C.kinds.includes(r.problem.kind)) return;
+    sols++;
+    ok(NX.noStep(r, p.solution) === false, p.id + ': its worked solution holds a step');
+    const last = S.check(p.target || p.text, [p.solution[p.solution.length - 1]]);
+    if (last.ok && last.state === 'complete') ok(NX.noStep(last, p.solution) === true, p.id + ': its last line alone holds none');
+  });
+  ok(sols > 200, 'worked solutions looked at: ' + sols);
+}
 
 // ---- 3. the record. Changed on purpose (step C1, item 1): this section said an answer-only solve counts toward done like
 // any other (the choice of December 2026). It is practice now, and the same problem checked again with a step counts. The

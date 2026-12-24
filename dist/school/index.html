@@ -22019,8 +22019,12 @@ StepCheckBoot.add("progress.js", (function () {
     return { need: R.done.problems, window: R.done.problems + misses, misses: misses };
   }
   function rowNow(W, r) {
-    var last = (r.firsts || []).slice(-W.window), right = last.filter(function (x) { return x.ok; }).length;
-    return { right: right, missed: last.length - right };
+    var list = r.firsts || [], out = { right: 0, missed: 0 };
+    for (var i = list.length - 1; i >= 0 && out.right + out.missed < W.window; i--) {
+      if (!list[i].ok && out.missed >= W.misses) break;
+      if (list[i].ok) out.right++; else out.missed++;
+    }
+    return out;
   }
   function rowMet(W, r) { var n = rowNow(W, r); return n.right >= W.need && n.missed <= W.misses; }
   function workedNeed(R, cat, id) {
@@ -22072,7 +22076,7 @@ StepCheckBoot.add("progress.js", (function () {
     var r = fill(copy(state.skills[id] || rec(init(), id))), firsts = r.firsts || [], C = comeBackRule(R);
     var used = function (k) { return !!seen[k] || has(r.clean, k) || has(r.helped, k) || firsts.some(function (x) { return x.key === k; }); };
     var left = c.problems.filter(function (k) { return !c.warm[k] && !used(k); });
-    var out = { need: W.need, n: r.row ? W.need : Math.min(W.need, rowNow(W, r).right), met: !!r.row, tries: firsts.length, total: c.count, left: left.length, back: [], wait: null, over: false };
+    var out = { need: W.need, n: r.row ? W.need : Math.min(W.need, rowNow(W, r).right), met: !!r.row, tries: firsts.length, total: c.count, left: left.length, tried: firsts.map(function (x) { return x.key; }), back: [], wait: null, over: false };
     if (left.length || r.done || r.row) return out;
     firsts.forEach(function (x, i) {
       if (x.ok || seen[x.key] || firsts.some(function (y, j) { return j !== i && y.key === x.key; }) || cameBack(r) >= C.most) return;
@@ -22202,6 +22206,8 @@ StepCheckBoot.add("progress.js", (function () {
     } else if (ev.type === 'work-shown' && evKey) {
       var wk = Object.keys(next.skills);
       for (i = 0; i < wk.length; i++) { var wr = next.skills[wk[i]]; if (wr && wr.answerOnly instanceof Array) wr.answerOnly = wr.answerOnly.filter(function (x) { return x !== evKey; }); }
+    } else if (ev.type === 'missed') {
+      for (i = 0; i < ids.length && !warm; i++) noteFirst(R, cat, next, ids[i], evKey, false, ev.back === true);
     } else if (ev.type === 'flagged') {
       for (i = 0; i < ids.length; i++) rec(next, ids[i]).flagged++;
       if (ev.guess === true && !warm) for (i = 0; i < ids.length; i++) noteFirst(R, cat, next, ids[i], evKey, false, ev.back === true);
@@ -22268,7 +22274,7 @@ StepCheckBoot.add("progress.js", (function () {
     var inSk = interpretSkill(R, id);
     var W = rowRule(R, cat, id);
     return { id: id, status: status(cat, state, id, today, opts), clean: W ? (r.row ? W.need : Math.min(W.need, rowNow(W, r).right)) : r.clean.length, need: W ? W.need : inSk ? R.interpret.firstTryRight : R.done.problems, explained: r.explained,
-      row: !!W, solves: r.clean.length, worked: workedCount(r), needWorked: workedNeed(R, cat, id),
+      row: !!W, window: W ? W.window : 0, solves: r.clean.length, worked: workedCount(r), needWorked: workedNeed(R, cat, id),
       interpret: inSk, needExplanation: needsExplaining(R, cat, id), missing: missing(cat, state, id), unlocked: r.unlocked, unlockedBy: r.unlockedBy || null, source: r.source, doneOn: r.doneOn,
       helped: withHelp(r).length, answerOnly: onlyAnswers(r).length, flagged: r.flagged, help: copy(r.help), problems: c.problems.slice(), canFinish: c.canFinish,
       varied: r.varied, spaced: r.spaced, needVaried: inSk ? 0 : needOf(R.done.varied), needSpaced: inSk ? 0 : needOf(R.done.spaced), attempts: r.attempts.length, fulls: r.fulls.length, stuck: r.stuck === true,
@@ -27989,14 +27995,18 @@ StepCheckBoot.add("steps.js", (function () {
     } catch (e) { return false; }
   }
 
+  function copyOf(P) {
+    var t = P && !P.subtractFrom && (P.evaluate ? P.evaluate.expression : P.normalized);
+    try { return t ? S.normalize(String(t)).replace(/\s+/g, '') : ''; } catch (e) { return ''; }
+  }
   function ownLines(r) {
     var out = { work: 0, line: -1 }, i, L, pn;
     if (!r || !r.ok || !(r.lines instanceof Array)) return out;
-    pn = r.problem && r.problem.normalized;
+    pn = copyOf(r.problem);
     for (i = 0; i < r.lines.length; i++) {
       L = r.lines[i];
       if (!L || L.status === 'empty' || !String(L.raw == null ? '' : L.raw).trim()) continue;
-      if (pn && L.normalized === pn) continue;
+      if (pn && String(L.normalized == null ? '' : L.normalized).replace(/\s+/g, '') === pn) continue;
       out.work++; out.line = i;
     }
     if (out.work !== 1) out.line = -1;
@@ -28014,12 +28024,67 @@ StepCheckBoot.add("steps.js", (function () {
     return ownLines(r).work === 1;
   }
   function guessTried(r, opts) {
-    var C = aoConfig(opts && opts.config), o = ownLines(r), L;
+    var C = aoConfig(opts && opts.config), o = ownLines(r);
     if (!r || !r.ok || r.state !== 'wrong' || !r.problem || C.kinds.indexOf(r.problem.kind) < 0) return null;
     if (o.work !== 1 || r.firstWrong !== o.line) return null;
-    L = r.lines[o.line];
+    return bareAnswer(r.lines[o.line]);
+  }
+  function bareAnswer(L) {
     var n = String(L.normalized == null ? '' : L.normalized).replace(/\s+/g, '');
     return /^(?:[a-z]=)?-?[0-9.\/]+$/.test(n) ? n : null;
+  }
+  function guessSaid(r, opts) {
+    if (guessTried(r, opts)) return true;
+    var C = aoConfig(opts && opts.config);
+    if (!r || !r.ok || r.state !== 'wrong' || !r.problem || C.kinds.indexOf(r.problem.kind) < 0 || !bareAnswer(r.lines[r.firstWrong])) return false;
+    var G = saidAgain(r.problem), prev = null, i;
+    for (i = 0; i < r.firstWrong; i++) {
+      var L = r.lines[i];
+      if (G.copied(L)) continue;
+      if (!G.again(L.normalized || L.raw, prev)) return false;
+      prev = String(L.normalized || L.raw);
+    }
+    return true;
+  }
+
+  function saidAgain(P) {
+    var ord = P.kind === 'expr', written = P.subtractFrom ? '' : P.evaluate ? P.evaluate.expression : P.body || P.normalized;
+    var body = pieces(written, ord), whole = P.subtractFrom || P.evaluate ? body : pieces(P.normalized, ord), copy = copyOf(P);
+    var text = function (line) { return pieces(line, ord); };
+    return { text: text,
+      copied: function (L) { return !L || L.status === 'empty' || !String(L.raw == null ? '' : L.raw).trim() || !!(copy && String(L.normalized || '').replace(/\s+/g, '') === copy); },
+      again: function (line, prev) { var p = text(line); return p === body || p === whole || (prev != null && p === text(prev)); } };
+  }
+  function pieces(text, inOrder) {
+    var n = '';
+    try { n = S.normalize(String(text == null ? '' : text)); } catch (e) { n = String(text == null ? '' : text); }
+    n = n.replace(/[\s()*\u00B7]/g, '');
+    return inOrder ? n : n.replace(/>/g, '<').replace(/\u2265/g, '\u2264').split('').sort().join('');
+  }
+  function sureMove(P, prev, line) {
+    var m = null;
+    try { m = moveTaken(P, prev, line); } catch (e) { m = null; }
+    return !!(m && m.sure && m.moves.length);
+  }
+  function noStep(r, solution) {
+    if (!r || !r.ok || r.state !== 'complete' || !r.problem) return false;
+    var P = r.problem, G = saidAgain(P), list = [], i, prev = null, odd = 0;
+    for (i = 0; i < r.lines.length; i++) if (!G.copied(r.lines[i])) list.push(String(r.lines[i].normalized || r.lines[i].raw));
+    var answer = list.length ? G.text(list[list.length - 1]) : '';
+    var said = true;
+    for (i = 0; i < list.length; i++) {
+      var last = i === list.length - 1, again = G.again(list[i], prev);
+      if (!again && !(last && said)) {
+        if (sureMove(P, prev, list[i])) return false;
+        if (!last && G.text(list[i]) !== answer) odd++;
+      }
+      if (!again) said = false;
+      prev = list[i];
+    }
+    if (!odd) return true;
+    var sol = solution instanceof Array ? solution : [];
+    for (i = 0; i < sol.length; i++) if (sureMove(P, i ? sol[i - 1] : null, sol[i])) return true;
+    return false;
   }
 
   function numberStep(text) {
@@ -28035,7 +28100,7 @@ StepCheckBoot.add("steps.js", (function () {
   return { plan: plan, menu: menu, visual: visual, example: example, hasExample: hasExample, warmLeak: warmLeak, numberStep: numberStep,
     moveTaken: moveTaken, skillForMove: skillForMove, skillsUsed: skillsUsed, compareSkills: compareSkills,
     readProblem: readProblem, sameProblem: sameProblem, answerLike: answerLike, answerKind: answerKind, doneStep: doneStep, judgeAnswer: judgeAnswer,
-    ownLines: ownLines, answerOnly: answerOnly, guessTried: guessTried, answerOnlyConfig: aoConfig };
+    ownLines: ownLines, answerOnly: answerOnly, guessTried: guessTried, guessSaid: guessSaid, noStep: noStep, answerOnlyConfig: aoConfig };
 }));
 
 }));

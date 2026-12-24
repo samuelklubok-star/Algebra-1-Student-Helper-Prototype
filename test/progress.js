@@ -1322,7 +1322,27 @@ ok(Object.keys(sx).sort().join() === 'lastMove,lastPrev,recent,skills' && Object
   ok(st(run(IQ, '10101011'), IQ) !== 'done' && vw(run(IQ, '10101011'), IQ).clean === 4, 'five right with a third miss between: the first one is out of the last seven, 4 of 5');
   ok(st(run(IQ, '101010111'), IQ) === 'done', 'and the next right one finishes it');
   ok(st(run(IQ, '0000'), IQ) === 'working' && vw(run(IQ, '0000'), IQ).helped === 0 && vw(run(IQ, '0000'), IQ).clean === 0, 'misses alone: working on it, no help counted');
-  ok(st(run(WQ, '11'), WQ) !== 'done' && st(run(WQ, '1101'), WQ) !== 'done' && vw(run(WQ, '1101'), WQ).clean === 2 && st(run(WQ, '11011'), WQ) !== 'done', 'one word: three first tries in a row; a miss starts the row again');
+  ok(st(run(WQ, '11'), WQ) !== 'done' && st(run(WQ, '1101'), WQ) !== 'done' && vw(run(WQ, '110'), WQ).clean === 0 && vw(run(WQ, '1101'), WQ).clean === 1 && st(run(WQ, '11011'), WQ) !== 'done', 'one word: three first tries in a row; a miss starts the row again');
+  // the count a student reads says what is left: after any row of first tries, need - count more right ones finish the
+  // skill, and one fewer does not
+  [[IQ, 7], [WQ, 5]].forEach(([id, n]) => {
+    let off = null;
+    for (let m = 0; m < 2 ** n && !off; m++) {
+      const marks = m.toString(2).padStart(n, '0'), at = vw(run(id, marks), id);
+      if (P.guessable(cat, run(id, marks), id).met) continue;
+      const left = at.need - at.clean, more = (k) => P.guessable(cat, run(id, marks + '1'.repeat(k)), id).met;
+      if (left < 1 || !more(left) || more(left - 1)) off = marks + ': ' + at.clean + ' of ' + at.need;
+    }
+    ok(!off, `${id}: "n of need" always says how many more right first tries finish it (${off || 'all rows of ' + n})`);
+    ok(vw(run(id, '1'), id).window === (id === IQ ? 7 : 3) && vw(P.init(), A).window === 0, `${id}: how many of the last first tries count is there for the page's words`);
+  });
+  {
+    // the first reason picked did not fit (one word): the miss is kept, and nothing else moves
+    const before = go(P.init(), { type: 'attempt', key: 'r1', skills: [WQ] }), after = go(before, { type: 'missed', key: 'r1', skills: [WQ] });
+    ok(P.guessable(cat, after, WQ).tries === 1 && vw(after, WQ).flagged === 0 && vw(after, WQ).helped === 0 && vw(after, WQ).attempts === vw(before, WQ).attempts && st(after, WQ) === st(before, WQ), 'a reason that does not fit first is kept as a miss, never as a flagged line or help');
+    ok(vw(go(after, { type: 'solved', key: 'r1', skills: [WQ], help: [], guess: { firstTry: false } }), WQ).clean === 0 && P.guessable(cat, go(after, { type: 'solved', key: 'r1', skills: [WQ], help: [], guess: { firstTry: false } }), WQ).tries === 1, 'and the reason found after it counts for nothing more');
+    ok(JSON.stringify(P.guessable(cat, after, WQ).tried) === '["r1"]' && vw(go(P.init(), { type: 'missed', key: 'r1', skills: [A] }), A).attempts === 0, 'the page can see which questions were tried; a skill with no miss rule keeps nothing');
+  }
   {
     const d = run(WQ, '110111');
     ok(P.guessable(cat, d, WQ).met === true && vw(d, WQ).clean === 3, 'three in a row after a miss: met');
