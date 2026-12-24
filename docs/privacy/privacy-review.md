@@ -1008,6 +1008,16 @@ it gives or takes no XP. The class totals have the same five fields.
 
 **What it shows the teacher:** nothing new. The teacher's card and the tutor view say the same whether the box was opened or not.
 
+## The picker folded to one line, and Regents practice's row and sheet (step Q12, December 2026)
+
+While a way to practice is open, the topics fold to one line, "Pick something else". In a Regents set the credit, "Next
+question" and the formula sheet stand under the work.
+
+**What stays in memory, for the visit only:** whether the two folds are open, which way or round folded them last, and
+whether the formula sheet is open in this set. None of it holds an answer or what the student typed.
+
+**What is sent or stored:** nothing. The class totals, the save code and the teacher's card are as before.
+
 ## Risks and what was done about them
 
 | Risk | What the prototype does | What is left |

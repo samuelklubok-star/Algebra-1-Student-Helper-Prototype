@@ -2906,6 +2906,20 @@ a { color: var(--go-ink); }
 .page--app #pick-panel .pick-fold[open] > summary { margin-bottom: var(--space-3); }
 .page--app #pick-panel .pick-fold__note { display: none; }
 .page--app #pick-panel .problems { grid-template-columns: minmax(0, 1fr); }
+/* step Q12: while a way to practice is on, the picker is one quiet line, "Pick something else", with no card of its own:
+   over the way's card, on the words' own edge; on a wide page at the top of the right column. Open, the picker's card is
+   back around it and the line is where it was. */
+.page--app #pick-panel[data-wide] .pick-fold > summary { min-height: 44px; padding: 0; border: 0; border-radius: var(--radius); background: none; }
+.page--app #pick-panel[data-wide] .pick-fold > summary:hover { background: none; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .25em; }
+.page--app #pick-panel[data-wide] .pick-fold[open] > summary { margin-bottom: var(--space-1); }
+.page--app #pick-panel[data-wide] { padding-block: 0 var(--space-3); }
+.page--app #pick-panel[data-wide]:has(> #pick-fold:not([open])) { padding-bottom: 0; border-color: transparent; background: none; box-shadow: none; }
+@media (max-width: 39.99rem) { .page--app #pick-panel[data-wide] { margin-inline: -16px; padding-inline: var(--space-4); border-inline: 0; border-radius: 0; box-shadow: none; } }
+#view-practice > #pick-panel[data-wide] { margin-bottom: calc(-1 * var(--gap-2)); }
+@container app (min-width: 40rem) and (max-width: 61.99rem) { #view-practice > #pick-panel[data-wide]:has(> #pick-fold[open]) { margin-bottom: 0; } }   /* (two cards with round corners: the usual gap between them) */
+@container app (min-width: 62rem) { #view-practice > #pick-panel[data-wide] { margin-bottom: var(--gap-2); padding-top: var(--space-1); } }   /* (level with the card's own label) */
+/* (room under a short card, so it can start at the top of the window: src/app.js wayLand) */
+.page--app #view-practice[data-way]:not([hidden]) { min-height: max(100vh, var(--side-min, 0px)); }
 #view-practice > #here:not([hidden]):has(+ #pick-panel:not([data-wide]):not([hidden])) { margin-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-bottom-color: var(--rule); box-shadow: none; }
 #view-practice > #here:not([hidden]) + #pick-panel:not([data-wide]) { margin-top: 0; border-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
 #view-practice > #here:not([hidden]):has(+ #pick-panel:not([data-wide]):not([hidden])) { margin-bottom: calc(-1 * var(--gap-2)); }   /* (one column: the column's gap is taken back, so the two touch) */
@@ -2926,6 +2940,8 @@ a { color: var(--go-ink); }
 #work > .sheet-tools { --box-in: calc(var(--space-3) + 2px); }
 #work > .speak-area:has(button) { --box-in: calc(var(--space-2) + 2px); }
 #work > :is(.sample-undo, .boss-banner, .rg-tasks, .example-note, .which-pick, .ask, .sheet-tools, .gd, .explore-offer, .explore, .ss-sure, .check-row, .next-offer, .help-panel):not([hidden]) { margin-top: var(--space-3); }
+#work > .rg-after:not([hidden]) { margin-top: var(--space-4); }
+#work > .rg-tasks:not([hidden]) ~ .speak-area { margin-top: var(--space-2); }   /* (the last task's words and the line about reading aloud touched) */
 #work > .help-panel:empty { display: none; }
 #work > .help-panel { margin-inline: 0; padding: var(--space-4) var(--space-5) 0 var(--text-edge); border-top: 2px solid var(--rule); display: flex; flex-direction: column; gap: var(--space-4); }
 #work > .help-panel > .next { border-top: 0; padding-top: 0; margin-top: 0; }
@@ -3005,7 +3021,7 @@ a { color: var(--go-ink); }
 
 /* ---- the coach's card (#feedback): amber for a line to look at again, plain for any other note */
 #feedback { gap: var(--space-3); margin: var(--space-4) var(--space-5) 0; padding: 0; }
-#work > #feedback:has(#feedback-body:empty):not(:has(.rg-after:not([hidden]), .tree-strip:not(:empty))) { display: none; }
+#work > #feedback:has(#feedback-body:empty):not(:has(.tree-strip:not(:empty))) { display: none; }
 #work:is(.note-side, .note-under) > #feedback { padding: var(--space-3) var(--space-4) var(--space-4); background: var(--sheet); border: 1px solid var(--edge); border-radius: var(--radius-lg); }
 #work:is(.note-side, .note-under) > #feedback:has(.verdict--wrong) { background: var(--warn-soft); border: 2px solid var(--mark); }
 .page--app .verdict--wrong h3 { color: var(--warn); font-size: var(--t-lg); }
@@ -3126,11 +3142,12 @@ a { color: var(--go-ink); }
 @media (min-width: 40rem) and (min-height: 30rem) {
   .page--app #work.is-solved:not(.is-warm):not(.is-asking) #feedback-body:has(> .skill-block) > .band-next { position: sticky; bottom: 0; z-index: 6; margin-top: 0; padding-block: var(--space-3); background: var(--sheet); border-top: 1px solid var(--pin-edge, transparent); }
 }
-/* (a Regents question: the same for its "Next question", under what the work earns) */
+/* (a Regents question: the same for its "Next question", under what the work earns, once that is every credit; before that
+   it is outlined and stands beside "Stop for now", as on every question: step Q12) */
 @media (max-width: 39.99rem) and (min-height: 30rem) {
-  .page--app #work.is-solved:not(.is-warm) #feedback-body > .rg-way, .page--app #work.is-solved:not(.is-warm) #feedback-body > .rg-way > .mode__acts { display: contents; }
+  .page--app #work.is-solved:not(.is-warm) #feedback-body > .rg-way:has(#rg-next.btn--primary), .page--app #work.is-solved:not(.is-warm) #feedback-body > .rg-way:has(#rg-next.btn--primary) > .mode__acts { display: contents; }
   .page--app #work.is-solved:not(.is-warm) #feedback-body > .rg-way > .rg-credit:empty { display: none; }
-  .page--app #work.is-solved:not(.is-warm) #feedback-body > .rg-way #rg-next { position: sticky; bottom: var(--space-3); z-index: 6; min-height: 3.25rem; margin: 0; width: 100%; justify-content: center; box-shadow: 0 3px 0 var(--go-edge), 0 0 0 6px var(--sheet); }
+  .page--app #work.is-solved:not(.is-warm) #feedback-body > .rg-way #rg-next.btn--primary { position: sticky; bottom: var(--space-3); z-index: 6; min-height: 3.25rem; margin: 0; width: 100%; justify-content: center; box-shadow: 0 3px 0 var(--go-edge), 0 0 0 6px var(--sheet); }
   .page--app #work.is-solved:not(.is-warm) #feedback-body > .rg-way #rg-stop { align-self: flex-start; }
 }
 /* ---- a finished skill's own block: the bigger moment */
@@ -3769,8 +3786,6 @@ a { color: var(--go-ink); }
 /* "How this would earn credit" under the feedback, green when it would earn it all */
 .page--app .rg-after { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
 .page--app .rg-after[hidden] { display: none; }
-/* where the coach's card is a band under its line (a phone): the question's credit and its buttons are on the sheet under it */
-.page--app #work.note-under > #feedback:has(.verdict--wrong) > .rg-after { margin: var(--space-1) calc(-1 * var(--space-4)) calc(-1 * var(--space-4)) calc(-1 * var(--space-4) - 6px); padding: var(--space-4) var(--space-4) var(--space-4) calc(var(--space-4) + 6px); border-top: 1px solid var(--rule); background: var(--sheet); }
 .page--app .rg-way { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
 #work.is-solved #feedback-body > .rg-way { column-span: all; margin-block: var(--space-3); }
 #work.is-solved #feedback-body > .rg-way > .rg-credit { max-width: none; }   /* as wide as the green band over it */
@@ -3779,6 +3794,7 @@ a { color: var(--go-ink); }
 @media (max-width: 39.99rem) and (min-height: 30rem) {
   .page--app #work .check-row > .rg-way, .page--app #work .check-row > .rg-way > .mode__acts { display: contents; }
   .page--app #work .check-row > .rg-way .btn { margin-inline: 16px; margin-top: var(--space-3); align-self: flex-start; }
+  .page--app #work .check-row > .rg-way #rg-stop { margin-inline-start: calc(16px - var(--space-3) - 2px); }   /* (its words at the edge, not its box) */
   .page--app #work .check-row > .rg-way #rg-hand-in { position: sticky; bottom: var(--space-3); z-index: 6; flex: none; align-self: stretch; box-shadow: 0 3px 0 var(--go-edge), 0 0 0 6px var(--sheet); }
 }
 .page--app .rg-credit { display: none; flex-direction: column; gap: var(--space-2); max-width: 40rem; padding: var(--space-3) var(--space-4); border: 1px solid var(--edge); border-radius: var(--radius); background: var(--sheet-2); }

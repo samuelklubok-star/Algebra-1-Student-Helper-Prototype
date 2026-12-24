@@ -884,7 +884,15 @@ asking steps are one frame. What sets each apart is its words, never its boxes.
 
 **The place.** Each takes the practice sheet's place: the same left edge and the same width at every size (854 px beside
 the right column on a laptop, edge to edge on a phone), so nothing jumps when a student goes from one to another or
-back to the sheet. The picker, or "You are here", stays in the right column; on a narrower page it is over the card.
+back to the sheet. "You are here" stays in the right column; on a narrower page it is over the card. So does the picker,
+as one quiet line.
+
+**"Pick something else"** (step Q12). While a way is on, the picker is one line of quiet words with a small triangle, no
+frame and no card of its own: at the top of the right column, level with the way's label, or right over the card on a
+narrower page. Starting a way, a round or a problem of it folds it there. One press brings back every pill at once (both
+folds), the picker's card is drawn around the line, and the line and the focus stay where they were. It is not folded
+while the way has nothing to work on yet. In the open picker "Other ways to practice" is a quiet line too, so the pills
+are the only things with a frame.
 When the work itself goes on the sheet (My own problem, Regents shown work, a mixed problem, "On your own"), the card
 and the sheet under it are joined into one. `modePlace()` moves the card there and sets `data-way` on `#view-practice`;
 the style rules hang on that.
@@ -920,7 +928,8 @@ label ("Word problem") is over its story.
 outlined while another way has the tab. On My own problem, Check my work waits until there is a problem or a line to
 check, so "Use this problem" is the filled one first.
 
-**Where the page lands** (`modeLand`, `modeLandFit`): opening a way from its pill brings its card to the top of the window; after a pick
+**Where the page lands** (`modeLand`, `modeLandFit`, `wayLand`): opening a way brings its card to the top of the window (under "Pick
+something else" where that line is over it) and puts the focus on its title; the page is as tall as it takes for a short card. After a pick
 the page moves only as far as it takes to show the feedback and the way on, by its own arithmetic. `modeLandFit(firsts, lasts, { next })`
 takes the first pair that fits: the title with the last button, else the problem, else the line before the slip, else the
 slip line, and at last the step with its main button. When the work opens on
@@ -941,8 +950,10 @@ never held back.
 
 **Regents practice** has two things of its own. The line about the calculator is in "You are here", beside the set. On
 shown work, "How this would earn credit" and "Next question" are one block (`rgWayPlace`): right under the green band
-after a solve (on a phone "Next question" then stays at the window's bottom, as "Next problem" does), else under the
-coach's card; on a phone it is on the sheet's white there, never on the amber. "Like the real day" puts "Hand in" in Check's place, in the pinned row. That view
+after a solve (on a phone "Next question" then stays at the window's bottom, as "Next problem" does), else under Check my
+work and its helpers at every width (step Q12), never in the coach's card. "Next question" is outlined until the work
+would earn every credit, then filled. The formula sheet is the last thing of the work's card, as wide as the work: one
+outlined button, closed at the start of a set, then as the student leaves it. "Like the real day" puts "Hand in" in Check's place, in the pinned row, and starts with the sheet open. That view
 and the projector view make the whole card larger by scaling the type tokens, so nothing in it keeps the old size.
 
 `test/e2e.js` `E2E_ONLY=frame` walks every way with no opt-out at 1366x768, 390x844, 768 px and 320 px (Spanish, letters 8%

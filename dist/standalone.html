@@ -2251,6 +2251,16 @@ a { color: var(--go-ink); }
 .page--app #pick-panel .pick-fold[open] > summary { margin-bottom: var(--space-3); }
 .page--app #pick-panel .pick-fold__note { display: none; }
 .page--app #pick-panel .problems { grid-template-columns: minmax(0, 1fr); }
+.page--app #pick-panel[data-wide] .pick-fold > summary { min-height: 44px; padding: 0; border: 0; border-radius: var(--radius); background: none; }
+.page--app #pick-panel[data-wide] .pick-fold > summary:hover { background: none; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .25em; }
+.page--app #pick-panel[data-wide] .pick-fold[open] > summary { margin-bottom: var(--space-1); }
+.page--app #pick-panel[data-wide] { padding-block: 0 var(--space-3); }
+.page--app #pick-panel[data-wide]:has(> #pick-fold:not([open])) { padding-bottom: 0; border-color: transparent; background: none; box-shadow: none; }
+@media (max-width: 39.99rem) { .page--app #pick-panel[data-wide] { margin-inline: -16px; padding-inline: var(--space-4); border-inline: 0; border-radius: 0; box-shadow: none; } }
+#view-practice > #pick-panel[data-wide] { margin-bottom: calc(-1 * var(--gap-2)); }
+@container app (min-width: 40rem) and (max-width: 61.99rem) { #view-practice > #pick-panel[data-wide]:has(> #pick-fold[open]) { margin-bottom: 0; } }
+@container app (min-width: 62rem) { #view-practice > #pick-panel[data-wide] { margin-bottom: var(--gap-2); padding-top: var(--space-1); } }
+.page--app #view-practice[data-way]:not([hidden]) { min-height: max(100vh, var(--side-min, 0px)); }
 #view-practice > #here:not([hidden]):has(+ #pick-panel:not([data-wide]):not([hidden])) { margin-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-bottom-color: var(--rule); box-shadow: none; }
 #view-practice > #here:not([hidden]) + #pick-panel:not([data-wide]) { margin-top: 0; border-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
 #view-practice > #here:not([hidden]):has(+ #pick-panel:not([data-wide]):not([hidden])) { margin-bottom: calc(-1 * var(--gap-2)); }
@@ -2267,6 +2277,8 @@ a { color: var(--go-ink); }
 #work > .sheet-tools { --box-in: calc(var(--space-3) + 2px); }
 #work > .speak-area:has(button) { --box-in: calc(var(--space-2) + 2px); }
 #work > :is(.sample-undo, .boss-banner, .rg-tasks, .example-note, .which-pick, .ask, .sheet-tools, .gd, .explore-offer, .explore, .ss-sure, .check-row, .next-offer, .help-panel):not([hidden]) { margin-top: var(--space-3); }
+#work > .rg-after:not([hidden]) { margin-top: var(--space-4); }
+#work > .rg-tasks:not([hidden]) ~ .speak-area { margin-top: var(--space-2); }
 #work > .help-panel:empty { display: none; }
 #work > .help-panel { margin-inline: 0; padding: var(--space-4) var(--space-5) 0 var(--text-edge); border-top: 2px solid var(--rule); display: flex; flex-direction: column; gap: var(--space-4); }
 #work > .help-panel > .next { border-top: 0; padding-top: 0; margin-top: 0; }
@@ -2331,7 +2343,7 @@ a { color: var(--go-ink); }
 .page--app .check-row > .btn, .page--app .check-row__next > .btn { align-self: center; }
 .page--app #btn-check, .page--app .check-row__next .btn--primary { min-height: 3.25rem; padding-inline: var(--space-6); font-size: var(--t-md); }
 #feedback { gap: var(--space-3); margin: var(--space-4) var(--space-5) 0; padding: 0; }
-#work > #feedback:has(#feedback-body:empty):not(:has(.rg-after:not([hidden]), .tree-strip:not(:empty))) { display: none; }
+#work > #feedback:has(#feedback-body:empty):not(:has(.tree-strip:not(:empty))) { display: none; }
 #work:is(.note-side, .note-under) > #feedback { padding: var(--space-3) var(--space-4) var(--space-4); background: var(--sheet); border: 1px solid var(--edge); border-radius: var(--radius-lg); }
 #work:is(.note-side, .note-under) > #feedback:has(.verdict--wrong) { background: var(--warn-soft); border: 2px solid var(--mark); }
 .page--app .verdict--wrong h3 { color: var(--warn); font-size: var(--t-lg); }
@@ -2416,9 +2428,9 @@ a { color: var(--go-ink); }
   .page--app #work.is-solved:not(.is-warm):not(.is-asking) #feedback-body:has(> .skill-block) > .band-next { position: sticky; bottom: 0; z-index: 6; margin-top: 0; padding-block: var(--space-3); background: var(--sheet); border-top: 1px solid var(--pin-edge, transparent); }
 }
 @media (max-width: 39.99rem) and (min-height: 30rem) {
-  .page--app #work.is-solved:not(.is-warm) #feedback-body > .rg-way, .page--app #work.is-solved:not(.is-warm) #feedback-body > .rg-way > .mode__acts { display: contents; }
+  .page--app #work.is-solved:not(.is-warm) #feedback-body > .rg-way:has(#rg-next.btn--primary), .page--app #work.is-solved:not(.is-warm) #feedback-body > .rg-way:has(#rg-next.btn--primary) > .mode__acts { display: contents; }
   .page--app #work.is-solved:not(.is-warm) #feedback-body > .rg-way > .rg-credit:empty { display: none; }
-  .page--app #work.is-solved:not(.is-warm) #feedback-body > .rg-way #rg-next { position: sticky; bottom: var(--space-3); z-index: 6; min-height: 3.25rem; margin: 0; width: 100%; justify-content: center; box-shadow: 0 3px 0 var(--go-edge), 0 0 0 6px var(--sheet); }
+  .page--app #work.is-solved:not(.is-warm) #feedback-body > .rg-way #rg-next.btn--primary { position: sticky; bottom: var(--space-3); z-index: 6; min-height: 3.25rem; margin: 0; width: 100%; justify-content: center; box-shadow: 0 3px 0 var(--go-edge), 0 0 0 6px var(--sheet); }
   .page--app #work.is-solved:not(.is-warm) #feedback-body > .rg-way #rg-stop { align-self: flex-start; }
 }
 .page--app .tree-note.skill-block { display: block; padding: 0; margin-top: var(--space-3); font-size: var(--t-sm); color: var(--ink); background: var(--ok-soft); border: 3px solid var(--celebrate); border-radius: var(--radius-lg); min-width: 0; }
@@ -2933,7 +2945,6 @@ a { color: var(--go-ink); }
 .page--app .rg-tasks__list { margin: 0; padding-inline-start: 1.4rem; display: flex; flex-direction: column; gap: var(--space-1); line-height: 1.5; }
 .page--app .rg-after { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
 .page--app .rg-after[hidden] { display: none; }
-.page--app #work.note-under > #feedback:has(.verdict--wrong) > .rg-after { margin: var(--space-1) calc(-1 * var(--space-4)) calc(-1 * var(--space-4)) calc(-1 * var(--space-4) - 6px); padding: var(--space-4) var(--space-4) var(--space-4) calc(var(--space-4) + 6px); border-top: 1px solid var(--rule); background: var(--sheet); }
 .page--app .rg-way { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
 #work.is-solved #feedback-body > .rg-way { column-span: all; margin-block: var(--space-3); }
 #work.is-solved #feedback-body > .rg-way > .rg-credit { max-width: none; }
@@ -2941,6 +2952,7 @@ a { color: var(--go-ink); }
 @media (max-width: 39.99rem) and (min-height: 30rem) {
   .page--app #work .check-row > .rg-way, .page--app #work .check-row > .rg-way > .mode__acts { display: contents; }
   .page--app #work .check-row > .rg-way .btn { margin-inline: 16px; margin-top: var(--space-3); align-self: flex-start; }
+  .page--app #work .check-row > .rg-way #rg-stop { margin-inline-start: calc(16px - var(--space-3) - 2px); }
   .page--app #work .check-row > .rg-way #rg-hand-in { position: sticky; bottom: var(--space-3); z-index: 6; flex: none; align-self: stretch; box-shadow: 0 3px 0 var(--go-edge), 0 0 0 6px var(--sheet); }
 }
 .page--app .rg-credit { display: none; flex-direction: column; gap: var(--space-2); max-width: 40rem; padding: var(--space-3) var(--space-4); border: 1px solid var(--edge); border-radius: var(--radius); background: var(--sheet-2); }
@@ -4111,7 +4123,6 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
     <section class="panel margin-note" id="feedback" aria-labelledby="fb-title">
       <h2 class="step-title" id="fb-title"><span class="step-no" aria-hidden="true">3</span><span data-i18n="step3">Feedback</span></h2>
       <div id="feedback-body" aria-live="polite"></div>
-      <div class="rg-after" id="rg-after" hidden></div>
       <details class="more-fold" id="more-fold" hidden>
         <summary class="more-fold__sum" id="more-fold-sum" data-i18n="more-fold">More for this problem</summary>
         <div class="more-fold__in">
@@ -4121,6 +4132,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
         </div>
       </details>
     </section>
+    <div class="rg-after" id="rg-after" hidden></div>
   </section>
 
 
@@ -17804,6 +17816,7 @@ StepCheckBoot.add("strings.js", (function () {
     'ai-default-hint': 'The AI coach didn’t answer, so this is a built-in hint.',
     'tab-custom': 'My own problem',
     'pk-first': 'Or pick a problem myself', 'pk-again': 'Pick another problem', 'pk-modes': 'Other ways to practice',
+    'pk-else': 'Pick something else',
     'pk-note': 'Equations, word problems, graphs and more, or a problem of your own.',
     'pk-waiting': 'More problems here open as you finish skills on your skill tree.',
     'pk-waiting-none': 'These problems open as you finish skills on your skill tree.',
@@ -19498,6 +19511,7 @@ StepCheckBoot.add("strings.js", (function () {
     'ai-default-hint': 'El tutor de IA no respondió, así que esta es una pista incluida.',
     'tab-custom': 'Mi propio problema',
     'pk-first': 'O elegir un problema por mi cuenta', 'pk-again': 'Elegir otro problema', 'pk-modes': 'Otras formas de practicar',
+    'pk-else': 'Elegir otra cosa',
     'pk-note': 'Ecuaciones, problemas verbales, gráficas y más, o un problema tuyo.',
     'pk-waiting': 'Más problemas de aquí se abren cuando terminas habilidades en tu árbol.',
     'pk-waiting-none': 'Estos problemas se abren cuando terminas habilidades en tu árbol.',
@@ -21767,7 +21781,7 @@ StepCheckBoot.add("tree-config.js", (function () {
       timer: false,
       examPaceMinutes: 45,
       day: { hide: ['hint', 'example', 'whats-next', 'whats-next-idle', 'explore', 'picture-cards', 'coach', 'find'] },
-      sheetClosedBelowPx: 600,
+      sheetStartsOpen: false,
       classProblem: 'custom',
       set: { mc: 6, two: 2, four: 1, sixEvery: 3, minGrid: 1, minItems: 5, from: ['done', 'refresh', 'working'] },
       seed: null,
@@ -39954,7 +39968,7 @@ StepCheckBoot.add("app.js", (function () {
           selectTopic(tp.id);
           var a = document.activeElement;
           if (!a || a === document.body) focusEl($('tab-' + tp.id));
-          if (pfIsMode(tp.id)) modeOpened();
+          if (pfIsMode(tp.id)) { if (pfOn() && PF.made && pfWork()) $('pick-fold').open = $('mode-fold').open = false; modeOpened(); }
         }
       }, topicLabel(tp)));
     });
@@ -39973,7 +39987,7 @@ StepCheckBoot.add("app.js", (function () {
     }
   }
 
-  var PF = { made: false, topic: null, key: null, sess: false, declined: false, picked: false, keepOpen: false, pick: false, userTopic: false };
+  var PF = { made: false, topic: null, key: null, sess: false, declined: false, picked: false, keepOpen: false, pick: false, userTopic: false, way: null };
   function pfOn() { var c = window.StepCheckLookConfig; return !!(c && c.practice && c.practice.fold) && featureOn('topic-pills'); }
   function pfIsMode(id) { return id === 'custom' || id === 'find' || id === 'which' || id === 'path'; }
   function pfMake() {
@@ -39990,6 +40004,23 @@ StepCheckBoot.add("app.js", (function () {
     var note = h('p', { class: 'pick-fold__note', id: 'pick-fold-note', text: t('pk-note') });
     panel.insertBefore(note, fold.nextSibling);
     fold.addEventListener('toggle', function () { note.hidden = fold.open; });
+    fold.firstChild.addEventListener('click', function () {
+      if (fold.open || !pfIsMode(state.topic)) return;
+      modes.open = true;
+      setTimeout(function () { if (fold.open && pfIsMode(state.topic)) modeLand(panel, fold.lastElementChild, { lead: true }); }, 0);
+    });
+  }
+  function pfWay() { return state.topic + '|' + problemKey() + '|' + (state.topic === 'find' && FMS.st ? FMS.n : ''); }
+  function pfWork() {
+    if (state.topic === 'find') return !!FMS.st || (findReady() && MAP.some(function (sk) { return fmOffered(sk.id) && FMS.has[sk.id] !== false; }));
+    if (state.topic === 'which') return whichUnlocked() || !WM.unlocked(tree.prog, tree.cat);
+    return true;
+  }
+  function pfLine() { var f = $('pick-fold'), p = $('pick-panel'); return !!(PF.made && f && !f.open && pfOn() && pfIsMode(state.topic) && !p.hidden && f.getClientRects().length); }
+  function pfBack() {
+    if (!pfLine() || pfWork()) return;
+    $('pick-fold').open = $('mode-fold').open = true;
+    wayLand();
   }
   function pfSessionCard() { var b = $('ss-box'); return !!(b && !b.hidden && b.getAttribute('data-mode') === 'session'); }
   function pfSync() {
@@ -39998,14 +40029,15 @@ StepCheckBoot.add("app.js", (function () {
     if (PF.topic === null) {
       fold.open = !sess || topic === 'link';
       modes.open = mode;
-    } else {
+    } else if (!mode) {
       if (PF.sess && !sess && !PF.picked) fold.open = true;
-      if (!PF.sess && sess && !PF.picked && topic !== 'link' && !PF.userTopic && !mode) fold.open = false;
+      if (!PF.sess && sess && !PF.picked && topic !== 'link' && !PF.userTopic) fold.open = false;
       if (SSN && SSN.declined && !PF.declined && !PF.picked) fold.open = true;
-      if (topic !== PF.topic && mode) { fold.open = true; modes.open = true; }
-      else if (PF.keepOpen) fold.open = true;
-      else if ((PF.pick || key !== PF.key) && !mode) { fold.open = false; PF.picked = true; }
+      if (PF.keepOpen) fold.open = true;
+      else if (PF.pick || key !== PF.key) { fold.open = false; PF.picked = true; }
     }
+    if (mode && pfWay() !== PF.way) fold.open = modes.open = !pfWork();
+    PF.way = mode ? pfWay() : null;
     PF.keepOpen = false; PF.pick = false; PF.topic = topic; PF.key = key; PF.sess = sess; PF.declined = !!(SSN && SSN.declined);
     pfSum();
     $('mode-fold-sum').textContent = t('pk-modes');
@@ -40015,7 +40047,7 @@ StepCheckBoot.add("app.js", (function () {
   function pfSum() {
     var sum = $('pick-fold-sum'), box = $('ss-box');
     if (!sum || !PF.made) return;
-    var words = pfSessionCard() && !PF.picked && (box.getAttribute('data-form') !== 'strip' || !calmOn()) ? t('pk-first') : t('pk-again');
+    var words = pfIsMode(state.topic) ? t('pk-else') : pfSessionCard() && !PF.picked && (box.getAttribute('data-form') !== 'strip' || !calmOn()) ? t('pk-first') : t('pk-again');
     if (sum.textContent !== words) sum.textContent = words;
   }
   function pfReveal(el) {
@@ -40248,7 +40280,7 @@ StepCheckBoot.add("app.js", (function () {
     O.workOpen = true; O.open = true;
     if (state.topic !== 'custom') selectTopic('custom'); else renderAll();
     var b = $('custom-problem');
-    if (b) { pfReveal(b); b.focus(); }
+    if (b && !coreOn()) ownLand(); else if (b) { pfReveal(b); b.focus(); }
   }
 
   var STATUS = {
@@ -43470,7 +43502,7 @@ StepCheckBoot.add("app.js", (function () {
     return b && b.getClientRects().length ? b : nx || b;
   }
   function quietStart() { return bandOn() && ssOnSheet() && !!state.pageCheck && !!(SSN.given && SSN.given[state.problemId]); }
-  function quietReady() { return bandOn() && !state.result && (ssExitPending() || ownWaiting()); }
+  function quietReady() { return bandOn() && !state.result && (ssExitPending() || ownWaiting() || rgDay()); }
   function feedbackLiveValue() { return state.liveQuiet || (exploreIsOpen() && !state.feedbackLive) ? 'off' : 'polite'; }
   function renderFeedbackBox(body) {
     var r = state.result;
@@ -46050,7 +46082,7 @@ StepCheckBoot.add("app.js", (function () {
     var isAfter = !!(fb.compareDocumentPosition(row) & 4);
     if (!!solved === isAfter) return;
     var a = document.activeElement, had = a && (tools.contains(a) || row.contains(a) || (help && help.contains(a))) ? a : null;
-    if (solved) [tools, row, offer, help].forEach(function (n) { if (n && n.parentNode === work) work.appendChild(n); });
+    if (solved) [tools, row, offer, help, $('rg-after')].forEach(function (n) { if (n && n.parentNode === work) work.appendChild(n); });
     else {
       work.insertBefore(tools, grid && grid.parentNode === work ? grid : fb);
       [row, offer, help].forEach(function (n) { if (n && n.parentNode === work) work.insertBefore(n, fb); });
@@ -46181,6 +46213,7 @@ StepCheckBoot.add("app.js", (function () {
     state.custom = ''; ownReset();
     state.customLike = ex ? { skill: skillName(id), example: ex.target || ex.text } : null;
     renderTopicBody();
+    if (!coreOn()) { ownLand(); return; }
     $('pick-title').scrollIntoView({ block: 'start' });
     if ($('custom-problem')) { pfReveal($('custom-problem')); $('custom-problem').focus(); }
   }
@@ -48097,11 +48130,24 @@ StepCheckBoot.add("app.js", (function () {
   }
   function modeMain() { var c = modeCard(); return c ? c.querySelector('.mode__acts .btn--primary, .mode__acts [data-look-out], .own-row .btn, .which-need__go') || c.querySelector('.mode__acts') : null; }
   function modeOpened() {
-    var at = document.activeElement, card = modeCard(), panel = $('pick-panel'), seen = false;
+    var at = document.activeElement, card = modeCard(), panel = $('pick-panel'), title = card ? card.querySelector('.mode__title') : null, seen = false;
     if (!card) return;
-    try { seen = !!(at && panel && panel.contains(at) && at.matches(':focus-visible')); } catch (e) { seen = false; }
-    if (seen) return;
-    modeLand(card, modeMain(), { lead: true, clean: true, top: !!panel && !panel.hidden && panel.getBoundingClientRect().bottom <= card.getBoundingClientRect().top + 1 });
+    if (pfLine()) { if (title && !card.contains(at)) title.focus({ preventScroll: true }); }
+    else {
+      try { seen = !!(at && panel && panel.contains(at) && at.matches(':focus-visible')); } catch (e) { seen = false; }
+      if (seen) return;
+    }
+    wayLand(modeMain());
+  }
+  function wayLand(to, top) {
+    var card = modeCard(), panel = $('pick-panel'), over = !!card && !!panel && !panel.hidden && panel.getBoundingClientRect().bottom <= card.getBoundingClientRect().top + 1, line = over && (pfLine() || (pfOn() && !pfWork())), from = card;
+    if (!card) return;
+    if (line) {
+      checkLook();
+      var r = modeRoom(panel), end = to && to.getClientRects().length ? to.getBoundingClientRect().bottom : 0;
+      if (end - panel.getBoundingClientRect().top <= r.hi - r.lo) from = panel;
+    }
+    modeLand(from, to, { lead: true, clean: true, top: top || over || pfLine() });
   }
 
   var WM = window.StepCheckWhich, WMC = NXC.which || null;
@@ -48208,7 +48254,7 @@ StepCheckBoot.add("app.js", (function () {
     showView('practice');
     ssLeft();
     if (state.topic === 'which') renderAll(); else selectTopic('which');
-    if ($('tab-which')) { pfReveal($('tab-which')); $('tab-which').focus({ preventScroll: true }); }
+    if ($('tab-which') && !pfLine()) { pfReveal($('tab-which')); $('tab-which').focus({ preventScroll: true }); }
     modeOpened();
   }
   function whichSolvedEvent(ev) {
@@ -48532,7 +48578,7 @@ StepCheckBoot.add("app.js", (function () {
     renderAll();
     var go = $(started ? 'find-title' : 'find-list-title');
     if (go) { pfReveal(go); go.focus({ preventScroll: true }); }
-    modeLand(null, document.querySelector('#find > .mode__acts'), { lead: true, top: true, clean: true });
+    wayLand(document.querySelector('#find > .mode__acts'), true);
     if (started) pathStatus(t('find-intro') + ' ' + t('find-step-1'));
   }
   function fmTap(k) {
@@ -48681,6 +48727,7 @@ StepCheckBoot.add("app.js", (function () {
       list.hidden = !shown;
       if (!shown) box.appendChild(modeActs(h('button', { type: 'button', class: 'btn btn--primary', id: 'find-pick-problem', onclick: fmPickProblem }, t('find-pick-btn'))));
       box.setAttribute('data-ready', 'true');
+      if (!shown) pfBack();
     }
     turn();
   }
@@ -49562,6 +49609,7 @@ StepCheckBoot.add("app.js", (function () {
   function ssForm() {
     var box = $('ss-box'), v = ssView();
     if (!box || box.getAttribute('data-mode') !== 'session' || (v && v.paused) || SSN.declined || rgOn()) return 'strip';
+    if (pfOn() && pfIsMode(state.topic)) return 'strip';
     return openingNow() ? 'card' : 'strip';
   }
   function ssFormSync() {
@@ -50798,7 +50846,8 @@ StepCheckBoot.add("app.js", (function () {
     if (!b) return;
     pfReveal(b);
     b.focus({ preventScroll: true });
-    modeLandFit([document.querySelector('#own-form .mode__head'), $('own-title')], [$('own-use')], { top: !pickBeside() });
+    if (pfLine()) wayLand($('own-use'));
+    else modeLandFit([document.querySelector('#own-form .mode__head'), $('own-title')], [$('own-use')], { top: !pickBeside() });
   }
   function ownRedraw(focusId) {
     if (state.topic !== 'custom') return;
@@ -51349,6 +51398,7 @@ StepCheckBoot.add("app.js", (function () {
     RGS.n++;
     RGS.set = set; RGS.flow = RG.init(set);
     RGS.lines = {}; RGS.best = {}; RGS.pick = {}; RGS.msg = null; RGS.preview = null; RGS.handed = {};
+    RGS.sheetOpen = null;
     if (RGS.day && featureOn('regents-day')) RGS.daySets[RGS.n] = true;
     rgChanged();
     rgOpen();
@@ -51547,7 +51597,8 @@ StepCheckBoot.add("app.js", (function () {
     if (!item) { if (!box.hidden || box.firstChild) { box.hidden = true; if ($('rg-way')) $('rg-way').remove(); clear(box); box.removeAttribute('data-sig'); box.removeAttribute('data-at'); } return; }
     var M = RGS.msg && RGS.msg.id === item.id && !state.stale && state.result && !rgDay() ? RGS.msg : null;
     var m = M ? RG.message(M.credit) : null, words = m ? t(m.key, m.params) : '', teach = M && words ? rgTeacherWords(M.credit) : '';
-    var day = rgDay(), at = lang + '|' + RGS.n + '|' + v.index + '|' + (day ? 'day' : ''), sig = [at, words, teach, v.last ? 1 : 0].join('|');
+    var C = M ? M.credit : $('work').classList.contains('is-solved') ? RGS.best[item.id] : null, all = !!C && C.key === 'full';
+    var day = rgDay(), at = lang + '|' + RGS.n + '|' + v.index + '|' + (day ? 'day' : ''), sig = [at, words, teach, v.last ? 1 : 0, all ? 1 : 0].join('|');
     box.hidden = false;
     if (box.getAttribute('data-sig') === sig && box.firstChild) { rgAfterSheet(box); rgWayPlace(); return; }
     var fresh = box.getAttribute('data-at') !== at || !$('rg-credit') || !$('rg-nav-work');
@@ -51571,9 +51622,11 @@ StepCheckBoot.add("app.js", (function () {
       clear(nav);
       nav.setAttribute('data-last', v.last ? '1' : '0');
       if (day) nav.appendChild(h('button', { type: 'button', class: 'btn btn--primary', id: 'rg-hand-in', onclick: rgDayHandIn }, t(v.last ? 'rg-day-hand-in-last' : 'rg-day-hand-in')));
-      else nav.appendChild(h('button', { type: 'button', class: 'btn btn--primary', id: 'rg-next', onclick: rgNext }, t(v.last ? 'rg-finish' : 'rg-next')));
+      else nav.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'rg-next', onclick: rgNext }, t(v.last ? 'rg-finish' : 'rg-next')));
       nav.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', id: 'rg-stop', onclick: rgStop }, t('rg-stop')));
     }
+    var nx = $('rg-next'), was = !!nx && (nx.classList.contains('btn--primary') || nx.hasAttribute('data-look-out'));
+    if (nx && was !== all) { nx.removeAttribute('data-look-out'); nx.classList.toggle('btn--primary', all); nx.classList.toggle('btn--ghost', !all); }
     rgAfterSheet(box);
     rgWayPlace();
   }
@@ -51614,7 +51667,7 @@ StepCheckBoot.add("app.js", (function () {
     $('feedback').hidden = !cr;
   }
 
-  function rgSheetOpenNow() { return RGS.sheetOpen == null ? (rgDay() || window.innerWidth >= (rgCfg().sheetClosedBelowPx || 0)) : RGS.sheetOpen; }
+  function rgSheetOpenNow() { return RGS.sheetOpen == null ? rgDay() || !!rgCfg().sheetStartsOpen : RGS.sheetOpen; }
   function rgSheet(pre, level) {
     var es = lang === 'es', R = RGREF;
     var box = h('section', { class: 'rg-ref', id: pre + '-sheet', 'aria-labelledby': pre + '-sheet-title' }, h('h' + level, { class: 'rg-ref__title', id: pre + '-sheet-title', text: t('rg-sheet-title') }));
@@ -51633,7 +51686,13 @@ StepCheckBoot.add("app.js", (function () {
       h('span', { text: (es && R.source.linkLabelEs ? R.source.linkLabelEs : R.source.linkLabel) + '.' })));
     return box;
   }
-  function rgItemSheetToggle() { RGS.sheetOpen = !rgSheetOpenNow(); rgRender(); var b = $('rg-item-toggle'); if (b) b.focus(); }
+  function rgItemSheetToggle() {
+    RGS.sheetOpen = !rgSheetOpenNow(); rgRender();
+    var b = $('rg-item-toggle');
+    if (!b) return;
+    b.focus({ preventScroll: true });
+    if (RGS.sheetOpen) modeLandFit([b], [$('rg-item-sheet')]); else modeLandFit([$('regents'), $('problem-line'), $('lines'), $('rg-question'), $('rg-choices'), b], [b]);
+  }
   function rgSheetBox(pre, level, open, toggle) {
     if (!RGREF || !RGREF.groups) return null;
     var wrap = h('div', { class: 'rg-sheet', id: pre + '-box' });
