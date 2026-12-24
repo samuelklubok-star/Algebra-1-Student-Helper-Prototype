@@ -42473,7 +42473,7 @@ StepCheckBoot.add("app.js", (function () {
       if (opts && opts.asked && state.attempt && state.attempt.key === H.key) state.attempt.hintTop = Math.max(state.attempt.hintTop || 0, level);
       if (item.example && state.topic === 'path' && state.path) pathSend({ type: 'avoid', text: item.example.problem });
       renderFeedback(); renderTeacher();
-      if (H.landNext) { H.landNext = false; if (!state.stale) pmLand('[data-fk="hint-' + (item.level || level) + '"]'); }
+      if (H.landNext) { var at = document.activeElement; H.landNext = false; if (!state.stale && !(at && at.classList && at.classList.contains('line-input'))) pmLand('[data-fk="hint-' + (item.level || level) + '"]'); }
     }).then(null, function () {
       if (state.hint !== H || !H.loading) return;
       H.loading = false; H.ctl = null; H.error = t('ai-default');
