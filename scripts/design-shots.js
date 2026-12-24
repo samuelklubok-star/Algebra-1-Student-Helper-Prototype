@@ -145,7 +145,7 @@ const LONG_LINES = ['4·x − 4·1 − 2(x + 3) = 0', '4x − 4 − 2(x + 3) = 0
   '4x − 2x − 4 − 6 = 0', '(4x − 2x) − (4 + 6) = 0', '2x − 4 − 6 = 0', '2x − 10 = 0', '2x = −10', 'x = −10/2', 'x = −5'];
 
 // ------------------------------------------------------------------ looks
-const H = { 390: 844, 768: 1024, 1366: 768, 1440: 900 };
+const H = { 320: 720, 390: 844, 768: 1024, 1366: 768, 1440: 900 };
 const look = (width, theme, lang, text) => ({ width, theme, lang, text: text || '', id: width + '-' + theme + '-' + lang + (text ? '-' + text : '') });
 // a look named with --looks= that a scenario does not list is made for it: "1366-light-en", "390-dark-es", and with a
 // text size from the Display panel as a fourth part, "1366-light-en-xl" (large or xl)
@@ -200,7 +200,7 @@ async function routes(page) {
     else r.fulfill({ status: 404, body: '' });
   });
 }
-// opts: { mock, openCheckup, allOpen, noAsking, init, server: 'student' | 'teacher', path, noFix }
+// opts: { mock, openCheckup, allOpen, noAsking, init, query (added to the address), server: 'student' | 'teacher', path, noFix }
 async function open(browser, lk, opts) {
   opts = opts || {};
   const ctx = await browser.newContext({ viewport: { width: lk.width, height: H[lk.width] || 900 }, colorScheme: lk.theme === 'dark' ? 'dark' : 'light', deviceScaleFactor: 1,
@@ -227,7 +227,7 @@ async function open(browser, lk, opts) {
   if (opts.allOpen) await page.addInitScript(NO_OPEN_ONLY);
   if (opts.noAsking) await page.addInitScript(NO_ASKING);
   if (opts.init) await page.addInitScript(opts.init);
-  const q = lk.lang === 'es' && opts.server !== 'teacher' ? '?lang=es' : '';
+  const qs = [lk.lang === 'es' && opts.server !== 'teacher' ? 'lang=es' : '', opts.query || ''].filter(Boolean).join('&'), q = qs ? '?' + qs : '';
   if (opts.server) {
     const S = await server();
     await page.goto(S.base + (opts.path || '/') + q, { waitUntil: 'domcontentloaded' });
@@ -239,6 +239,10 @@ async function open(browser, lk, opts) {
   await page.evaluate(() => Promise.race([document.fonts.ready.then(() => true), new Promise((r) => setTimeout(() => r(false), 3000))]));
   // a text size of the Display panel: the same attribute the panel sets, and the page laid out again
   if (lk.text) { await page.evaluate((size) => { document.documentElement.setAttribute('data-text', size); window.dispatchEvent(new Event('resize')); }, lk.text); await page.waitForTimeout(250); }
+  // for a moment after a step changes the page takes no press (one press answers one step). A press that came too soon would
+  // be tried again by Playwright, which scrolls the page each time: wait for the moment to pass, so a shot shows the landing
+  const press = page.click.bind(page);
+  page.click = async (sel, o) => { await page.waitForFunction(() => !document.querySelector('.is-turning, .is-fresh')); return press(sel, o); };
   return { ctx, page, errors };
 }
 
@@ -452,7 +456,7 @@ add({ name: 'practice-next', focus: '[data-fk="nx-level-3"]', screen: 'Practice 
   } });
 add({ name: 'practice-solved', landed: true, focus: '#feedback-body .solved-band', screen: 'Practice tab', state: 'a finished problem: the solved band with "Next problem" under it, then "What you just practiced"',
   how: 'NO_OPEN_CHECKUP; Clear (under More), lin-1\'s solution typed, #btn-check', run: async (page) => { await solveSample(page); await page.waitForTimeout(600); } });
-add({ name: 'word-problem', focus: '#ask-pick-title', screen: 'Practice tab', state: 'word-4 (the longest story) with the asking steps: own words typed, "What is it asking?" choices showing',
+add({ name: 'word-problem', landed: true, focus: '#ask-pick-title', screen: 'Practice tab', state: 'word-4 (the longest story) with the asking steps: own words typed, "What is it asking?" choices showing',
   how: 'NO_OPEN_CHECKUP + NO_OPEN_ONLY; #tab-word, .problem-btn[data-id=word-4]; #ask-words filled, Enter', opts: { allOpen: true },
   run: async (page, lk) => {
     await pickProblem(page, 'word-4');
@@ -461,7 +465,7 @@ add({ name: 'word-problem', focus: '#ask-pick-title', screen: 'Practice tab', st
     await page.press('#ask-words', 'Enter');
     await page.waitForSelector('#ask-pick-title');
   } });
-add({ name: 'own-problem', focus: '#own-msg', screen: 'Practice tab, "My own problem"', state: 'an unreadable typed problem: the kind note and the three example forms',
+add({ name: 'own-problem', landed: true, focus: '#own-msg', screen: 'Practice tab, "My own problem"', state: 'an unreadable typed problem: the kind note and the three example forms',
   how: 'NO_OPEN_CHECKUP; #mode-fold, #tab-custom, "hello there" in #custom-problem, #own-use',
   run: async (page) => { await openDetails(page, 'pick-fold'); await openDetails(page, 'mode-fold'); await page.click('#tab-custom'); await page.fill('#custom-problem', 'hello there'); await page.click('#own-use'); await page.waitForSelector('#own-msg [role="alert"]'); } });
 
@@ -608,9 +612,9 @@ async function findStart(page) {
   await page.click('.find-skill[data-skill="' + skill + '"]');
   await page.waitForSelector('#find[data-phase="spot"]');
 }
-add({ name: 'find-spot', screen: 'Practice tab, "Find the mistake"', state: 'a round\'s first screen (tap the line)', how: 'NO_OPEN_CHECKUP + NO_OPEN_ONLY; lin-1 picked from Equations and solved; #mode-fold, #tab-find, .find-skill[data-skill=lin-distribute]',
+add({ name: 'find-spot', landed: true, screen: 'Practice tab, "Find the mistake"', state: 'a round\'s first screen (tap the line)', how: 'NO_OPEN_CHECKUP + NO_OPEN_ONLY; lin-1 picked from Equations and solved; #mode-fold, #tab-find, .find-skill[data-skill=lin-distribute]',
   opts: { allOpen: true }, run: findStart });
-add({ name: 'find-picked', focus: '#find-msg', screen: 'Practice tab, "Find the mistake"', state: 'after tapping the slip line (what happened? choices)', how: 'as find-spot, then #find-line-<slip+1> (the slip from src/find.js item())', opts: { allOpen: true },
+add({ name: 'find-picked', landed: true, focus: '#find-msg', screen: 'Practice tab, "Find the mistake"', state: 'after tapping the slip line (what happened? choices)', how: 'as find-spot, then #find-line-<slip+1> (the slip from src/find.js item())', opts: { allOpen: true },
   run: async (page) => {
     await findStart(page);
     const id = await page.getAttribute('#find', 'data-item'), it = byId[id] && FIND.item(byId[id], {});
@@ -621,6 +625,90 @@ add({ name: 'find-picked', focus: '#find-msg', screen: 'Practice tab, "Find the 
 
 add({ name: 'regents', landed: true, focus: '#rg-title', screen: 'Practice tab, Regents practice', state: 'a Regents practice question', how: 'NO_OPEN_CHECKUP; save code ' + CODE_10 + ' (10 done skills) loaded on the tree tab; #rg-start',
   run: async (page) => { await loadCode(page, CODE_10); await openDetails(page, 'tree-more'); await page.waitForSelector('#rg-start', { state: 'attached' }); await page.click('#rg-start'); await page.waitForSelector('#rg-title'); await page.waitForTimeout(300); } });
+// step R8: the other ways to practice, every state of each (docs/design-system.md, "The other ways to practice"). The
+// same presses at every look: a Regents choice is tried in the order shown until one is right (or not), and a shown-work
+// question is solved with its item's own solution, read from the page's questions.
+async function openMode(page, tab) { await openDetails(page, 'pick-fold'); await openDetails(page, 'mode-fold'); await page.click('#tab-' + tab); }
+const findItem = async (page) => { const id = await page.getAttribute('#find', 'data-item'), it = byId[id] && FIND.item(byId[id], {}); if (!it || !it.ok) throw new Error('no find item for ' + id); return it; };
+async function findSpotted(page) { await findStart(page); const it = await findItem(page); await page.click('#find-line-' + (it.slip + 1)); await page.waitForSelector('#find[data-phase="label"]'); return it; }
+async function findSay(page) { const it = await findSpotted(page); await page.click('button.choice[data-id="' + it.mistake + '"]'); await page.waitForSelector('#find[data-phase="say"]'); return it; }
+async function findFix(page, lk) { const it = await findSay(page); await page.fill('#find-words', lk.lang === 'es' ? 'Multiplicar el 3 por los dos' : 'Multiply the 3 by both parts'); await page.click('#find-say-go'); await page.waitForSelector('#find[data-phase="fix"]'); return it; }
+const FIND_SCREEN = 'Practice tab, "Find the mistake"', FIND_OPTS = { allOpen: true };
+add({ name: 'find-empty', landed: true, screen: FIND_SCREEN, state: 'before any skill is practiced', how: '#tab-find', run: async (page) => { await openMode(page, 'find'); await page.waitForSelector('#find[data-ready="true"]'); } });
+add({ name: 'find-list', landed: true, screen: FIND_SCREEN, state: 'the list of skills', how: 'one problem solved; #tab-find', opts: FIND_OPTS,
+  run: async (page) => { await pickProblem(page, 'lin-1'); await typeLines(page, byId['lin-1'].solution); await check(page); await page.waitForSelector('#row-0.is-ok'); await openMode(page, 'find'); await page.waitForSelector('#find[data-ready="true"]'); } });
+add({ name: 'find-missed', landed: true, screen: FIND_SCREEN, state: 'a line that checks out was tapped', how: 'as find-spot, then another line', opts: FIND_OPTS,
+  run: async (page) => { await findStart(page); const it = await findItem(page); await page.click('#find-line-' + (it.slip === 0 ? 2 : 1)); await page.waitForSelector('#find-msg'); } });
+add({ name: 'find-tried', landed: true, screen: FIND_SCREEN, state: 'one of the three choices tried', how: 'as find-picked, then a choice that is not it', opts: FIND_OPTS,
+  run: async (page) => { const it = await findSpotted(page); await page.click('button.choice:not([data-id="' + it.mistake + '"])'); await page.waitForTimeout(200); } });
+add({ name: 'find-projector', landed: true, screen: FIND_SCREEN, state: 'projector view (teacher view on)', how: 'as find-spot with ?teacher=1, the teacher switch, #find-proj', opts: { allOpen: true, query: 'teacher=1' }, looks: [look(1366, 'light', 'en')],
+  run: async (page) => { await findStart(page); await page.evaluate(() => { document.getElementById('for-teachers').open = true; }); await page.check('#teacher-toggle'); await page.click('#find-proj'); await page.waitForTimeout(300); } });
+add({ name: 'find-say', landed: true, screen: FIND_SCREEN, state: 'the right choice shown, the own-words step', how: 'as find-picked, then the right choice', opts: FIND_OPTS, run: findSay });
+add({ name: 'find-fix', landed: true, screen: FIND_SCREEN, state: 'the fix step', how: 'as find-say, words typed, #find-say-go', opts: FIND_OPTS, run: findFix });
+add({ name: 'find-fix-hint', landed: true, screen: FIND_SCREEN, state: 'the fix step with its hint open', how: 'as find-fix, #find-hint-go', opts: FIND_OPTS, run: async (page, lk) => { await findFix(page, lk); await page.click('#find-hint-go'); await page.waitForSelector('#find-hint'); } });
+add({ name: 'find-done', landed: true, screen: FIND_SCREEN, state: 'the round is over: the two lines side by side', how: 'as find-fix, the corrected line typed', opts: FIND_OPTS,
+  run: async (page, lk) => { const it = await findFix(page, lk); await page.fill('#find-fix', it.corrected); await page.click('#find-fix-go'); await page.waitForSelector('#find[data-phase="done"], #find[data-phase="after"]'); await page.waitForTimeout(300); } });
+
+const WHICH_SCREEN = 'Practice tab, "Which move comes first?"', WHICH_ITEMS = require(path.join(ROOT, 'data/which-move.json')).items;
+async function whichSort(page) {
+  for (const id of ['lin-9', 'lin-2']) { await pickProblem(page, id); await typeLines(page, byId[id].solution); await check(page); await page.waitForSelector('#row-0.is-ok'); }
+  await openMode(page, 'which'); await page.waitForSelector('#which-items');
+}
+async function whichAll(page) { await whichSort(page); for (const it of WHICH_ITEMS) { await page.evaluate((id) => document.getElementById(id).click(), 'wm-' + it.id + '-' + it.bins.recommended); await page.waitForSelector('#wm-fb-' + it.id, { state: 'attached' }); } await page.waitForSelector('#which-mixed'); }
+add({ name: 'which-locked', landed: true, screen: WHICH_SCREEN, state: 'what opens it', how: 'NO_OPEN_ONLY; #tab-which', opts: { allOpen: true }, run: async (page) => { await openMode(page, 'which'); await page.waitForSelector('#which-locked'); } });
+add({ name: 'which-sort', landed: true, screen: WHICH_SCREEN, state: 'the sort, nothing picked', how: 'lin-9 and lin-2 solved; #tab-which', opts: { allOpen: true }, run: whichSort });
+add({ name: 'which-works', landed: true, screen: WHICH_SCREEN, state: 'a first move that works, and the reason answered', how: 'as which-sort, S1: combine, rewrite', opts: { allOpen: true },
+  run: async (page) => { await whichSort(page); await page.click('label[for="wm-S1-combine"]'); await page.waitForSelector('#wm-fb-S1'); await page.click('label[for="wmr-S1-rewrite"]'); await page.waitForSelector('#wm-rfb-S1'); } });
+add({ name: 'which-not', landed: true, screen: WHICH_SCREEN, state: 'a pick that is not a first move', how: 'as which-sort, S1: distribute', opts: { allOpen: true }, run: async (page) => { await whichSort(page); await page.click('label[for="wm-S1-distribute"]'); await page.waitForSelector('#wm-fb-S1'); } });
+add({ name: 'which-ready', landed: true, screen: WHICH_SCREEN, state: 'all ten sorted', how: 'as which-sort, every recommended move', opts: { allOpen: true }, run: whichAll });
+add({ name: 'which-mixed', landed: true, screen: WHICH_SCREEN, state: 'mixed practice: the move picked before line 1', how: 'as which-ready, #which-mixed', opts: { allOpen: true }, run: async (page) => { await whichAll(page); await page.click('#which-mixed'); await page.waitForSelector('#which-pick:not([hidden]) button'); await page.waitForTimeout(200); } });
+add({ name: 'which-mixed-picked', landed: true, screen: WHICH_SCREEN, state: 'mixed practice: the pick made, the sheet open', how: 'as which-mixed, the second move', opts: { allOpen: true }, run: async (page) => { await whichAll(page); await page.click('#which-mixed'); await page.waitForSelector('#which-pick:not([hidden]) button'); await page.click('#which-pick button[data-bin="combine"]'); await page.waitForSelector('#which-picked'); await page.waitForTimeout(200); } });
+
+const RG_SCREEN = 'Practice tab, Regents practice';
+async function rgSet(page, day) { await loadCode(page, CODE_10); await openDetails(page, 'tree-more'); await page.waitForSelector('#rg-start', { state: 'attached' }); if (day) await page.evaluate(() => document.getElementById('rg-day').click()); await page.click('#rg-start'); await page.waitForSelector('#rg-title'); await page.waitForTimeout(200); }
+const rgPhase = (page) => page.getAttribute('#regents', 'data-phase');
+async function rgTo(page, want) {   // on to the first question `want` accepts
+  for (let i = 0; i < 12; i++) { if (await want()) return; await page.click((await vis(page, '#rg-hand-in')) ? '#rg-hand-in' : '#rg-next'); await page.waitForTimeout(150); }
+  throw new Error('the set has no such question');
+}
+async function rgMissed(page) {   // the first choice of a question that is not right on its first pick
+  for (let i = 0; i < 8; i++) { await page.click('#rg-choices .rg-choice[data-choice="0"]'); await page.waitForSelector('#rg-fb'); if (await page.$('.choice.is-tried')) return; await page.click('#rg-next'); await page.waitForTimeout(150); }
+  throw new Error('no miss');
+}
+async function rgSolve(page, upTo, slip) {   // the shown-work question on the sheet, by its own solution (upTo: fewer lines; slip: added to the last)
+  const lines = await page.evaluate(() => { const sq = (x) => String(x || '').replace(/[\s·*−-]/g, ''), txt = sq(document.querySelector('#problem-line').textContent); const it = (window.StepCheckRegentsItems.items || window.StepCheckRegentsItems).find((x) => x.type === 'cr' && ([x.story, x.storyEs, x.text, x.textEs].some((w) => w && sq(w) === txt) || (!x.story && x.text.length > 12 && txt.endsWith(sq(x.text.replace(/^\S+\s/, ''))))));   // (in Spanish only the instruction differs)
+    return it && it.solution; });
+  if (!lines) throw new Error('no solution for the question on the sheet');
+  const use = upTo ? lines.slice(0, upTo) : lines; if (slip) use[use.length - 1] += slip;
+  await typeLines(page, use); await check(page); await page.waitForTimeout(400);
+}
+add({ name: 'regents-tried', landed: true, screen: RG_SCREEN, state: 'a choice tried that is not it', how: 'as regents, #rg-choices first choice', run: async (page) => { await rgSet(page); await rgMissed(page); } });
+add({ name: 'regents-right', landed: true, screen: RG_SCREEN, state: 'the right choice after a try', how: 'as regents-tried, the next choices until one is right', run: async (page) => { await rgSet(page); await rgMissed(page); for (let k = 1; k < 4 && !(await page.$('.rg-choice.is-right')); k++) { await page.click('#rg-choices .rg-choice[data-choice="' + k + '"]'); await page.waitForTimeout(150); } } });
+add({ name: 'regents-work', landed: true, screen: RG_SCREEN, state: 'a question with shown work, nothing typed', how: 'as regents, #rg-next to the first shown-work question', run: async (page) => { await rgSet(page); await rgTo(page, async () => (await rgPhase(page)) === 'cr'); } });
+add({ name: 'regents-credit', landed: true, screen: RG_SCREEN, state: 'shown work checked: all its credits', how: 'as regents-work, the item\'s solution, #btn-check', run: async (page) => { await rgSet(page); await rgTo(page, async () => (await rgPhase(page)) === 'cr'); await rgSolve(page); } });
+add({ name: 'regents-slip', landed: true, screen: RG_SCREEN, state: 'shown work with a slip in line 1: the coach\'s card, then what the work would earn', how: 'as regents-work, the first line of the solution with + 1 at its end, #btn-check', run: async (page) => { await rgSet(page); await rgTo(page, async () => (await rgPhase(page)) === 'cr'); await rgSolve(page, 1, ' + 1'); } });
+add({ name: 'regents-graph', landed: true, screen: RG_SCREEN, state: 'a question on the grid', how: 'as regents, #rg-next to the grid question', run: async (page) => { await rgSet(page); await rgTo(page, async () => (await rgPhase(page)) === 'cr' && await vis(page, '#grid-panel')); } });
+add({ name: 'regents-day-graph', landed: true, screen: RG_SCREEN, state: '"Like the real day": the question on the grid', how: 'as regents-day, #rg-next / #rg-hand-in to the grid question', run: async (page) => { await rgSet(page, true); await rgTo(page, async () => (await rgPhase(page)) === 'cr' && await vis(page, '#grid-panel')); } });
+add({ name: 'regents-end', landed: true, screen: RG_SCREEN, state: 'the end of a set: some credits earned', how: 'as regents, two questions tried, shown work solved, #rg-next to the end', run: async (page) => { await rgSet(page); await rgMissed(page); await page.click('#rg-next'); for (let k = 0; k < 4 && !(await page.$('.rg-choice.is-right')); k++) { await page.click('#rg-choices .rg-choice[data-choice="' + k + '"]'); await page.waitForTimeout(100); } await rgTo(page, async () => (await rgPhase(page)) === 'cr'); await rgSolve(page); await rgTo(page, async () => (await rgPhase(page)) === 'end'); } });
+add({ name: 'regents-day', landed: true, screen: RG_SCREEN, state: '"Like the real day": a choice picked, nothing said about it', how: 'the switch #rg-day on, #rg-start, the first choice', run: async (page) => { await rgSet(page, true); await page.click('#rg-choices .rg-choice[data-choice="0"]'); await page.waitForSelector('#rg-fb'); } });
+
+const OWN_SCREEN = 'Practice tab, "My own problem"', ownText = (lk) => (lk.lang === 'es' ? 'Resuelve' : 'Solve') + ' 3x + 5x + 4 = 20';
+add({ name: 'own-empty', landed: true, screen: OWN_SCREEN, state: 'nothing typed yet', how: '#tab-custom', run: async (page) => { await openMode(page, 'custom'); } });
+add({ name: 'own-read', landed: true, screen: OWN_SCREEN, state: '"Is this your problem?" with the checker\'s reading', how: 'a problem typed, #own-use', run: async (page, lk) => { await openMode(page, 'custom'); await page.fill('#custom-problem', ownText(lk)); await page.click('#own-use'); await page.waitForSelector('#own-reading'); } });
+add({ name: 'own-used', landed: true, screen: OWN_SCREEN, state: 'the problem is on the sheet', how: 'as own-read, #own-use', run: async (page, lk) => { await openMode(page, 'custom'); await page.fill('#custom-problem', ownText(lk)); await page.click('#own-use'); await page.waitForSelector('#own-reading'); await page.click('#own-use'); await page.waitForTimeout(300); } });
+add({ name: 'own-slip', landed: true, screen: OWN_SCREEN, state: 'a slip in the problem\'s first line: the coach\'s card beside it', how: 'as own-used, "2x + 4 = 20", #btn-check', run: async (page, lk) => { await openMode(page, 'custom'); await page.fill('#custom-problem', ownText(lk)); await page.click('#own-use'); await page.waitForSelector('#own-reading'); await page.click('#own-use'); await page.waitForTimeout(200); await page.fill('#line-0', '2x + 4 = 20'); await check(page); await page.waitForSelector('#row-0.is-wrong'); await page.waitForTimeout(300); } });
+add({ name: 'path-watch', landed: true, screen: 'Practice tab, "Like terms practice"', state: 'the Watch stage', how: 'NO_OPEN_ONLY; #tab-path', opts: { allOpen: true }, run: async (page) => { await openMode(page, 'path'); await page.waitForSelector('#path-level'); await page.click('#path-next-step'); await page.waitForTimeout(300); } });
+add({ name: 'path-finish', landed: true, screen: 'Practice tab, "Like terms practice"', state: 'the Finish stage: line 1 done for her', how: 'as path-watch, #path-my-turn', opts: { allOpen: true }, run: async (page) => { await openMode(page, 'path'); await page.waitForSelector('#path-level'); await page.click('#path-my-turn'); await page.waitForTimeout(400); } });
+add({ name: 'own-photo', landed: true, screen: OWN_SCREEN, state: 'a photo of the problem chosen (the AI coach mocked ON)', how: '#own-photo-input', opts: { mock: true }, run: async (page) => { await aiOn(page); await openMode(page, 'custom'); await page.setInputFiles('#own-photo-input', { name: 'problem.png', mimeType: 'image/png', buffer: await page.screenshot({ clip: { x: 0, y: 200, width: 320, height: 200 } }) }); await page.waitForSelector('#own-photo-thumb'); await page.waitForTimeout(200); } });
+
+add({ name: 'ask-words', landed: true, screen: 'Practice tab, a word problem', state: 'word-4: "In your own words"', how: 'word-4 picked', opts: { allOpen: true }, run: async (page) => { await pickProblem(page, 'word-4'); await page.waitForSelector('#ask-words'); } });
+async function askPick(page, lk) { await pickProblem(page, 'word-4'); await page.waitForSelector('#ask-words'); await page.fill('#ask-words', lk.lang === 'es' ? 'Cuántos gigas puede comprar' : 'How many gigabytes Jordan can buy'); await page.press('#ask-words', 'Enter'); await page.waitForSelector('#ask-pick-title'); }
+async function askMiss(page, n) {   // n choices that are not it (a right one ends the step: start over with the others)
+  let hit = 0; for (let k = 0; k < 3 && hit < n; k++) { if (!(await page.$('#ask-ch-' + k + ':not([aria-disabled="true"])'))) continue; const words = await page.$eval('#ask-ch-' + k, (e) => e.textContent); if (/an inequality|una desigualdad|as an ineq/i.test(words)) continue; await page.click('#ask-ch-' + k); await page.waitForTimeout(150); hit++; }
+}
+add({ name: 'ask-tried', landed: true, screen: 'Practice tab, a word problem', state: 'one choice tried, the hint under them', how: 'as word-problem, a choice that is not it', opts: { allOpen: true }, run: async (page, lk) => { await askPick(page, lk); await askMiss(page, 1); } });
+add({ name: 'ask-shown', landed: true, screen: 'Practice tab, a word problem', state: 'two tries: the right one shown with its "Answer" tag', how: 'as ask-tried, one more', opts: { allOpen: true }, run: async (page, lk) => { await askPick(page, lk); await askMiss(page, 2); } });
+add({ name: 'ask-work', landed: true, screen: 'Practice tab, a word problem', state: 'the sheet open under "Your words" and "Find"', how: 'as ask-shown, #ask-pick-go', opts: { allOpen: true }, run: async (page, lk) => { await askPick(page, lk); await askMiss(page, 2); await page.click('#ask-pick-go'); await page.waitForSelector('#ask[data-stage="work"]'); await page.waitForTimeout(200); } });
 add({ name: 'display', screen: 'header, Display panel', state: 'the Display panel open', how: 'NO_OPEN_CHECKUP; #display-toggle',
   run: async (page) => { await page.click('#display-toggle'); await page.waitForSelector('#dp-title'); } });
 add({ name: 'savecode', focus: '#tree-save', screen: 'Skill tree tab, save box', state: 'a save code shown (after a save code with 10 done skills was loaded)', how: 'NO_OPEN_CHECKUP; save code loaded on the tree tab (#save-input, Enter)',

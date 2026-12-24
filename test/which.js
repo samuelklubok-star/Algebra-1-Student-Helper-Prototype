@@ -313,6 +313,22 @@ ok(new Set(seen).size === count, 'the mixed problems were all different');
 m = W.step(m.state, { type: 'next' });
 ok(m.effects[0].type === 'finished' && W.view(m.state).finished && W.view(m.state).mixed === null, 'after the last problem: finished');
 noLeak(W.view(m.state), 'finished view');
+// (step R8's review) the set's end says what the student did, from this count: skipped is not picked, picked is not solved
+const all = W.view(m.state).tally;
+ok(all.count === count && all.picked === count && all.solved === count && all.all === true, 'the count at the end: every problem picked and solved');
+[[0, 0], [2, 1], [count, 0], [count - 1, count - 1]].forEach(([picks, solves]) => {
+  let s = W.step(W.init({ seed: 7, problems: D.problems, config: {} }), { type: 'start', avoid: [] }).state;
+  for (let i = 0; i < count; i++) {
+    if (i < picks) s = W.step(s, { type: 'move', bin: 'combine' }).state;
+    if (i < solves) s = W.step(s, { type: 'solved', clean: true }).state;
+    s = W.step(s, { type: 'next' }).state;
+  }
+  const c = W.view(s).tally;
+  ok(W.view(s).finished && c.count === count && c.picked === picks && c.solved === solves && c.all === false, `the count at the end: ${picks} picked and ${solves} solved of ${count} is said as it is (${JSON.stringify(c)})`);
+});
+ok(W.view(st).tally.count === 0 && W.view(st).tally.all === false, 'the count before a mixed set: nothing');
+ok(W.mixedLeft(st, []) === st.pool.length && W.mixedLeft(st, st.pool.map((p) => p.id)) === 0 && W.mixedLeft(m.state, []) === st.pool.length - count,
+  'another set is offered only while a problem not solved this visit is left');
 const ts2 = W.teacherSummary(m.state);
 ok(ts2.mixed.length === count && ts2.mixed[0].pick === W.binWords[p0.recommended] && ts2.mixed[0].verdict === 'recommended' && ts2.mixed[0].clean === true && ts2.mixed.every((r) => r.solved), 'teacher summary: one mixed row per problem with the pick and the result');
 ok(!JSON.stringify(ts2).includes('Solve') && !JSON.stringify(ts2).includes('x ='), 'teacher summary: no problem text, no line of work');

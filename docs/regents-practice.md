@@ -36,7 +36,7 @@ What the student sees while working:
   credit, for example "On the Regents, this would earn 1 of 2 credits. Fix line 3 to earn both."
 - A formula sheet (a toggle after the question's choices and buttons, or under the work on a shown-work question, so
   the question comes first; closed at first on a phone; it is also in the toolbox on the skill tree tab) and one line
-  about the calculator.
+  about the calculator, in the "You are here" card beside the set.
 - A question never shows which choice is right before she picks, and the page holds no answer key in anything a
   student could read: a browser check looks through every word, label and attribute before each pick.
 

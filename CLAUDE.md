@@ -551,6 +551,27 @@ this one describes the layout at more length, file by file. If they disagree, th
   (`givenGraph`, the engine's `named` points and `graph.window.named`) numbers every line and marks only points the
   problem's words name; `numberLine`'s `lesson`. The session's and the check-up's walk is checked and photographed with NO
   opt-out: `E2E_ONLY=shipped` (part of `trail`), `checkup-…` / `session-…` of `scripts/design-shots.js`.
+- "Trail", step R8 (`docs/design-system.md`, "The other ways to practice"): Find the mistake, "Which move comes first?",
+  Regents practice, My own problem, Like terms practice and a word problem's asking steps share one frame, `src/app.js`'s
+  section "one frame for the other ways to practice". Build every screen of theirs from its parts and never from boxes of
+  its own: `modeHead` (the label naming the way, the one title; `links`: small quiet links at the end of the name's row), `modeChoice` (the one choice list: `is-tried` calm with
+  "Not this one", `is-right` green with "Yes", the same two words in every way; `is-picked` for "Like the real day"), `modeNote` (yes, again, hint,
+  note), `modeYours`, `modeActs` (one row, the filled button first). `modePlace()` puts the card in the practice sheet's
+  place (`#view-practice[data-way]`: `find`, `which`, `custom`, `path`, `regents`) and joins it to the sheet when the work
+  goes on there; every part starts at `--text-edge`. Landings go through `modeLand(from, to, { top, lead })` or
+  `modeLandFit(firsts, lasts, { next })`, the first pair that fits (never the browser's scroll; `landClean` after it), and it
+  calls `modeTurn()`: for `diagnostic.quick.pressGuardMs` after a step changes, nothing on the page takes the pointer
+  (`html.is-turning`: the footer's folds and the text boxes too), so a double press never answers the step it opened. A new step that
+  does not land has to call `modeTurn()` itself. `rgWayPlace` moves a Regents question's credit and "Next question" (one
+  block) under the green band after a solve; `ownWaitSync` keeps Check my work away on My own problem until there is
+  something to check. A session's Start stays outlined while a way has the tab (`checkLook`). The review's rules: an end says only what the student did (`src/which.js` `tally`,
+  `mixedLeft`; the green closing words only when every equation was picked and solved); one "Next problem", after a solve,
+  and "Skip this problem" (`.mode__skip`) before it; My own problem's form is away behind "Change the problem" once a problem
+  is in use (`#own-form`, `ownChange`, `ownKeep`), its steps box behind `#own-steps`; Find the mistake's keys wait behind
+  "Math keys" (`FMS.keysShown`, folded at each round). A check that types into `#custom-problem` or presses Check goes through
+  `patchCheckPress` (`test/e2e.js`). `E2E_ONLY=frame-press` reads the page right after each press in all six modes (a part
+  alone: `E2E_PART="Like terms"`). `E2E_ONLY=frame` walks every
+  way with no opt-out; `find-…`, `which-…`, `regents-…`, `own-…`, `path-…` and `ask-…` of `scripts/design-shots.js`.
 - Step Q1, no dead ends in the first ten minutes (`docs/quality-audit.md` states-feedback-1, first-run-3, first-run-10,
   states-feedback-6, other-modes-3, other-modes-9, student-persona-12; all in `src/app.js` unless said). Rules: Next
   always goes somewhere, Check never writes a line for the student, and the focus is where the next key press belongs.
@@ -1906,7 +1927,7 @@ this one describes the layout at more length, file by file. If they disagree, th
   for a line with no word from the engine, reads the value the line ends with); on an item with `teacherChecks`, when the lines above the first flagged or unreadable line are
   finished work by themselves, those lines are scored alone and `after` names the line left to the teacher
   (`rg-msg-full-above`)), `message()` / `teacherLine()` (which sentence), a pure `init` / `step` / `view` flow (pick,
-  checked, next, stop, keep-going; nothing is ever taken away), `ending()` (what earned credit, the skills to
+  checked, next, stop, keep-going; nothing is ever taken away), `ending()` (the page shows how it went first, then what earned credit, the skills to
   practice, credits by part, the pass-line sentence's numbers; never a scale score), `teacherSummary()` and
   `validate(item)`. Every mistake in the catalog carries `errorType` (`src/problems.js`). Every number, the pass
   line's six conversion charts included, is the `regents` section of `src/tree-config.js`. UMD
@@ -1927,7 +1948,7 @@ this one describes the layout at more length, file by file. If they disagree, th
   progress key work as for a bank problem; `checkOpts()` follows the item's `word`), with "How this would earn credit"
   after each of the student's checks (`rgChecked` from `runCheck`, `#rg-after`), the numbered tasks of a Part IV item
   (`#rg-tasks`) and "Next question" / "Stop for now" (the place and the lines typed are kept for the visit:
-  `rgKeepLines`). The end screen is `ending()` in its order, credits by part in a closed `<details>`; a row of shown
+  `rgKeepLines`). The end screen says how the set went first, then `ending()`'s lists in its order, credits by part in a closed `<details>`; a row of shown
   work that earned part of its credits is "Question 8:" and the looking-back sentence, so the credits are said once. A
   grid question with two lines that cross says how to show them (`rg-grid-cross`: the grid marks points and draws no
   line). The formula sheet (`rgSheet`: our own layout, a list under headings, each formula with its words) is a toggle
@@ -2443,7 +2464,7 @@ npm run check        # build + every Node test file + every browser check, in pa
                      # (first: npx playwright install --with-deps chromium)
 npm run test:e2e                               # build + browser tests only (about 15 minutes)
 E2E_ONLY=find node test/e2e.js                 # one browser section alone, after a build. The names: aria, both,
-                     # asking, cardcode, es-lines, classes, explorer, find, lost, gloss, handoff, inview, natural, own, pacing, quick, regents, review, school, links, links-plus, dead-ends, access, print, print-more, reteach, brief, regents-day, save-line, learn, small, selfhost, guess, keep, regents-link, measure, session, shipped, size, speak, teacher-app, teacher-look, trail, used, win,
+                     # asking, cardcode, es-lines, classes, explorer, find, frame, frame-press, lost, gloss, handoff, inview, natural, own, pacing, quick, regents, review, school, links, links-plus, dead-ends, access, print, print-more, reteach, brief, regents-day, save-line, learn, small, selfhost, guess, keep, regents-link, measure, session, shipped, size, speak, teacher-app, teacher-look, trail, used, win,
                      # usedcredit, tree-trail, tree-review, fixes and fixes-…, look-…, feel-1-1 to feel-1-5, feel-2-1 to feel-2-5, feel-3-1
                      # to feel-3-4, feel-4-1 to feel-4-15, dec-1, dec-3, dec-6, dec-7, dec-9 (the E2E_ONLY === lines near the end of
                      # test/e2e.js are the list)
