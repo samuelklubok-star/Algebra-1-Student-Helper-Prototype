@@ -9818,7 +9818,7 @@
   // (diagnostic.openSkip in src/tree-config.js: ?set=, ?p=, ?skill=, ?standard=), openOnLoad false, the full check-up's
   // mode, or no tree on the page. OPEN.state: null (not opened), 'open', 'code' or 'finished'; memory only, so the
   // check-up never opens again this visit and a reload opens it again. Nothing is stored or sent.
-  // code: the save box is open; typed: what is typed in it; note: its kind line; loaded: the loaded line on the map
+  // code: the save box is open; typed: what is typed in it; note: its kind line
   var OPEN = { state: null, code: false, typed: '', note: null };
   function qcOpenCfg() { var c = window.StepCheckTreeConfig; return (c && c.diagnostic) || {}; }
   // a teacher's link that chooses problems is in the address (any of diagnostic.openSkip as a query key)
