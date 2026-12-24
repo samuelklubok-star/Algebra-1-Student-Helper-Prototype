@@ -6,7 +6,7 @@ switch, the Learn lines of "Today's session", a link from a teacher and the save
 35 minutes. Written for a teacher or a tester who has never used a screen reader.*
 
 **A person has to run this.** A screen reader is the program a blind student uses: it reads the page aloud and is
-driven from the keyboard or by touch. The project has automated checks for it (`test/aria/`, 28 recorded "snapshots"
+driven from the keyboard or by touch. The project has automated checks for it (`test/aria/`, 31 recorded "snapshots"
 of 8 key screens), but those only prove that each button, box and heading has the right **name**, the right **kind**
 (button, heading, list) and the right **order**. They cannot hear. Only a person can say whether the page makes sense
 by ear, whether anything is read twice or not at all, and whether you can always tell where you are.
@@ -182,9 +182,9 @@ Snapshots: `4-check-up-card.yml`, `4-check-up-question.yml`.
 
 ### Flow 6: "Today’s session" (5 minutes)
 
-Snapshots: `6-session-start.yml`, `6-session-review-question.yml`, `6-session-practice.yml`,
+Snapshots: `6-session-start.yml`, `6-session-review-question.yml`, `6-session-learn.yml`, `6-session-practice.yml`,
 `6-session-practice-note.yml`, `6-session-practice-lines.yml`, `6-session-one-more.yml`, `6-session-one-more-notes.yml`,
-`6-session-how-sure.yml`, `6-session-closing.yml`.
+`6-session-how-sure.yml`, `6-session-closing.yml`, `6-session-done-today.yml`.
 
 | # | Do | You should hear | OK? | Notes |
 |---|---|---|---|---|
@@ -207,7 +207,7 @@ heading **You finished today’s session**, one sentence about the last question
 skill as a button and how many of its problems are solved on your own, **Your save code** with the button
 **Save my progress**, then **Card for your teacher** and **Done for today**. No XP number and no streak is read there.
 After **Done for today** you land on one sentence at the top of the Practice tab, **You finished today’s session. Come
-back tomorrow for the next one.**, and the button after it is **Do one more session**.
+back tomorrow for the next one.**, and the button after it is **Do one more session** (`6-session-done-today.yml`).
 
 ### Flow 7: a Regents-format question (4 minutes)
 

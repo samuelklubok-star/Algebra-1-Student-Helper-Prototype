@@ -1868,7 +1868,8 @@ this one describes the layout at more length, file by file. If they disagree, th
   done by the app)") and 'skipped', out of the count. (2) `session.exit.ask` is 'optional': the first Check of the last
   question counts with "How sure are you?" blank. `ssExitSkip` ("I'd like hints") over typed lines sends the engine's
   verdict with `exit-skip` and runs that Check (`ssExitRan`, shared with `ssExitCheck`); with nothing typed the result is
-  "not yet (the student asked for hints first)". (3) `SSN.doneDay` (memory only; the day a session was finished, dropped
+  "not yet (the student asked for hints first)"; "Write your work first …" goes once something is written
+  (`ssExitTyped`). (3) `SSN.doneDay` (memory only; the day a session was finished, dropped
   when a code from another visit is loaded) and `ssDoneToday()`: the strip and the tree's box say `ss-done-today` with an
   outlined "Do one more session" (`ss-more`, `ssStartWords`; never in `LOOK_START`'s filling), no "Not today", stops,
   pips or pace line; `ssCleanSheet` puts a fresh plain problem of the "You are here" skill on empty lines, and
@@ -2097,7 +2098,7 @@ this one describes the layout at more length, file by file. If they disagree, th
   the same solves inside and outside a session giving the same save code, XP, teacher rows and five-field class
   messages, Spanish, 320 px, dark, forced colors, nothing stored or sent).
 - `test/aria/`, screen readers (six improvements, Part 4, item 7b; `test/e2e.js` section 4ac, `E2E_ONLY=aria`, about 15
-  seconds): 29 YAML files (step Q2 added `1-solved-more`, the box "More for this problem" opened; step Q1 added `1-so-far`, the empty next line after "So far, so good"; step R5 added `1-solved`, the solved band, and `6-session-closing`; step R6 the notes at the top of a session's sheet, `6-session-practice-note` and `6-session-one-more-notes`; step R7 added `3-you-are-here`, the strip over the map, and recorded flow 3 again), one per snapshot, named for its flow (1 type a problem and check it, 2 the hint ladder, 3 the
+  seconds): 31 YAML files (step Q6 added `6-session-learn`, the lesson with its skill's name first, and `6-session-done-today`, the card after "Done for today"; step Q2 added `1-solved-more`, the box "More for this problem" opened; step Q1 added `1-so-far`, the empty next line after "So far, so good"; step R5 added `1-solved`, the solved band, and `6-session-closing`; step R6 the notes at the top of a session's sheet, `6-session-practice-note` and `6-session-one-more-notes`; step R7 added `3-you-are-here`, the strip over the map, and recorded flow 3 again), one per snapshot, named for its flow (1 type a problem and check it, 2 the hint ladder, 3 the
   tree's world map and one region, 4 a quick check-up card and its question, 5 "Find the mistake", 6 "Today's
   session", 7 a Regents-format question, 8 the teacher's card). Each is `locator.ariaSnapshot()` of the smallest region
   that holds the flow (plain Playwright; no `@playwright/test`), on a page with a fixed run of random numbers and a

@@ -13372,6 +13372,8 @@ async function ariaChecks(browser) {
       await page.click('#rv-next');
     }
     await page.waitForSelector('#ss-learn-go');
+    // step Q6: the lesson, with the name of its skill first, and (below) the card once the session is done for today
+    await snap(page, '6-session-learn', '#ss-stage', 'flow 6, "Learn the idea"');
     await page.click('#ss-learn-go');
     await page.waitForFunction(() => (document.getElementById('ss-step-title') || { dataset: {} }).dataset.step === 'practice');
     await snap(page, '6-session-practice', '#ss-box', 'flow 6, a practice step');
@@ -13391,6 +13393,9 @@ async function ariaChecks(browser) {
     await page.click('#ss-finish');
     await page.waitForSelector('#ss-close-title');
     await snap(page, '6-session-closing', '#ss-box', 'flow 6, the closing screen');
+    await page.click('#ss-close');
+    await page.waitForFunction(() => document.activeElement && document.activeElement.id === 'ss-note');
+    await snap(page, '6-session-done-today', '#ss-box', 'flow 6, after "Done for today"');
     ok('aria, flow 6: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
