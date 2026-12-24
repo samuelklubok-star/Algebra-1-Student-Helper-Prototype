@@ -680,6 +680,12 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 .te-student .te-st-refresh .te-skill { background: var(--sheet); border-style: dashed; }
 .te-student .te-st-refresh .te-skill__disc { background: var(--ok-soft); color: var(--ok); }
 .te-student .te-st-done .te-skill__state, .te-student .te-st-refresh .te-skill__state { color: var(--ok); }
+/* done today, check again another day (step C2): the done green with an edge round the disc, not a full disc */
+.te-st-today .te-skill { background: var(--rc-soft); border-color: var(--rc); }
+.te-student .te-st-today .te-skill { border: 2px solid var(--ok); background: var(--ok-soft); }
+.te-student .te-st-today .te-skill__disc { background: var(--sheet); color: var(--ok); box-shadow: inset 0 0 0 2px var(--ok); }
+.te-student .te-st-today .te-skill__state { color: var(--ok); }
+.te-student .tree-status--today { background: var(--ok-soft); }
 .te-student .te-st-locked .te-skill, .te-student .te-st-soon .te-skill { border-style: dashed; border-color: var(--rule-strong); background: var(--sheet-2); }
 .te-student .te-st-soon .te-skill { border-style: dotted; }
 .te-student .te-st-locked .te-skill__name, .te-student .te-st-soon .te-skill__name { font-weight: 700; color: var(--ink-2); }
@@ -741,7 +747,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 .te-student .te-chip__where { color: var(--neutral); }
 .te-student .te-need.is-lit, .te-student .te-chip--text.is-lit { border: 0; box-shadow: none; font-weight: 700; color: var(--ink); }
 @container app (max-width: 35.99rem) {
-  .te-student .te-node:not(.te-st-done):not(.te-st-refresh) > .te-needs { display: flex; gap: 0 var(--space-2); }
+  .te-student .te-node:not(.te-st-done, .te-st-today, .te-st-refresh) > .te-needs { display: flex; gap: 0 var(--space-2); }
   .te-student .te-lines { display: none; }
   /* a narrow page: the neighbours keep to "Before" and "Next" (their buttons still say the region); the line over the
      climb shows only while something is lit (the skill's drawer covers the climb there) */
@@ -752,7 +758,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 }
 /* the narrowest page: "Needs:" over its list, and a flag is its words alone */
 @container app (max-width: 24rem) {
-  .te-student .te-node:not(.te-st-done):not(.te-st-refresh) > .te-needs { display: block; }
+  .te-student .te-node:not(.te-st-done, .te-st-today, .te-st-refresh) > .te-needs { display: block; }
   .te-skill__flags { right: var(--space-2); max-width: calc(100% - var(--space-3)); }
   .te-student .te-skill__flags :is(svg, .te-ico, .ico) { display: none; }
 }

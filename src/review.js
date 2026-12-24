@@ -9,8 +9,9 @@
  *     Nothing due: no review is offered.
  *   pick(cat, state, today, { problems, seed, count, codeDay, used, skip, config }) -> [question]
  *     review.count questions (opts.count overrides it: "Today's session" asks 2), never two from one skill.
- *     - review.laterDaySlots (1) slot is saved for a due skill whose freshOn equals the save code's day (codeDay: the
- *       later-day check of a skill learned most recently; among several, the seed chooses);
+ *     - review.laterDaySlots (1) slot is saved for the later-day check: a due skill that is done on one day only (step
+ *       C2: the record's `again`; a right answer finishes it for good), else one whose freshOn equals the save code's day
+ *       (codeDay: a skill learned most recently); among several, the seed chooses;
  *     - the rest: the oldest freshness first; among skills equally old, a branch (unit) not chosen yet first, then the
  *       seed's order;
  *     - the questions are then put in an order where two in a row are never from the same branch while another branch
@@ -114,7 +115,7 @@
     for (i = 0; i < cat.ids.length; i++) {
       var id = cat.ids[i], r = state.skills[id], d = r && r.done ? days(r.freshOn, today) : null;
       if (d === null || d < R.minDays || has(skip, id)) continue;
-      out.push({ id: id, on: r.freshOn, at: i });
+      out.push({ id: id, on: r.freshOn, at: i, again: r.again === true });
     }
     out.sort(function (a, b) { return a.on < b.on ? -1 : a.on > b.on ? 1 : a.at - b.at; });
     return out;
@@ -232,10 +233,11 @@
     }
     var chosen = [], later = [], left = rows.slice(), rank = {}, q;
     shuffled(rows.map(function (x) { return x.id; }), 'tie|' + seed).forEach(function (id, k) { rank[id] = k; });
-    // the later-day slot: a due skill whose freshness is the save code's own day
-    var slots = opts.codeDay ? Math.min(R.laterDaySlots, count) : 0;
+    // the later-day slot: a due skill still to be solved on a later day (step C2), else one whose freshness is the save
+    // code's own day
+    var slots = opts.codeDay || left.some(function (x) { return x.again; }) ? Math.min(R.laterDaySlots, count) : 0;
     if (slots > 0) {
-      var recent = left.filter(function (x) { return x.on === opts.codeDay; }).sort(function (a, b) { return rank[a.id] - rank[b.id]; });
+      var recent = left.filter(function (x) { return x.again || (!!opts.codeDay && x.on === opts.codeDay); }).sort(function (a, b) { return (b.again ? 1 : 0) - (a.again ? 1 : 0) || rank[a.id] - rank[b.id]; });
       for (i = 0; i < recent.length && later.length < slots; i++) {
         q = questionFor(recent[i].id, true);
         left.splice(left.indexOf(recent[i]), 1);

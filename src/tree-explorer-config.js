@@ -193,6 +193,7 @@
     states: {
       // icon: the mark on the audit page; svg: the line icon of the friendly look (src/look-icons.js) on the student page
       done: { label: 'Done', icon: '✓', svg: 'check' },
+      today: { label: 'Done today', icon: '◕', svg: 'day' },   // (step C2: done on one day; one more solve on a later day)
       refresh: { label: 'Ready for a refresh', icon: '↻', svg: 'refresh' },
       open: { label: 'Open', icon: '○', svg: 'next' },   // (an arrow, "go": never a padlock, which is the locked skill's mark)
       working: { label: 'In progress', icon: '…', svg: 'practice' },

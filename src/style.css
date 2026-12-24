@@ -974,6 +974,22 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .tree-status { border-left: 4px solid var(--rule-strong); border-radius: var(--radius-sm); background: var(--neutral-soft); padding: var(--space-3) var(--space-4); display: flex; flex-direction: column; gap: var(--space-2); align-items: flex-start; }
 .tree-status--open, .tree-status--working { border-left-color: var(--go); background: var(--go-soft); }
 .tree-status--done, .tree-status--refresh { border-left-color: var(--ok); background: var(--ok-soft); }
+/* "Done today. Check again another day." (step C2): the done green, softer than done for good, and the calendar tick */
+.tree-legend__item--today .tree-legend__icon, .tree-head__status--today .tree-head__icon { background: var(--ok-soft); color: var(--ok); }
+.tree-status--today { border-left-color: var(--ok); background: var(--ok-soft); }
+/* the same words under a finished skill, on the solved work, on the session's closing screen and in the Quick review */
+.today-line, .ss-close__state, .rv-fully { display: flex; align-items: flex-start; gap: var(--space-2); margin: 0; }
+.today-line { font-weight: 600; }
+.today-line__icon, .ss-close__stateicon { display: inline-grid; flex: none; margin-top: .1em; color: var(--ok); }
+.today-line__icon svg, .ss-close__stateicon svg { width: 1.25rem; height: 1.25rem; }
+.ss-close__state { margin: var(--space-2) 0; }
+.ss-close__state:focus { outline: none; }
+.ss-close__state:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: var(--radius-sm); }
+.ss-close__state:not([data-status="done"], [data-status="today"]) .ss-close__stateicon { color: var(--ink-2); }
+.ss-close__statecol { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
+.ss-close__statecol .ss-close__line { margin: 0; overflow-wrap: break-word; }
+.rv-fully .rv-line__icon { color: var(--ok); }
+@media (forced-colors: active) { .tree-status--today { border: 1px solid CanvasText; border-left: 4px solid Highlight; } }
 .tree-status ul { width: 100%; max-width: 30rem; }
 .tree-practice { margin-top: var(--space-1); }
 /* the drawer's title bar (review 4.10): the skill's name and Close, then its state in words and the one main button;

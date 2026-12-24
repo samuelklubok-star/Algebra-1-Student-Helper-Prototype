@@ -182,7 +182,7 @@
   function skillOpenNow(id) {
     if (!practiceOpenNow()) return true;
     var st = nodeStatus(id);
-    return st === 'open' || st === 'working' || st === 'done' || st === 'refresh';
+    return st === 'open' || st === 'working' || PG.isDone(st);
   }
   function problemOpen(p) { return !p || !p.skills || !p.skills.length || skillOpenNow(p.skills[0]); }
   function topicWaiting(id) {
@@ -4702,7 +4702,7 @@
     var B = LOOK.burst, words = t('tree-fb-done', { skill: skillName(id) });
     if (!B || B.ids.indexOf(id) < 0 || B.result !== state.result) return words;
     var p = h('p', { class: 'tree-note__done cele--skill' },
-      h('span', { class: 'cele__burst', 'aria-hidden': 'true', 'data-done': t('stamp-done') }, window.StepCheckArt ? window.StepCheckArt.draw('burst', document) : null),
+      h('span', { class: 'cele__burst', 'aria-hidden': 'true', 'data-done': stampWords(id) }, window.StepCheckArt ? window.StepCheckArt.draw('burst', document) : null),
       h('span', { class: 'cele__words', text: words }));
     var dt = celeMoving(B.at, celeCfg().skillMs || 0);
     if (dt != null) celeTime(p, dt);
@@ -8167,9 +8167,21 @@
   // step C1, item 3: naming a step is the done rule's explanation, so a page that never offers naming (the core page, or
   // the feature off) asks for none (src/progress.js catalog)
   function progOpts() { return { naming: featureOn('naming') && bandOn() }; }
+  // ---- step C2: a later day (src/progress.js, progress.done.laterDay). A skill that met the done rule on one day only is
+  // 'today' ("Done today. Check again another day."), then 'refresh' from the next day on, until one solve on her own (or
+  // a right Quick review) on a later day makes it fully done. It counts as done everywhere: PG.isDone(status).
+  // Did this change finish the skill? From not done to done, never from done today to fully done, so "You finished …!" and
+  // its XP come once. With the switch off: the page's older reading of the change (a refreshed skill was named again).
+  function laterDayOn() { return !!(PG && PG.config && PG.config.done.laterDay === true); }
+  function finishedBy(c) { return laterDayOn() ? PG.isDone(c.now) && !PG.isDone(c.was) : c.now === 'done'; }
+  function finishedNew(c) { return PG.isDone(c.now) && !PG.isDone(c.was); }
+  // ... or did it make a skill that was done on one day fully done?
+  function fullyBy(c) { return c.fully === true; }
+  // where the skill stands in the student's words: "Done today. Check again another day." with its icon (today only)
+  function todayLine(cls, id) { return h('p', { class: 'today-line' + (cls ? ' ' + cls : ''), id: id || null }, iconAs('day', 'today-line__icon'), h('span', { text: t('today-line') })); }
   function progSend(ev) {
     if (!recReady()) return [];
-    var before = {}, after = [];
+    var before = {}, after = [], again = PG.snapshot(tree.cat, tree.prog).again;
     tree.cat.ids.forEach(function (id) { before[id] = PG.status(tree.cat, tree.prog, id, today()); });
     ev.today = ev.today || today();
     tree.prog = PG.step(tree.cat, tree.prog, ev);
@@ -8177,8 +8189,9 @@
       var now = PG.status(tree.cat, tree.prog, id, today());
       if (now !== before[id]) after.push({ id: id, was: before[id], now: now });
     });
+    if (again.length) { var still = PG.snapshot(tree.cat, tree.prog).again; after.forEach(function (c) { if (again.indexOf(c.id) >= 0 && still.indexOf(c.id) < 0) c.fully = true; }); }
     // a celebration listening (celeCollect): the skills that became done, from not done
-    if (LOOK.watch) after.forEach(function (c) { if (c.now === 'done' && c.was !== 'done' && c.was !== 'refresh') LOOK.watch.push(c.id); });
+    if (LOOK.watch) after.forEach(function (c) { if (finishedNew(c)) LOOK.watch.push(c.id); });
     if (tree.view === 'tree') renderTree();
     codeSync();
     return after;
@@ -8291,7 +8304,7 @@
     if (A.progressed) {   // solved again (checked again, fixed, or after Clear): the same strip (the used skills of these lines)
       // nothing new was given: the streak, XP, quest, skill done and skill opened lines were said once (review 3-14)
       var N0 = state.treeNote;
-      if (N0 && N0.key === problemKey()) { N0.game = null; N0.done = []; N0.opened = []; }
+      if (N0 && N0.key === problemKey()) { N0.game = null; N0.done = []; N0.fully = []; N0.opened = []; }
       if (A.answerOnly && !aoNow(r)) workShown(r, A, skills);   // the answer alone before, a step now (build step 2; step C1)
       if (A.stripInfo) state.strip = stripRecord(r, A.stripInfo);   // with the skills named for this work (stripRecord)
       return;
@@ -8326,7 +8339,7 @@
   }
   // what the tree has to say about the work just finished, under "You solved it" (treeNoteBox, bandPips)
   function treeNoteSet(main, changes, game, whyNot) {
-    state.treeNote = { key: problemKey(), skill: main, view: PG.view(tree.cat, tree.prog, main, today()), done: changes.filter(function (c) { return c.now === 'done'; }).map(function (c) { return c.id; }),
+    state.treeNote = { key: problemKey(), skill: main, view: PG.view(tree.cat, tree.prog, main, today()), done: changes.filter(finishedBy).map(function (c) { return c.id; }), fully: changes.filter(fullyBy).map(function (c) { return c.id; }),
       opened: changes.filter(function (c) { return c.was === 'locked' && (c.now === 'open' || c.now === 'working'); }).map(function (c) { return c.id; }), game: game, whyNot: whyNot };
   }
   // Step C1, item 1: the answer alone was checked before, and the same problem holds a step now. It counts from here on,
@@ -8522,7 +8535,7 @@
     var g = gameReady() ? gameExplainedDone(changes) : null;   // a skill done earns its XP, as from a solve
     var N = state.treeNote;
     if (!leaving && N && N.key === H.tkey && N.key === problemKey()) {
-      changes.forEach(function (c) { if (c.now === 'done' && N.done.indexOf(c.id) < 0) N.done.push(c.id); else if (c.was === 'locked' && c.now !== 'locked' && N.opened.indexOf(c.id) < 0) N.opened.push(c.id); });
+      changes.forEach(function (c) { if (finishedBy(c) && N.done.indexOf(c.id) < 0) N.done.push(c.id); else if (c.was === 'locked' && c.now !== 'locked' && N.opened.indexOf(c.id) < 0) N.opened.push(c.id); });
       if (g && N.game) { N.game.xp += g.xp; N.game.abilities = N.game.abilities.concat(g.abilities); N.game.parts = (N.game.parts || []).concat(g.parts || []); }
     }
   }
@@ -8561,8 +8574,9 @@
     // said why this one is practice, once (step Q2)
     if (!Sp.clean) return Sp.given ? t('strip-progress', { skill: name, n: Math.min(v.clean, v.need), need: v.need }) : t('strip-help', { skill: name });
     if (Sp.guess) return t('strip-guess', { skill: name });   // a guessable problem right on a later try (Part 4 review)
-    if (Sp.answer && v.status !== 'done' && v.status !== 'refresh' && v.status !== 'soon') return t('strip-answer', { skill: name });   // the answer alone (step C1)
+    if (Sp.answer && !PG.isDone(v.status) && v.status !== 'soon') return t('strip-answer', { skill: name });   // the answer alone (step C1)
     if (v.status === 'done') return t('strip-done', { skill: name });
+    if (v.status === 'today') return t('strip-today', { skill: name });   // done on one day so far (step C2)
     if (v.status === 'soon') return t('strip-soon', { skill: name });
     return t(v.row ? 'strip-row' : 'strip-progress', { skill: name, n: Math.min(v.clean, v.need), need: v.need });
   }
@@ -8708,7 +8722,7 @@
   // explaining a step is the last thing left for the problem's skill (the tree note's old rule: ideas step 9 review)
   function explainLeft() {
     var N = state.treeNote, v = N && N.view;
-    if (!progReady() || !N || N.key !== problemKey() || !v || v.status === 'soon' || (v.status === 'locked' && !v.unlocked) || v.status === 'done' || v.status === 'refresh' || N.done.indexOf(N.skill) >= 0) return false;
+    if (!progReady() || !N || N.key !== problemKey() || !v || v.status === 'soon' || (v.status === 'locked' && !v.unlocked) || PG.isDone(v.status) || N.done.indexOf(N.skill) >= 0) return false;
     var left = TE && TE.leftToDo ? TE.leftToDo(v) : ['explain'];
     return v.clean >= v.need && !!v.needExplanation && !v.explained && left.length === 1 && left[0] === 'explain';
   }
@@ -8766,7 +8780,7 @@
     var changes, fin = celeCollect(function () { changes = send(); }), g2 = gameReady() ? gameExplainedDone(changes) : null, moment = celebrateSkills(fin), N = state.treeNote;
     if (N && N.key === problemKey()) {
       N.view = PG.view(tree.cat, tree.prog, N.skill, today());
-      changes.forEach(function (c) { var list = c.now === 'done' ? N.done : c.was === 'locked' ? N.opened : null; if (list && list.indexOf(c.id) < 0) list.push(c.id); });
+      changes.forEach(function (c) { var list = finishedBy(c) ? N.done : c.was === 'locked' ? N.opened : null; if (list && list.indexOf(c.id) < 0) list.push(c.id); });
       if (g2 && N.game) { N.game.xp += g2.xp; N.game.abilities = N.game.abilities.concat(g2.abilities); N.game.parts = (N.game.parts || []).concat(g2.parts || []); }
     }
     return moment;
@@ -8814,7 +8828,7 @@
     var p = ownPips(N.skill, 'band-pips');
     if (!p) return null;
     var words = p.querySelector('.pips__words'), n = Number(p.getAttribute('data-n')), need = Number(p.getAttribute('data-need'));
-    var full = n >= need || (N.view && (N.view.status === 'done' || N.view.status === 'refresh'));
+    var full = n >= need || (N.view && PG.isDone(N.view.status));
     if (N.whyNot && !full) { p.setAttribute('data-why', N.whyNot); p.classList.add('band-pips--why'); words.textContent = t('band-why-' + N.whyNot); }
     else words.textContent = t('band-own', { n: n, need: need });
     return p;
@@ -8882,10 +8896,11 @@
       if (Gn.named) rows.push({ k: 'named', xp: Gn.named });
     }
     var sum = rows.reduce(function (a, x) { return a + x.xp; }, 0), adds = !!Gn && rows.length > 0 && sum === Gn.xp + (Gn.pre || 0) + (Gn.named || 0);
-    var head = h('div', { class: 'skill-block__head' }, h('span', { class: 'skill-block__stamp', 'aria-hidden': 'true', text: t('stamp-done') }), title,
+    var head = h('div', { class: 'skill-block__head' }, h('span', { class: 'skill-block__stamp', 'aria-hidden': 'true', text: stampWords(N.done[0]) }), title,
       adds && skillXp ? h('span', { class: 'xp-chip xp-chip--head', id: 'skill-xp', 'data-xp': String(skillXp), text: '+' + skillXp + ' XP' }) : null);
     sec.appendChild(head);
     var inner = h('div', { class: 'skill-block__body' });
+    if (N.done.some(function (id) { return nodeStatus(id) === 'today'; })) inner.appendChild(todayLine('skill-block__today', 'skill-today'));
     N.done.slice(1).forEach(function (id) { var l = celeSkillLine(id); inner.appendChild(typeof l === 'string' ? h('p', { class: 'skill-block__also tree-note__done', text: l }) : l); });
     var acts = h('div', { class: 'skill-block__actions' }), xpCol = h('div', { class: 'skill-block__xp' });
     if (N.opened.length) {
@@ -8910,17 +8925,20 @@
     if (inner.firstChild) sec.appendChild(inner);
     return sec;
   }
+  // which finish the stamp says: "Done today" until another day's solve, else "Done" (step C2)
+  function stampWords(id) { return t(nodeStatus(id) === 'today' ? 'stamp-today' : 'stamp-done'); }
   function treeNoteBox(body) {
     var N = state.treeNote;
     if (!progReady() || !N || N.key !== problemKey()) return;
     var lines = [], v = N.view, card = !!stripText(), blockHere = bandOn() && N.done.length > 0;
     if (!blockHere) {
       N.done.forEach(function (id) { lines.push(celeSkillLine(id)); });   // "You finished …!", with its burst once (celebrations)
+      if (N.done.some(function (id) { return nodeStatus(id) === 'today'; })) lines.push(todayLine('', 'skill-today'));   // (step C2)
       var sl = saveLineFor(N.done);   // ... and once, the save code to write down (ideas step 7)
       if (sl) lines.push(sl);
     }
     if (!v || v.status === 'soon') { /* nothing to count yet */ }
-    else if (N.done.indexOf(N.skill) < 0 && v.status !== 'done' && v.status !== 'refresh') {
+    else if (N.done.indexOf(N.skill) < 0 && !PG.isDone(v.status)) {
       // asked only when explaining is the last thing left (ideas step 9 review: with a mixed or a later solve still to
       // come, "To finish …, explain one step" promised a finish the explanation could not give). Step Q2: where the box
       // for it opens by itself, its own line says it ("One more thing to finish this skill."), once
@@ -8929,6 +8947,7 @@
       if (!card) lines.push(t('tree-fb-progress', { skill: skillName(N.skill), n: Math.min(v.clean, v.need), need: v.need }) + (explain ? ' ' + t('tree-fb-explain', { skill: skillName(N.skill) }) : ''));
       else if (explain) lines.push(t('tree-fb-explain', { skill: skillName(N.skill) }));
     }
+    (N.fully || []).forEach(function (id) { lines.push(t('tree-fb-again', { skill: skillName(id) })); });   // done on a second day (step C2)
     N.opened.forEach(function (id) { lines.push(t('tree-fb-opened', { skill: skillName(id) })); });
     var Gn = N.game;
     if (Gn) {
@@ -9041,9 +9060,9 @@
   function diagFinish(stopped) {
     var G = tree.diag, res = DG.result(tree.diagPlan, stopped ? DG.stop(G.state) : G.state);
     G.state.asked.forEach(function (id) { if (tree.diagPlan.items && tree.diagPlan.items[id]) tree.diagUsed[tree.diagPlan.item[id]] = true; });
-    var before = tree.cat.ids.filter(function (id) { var st = PG.status(tree.cat, tree.prog, id, today()); return st === 'done' || st === 'refresh'; }).length;
+    var before = tree.cat.ids.filter(isDoneId).length;
     progSendMany(res.known.map(function (id) { return { type: 'mark-done', id: id, source: 'diagnostic' }; }));
-    var after = tree.cat.ids.filter(function (id) { var st = PG.status(tree.cat, tree.prog, id, today()); return st === 'done' || st === 'refresh'; }).length;
+    var after = tree.cat.ids.filter(isDoneId).length;
     G.finished = true; G.stopped = !!stopped; G.marked = after - before; G.current = null;
     tree.diagLast = G.state;
     renderTree();
@@ -9088,7 +9107,7 @@
     if (el.hidden) return;
     var G = tree.diag, plan = tree.diagPlan || diagPlanNow();
     if (!G || (G.finished && G.closed)) {
-      var any = tree.cat.ids.some(function (id) { var st = PG.status(tree.cat, tree.prog, id, today()); return st === 'done' || st === 'refresh'; });
+      var any = tree.cat.ids.some(isDoneId);
       el.appendChild(h('h3', { text: any ? t('diag-again-title') : t('diag-title') }));
       el.appendChild(h('p', { text: any ? t('diag-again-text') : t('diag-text', { minutes: Math.round(plan.maxQuestions * plan.secondsEach / 60) }) }));
       // the check-up is optional: always outlined ("Today's session" is the tab's one filled start button)
@@ -9346,7 +9365,7 @@
   var QK = DG && DG.quick;
   function qcMode() { return tree.diagForce || (DG && DG.config && DG.config.mode) || 'quick'; }
   function qcReady() { return !!(diagReady() && QK); }
-  function qcIsDone(id) { var st = PG.status(tree.cat, tree.prog, id, today()); return st === 'done' || st === 'refresh'; }
+  function qcIsDone(id) { return isDoneId(id); }
   function qcDoneMap() { var m = {}; tree.cat.ids.forEach(function (id) { if (qcIsDone(id)) m[id] = true; }); return m; }
   // the plans, one per region check and one for the quick start, made once a visit (the items asked are passed to init)
   function qcPlan(region) {
@@ -10297,7 +10316,7 @@
   function visitEarned() { var m = tree.meta, B = codeBase(); return { xp: Math.max(0, (m.xp || 0) - B.xp), solved: Math.max(0, (m.solved || 0) - B.solved), quests: Math.max(0, (m.quests || 0) - B.quests) }; }
   function saveCode() {
     var snap = PG.snapshot(tree.cat, tree.prog), m = tree.meta, st = GM.carry(m, today());   // the streak as it stands today (review 14c-1)
-    var code = SC.encode({ day: today(), done: snap.done, fresh: snap.fresh, xp: m.xp, streak: st.streak, freezes: st.freezes, abilities: m.abilities, solved: m.solved || 0, quests: m.quests || 0 });
+    var code = SC.encode({ day: today(), done: snap.done, fresh: snap.fresh, again: snap.again, xp: m.xp, streak: st.streak, freezes: st.freezes, abilities: m.abilities, solved: m.solved || 0, quests: m.quests || 0 });
     (tree.codesMade || (tree.codesMade = {}))[code] = visitEarned();
     return code;
   }
@@ -10332,7 +10351,8 @@
       return;
     }
     var sn = res.snapshot;
-    progSendMany(sn.done.map(function (id) { return { type: 'restore', id: id, doneOn: sn.fresh[id] || sn.day, freshOn: sn.fresh[id] || sn.day }; }));
+    var againIds = sn.again || [];   // done on one day only when the code was made (step C2; a version 1 code has none)
+    progSendMany(sn.done.map(function (id) { return { type: 'restore', id: id, doneOn: sn.fresh[id] || sn.day, freshOn: sn.fresh[id] || sn.day, again: againIds.indexOf(id) >= 0 }; }));
     var m = tree.meta, B = codeBase(), V = visitEarned(), canon = null;
     try { canon = SC.encode(sn); } catch (e) { canon = null; }
     var had = (canon && tree.codesMade && tree.codesMade[canon]) || { xp: 0, solved: 0, quests: 0 };   // a code made this visit already holds that much of it
@@ -10589,7 +10609,7 @@
   // day's quest lives in tree.quest for the visit. Nothing is stored.
   var GM = window.StepCheckGame;
   function gameReady() { return !!(featureOn('game') && progReady() && GM); }
-  function isDoneId(id) { var st = PG.status(tree.cat, tree.prog, id, today()); return st === 'done' || st === 'refresh'; }
+  function isDoneId(id) { return PG.isDone(PG.status(tree.cat, tree.prog, id, today())); }   // (done today counts: step C2)
   function gameWeights() { return tree.weights || (tree.weights = GM.weights(MAP)); }
   function unitOf(id) { var n = treeIndex()[id]; return n ? n.unit : null; }
   function gameXp(kind) { if (gameReady()) { tree.meta = GM.xp(tree.meta, kind); codeSync(); } }
@@ -10695,7 +10715,7 @@
   // adds now: a skill it finishes and today's quest. null when it adds nothing (no XP line)
   function gameWorkShown(skills, clean, changes) {
     var before = tree.meta.xp, note = { xp: 0, abilities: [], quest: false, launch: null, bossRetry: null, streak: null, why: null, solveXp: 0, pre: 0, parts: [] }, earn = gameEarn(note);
-    changes.forEach(function (c) { if (c.now === 'done' && c.was !== 'done' && c.was !== 'refresh') earn('skill', 'skillDone'); });
+    changes.forEach(function (c) { if (finishedNew(c)) earn('skill', 'skillDone'); });
     note.abilities = gameAbilities();
     gameQuestSolve(skills, clean, note, earn);
     note.xp = tree.meta.xp - before;
@@ -10723,7 +10743,7 @@
     if (m.streak !== tree.meta.streak || m.streakDay !== tree.meta.streakDay) note.streak = { days: m.streak, used: m.usedFreezes || 0 };
     delete m.usedFreezes;
     tree.meta = m;
-    changes.forEach(function (c) { if (c.now === 'done' && c.was !== 'done' && c.was !== 'refresh') earn('skill', 'skillDone'); });
+    changes.forEach(function (c) { if (finishedNew(c)) earn('skill', 'skillDone'); });   // (paid at "done today", never again when it is fully done: step C2)
     note.abilities = gameAbilities();
     gameQuestSolve(skills, clean, note, earn);
     // a boss problem: solved with no help is a launch
@@ -10737,7 +10757,7 @@
   }
   function gameExplainedDone(changes) {
     var before = tree.meta.xp, parts = [];
-    changes.forEach(function (c) { if (c.now === 'done' && c.was !== 'done' && c.was !== 'refresh') { var b0 = tree.meta.xp; gameXp('skillDone'); if (tree.meta.xp !== b0) parts.push({ k: 'skill', xp: tree.meta.xp - b0 }); } });
+    changes.forEach(function (c) { if (finishedNew(c)) { var b0 = tree.meta.xp; gameXp('skillDone'); if (tree.meta.xp !== b0) parts.push({ k: 'skill', xp: tree.meta.xp - b0 }); } });
     return { xp: tree.meta.xp - before, abilities: gameAbilities(), parts: parts };
   }
   // a try at a mission is used once help comes up on it (or it is solved with help): counted once a try
@@ -12775,7 +12795,10 @@
         if (state.attempt && state.attempt.problem === e.id && state.attempt.key === problemKey() && !state.attempt.progressed) state.attempt.help.push({ kind: 'worked', asked: true });
       } else if (e.type === 'reviewed') {
         // right: fresh today; not right: "ready for a refresh". Done never goes back; nothing else in the record moves.
+        // (right on a later day: a skill done on one day only is fully done, step C2)
+        var againWas = PG.snapshot(tree.cat, tree.prog).again.indexOf(e.id) >= 0;
         tree.prog = PG.step(tree.cat, tree.prog, { type: 'reviewed', id: e.id, ok: e.ok, today: today() });
+        if (againWas && PG.snapshot(tree.cat, tree.prog).again.indexOf(e.id) < 0) (run.fully || (run.fully = {}))[e.id] = true;
         if (RVS.skip.indexOf(e.id) < 0) RVS.skip.push(e.id);
         changed = true;
       } else if (e.type === 'xp') { tree.meta.xp = (tree.meta.xp || 0) + e.amount; changed = true; }
@@ -12951,6 +12974,7 @@
       iconAs(f.ok ? 'check' : 'look', 'rv-verdict__icon'), t(f.key));
     box.appendChild(head);
     if (f.ok && f.xp) box.appendChild(h('p', { class: 'rv-xp', id: 'rv-xp', text: t('rv-xp', { n: f.xp }) }));
+    if (f.ok && run.fully && run.fully[f.skill]) box.appendChild(h('p', { class: 'rv-fully', id: 'rv-fully' }, iconAs('check', 'rv-line__icon'), h('strong', { text: skillName(f.skill) + '. ' }), t('rv-fully')));
     if (!f.ok) {
       // the problem again, her answer beside it, then how it comes out: each line of the problem's own solution with its move
       var p = practice(q.id), story = q.story ? problemWords(p || q).story : null;
@@ -13088,7 +13112,7 @@
     s.reviewed.forEach(function (r) {
       var rd = s.redo.filter(function (x) { return x.id === r.id; })[0];
       tb.appendChild(h('tr', { 'data-skill': r.id, 'data-ok': r.ok ? 'true' : 'false' }, h('td', { text: skillNameEn(r.id) }), h('td', { text: r.ok ? 'still got it' : 'needs a refresh' }),
-        h('td', { text: r.laterDay ? 'yes: fresh on the day the save code was made' : 'no' }), h('td', { text: r.ok ? '—' : rd ? (rd.ok ? 'right' : 'not yet') : 'not asked' })));
+        h('td', { text: r.laterDay ? 'yes: last solved on an earlier day' : 'no' }), h('td', { text: r.ok ? '—' : rd ? (rd.ok ? 'right' : 'not yet') : 'not asked' })));
     });
     table.appendChild(tb);
     el.appendChild(h('div', { class: 'table-wrap' }, table));
@@ -13236,6 +13260,19 @@
     }
     return lines;
   }
+  // step C2: does a problem's own worked solution use the skill in a step? The two problems before the last question are
+  // of other skills, so none of them may: a try of today's skill there would start the "later in this visit" count over.
+  // (worked out once per problem and skill a visit, only for the problems the plan looks at)
+  function ssUsesTarget(target) {
+    var memo = tree.ssUses || (tree.ssUses = {});
+    return function (key) {
+      var k = target + '|' + key, p, u = null;
+      if (Object.prototype.hasOwnProperty.call(memo, k)) return memo[k];
+      p = practice(key);
+      try { u = p && NX && NX.skillsUsed ? NX.skillsUsed(S.analyzeProblem(p.target || p.text), p.solution || [], { skills: p.skills, map: nmMapBy(), word: !!p.story }) : null; } catch (e) { u = null; }
+      return (memo[k] = !!u && !!u.ok && u.skills.some(function (x) { return x.id === target; }));
+    };
+  }
   // what the plan is made from (ids, levels and true / false only). full: with the engine's word on "line 1 done", the
   // review due now and a worked example that fits; without it, the cheap look that only says whether a session can be offered
   function ssGather(target, full) {
@@ -13249,7 +13286,7 @@
     return SS.gather({ target: target, cat: tree.cat, problems: D.problems.filter(function (p) { return !reviewShown(p.id) && !asked[p.id]; }), statusOf: nodeStatus,
       solved: ssSolvedKeys(), seen: ssSeenKeys(), guessable: DG && DG.guessable ? function (text) { return DG.guessable(text); } : null, check: full ? S.check : null,
       hasAttempts: full ? SS.hasAttempts(tree.prog.skills[target]) : true, reviewDue: full ? qs.length : 0, example: full ? !!ssExampleFor(target, null, []) : true,
-      learnLines: ssIdeaFor(target, []).length, seed: SSN.seed + '|' + SSN.past.length });
+      learnLines: ssIdeaFor(target, []).length, avoid: isStuckId, usesTarget: full ? ssUsesTarget(target) : null, seed: SSN.seed + '|' + SSN.past.length });
   }
   // the ONE primary start button of each tab: { way: 'session' | null, target, full } (the check-up is never the way in)
   function ssWay() {
@@ -13724,7 +13761,7 @@
     if (full ? !diagReady() : !qcReady()) return null;
     var open = full ? !!(tree.diag && !(tree.diag.finished && tree.diag.closed)) : !!(tree.qc && !(tree.qc.finished && tree.qc.closed));
     var back = open || (!full && !!qcResumable());
-    var any = full ? tree.cat.ids.some(function (id) { var st = PG.status(tree.cat, tree.prog, id, today()); return st === 'done' || st === 'refresh'; }) : !!tree.qcTaken;
+    var any = full ? tree.cat.ids.some(isDoneId) : !!tree.qcTaken;
     var minutes = full ? Math.round(DG.config.maxQuestions * DG.config.secondsEach / 60) : QK.minutesFor(null);
     return { full: full, back: back, any: any, minutes: minutes };
   }
@@ -13845,7 +13882,7 @@
     bar.appendChild(title);
     bar.appendChild(ssLine(v));
     var onSheet = ssOnSheet() && !!notes && bandOn(), host = onSheet ? notes : head;
-    if (v.step === 'mixed') host.appendChild(h('p', { class: 'ss-note', id: 'ss-mixed-note', text: t('ss-mixed-note') }));
+    if (v.step === 'mixed') host.appendChild(h('p', { class: 'ss-note', id: 'ss-mixed-note', text: t(P && P.other ? 'ss-mixed-note-open' : 'ss-mixed-note') }));   // (a new student has no finished skill: step C2)
     if (isProblem && P.finish && SSN.given[P.key] && !P.finished && state.prefilled[0] && ssOnSheet() && !askHold()) host.appendChild(h('p', { class: 'ss-note', id: 'ss-finish-note', text: t('fd-partial-start') }));
     if (v.step === 'exit' && v.exit && !v.exit.decided) {
       // (one line: the last question is a problem like the others, not a page of rules; step R6's review)
@@ -14067,6 +14104,30 @@
   // The closing screen: what was practiced, lit on "What you just practiced" (the same mini-map as after a solve), ONE
   // sentence about the last question (with the word "today"), the extra line only for "not very sure, and solved it",
   // never a count of right answers; then the usual ways on.
+  // Step C2: where today's skill really stands, with its icon and its words, read from the record: done today (and what
+  // another day is for), done, or what is still left, with a way to do the one thing that needs no new problem (naming a
+  // step of the last question). Never a promise the save code can't keep: a code holds finished skills, XP and the
+  // streak, never a count of an unfinished one.
+  function ssCloseState(id) {
+    var v = id && progReady() ? PG.view(tree.cat, tree.prog, id, today()) : null, icons = (TE && TE.config && TE.config.states) || {};
+    if (!v || v.status === 'soon') return null;
+    var box = h('div', { class: 'ss-close__state', id: 'ss-close-state', tabindex: '-1', 'data-skill': id, 'data-status': v.status }), words;
+    if (PG.isDone(v.status)) words = t(v.status === 'today' ? 'today-line' : v.again ? 'tree-note-again' : 'ss-close-done');
+    else {
+      var full = {}, k, left = [];
+      for (k in v) full[k] = v[k];
+      full.clean = v.need;   // (everything else that is left, whatever the count says)
+      if (v.clean < v.need) left.push(t(v.row ? 'ss-close-row' : 'ss-close-own', { n: v.need - v.clean }));
+      TE.leftToDo(full).forEach(function (x) { left.push(t('tx-left-' + (x === 'explain' && !PG.config.done.explanation.written ? 'name' : x))); });
+      words = t('ss-close-left', { list: left.join(', ') });
+    }
+    box.appendChild(treeStatusIcon(v.status, icons, 'ss-close__stateicon'));
+    var col = h('div', { class: 'ss-close__statecol' }, h('p', { class: 'ss-close__line' }, h('strong', { text: skillName(id) + '. ' }), words));
+    if (!PG.isDone(v.status) && v.needExplanation && !v.explained && nmOffered(state.result) && attemptSkills().indexOf(id) >= 0 && !nmDoneFor(nmSig(state.result)))
+      col.appendChild(h('button', { type: 'button', class: 'btn btn--ghost ss-btn', id: 'ss-close-name', onclick: nmOpen }, iconAs('tree', 'ss-btn__icon'), h('span', { text: t('ss-close-name') })));
+    box.appendChild(col);
+    return box;
+  }
   function ssDrawClosing(stage) {
     var c = SS.closing(SSN.st);
     // the session is done: its heading with the paper plane beside it (the screen's one drawing, for the eye only)
@@ -14080,6 +14141,8 @@
     var ssLines = function () {
       if (c.sentence) stage.appendChild(h('p', { class: 'ss-close__line', id: 'ss-close-sentence', 'data-exit': c.exit, text: t(c.sentence) }));
       if (c.extra) stage.appendChild(h('p', { class: 'ss-close__line', id: 'ss-close-extra', text: t(c.extra) }));
+      var stateBox = ssCloseState(ssTarget);
+      if (stateBox) stage.appendChild(stateBox);
       if (SSN.questDone) stage.appendChild(h('p', { class: 'ss-close__line', id: 'ss-close-quest' }, iconAs('target', 'ss-close__icon'), t('game-quest')));
     };
     if (bandOn()) ssLines();
@@ -14321,6 +14384,9 @@
   }
   function msSolvedEvent(ev) {
     if (!ev.firstMove) { var m = msFirstMove(); if (m) ev.firstMove = m; }
+    // step C2: "One more on your own" came right after finished problems of other skills, so it is a solve "a new way"
+    // (progress.done.varied), as one of the mixed set is: she picked the method again among other kinds of problems
+    if (!ev.mixed && ssOnSheet() && ssView().step === 'exit' && SS.exitMixed(SSN.st)) ev.mixed = true;
     return ev;
   }
   function msSuggest(id) { return progReady() && typeof PG.suggest === 'function' ? PG.suggest(tree.cat, tree.prog, id) : { prereq: null, sibling: null }; }
@@ -14521,7 +14587,7 @@
   function rowOf(id) {
     if (!id || !recReady() || typeof PG.guessable !== 'function') return null;
     var G = PG.guessable(tree.cat, tree.prog, id, { seen: typeof RVS !== 'undefined' ? RVS.shown : {} }), st = G && !G.met ? PG.status(tree.cat, tree.prog, id, today()) : 'done';
-    return st === 'done' || st === 'refresh' ? null : G;
+    return PG.isDone(st) ? null : G;
   }
   function rowWaits(id) { var G = rowOf(id); return !!G && !G.left && !G.back.length; }
   function rowWaitWords(id) { var G = rowOf(id); return !G || G.left || G.back.length ? '' : G.over ? t('row-over') : t(G.wait === 1 ? 'row-wait-1' : 'row-wait', { n: G.wait }); }
@@ -15435,6 +15501,7 @@
     if (bar) { clear(bar); bar.hidden = true; }
     showView('practice');
     renderFeedback();
+    if (ssView() && ssView().phase === 'done') { ssRender(true); ssFocus('ss-close-state'); if (NM && NM.out) NM.out.seen = true; return; }   // (step C2)
     var b = $('nm-open'), mf = $('more-fold'), fin = $('skill-block-title');
     if (b && mf) mf.open = MORE.open = true;   // (the button the student pressed is in "More for this problem")
     // step C1: the naming finished a skill, so the first way back lands on "You finished …!" and its save code, once
@@ -15997,7 +16064,7 @@
         var changes = progSend({ type: 'solved', key: item.id, skills: skills, help: [], guess: res.progress.guess });
         if (res.firstTry) {
           var g = gameReady() ? gameSolved(skills, true, changes) : null;
-          P.done = changes.filter(function (c) { return c.now === 'done'; }).map(function (c) { return c.id; });
+          P.done = changes.filter(finishedBy).map(function (c) { return c.id; });
           P.xp = g ? g.xp : 0;
         }
       } else {
@@ -16518,7 +16585,7 @@
     if (def.svg && IC && IC.svg(def.svg)) return iconAs(def.svg, cls);
     return h('span', { class: cls, 'aria-hidden': 'true', text: def.icon || '•' });
   }
-  var ST_ICON = { locked: 'tree-st-locked', open: 'tree-st-open', working: 'tree-st-working', done: 'tree-st-done', refresh: 'tree-st-refresh', soon: 'tree-st-soon' };
+  var ST_ICON = { locked: 'tree-st-locked', open: 'tree-st-open', working: 'tree-st-working', done: 'tree-st-done', today: 'tree-st-today', refresh: 'tree-st-refresh', soon: 'tree-st-soon' };
   function nodeStatus(id) { return progReady() ? PG.status(tree.cat, tree.prog, id, today()) : null; }
   function tutorMeta(id) {
     var r = tree.prog.skills[id];
@@ -16693,8 +16760,8 @@
     var icons = (TE.config && TE.config.states) || {};
     // "Coming soon" only while some skill is coming soon (with the map today every skill can be finished)
     var soon = tree.cat.ids.some(function (id) { return !tree.cat.byId[id].canFinish; });
-    ['open', 'working', 'done', 'refresh', 'locked'].concat(soon ? ['soon'] : []).forEach(function (st) {
-      el.appendChild(h('li', { class: 'tree-legend__item tree-legend__item--' + st }, treeStatusIcon(st, icons, 'tree-legend__icon'), h('span', { text: t(ST_ICON[st]) })));
+    ['open', 'working'].concat(laterDayOn() ? ['today'] : [], ['done', 'refresh', 'locked'], soon ? ['soon'] : []).forEach(function (st) {
+      el.appendChild(h('li', { class: 'tree-legend__item tree-legend__item--' + st }, treeStatusIcon(st, icons, 'tree-legend__icon'), h('span', { text: t(st === 'today' ? 'today-line' : ST_ICON[st]) })));
     });
   }
   // A skill's button in its region gets focus (its region is shown; no drawer)
@@ -16766,8 +16833,8 @@
       var stBox = h('div', { class: 'tree-status tree-status--' + v.status },
         h('p', { class: 'tree-status__title' }, head ? null : h('strong', { text: t(ST_ICON[v.status]) + '. ' }),
           // a locked skill the student has worked on says the work is kept (review of December 2026, proposal 1.1)
-          t(todo ? 'tree-todo' : v.status === 'locked' && TE.startedOn && TE.startedOn(v) ? 'tree-note-locked-started' : 'tree-note-' + v.status)));
-      if (v.unlocked && v.status !== 'done' && v.status !== 'refresh') stBox.appendChild(h('p', { text: t(v.unlockedBy === 'check' ? 'tree-unlocked-check' : 'tree-unlocked-note') }));
+          t(todo ? 'tree-todo' : v.status === 'locked' && TE.startedOn && TE.startedOn(v) ? 'tree-note-locked-started' : v.status === 'refresh' && v.again ? 'tree-note-again' : 'tree-note-' + v.status)));
+      if (v.unlocked && !PG.isDone(v.status)) stBox.appendChild(h('p', { text: t(v.unlockedBy === 'check' ? 'tree-unlocked-check' : 'tree-unlocked-note') }));
       if (todo) {
         // the done rule (src/progress.js, item 4a) as things to do, each with a tick once it is met: solves on your own,
         // one a new way (varied), one later in this visit (spaced), one step's skill named (step C1). A meaning-question skill (Part 4,
@@ -16816,7 +16883,7 @@
           treeStatusIcon(v.status, icons, 'tree-legend__icon tree-head__icon'), h('span', { text: t(ST_ICON[v.status]) })), mainBtn));
       }
       // step N: a check-up credit is checked once, until a problem of the skill is solved
-      if ((v.status === 'done' || v.status === 'refresh') && v.source === 'diagnostic' && !v.clean) stBox.appendChild(h('p', { class: 'tree-status__note qc-checked', 'data-checked-once': 'true', text: t('qc-node-checked') }));
+      if (PG.isDone(v.status) && v.source === 'diagnostic' && !v.clean) stBox.appendChild(h('p', { class: 'tree-status__note qc-checked', 'data-checked-once': 'true', text: t('qc-node-checked') }));
       el.appendChild(stBox);
       // "Check this region" lives in the region's header only (review 4.10: qcRegionNote); the drawer has one main button
       // naming the skills (Part B): this visit's count for the node (a close pick counts half)
@@ -16900,7 +16967,7 @@
     row('Also needed for done', more.length ? more.join(' · ') : 'nothing else');
     row('Since the last solve on their own', (v.attempts || 0) + ' problems tried, ' + (v.fulls || 0) + ' with the full solution shown' +
       (v.stuck ? '; looks stuck, so the app suggests an easier skill and a warm-up first and leaves this skill off the path for now (it never locks it)' : ''));
-    if (v.status === 'done' || v.status === 'refresh') row('Done', (v.source === 'practice' ? 'by practice' : 'by ' + v.source) + (v.doneOn ? ' on ' + v.doneOn : ''));
+    if (PG.isDone(v.status)) row('Done', (v.source === 'practice' ? 'by practice' : 'by ' + v.source) + (v.doneOn ? ' on ' + v.doneOn : '') + (v.again ? '; on one day so far, so one solve on their own on a later day (or a right “Quick review”) finishes it fully' : ''));
     var dl0 = tree.diagLast || (tree.diag && tree.diag.state);
     if (dl0 && tree.diagPlan && tree.diagPlan.item[n.id]) {
       row('Check-up', Object.prototype.hasOwnProperty.call(dl0.knows, n.id) ? (dl0.knows[n.id] ? 'answered: knew it' : 'answered: not yet') :
@@ -16913,7 +16980,7 @@
     var hr = hoRow(n.id);   // the hand-off card's flags and move for this node (Part 2, item 1)
     if (hr) { row('Flags', hr.flags.length ? hoFlagWords(hr).join(', ') : 'none'); row('Try', hoMoveWords(hr.suggest)); }
     var box = h('div', { class: 'tree-review tree-tutor-box', lang: 'en' }, h('h4', { text: 'Teacher notes' }), dl);
-    if (v.status === 'locked' || v.unlocked && v.status !== 'done' && v.status !== 'refresh') {
+    if (v.status === 'locked' || v.unlocked && !PG.isDone(v.status)) {
       box.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'tree-unlock', onclick: function () {
         progSend({ type: v.unlocked ? 'relock' : 'unlock', id: n.id });
         renderTree();

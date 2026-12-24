@@ -204,7 +204,7 @@
       // the tree's skill search over them when there are at least `searchFrom`; before anything is practiced the page names
       // one open skill to start with and up to `nameNext` more that have a student's work to look at
       listFirst: 6, searchFrom: 6, nameNext: 3,
-      offer: { statuses: ['working', 'done', 'refresh'], solves: 1 },
+      offer: { statuses: ['working', 'done', 'today', 'refresh'], solves: 1 },
       skipKinds: ['classify', 'data-association', 'interpret', 'graph-choose', 'graph-compare'],
       // (Step Q3: combine-numbers, "Got a different total for the plain numbers on one side", is a wide label too: it
       // would fit a planted arithmetic or sign slip's line, so it is never one of the other choices)

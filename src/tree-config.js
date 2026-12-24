@@ -271,8 +271,9 @@
     //                 code's day, 7 days before it or 14 days before it, so a code loaded on a later day makes its skills due.
     //  count          questions in one review ("Today's session" asks for fewer through pick()'s `count`); never two from
     //                 the same skill; fewer when fewer skills are due; none due means no review is offered
-    //  laterDaySlots  of those, the slots saved for a skill whose freshness is the save code's own day: the later-day
-    //                 check of a skill learned most recently. The other slots go to the oldest freshness first.
+    //  laterDaySlots  of those, the slots saved for a later-day check: first a skill done on one day only (step C2: a
+    //                 right answer finishes it for good), else one whose freshness is the save code's own day (a skill
+    //                 learned most recently). The other slots go to the oldest freshness first.
     //  xp             XP for each review question answered right (small; a miss costs nothing, and a redo gives none)
     //  redo           after a miss, one more problem of the same skill comes back as the LAST question (no hints, one
     //                 try), so the last thing the student does on that skill is a fresh try; false leaves it out
@@ -404,7 +405,7 @@
       // set draws from (src/progress.js status(); "Mix in every topic" uses every skill). The title's count is the
       // set's real length (9 with these numbers), never minutes. `minItems`: when the student's own skills give fewer
       // questions than this, the set mixes in every topic by itself and the page says so in one kind line.
-      set: { mc: 6, two: 2, four: 1, sixEvery: 3, minGrid: 1, minItems: 5, from: ['done', 'refresh', 'working'] },
+      set: { mc: 6, two: 2, four: 1, sixEvery: 3, minGrid: 1, minItems: 5, from: ['done', 'today', 'refresh', 'working'] },
       // the seed of a visit's sets: null lets the page pick a new one each visit; a number fixes it (the browser checks)
       seed: null,
       // the format of each part of the exam (questions and credits each: "as quoted in the owner's prompt, not yet
