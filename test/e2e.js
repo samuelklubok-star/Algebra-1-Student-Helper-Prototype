@@ -7356,6 +7356,9 @@ async function sessionChecks(browser) {
     await page.click('#ss-finish');
     await page.waitForSelector('#ss-close-title');
     const c = await closing(page);
+    // (step C2: more than one thing is left for the skill, so the line names one more session, not a list, and has no button)
+    const more = await page.evaluate(() => ({ words: (document.querySelector('#ss-close-state .ss-close__line') || {}).textContent, status: (document.getElementById('ss-close-state') || { dataset: {} }).dataset.status, icon: !!document.querySelector('#ss-close-state svg'), name: !!document.getElementById('ss-close-name') }));
+    ok('session, closing with more than one thing left for the skill: "' + more.words + '"', more.status === 'working' && more.words === SK(TARGET) + '. ' + STR.en['ss-close-more'] && more.icon && !more.name, JSON.stringify(more));
     ok('session, closing after a first Check that was not right: "Today’s last problem needs another look next time." (with "today"), no extra line, nothing about how sure she was', c.sentence === STR.en['ss-close-notyet'] && /Today/.test(c.sentence) && c.exit === 'not-yet' && c.extra === null && !/sure/i.test(c.text), c.text);
     await page.click('#ss-teacher');
     const card = await cardOf(page, 'ho-card-ss');

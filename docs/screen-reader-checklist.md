@@ -204,8 +204,8 @@ named **Your final answer**, the group **Insert a math symbol** and the button *
 
 This flow stops before the session's last screen (`6-session-closing.yml`). A student who finishes hears there: the
 heading **You finished today’s session**, one sentence about the last question, where today's skill stands in words
-(**Done today. Check again another day.**, or **Not finished yet. Still to do:** and a list, sometimes with the button
-**Name a step**), **Your save code** with one
+(**Done today. Check again another day.**; or **Not finished yet. Still to do: name one step.** and the button
+**Name a step**; or **Not finished yet. One more session with no hints can finish it.**), **Your save code** with one
 line on what to do with it, the code spelled letter by letter and the button **Copy code**, then **Done for today** and
 **Card for your teacher**, and last **What you just practiced** with the skill as a button and how many of its problems
 are solved on your own. No XP number and no streak is read there.

@@ -19313,7 +19313,7 @@ StepCheckBoot.add("strings.js", (function () {
     'ss-close-unsure': 'You weren’t sure, and you still solved it on your own.',
     'ss-close-btn': 'Done for today',
     'ss-close-code': 'Write this code down or copy it. Next time, press “I have a save code” to get your finished skills back.',
-    'ss-close-done': 'This skill is done.', 'ss-close-left': 'Not finished yet. Still to do: {list}.', 'ss-close-own': 'solve {n} more on your own',
+    'ss-close-done': 'This skill is done.', 'ss-close-left': 'Not finished yet. Still to do: {list}.', 'ss-close-more': 'Not finished yet. One more session with no hints can finish it.', 'ss-close-own': 'solve {n} more on your own',
     'ss-close-row': 'get {n} more right on the first try', 'ss-close-name': 'Name a step',
     'vz-contrast': 'A balance scale, before and after.',
     'vz-contrast-before': 'Before.',
@@ -21182,7 +21182,7 @@ StepCheckBoot.add("strings.js", (function () {
     'ss-close-unsure': 'No tenías mucha confianza, y aun así lo resolviste por tu cuenta.',
     'ss-close-btn': 'Terminar por hoy',
     'ss-close-code': 'Anota este código o cópialo. La próxima vez, presiona «Ya tengo un código» para recuperar tus habilidades hechas.',
-    'ss-close-done': 'Esta habilidad está hecha.', 'ss-close-left': 'Todavía no está terminada. Falta: {list}.', 'ss-close-own': 'resolver {n} más por tu cuenta',
+    'ss-close-done': 'Esta habilidad está hecha.', 'ss-close-left': 'Todavía no está terminada. Falta: {list}.', 'ss-close-more': 'Todavía no está terminada. Otra sesión sin pistas puede terminarla.', 'ss-close-own': 'resolver {n} más por tu cuenta',
     'ss-close-row': 'acertar {n} más al primer intento', 'ss-close-name': 'Nombrar un paso',
     'game-xp-alone': 'Resuelto por tu cuenta: +{n} XP.',
     'game-xp-help': 'Resuelto con ayuda: +{n} XP. Usar ayuda nunca te quita XP.',
@@ -51113,19 +51113,20 @@ StepCheckBoot.add("app.js", (function () {
   function ssCloseState(id) {
     var v = id && progReady() ? PG.view(tree.cat, tree.prog, id, today()) : null, icons = (TE && TE.config && TE.config.states) || {};
     if (!v || v.status === 'soon') return null;
-    var box = h('div', { class: 'ss-close__state', id: 'ss-close-state', tabindex: '-1', 'data-skill': id, 'data-status': v.status }), words;
+    var box = h('div', { class: 'ss-close__state', id: 'ss-close-state', tabindex: '-1', 'data-skill': id, 'data-status': v.status }), words, name = false;
     if (PG.isDone(v.status)) words = t(v.status === 'today' ? 'today-line' : v.again ? 'tree-note-again' : 'ss-close-done');
     else {
-      var full = {}, k, left = [];
+      var full = {}, k, left, own = v.clean < v.need;
       for (k in v) full[k] = v[k];
       full.clean = v.need;
-      if (v.clean < v.need) left.push(t(v.row ? 'ss-close-row' : 'ss-close-own', { n: v.need - v.clean }));
-      TE.leftToDo(full).forEach(function (x) { left.push(t('tx-left-' + (x === 'explain' && !PG.config.done.explanation.written ? 'name' : x))); });
-      words = t('ss-close-left', { list: left.join(', ') });
+      left = TE.leftToDo(full);
+      name = !own && left.length === 1 && left[0] === 'explain' && nmOffered(state.result) && attemptSkills().indexOf(id) >= 0 && !nmDoneFor(nmSig(state.result));
+      words = name ? t('ss-close-left', { list: t(PG.config.done.explanation.written ? 'tx-left-explain' : 'tx-left-name') })
+        : own && !left.length ? t('ss-close-left', { list: t(v.row ? 'ss-close-row' : 'ss-close-own', { n: v.need - v.clean }) }) : t('ss-close-more');
     }
     box.appendChild(treeStatusIcon(v.status, icons, 'ss-close__stateicon'));
     var col = h('div', { class: 'ss-close__statecol' }, h('p', { class: 'ss-close__line' }, h('strong', { text: skillName(id) + '. ' }), words));
-    if (!PG.isDone(v.status) && v.needExplanation && !v.explained && nmOffered(state.result) && attemptSkills().indexOf(id) >= 0 && !nmDoneFor(nmSig(state.result)))
+    if (name)
       col.appendChild(h('button', { type: 'button', class: 'btn btn--ghost ss-btn', id: 'ss-close-name', onclick: nmOpen }, iconAs('tree', 'ss-btn__icon'), h('span', { text: t('ss-close-name') })));
     box.appendChild(col);
     return box;

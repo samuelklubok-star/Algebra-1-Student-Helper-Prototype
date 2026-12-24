@@ -1561,7 +1561,7 @@
     // (the tree box's own words where they fit: "Write this code down", "Next time, type it")
     'ss-close-code': 'Write this code down or copy it. Next time, press “I have a save code” to get your finished skills back.',
     // step C2: where today's skill really stands, on the closing screen
-    'ss-close-done': 'This skill is done.', 'ss-close-left': 'Not finished yet. Still to do: {list}.', 'ss-close-own': 'solve {n} more on your own',
+    'ss-close-done': 'This skill is done.', 'ss-close-left': 'Not finished yet. Still to do: {list}.', 'ss-close-more': 'Not finished yet. One more session with no hints can finish it.', 'ss-close-own': 'solve {n} more on your own',
     'ss-close-row': 'get {n} more right on the first try', 'ss-close-name': 'Name a step',
     // Algebra 1 plan, Part 2, item 4: the "same pan vs both pans" balance (src/visuals.js contrast). The words of each
     // frame for a screen reader, its caption, the three sentences, and the buttons. No total, no next line.
@@ -3499,7 +3499,7 @@
     'ss-close-unsure': 'No tenías mucha confianza, y aun así lo resolviste por tu cuenta.',
     'ss-close-btn': 'Terminar por hoy',
     'ss-close-code': 'Anota este código o cópialo. La próxima vez, presiona «Ya tengo un código» para recuperar tus habilidades hechas.',
-    'ss-close-done': 'Esta habilidad está hecha.', 'ss-close-left': 'Todavía no está terminada. Falta: {list}.', 'ss-close-own': 'resolver {n} más por tu cuenta',
+    'ss-close-done': 'Esta habilidad está hecha.', 'ss-close-left': 'Todavía no está terminada. Falta: {list}.', 'ss-close-more': 'Todavía no está terminada. Otra sesión sin pistas puede terminarla.', 'ss-close-own': 'resolver {n} más por tu cuenta',
     'ss-close-row': 'acertar {n} más al primer intento', 'ss-close-name': 'Nombrar un paso',
     // rewards (Part 2, item 5): the XP line under "You solved it" and the bar under the tree
     'game-xp-alone': 'Resuelto por tu cuenta: +{n} XP.',

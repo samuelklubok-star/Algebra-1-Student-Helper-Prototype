@@ -14111,19 +14111,22 @@
   function ssCloseState(id) {
     var v = id && progReady() ? PG.view(tree.cat, tree.prog, id, today()) : null, icons = (TE && TE.config && TE.config.states) || {};
     if (!v || v.status === 'soon') return null;
-    var box = h('div', { class: 'ss-close__state', id: 'ss-close-state', tabindex: '-1', 'data-skill': id, 'data-status': v.status }), words;
+    var box = h('div', { class: 'ss-close__state', id: 'ss-close-state', tabindex: '-1', 'data-skill': id, 'data-status': v.status }), words, name = false;
     if (PG.isDone(v.status)) words = t(v.status === 'today' ? 'today-line' : v.again ? 'tree-note-again' : 'ss-close-done');
     else {
-      var full = {}, k, left = [];
+      // one thing left: that thing, by name (naming a step only where its button can stand under it: the last problem
+      // offers the naming). Else one more session, which has everything in it, and no list to read at the end of the work
+      var full = {}, k, left, own = v.clean < v.need;
       for (k in v) full[k] = v[k];
       full.clean = v.need;   // (everything else that is left, whatever the count says)
-      if (v.clean < v.need) left.push(t(v.row ? 'ss-close-row' : 'ss-close-own', { n: v.need - v.clean }));
-      TE.leftToDo(full).forEach(function (x) { left.push(t('tx-left-' + (x === 'explain' && !PG.config.done.explanation.written ? 'name' : x))); });
-      words = t('ss-close-left', { list: left.join(', ') });
+      left = TE.leftToDo(full);
+      name = !own && left.length === 1 && left[0] === 'explain' && nmOffered(state.result) && attemptSkills().indexOf(id) >= 0 && !nmDoneFor(nmSig(state.result));
+      words = name ? t('ss-close-left', { list: t(PG.config.done.explanation.written ? 'tx-left-explain' : 'tx-left-name') })
+        : own && !left.length ? t('ss-close-left', { list: t(v.row ? 'ss-close-row' : 'ss-close-own', { n: v.need - v.clean }) }) : t('ss-close-more');
     }
     box.appendChild(treeStatusIcon(v.status, icons, 'ss-close__stateicon'));
     var col = h('div', { class: 'ss-close__statecol' }, h('p', { class: 'ss-close__line' }, h('strong', { text: skillName(id) + '. ' }), words));
-    if (!PG.isDone(v.status) && v.needExplanation && !v.explained && nmOffered(state.result) && attemptSkills().indexOf(id) >= 0 && !nmDoneFor(nmSig(state.result)))
+    if (name)
       col.appendChild(h('button', { type: 'button', class: 'btn btn--ghost ss-btn', id: 'ss-close-name', onclick: nmOpen }, iconAs('tree', 'ss-btn__icon'), h('span', { text: t('ss-close-name') })));
     box.appendChild(col);
     return box;

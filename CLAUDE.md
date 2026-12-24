@@ -1944,12 +1944,13 @@ this one describes the layout at more length, file by file. If they disagree, th
 - Step C2, one clean session finishes a skill, for a brand-new student too. `session.interleave` is 2 and
   `session.levels.mixed` 1: two short problems of two other skills (`related()`: done skills first, else skills that are
   open, `session.related.open`, the target's own region first; `mixable()`: level 1, never a warm-up item, never a
-  problem that lists or uses the target, `usesTarget`, never a stuck skill, `avoid`) come right before "One more on your
+  problem that lists or uses the target, `usesTarget`, never a stuck skill, `avoid`; a pick-one question only when nothing
+  else is left) come right before "One more on your
   own", which is then the spaced solve; it is also the varied one (`exitMixed()`: every mixed problem was finished right
   before it, so `src/app.js` `msSolvedEvent` sends the solve with `mixed: true`). A Finish problem counts as help and is
   never among the solves. Naming a step is asked once, after the last question (`explainLeft`). The closing screen says
-  where the skill stands (`ssCloseState`, `#ss-close-state`: done today, done, or "Not finished yet. Still to do: …"
-  with "Name a step" when that is all that is left), over the code, and the code and "Done for today" stay in the window
+  where the skill stands (`ssCloseState`, `#ss-close-state`: done today, done, the one thing left
+  with "Name a step" when it is the naming, else "One more session with no hints can finish it."), over the code, and the code and "Done for today" stay in the window
   a student lands on from 320 px up. `src/app.js` `finishedBy` / `finishedNew` / `fullyBy` say what a check did to a
   skill: "You finished …!", its 100 XP and the save-code line come once, when it is done for the first time; a later
   day's solve says "fully done" (`tree-fb-again`, `rv-fully`) and pays nothing twice. `test/session.js` plays a clean
