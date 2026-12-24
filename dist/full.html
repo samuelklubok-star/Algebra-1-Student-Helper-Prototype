@@ -2211,7 +2211,7 @@ a { color: var(--go-ink); }
 .page--app #ss-box:not([data-mode="run"]) .ss-stops { grid-column: 2; grid-row: 1 / 3; }
 .page--app #ss-box:not([data-mode="run"]) .ss-acts { grid-column: 3; grid-row: 1 / 3; display: flex; flex-wrap: nowrap; align-items: center; gap: var(--space-2); margin: 0; }
 .page--app #ss-box[data-form="strip"] :is(.ss-kicker, .ss-pips) { display: none; }
-.page--app #ss-box:not([data-mode="run"]) .ss-note--done { display: flex; align-items: flex-start; gap: var(--space-2); font-size: var(--t-sm); color: var(--ink); }
+.page--app :is(#ss-box:not([data-mode="run"]), .you .ss--tree) .ss-note--done { order: 0; display: flex; align-items: flex-start; gap: var(--space-2); font-size: var(--t-sm); color: var(--ink); }
 .page--app .ss-note--done.sr-only { display: block; }
 .page--app .ss-note--done > span:not(.ss-note__icon) { text-wrap: pretty; }
 .page--app .ss-note__icon { flex: none; display: inline-grid; margin-top: .15em; color: var(--ok); }
@@ -3588,6 +3588,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 .page--app .you .ss--tree { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; padding: 0; background: none; border: 0; }
 .page--app .you .ss--tree .ss-acts { margin: 0; }
 .page--app .you .ss--tree .ss-note, .you .unit-pace { order: 2; margin: 0; text-wrap: pretty; font-size: var(--t-xs); color: var(--ink-2); }
+.page--app .you .ss--tree .ss-note--done { margin-bottom: var(--space-2); }
 .page--app .you :is(#ss-start-tree, #hud-practice) { width: 100%; min-height: 3rem; }
 .you__act { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 .you__checkup { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
@@ -50059,7 +50060,8 @@ StepCheckBoot.add("app.js", (function () {
     var v = ssView();
     var over = ssDoneToday(), said = !(v && v.paused) && !over && W.target === youHere();
     el.appendChild(h('h3', { class: 'ss-title sr-only', id: 'ss-tree-title', text: t('ss-aria') }));
-    el.appendChild(h('p', { class: 'ss-note' + (said ? ' sr-only' : ''), id: 'ss-tree-note', 'data-skill': W.target, text: v && v.paused ? t('ss-stopped') : over ? t('ss-done-today') : t(W.full && !v ? 'ss-intro' : 'ss-intro-short', { skill: skillName(W.target) }) }));
+    if (over) el.appendChild(h('p', { class: 'ss-note ss-note--done', id: 'ss-tree-note', 'data-skill': W.target }, iconAs('check', 'ss-note__icon'), h('span', { text: t('ss-done-today') })));
+    else el.appendChild(h('p', { class: 'ss-note' + (said ? ' sr-only' : ''), id: 'ss-tree-note', 'data-skill': W.target, text: v && v.paused ? t('ss-stopped') : t(W.full && !v ? 'ss-intro' : 'ss-intro-short', { skill: skillName(W.target) }) }));
     var pl = v || over ? null : paceLine('ss-tree-unit');
     if (pl) el.appendChild(pl);
     var b = ssBtn('ss-start-tree', over ? 'btn--ghost' : 'btn--primary', t(v ? 'ss-keep-going' : over ? 'ss-more' : 'ss-start'), ssGo, 'next');

@@ -391,6 +391,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 /* (a note goes under its button and is never wider than a short line, so the filled button always leads: same place, same
    height as the outlined one beside it) */
 .page--app .you .ss--tree .ss-note, .you .unit-pace { order: 2; margin: 0; text-wrap: pretty; font-size: var(--t-xs); color: var(--ink-2); }
+.page--app .you .ss--tree .ss-note--done { margin-bottom: var(--space-2); }   /* step Q6: finished for today: the news comes before the button */
 .page--app .you :is(#ss-start-tree, #hud-practice) { width: 100%; min-height: 3rem; }
 .you__act { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 .you__checkup { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }

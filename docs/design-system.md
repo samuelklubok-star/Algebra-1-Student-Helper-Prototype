@@ -862,8 +862,8 @@ none. On the sheet a plain note's words start where the problem's and the lines'
 **After "Done for today"** (step Q6) the box is the same strip with other words: a tick and "You finished today's session.
 Come back tomorrow for the next one." in ink (`.ss-note--done`), and one outlined "Do one more session"; no stops, no
 pips, no "Not today". The sheet under it is clean: another problem of the skill, nothing on its lines, Check my work
-filled. The page is at its top and the focus is on that sentence. The skill tree's strip says the same, its button
-outlined too. The next day the session is offered as usual.
+filled. The page is at its top and the focus is on that sentence. The skill tree's strip says the same, the
+sentence before its button, which is outlined too. The next day the session is offered as usual.
 
 **The last question** has one line before it ("Try this one without hints first. They come back after you check.") and no
 rule of the sheet under it. Until its first Check, Check my work is at its own place under "How sure are you about this

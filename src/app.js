@@ -13519,7 +13519,8 @@
     // one "You are here" names)
     var over = ssDoneToday(), said = !(v && v.paused) && !over && W.target === youHere();
     el.appendChild(h('h3', { class: 'ss-title sr-only', id: 'ss-tree-title', text: t('ss-aria') }));
-    el.appendChild(h('p', { class: 'ss-note' + (said ? ' sr-only' : ''), id: 'ss-tree-note', 'data-skill': W.target, text: v && v.paused ? t('ss-stopped') : over ? t('ss-done-today') : t(W.full && !v ? 'ss-intro' : 'ss-intro-short', { skill: skillName(W.target) }) }));
+    if (over) el.appendChild(h('p', { class: 'ss-note ss-note--done', id: 'ss-tree-note', 'data-skill': W.target }, iconAs('check', 'ss-note__icon'), h('span', { text: t('ss-done-today') })));
+    else el.appendChild(h('p', { class: 'ss-note' + (said ? ' sr-only' : ''), id: 'ss-tree-note', 'data-skill': W.target, text: v && v.paused ? t('ss-stopped') : t(W.full && !v ? 'ss-intro' : 'ss-intro-short', { skill: skillName(W.target) }) }));
     var pl = v || over ? null : paceLine('ss-tree-unit');   // a class unit that can't be the pick now: one line why (ideas step 5)
     if (pl) el.appendChild(pl);
     var b = ssBtn('ss-start-tree', over ? 'btn--ghost' : 'btn--primary', t(v ? 'ss-keep-going' : over ? 'ss-more' : 'ss-start'), ssGo, 'next');   // (finished for today: one more is offered quietly here too, step Q6)
