@@ -48479,7 +48479,10 @@ StepCheckBoot.add("app.js", (function () {
     if (!tp) return;
     selectTopic(tp.id);
     var b = document.querySelector('#topic-body .problem-btn');
-    if (b) { b.focus({ preventScroll: true }); modeLandFit([$('pick-title')], [b]); }
+    if (!b) return;
+    b.focus({ preventScroll: true });
+    var r = b.getBoundingClientRect();
+    if (pickBeside() && r.top >= topCover() && r.bottom <= window.innerHeight - 8) modeTurn(); else modeLandFit([$('pick-title')], [b]);
   }
   function fmLabel(v, id, over) {
     var k = 'find-ch-' + id, plain = (T[lang] && T[lang][k]) || T.en[k];

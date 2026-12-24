@@ -32327,8 +32327,10 @@ async function frameFixChecks(browser) {
     ok(N + 'My own problem: "I can\'t read that" shows with the box and its button' + (phone ? '' : ', and the page does not move'), cant.length === 0 && (phone || Math.abs(y1 - y0) <= 2), cant.join(', ') + ' moved ' + (y1 - y0));
     await page.fill('#custom-problem', 'Solve 3x + 5x + 4 = 20'); await tap(page, '#own-use'); await page.waitForSelector('#own-box[data-stage="confirm"]'); await tap(page, '#own-use'); await page.waitForSelector('#own-box[data-form="away"]');
     await typed(page, ['8x + 4 = 20', '8x = 16', 'x = 2']); await page.waitForSelector('#feedback-body .solved-band'); await tap(page, '#next-win');
-    const nx = await hidden(page, ['#own-title', '#custom-problem', '#own-use']), top = await page.evaluate(() => Math.round(document.querySelector('#own-box').getBoundingClientRect().top));
-    ok(N + 'My own problem, "' + S['next-win'] + '": the empty box and its button' + (phone ? ', at the top of the window (not the picker over it)' : ''), nx.length === 0 && (!phone || top < 40), nx.join(', ') + ' the card at ' + top);
+    const nx = await hidden(page, ['#own-title', '#custom-problem', '#own-use']), top = await page.evaluate(() => Math.round(document.querySelector('#own-box').getBoundingClientRect().top)), closed = await page.evaluate(() => !document.getElementById('pick-fold').open);
+    // (changed on purpose, step Q12: the card was at the very top with the whole picker over it, out of the window. The picker
+    // is one line now, "Pick something else", and it is in the window over the card: 8 px, its 46 px, then the card)
+    ok(N + 'My own problem, "' + S['next-win'] + '": the empty box and its button' + (phone ? ', at the top of the window under the one line of the folded picker' : ''), nx.length === 0 && closed && (!phone || top <= 56), nx.join(', ') + ' the card at ' + top);
     ok(N + 'no page errors', errors.length === 0, errors.join(' | '));
   });
 
