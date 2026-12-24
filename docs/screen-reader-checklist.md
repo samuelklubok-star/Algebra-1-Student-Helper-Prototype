@@ -203,10 +203,10 @@ named **Your final answer**, the group **Insert a math symbol** and the button *
 (`6-session-review-question.yml`). You hear it in flow 7 if you start the session there.
 
 This flow stops before the session's last screen (`6-session-closing.yml`). A student who finishes hears there: the
-heading **You finished today’s session**, one sentence about the last question, **What you just practiced** with the
-skill as a button and how many of its problems are solved on your own, **Your save code** with one
+heading **You finished today’s session**, one sentence about the last question, **Your save code** with one
 line on what to do with it, the code spelled letter by letter and the button **Copy code**, then **Done for today** and
-**Card for your teacher**. No XP number and no streak is read there.
+**Card for your teacher**, and last **What you just practiced** with the skill as a button and how many of its problems
+are solved on your own. No XP number and no streak is read there.
 After **Done for today** you land on one sentence at the top of the Practice tab, **You finished today’s session. Come
 back tomorrow for the next one.**, and the button after it is **Do one more session** (`6-session-done-today.yml`).
 

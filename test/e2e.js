@@ -15455,9 +15455,10 @@ async function comeBackChecks(browser) {
   }
 
   // ---- C. the closing screen, and the teacher's card
-  for (const c of [{ n: '1366 x 768', vp: { width: 1366, height: 768 }, lang: 'en' }, { n: '390 x 844, Spanish', vp: { width: 390, height: 844 }, lang: 'es', touch: true }, { n: '320 x 568', vp: { width: 320, height: 568 }, lang: 'en', small: true }]) {
+  for (const c of [{ n: '1366 x 768', vp: { width: 1366, height: 768 }, lang: 'en' }, { n: '390 x 844, Spanish', vp: { width: 390, height: 844 }, lang: 'es', touch: true }, { n: '320 x 568', vp: { width: 320, height: 568 }, lang: 'en', small: true }, { n: '1366 x 768, Extra large text', vp: { width: 1366, height: 768 }, lang: 'en', xl: true }]) {
     const N = 'comeback, the closing screen (' + c.n + ')', S = STR[c.lang];
     const { page, ctx, errors } = await newPage(browser, { viewport: c.vp, touch: !!c.touch, before: true, query: c.lang === 'es' ? '?lang=es' : '' });
+    if (c.xl) { await page.evaluate(() => { document.documentElement.setAttribute('data-text', 'xl'); window.dispatchEvent(new Event('resize')); }); await settle(page); }
     await page.click('#pr-save-sum'); await page.fill('#pr-save-input', NEW); await page.click('#pr-save-go');
     await page.waitForSelector('#pr-back-title');
     await turned(page);
@@ -15531,7 +15532,7 @@ async function comeBackChecks(browser) {
     const { page, ctx, errors } = await newPage(browser, { mode: 'quick', viewport: { width: 1366, height: 768 } });
     await page.click('#view-tab-tree');
     await page.fill('#save-input', BAD); await page.press('#save-input', 'Enter'); await page.waitForSelector('#save-note');
-    const sel = await page.evaluate(() => { const i = document.getElementById('save-input'), n = document.getElementById('save-note').getBoundingClientRect(); return { focus: document.activeElement === i, all: i.selectionStart === 0 && i.selectionEnd === i.value.length && i.value.length > 0, note: n.top >= 0 && n.bottom <= innerHeight }; });
+    const sel = await page.evaluate(() => { const i = document.getElementById('save-input'), n = document.getElementById('save-note').getBoundingClientRect(); return { focus: document.activeElement === i, all: i.selectionStart === 0 && i.selectionEnd === i.value.length && i.value.length > 0, note: n.top >= 0 && n.bottom <= innerHeight - 8 }; });
     ok(N + ': a code that does not read: the focus stays in the box with the code selected, its line in the window', sel.focus && sel.all && sel.note, JSON.stringify(sel));
     await page.keyboard.type(OLD); await page.keyboard.press('Enter');
     await page.waitForSelector('#tree-back-title'); await settle(page);
@@ -15550,7 +15551,7 @@ async function comeBackChecks(browser) {
     const { page, ctx, errors } = await newPage(browser, { mode: 'quick', viewport: lg === 'es' ? { width: 320, height: 640 } : { width: 1366, height: 768 }, query: lg === 'es' ? '?lang=es' : '' });
     const line0 = await page.inputValue('#line-0');
     await page.click('#pr-save-sum'); await page.fill('#pr-save-input', BAD); await page.click('#pr-save-go'); await page.waitForSelector('#pr-save-note');
-    const sel = await page.evaluate(() => { const i = document.getElementById('pr-save-input'), n = document.getElementById('pr-save-note').getBoundingClientRect(); return { focus: document.activeElement === i, all: i.selectionStart === 0 && i.selectionEnd === i.value.length && i.value.length > 0, note: n.top >= 0 && n.bottom <= innerHeight }; });
+    const sel = await page.evaluate(() => { const i = document.getElementById('pr-save-input'), n = document.getElementById('pr-save-note').getBoundingClientRect(); return { focus: document.activeElement === i, all: i.selectionStart === 0 && i.selectionEnd === i.value.length && i.value.length > 0, note: n.top >= 0 && n.bottom <= innerHeight - 8 }; });
     ok(N + ': a code that does not read: the focus stays in the box with the code selected, its line in the window', sel.focus && sel.all && sel.note, JSON.stringify(sel));
     await page.keyboard.type(OLD); await page.keyboard.press('Enter');
     await page.waitForSelector('#pr-back-title'); await settle(page);

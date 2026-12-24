@@ -214,7 +214,8 @@ this one describes the layout at more length, file by file. If they disagree, th
   (`earn`), plus `pre`: NEVER show an XP number that is not what `tree.meta.xp` grew by (`E2E_ONLY=win` compares them
   with `#hud-xp`). `foundRefit` lays "See what you found" out for the column it gets. The session's closing screen
   (`.ss-close__head`, the sentence of `SS.closing()` right under it, `#ss-close-progress` with the skill's pips,
-  `#ss-code` as a card named `save-title` with the code in it (step Q4), `#ss-close` before `#ss-teacher`; `practicedMap`'s
+  `#ss-code` as a card named `save-title` with the code in it (step Q4), `#ss-close` before `#ss-teacher`, and last, since
+  step Q4, `#ss-practiced`, so the code and the filled button are in the first window at every size; `practicedMap`'s
   `role` draws the skill green with a tick or pink with the pin) shows no XP or streak number. Two more things are
   measured, never guessed: `headPlace` puts "Read the problem
   aloud" at the end of the head's row or under the problem (`#work.speak-under`), and `pinSync` says whether the

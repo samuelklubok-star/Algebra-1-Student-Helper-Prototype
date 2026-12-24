@@ -418,6 +418,7 @@ Decided in the brief, for the steps still to come (each takes effect when its st
 - **Q6, a save code from another visit takes "You finished today's session" away.** On a shared computer the next student has not finished anything yet.
 - **Q6, "Do one more session" is outlined on both tabs.** A filled button would ask for more right after the page said the work is done.
 - **Q6, the lesson's heading for the skill uses its short name,** as every other place a student reads it (step Q16).
+- **Q4, on the session's last screen "What you just practiced" comes after the two buttons.** With the code shown without a press, a phone or Extra large text had "Done for today" below the window. Now the code and that button are in the first window at every size but the smallest phone.
 - **Q4, the sentence beside a save code says "Next time, press “I have a save code”".** It named the Skill tree tab, but the page opens on the check-up, where the tabs are not there yet and that button is the way in.
 - **Q4, the browser does not ask before leaving from the check-up's first card, or when only the sample was looked at.** Nothing would be lost. It does ask from the check-up's last screen, because no save code holds the starting point named there.
 - **Q4, the code counts as shown on the session's last screen and in the "Your code" panel,** and when it is copied or loaded. The small box under "You finished …!" does not count: it is one of many things there, and asking once too often loses nothing.
