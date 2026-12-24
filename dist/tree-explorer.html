@@ -2693,7 +2693,10 @@ a { color: var(--go-ink); }
   :root[data-text="xl"] .page--app .display-btn__icon { display: none; }
   :root[data-text="xl"]:not(.is-core) .page--app .masthead .view-tab:lang(es) { width: min-content; }
 }
-@media (max-width: 26.25rem) { :root:not(.is-core) .page--app .masthead .view-tab:lang(es) { width: min-content; } }
+@media (max-width: 26.25rem) {
+  :root:not(.is-core) .page--app .masthead .view-tab:lang(es) { width: min-content; }
+  :root:not(.is-core) .page--app .masthead .display-btn__icon { display: none; }
+}
 .page--app .ladder-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: 0; }
 .page--app .ladder-words { font-size: var(--t-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
 .page--app .ladder { gap: .375rem; }

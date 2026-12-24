@@ -3411,8 +3411,11 @@ a { color: var(--go-ink); }
   :root[data-text="xl"] .page--app .display-btn__icon { display: none; }
   :root[data-text="xl"]:not(.is-core) .page--app .masthead .view-tab:lang(es) { width: min-content; }
 }
-/* (the tree tab's name in Spanish, in two lines) */
-@media (max-width: 26.25rem) { :root:not(.is-core) .page--app .masthead .view-tab:lang(es) { width: min-content; } }
+/* (the tree tab's name in Spanish, in two lines; Display without its icon, so the three on the first row stand evenly) */
+@media (max-width: 26.25rem) {
+  :root:not(.is-core) .page--app .masthead .view-tab:lang(es) { width: min-content; }
+  :root:not(.is-core) .page--app .masthead .display-btn__icon { display: none; }
+}
 /* ---- (the end of step Q8) */
 
 /* ================================================================ "Trail", step R4 (docs/design-direction.md): the help ladder

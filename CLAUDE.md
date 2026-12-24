@@ -722,7 +722,9 @@ this one describes the layout at more length, file by file. If they disagree, th
   new problem, another delete or the other language ends it.
   (4) The header at 480 px and narrower has fixed places, so "Your code" moves nothing. `server/index.js` `classesPage`
   puts `<meta name="stepcheck-classes" content="on">` in the page's head when class totals are on, and
-  `initClasses` reads it, so "Join a class" is there from the start.
+  `initClasses` reads it, so "Join a class" is there from the start. While the page loads its title is in the page's
+  language (`titleIn` in `src/boot.js`). Look at the bar with the real fonts (`dist/school/fonts`): the browser tests
+  run with a stand-in, whose words are narrower.
   Tested by `E2E_ONLY=phone` (a keyboard is a shorter visual viewport there: `PHONE_KB`) and `test/server.js`.
 - Keeping progress (trial step 4, `src/app.js` near the save code): "Have a save code?" on the Practice tab (`#pr-save`,
   `prSaveRender`, `prSaveLoad` through the tree box's `loadCode`; a closed `details` above "Pick a problem", until a code
