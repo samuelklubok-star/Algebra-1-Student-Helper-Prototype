@@ -33,7 +33,7 @@
     'cele-alone': 'You did every step on your own.',
     'cele-example': 'You did every step yourself, with a look at an example.',
     'cele-help': 'You got there with some help, and that counts as practice.',
-    'cele-given': 'You finished the steps after line 1 on your own.',
+    'cele-given': 'You finished the rest on your own.',   // (step Q2: that line 1 was done for the student is said once, by band-why-given)
     'step1': 'Pick a problem', 'step2': 'Show your work', 'step3': 'Feedback',
     'aria-topics': 'Topics', 'aria-steps': 'Your steps', 'aria-keys': 'Insert a math symbol',
     // celebrations that name what the student did (feel review 3.3): one sentence about one of the student's own lines
@@ -101,6 +101,7 @@
     'tab-custom': 'My own problem',
     // one way in on Practice (review 2026-12, 4.1): the folds of "Pick a problem"
     'pk-first': 'Or pick a problem myself', 'pk-again': 'Pick another problem', 'pk-modes': 'Other ways to practice',
+    'pk-else': 'Pick something else',   // step Q12: the picker's one line while a way to practice is on
     'pk-note': 'Equations, word problems, graphs and more, or a problem of your own.',
     // practice follows the skill tree (December 20, 2026): problems of skills not open yet are left out of the lists
     'pk-waiting': 'More problems here open as you finish skills on your skill tree.',
@@ -152,12 +153,12 @@
     // Tree, part 1: the "On your tree" strip after a finished problem, and "Came up this visit" on a skill's details
     'strip-progress': '{skill}: {n} of {need} solved on your own.',
     'strip-help': '{skill}: solved with help, and that’s how you learn. Solve one on your own to count it toward done.',
-    'strip-given': '{skill}: line 1 was done for you, so this one doesn’t count toward done. The next ones can.',
     'strip-warm': '{skill}: a good warm-up. This one does not count for the skill yet.',
     'strip-guess': '{skill}: right on a later try, and that’s good practice. Only a right first try counts toward done here.',
     'strip-done': '{skill}: done.', 'strip-soon': '{skill}: solved on your own.',
     'strip-go': 'Open it on your tree', 'strip-go-aria': 'Open “{skill}” on your tree',
-    'strip-more': 'More about this problem', 'next-win': 'Next problem',
+    // step Q2: the one closed box under a finished problem's Next, and its line when explaining is all a skill still needs
+    'more-fold': 'More for this problem', 'more-need': 'One more thing to finish this skill.', 'next-win': 'Next problem',
     'tree-came-up': 'Came up this visit', 'tree-came-row': '{label}: {times}, {fixed}.',
     'tree-came-once': 'once', 'tree-came-n': '{n} times',
     'tree-came-fixed-0': 'not fixed alone yet', 'tree-came-fixed-once': 'fixed alone once', 'tree-came-fixed-n': 'fixed alone {n} times',
@@ -1478,7 +1479,10 @@
     'ss-aria': 'Today’s session',
     'ss-start': 'Start today’s session', 'ss-start-short': 'Start', 'ss-stops-aria': 'The steps of today’s session',
     'ss-intro': 'Today’s skill: {skill}. First an example, then some practice, then one more on your own.',
-    'ss-intro-short': 'Today’s skill: {skill}. The steps are listed below.',
+    'ss-intro-short': 'Today’s skill: {skill}.',
+    // step Q6: after "Done for today"; the button's words in two parts, as 'ss-start' (a phone's strip shows the first)
+    'ss-done-today': 'You finished today’s session. Come back tomorrow for the next one.',
+    'ss-more': 'Do one more session', 'ss-more-short': 'Do one more',
     'ss-not-today': 'Not today',
     'ss-put-away': 'Okay. Today’s session can wait.',
     'ss-step-review': 'Review',
@@ -1560,7 +1564,7 @@
     'game-xp-help': 'Solved with help: +{n} XP. Using help never costs you XP.',
     'game-xp-answer': 'The answer alone: +{n} XP. Show your steps to earn more.',
     'look-guess': 'Line {n} doesn’t work yet. Write one step first, then check.',
-    'game-xp-given': 'Solved with line 1 done for you: +{n} XP.',
+    'game-xp-given': 'Solved: +{n} XP.',
     'hud-xp-note': 'Checking a problem +{attempt}, then solving it on your own +{alone} or with help +{help}. Nothing is ever taken away.',
     // naming the skills (Part B): after a problem of their own, the student names the skill of each step on the tree
     // ({p} and {n}: the two line numbers), then the whole problem; the feedback for each pick (src/steps.js compareSkills:
@@ -1889,7 +1893,7 @@
     'cele-alone': 'Hiciste cada paso por tu cuenta.',
     'cele-example': 'Hiciste cada paso tú, después de mirar un ejemplo.',
     'cele-help': 'Llegaste con un poco de ayuda, y eso también cuenta como práctica.',
-    'cele-given': 'Terminaste por tu cuenta los pasos después de la línea 1.',
+    'cele-given': 'Terminaste el resto por tu cuenta.',
     'step1': 'Elige un problema', 'step2': 'Muestra tu trabajo', 'step3': 'Comentarios',
     'aria-topics': 'Temas', 'aria-steps': 'Tus pasos', 'aria-keys': 'Insertar un símbolo matemático',
     'cm-distribute': 'La línea {n} multiplicó para quitar los paréntesis.',
@@ -1949,6 +1953,7 @@
     'ai-default-hint': 'El tutor de IA no respondió, así que esta es una pista incluida.',
     'tab-custom': 'Mi propio problema',
     'pk-first': 'O elegir un problema por mi cuenta', 'pk-again': 'Elegir otro problema', 'pk-modes': 'Otras formas de practicar',
+    'pk-else': 'Elegir otra cosa',
     'pk-note': 'Ecuaciones, problemas verbales, gráficas y más, o un problema tuyo.',
     'pk-waiting': 'Más problemas de aquí se abren cuando terminas habilidades en tu árbol.',
     'pk-waiting-none': 'Estos problemas se abren cuando terminas habilidades en tu árbol.',
@@ -1992,12 +1997,11 @@
     // Árbol, parte 1: la línea "En tu árbol" después de un problema terminado, y "Salió en esta visita" en los detalles de una habilidad
     'strip-progress': '{skill}: {n} de {need} resueltos por tu cuenta.',
     'strip-help': '{skill}: resuelto con ayuda, y así se aprende. Resuelve uno por tu cuenta para que cuente para «hecha».',
-    'strip-given': '{skill}: la línea 1 ya estaba hecha, así que este no cuenta para «hecha». Los siguientes sí pueden contar.',
     'strip-warm': '{skill}: un buen calentamiento. Este todavía no cuenta para la habilidad.',
     'strip-guess': '{skill}: bien en otro intento, y eso es buena práctica. Aquí solo cuenta para «hecha» si sale bien al primer intento.',
     'strip-done': '{skill}: hecha.', 'strip-soon': '{skill}: resuelto por tu cuenta.',
     'strip-go': 'Ábrela en tu árbol', 'strip-go-aria': 'Abrir «{skill}» en tu árbol',
-    'strip-more': 'Más sobre este problema', 'next-win': 'Siguiente problema',
+    'more-fold': 'Más sobre este problema', 'more-need': 'Una cosa más para terminar esta habilidad.', 'next-win': 'Siguiente problema',
     'tree-came-up': 'Salió en esta visita', 'tree-came-row': '{label}: {times}, {fixed}.',
     'tree-came-once': 'una vez', 'tree-came-n': '{n} veces',
     'tree-came-fixed-0': 'todavía no corregido por tu cuenta', 'tree-came-fixed-once': 'corregido por tu cuenta una vez', 'tree-came-fixed-n': 'corregido por tu cuenta {n} veces',
@@ -3394,7 +3398,9 @@
     'ss-aria': 'Sesión de hoy',
     'ss-start': 'Empezar la sesión de hoy', 'ss-start-short': 'Empezar', 'ss-stops-aria': 'Los pasos de la sesión de hoy',
     'ss-intro': 'La habilidad de hoy: {skill}. Primero un ejemplo, luego práctica y al final uno más por tu cuenta.',
-    'ss-intro-short': 'La habilidad de hoy: {skill}. Los pasos están abajo.',
+    'ss-intro-short': 'La habilidad de hoy: {skill}.',
+    'ss-done-today': 'Terminaste la sesión de hoy. Vuelve mañana para la siguiente.',
+    'ss-more': 'Hacer otra sesión', 'ss-more-short': 'Hacer otra',
     'ss-not-today': 'Hoy no',
     'ss-put-away': 'Está bien. La sesión de hoy puede esperar.',
     'ss-step-review': 'Repaso',
@@ -3451,7 +3457,7 @@
     'game-xp-help': 'Resuelto con ayuda: +{n} XP. Usar ayuda nunca te quita XP.',
     'game-xp-answer': 'Solo la respuesta: +{n} XP. Muestra tus pasos para ganar más.',
     'look-guess': 'La línea {n} todavía no funciona. Escribe un paso primero y luego revisa.',
-    'game-xp-given': 'Resuelto con la línea 1 ya hecha: +{n} XP.',
+    'game-xp-given': 'Resuelto: +{n} XP.',
     'hud-xp-note': 'Revisar un problema +{attempt}, y resolverlo por tu cuenta +{alone} o con ayuda +{help}. Nunca se quita nada.',
     // naming the skills (Part B): after a problem of their own, the student names the skill of each step on the tree
     // ({p} and {n}: the two line numbers), then the whole problem; the feedback for each pick (src/steps.js compareSkills:

@@ -355,8 +355,9 @@
       // went is said on the end screen only. `hide`: the help that is off the page while a question is on (the names of
       // "Today's session"'s hide list, src/steps-config.js session.exit.hide); Read aloud and the math words stay.
       day: { hide: ['hint', 'example', 'whats-next', 'whats-next-idle', 'explore', 'picture-cards', 'coach', 'find'] },
-      // the formula sheet is a toggle above the item; it starts closed when the page is narrower than this
-      sheetClosedBelowPx: 600,
+      // the formula sheet is a button under the question and its work. It starts closed at every width (step Q12: open, it
+      // made a question 2,400 px long); "Like the real day" starts with it open. true: open from the start in every set
+      sheetStartsOpen: false,
       // class totals (Reviewer 5): a Regents item is sent as this problem id, with the usual five fields and nothing else
       classProblem: 'custom',
       // The set: `mc` multiple-choice items (Part I format, 2 credits each), `two` two-credit and `four` four-credit

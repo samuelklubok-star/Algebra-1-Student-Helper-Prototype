@@ -36,6 +36,9 @@
     // K01: Enter and "+ Add a line" give an empty line. `copyLine`: "Copy line n" under the sheet's More copies the line the
     // student was last in (into the empty line under it, or into a new line), fully selected; false takes the item away.
     sheet: { copyLine: true },
+    // step Q2: "More for this problem", the closed box under a finished problem's Next (src/app.js moreRender). Naming the
+    // skills and explaining a step are in it from `minLines` lines of finished work up: a one-line solve offers neither.
+    more: { minLines: 2 },
     // K18: "Try a different problem" shows after this many flagged Checks on the same spot (and at every ladder's end)
     // Step Q7: `keepAfterEdit`: the hints and the picture on screen stay, read only, while the work is edited after a
     // Check, under "Help from your last check", until the next Check (the verdict and every line's mark still go at the
@@ -326,8 +329,9 @@
     //  - plainFirst (step Q1): the practice problems without a story come before the ones with one, and a new skill's
     //    "Finish" problem is a plain one when the skill has one (a story asks for its equation first). false: by level only.
     //  - exit, "One more on your own": the question is decided on its first Check.
-    //      ask: 'once' = Check is never switched off; a first press with no "How sure are you?" pick asks once and
-    //        checks nothing; the next press checks anyway. 'required' = no check until she picks; 'optional' = never asks.
+    //      ask: 'optional' (step Q6) = "How sure are you?" stands by Check and the first Check counts with it blank.
+    //        'once' = a first press with no pick asks once and checks nothing; the next press checks anyway.
+    //        'required' = no check until she picks.
     //      unfinishedTries: a first Check that finds every line right but the problem not finished says so once and is
     //        not the deciding Check (as in the check-up; 0 makes the very first Check decide whatever it finds).
     //        A line the engine cannot read never decides (as in the check-up).
@@ -355,6 +359,9 @@
     //    the right one is shown with an "Answer" tag and the student goes on. A miss is never help. A problem with no
     //    three safe choices skips the pick.
     //  - findLine: "Find: …", the confirmed goal over the work box.
+    //  - step Q6: ownWords.skipBoth, one press of Skip opens the work (false: it goes on to the pick, as before);
+    //    whenGiven false, no asking at all on a problem whose line 1 is done for the student ("Today's session": the
+    //    problem is set up already, and the step's note names lines that would wait under the two steps).
     //  - proof: in the quick check-up (and its region checks) a typed question marks the skill known only when the answer
     //    is right and at least `minSteps` lines of the student's own the engine accepts come before it (a copy of the
     //    question, or the answer twice, is not a step), unless the question's worked solution has one line. A right answer
@@ -374,8 +381,8 @@
     //    itself, as before step-asking). ['checkup', 'word'] and proof.on true bring them back.
     asking: { on: true, where: ['word'], skipKinds: ['interpret', 'classify'],
       checkupPlain: ['expr', 'statement'], checkupPlainSteps: false,
-      ownWords: { on: true, minChars: 3, maxChars: 200 },
-      pick: { on: true, tries: 2 },
+      ownWords: { on: true, minChars: 3, maxChars: 200, skipBoth: true },
+      pick: { on: true, tries: 2 }, whenGiven: false,
       findLine: { on: true },
       proof: { on: false, minSteps: 1 } },
     // Teacher links (build step 5, src/links.js): ?skill=, ?standard= or ?set= in the address opens a short set of problems.
@@ -434,7 +441,7 @@
       levels: { practice: [1, 2, 2, 3], exit: 2, mixed: 2 },
       finish: { minLines: 2 },
       plainFirst: true,
-      exit: { ask: 'once', unfinishedTries: 1, guessable: 'last',
+      exit: { ask: 'optional', unfinishedTries: 1, guessable: 'last',
         hide: ['hint', 'example', 'whats-next', 'whats-next-idle', 'explore', 'picture-cards', 'coach', 'find'],
         keep: ['glossary', 'read-aloud'] },
       confidence: ['very', 'kind', 'not-very'],

@@ -242,6 +242,13 @@ for its first check, the AI coach is not called at all, and the photo reader, wh
 
 **What is stored:** nothing. The save code holds nothing about a session.
 
+**Step Q6 (December 2026):** the page also keeps, in memory only, the date on which a session was finished in this visit,
+so the card can say "You finished today's session. Come back tomorrow for the next one." It is gone when the page closes
+or when a save code from another visit is loaded. "Come back tomorrow" is only a sentence: nothing reminds the student,
+and nothing knows whether they did. "I'd like hints" over typed lines is now the last problem's first check, so it sends
+the same class message that Check sends. The class's unit on the check-up's last screen and on the lesson comes from the
+link the teacher shared, as before; nothing about it is sent or kept.
+
 The closing screen has a **Save my progress** button (the owner's choice, December 2026, the feel review's open item
 6; before it, since review 2-11, the code was shown there at once). Pressing it shows the visit's save code right there
 (the same code the "Skill tree" tab shows, made the same way), one line saying to write it down or copy it and type
@@ -390,7 +397,7 @@ the problem on screen (for "the hints start again"), which lines the grid wrote,
 the lines on screen, the order of the number cards, a session's change of pace (whether it was taken, how many flagged
 checks in a row, the lines of a problem left in the middle), the one finished step a celebration names, and whether
 each new fold ("Or pick a problem myself", "More", "Math keys", "Earlier help", "For teachers", "Missions and tools" (once "My rocket and tools"),
-"What the marks mean", "More about this problem") is open. Nothing new is stored in the browser (the teacher-view
+"What the marks mean", "More for this problem") is open. Nothing new is stored in the browser (the teacher-view
 toggle is still the only thing kept), nothing new is sent, and the class totals have no new field. Moving the teacher
 switches into a closed "For teachers" box folds them away; it does not lock the teacher view.
 
@@ -993,6 +1000,30 @@ A save code that is loaded empties it. No answer and no words the student typed 
 **What it shows:** the student sees at most two of them by name on the check-up's last screen ("Also worth practicing:
 …") and a mark, "Worth practicing", on the skill tree. The teacher's card, on the student's own screen, lists them in the
 check-up's row ("Asked and missed: …") and in the line to copy onto a group sheet. There is still no score and no count.
+
+## The way on after a solved problem (step Q2, December 2026)
+
+After a solve the page shows the verdict and one Next. Naming the skills, explaining one step and "What you just practiced"
+are in one closed box under it.
+
+**What stays in memory, for the visit only:** whether that box is open for the problem on the sheet, and whether it opened
+by itself because explaining a step was the last thing a skill needed. Both are gone with the next problem. What a student
+writes in it is kept as before: on the page, until the next problem or the tab closes.
+
+**What is sent:** nothing new. Opening or closing the box sends nothing and counts as nothing: not as help, not as a try, and
+it gives or takes no XP. The class totals have the same five fields.
+
+**What it shows the teacher:** nothing new. The teacher's card and the tutor view say the same whether the box was opened or not.
+
+## The picker folded to one line, and Regents practice's row and sheet (step Q12, December 2026)
+
+While a way to practice is open, the topics fold to one line, "Pick something else". In a Regents set the credit, "Next
+question" and the formula sheet stand under the work.
+
+**What stays in memory, for the visit only:** whether the two folds are open, which way or round folded them last, and
+whether the formula sheet is open in this set. None of it holds an answer or what the student typed.
+
+**What is sent or stored:** nothing. The class totals, the save code and the teacher's card are as before.
 
 ## "Find the mistake" from a link, and a short list (step Q13, December 2026)
 

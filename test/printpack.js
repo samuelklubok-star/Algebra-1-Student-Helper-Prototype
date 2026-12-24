@@ -152,6 +152,26 @@ ok(longestEs <= Math.ceil(EX.maxChars * 1.25), 'the Spanish words fit half a pag
   const lastOne = {}; fitD.slice(0, fitD.length - 1).forEach((x) => { lastOne[x] = true; });
   const t3 = PR.exitPick(['lin-distribute'], D.problems, { seed: 4, later: lastOne, kindOf }, config);
   ok(t3.length === 3 && t3[0].id === fitD[fitD.length - 1] && lastOne[t3[1].id] && lastOne[t3[2].id], 'one problem left that was never printed: it first, then printed ones fill the ticket', t3);
+  // (step Q2) a skill with few problems that fit: ticket after ticket, never the one just printed (it came again about
+  // once in 12 rounds of three tickets, and a browser check that prints three met it)
+  for (const id of ['lin-interpret-solution', 'seq-arith-find-n']) {
+    let same = 0, most = 0;
+    for (let n = 1; n <= 400; n++) {
+      const on = {}; let before = '';
+      for (let k = 1; k <= 6; k++) {
+        const got = PR.exitPick([id], D.problems, { seed: n * 7919 + k, avoid: {}, later: on, kindOf }, config).map((x) => x.id), key = got.slice().sort().join();
+        if (key === before) same++;
+        before = key; got.forEach((x) => { on[x] = k; }); most = Math.max(most, Object.keys(on).length);
+      }
+    }
+    ok(same === 0 && most > 3, id + ': 2,400 new tickets in rounds of six, never the same problems as on the ticket before (' + most + ' problems fit)', same);
+  }
+  {
+    const on = {}, own = D.problems.filter((p) => p.skills && p.skills[0] === 'lin-two-step' && PR.printable(p, { kindOf }, config)).map((p) => p.id);
+    own.forEach((x, i) => { on[x] = own.length - i; });
+    const old = PR.pick(['lin-two-step'], D.problems, { n: 2, seed: 5, later: on, kindOf }, config)[0].ids;
+    ok(old.join() === own.slice(-2).reverse().join(), 'a skill whose problems were all printed: the ones printed longest ago come first', old);
+  }
   const t4 = PR.exitPick(['lin-distribute'], D.problems, { seed: 4, avoid: lastOne, later: lastOne, kindOf }, config);
   ok(t4.length === 1 && t4[0].id === fitD[fitD.length - 1], 'avoid wins over later: a problem opened or shown this visit is never on a ticket', t4);
   ok(JSON.stringify(PR.exitPick(['lin-distribute', 'lin-two-step'], D.problems, { seed: 13, kindOf }, config)) === JSON.stringify(PR.exitPick(['lin-distribute', 'lin-two-step'], D.problems, { seed: 13, later: {}, kindOf }, config)), 'an empty later list changes nothing');

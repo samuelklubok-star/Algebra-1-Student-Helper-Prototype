@@ -79,9 +79,13 @@
  *                                                       it leaves the problem (a student is never held on one)
  *   { type: 'confidence', level: 'very' | 'kind' | 'not-very' }   "How sure are you about this answer?", before Check
  *   { type: 'exit-press' }                              Check pressed on the exit question: -> effect 'check' (run
- *                                                       the check now) or 'ask-confidence' (asked once, nothing checked)
+ *                                                       the check now), or 'ask-confidence' first when
+ *                                                       session.exit.ask is 'once' or 'required' (nothing checked)
  *   { type: 'exit-checked', ok, verdict }               the page checked the exit question (verdict: exitVerdict's)
- *   { type: 'exit-skip' }                               "Not sure yet": counts as not yet
+ *   { type: 'exit-skip', verdict }                      "I'd like hints". Over lines typed it is the first Check
+ *                                                       (step Q6; verdict: exitVerdict's): right or not yet as the
+ *                                                       engine says. Nothing typed, work not finished or a line that
+ *                                                       can't be read: not yet, `skipped` (the hints came first)
  *   { type: 'outside', key }                            a session problem was worked on outside the session while it
  *                                                       was stopped (the exit question is then left out)
  *   { type: 'stop' } / { type: 'keep-going' }           "Stop for now" keeps the place; "Keep going" resumes at the
@@ -94,7 +98,8 @@
  *   { type: 'exit-decided', ok, skipped } | { type: 'unhide' } | { type: 'paused', leaveProblem } | { type: 'resumed' } |
  *   { type: 'closing' } | { type: 'closed' }.
  *
- * The exit question's rules: "How sure are you about this answer?" is asked BEFORE Check (session.exit.ask). The
+ * The exit question's rules: "How sure are you about this answer?" stands by Check, and Check counts with it blank
+ * (session.exit.ask 'optional', step Q6; 'once' asks before the first Check, 'required' until she picks). The
  * question is decided on its FIRST Check, and the result stays as first checked even when she fixes it afterwards (a
  * line the engine cannot read never decides; nothing flagged but not finished, which includes a story's answer written
  * with no equation yet, gets session.exit.unfinishedTries more tries, as in the check-up). Until that Check, view(state).hide lists what the page must hide (the hint button, "See
@@ -564,7 +569,8 @@
         else decide(st, eff, verdict === 'right', false);
       }
     } else if (type === 'exit-skip') {
-      if (onExit(st) && !st.exit.decided) decide(st, eff, false, true);
+      // hints asked for over lines typed: the engine has read them, and what it says of real work is the result
+      if (onExit(st) && !st.exit.decided) decide(st, eff, ev.verdict === 'right', ev.verdict !== 'right' && ev.verdict !== 'not-yet');
     }
     return { state: st, effects: eff };
   }
@@ -672,7 +678,7 @@
   function teacherWords(sum, nameOf) {
     if (!sum || !isObj(sum.practice)) return { details: '', tutor: [] };
     var name = function (id) { var n = typeof nameOf === 'function' ? nameOf(id) : null; return n || id; };
-    var exitWords = sum.exit ? (sum.exit.ok ? 'solved on the first check' : sum.exitSkipped ? 'not yet (the student chose "Not sure yet")' : 'not yet on the first check') : sum.exitPlanned ? (sum.exitLeftOut ? 'left out' : 'not reached') : 'none';
+    var exitWords = sum.exit ? (sum.exit.ok ? 'solved on the first check' : sum.exitSkipped ? 'not yet (the student asked for hints first)' : 'not yet on the first check') : sum.exitPlanned ? (sum.exitLeftOut ? 'left out' : 'not reached') : 'none';
     var p = sum.practice, lines = [];
     var details = 'Today\'s session on ' + name(sum.target) + (sum.firstSeenToday ? ' (first seen in the app today)' : '') + ': ' +
       (sum.review && sum.review.done && sum.review.results.length ? 'review: still got it ' + sum.review.stillGotIt + ', needs a refresh ' + sum.review.needsRefresh + '; ' : '') + 'practice alone ' + p.alone + ', with help ' + p.helped +

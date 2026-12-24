@@ -2140,7 +2140,7 @@ the same. `docs/regents-practice.md` is the page for a teacher: every rule, ever
 - **Calculator questions** (rounded roots, the correlation coefficient r, a sample standard deviation) say "This is a
   calculator question. The answer line alone earns full credit." Every question shows one line: "You can use a graphing
   calculator, like on the Regents. If you don't have one, ask your teacher."
-- **The formula sheet**: a toggle above every question (closed at first on a screen narrower than 600 px) and in the
+- **The formula sheet**: a button under every question (closed at first on every screen since step Q12) and in the
   toolbox on the tree tab. It is our own layout of the 23 formulas and facts on NYSED's reference sheet, in English and
   Spanish, with a link to NYSED's Algebra I page.
 - **"Stop for now"** keeps her place and the lines she typed for the visit; the button under the bar then shows
@@ -2190,7 +2190,7 @@ the same. `docs/regents-practice.md` is the page for a teacher: every rule, ever
 - `src/tree-config.js`, section `regents`: when the button shows (`minDone` 8), the set (`set`: 6 multiple choice, 2
   two-credit, 1 four-credit, a six-credit one every 3rd set, at least 1 grid question, fewer than 5 questions mixes in
   every topic, which skill states a set draws from), `timer` (false), `examPaceMinutes` (45, for the teacher doc only),
-  `sheetClosedBelowPx` (600), the credit rules (`credit`), the error types, the pieces a teacher checks, and the pass
+  `sheetStartsOpen` (false), the credit rules (`credit`), the error types, the pieces a teacher checks, and the pass
   line with its six charts (`passLine`: 65 on the scale, of 82, the share 35, "about 1 in 3").
 - `src/tree-config.js`, `game.regents` (unchanged): the category ranges whose midpoints a set's topics follow.
 - `src/problems.js`: `errorType` on each of the 73 mistakes. `data/regents-items.json`: the 538 questions (written by

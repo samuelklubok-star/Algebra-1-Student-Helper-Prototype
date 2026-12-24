@@ -49,6 +49,14 @@ Decided in the brief, for the steps still to come (each takes effect when its st
 - **Q10: if math.js comes after the 15 seconds, the page starts anyway.** The message goes away by itself, and nobody has to press Reload.
 - **Q10: `sound=off` in a link turns the Sound choice off for that student page,** with a sentence that says the link did it. The teacher's own switch on the page still wins. The link maker has a box for it, not pressed at the start.
 - **Q12: no second way into Regents practice.** `CLAUDE.md` says there is one.
+- **Q12: "Pick something else" is one line, and one press opens everything behind it.** With two folds inside each other a student would press twice to see "Find the mistake" again.
+- **Q12: the picker stays open when there is nothing to work on yet** ("Find the mistake" on the first day). Folding it would leave only a sentence on the screen. "Which move comes first?" folds even while it is locked, because its card has buttons that open the problems that unlock it.
+- **Q12: a press on a way moves the keyboard to its title,** also when the press came from the keyboard. The pill it was on is folded away, and a lost focus would start again at the top of the page. One Shift + Tab goes back to the line.
+- **Q12: opening any way counts as having started,** so "Today's session" becomes the slim strip over it. Before, "Which move comes first?" alone kept the session's big card.
+- **Q12: in a Regents question the credit and "Next question" stand under Check my work on every screen,** not only on a phone. One place is easier to learn, and the yellow card then holds only the note and its hints.
+- **Q12: "Next question" stays outlined after a right answer with no steps** (1 of 2 credits). The step says "until full credit", and the sentence above it says how to earn the rest. It can still be pressed at any time.
+- **Q12: the formula sheet is kept as the student leaves it until the set ends.** A new set starts with it closed. "Like the real day" starts with it open.
+- **Q12: "Like the real day" no longer says "Then press Check my work".** That button is not there in that view.
 - **Q13: a teacher's link may open a locked skill's "Find the mistake" rounds,** as a teacher's link already opens the teacher's problems.
 - **Q14: the card is "Card for your teacher" everywhere,** and Spanish terms follow the teacher's picks in `docs/spanish-terms.md` where filled in. Every changed Spanish string is listed for a Spanish-speaking teacher to read.
 - **Q15: the browser is never asked to save the teacher key.** Nothing stored, on a shared machine least of all.
@@ -389,6 +397,27 @@ Decided in the brief, for the steps still to come (each takes effect when its st
 - **R8, a long line of a student's work breaks inside its box.** In projector view and on a small phone the longest lines ran past the edge of the sheet, and the last numbers could not be read.
 - **R8, the grey example in an empty line gets a little smaller on a phone with large text.** It lost its last digit ("First step, like 7x = 28"). On the smallest phones it ends with "…".
 - **R8, on a phone the box for "What should line 3 have done?" is two rows tall and grows with the words.** With three rows, the line it asks about was sometimes out of the window.
+- **Q2, "What you just practiced" is in the same closed box as the naming and the explaining.** It had a fold of its own with nearly the same name ("More about this problem"), and in Spanish the same name. One box is left, "More for this problem".
+- **Q2, a one-line solve offers neither naming nor explaining.** The number is `more.minLines` in `src/steps-config.js`. If explaining is the only thing the skill still lacks, the box opens even then, because without it the skill could not be finished there.
+- **Q2, the credit for the other skills a problem used still waits, whether the box is opened or not.** It lands when the student checks the naming, presses "Show the skills it used", or goes on, as before. Opening the box counts as nothing.
+- **Q2, on finished work the tools are gone, not gray.** The first key in any line brings them back in the space under the lines, so the line being typed does not move.
+- **Q2, the last question's focus is on "Finish today's session", not on the verdict's words.** A screen reader reads the words by themselves when they appear, as after every solve.
+- **Q2, when a reason or a meaning is still to write, the focus goes there first, and to Next once it is given.** On a phone it goes to the box's name, so the keyboard does not cover the verdict.
+- **Q2, that line 1 was done for the student is said once after the solve,** in the sentence beside the pips. The XP line, the kind line and the card gave it three more times.
+- **Q2, on a computer Next is pinned to the bottom of the window when a finished skill's block pushes it below.** A phone already did that. The save code stays above it; with a skill name of four lines only its label does, and the code is one small scroll down.
+- **Q2, on a session's last question "How sure are you" and Check my work are pinned together on a computer.** With five lines or more they were under the window.
+- **Q2, the last problem of a teacher's link has no Next, so the focus goes to "That was the last problem from your teacher."**
+- **Q2, "One quick question: why do these go together?" on the like-terms path stays on the screen.** The step names only the naming and the explaining.
+- **Q2, two older faults fixed on the way.** In the check-up a key held down for more than 0.4 seconds could answer the next card before it was read: a held key is one press now. And "New problems" on an exit ticket could print the ticket it had just printed, when few problems of the skill fit on half a page: the problems printed longest ago come first now.
+- **Q6, one Skip skips both questions about a word problem, everywhere they are asked.** The step names it for the session. A Skip that leads to a second question on one screen and not on another would be two rules for one word. `asking.ownWords.skipBoth` turns it back.
+- **Q6, the teacher's list says "skipped" and "not asked (line 1 was done by the app)", and such a problem is not in "Read the question: n of m".** Counting a question nobody answered as a miss would not be true.
+- **Q6, "How sure are you?" is never asked for a second time.** The three buttons stay beside Check, and a student who leaves them blank is checked at once. The teacher's card then says nothing about how sure the student was. `session.exit.ask` brings the old question back.
+- **Q6, "I'd like hints" with nothing typed still counts as not solved on the first check.** There is no work to check. With lines typed, the work decides: finished is "solved on the first check", a line to look at again is "not yet". Work that is right so far but not finished is written down as "asked for hints first".
+- **Q6, after "Done for today" the next problem on the sheet is a plain one of the same skill.** An empty page would leave a student who wants to go on with nothing, and the solved problem with its "Next problem" said the session was still going.
+- **Q6, "Come back tomorrow" is one sentence and no more.** No reminder, no countdown and nothing about a streak. A page left open until the next day offers that day's session.
+- **Q6, a save code from another visit takes "You finished today's session" away.** On a shared computer the next student has not finished anything yet.
+- **Q6, "Do one more session" is outlined on both tabs.** A filled button would ask for more right after the page said the work is done.
+- **Q6, the lesson's heading for the skill uses its short name,** as every other place a student reads it (step Q16).
 - **Q13, which teacher links open "Find the mistake" on a locked skill: every link that chooses problems** (`?skill=`, `?standard=`, `?set=` and the new `?find=`), for that link's skills only. A unit link or a class code opens nothing, because it only sets the pace.
 - **Q13, with your teacher view on, "Find the mistake" offers all 90 skills that have a round,** and opening it no longer turns the teacher view off. There is no student's problem on that page and no answer on it. The next problem turns the view off, as always.
 - **Q13, a `?find=` link opens on a round at once, with no check-up first.** The first skill of the link opens and the others lead the list. A skill with no round gives the usual line about a link with no problems.
