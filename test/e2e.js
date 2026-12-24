@@ -9947,6 +9947,7 @@ async function fixes2026Words(browser) {
     await page.waitForSelector('#rg-start');
     await page.click('#rg-start');
     await page.waitForSelector('#rg-title');
+    await page.click('#rg-item-toggle');   // (step Q12: the formula sheet starts closed at every width)
     const src = await text(page, '.rg-ref__source');
     const want = en ? 'See NYSED’s own reference sheet. It is the last page of each Regents.' : 'Ver la hoja de referencia de NYSED. Es la página final de cada Regents.';
     ok('fix 9a-14 (' + lang + '): the sheet\'s link and its note are two sentences', src === want, src);
