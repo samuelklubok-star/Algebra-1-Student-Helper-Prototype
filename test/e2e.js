@@ -28996,8 +28996,9 @@ let browser;
       // stat-scatter-association lock behind it; every skill can be finished, so none is coming soon)
       ok('tree progress: a new visit starts with 4 skills open, 137 locked and none coming soon (Part 3: 5, 105 and 31; part 2\'s content: 52 locked and 85 coming soon before)', start.open.join() === 'found-gcf,found-integer-add-sub,found-plot-points,found-term-meaning' && start.locked === 137 && start.soon === 0, JSON.stringify(start));
       // (review fix 1c-8: "Coming soon" is in the legend only while some skill is coming soon; with today's map none is)
-      ok('tree progress: every box shows its state with an icon and words, also in its label; the legend names the 5 states in use', start.words &&
-        start.legend.join('|') === 'Open|Working on it|Done|Ready for a refresh|Locked', JSON.stringify(start.legend));
+      // (step C2, on purpose: 6 states, with "Done today. Check again another day."; the Spanish legend below too)
+      ok('tree progress: every box shows its state with an icon and words, also in its label; the legend names the 6 states in use', start.words &&
+        start.legend.join('|') === 'Open|Working on it|Done today. Check again another day.|Done|Ready for a refresh|Locked', JSON.stringify(start.legend));
       await treeOpen(page, 'lin-distribute');
       const lockedDet = await text(page, '#tree-details');
       ok('tree progress: a locked skill says what it needs, with no practice button', (await text(page, '#tree-details .tree-head__status')).trim() === 'Locked' && lockedDet.includes('It opens when these skills are done:') &&
@@ -29183,7 +29184,7 @@ let browser;
       await treeShow(page, 'found-integer-add-sub');
       const es = await page.evaluate(() => ({ legend: Array.from(document.querySelectorAll('#tree-legend li')).map((li) => li.querySelector('span:last-child').textContent).join('|'),
         open: document.querySelector('.tree-node[data-id="found-integer-add-sub"]').textContent, pageW: document.documentElement.scrollWidth }));
-      ok('tree progress, Spanish: the states in Spanish; the page fits a phone', es.legend === 'Abierta|Trabajando en ella|Hecha|Lista para repasar|Cerrada' && es.open.includes('Abierta') && es.pageW <= 390, JSON.stringify(es));
+      ok('tree progress, Spanish: the states in Spanish; the page fits a phone', es.legend === 'Abierta|Trabajando en ella|Hecho hoy. Compruébalo otro día.|Hecha|Lista para repasar|Cerrada' && es.open.includes('Abierta') && es.pageW <= 390, JSON.stringify(es));
       await treeOpen(page, 'found-integer-add-sub');
       ok('tree progress, Spanish: "Practicar esta habilidad"', (await text(page, '#tree-details .tree-practice')) === 'Practicar esta habilidad');
       ok('tree progress, Spanish: the open skill stays in view above the drawer on a phone', await page.evaluate(() => {
@@ -29469,7 +29470,8 @@ let browser;
       await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: 'https://artifact.test' });
       await page.click('#view-tab-tree');
       const fresh = await page.$eval('#save-code', (e) => e.textContent);
-      ok('save code: a new visit shows a short code and how to keep it', /^[0-9A-Z]{4}(-[0-9A-Z]{1,4}){3,5}$/.test(fresh) &&
+      // (step C2, on purpose: a version 2 code is shorter, 8 characters on a new visit; it was 20)
+      ok('save code: a new visit shows a short code (two groups of 4) and how to keep it', /^[0-9A-Z]{4}-[0-9A-Z]{4}$/.test(fresh) &&
         (await text(page, '#tree-save')).includes('Write this code down or take a photo of it.'), fresh);
       await page.click('#diag-start');
       for (let n = 0; n < 6 && await page.$('#diag-answer'); n++) {
