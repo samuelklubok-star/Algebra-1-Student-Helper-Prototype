@@ -20,7 +20,7 @@ average of each kind of text (weighted by words) to grade 6 or below, in both la
 | moves said another way | English | 30 | 629 | 1.6 | 0 |
 | moves said another way | Spanish | 30 | 619 | 2.3 | 0 |
 | page words | English | 2444 | 17000 | 1.1 | 0 |
-| page words | Spanish | 2444 | 16926 | 1.6 | 0 |
+| page words | Spanish | 2444 | 16929 | 1.6 | 0 |
 | stories (Regents practice) | English | 422 | 6108 | 1.5 | 0 |
 | stories (Regents practice) | Spanish | 422 | 6069 | 1.6 | 0 |
 | stories (check-up) | English | 204 | 4770 | 1.4 | 0 |

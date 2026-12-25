@@ -243,7 +243,7 @@ one must be reworded.
 | `server/classes.js` | 10 (header), 20 (`RETENTION_DAYS`), 143 to 148 (the deletion) |
 | `server/index.js` | 82 (comment), 327 and 419 (`retentionDays` in two replies), 475 (the start line: "deleted after 30 days") |
 | `test/server.js` | 379, 387, 395, 461, 464 |
-| `test/e2e.js` | 14680 (checks that the teacher page says "30 days") |
+| `test/e2e.js` | 14680 (checks that the Teacher app says "30 days") |
 | `src/teacher.html`, and the built `dist/teacher.html` | 35 |
 | `src/teacher.js` | 1000, 1228 |
 | `README.md` | 293, 723, 802 |

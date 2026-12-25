@@ -1,7 +1,7 @@
 'use strict';
 // Teacher links (build step 5): writes docs/teacher-links.md, the list of every link a teacher can share: one per NYS
 // Algebra I standard and one per skill, each with the problems it opens (src/links.js resolve(), the same rule the
-// page runs), and how to send your own typed problems (p=) or make a link on the teacher page. Ideas step 5: one per
+// page runs), and how to send your own typed problems (p=) or make a link in the Teacher app. Ideas step 5: one per
 // unit (?unit=, class pacing), with the words also accepted (links.unitAliases in src/steps-config.js). Run it after editing data/skills.json, src/problems.js, the pool or src/links.js: npm test
 // (test/links.js) fails while the file is out of date.
 //   node scripts/teacher-links.js            write the file
@@ -45,7 +45,7 @@ function build() {
   lines.push('  is still locked for the student (up to ' + config.maxSkills + ' skills: the first opens, the others lead the list). The last column of "By');
   lines.push('  skill" says which skills have one. A round never counts toward finishing a skill.');
   lines.push('');
-  lines.push('The easiest way to make any of these is on the teacher page (`/teacher`), under **Links for students**: **Make a link to');
+  lines.push('The easiest way to make any of these is in the Teacher app (`/teacher`), under **Links for students**: **Make a link to');
   lines.push('one skill**, or **Make a link to a standard, a worksheet or a unit**: pick a standard, paste problem ids or links, or');
   lines.push('type a worksheet one problem per line (it says which lines the checker can\'t read before you share the link), add');
   lines.push('your class code if you have one, and copy the link.');

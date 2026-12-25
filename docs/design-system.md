@@ -1,7 +1,7 @@
 # Design system: "Trail"
 
 The reference for every color, size and component on the student pages (`dist/standalone.html`, the Claude Artifact
-`dist/algebra-step-checker.html`, and the skill tree drawn by `src/tree-explorer*.js` in student mode). The teacher page
+`dist/algebra-step-checker.html`, and the skill tree drawn by `src/tree-explorer*.js` in student mode). The Teacher app
 uses the same tokens and stays English only ("The Teacher app", below). The direction, and why it replaced "Marked Work", is
 `docs/design-direction.md`; the mockup it builds to is `docs/design-mockups/c/`.
 
@@ -400,7 +400,7 @@ Dark shadows: `--shadow-1` `0 1px 0 rgba(0, 0, 0, .3), 0 10px 28px -12px rgba(0,
 ### Faces
 
 Two families come through the one Google Fonts `<link>` in `src/shell.html` (`display=swap`, only the weights used);
-the teacher page, the skill tree explorer and the pictures dev page get a copy of that line from `build.js`, and the
+the Teacher app, the skill tree explorer and the pictures dev page get a copy of that line from `build.js`, and the
 school build (`scripts/self-host.js`) carries the same faces as files from the two `@fontsource` packages. When Google
 Fonts can't be reached, each falls back to a device face sized to match (`size-adjust` in the `@font-face` rules of
 `src/style.css`), so a line keeps its length when the web face arrives or never does. The browser tests measure those

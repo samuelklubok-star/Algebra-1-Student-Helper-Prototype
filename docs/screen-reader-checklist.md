@@ -250,7 +250,7 @@ Snapshots: `8-hand-off-card.yml`, `8-hand-off-card-details.yml`.
 ### Flow 9: a link from a teacher, and a finished skill (5 minutes)
 
 No recorded snapshot yet. A teacher can send a class a link that names the unit the class is on (step 9.0), or a link
-with their own problems (the teacher page makes both). Here five easy problems finish one skill, so you hear the line that a finished skill brings: the save code. Do this flow in a
+with their own problems (the Teacher app makes both). Here five easy problems finish one skill, so you hear the line that a finished skill brings: the save code. Do this flow in a
 **new tab**, so nothing from the flows before counts.
 
 | # | Do | You should hear | OK? | Notes |

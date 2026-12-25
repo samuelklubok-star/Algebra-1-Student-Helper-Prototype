@@ -2116,7 +2116,7 @@
     'qc-node-checked': 'Vista una vez en el chequeo rápido.',
     'qc-region-offer': 'Un chequeo rápido de esta región: solo unas tarjetas.',
     'qc-region-go': 'Chequear esta región', 'qc-region-not-now': 'Ahora no',
-    'qc-region-title': 'Chequeo rápido: {region}',
+    'qc-region-title': 'Chequeo rápido de esta región: {region}',
     // "¿Qué te pide?" (step-asking, src/asking.js)
     'choice-tried': 'Esta no', 'choice-yes': 'Sí',
     'ask-aria': '¿Qué te pide?',

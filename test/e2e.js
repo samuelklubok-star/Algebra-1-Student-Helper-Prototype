@@ -10521,7 +10521,7 @@ async function fixes2026Words(browser) {
     const ES4 = require('../src/strings.js').es, masc = /\b(nuevo\?|seguro|Bienvenido|Listo para el Regents|No seguro)\b/;
     const said = ['diag-title', 'qc-title', 'qc-start', 'qc-optional-note', 'qc-optional-back', 'diag-optional-back', 'qc-not-sure', 'nm-unsure', 'nm-free', 'nm-you-unsure', 'nm-counts', 'nm-tag-notsure', 'save-loaded', 'hud-ready', 'hud-ready-aria'].map((k) => ES4[k]);
     ok('fix 9b-4: in Spanish the tree tab and the check-up, naming, save-code and Regents-bar words never address the student in the masculine',
-      !/¿Eres nuevo\?|Listo para el Regents/.test(tree) && tree.includes(ES4['qc-start']) && said.every((w) => !masc.test(w)), said.filter((w) => masc.test(w)).join(' | '));
+      !/¿Eres nuevo\?|Listo para el Regents/.test(tree) && tree.includes(ES4['diag-start']) && said.every((w) => !masc.test(w)), said.filter((w) => masc.test(w)).join(' | '));   // (step Q14, on purpose: these checks run the full check-up, and its button now says so)
     // fix 1b-4: the "o" key writes " or " (the word the engine reads), and a worked example's two answers read "o", not "or"
     await page.click('#view-tab-practice');
     await page.click('#tab-quadratic');

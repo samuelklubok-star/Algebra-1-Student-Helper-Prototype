@@ -590,10 +590,10 @@ and never sent. A problem with a web or mail address in it is left out, so a lin
 student. A typed problem counts in class totals as "custom", exactly as a problem a student types: the same
 fields, no problem text. The page writes nothing new to the address or the browser's storage.
 
-"Make a link to a standard, a worksheet or a unit" on the teacher page builds the link in the teacher's browser. What the teacher types (the
+"Make a link to a standard, a worksheet or a unit" in the Teacher app builds the link in the teacher's browser. What the teacher types (the
 worksheet, the ids, the class code) stays in that page's memory: it is read by the engine there, never sent to the class
 server or anywhere else, and gone when the page closes. The link is copied with the browser's clipboard, or selected for
-the teacher to copy; nothing is stored. To read the worksheet, the teacher page loads math.js from the same CDN
+the teacher to copy; nothing is stored. To read the worksheet, the Teacher app loads math.js from the same CDN
 (jsDelivr) the student page loads it from; that request carries no class code and no typed words. It loads it only when
 the teacher picks "My own worksheet", so the dashboard (whose address holds the class's key) runs no code from the CDN
 otherwise, and its totals never wait for that download; the script carries the file's SRI hash (`integrity`, worked out
@@ -624,7 +624,7 @@ another set (ids and a count, memory only, gone when the page closes). Since ste
 each kind for the visit (its problem ids, its skill ids and which of its problems had been seen by then), so the answer
 key and a second copy are for that same sheet; that too is memory only. The answer keys print only from the teacher view;
 a key names the skills the sheet covers. Everything is built in the page's memory and handed to the browser's print
-dialog; nothing is stored or sent, and no AI is called. The teacher page's link maker only says in words how to reach
+dialog; nothing is stored or sent, and no AI is called. The Teacher app's link maker only says in words how to reach
 these sheets; it adds nothing to a link.
 
 ## "What to reteach tomorrow" (ideas step 4, December 2026)
@@ -682,7 +682,7 @@ address and keeps it in memory for the visit; it changes which skills "Next on y
 session" pick, which region the skill tree tab opens on, and adds the words "Your class is on …" to other regions.
 Which skills it picks is worked out in the page from the visit's own progress record, as before; nothing is stored in the
 browser, nothing new is written to the address (the teacher view's "Copy a link" keeps the unit, as it keeps the class
-code), and nothing is sent: the class totals have no new field, and no AI is called. The teacher page's "Unit" picker
+code), and nothing is sent: the class totals have no new field, and no AI is called. The Teacher app's "Unit" picker
 only adds `unit=` to the link it builds in the teacher's browser; nothing is sent to the class server for it.
 
 ## Card codes: reading a student's card from a distance (ideas step 6, December 2026)
@@ -699,7 +699,7 @@ three skills to recheck on paper (ids, and whether the check-up credited each on
 mistakes or skills sit under Details. It never holds a name, problem text, work, an answer, a date, a class code or the
 rows under Details (`src/cardcode.js`; `test/cardcode.js` checks this with names, problem text, work, dates and class
 codes added to 3,000 cards). The student shows the code or reads it out; nothing is stored in the browser or sent, and
-the class totals have no new field. The teacher types it into "Read a card code" on the teacher page (`/teacher`, any
+the class totals have no new field. The teacher types it into "Read a card code" in the Teacher app (`/teacher`, any
 screen but the one that shows a new class code) or in the student page's teacher view; it is read there, in the
 teacher's browser, and drawn as the same card. Nothing typed into the box is stored or sent (no request is made), and the
 card goes when the page closes. A card code typed into the student's own save box by mistake is read the same way, in the
@@ -757,7 +757,7 @@ teacher's link through main's `src/links.js` (the same keys, plus `standard=`, w
 it reads stays in the page's memory, and `src/link.js` is gone. The card code (ideas step 6) is now format 2 (format 3 for a card with a problem left unfinished, step Q15, above): besides
 format 1's ids and counts it carries one more flag bit (slips the checker could not name came up again and again) and
 one bit for a focus skill that was cleared by the end of the visit; still no name, problem text, work, answer, date or
-class code, and a format-1 code still reads. The teacher page carries both link makers (version 1's, with "Show
+class code, and a format-1 code still reads. The Teacher app carries both link makers (version 1's, with "Show
 answers" only on the private dashboard link, and main's, whose worksheet is read in the browser and never sent), the
 reteach box, the card code reader and version 1's warm-up link; it still carries no copy of `src/problems.js`, only the
 names, levels and engine answers of `scripts/teacher-data.js`, and main's warm-up answers on the reteach sheet's key.
@@ -1129,7 +1129,7 @@ on the page, and the class totals hear nothing about it, as before.
 | **Fake counts.** Someone who has the code can make the totals wrong. | Codes come from 887 million possibilities, which makes guessing slow. Each network address may send 300 messages per 5 minutes and make 5 classes per hour. Counts can be added, but not read. | A student who knows the code can still add made-up counts. The dashboard says to treat totals as a guide, not a grade. |
 | **Too many classes fill the server.** | At most 500 classes (`CLASS_MAX`), and at most 5 new classes per hour from one address. | – |
 | **The data file is stolen.** | It holds only codes, key hashes, dates and counts. | Real use needs HTTPS and an encrypted disk (see the checklist). |
-| **Another site tricks a teacher into pressing Delete.** | Other sites can't put the teacher page inside a frame. | – |
+| **Another site tricks a teacher into pressing Delete.** | Other sites can't put the Teacher app inside a frame. | – |
 | **A whole school shares one internet address.** | The class message limit (300 per 5 minutes) fits a full class. | The AI coach limit counts each class apart (30 requests per 5 minutes per class at an address, and five times that for the whole address), so one class can't use up another's; it may still be low for a whole class. Raise `COACH_RATE_LIMIT` ([`docs/hosting.md`](../hosting.md)), and set `COACH_TRUST_PROXY=1` behind a proxy you run. |
 
 ## The laws, in plain words
