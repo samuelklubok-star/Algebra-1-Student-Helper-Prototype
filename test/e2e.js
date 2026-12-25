@@ -30511,6 +30511,7 @@ let browser;
     await customProblem(page, 'Solve x + 4x + 5 = 25');
     await page.fill('#line-0', '3x + 5 = 25');
     await page.click('#btn-check');
+    await pastEarlyWarm(page);   // (changed in step D3: the third problem in a row with this slip opens its warm-up first)
     v = await ct();
     ok('contrast: the third waits behind "Show me the balance": the figure holds the button and no frame, the slip is still named',
       v.fig && v.kind === 'wait' && v.button && v.buttonText === 'Show me the balance' && v.frames.length === 0 && v.text.includes('Look at: combining terms on one side.'), JSON.stringify({ kind: v.kind, button: v.buttonText, frames: v.frames.length }));
@@ -31361,9 +31362,13 @@ let browser;
     const gSol = await toSolution(page);
     ok('es answers: the full solution of a point on a number line reads "punto en −6", never English', gSol.length === 1 && gSol[0].includes('punto en −6') && gSol.every((l) => !EN_WORDS.test(l)), JSON.stringify(gSol));
     // the warm-up answers of a data slip (the median of a list not put in order) and a graph slip (a solid line for >)
-    const dWarm = await warmShown(page, 'Find the median of 9, 2, 8, 4, 5.', ['median = 8', 'mediana = 8', 'la mediana = 8']);
-    ok('es answers: the warm-up answers of a data slip are in Spanish ("mediana = …"), never English', dWarm.length >= 2 && dWarm.every((a) => /^mediana = \d+$/.test(a)), JSON.stringify(dWarm));
-    const gWarm = await warmShown(page, 'Graph y > x + 1.', ['solid line y = x + 1, shaded above', 'línea continua y = x + 1, sombreado arriba', 'solid line y = x + 1, shaded above ']);
+    // (changed in step D3: a typed list has no level, so it gets the easy question only, one answer and not three; and its
+    // median is 6, not 5, because the easy question's own answer is 5 and the guard never asks a question whose answer is
+    // the open problem's)
+    const dWarm = await warmShown(page, 'Find the median of 9, 2, 8, 4, 6.', ['median = 8', 'mediana = 8', 'la mediana = 8']);
+    ok('es answers: the warm-up answers of a data slip are in Spanish ("mediana = …"), never English', dWarm.length === 1 && dWarm.every((a) => /^mediana = \d+$/.test(a)), JSON.stringify(dWarm));
+    // (changed in step D3: 3x + 1, not x + 1: the question beside it, y ≤ 3x − 1, is asked only of a problem its own size)
+    const gWarm = await warmShown(page, 'Graph y > 3x + 1.', ['solid line y = 3x + 1, shaded above', 'línea continua y = 3x + 1, sombreado arriba', 'solid line y = 3x + 1, shaded above ']);
     ok('es answers: the warm-up answers of a graph slip are in Spanish ("línea discontinua …, sombreado …"), never English', gWarm.length >= 1 && gWarm.every((a) => /^línea (?:discontinua|continua) .*, sombreado/.test(a) && !EN_WORDS.test(a)), JSON.stringify(gWarm));
     ok('es answers: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
