@@ -2444,11 +2444,11 @@ async function quickChecks(browser) {
     ok('quick: the strip\'s "You are here" is the first Start here skill, and "Next on your path" names another', !!firstName && hudHere === firstName && !hudNext.includes(firstName), hudHere + ' / ' + hudNext + ' / ' + firstName);
     const here = await p2.evaluate(() => { location.hash = '#map'; return true; }).then(() => p2.waitForSelector('[data-here="true"]')).then(() => p2.$eval('[data-here="true"]', (e) => e.closest('[data-unit]').dataset.unit)).catch(() => null);
     ok('quick: "You are here" on the world map is the first Start here skill\'s region', !!here && starts.length && SKILL_UNIT[starts[0].id] === here, here + ' / ' + JSON.stringify(starts[0]));
-    // the node panel: "Checked once in the quick check-up" on a skill the check-up found
+    // the node panel: "Checked once in a check-up" on a skill the check-up found (the same line for both check-ups)
     const doneIds = await p2.evaluate(() => Array.from(document.querySelectorAll('.tree-node[data-status="done"]')).map((b) => b.dataset.id));
     const foundOne = doneIds[0] || 'found-integer-add-sub';
     await treeOpen(p2, foundOne);
-    ok('quick: the node panel says "Checked once in the quick check-up" on a skill it found', (await text(p2, '#tree-details')).includes('Checked once in the quick check-up.'), await text(p2, '#tree-details'));   // (step Q14, on purpose: the check-up's one name)
+    ok('quick: the node panel says "Checked once in a check-up" on a skill it found', (await text(p2, '#tree-details')).includes('Checked once in a check-up.'), await text(p2, '#tree-details'));   // (step Q14, on purpose: the check-up's one name; its last look: a line true for both check-ups)
     await p2.keyboard.press('Escape');
     // the tutor-only lines
     await teacherSwitch(p2, '#tree-tutor', true);
@@ -6954,7 +6954,7 @@ async function sessionChecks(browser) {
     const C = await newPage(browser, {}), pc = C.page;
     v = await ss(pc);
     o = await optOf(pc);
-    ok('session, new student (full check-up): "Start today\'s session" is the way in, and the optional button says "' + STR.en['diag-start'] + '" (outlined) and opens it', v.mode === 'session' && (await checkLeads(pc)) && o.words === STR.en['diag-start'] && /btn--ghost/.test(o.cls) && o.desc === 'ss-checkup-note', JSON.stringify(o));
+    ok('session, new student (full check-up): "Start today\'s session" is the way in, and the optional button says "' + STR.en['diag-start'] + '" (outlined) and opens it', v.mode === 'session' && (await checkLeads(pc)) && o.words === STR.en['diag-start'] && /btn--ghost/.test(o.cls) && o.desc === null && o.note === null /* (Q14-2, on purpose: the note, "A few cards …", is the quick check-up's; the full one has no note) */, JSON.stringify(o));
     await pc.click('#ss-checkup');
     await pc.waitForSelector('#diag-answer');
     ok('session, new student (full check-up): its first question is open on the tree tab', await pc.evaluate(() => !document.getElementById('view-tree').hidden && document.activeElement.id === 'diag-answer'));
@@ -36945,6 +36945,7 @@ async function accessChecks(browser) {
 // the focus stays where it was, no answer is checked, no card is counted and the browser gets no new history entry. The
 // quick check-up (the opening one), a region check (a question asked in words, the two asking steps, the switch pressed on
 // the Practice tab), the full check-up and the unlock check; and #tree-diag has the name of the check-up that is open.
+// Also (Q14-2): the full check-up carries none of the quick one's words.
 // Every check was seen to fail on the page of before the fix. Nothing stored or sent. E2E_ONLY=lang-question runs these alone.
 async function langQuestionChecks(browser) {
   const STR = require('../src/strings.js'), BOTH = [['es', 'en'], ['en', 'es']];
@@ -37088,6 +37089,26 @@ async function langQuestionChecks(browser) {
     await page.click('#qc-full');
     const again = await name();
     ok(N + ': "Quick check-up", then "Full check-up" once the teacher notes open the long one, then "Quick check-up" again', q === STR.en['qc-aria'] && f === STR.en['diag-aria'] && again === STR.en['qc-aria'], JSON.stringify([q, f, again]));
+    ok(N + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // the full check-up never carries the quick one's words (Q14-2): its button on Practice has no note about cards, and a
+  // skill it found says a line that is true for both
+  for (const lg of ['en', 'es']) {
+    const N = 'the full check-up\'s own words (' + lg + ')', S = STR[lg];
+    const { page, ctx, errors } = await newPage(browser, { query: lg === 'es' ? '?lang=es' : '' });
+    const b = await page.evaluate(() => { const x = document.getElementById('ss-checkup'); return { words: x.textContent.trim(), desc: x.getAttribute('aria-describedby'), note: !!document.getElementById('ss-checkup-note'), box: document.getElementById('ss-opt').textContent }; });
+    ok(N + ': "' + S['diag-start'] + '" stands alone on Practice: no note about cards under it, none read with it', b.words === S['diag-start'] && b.desc === null && !b.note && b.box.indexOf(S['qc-optional-note']) < 0, JSON.stringify(b));
+    await page.click('#view-tab-tree');
+    await page.click('#diag-start');
+    const key = await page.getAttribute('#diag-problem', 'data-problem'), it = QC_ITEMS[Number((/:(\d+)$/.exec(key) || [])[1])];
+    await page.fill('#diag-answer', it.answer); await page.press('#diag-answer', 'Enter');
+    await page.click('#diag-stop');
+    await page.click('#diag-close');
+    await treeOpen(page, it.skill);
+    const line = await page.evaluate(() => (document.querySelector('#tree-details .qc-checked') || {}).textContent || null);
+    ok(N + ': a skill it found says it was checked once in a check-up, not in the quick one', line === (lg === 'es' ? 'Vista una vez en un chequeo.' : 'Checked once in a check-up.'), it.skill + ': ' + line);
     ok(N + ': no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }

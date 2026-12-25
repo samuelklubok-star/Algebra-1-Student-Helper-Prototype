@@ -13826,7 +13826,7 @@
     var open = full ? !!(tree.diag && !(tree.diag.finished && tree.diag.closed)) : !!(tree.qc && !(tree.qc.finished && tree.qc.closed));
     var back = open || (!full && !!qcResumable());
     var any = full ? tree.cat.ids.some(isDoneId) : !!tree.qcTaken;
-    var minutes = full ? Math.round(DG.config.maxQuestions * DG.config.secondsEach / 60) : QK.minutesFor(null);
+    var minutes = full ? null : QK.minutesFor(null);   // (the note under the button is the quick one's)
     return { full: full, back: back, any: any, minutes: minutes };
   }
   // "Check my work" is offered beside the session's start (build step 3), never while the student is on "My own problem";
@@ -13853,7 +13853,8 @@
     var item = h('div', { class: 'ss-opt__item' }, b);
     acts.appendChild(item);
     if (cwb) acts.appendChild(h('div', { class: 'ss-opt__item' }, cwb));
-    if (!O.back && !O.any) {
+    // (its note is the quick check-up's, a few cards: the full one has none)
+    if (!O.back && !O.any && !O.full) {
       b.setAttribute('aria-describedby', 'ss-checkup-note');
       item.appendChild(h('p', { class: 'field-note ss-opt__note', id: 'ss-checkup-note', text: t('qc-optional-note', { minutes: O.minutes }) }));
     }

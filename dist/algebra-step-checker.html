@@ -18121,7 +18121,7 @@ StepCheckBoot.add("strings.js", (function () {
     'qc-also': 'Also worth practicing: {skills}.', 'qc-quote': '“{skill}”', 'qc-gap-tag': 'Worth practicing',
     'qc-others': 'Other starting points',
     'qc-tag': 'Your starting point', 'qc-tag-aria': 'A good place to start.',
-    'qc-node-checked': 'Checked once in the quick check-up.',
+    'qc-node-checked': 'Checked once in a check-up.',
     'qc-region-offer': 'A quick check-up for this region: just a few cards.',
     'qc-region-go': 'Check this region', 'qc-region-not-now': 'Not now',
     'qc-region-title': 'Quick check-up: {region}',
@@ -19848,7 +19848,7 @@ StepCheckBoot.add("strings.js", (function () {
     'qc-also': 'También vale la pena practicar: {skills}.', 'qc-quote': '«{skill}»', 'qc-gap-tag': 'Vale la pena practicarla',
     'qc-others': 'Otros puntos de partida',
     'qc-tag': 'Tu punto de partida', 'qc-tag-aria': 'Un buen lugar para empezar.',
-    'qc-node-checked': 'Vista una vez en el chequeo rápido.',
+    'qc-node-checked': 'Vista una vez en un chequeo.',
     'qc-region-offer': 'Un chequeo rápido de esta región: solo unas tarjetas.',
     'qc-region-go': 'Chequear esta región', 'qc-region-not-now': 'Ahora no',
     'qc-region-title': 'Chequeo rápido de esta región: {region}',
@@ -50955,7 +50955,7 @@ StepCheckBoot.add("app.js", (function () {
     var open = full ? !!(tree.diag && !(tree.diag.finished && tree.diag.closed)) : !!(tree.qc && !(tree.qc.finished && tree.qc.closed));
     var back = open || (!full && !!qcResumable());
     var any = full ? tree.cat.ids.some(isDoneId) : !!tree.qcTaken;
-    var minutes = full ? Math.round(DG.config.maxQuestions * DG.config.secondsEach / 60) : QK.minutesFor(null);
+    var minutes = full ? null : QK.minutesFor(null);
     return { full: full, back: back, any: any, minutes: minutes };
   }
   function cwOffered() { return state.topic !== 'custom' && featureOn('session') && featureOn('check-work'); }
@@ -50976,7 +50976,7 @@ StepCheckBoot.add("app.js", (function () {
     var item = h('div', { class: 'ss-opt__item' }, b);
     acts.appendChild(item);
     if (cwb) acts.appendChild(h('div', { class: 'ss-opt__item' }, cwb));
-    if (!O.back && !O.any) {
+    if (!O.back && !O.any && !O.full) {
       b.setAttribute('aria-describedby', 'ss-checkup-note');
       item.appendChild(h('p', { class: 'field-note ss-opt__note', id: 'ss-checkup-note', text: t('qc-optional-note', { minutes: O.minutes }) }));
     }
