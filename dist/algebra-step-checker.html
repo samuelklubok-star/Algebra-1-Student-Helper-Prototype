@@ -7,6 +7,7 @@
 #boot-line { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 50; display: flex; align-items: center; justify-content: center; gap: .4em; margin: 0; padding: 1rem; font: 1.25rem/1.4 system-ui, sans-serif; }
 #boot-line[hidden] { display: none; }
 .is-booting .page > *:not(.masthead):not(.boot-msg), .is-booting .masthead .views, .is-booting .masthead .lede { display: none !important; }
+.is-booting #boot-line:not([lang]) ~ .page .masthead h1 { visibility: hidden; }
 .is-booting .masthead .masthead__top { visibility: hidden; }
 @media (max-width: 39.99rem) { .is-booting .masthead .masthead__tools { display: none; } }
 </style>
