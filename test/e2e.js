@@ -20916,7 +20916,9 @@ async function lookSeasonChecks(browser) {
     let v = await see(page); const d = differ(a, await paint(page));
     ok(T + 'the opening card has none of it: no strip, no layer, no texture, not one element changed', got && v.season === 'winter' && away(v) && d.length === 0, JSON.stringify([v.top, v.foot, v.layer, v.texture]) + d.slice(0, 2).join(' ;; '));
     for (let i = 0; i < 6 && !(await page.$('#qc-answer')) && (await page.$('#qc-can')); i++) { await page.click('#qc-can'); await page.waitForTimeout(420); }
-    if (await page.$('#qc-answer')) { v = await see(page); ok(T + 'nor has its question', got && v.season === 'winter' && away(v), JSON.stringify([v.top, v.foot, v.layer])); await qcMiss(page); await page.waitForTimeout(420); }
+    const asked = !!(await page.$('#qc-answer')); v = await see(page);
+    ok(T + 'nor has its question', asked && got && v.season === 'winter' && away(v), JSON.stringify([asked, v.top, v.foot, v.layer]));
+    if (asked) { await qcMiss(page); await page.waitForTimeout(420); }
     for (let i = 0; i < 30 && !(await page.$('#qc-go')); i++) { const id = await page.evaluate(() => ['qc-new', 'qc-notsure-yet', 'qc-skip', 'qc-next'].find((x) => { const e = document.getElementById(x); return !!e && e.getClientRects().length > 0; })); if (id) await page.click('#' + id); else if (await page.$('#qc-answer')) await qcMiss(page); await page.waitForTimeout(420); }
     await page.click('#qc-go'); await page.waitForSelector('#ss-learn-go'); await page.waitForTimeout(420);
     v = await see(page); await openPanel(page);
@@ -20947,22 +20949,23 @@ async function lookSeasonChecks(browser) {
     await ctx.close();
   }
 
-  // ---- H. a Regents set (an ordinary one and "like the real test"), and a round on the projector
-  {
-    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 1920, height: 1000 } });
+  // ---- H. a Regents set (an ordinary one and "Like the real day"), and a round on the projector
+  // (a page for each set: while one is under way the switch is not there, so the same page would open the ordinary set again)
+  for (const day of [false, true]) {
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 1920, height: 1000 } }), W = 'look-season (Regents' + (day ? ', "Like the real day"' : '') + '): ';
     await page.evaluate(() => { window.StepCheckTreeConfig.regents.minDone = 0; });
-    const got = await look(page, 'winter', true);
-    for (const day of [false, true]) {
+    const got = await look(page, 'winter', true), onTree = async (again) => {
       await page.click('#view-tab-tree'); await page.waitForSelector('#rg-start');
-      let v = await see(page);
-      ok('look-season: the skill tree tab has the look' + (day ? ' again' : ''), got && !!v.top && !!v.foot && v.count > 0 && v.flakes.every((f) => f.r <= v.col.l + 0.5 || f.l >= v.col.r - 0.5), JSON.stringify([v.top, v.count, v.col]));
-      if (day) { if (await page.$('label[for="rg-day"]')) await page.click('label[for="rg-day"]'); }
-      await page.click('#rg-start'); await page.waitForSelector('#rg-title'); await settle(page);
-      v = await see(page);
-      ok('look-season: a Regents set' + (day ? ' (test day)' : '') + ' has none of it', got && v.season === 'winter' && away(v), JSON.stringify([v.top, v.foot, v.layer, v.count]));
-      if (!day) { await page.click('#rg-stop').catch(() => {}); await settle(page); }
-    }
-    ok('look-season (Regents): no page errors', errors.length === 0, errors.join(' | '));
+      const v = await see(page);
+      ok(W + 'the skill tree tab has the look' + (again ? ' again' : ''), got && !!v.top && !!v.foot && v.count > 0 && v.flakes.every((f) => f.r <= v.col.l + 0.5 || f.l >= v.col.r - 0.5), JSON.stringify([v.top, v.count, v.col]));
+    };
+    await onTree(false);
+    if (day) await page.click('label[for="rg-day"]');
+    await page.click('#rg-start'); await page.waitForSelector('#rg-title'); await settle(page);
+    const v = await see(page), isDay = await page.evaluate(() => document.documentElement.classList.contains('is-rg-day'));
+    ok(W + 'the set has none of it', got && isDay === day && v.season === 'winter' && away(v), JSON.stringify([isDay, v.top, v.foot, v.layer, v.count]));
+    if (!day) { await page.click('#rg-stop'); await settle(page); await onTree(true); }
+    ok(W + 'no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
   {
@@ -21030,12 +21033,12 @@ async function lookSeasonChecks(browser) {
       await solve(page); await page.click('#ho-show'); await page.waitForSelector('#ho-card'); await rest(page);
       const card = await page.evaluate(() => { const c = document.getElementById('ho-card'), out = [c].concat(Array.from(c.querySelectorAll('*'))).map((e) => { const s = getComputedStyle(e); return s.color + s.backgroundColor + s.backgroundImage; }).join(); return { text: c.textContent, out }; });
       await page.click('#view-tab-tree'); await openTreeMore(page);
-      const code = await page.evaluate(() => { const m = /\b[0-9A-Z]{4}(?:-[0-9A-Z]{1,4}){3,}\b/.exec(document.getElementById('view-tree').textContent); return m ? m[0] : null; });
+      const code = await text(page, '#save-code');   // (from its own box: a pattern for four groups or more found no code once a new student's had three)
       cards.push({ got, text: card.text, out: card.out, code });
       await ctx.close();
     }
     ok('look-season: the "Show your teacher" card is word for word and color for color the same with a look on', cards[1].got && cards[0].text.length > 50 && cards[0].text === cards[1].text && cards[0].out === cards[1].out && !/holiday|snow|winter/i.test(cards[1].text), [cards[0].text === cards[1].text, cards[0].out === cards[1].out].join() + cards.map((c) => c.text.slice(0, 160)).join(' || '));
-    if (cards[0].code) ok('look-season: the save code is the same with a look on', cards[1].got && cards[0].code === cards[1].code && !!SCODE.decode(cards[1].code), JSON.stringify([cards[0].code, cards[1].code]));
+    ok('look-season: the save code is the same with a look on, and it reads back', cards[1].got && cards[0].code.length > 0 && cards[0].code === cards[1].code && SCODE.decode(cards[1].code).ok === true, JSON.stringify([cards[0].code, cards[1].code]));
     const { page, ctx, errors } = await newPage(browser, { init: '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckLookConfig"); Object.defineProperty(window, "StepCheckLookConfig", { configurable: true, get() { const v = prev && prev.get ? prev.get() : undefined; if (v && v.core) v.core.on = true; return v; }, set(v) { if (prev && prev.set) prev.set(v); } }); })();' });   // (core on over newPage's CORE_OFF)
     const core = await page.evaluate(() => window.StepCheckLookConfig.core.on); await openPanel(page);
     ok('look-season: version 1 of the page (core on) does not offer the winter looks', core === true && DS.choices.length === 3 && !(await page.$('#display-panel fieldset[data-group="season"]')) && !!(await page.$('#display-panel fieldset[data-group="text"]')) && errors.length === 0, String(core) + errors.join(' | '));
