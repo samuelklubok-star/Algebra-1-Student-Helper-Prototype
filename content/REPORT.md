@@ -640,7 +640,7 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - You multiply or divide both sides by a negative. What happens to the inequality symbol?
   - Pick a number that makes {p} true. Does it make {n} true too?
   - undefined
-  - Multiplicas los dos lados por un número negativo, o los divides entre un número negativo. ¿Qué pasa con el símbolo de desigualdad?
+  - Multiplicas o divides los dos lados por un número negativo. ¿Qué pasa con el símbolo de desigualdad?
   - Elige un número que funcione en {p}. ¿También funciona en {n}?
 - `inequality-words` (Mixed up “at least” and “at most”):
   - Can “at least” mean more, less, or the same amount?

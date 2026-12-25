@@ -4,7 +4,7 @@ Written by `node scripts/spanish-terms.js` (ideas step 9). Not part of `npm test
 Spanish words. It counts how each classroom math term on its list is spelled in every Spanish word a student can see in
 the app. 56 terms are on the list; 22 are spelled two or more ways.
 
-What it reads (7353 pieces of text): page words 2385, practice pool 1240, worked examples 1076, Regents practice 802, skill names 423, Learn lines 420, mistake hints 255, check-up items 205, engine messages 155, glossary 144, move names 90, formula sheet 65, engine's graph words 49, warm-ups 28, word problems 16. The words the glossary
+What it reads (7453 pieces of text): page words 2478, practice pool 1240, worked examples 1076, Regents practice 802, skill names 423, Learn lines 420, mistake hints 255, check-up items 212, engine messages 155, glossary 144, move names 90, formula sheet 65, engine's graph words 49, warm-ups 28, word problems 16. The words the glossary
 taps (its forms) are not counted; "the glossary taps it too" says when a spelling is one of them.
 
 **For a teacher:** in the first table, each term has a row for each spelling the app uses, with how often and where.
@@ -50,15 +50,15 @@ type. A pick the engine does not read yet needs an engine change, with a new cas
 | **closed circle (on a number line)** | punto cerrado | 45 | Regents practice 15 (`rg-1-domain-range-1`, `rg-1-domain-range-2`, `rg-1-domain-range-3`, +3 more); worked examples 15 (`func-graph-story`, `func-piecewise-graph`); practice pool 5 (`pool-func-domain-range-1`, `pool-func-domain-range-4`, `pool-func-graph-story-1`); page words 4 (`gd-btn-closed`, `gd-lab-closed`, `gd-mark-closed`, +1 more); Learn lines 2 (`func-domain-range`, `func-piecewise-graph`); engine's graph words 2 (`src/engine.js`, `GR_PHRASES`); engine messages 1 (`err-graph-line-numline`); skill names 1 (`func-piecewise-graph`) |  |
 |  | círculo relleno | 2 | worked examples 2 (`found-inequality-graph`) |  |
 |  | círculo cerrado | 1 | engine's graph words 1 (`GR_PHRASES`) |  |
-| **coordinate grid** | cuadrícula | 94 | worked examples 42 (`found-plot-points`, `sys-graph-solve`, `func-graph-story`, +6 more); page words 26 (`ask-g-grid-point`, `ask-g-shaded`, `ask-g-line-on-grid`, +23 more); Regents practice 19 (`rg-1-graph-cross-point-1`, `rg-1-graph-cross-point-2`, `rg-1-graph-cross-point-3`, +16 more); Learn lines 2 (`found-plot-points`, `linf-slope-graph`); practice pool 2 (`pool-found-plot-points-4`, `pool-found-plot-points-7`); engine messages 1 (`err-graph-line-plot`); move names 1 (`plot`); skill names 1 (`found-plot-points`) |  |
+| **coordinate grid** | cuadrícula | 96 | worked examples 42 (`found-plot-points`, `sys-graph-solve`, `func-graph-story`, +6 more); page words 28 (`ask-g-grid-point`, `ask-g-shaded`, `ask-g-line-on-grid`, +25 more); Regents practice 19 (`rg-1-graph-cross-point-1`, `rg-1-graph-cross-point-2`, `rg-1-graph-cross-point-3`, +16 more); Learn lines 2 (`found-plot-points`, `linf-slope-graph`); practice pool 2 (`pool-found-plot-points-4`, `pool-found-plot-points-7`); engine messages 1 (`err-graph-line-plot`); move names 1 (`plot`); skill names 1 (`found-plot-points`) |  |
 |  | plano de coordenadas | 1 | skill names 1 (`found-plot-points`) |  |
 | **like terms** | términos semejantes | 38 | page words 10 (`cm-combine-like-terms`, `verb-combine`, `verb-combine-in`, +7 more); Learn lines 9 (`found-combine-like-terms`, `num-add-sub-radicals`, `expr-add-sub-poly`, +5 more); skill names 8 (`found-combine-like-terms`, `expr-add-sub-poly`, `expr-binomial-product`, +2 more); mistake hints 6 (`combine-unlike`, `like-terms-exponent`, `elimination-alignment`, +1 more); glossary 3 (`like-terms`); engine messages 1 (`fin-simplify`); move names 1 (`combine-like-terms`); the glossary taps it too |  |
 |  | términos que son del mismo tipo | 29 | worked examples 28 (`num-add-sub-radicals`, `expr-poly-standard-form`, `expr-add-sub-poly`, +8 more); move names 1 (`combine-like-terms`); the glossary taps it too |  |
 |  | términos del mismo tipo | 9 | page words 5 (`lab-why-any-fb`, `fd-w-done`, `wm-nudge-combine`, +2 more); worked examples 3 (`expr-square-binomial`); move names 1 (`combine-like-terms`); the glossary taps it too |  |
 | **greatest common factor (GCF)** | máximo factor común | 10 | skill names 4 (`found-gcf`, `expr-factor-gcf`, `expr-factor-completely`); Learn lines 3 (`found-gcf`, `expr-factor-completely`, `quad-factor-gcf`); practice pool 2 (`pool-expr-factor-gcf-4`, `pool-expr-factor-gcf-7`); worked examples 1 (`found-gcf`) |  |
 |  | factor común (on its own) | 9 | skill names 5 (`expr-factor-gcf`, `quad-factor-gcf`, `quad-factor-a-not-1`); mistake hints 2 (`called-prime`); practice pool 1 (`pool-expr-factor-dos-4`); worked examples 1 (`lin-literal-coef`) |  |
-| **both sides (of an equation)** | los dos lados | 237 | worked examples 179 (`found-inequality-graph`, `found-one-step-equation`, `found-percent-of`, +42 more); page words 28 (`cm-undo-add-sub`, `cm-undo-add-sub-term`, `cm-undo-mult-div`, +23 more); move names 15 (`undo-add-sub`, `undo-mult-div`, `flip-inequality`, +3 more); mistake hints 8 (`move-term-sign`, `divide-one-term`, `inequality-flip`, +3 more); Learn lines 4 (`found-one-step-equation`, `lin-vars-both-sides`, `lin-formula-rearrange`); engine messages 2 (`err-one-side`, `fin-literal-both`); skill names 1 (`lin-vars-both-sides`) |  |
-|  | ambos lados | 12 | Learn lines 6 (`lin-vars-both-sides`, `lin-justify-steps`, `quad-factor-rearrange`, +3 more); skill names 5 (`lin-vars-both-sides`, `lin-ineq-flip`, `quad-sqrt-solve`, +2 more); mistake hints 1 (`move-term-sign`) |  |
+| **both sides (of an equation)** | los dos lados | 238 | worked examples 179 (`found-inequality-graph`, `found-one-step-equation`, `found-percent-of`, +42 more); page words 28 (`cm-undo-add-sub`, `cm-undo-add-sub-term`, `cm-undo-mult-div`, +23 more); move names 15 (`undo-add-sub`, `undo-mult-div`, `flip-inequality`, +3 more); mistake hints 8 (`move-term-sign`, `divide-one-term`, `inequality-flip`, +3 more); Learn lines 4 (`found-one-step-equation`, `lin-vars-both-sides`, `lin-formula-rearrange`); engine messages 2 (`err-one-side`, `fin-literal-both`); skill names 2 (`lin-vars-both-sides`, `lin-ineq-flip`) |  |
+|  | ambos lados | 11 | Learn lines 6 (`lin-vars-both-sides`, `lin-justify-steps`, `quad-factor-rearrange`, +3 more); skill names 4 (`lin-vars-both-sides`, `quad-sqrt-solve`, `quad-sqrt-binomial`, +1 more); mistake hints 1 (`move-term-sign`) |  |
 | **at least** | al menos | 41 | practice pool 14 (`pool-found-inequality-graph-7`, `pool-lin-ineq-two-step-7`, `pool-lin-ineq-flip-1`, +11 more); Regents practice 8 (`rg-1-create-inequality-1`, `rg-1-system-create-ineq-1`, `rg-2-w2-story-inequality-1`, +5 more); check-up items 7 (`lin-ineq-create`, `lin-interpret-solution`, `sys-create-ineq`); worked examples 5 (`lin-ineq-create`, `lin-interpret-solution`, `sys-create-ineq`); Learn lines 3 (`lin-ineq-create`, `lin-ineq-compound`, `sys-create-ineq`); skill names 2 (`lin-ineq-create`, `quad-zero-product`); engine messages 1 (`fin-data-decimals`); warm-ups 1 (`inequality-words`) |  |
 |  | por lo menos | 5 | mistake hints 3 (`inequality-words`); page words 1 (`mt-inequality-words`); word problems 1 (`word-3`) |  |
 | **at most** | como máximo | 40 | practice pool 14 (`pool-found-inequality-graph-4`, `pool-lin-ineq-two-step-1`, `pool-lin-ineq-create-1`, +11 more); Regents practice 7 (`rg-1-create-inequality-2`, `rg-1-system-create-ineq-3`, `rg-3-w4-story-inequality-1`, +4 more); check-up items 5 (`lin-ineq-create`, `sys-create-ineq`); worked examples 5 (`found-inequality-graph`, `lin-ineq-create`, `lin-ineq-compound`, +1 more); Learn lines 2 (`lin-ineq-create`, `func-is-function`); mistake hints 2 (`inequality-words`); engine messages 1 (`problem-data-many`); page words 1 (`mt-inequality-words`); skill names 1 (`sys-create-ineq`); warm-ups 1 (`inequality-words`); word problems 1 (`word-4`) |  |
@@ -84,7 +84,7 @@ Nothing to pick here, unless the one spelling is not the one your students know.
 | slope | pendiente | 112 |
 | slope-intercept form | forma pendiente-intersección | 2 |
 | solid line | línea continua | 23 |
-| number line | recta numérica | 31 |
+| number line | recta numérica | 36 |
 | x-axis | eje x | 54 |
 | y-axis | eje y | 61 |
 | constant (term) | constante | 3 |
@@ -94,7 +94,7 @@ Nothing to pick here, unless the one spelling is not the one your students know.
 | substitute | sustituir | 6 |
 | greater than | mayor que | 10 |
 | less than | menor que | 4 |
-| inequality | desigualdad | 129 |
+| inequality | desigualdad | 130 |
 | sequence | sucesión | 96 |
 | common difference | diferencia común | 15 |
 | common ratio | razón común | 7 |

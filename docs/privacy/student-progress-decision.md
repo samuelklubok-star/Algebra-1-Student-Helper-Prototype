@@ -146,7 +146,7 @@ must never become an account.
 | What exists | What it gives the teacher | What it cannot do |
 | --- | --- | --- |
 | Class totals, with how each problem was finished, and their CSV (trial step 6) | counts for the whole class, by day | say which student; follow one student |
-| The card code under "Show your teacher" | one student's card for one visit, read in the teacher's browser | anything over time, unless the teacher keeps notes |
+| The card code under "Card for your teacher" | one student's card for one visit, read in the teacher's browser | anything over time, unless the teacher keeps notes |
 | The save code | nothing: it is the student's own | show the teacher anything |
 | Paper slips with "a number in place of a name" ([`docs/tryout-guide.md`](../tryout-guide.md), lines 135 and 136) | the teacher's own notes by slip number | anything without the teacher copying it by hand |
 
@@ -182,7 +182,7 @@ is in a class and has typed a number.
 | `outcome`, `path` | finished or not, and how (clean, alone, help, shown, answer): the words class totals already use | finished, alone | the share of slips fixed alone |
 | `answerOnly` | yes or no: the page asked for "one step first" on this problem | no | "guessing bare answers" |
 
-The first eight fields are the plan's own list (Step F). The last three rows are added here, because Step G's views
+The first eight fields are the ones the plan lists (Step F). The last three rows are added here, because Step G's views
 cannot be built without them. The server adds the day, in the school's time zone. It never adds the time of day.
 Rows are kept in the order they arrive.
 

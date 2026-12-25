@@ -43,8 +43,8 @@ fresh each visit from templates and every line is checked by the math engine; a 
 answer. After a problem done on their own, a student gets one quick multiple-choice question about why two terms go
 together. The teacher view adds "Did it click? (this visit)": each problem finished with or without help, by skill id,
 the why question, and a later-day check line: there is no later-day check in the app (it never remembers students
-between visits); the teacher rechecks on paper another day from the hand-off card's "Recheck on paper another day"
-list (memory only, nothing stored or sent). Every threshold is in `src/pictures-config.js`; nothing is saved or sent.
+between visits); the teacher rechecks on paper another day from the "Recheck on paper another day"
+list on the card for the teacher (memory only, nothing stored or sent). Every threshold is in `src/pictures-config.js`; nothing is saved or sent.
 The explore panel can now open parentheses with a minus or nothing in front (**Open the frame**).
 
 **Pictures for mistakes (like terms).** When **Check my work** flags a like-terms slip on a "Simplify" problem, the
@@ -67,7 +67,7 @@ opens it, it never counts as help, and when nothing easy enough is left the hint
 
 **The skill tree (new, T1).** A second tab next to **Practice**: **Skill tree**. It shows all 141 skills of the skill
 map as a **world map** (since Part A; the first version drew one big canvas tree): one region card per branch, in rows
-from Ground work (grades 6–8) down to the Regents units ("Equations and inequalities", "Quadratics", ...), each with "n
+from Ground work down to the Regents units ("Equations and inequalities", "Quadratics", ...), each with "n
 of m done", and "You are here" on the region being worked on ("Start here today" before any work). Opening a region
 shows its skills in the order they build, the first ones at the top. Tapping a skill opens a drawer with what it needs
 first and what it opens up, marks and links those skills on the region, and offers a button to go to each, and "Set as
@@ -94,13 +94,13 @@ and one sibling to mix in (both marked on the tree), the coach box offers a warm
 it. Tapping an open skill shows its progress and **Practice this skill**, which opens its next problem on the Practice
 tab; work there updates the tree, with a line under "You solved it". All 141 skills have enough practice to be
 finished now (a skill without enough would show **Coming soon** and never block the skills after it). A **Teacher
-notes** switch (the tutor view; English only) shows the gaps and the help each skill needed, and lets the teacher
+notes** switch (in the closed "For teachers" box; English only) shows the gaps and the help each skill needed, and lets the teacher
 unlock a skill for the visit.
 
-**The check-up (T3).** The first check-up, now the **Full check-up** in the tutor view (the page offers the quick
+**The check-up (T3).** The first check-up, now the **Full check-up** in the teacher notes (the page offers the quick
 one below): about 10 minutes, at most 17 questions. Each question is a practice problem; the student works it on paper
 and types only the final answer, which the math engine checks. A question a guess could answer (like "rational or
-irrational") is never asked, here or in the unlock check. It never says right or wrong. A right answer marks that
+irrational") is never asked, here or in the questions that unlock a skill. It never says right or wrong. A right answer marks that
 skill and the skills one level under it as known, and one easy question in that branch decides the deeper ones (Part
 2: on the same 600 simulated students no skill is ever credited by mistake, and students with gaps under skills they
 know get about a third fewer skills credited that they do not know); "Not sure yet" (or another answer) rules out the
@@ -148,10 +148,10 @@ We try a little of each topic.", so nothing is given away. A student who gets ev
 a skill asked and missed that is not the starting point is named beside it ("Also worth practicing: …"), marked on the
 tree and listed on the teacher's card (step Q9). The done screen marks the skills found as done, names the skill to begin with ("Your starting point:
 …") over one big **Start today's session** button (at most 3 starting points are marked on the tree, each labeled
-"Your starting point"; the first is "Next on your path"), plus **Show your teacher**, whose card gets a check-up row
+"Your starting point"; the first is "Next on your path"), plus **Card for your teacher**, which gets a check-up row
 and one line to copy onto a group sheet. A region check (a quiet offer in a region's header, or "Check this region" in
-a skill's panel) runs the same cards on one region. The 17-question check-up above stays in the tutor view as "Full
-check-up". In Spanish it is a "revisión rápida".
+a skill's panel) runs the same cards on one region. The 17-question check-up above stays in the teacher notes as "Full
+check-up". In Spanish it is the "chequeo rápido".
 
 **The save code (T4).** Nothing is saved anywhere, so the Skill tree tab shows a short **save code** the student writes down or photographs, like `11CA-4W9C-R006-H80G-E9HV-0FCC-1` (8 characters for a new student, 15 after a first session). Typing it in next time brings the tree back; codes from before step C2 still work. It holds only which skills are done, how fresh each one is or that it is still to be solved on another day, the day it was made, XP, the streak, freeze days, abilities and mission launches, and two counts (problems solved, quests finished): no name and no work (`docs/privacy/privacy-review.md`). A typo is caught, and a lost code can be rebuilt with the check-up. When the student's work finishes a skill, the code also shows once under the feedback's "You finished …!": "Your save code: 0H74-…. Write it down. Next time, press “I have a save code”." (the same code as the tree tab's, read letter by letter by a screen reader, a pause between the groups; the page scrolls just enough to show it; no pop-up and nothing stored). A right first pick in Regents practice that finishes a skill says "You finished …!" in its own panel with no code line: the code is on the Skill tree tab and comes with the next "You finished …!" in the feedback.
 
@@ -178,14 +178,14 @@ stands under the short one ("Full name: Solve a linear equation with variables o
 teachers keeps the long name. All 141 pairs, in English and Spanish, are the first table of `docs/skill-map-review.md`.
 They are drafts: no teacher has read them yet. `tree.shortNames: false` in `src/tree-config.js` brings the long names back.
 
-**In Spanish (T6)** the whole tab is in Spanish: every skill's names and description (`data/skills-es.json`), the branches, nicknames, abilities, the check-up, the save code and the game words. Only the tutor view and the map review for teachers stay English, like the teacher view. Nothing is saved: progress lasts for the visit.
+**In Spanish (T6)** the whole tab is in Spanish: every skill's names and description (`data/skills-es.json`), the branches, nicknames, abilities, the check-up, the save code and the game words. Only the teacher notes and the map review for teachers stay English, like the teacher view. Nothing is saved: progress lasts for the visit.
 
-**Algebra 1 plan, Part 2 (the tree as the spine).** A **teacher hand-off card** behind **Show your teacher** in the
-session summary (and always in the Tutor view): one English row per tree node touched this visit (solved alone and
+**Algebra 1 plan, Part 2 (the tree as the spine).** A **card for the teacher**, behind **Card for your teacher** in the
+session summary (and always in the teacher notes): one English row per tree node touched this visit (solved alone and
 with help, the mistakes that came up and how many were fixed alone, the deepest hint rung, full solutions, flags such
 as the same mistake three times, rapid hint clicks, a foundation-skill slip on a later node or a stuck skill, and one
 suggested teacher move from a table in `src/tree-config.js`), plus "Recheck on paper another day" for the skills
-finished today by practice, the check-up or the unlock check (never a skill loaded from a save code); no names, no
+finished today by practice, the check-up or the questions that unlock it (never a skill loaded from a save code); no names, no
 work, no dates, nothing stored or sent. **Which move comes first?**, its own topic on the Practice tab (and a box on
 three node panels): ten equations sorted by their first move with three labelled choices, any legal first move
 accepted and the recommended one marked, a two-option reason, then 2 to 4 mixed equations where the student picks the
@@ -211,8 +211,8 @@ that card shows, with math turned into words first ("3x² − 5 ≤ 7" is read "
 to 7"), only on a press, and only with a voice that is on the device; with no such voice there is no button and one
 line says why. **Math words you can tap**: a math word in a problem, a story, a hint or a skill's description has a
 dotted underline the first time it is written; a tap opens a small card with its meaning and a tiny example (48 words,
-English and Spanish), and the example is left off when it could give away the open problem's answer. The card behind
-**Show your teacher** is short now: at most five items (finished alone and with help, the exit question of "Today's
+English and Spanish), and the example is left off when it could give away the open problem's answer. The
+card behind **Card for your teacher** is short now: at most five items (finished alone and with help, the exit question of "Today's
 session", the one skill that most needs the teacher with a move to try, mistakes that came up twice or more, and what
 to recheck on paper), with everything else under **Details**. Everything works by keyboard, at 320 px and in Spanish;
 nothing is stored or sent.
@@ -236,7 +236,7 @@ as a card over the map, under **Welcome back**): "Still got it." makes the skill
 with their move names, marks the skill "ready for a refresh" and brings one more problem of it back at the end. Done
 never goes back, and "Not today" is always there. For the teacher, the short card's second item is the exit question's
 result as first checked, the session's skill is on the recheck list, and one private line ("very sure, but the exit
-question needs another look") shows in the tutor view only. Every number is in the `session` section of
+question needs another look") shows in the teacher notes only. Every number is in the `session` section of
 `src/steps-config.js` and the `review` section of `src/tree-config.js`; everything works by keyboard, at 320 px and in
 Spanish; nothing is stored or sent.
 
@@ -267,7 +267,7 @@ question (after the choices and buttons, or under the work, so the question come
 line says a graphing calculator may be used. The end screen shows the questions that earned credit, the skills to
 practice (each opens on the tree), "You earned 8 of 20 credits. On recent Regents, about 1 in 3 credits was enough to
 pass." and credits by part behind **See credits by part**; never a scale score. The teacher's card stays five items;
-one clause under "Details" and the tutor view's rows carry the set. 538 questions from 177 templates, all original
+one clause under "Details" and the rows in the teacher notes carry the set. 538 questions from 177 templates, all original
 (nothing is copied from a released exam). [`docs/regents-practice.md`](docs/regents-practice.md) is the page for a
 teacher: the sources, the credit rules, the error-type table to confirm and what to check by hand.
 
@@ -326,12 +326,12 @@ typed lines ──────────────────────�
 | `src/pictures.js`, `src/pictures-config.js`, `src/pictures.css` | Visual models for like terms (algebra tiles, term groups, number line, labeled shapes), all drawn from the engine's reading of a line (`StepCheck.terms()`). The config file holds every limit, its `explore` section holds every threshold and switching rule of explore mode (wait times, misses, quick-check limits, which picture comes next; from V4, fading too), and its `mistakes` section every rule of the picture cards for mistakes (when a card shows, which picture for which slip and its fallback, the flip demo's search, the limit per problem), so they can be changed after classroom tries. On the student page in the "Explore with pictures" panel and in the coach box. |
 | `src/explore.js` | Explore mode ("Explore with pictures"): when it is offered, and the whole flow as a step-by-step state machine with no page code, clock, storage or network, so Node tests can play it like a student. Also `forMistake()`, which picks the picture card for a flagged like-terms slip (which picture, which written terms to outline, the caption, the engine-checked flip demo) as plain data, and `confirmFits()`. |
 | `src/fading.js` | "Like terms practice" (V4): makes each level's problems from the config's templates and plans the worked lines (each checked by the engine), and decides the path (Watch, Finish, On your own; moves on Next problem) as a step-by-step state machine with no page code, clock, storage or network. |
-| `src/tree-config.js` | The skill tree tab's config: the branch order, the progress rules, the check-up, the unlock check, the game layer and (six improvements, Part 2) the `review` section for the Quick review. Since Part A the tab is the skill tree explorer's student mode (`src/tree-explorer.js`): a world map of the regions, a climb per region with chips for what a skill needs from another region, a side drawer with the skill's panel, search, "Set as goal" and hash links. No storage, clock or network. |
+| `src/tree-config.js` | The skill tree tab's config: the branch order, the progress rules, the check-up, the questions that unlock a skill, the game layer and (six improvements, Part 2) the `review` section for the Quick review. Since Part A the tab is the skill tree explorer's student mode (`src/tree-explorer.js`): a world map of the regions, a climb per region with chips for what a skill needs from another region, a side drawer with the skill's panel, search, "Set as goal" and hash links. No storage, clock or network. |
 | `src/progress.js` | Progress on the skill tree for one visit (T2): which skills can be finished now, the done rule, locks, "working on it", the refresh glow, the tutor's unlock; ids, counts and dates only, never problem text or work. |
 | `src/diagnostic.js` | The check-up (T3): the full mode picks each question so one answer decides many skills, at most 17 questions; the quick mode (step N, the default) walks short chains of cards, at most 6 questions, and finds where to start; ids and true / false only. |
-| `src/unlock.js` | The unlock check for a locked skill (part 2): a few typed questions on the skill and what it needs, checked by the engine; a pass opens the skill for the visit, otherwise it names the gap to practice. Ids and true / false only. |
+| `src/unlock.js` | The questions that unlock a locked skill (part 2): a few typed questions on the skill and what it needs, checked by the engine; a pass opens the skill for the visit, otherwise it names the gap to practice. Ids and true / false only. |
 | `src/savecode.js` | The save code (T4): turns the done skills, the game numbers and the rocket's two counts into a short code with a typo check, and back. |
-| `src/cardcode.js` | The card code (ideas step 6): turns the closed hand-off card ("Show your teacher") into a short code with a typo check, and back, and draws the card's five lines, the one renderer of the student's card and of a card read on the teacher page or in the teacher view. Skill and mistake ids and counts only. |
+| `src/cardcode.js` | The card code (ideas step 6): turns the closed card for the teacher ("Card for your teacher") into a short code with a typo check, and back, and draws the card's five lines, the one renderer of the student's card and of a card read on the teacher page or in the teacher view. Skill and mistake ids and counts only. |
 | `src/game.js` | The game layer (T5): Regents weights, the path, XP (a solve on your own 10, with help 4, never zero, never taken away), streaks and freeze days, abilities, the rocket (part 2: it grows with every problem, skill, streak, quest and launch; a solve with help counts half a problem toward an upgrade this visit, and the solves a save code carries count fully), boss problems, the quest. |
 | `src/regents.js`, `data/regents-items.json`, `data/regents-reference.json` | "Regents practice" (six improvements, Part 3): the rules as a module with no page code, clock, storage or network. Which questions make a set (6 multiple choice, 2 two-credit, 1 four-credit, a six-credit one every third set, at least one on the grid, topics by the `game.regents` midpoints), what a multiple-choice pick earns and which mistake a choice comes from, how many credits a sheet of shown work would likely earn and which sentence says so, the set as a step-by-step state machine, the end screen's data and the teacher's rows (ids, counts and yes / no only). The data files are the 538 questions and our own layout of NYSED's reference sheet. Every number is the `regents` section of `src/tree-config.js`. |
 | `scripts/regents-gen.js`, `scripts/regents-templates*.js` | The Regents practice questions as 177 templates and a seeded generator that keeps a question only when the math engine agrees (the right choice finished, each other choice flagged and named as its mistake, the solution finished line by line, each planted slip earning the credit its rubric states). Run `node scripts/regents-gen.js` after editing a template: `npm test` fails while `data/regents-items.json`, or the numbers in `docs/regents-practice.md`, are out of date. `scripts/regents-exam-fingerprint.js` makes the hashes that let a test show no question shares a run of words with a released exam. |
@@ -411,9 +411,9 @@ The live numbers are in [`test/REPORT.md`](test/REPORT.md), which `npm test` rew
 - Coach server and class totals: 128/128, with the Anthropic API mocked
 - AI coach quality check (`test/coach-eval.js`, no key needed): the 60 hand-written slips each flagged and named by the engine, the scorer on 105 made-up practice replies (every one of the seven checks passed and missed at least three times in each language), the report and the cost line, and the whole dry run through the built page in a browser (60 of 60 slips typed, checked and hinted; a made-up key value never printed or written, and not in the environment of the browser's processes), a run stopped with Ctrl-C and a run whose key is refused by a stand-in for the model's service on this computer (both write nothing): 1,785 checks. The real check has not been run: it needs the owner's key (see "Checking the AI coach")
 - Skill tree (T1): the old canvas test (`test/tree.js`) went with the canvas in Part A; the explorer's student mode is checked by `test/tree-explorer.js` (the same regions, climbs, lines, chips and map from the page's own data, real states, coming soon behind its switch, tree links only, the mini-map, branch names in both languages) and `test/e2e.js` (every skill and link once across the climbs, keyboard, no sideways scroll from 320 to 1280 px, Spanish, dark, forced colors, `dist/standalone.html`)
-- Skill tree progress (T2): all 141 skills can be finished now, none coming soon, 4 open at the start (coming soon is tested on a trimmed catalog); the done rule, locks, the tutor's unlock and the unlock check, a student who finishes all 141 in order, a 4,000-event fuzz, the teacher hand-off card at every flag's threshold, the varied and spaced conditions of the done rule, the wheel-spinning guard: 9,331 checks (`test/progress.js`)
+- Skill tree progress (T2): all 141 skills can be finished now, none coming soon, 4 open at the start (coming soon is tested on a trimmed catalog); the done rule, locks, the teacher's unlock and the unlock questions, a student who finishes all 141 in order, a 4,000-event fuzz, the card for the teacher at every flag's threshold, the varied and spaced conditions of the done rule, the wheel-spinning guard: 9,331 checks (`test/progress.js`)
 - The check-up (T3): 125 skills to ask about (never a question a guess can answer: the classify skills, an association asked alone, the meaning questions and the graph picks are left to practice); 600 simulated students: no skill ever marked known that the student doesn't know, every skill decided with no cap, 81.3% decided right within the 17-question cap under the one-level credit rule (80.9% over Part 3's 104 skills, 83% over part 2's 79; a skill left undecided stays open), the credit rule's probes (`test/diagnostic.js`)
-- The unlock check (part 2): 137 locked skills planned (121 offer the check; 16 have only questions a guess could answer), the question order, pass, fail with the gap named, stop, retakes with new questions, 400 simulated students: 17,419 checks (`test/unlock.js`)
+- The questions that unlock a skill (part 2): 137 locked skills planned (121 offer the check; 16 have only questions a guess could answer), the question order, pass, fail with the gap named, stop, retakes with new questions, 400 simulated students: 17,419 checks (`test/unlock.js`)
 - The save code (T4): 500 round trips; every one of 7,440 typos and 211 swaps caught, in both versions; 8 characters for a new student, 15 after a first session, 25 to 28 with 10 skills (version 1: 20, 24 and 29); a version 1 code still loads with its skills done; the rocket's two counts round-trip (`test/savecode.js`)
 - The card code (ideas step 6, `test/cardcode.js`): 20,000 random cards and the cards of 3,000 random visits through `handoff()` round-trip; every one of 281,356 typos and 8,373 swaps caught on 400 codes, and none of 9,076 dropped and 9,076 added characters read (the test allows 1 in 100); a save code is named as one; a line copied with its "Card code:" label reads; a privacy fuzz (names, problem text, work, dates and class codes added to 3,000 cards never come back); the words of every item; 4 characters for an empty card, 16 for a typical one, at most 34 seen: 51 checks
 - The game layer (T5): Regents weights adding up to 100 from NYSED's ranges, streaks and freeze days, abilities, the rocket's parts, upgrades, trail, decorations and journey stops with a next upgrade always in view, 5 original boss problems the engine finishes, the XP kinds (10 alone, 4 with help, never zero, never taken away) and the rocket's half weight for helped solves, and class pacing (ideas step 5: `pace()` on four records and every unit, the session's target and the quest from the paced path): 1,101 checks (`test/game.js`)
@@ -431,8 +431,8 @@ The live numbers are in [`test/REPORT.md`](test/REPORT.md), which `npm test` rew
 - Page size after Part 2 of the six improvements, November 12, 2026 (`test/size.js`): `dist/standalone.html` was 4,092.3 KB raw and 1,030.3 KB gzipped (3,913.8 KB and 980.0 KB after Part 1; 3,678.7 KB and 912.4 KB before it); the test fails at more than 50 KB over the recorded size. Today's size is in "Limits of this prototype" below
 - Browser tests, November 12, 2026 (six improvements, Part 2): 1,996 checks, with the Quick review (the card beside a loaded save code, a right answer, a miss with its worked lines and the redo, "Not today", nothing typed left in the page's memory, nothing sent) and Today's session (the one start button, a whole session by keyboard only, the last question with no help until its first Check, Stop for now and Keep going, the closing screen, the teacher card's exit result, the same solves inside and outside a session giving the same progress and class messages, Spanish at 320 px, dark, forced colors)
 - Browser tests, November 12, 2026 (six improvements, Part 1): 1,732/1,732, with Find the mistake (a round by keyboard only, in Spanish, at 320 px, dark and forced colors, the repeat rule, nothing stored or sent), Read aloud (a stand-in for the browser's speech whose default voice is not on the device: never used), the math words (open and close by keyboard and mouse, the example held back, words on neighbouring lines) and the short teacher card (five items or fewer at 320 px)
-- Browser tests, October 31, 2026 (Algebra 1 plan, Part 2): 873/873, including the teacher hand-off card (open by
-  keyboard, one row per node, no student input in its text, the tutor view's copy and node marker), "Which move comes
+- Browser tests, October 31, 2026 (Algebra 1 plan, Part 2): 873/873, including the card for the teacher (open by
+  keyboard, one row per node, no student input in its text, the teacher notes' copy and node marker), "Which move comes
   first?" (locked then unlocked, the sort by keyboard only, mixed practice with the move picked before line 1 and the
   solve counting as on your own, 320 px, forced colors), the check-up's probe question, the same-pan balance in the
   coach box and under a node (frames, no total, the fade to a button, reduced motion, forced colors), the XP words for
@@ -445,7 +445,7 @@ The live numbers are in [`test/REPORT.md`](test/REPORT.md), which `npm test` rew
   the next upgrade, a launch), every skill shown in Spanish, the game layer (XP, the streak, a launch, the toolbox,
   the unlock animation), the save code (copy, a typo caught, loading it in a new visit), the check-up (by keyboard, an
   answer it can't read, every answer right, "Not sure yet", "Stop for now", Spanish, phone), progress on the skill
-  tree (practice to tree and back, the done rule, working on it, the tutor view and unlock), the skill tree tab (every
+  tree (practice to tree and back, the done rule, working on it, the teacher notes and unlock), the skill tree tab (every
   skill and line once, keyboard only, the details panel, the map review, work and scroll position kept across tabs, no
   page scroll sideways at 320, 390 and 1280 px, Spanish, dark, forced colors, `dist/standalone.html`), the teacher
   view's skills for a typed problem (Step 10), a full flow in Spanish, a teacher making a class while students
@@ -457,12 +457,12 @@ The live numbers are in [`test/REPORT.md`](test/REPORT.md), which `npm test` rew
   hint" and the ladder by keyboard with focus moving to each new hint, the flip demo, the "Yes" after a real fix only,
   the read-only card while the line is edited, a leak scan of the box text and every aria label, nothing read twice,
   the AI mock told what the picture said, Spanish, phone width and rotation, dark, forced colors, reduced motion,
-  class bodies with five fields only). They run with no AI coach, a mock Claude page, and the coach server (API
+  class bodies with the allowed fields only). They run with no AI coach, a mock Claude page, and the coach server (API
   mocked), at phone and desktop widths
 - Regents practice (`test/regents.js`, `test/regents-items.js`): 538 questions from 177 templates (370 multiple choice, 108 two-credit, 47 four-credit, 13 six-credit; 36 on the grid, 12 calculator questions), each finished by the engine; 1,110 wrong choices each flagged and named as its catalog mistake; 411 planted slips each earning the credit its rubric states; the credit rules on hand cases at every level of 2, 4 and 6 credits; 500 sets with 9 questions and one on the grid each, the six-credit question on every third; no question sharing a run of words with the June 2026 exam (hashes only); the pass line 29 / 29 / 29 / 28 / 29 / 29 of 82 from six conversion charts: 2,002 and 20,739 checks
 - Page size after Part 3 of the six improvements, November 13, 2026 (`test/size.js`): `dist/standalone.html` was 4,653.0 KB raw and 1,116.0 KB gzipped (4,083.3 KB and 1,027.1 KB before it); the questions were 445 KB of it (54 KB gzipped)
 - Browser tests, November 13, 2026 (six improvements, Part 4, screen readers): 2,333/2,333. 70 of them are the screen-reader section (`E2E_ONLY=aria`): 22 recorded snapshots over 8 flows, each one the same on five runs in a row; the page's headings never skip a level at any of them; one check for each of the six things the first reading fixed; and the checklist for a person (`docs/screen-reader-checklist.md`) names every snapshot, quotes only words the page says (207 phrases), and its save code still loads. After the review of this step: the snapshots are taken on a page with a device voice (mocked), so the "Read … aloud" buttons are in them; a line that is edited after a check says "Not checked yet" to a screen reader, as the dimmed mark says to the eye; and two steps of the checklist that could not be followed as written (4.5 and R.6) are now driven on the page the way the sheet says. Nobody has run the checklist with a real screen reader yet.
-- Browser tests, November 13, 2026 (six improvements, Part 3): 2,156/2,156, with Regents practice (the button from 8 done skills with the real count and the switch, a right first pick and a pick that is not right, shown work at every credit level, the formula sheet, Stop for now and Keep going, the end screen, the six-credit question in the third set, the short-set rule, no key, markup, mistake id or question id on the page before a pick, a power heard in words, the closed teacher card at 320 px after every feature was used once, five-field "custom" class messages, keyboard only, Spanish, 320 px, dark, forced colors, nothing stored) and a set beside "Today's session"
+- Browser tests, November 13, 2026 (six improvements, Part 3): 2,156/2,156, with Regents practice (the button from 8 done skills with the real count and the switch, a right first pick and a pick that is not right, shown work at every credit level, the formula sheet, Stop for now and Keep going, the end screen, the six-credit question in the third set, the short-set rule, no key, markup, mistake id or question id on the page before a pick, a power heard in words, the closed teacher card at 320 px after every feature was used once, "custom" class messages with the allowed fields only, keyboard only, Spanish, 320 px, dark, forced colors, nothing stored) and a set beside "Today's session"
 
 These cases were written alongside the engine, so they show it does what it was designed to do. They don't yet show how it handles real student work. `test/real/` is ready for that: add anonymized student work with a teacher's marking (format and privacy rules in [`test/real/README.md`](test/real/README.md)), and `npm test` reports how often the engine agrees and lists every disagreement in [`test/real/REPORT.md`](test/real/REPORT.md). It holds 5 made-up examples for now.
 
@@ -530,7 +530,7 @@ To check that it really is using your key, ask for a hint and look at the server
 Some schools want the checker without any AI. Whoever hosts the page turns this on; a student's link can't.
 
 - With this server: start it with `SCHOOL_MODE=on`. The page it sends has no AI coach, no photo reader and no teacher
-  view, one line on it says "Your school turned off the AI coach. The checker and its own hints still work.", and
+  view, one line on it says "Your school turned off the AI coach. The checker and the built-in hints still work.", and
   `POST /api/coach` answers 403 even with an API key set.
 - On a static host (no server at all): upload the folder `dist/school/` as it is. Its `index.html` is the student page in
   school mode, and it loads its fonts and math.js from the same folder (`fonts/`, `math.js`), so no other host (Google
@@ -630,7 +630,7 @@ the Claude Artifact, which has no server, has none.
 
 ## Teacher dashboard (class totals)
 
-**New to the app?** [`docs/for-teachers.md`](docs/for-teachers.md) is one page on using it with a class: where the card for the teacher ("Show your teacher") and the tutor view are, what "Recheck on paper another day" and the check-up's credits mean, how save codes carry progress between days, how a session or a Regents practice set fits a period, and what is and is not kept.
+**New to the app?** [`docs/for-teachers.md`](docs/for-teachers.md) is one page on using it with a class: where the card for the teacher ("Card for your teacher") and the teacher notes are, what "Recheck on paper another day" and the check-up's credits mean, how save codes carry progress between days, how a session or a Regents practice set fits a period, and what is and is not kept.
 
 Teachers can see how their class is doing without collecting names or student work. It works on the coach server, with or without an API key.
 
@@ -678,7 +678,7 @@ link. Nothing about it is stored or sent.
 
 **Card codes: read a student's card from your desk.** This works on the full page (`dist/full.html`) only: the core
 page's card (`dist/standalone.html`, the one `/` serves) makes no code, so the teacher page leaves out **Read a card
-code** while it links to the core page. The card behind **Show your teacher** on the full page ends with one line,
+code** while it links to the core page. The card behind **Card for your teacher** on the full page ends with one line,
 "Card code: 5D5S-02GG-80ZB-D" (4 characters for an empty card, 13 to 19 for a typical one). Type it into **Read a card
 code** on the teacher page (`/teacher`) or in the teacher view, and the same card (at most five items) appears on your screen, drawn by
 the same code the student page uses. Any case, spaces and dashes are fine, and so is a line copied with its "Card code:"
@@ -689,7 +689,7 @@ sent (`src/cardcode.js`, [`docs/for-teachers.md`](docs/for-teachers.md)).
 
 **Print pack: fresh problems on paper.** These buttons print a sheet with the browser's own print (or save it as a PDF):
 
-- Under "Details" on the card behind "Show your teacher": **Print a recheck sheet (no answers)**. Two fresh problems
+- Under "Details" on the card behind "Card for your teacher": **Print a recheck sheet (no answers)**. Two fresh problems
   for each skill on the card's "Recheck on paper another day" list, for the paper check another day.
 - In the same place, **Print an exit ticket (no answers)**: up to three fresh, short problems on the skills worked on in
   this visit (the last problem's skill first), printed twice on one page so it can be cut in half. The problems share
@@ -805,9 +805,9 @@ An older browser does not get a blank page. It gets the page's title and one pla
 - One letter, or a system of two straight-line equations in two letters, plus function notation, exponential functions and geometric sequences, data lists, graph problems on the grid and meaning questions (Algebra 1 plan Parts 3 and 4). No linear-quadratic systems yet.
 - Handwriting reading can misread messy work, which is why students confirm every line.
 - Explore with pictures covers like terms with one letter, whole numbers, powers up to x², 2 to 8 terms and no parentheses left, or parentheses with a minus or nothing in front, which the panel opens first (**Open the frame**). Fractions, decimals, two letters, x³ and like terms inside equations come later. Its thresholds (wait times, misses, quick-check limits) are first guesses until classroom tries.
-- Like terms practice starts each level with the V5 pilot problems (`anchors` in `src/pictures-config.js`), then generated ones. A negative number times parentheses like −2(x − 4) gets the picture cards for mistakes but not the explore panel or the practice tab yet. There is no later-day check in the app: the teacher rechecks on paper from the hand-off card's "Recheck on paper another day" list (memory only, nothing stored or sent). "Subtract A from B" (and "Resta A de B") is read as B − (A); "the difference of A and B" wording is not read yet.
+- Like terms practice starts each level with the V5 pilot problems (`anchors` in `src/pictures-config.js`), then generated ones. A negative number times parentheses like −2(x − 4) gets the picture cards for mistakes but not the explore panel or the practice tab yet. There is no later-day check in the app: the teacher rechecks on paper from the "Recheck on paper another day" list on the card for the teacher (memory only, nothing stored or sent). "Subtract A from B" (and "Resta A de B") is read as B − (A); "the difference of A and B" wording is not read yet.
 - Pictures for mistakes cover like-terms slips on "Simplify" problems with one letter and whole numbers: a minus or a number outside the parentheses that reached only part of a group, a dropped minus, a number merged into an x term, x merged with x², a power raised when adding, a sign slip inside one kind, and sizes added. Equations, x³, two letters, fractions and decimals, a term left out, x·x written as a product and a reversed subtraction get the text hints exactly as before, and so does a fourth slip in one problem (at most 3 cards per problem). An arithmetic slip can look like a sign slip by chance (about 8% of random slips); the number line of the written jumps is still a fair nudge then.
-- Read aloud depends on the device: it needs a voice the browser reports as its own (on the device) for the page's language, and shows no button without one. No test browser has voices, so nobody has heard it yet: listen to a few problems in each language on the school's devices before relying on it. It has no button on the warm-up, the unlock check or the "What's next?" panel.
+- Read aloud depends on the device: it needs a voice the browser reports as its own (on the device) for the page's language, and shows no button without one. No test browser has voices, so nobody has heard it yet: listen to a few problems in each language on the school's devices before relying on it. It has no button on the warm-up, the questions that unlock a skill or the "What's next?" panel.
 - Find the mistake offers 510 problems in 90 of the 141 skills. The other 51 skills have no problem with a named slip and two fair other choices yet. Its hand-checked lists (which choices could describe the same line) are a first pass for a teacher to confirm. 284 of the items show only two lines.
 - The Quick review needs a save code from an earlier day (nothing is stored, so only a code tells the page what was finished before). It can ask about 122 of the 141 skills; the other 19 have only pick-one questions or one-line solutions. Its graph and data questions are typed answers with no grid on the card.
 - Today's session picks its numbers from first guesses in the config (4 practice problems, 2 review questions, two mixed problems); no classroom has tried them yet. A stopped session can be picked up again for the rest of the visit, not given up.
@@ -830,7 +830,7 @@ browser reports as being on the device, so the words stay on the device (that re
 cannot check it), and keeps no record. The math words keep no record of what was tapped. The Quick review and Today's
 session keep skill and problem ids, counts and yes / no for the visit (a typed review answer only while it is on
 screen) and send nothing of their own: a review question never reaches the class totals, and a session problem sends
-the same five-field message it would send outside a session. The page's data is packed inside the one file and
+the same message (at most six fields) it would send outside a session. The page's data is packed inside the one file and
 unpacked by the browser itself: nothing is fetched, stored or sent for it. The AI coach quality check is run by the
 owner and sends the model only hand-written slips, never a student's work. On the coach server, class totals are
 counts per class code (no names, no student work, nothing that tells students apart), deleted after 30 days. See

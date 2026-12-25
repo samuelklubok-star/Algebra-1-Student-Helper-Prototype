@@ -7454,7 +7454,7 @@
   // StepCheckClicked (src/clicked.js) is told what happens on a like-terms Simplify problem (the attempt, each kind of
   // help, each check, the finish, the why question, a quick check) and answers with the teacher view's rows. It keeps
   // the practice problem's id or "custom" / "path", never what the student typed. In memory only; nothing is stored
-  // or sent, and the class totals keep their five fields.
+  // or sent, and the class totals keep their six fields.
   function ckReady() { return !!(CK && state.clicked); }
   function ckSend(ev) { if (ckReady()) state.clicked = CK.step(state.clicked, ev).state; }
   function ckId() { var A = state.attempt; return A && A.key === problemKey() ? A.id : null; }
@@ -15817,7 +15817,7 @@
   // work keeps the most credits a check showed. Nothing is ever taken away, nothing is timed, and no number on a scale
   // is ever shown. The set, its record (ids, counts and true / false), the lines typed for a question left for later
   // and the set counter live in this page's memory only (RGS): never stored, and the class totals hear "custom" with
-  // their usual five fields. Teacher text (English only): one clause under the hand-off card's Details and the rows
+  // their usual fields. Teacher text (English only): one clause under the hand-off card's Details and the rows
   // in the tutor view.
   var RG = featureOn('regents') ? window.StepCheckRegents : null, RGI = (window.StepCheckRegentsItems && window.StepCheckRegentsItems.items) || [], RGREF = window.StepCheckRegentsReference || null;
   var RGS = { n: 0, seed: 0, mix: false, day: false, daySets: {}, handed: {}, set: null, flow: null, prob: null, sheetId: null, lines: {}, best: {}, pick: {}, msg: null, sheetOpen: null, toolOpen: false, hist: [], preview: null, flip: false };
@@ -16069,7 +16069,7 @@
     RGS.flow = out.state;
     P.tried[pos] = true;
     P.last = { pos: pos, right: res.right, first: res.firstTry, mistake: res.mistake, plain: !!item.choices[orig].plain };
-    // the class totals: the question counts once it is tried, finished once the right choice is picked (five fields)
+    // the class totals: the question counts once it is tried, finished once the right choice is picked (the usual fields, no `path`)
     var A = state.attempt, skills = (item.skills || []).slice();
     if (A && A.key === problemKey()) {
       A.counted = true;

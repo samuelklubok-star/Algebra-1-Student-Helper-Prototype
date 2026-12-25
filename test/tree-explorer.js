@@ -395,7 +395,9 @@ const byId = Object.fromEntries(SKILLS.map((s) => [s.id, s]));
   const E = TE.model(data, { lang: 'es' });
   ok(E.ids.every((id) => E.skills[id].name === ES[id].name && E.skills[id].nameEn === byId[id].name), 'Spanish: skill names from data/skills-es.json');
   ok(E.ids.every((id) => E.skills[id].desc === ES[id].studentDescription), 'Spanish: descriptions from data/skills-es.json');
-  ok(E.units.every((u) => E.regions[u].name === STR.es['branch-' + u] && E.regions[u].nameEn === STR.en['branch-' + u]), 'Spanish: branch names from src/strings.js');
+  // (step Q14, on purpose: this page is for teachers, so its first branch keeps the grade band students no longer read)
+  const RN = require('../scripts/region-names.js');
+  ok(E.units.every((u) => E.regions[u].name === RN(u, 'es') && E.regions[u].nameEn === RN(u, 'en') && E.regions[u].name.indexOf(STR.es['branch-' + u]) === 0 && E.regions[u].nameEn.indexOf(STR.en['branch-' + u]) === 0) && E.regions.foundations.nameEn === 'Ground work (grades 6–8)', 'Spanish: branch names from src/strings.js, with the grade band of src/tree-config.js');
   ok(E.flags.problems.every((f) => f.text === M.flags.problems.find((g) => g.problem === f.problem && g.kind === f.kind).text), 'the audit text stays English');
 }
 
@@ -513,7 +515,8 @@ const byId = Object.fromEntries(SKILLS.map((s) => [s.id, s]));
       ok(P.ids.every((id) => TE.nearCount(P, T1, id) === TE.nearCount(P, D1, id)) && P.ids.some((id) => TE.nearCount(P, T1, id) !== TE.nearCount(P, R0, id)), 'C2 nearCount: a prerequisite done today is not counted');
       ok(TE.linkState({ status: { a: 'today', b: 'done', c: 'open' }, here: 'c' }, 'a', 'b') === 'walked' && TE.linkState({ status: { a: 'today', b: 'done', c: 'open' }, here: 'c' }, 'a', 'c') === 'here', 'C2 linkState: a link from a skill done today is walked');
       ok(!!CFG.states.today && CFG.states.today.svg !== CFG.states.done.svg && CFG.states.today.svg !== CFG.states.refresh.svg, 'C2 config: "done today" has a mark of its own, not the done tick nor the refresh one');
-      ok(STR.en['tree-st-today'] === 'Done today' && STR.en['today-line'] === 'Done today. Check again another day.' && STR.es['today-line'] === 'Hecho hoy. Compruébalo otro día.' && STR.en['today-line'] === STR.en['tree-st-today'] + '. ' + STR.en['tree-note-today'] && STR.es['today-line'] === STR.es['tree-st-today'] + '. ' + STR.es['tree-note-today'], 'C2 words: the status and its note together are the one sentence, in both languages');
+      // (step Q14, on purpose: "la habilidad", so "Hecha hoy")
+      ok(STR.en['tree-st-today'] === 'Done today' && STR.en['today-line'] === 'Done today. Check again another day.' && STR.es['today-line'] === 'Hecha hoy. Compruébala otro día.' && STR.en['today-line'] === STR.en['tree-st-today'] + '. ' + STR.en['tree-note-today'] && STR.es['today-line'] === STR.es['tree-st-today'] + '. ' + STR.es['tree-note-today'], 'C2 words: the status and its note together are the one sentence, in both languages');
     }
     // the ONE chip, flag and mark a card shows: the first of the config's list that applies
     const SC = CFG.student;

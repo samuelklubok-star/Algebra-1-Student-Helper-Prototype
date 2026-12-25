@@ -401,7 +401,7 @@
       // the formula sheet is a button under the question and its work. It starts closed at every width (step Q12: open, it
       // made a question 2,400 px long); "Like the real day" starts with it open. true: open from the start in every set
       sheetStartsOpen: false,
-      // class totals (Reviewer 5): a Regents item is sent as this problem id, with the usual five fields and nothing else
+      // class totals (Reviewer 5): a Regents item is sent as this problem id, with the usual fields (server/classes.js EVENT_FIELDS) and nothing else
       classProblem: 'custom',
       // The set: `mc` multiple-choice items (Part I format, 2 credits each), `two` two-credit and `four` four-credit
       // constructed-response items; every `sixEvery`-th set swaps the four-credit item for a six-credit Part IV item

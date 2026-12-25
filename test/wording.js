@@ -334,7 +334,8 @@ ok(newStrings >= 2 * (50 + 12 + 4 + 2 * 46 + 37 + 46), `the new features' string
   const none = (list, re, why) => { const hit = list.filter((x) => re.test(x[1])); ok(!hit.length, `step Q14: ${why}: ${hit.length} left, like ${hit.slice(0, 2).map((x) => x[0] + ' "' + x[1].slice(0, 90) + '"').join('; ')}`); };
   // Spanish: the teacher, a skill, the save code, the built-in hints, the check-up, the unlock questions, quotes, dividing
   none(es, /docente|profesor/i, 'the teacher is "maestra o maestro", never "docente"');
-  none(es.map((x) => [x[0], x[1].replace(/maestras? (?:o|y) (?:un )?maestros?/gi, '')]), /maestr/i, 'the teacher is named in both forms, "maestra o maestro"');
+  // (a story's own "una maestra compra 8 paquetes" is a person in the story, not the student's teacher)
+  none(es.filter((x) => !/story|stories/i.test(x[0])).map((x) => [x[0], x[1].replace(/maestras? (?:o|y) (?:un )?maestros?/gi, '')]), /maestr/i, 'the teacher is named in both forms, "maestra o maestro"');
   none(es, /destreza/i, 'a skill is a "habilidad", never a "destreza"');
   none(es, /código para guardar|Ya tengo un código(?! de progreso)/i, 'the save code is the "código de progreso"');
   none(es, /pistas? del programa|lista propia|sus propias pistas/i, 'the built-in hints are "pistas incluidas"');
@@ -343,10 +344,14 @@ ok(newStrings >= 2 * (50 + 12 + 4 + 2 * 46 + 37 + 46), `the new features' string
   none(es, /para refrescar/i, '"ready for a refresh" is "para repasar"');
   none(es, /[“”]/, 'Spanish quotes are « »');
   none(es, /«\s|\s»|[^\s¿¡(]«|»[^\s.,;:?!)]/, 'a space outside « » and none inside');
-  none(es, /divid\S*(?: \S+){0,5} por (?:el mismo|un(?:o|a)?\b|ese|cada) ?(?:número|negativo)?/i, 'you divide "entre" a number, never "por" it');
+  // (the one hint kept: its words are the ones students credited, pinned by test/hint-words.js, at most 12 to a sentence)
+  none(es.filter((x) => x[0] !== 'es.mistakes.inequality-flip.1'), /divid\S*(?: (?!entre\b|multipli)\S+){0,5} por (?:el mismo|(?:un|ese|cada) (?:número|negativo)|[-−]?\d)/i, 'you divide "entre" a number, never "por" it');   // ("por uno" is a unit rate)
   none(es, /presiona Revisar\b(?! mi| la)/, 'the button is "Revisar mi trabajo", in full');
   none(es.filter((x) => /\.nx-/.test(x[0])), /toca |toque/i, 'a button is pressed: "presiona"');
   ok(/movimiento/.test(T.es['door-move']) && !/paso/.test(T.es['door-move']), 'step Q14: es:door-move says "movimiento", as every other line about a move does');
+  // "la habilidad": a skill is done today, done, checked again another day in one gender (the coordinator's item, step C2's words)
+  none(es.filter((x) => /\.(?:tree-st-|today-|strip-today|stamp-|tree-row-|tx-)/.test(x[0]) && x[0] !== 'es.tree-do-met'), /\bhecho\b|compruébalo/i, 'a skill is "Hecha", "Hecha hoy", "Compruébala otro día"');
+  ['tree-st-today', 'stamp-today', 'stamp-done'].forEach((k) => ok(/^Hecha/.test(T.es[k] || ''), `step Q14: es:${k} says "Hecha" of a skill ("${T.es[k]}")`));
   // English
   none(en, /find where I start/i, 'the button is "Take the quick check-up"');
   none(en, /quick check(?!-up)/i, '"quick check" is the quick check-up only: a skill is unlocked with "questions"');
@@ -358,7 +363,7 @@ ok(newStrings >= 2 * (50 + 12 + 4 + 2 * 46 + 37 + 46), `the new features' string
   // the first region says no grade band to a student; the teacher's lists keep it (src/tree-config.js branchBands)
   ['en', 'es'].forEach((lg) => ok(!/[0-9]|grad/i.test(T[lg]['branch-foundations']), `step Q14: ${lg}:branch-foundations tells no student a grade band ("${T[lg]['branch-foundations']}")`));
   const bands = require('../src/tree-config.js').branchBands || {};
-  ok(bands.foundations === 'grades 6–8', 'step Q14: the grade band is in src/tree-config.js for the teacher\'s lists');
+  ok((bands.foundations || {}).en === 'grades 6–8' && bands.foundations.es === 'grados 6–8', 'step Q14: the grade band is in src/tree-config.js for the teacher\'s lists');
   ok(/Ground work \(grades 6–8\)/.test(read('docs/teacher-links.md')) && /Ground work \(grades 6–8\)/.test(read('docs/tree-audit.md')), 'step Q14: the teacher\'s lists of links and skills still say "Ground work (grades 6–8)"');
   // the Teacher app, the card and the prints (their own texts, the comments left out), and the guides
   const OLD = [[/show your teacher”|“show your teacher|hand-off card/i, 'Card for your teacher'], [/find where I start/i, 'Take the quick check-up'], [/work I already did/i, 'Paste work from paper'],
