@@ -395,7 +395,9 @@ const byId = Object.fromEntries(SKILLS.map((s) => [s.id, s]));
   const E = TE.model(data, { lang: 'es' });
   ok(E.ids.every((id) => E.skills[id].name === ES[id].name && E.skills[id].nameEn === byId[id].name), 'Spanish: skill names from data/skills-es.json');
   ok(E.ids.every((id) => E.skills[id].desc === ES[id].studentDescription), 'Spanish: descriptions from data/skills-es.json');
-  ok(E.units.every((u) => E.regions[u].name === STR.es['branch-' + u] && E.regions[u].nameEn === STR.en['branch-' + u]), 'Spanish: branch names from src/strings.js');
+  // (step Q14, on purpose: this page is for teachers, so its first branch keeps the grade band students no longer read)
+  const RN = require('../scripts/region-names.js');
+  ok(E.units.every((u) => E.regions[u].name === RN(u, 'es') && E.regions[u].nameEn === RN(u, 'en') && E.regions[u].name.indexOf(STR.es['branch-' + u]) === 0 && E.regions[u].nameEn.indexOf(STR.en['branch-' + u]) === 0) && E.regions.foundations.nameEn === 'Ground work (grades 6–8)', 'Spanish: branch names from src/strings.js, with the grade band of src/tree-config.js');
   ok(E.flags.problems.every((f) => f.text === M.flags.problems.find((g) => g.problem === f.problem && g.kind === f.kind).text), 'the audit text stays English');
 }
 
@@ -505,6 +507,17 @@ const byId = Object.fromEntries(SKILLS.map((s) => [s.id, s]));
     const LS = { status: { a: 'done', b: 'done', c: 'working', d: 'open', e: 'refresh', f: 'locked' }, here: 'd' };
     ok(TE.linkState(LS, 'a', 'b') === 'walked' && TE.linkState(LS, 'a', 'e') === 'walked' && TE.linkState(LS, 'a', 'c') === 'here' && TE.linkState(LS, 'e', 'd') === 'here' && TE.linkState(LS, 'a', 'f') === 'ahead' &&
       TE.linkState(LS, 'd', 'f') === 'ahead' && TE.linkState(LS, 'c', 'b') === 'ahead' && TE.linkState(null, 'a', 'b') === 'ahead', 'R7 linkState: walked (both done), here (done, then where the student is or works), else ahead');
+    // step C2: a skill done today counts as done in all of these, and it has a mark and words of its own
+    {
+      const units = ['foundations', 'number'], real = (id) => (units.indexOf(P.skills[id].unit) >= 0 ? 'done' : R0.status[id]), day = (id) => (real(id) === 'done' ? 'today' : real(id));
+      const D1 = TE.realStates(P, { status: real, next }), T1 = TE.realStates(P, { status: day, next });
+      ok(units.every((u) => TE.regionState(P, T1, u, false).state === 'done') && P.units.every((u) => JSON.stringify(TE.regionState(P, T1, u, false)) === JSON.stringify(TE.regionState(P, D1, u, false))), 'C2 regionState: a region whose skills are all done today is a done region, with the same counts');
+      ok(P.ids.every((id) => TE.nearCount(P, T1, id) === TE.nearCount(P, D1, id)) && P.ids.some((id) => TE.nearCount(P, T1, id) !== TE.nearCount(P, R0, id)), 'C2 nearCount: a prerequisite done today is not counted');
+      ok(TE.linkState({ status: { a: 'today', b: 'done', c: 'open' }, here: 'c' }, 'a', 'b') === 'walked' && TE.linkState({ status: { a: 'today', b: 'done', c: 'open' }, here: 'c' }, 'a', 'c') === 'here', 'C2 linkState: a link from a skill done today is walked');
+      ok(!!CFG.states.today && CFG.states.today.svg !== CFG.states.done.svg && CFG.states.today.svg !== CFG.states.refresh.svg, 'C2 config: "done today" has a mark of its own, not the done tick nor the refresh one');
+      // (step Q14, on purpose: "la habilidad", so "Hecha hoy")
+      ok(STR.en['tree-st-today'] === 'Done today' && STR.en['today-line'] === 'Done today. Check again another day.' && STR.es['today-line'] === 'Hecha hoy. Compruébala otro día.' && STR.en['today-line'] === STR.en['tree-st-today'] + '. ' + STR.en['tree-note-today'] && STR.es['today-line'] === STR.es['tree-st-today'] + '. ' + STR.es['tree-note-today'], 'C2 words: the status and its note together are the one sentence, in both languages');
+    }
     // the ONE chip, flag and mark a card shows: the first of the config's list that applies
     const SC = CFG.student;
     ok(TE.firstOf(['a', 'b', 'c'], { b: 1, c: 1 }) === 'b' && TE.firstOf(['a'], {}) === null && TE.firstOf(null, { a: 1 }) === null, 'R7 firstOf: the first key that applies, or null');
@@ -562,7 +575,7 @@ const byId = Object.fromEntries(SKILLS.map((s) => [s.id, s]));
   const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'tree-explorer.js'), 'utf8');
   const asked = Array.from(new Set((src.match(/W\('([a-z0-9-]+)'/g) || []).map((x) => x.slice(3, -1)))).filter((k) => !/-$/.test(k));   // 'tx-tier-' + n, 'tree-st-' + state: below
   ok(asked.length > 20 && asked.every((k) => typeof STR.en[k] === 'string' && typeof STR.es[k] === 'string'), 'student: every word it asks for is in src/strings.js in English and Spanish (' + asked.length + ')');
-  ['tx-tier-0', 'tx-tier-1', 'tx-tier-2', 'tx-tier-3'].concat(['open', 'working', 'done', 'refresh', 'locked', 'soon'].map((x) => 'tree-st-' + x)).forEach((k) => ok(STR.en[k] && STR.es[k], 'student: ' + k + ' in both languages'));
+  ['tx-tier-0', 'tx-tier-1', 'tx-tier-2', 'tx-tier-3'].concat(['open', 'working', 'done', 'today', 'refresh', 'locked', 'soon'].map((x) => 'tree-st-' + x)).forEach((k) => ok(STR.en[k] && STR.es[k], 'student: ' + k + ' in both languages'));
 }
 
 // ---------------------------------------------------------------- what a "3 of 3" card still needs, and a locked skill
@@ -582,7 +595,10 @@ const byId = Object.fromEntries(SKILLS.map((s) => [s.id, s]));
   const v = PG.view(cat, st, id, day), left = TE.leftToDo(v);
   ok(v.clean >= v.need && v.status !== 'done', '1.1: ' + id + ' is ' + v.clean + ' of ' + v.need + ' and not done');
   ok(left.join() === ['explain', v.varied < v.needVaried ? 'varied' : null, v.spaced < v.needSpaced ? 'spaced' : null].filter(Boolean).join(), '1.1: what is left follows the view (' + left.join() + ')');
+  // (changed on purpose in step C1, item 3: writing in the box no longer counts as the explanation; naming a step does)
   go({ type: 'explained', skills: [id], words: 3, today: day });
+  ok(TE.leftToDo(PG.view(cat, st, id, day)).indexOf('explain') >= 0, '1.1: writing alone does not take "explain" off the list');
+  go({ type: 'explained', skills: [id], named: true, today: day });
   const v2 = PG.view(cat, st, id, day);
   ok(v2.explained && TE.leftToDo(v2).indexOf('explain') < 0, '1.1: a step explained leaves the list');
   // hand-made views: every condition alone, a done skill lists nothing, a meaning question has no explanation to ask for
@@ -592,7 +608,9 @@ const byId = Object.fromEntries(SKILLS.map((s) => [s.id, s]));
   ok(TE.leftToDo(Object.assign({}, base, { varied: 0 })).join() === 'varied', '1.1: varied alone');
   ok(TE.leftToDo(Object.assign({}, base, { spaced: 0 })).join() === 'spaced', '1.1: spaced alone');
   ok(TE.leftToDo(Object.assign({}, base, { clean: 2, explained: false })).length === 0, '1.1: nothing listed while the count is short');
-  ok(TE.leftToDo(Object.assign({}, base, { status: 'done', explained: false })).length === 0 && TE.leftToDo(Object.assign({}, base, { status: 'refresh', varied: 0 })).length === 0, '1.1: a done skill lists nothing');
+  ok(TE.leftToDo(Object.assign({}, base, { status: 'done', explained: false })).length === 0 && TE.leftToDo(Object.assign({}, base, { status: 'refresh', varied: 0 })).length === 0 && TE.leftToDo(Object.assign({}, base, { status: 'today', spaced: 0 })).length === 0, '1.1: a done skill lists nothing, nor does one done today (step C2)');
+  // step C1, item 2: a skill of guessable questions with one of its solves still to be one a guess can't give
+  ok(TE.leftToDo(Object.assign({}, base, { worked: 0, needWorked: 1 })).join() === 'worked' && TE.leftToDo(Object.assign({}, base, { worked: 1, needWorked: 1 })).length === 0, '1.1: a solve a guess cannot give, alone');
   ok(TE.leftToDo(Object.assign({}, base, { needExplanation: false, explained: false })).length === 0, '1.1: a skill with no explanation in its rule never asks for one');
   ok(TE.leftToDo(null).length === 0 && !TE.startedOn(null), '1.1: no view, nothing');
   // a locked skill with work: help, a flag, a solve or an explanation each count as started

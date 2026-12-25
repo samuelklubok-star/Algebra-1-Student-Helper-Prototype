@@ -503,6 +503,31 @@ let nextTable = '';
   nextTable = Object.keys(count).map((k) => k + ' ' + count[k]).join(', ');
 }
 
+// ------------------------------------------------------------------ 11. "Done today. Check again another day." (step C2)
+// A skill done today is done for everything the game layer decides: the path, a class's pace, what comes next, the
+// rocket and the bosses. Checked against the same record with every such skill done for good, on real events.
+{
+  const NEXT = '2026-11-12', unitsOf = ['foundations', 'linear-equations', 'quadratics'], F = 'found-integer-add-sub';
+  const solve = (st, id, day) => { ['a', 'b', 'c', 'd'].forEach((k) => { st = P.step(cat, st, { type: 'solved', key: id + k, skills: [id], help: [], mixed: true, today: day }, OPT); }); return P.step(cat, st, { type: 'explained', skills: [id], named: true, today: day }, OPT); };
+  const OPT = { config: { done: { spaced: { need: 0 } }, guess: { worked: 0 } } };
+  let st = P.init(), todays = 0, bad = [];
+  cat.ids.filter((id) => cat.byId[id].unit === 'foundations').forEach((id) => { st = solve(st, id, DAY); });
+  const real = (id) => P.status(cat, st, id, DAY, OPT), asDone = (id) => { const s = real(id); return s === 'today' ? 'done' : s; };
+  todays = cat.ids.filter((id) => real(id) === 'today').length;
+  ok(todays >= 15, 'step C2: a day of clean solves leaves skills "done today" on the real map (' + todays + ')');
+  const pthA = GM.path(cat.ids, w, real), pthB = GM.path(cat.ids, w, asDone);
+  if (JSON.stringify(pthA) !== JSON.stringify(pthB) || pthA.some((id) => real(id) === 'today')) bad.push('path');
+  unitsOf.forEach((u) => { if (JSON.stringify(GM.pace(pthA, { unit: u, cat, statusOf: real })) !== JSON.stringify(GM.pace(pthB, { unit: u, cat, statusOf: asDone }))) bad.push('pace ' + u); });
+  cat.ids.filter((id) => real(id) === 'open' || real(id) === 'working').forEach((id) => { if (JSON.stringify(GM.nextUp(id, { cat, statusOf: real, path: pthA })) !== JSON.stringify(GM.nextUp(id, { cat, statusOf: asDone, path: pthB }))) bad.push('nextUp ' + id); });
+  ok(bad.length === 0, 'step C2: the path, a class unit\'s pace and "next on your path" take a skill done today as done (' + bad.slice(0, 4).join(', ') + ')');
+  // the rocket's parts and the save code count it: snapshot() lists it, with the mark that one more day is to come
+  const snap = P.snapshot(cat, st, OPT);
+  ok(snap.done.length === cat.ids.filter((id) => P.isDone(real(id))).length && GM.rocketParts(snap.done.length) > 0 && snap.done.indexOf(F) >= 0 && snap.again.indexOf(F) >= 0, 'step C2: the rocket and the save code count a skill done today (' + snap.done.length + ')');
+  // the next day: ready for a refresh, still done, and the path does not move back onto it
+  const next = (id) => P.status(cat, st, id, NEXT, OPT);
+  ok(next(F) === 'refresh' && GM.path(cat.ids, w, next).indexOf(F) < 0, 'step C2: the next day it is ready for a refresh and never back on the path');
+}
+
 fails.slice(0, 30).forEach((f) => console.log('FAIL game: ' + f));
 console.log('"Next on your path" beside "You are here", four records: ' + nextTable);
 console.log('Class pacing over 4 records × ' + paceUnits + ' units: ' + paceTable);

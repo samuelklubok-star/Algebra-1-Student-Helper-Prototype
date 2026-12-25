@@ -18,7 +18,7 @@ Add one of these to the page's address (after `?`, or after `&` when the address
   is still locked for the student (up to 3 skills: the first opens, the others lead the list). The last column of "By
   skill" says which skills have one. A round never counts toward finishing a skill.
 
-The easiest way to make any of these is on the teacher page (`/teacher`), under **Links for students**: **Make a link to
+The easiest way to make any of these is in the Teacher app (`/teacher`), under **Links for students**: **Make a link to
 one skill**, or **Make a link to a standard, a worksheet or a unit**: pick a standard, paste problem ids or links, or
 type a worksheet one problem per line (it says which lines the checker can't read before you share the link), add
 your class code if you have one, and copy the link.
@@ -48,7 +48,7 @@ press on a button and is not changed.
 
 The student page with core mode on (`dist/standalone.html`; `dist/full.html` is the full page, which works as above)
 reads the same keys with the same `src/links.js`, and lands as version 1 did: a set line ("Problem 2 of 5 from your
-teacher"), "All problems" with each problem's status, Next walking the set and an end screen with the teacher card,
+teacher"), "All problems" with each problem's status, Next walking the set and an end screen with the card for the teacher,
 in place of the "From your teacher" topic. Where the two pages read a link differently:
 
 - **Where the link is.** The full page reads the query only. The core page reads the query, or the part after `#` when the

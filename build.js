@@ -75,6 +75,8 @@ const bootCode = src('boot.js').replace('/*@@BOOT_WORDS@@*/null', () => JSON.str
 //   the tools of the top bar keep their room (visibility), so the bar has its height from the start; on a phone they can
 //   wrap under the title when the fonts come, so there they wait with the rest and the title stays where it is
 //   (480 px and narrower: they keep their room there too, in step Q8's fixed places, src/style.css)
+//   the title waits for the start script, which writes it in the page's language and marks the line with that language
+//   (step Q8: on a busy device the browser could paint the English title of a Spanish page for a frame or two first)
 const escHtml = (x) => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const DT = require('./scripts/design-tokens.js');
 const bootColors = (mode) => { const t = DT.theme(DT.load(), mode, 'teal'); if (!DT.isHex(t.desk) || !DT.isHex(t.ink)) throw new Error('the tokens --desk and --ink were not read from src/style.css'); return 'background: var(--desk, ' + t.desk + '); color: var(--ink, ' + t.ink + ');'; };
@@ -83,6 +85,7 @@ const bootLine = '<script>document.documentElement.className += " is-booting";</
   '#boot-line { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 50; display: flex; align-items: center; justify-content: center; gap: .4em; margin: 0; padding: 1rem; font: 1.25rem/1.4 system-ui, sans-serif; }\n' +
   '#boot-line[hidden] { display: none; }\n' +
   '.is-booting .page > *:not(.masthead):not(.boot-msg), .is-booting .masthead .views, .is-booting .masthead .lede { display: none !important; }\n' +
+  '.is-booting #boot-line:not([lang]) ~ .page .masthead h1 { visibility: hidden; }\n' +
   '.is-booting .masthead .masthead__top { visibility: hidden; }\n@media (max-width: 39.99rem) { .is-booting .masthead .masthead__tools { display: none; } }\n</style>\n' +
   '<div id="boot-line" role="status">' +
   escHtml(bootWords.wait.en) + '<span aria-hidden="true"> · </span><span lang="es">' + escHtml(bootWords.wait.es) + '</span></div>';

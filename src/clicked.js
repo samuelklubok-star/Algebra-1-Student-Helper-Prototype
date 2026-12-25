@@ -208,7 +208,7 @@
     return {
       status: status, parts: parts, part1: part1, part2: part2, withoutHelp: sigs.length, shapes: shapes,
       why: 'Why terms go together: ' + whyWords(st) + '. Picking a reason shows recognizing it, not explaining it in their own words.',
-      laterDay: 'Later-day check: the teacher’s, on paper, from the hand-off card’s "Recheck on paper another day" list (the app does not remember students between visits).',
+      laterDay: 'Later-day check: the teacher’s, on paper, from the "Recheck on paper another day" list of “Card for your teacher” (the app does not remember students between visits).',
       rows: rows, bySkill: bySkill,
       notes: ['Outside the practice tab, a line that needs another look brings hint 1 by itself, so only a clean finish counts as without help there.',
         'Kept in this page only; nothing here is stored or sent.']

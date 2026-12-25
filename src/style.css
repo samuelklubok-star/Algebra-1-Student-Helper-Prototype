@@ -989,6 +989,22 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .tree-status { border-left: 4px solid var(--rule-strong); border-radius: var(--radius-sm); background: var(--neutral-soft); padding: var(--space-3) var(--space-4); display: flex; flex-direction: column; gap: var(--space-2); align-items: flex-start; }
 .tree-status--open, .tree-status--working { border-left-color: var(--go); background: var(--go-soft); }
 .tree-status--done, .tree-status--refresh { border-left-color: var(--ok); background: var(--ok-soft); }
+/* "Done today. Check again another day." (step C2): the done green, softer than done for good, and the calendar tick */
+.tree-legend__item--today .tree-legend__icon, .tree-head__status--today .tree-head__icon { background: var(--ok-soft); color: var(--ok); }
+.tree-status--today { border-left-color: var(--ok); background: var(--ok-soft); }
+/* the same words under a finished skill, on the solved work, on the session's closing screen and in the Quick review */
+.today-line, .ss-close__state, .rv-fully { display: flex; align-items: flex-start; gap: var(--space-2); margin: 0; }
+.today-line { font-weight: 600; }
+.page--app .tree-note > div > p.today-line { display: flex; }
+.today-line__icon, .ss-close__stateicon { display: inline-grid; flex: none; margin-top: .1em; color: var(--ok); }
+.today-line__icon svg, .ss-close__stateicon svg { width: 1.25rem; height: 1.25rem; }
+.ss-close__state:focus { outline: none; }
+.ss-close__state:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: var(--radius-sm); }
+.ss-close__state:not([data-status="done"], [data-status="today"]) .ss-close__stateicon { color: var(--ink-2); }
+.ss-close__statecol { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
+.ss-close__statecol .ss-close__line { margin: 0; overflow-wrap: break-word; }
+.rv-fully .rv-line__icon { color: var(--ok); }
+@media (forced-colors: active) { .tree-status--today { border: 1px solid CanvasText; border-left: 4px solid Highlight; } }
 .tree-status ul { width: 100%; max-width: 30rem; }
 .tree-practice { margin-top: var(--space-1); }
 /* the drawer's title bar (review 4.10): the skill's name and Close, then its state in words and the one main button;
@@ -1083,7 +1099,6 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 /* the quick check-up (step N): one card per screen, three labeled buttons with icons, at least 44 px tall */
 /* the opening check-up's save box (the owner's decision of December 20, 2026): under the first card, set apart by a dashed rule */
 .qc-open-load { border-top: 1px dashed var(--rule); padding-top: var(--space-3); }
-.qc-open-loaded { font-weight: 700; }
 /* while the opening check-up runs the tabs are away: it comes before any practice (no skip) */
 .page.is-opening #view-tabs { display: none; }
 .qc-choices, .qc-foot, .qc-done-acts, .qc-offer__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
@@ -1142,7 +1157,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .save-load label { font-weight: 700; font-size: var(--t-xs); }
 .save-input { flex: 1 1 14rem; min-width: 0; border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); background: var(--sheet); color: var(--ink); font-family: var(--font-math); font-variant-numeric: tabular-nums slashed-zero; font-size: var(--t-sm); letter-spacing: .06em; text-transform: uppercase; min-height: 44px; }
 .save button { min-height: 44px; }
-.save-note--bad { color: var(--warn); font-weight: 700; }
+.save-note--bad { color: var(--warn); font-weight: 700; scroll-margin-block: var(--space-3); }   /* (step Q4: brought into the window by saveAgain: never flush with its edge) */
 .save-note:focus { outline: none; }
 /* the game layer (T5): clean shapes, words beside every number, no sound */
 .hud { border: 1px solid var(--rule); border-radius: var(--radius); padding: var(--space-4) var(--space-5); background: var(--sheet); box-shadow: var(--shadow-1); }
@@ -1318,7 +1333,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 @media (max-width: 30rem) {
   .ho-card.ho-card--short { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-2); }
   .ho-card.ho-card--short > * { grid-column: 1 / -1; }
-  .ho-card.ho-card--short > .field-note { grid-column: 1; align-self: center; }
+  .ho-card.ho-card--short > .field-note:not(.hp-lang) { grid-column: 1; align-self: center; }
   .ho-card.ho-card--short > #ho-close { grid-column: 2; align-self: center; }
 }
 .ho-details { border-top: 1px solid var(--rule); }
@@ -1327,15 +1342,18 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .ho-details h4 { font-size: var(--t-xs); margin-bottom: 0; color: var(--ink-2); }
 .ho-details .ho-copy, .ho-details p { overflow-wrap: anywhere; }
 #ho-close { align-self: flex-start; }
-/* the card code under the closed card (ideas step 6): one quiet line, the code in the save code's letters. Each group of 4
+/* the card code, first on the closed card and in large type (ideas step 6; its place: step Q4), in the save code's letters. Each group of 4
    stays whole and a long code wraps after a dash (a <wbr> there), so a phone's page never scrolls sideways; the screen
    reader's spelled copy is not selectable, so a copied line is the label and the code. The save code's line under “You
    finished …!” (ideas step 7, .save-line) is drawn the same way */
 .ho-code { color: var(--ink-2); line-height: 1.35; }
+.ho-code .ho-code__code { font-size: var(--t-lg); }
+.ho-card { scroll-margin-top: var(--space-3); }
+@media (max-width: 30rem) { .ho-code .ho-code__code { font-size: var(--t-md); letter-spacing: .05em; } }
 .ho-code__code, .cc-input, .save-line__code { font-family: var(--font-math); font-variant-numeric: tabular-nums slashed-zero; letter-spacing: .08em; }
 .ho-code__code, .save-line__code { font-weight: 700; color: var(--ink); }
 .ho-code__g, .save-line__g { white-space: nowrap; }
-.ho-code .sr-only, .save-line .sr-only { -webkit-user-select: none; user-select: none; }
+.ho-code .sr-only, .save-line .sr-only, .save-row .sr-only { -webkit-user-select: none; user-select: none; }
 /* "Read a card code" (the teacher page and the teacher view): the box, then the card read from the code */
 .cc-reader { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
 .cc-field { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
@@ -1414,6 +1432,16 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .pr-save { margin: .5rem 0; }
 .pr-save__sum { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--ink); }
 .pr-save .save-load { margin-top: .5rem; }
+/* "Welcome back" on Practice (step Q4): in the box's place, after a code typed there loads */
+.pr-back { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4) var(--space-5); border: 1px solid var(--edge); border-radius: var(--radius-lg); background: var(--sheet); box-shadow: var(--shadow-1); }
+.pr-back > * { margin: 0; }
+.pr-back__title { font-family: var(--font-heading); font-size: var(--t-lg); font-weight: 700; line-height: 1.2; }
+.pr-back .save-note { font-size: var(--t-sm); color: var(--ink-2); }
+.pr-back__chips { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); padding: 0; list-style: none; font-size: var(--t-xs); }
+.pr-back__chip { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 2rem; padding: var(--space-1) var(--space-3) var(--space-1) var(--space-2); border: 1px solid var(--edge); border-radius: var(--radius-pill); background: var(--sheet-2); font-weight: 700; line-height: 1.2; }
+.pr-back__icon { display: inline-grid; flex: none; color: var(--go-ink); }
+.pr-back__icon svg { width: 1rem; height: 1rem; }
+.pr-back__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 /* projector view of "Find the mistake" (build step 10; step Q13: read from the back of a room): the problem, the lines, the
    question and the choices, at least 2rem tall and larger on a larger screen, over the whole width. Everything else on the
    page is away: whatever stands beside the round's card, by where it is and not by name, so a new box is away too */
@@ -1578,7 +1606,7 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .nm-row__col { min-width: 0; display: flex; flex-direction: column; gap: .15rem; }
 .nm-row__col p { margin: 0; overflow-wrap: anywhere; }
 .nm-row__pick { font-size: var(--t-xs); color: var(--ink-2); }
-.nm-lit { margin: 0; font-weight: 600; }
+.nm-lit, .nm-finished { margin: 0; font-weight: 600; }
 .tree-node__named { display: block; font-size: var(--t-xs); font-weight: 700; color: var(--ok); }
 .tree-node--named { box-shadow: inset 0 0 0 2px var(--ok); }
 .tree-named { margin: .4rem 0; font-weight: 700; color: var(--ok); }
@@ -1907,6 +1935,9 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .dp__title { margin: 0; font-family: var(--font-heading); font-weight: 700; font-size: var(--t-lg); line-height: 1.2; color: var(--ink); }
 .dp__close { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 44px; min-width: 44px; }
 .dp__close-icon svg { width: 1.1rem; height: 1.1rem; }
+#code-pop-load { align-self: flex-start; margin-inline-start: calc(-1 * var(--space-3) - 2px); }   /* step Q14: at the panel's one left edge, not in the middle */
+.code-pop .dp__title { flex: 1 1 9rem; }   /* step Q14: a longer title takes two lines, and Close stays at the right (Spanish on a phone) */
+.code-pop .dp__close { margin-inline-start: calc(-1 * var(--space-3) - 2px); }   /* ... and on a row of its own (a small phone, Extra large text) it starts where the title does */
 .dp__note { margin: 0; color: var(--ink-2); font-size: var(--t-xs); }
 .dp-group { margin: 0; padding: 0; border: 0; min-width: 0; }
 .dp-group__legend { padding: 0; margin-bottom: var(--space-2); font-weight: 700; color: var(--ink); }
@@ -2337,7 +2368,7 @@ body:has(> .page--app) { background: var(--desk); }
 .page--app .foot details[open] > :not(summary) { max-width: 40rem; }
 /* "Pick a problem" stays a heading for a screen reader; the fold's own words are what the eye reads */
 #pick-title { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
-.page--app .ss-opt .btn--quiet { padding-inline: 0; }
+.page--app .ss-opt .btn--quiet { position: relative; inset-inline-start: -2px; padding-inline: 0; }
 @media (max-width: 39.99rem) { .page--app .masthead h1 { font-size: var(--t-md); } }
 /* "More", open: its summary keeps its place and the list opens under it (the heading beside it is for screen readers only) */
 .page--app .sheet-more[open] > .sheet-more__sum { position: static; }
@@ -2403,7 +2434,7 @@ body:has(> .page--app) { background: var(--desk); }
 @media (max-width: 39.99rem) {
   .page--app .ss { padding-block: var(--space-2); }
   .page--app .ss-opt { margin-top: calc(-1 * var(--space-4)); }
-  .page--app .ss-opt .ss-acts { flex-direction: row; flex-wrap: wrap; column-gap: var(--space-4); row-gap: 0; }
+  .page--app .ss-opt .ss-acts { flex-direction: row; flex-wrap: wrap; column-gap: var(--space-2); row-gap: 0; }   /* (step Q14: "Take the quick check-up" and "Paste work from paper" in one row at 390 px) */
   .page--app .ss-opt__note { display: none; }
   .page--app .ss-opt .btn { font-size: var(--t-xs); }
   .page--app .pick-fold__note { display: none; }
@@ -2569,6 +2600,7 @@ body:has(> .page--app) { background: var(--desk); }
 .page--app .pr-save__sum { display: inline-flex; gap: var(--space-2); font-size: var(--t-xs); font-weight: 600; color: var(--ink-2); list-style: none; }
 .page--app .pr-save__sum::-webkit-details-marker { display: none; }
 .page--app .pr-save__sum:hover { color: var(--ink); text-decoration: underline; text-underline-offset: .2em; }
+.page--app .pr-save__box > .save-note--bad { margin-top: var(--space-2); }   /* (step Q4: the focus stays in the box: its ring is clear of the line under it) */
 .page--app .pr-save__box[open] { padding-bottom: var(--space-3); border-bottom: 1px solid var(--rule); }
 .page--app .pr-save__sum::before { content: ''; flex: none; align-self: center; }
 
@@ -2647,7 +2679,7 @@ body:has(> .page--app) { background: var(--desk); }
 @media (forced-colors: active) { .page--app .tree-node__start { forced-color-adjust: auto; background: none; color: CanvasText; } }
 /* the hand-off card's "This visit:" counts, one sentence */
 .page--app .session .chip { display: inline; border: 0; border-radius: 0; padding: 0; background: none; font-weight: 400; min-height: 0; }
-.page--app .session .chip + .chip::before { content: ' \00b7 '; content: ' \00b7 ' / ''; color: var(--ink-3); }
+.page--app .session .chip + .chip::before { content: '\00b7\00a0'; content: '\00b7\00a0' / ''; color: var(--ink-3); }   /* (a space right after a CSS escape is swallowed: "·1 problem") */
 @media (forced-colors: active) { .page--app .session .chip { border: 0; } }
 /* "My own problem": the forms it reads, a plain list of lines to press */
 /* "What is it asking?": steps under hairlines, no pen stripes */
@@ -2664,6 +2696,7 @@ body:has(> .page--app) { background: var(--desk); }
 @media (forced-colors: active) { .page--app #lines .row .row-del { opacity: 1; } }
 /* (the core page keeps its own: its keys tuck away and come back when a line takes the focus) */
 :root:not(.is-core) .page--app .sheet-tools > .keys-show { display: inline-flex; }
+.sheet-tools > .keys-show > .btn__icon { margin-block: -.25rem; }   /* step Q14: its icon is taller than a line of words; the button is as tall as "+ Add a line" beside it, so their words stand on one line */
 :root:not(.is-core) .page--app .sheet-tools:not(.keys-shown) > #keys { display: none; }
 
 /* ================================================================ second pass, item 19: no half-empty sheet
@@ -3272,6 +3305,8 @@ a { color: var(--go-ink); }
 .page--app .skill-block .skill-block__title { flex: 1 1 12rem; display: block; margin: 0; font-family: var(--font-heading); font-size: var(--t-xl); font-weight: 700; line-height: 1.2; color: var(--on-celebrate); min-width: 0; overflow-wrap: break-word; }
 .page--app .skill-block__title .cele__burst { display: none; }
 .page--app .skill-block__stamp { flex: none; padding: .1rem var(--space-3); border: 3px solid var(--on-celebrate); border-radius: var(--radius); color: var(--on-celebrate); transform: rotate(-5deg); font-family: var(--font-heading); font-size: var(--t-lg); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; line-height: 1.4; }
+/* (step C2: "Done today" is two words: a little closer, so the title beside it keeps its room) */
+.page--app .skill-block__stamp--today { padding-inline: var(--space-2); letter-spacing: .02em; }
 .page--app .xp-chip--head { flex: none; display: inline-block; margin: 0; padding: .2rem .9rem; background: var(--on-celebrate); color: var(--celebrate); font-size: var(--t-md); }
 .page--app .skill-block .skill-block__body { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-4); margin: 0; }
 .page--app .skill-block .skill-block__cols { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-3) var(--space-6); min-width: 0; margin: 0; }
@@ -3632,7 +3667,23 @@ a { color: var(--go-ink); }
   .page--app .ss-stage > .ss-acts:has(#ss-learn-go) #ss-learn-go { flex: 1 1 auto; justify-content: center; }
 }
 /* the closing screen: every box as wide as the column, the skill beside its small map */
-.page--app .ss-stage > .ss-code { max-width: none; }
+.page--app .ss-stage .ss-code { max-width: none; margin: 0; }   /* (step C2: the skill's state is over it, so the gap alone parts them and "Done for today" stays in the window) */
+/* (step Q4: a phone: the code is here without a press, and "Done for today" is in the window with it) */
+@media (max-width: 30rem) {
+  .page--app .ss-stage .ss-code { padding-block: var(--space-2) var(--space-3); }
+  .page--app .ss-stage .ss-code .ss-close__line { margin-bottom: 0; font-size: var(--t-sm); }
+  .page--app .ss-stage .ss-code .save-code { font-size: var(--t-sm); letter-spacing: .05em; }
+  /* (step C2: where the skill stands takes two or three lines more there) */
+  .page--app .ss-stage:has(> .ss-close__head) { gap: var(--space-2); }
+  .page--app .ss-stage:has(> .ss-close__head) > .ss-close__head { margin-bottom: 0; }
+  .page--app .ss-stage .ss-close__state .ss-close__line { font-size: var(--t-sm); }
+}
+@media (max-width: 22rem) {
+  .page--app .ss-stage > .ss-close__head > .ss-title, .page--app #ss-box .ss-stage > .ss-close__head > .ss-title { font-size: var(--t-lg); }
+  .page--app .ss-stage:has(> .ss-close__head) .ss-close__line { font-size: var(--t-sm); }
+  .page--app .ss-stage .ss-code { padding: var(--space-2) var(--space-3); }
+  .page--app .ss-stage .ss-close__statecol { gap: var(--space-1); }
+}
 .page--app .ss-stage .ss-practiced { column-gap: var(--space-6); }
 .page--app .ss-stage .ss-practiced .tree-strip__pic { flex: 0 0 auto; }
 
@@ -3758,6 +3809,11 @@ a { color: var(--go-ink); }
 .page--app .mode__acts > .btn { min-height: 3rem; margin: 0; }
 .page--app .mode__acts > .btn--primary { width: auto; }
 .page--app :is(.mode__acts, .which-nav, .own-photo > .photo-row) > .btn--quiet { margin-inline-start: calc(-1 * var(--space-3) - 2px); }   /* a quiet button that starts a row, or wraps to a new one: its words at the left edge */
+/* step Q14: the same for "Clear" on the sample, the grid's "Clear the grid", the warm-up's "Skip this one", "Not today",
+   "See my tree", "Back to the skill" and "More practice (n)". The box keeps its 44 px and its focus ring; a row gives the room back between its buttons */
+.page--app :is(.example-note, .rv-acts, .gd-actions, .warm-acts, .diag-actions, .qc-done-acts, .qc-foot, #ss-box[data-form="card"] .ss-acts) > .btn--quiet, .page--app #more-practice { margin-inline-start: calc(-1 * var(--space-3) - 2px); }
+.page--app .pk-waiting { margin-bottom: var(--space-3); }   /* (it touched the first problem under it) */
+.page--app :is(.example-note, .rv-acts, .gd-actions, .warm-acts, .diag-actions, .qc-done-acts, .qc-foot, #ss-box[data-form="card"] .ss-acts):has(> .btn--quiet) { column-gap: var(--space-5); }
 @media (max-width: 39.99rem) {
   .page--app .mode__title { font-size: var(--t-lg); }
   .page--app .mode__step { font-size: var(--t-md); }

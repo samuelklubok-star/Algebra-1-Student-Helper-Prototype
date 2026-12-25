@@ -334,7 +334,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 .page--app .tree-panel { gap: var(--gap-2); }
 
 /* ---- "You are here": the strip. [the rocket] [where the student is, the chips, one near goal] [the way forward] */
-.you { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: var(--space-3) var(--space-5); padding: var(--space-3) var(--space-4); background: var(--sheet); border: 1px solid var(--edge); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); min-width: 0; }
+.you { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: var(--space-3) var(--space-5); padding: var(--space-3) var(--space-5); background: var(--sheet); border: 1px solid var(--edge); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); min-width: 0; }
 .you[hidden], .you [hidden] { display: none; }
 .page--app .you .hud { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-2) var(--space-3); min-width: 0; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; }
 .page--app .you .hud-rocket { display: block; flex: none; width: 4.5rem; height: 4.5rem; max-width: none; padding: 0; gap: 0; overflow: hidden; border-radius: var(--radius); background: var(--sky); }
@@ -367,6 +367,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 /* (the pill is 2rem tall inside a 44 px target; words that wrap, at a large text size on a narrow page, make it taller) */
 .you-quest__sum { position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: var(--space-1); max-width: 100%; min-height: 44px; padding: calc(max(0px, (44px - 2rem) / 2) + var(--space-1)) var(--space-3) calc(max(0px, (44px - 2rem) / 2) + var(--space-1)) var(--space-2); box-sizing: border-box; list-style: none; cursor: pointer; font-size: var(--t-xs); font-weight: 700; line-height: 1.2; color: var(--go-ink); -webkit-tap-highlight-color: transparent; }
 .you-quest__sum::-webkit-details-marker { display: none; }
+@container app (max-width: 22rem) { .you-quest__sum { padding-inline-end: var(--space-2); } }   /* (step Q14: "Reto de hoy (0 de 2)" stays on one line at 320 px in Extra large text) */
 .you-quest__sum::before { content: ''; position: absolute; z-index: -1; inset: max(0px, (44px - 2rem) / 2) 0; border: 1px solid var(--go); border-radius: var(--radius-lg); background: var(--sheet); }
 .you-quest__sum::after { content: ''; flex: none; width: .4rem; height: .4rem; margin: -.2rem .1rem 0 .15rem; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); }
 .you-quest[open] > .you-quest__sum::after { margin-top: .2rem; transform: rotate(-135deg); }
@@ -392,7 +393,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
    height as the outlined one beside it) */
 .page--app .you .ss--tree .ss-note, .you .unit-pace { order: 2; margin: 0; text-wrap: pretty; font-size: var(--t-xs); color: var(--ink-2); }
 .page--app .you .ss--tree .ss-note--done { margin-bottom: var(--space-2); }   /* step Q6: finished for today: the news comes before the button */
-.page--app .you :is(#ss-start-tree, #hud-practice) { width: 100%; min-height: 3rem; }
+.page--app .you :is(#ss-start-tree, #hud-practice) { width: 100%; min-height: 3rem; padding-inline: var(--space-5); }   /* (step Q14: as wide outlined, while a skill's panel is open, as filled; else the row beside it changes and the map under it jumps) */
 .you__act { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 .you__checkup { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 .you__checkup > h3 { display: none; }   /* the group's name says it ("Quick check-up") */
@@ -408,6 +409,20 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 .you__next-go { font-weight: 700; color: var(--go-ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
 .you__next:hover .you__next-go { text-decoration-thickness: 2px; }
 .you__next:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-sm); }
+/* "Welcome back" after a save code loads (step Q4): the strip's first row, its heading and what came back; the strip is
+   shorter while it shows (no quest, near goal or "Next on your path": they come back with it gone), and the check-up is
+   one quiet line under the buttons */
+.you__back { grid-column: 1 / -1; min-width: 0; }   /* (step Q14: at the strip's own left edge, which is the Quick review's and the map's) */
+.you__back-title { margin: 0; font-family: var(--font-heading); font-size: var(--t-xl); font-weight: 700; line-height: 1.2; letter-spacing: -.01em; }
+.you__back-line { margin: var(--space-1) 0 0; font-size: var(--t-sm); color: var(--ink-2); }
+.you.is-back :is(.hud-chip--quest, .you__goals, .you__path) { display: none; }
+.you.is-back { scroll-margin-top: var(--space-3); }
+.you__see { display: flex; min-width: 0; }
+.page--app .you__see > .btn { flex: 1 1 auto; min-height: 3rem; }
+.page--app .you__checkup.is-quiet .btn { flex: 0 1 auto; align-self: flex-start; min-height: 44px; margin-inline-start: calc(-1 * var(--space-3) - 2px); font-size: var(--t-xs); }
+/* the "Quick review" card in its place over the map: as wide as the strip */
+.page--app #rv-slot-tree { margin: 0; }
+.page--app #rv-slot-tree > .rv { max-width: none; }
 /* the narrowest page (a small phone, or a phone at a large text size): the skill's name takes the strip's whole width */
 @container app (max-width: 24rem) {
   .page--app .you .hud { grid-template-columns: auto minmax(0, 1fr); }
@@ -416,7 +431,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
   .you__skill { grid-column: 1 / -1; font-size: var(--t-md); }
 }
 @container app (min-width: 62rem) {
-  .you { grid-template-columns: minmax(0, 1fr) minmax(0, 27rem); gap: var(--space-3) var(--space-6); padding: var(--space-3) var(--space-5) var(--space-3) var(--space-3); }
+  .you { grid-template-columns: minmax(0, 1fr) minmax(0, 27rem); gap: var(--space-3) var(--space-6); padding: var(--space-3) var(--space-5); }
   .page--app .you .hud { gap: var(--space-3) var(--space-4); }
   .page--app .you .hud-rocket { width: 7rem; height: 7rem; }
   .you__main { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
@@ -432,6 +447,12 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
   .page--app .you :is(.ss--tree, .you__act, .you__checkup) { align-items: flex-start; }
   .page--app .you :is(#ss-start-tree, #hud-practice) { width: auto; }
   .page--app .you__checkup .btn { min-height: 3rem; }
+  .page--app .you__checkup.is-quiet .btn { min-height: 44px; }
+  .you__go > .you__checkup.is-quiet { flex: 1 1 100%; }
+}
+/* (step Q14: room for the session's button and "Take the quick check-up" side by side, in Spanish and at Extra large too) */
+@container app (min-width: 66rem) {
+  .you { grid-template-columns: minmax(0, 1fr) minmax(0, 31.5rem); }
 }
 
 /* ---- the rocket (src/app.js rocketSvg): a small scene that fills its tile. Built parts are solid, each kind in its own
@@ -664,6 +685,12 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 .te-student .te-st-refresh .te-skill { background: var(--sheet); border-style: dashed; }
 .te-student .te-st-refresh .te-skill__disc { background: var(--ok-soft); color: var(--ok); }
 .te-student .te-st-done .te-skill__state, .te-student .te-st-refresh .te-skill__state { color: var(--ok); }
+/* done today, check again another day (step C2): the done green with an edge round the disc, not a full disc */
+.te-st-today .te-skill { background: var(--rc-soft); border-color: var(--rc); }
+.te-student .te-st-today .te-skill { border: 2px solid var(--ok); background: var(--ok-soft); }
+.te-student .te-st-today .te-skill__disc { background: var(--sheet); color: var(--ok); box-shadow: inset 0 0 0 2px var(--ok); }
+.te-student .te-st-today .te-skill__state { color: var(--ok); }
+.te-student .tree-status--today { background: var(--ok-soft); }
 .te-student .te-st-locked .te-skill, .te-student .te-st-soon .te-skill { border-style: dashed; border-color: var(--rule-strong); background: var(--sheet-2); }
 .te-student .te-st-soon .te-skill { border-style: dotted; }
 .te-student .te-st-locked .te-skill__name, .te-student .te-st-soon .te-skill__name { font-weight: 700; color: var(--ink-2); }
@@ -725,7 +752,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 .te-student .te-chip__where { color: var(--neutral); }
 .te-student .te-need.is-lit, .te-student .te-chip--text.is-lit { border: 0; box-shadow: none; font-weight: 700; color: var(--ink); }
 @container app (max-width: 35.99rem) {
-  .te-student .te-node:not(.te-st-done):not(.te-st-refresh) > .te-needs { display: flex; gap: 0 var(--space-2); }
+  .te-student .te-node:not(.te-st-done, .te-st-today, .te-st-refresh) > .te-needs { display: flex; gap: 0 var(--space-2); }
   .te-student .te-lines { display: none; }
   /* a narrow page: the neighbours keep to "Before" and "Next" (their buttons still say the region); the line over the
      climb shows only while something is lit (the skill's drawer covers the climb there) */
@@ -736,7 +763,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 }
 /* the narrowest page: "Needs:" over its list, and a flag is its words alone */
 @container app (max-width: 24rem) {
-  .te-student .te-node:not(.te-st-done):not(.te-st-refresh) > .te-needs { display: block; }
+  .te-student .te-node:not(.te-st-done, .te-st-today, .te-st-refresh) > .te-needs { display: block; }
   .te-skill__flags { right: var(--space-2); max-width: calc(100% - var(--space-3)); }
   .te-student .te-skill__flags :is(svg, .te-ico, .ico) { display: none; }
 }
@@ -801,6 +828,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 .tree-marks__icon svg { width: 1rem; height: 1rem; }
 /* where the skill stands: a quiet box; its count as a short checklist with ticks, the fine print behind a toggle */
 .te-student .tree-status, .te-student .tree-status--locked { align-items: stretch; gap: var(--space-2); padding: var(--space-3) var(--space-4); border: 0; border-radius: var(--radius); background: var(--sheet-2); }
+.page--app .te-student .tree-status { padding-inline: 0; }   /* step Q14: no fill and no rule there (src/style.css), so its words start at the drawer's one left edge */
 .te-student .tree-status--open, .te-student .tree-status--working { background: var(--go-soft); }
 .te-student .tree-status--done, .te-student .tree-status--refresh { background: var(--ok-soft); }
 .te-student .tree-status p { margin: 0; }

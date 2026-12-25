@@ -1,7 +1,7 @@
 'use strict';
 // Teacher links (build step 5): writes docs/teacher-links.md, the list of every link a teacher can share: one per NYS
 // Algebra I standard and one per skill, each with the problems it opens (src/links.js resolve(), the same rule the
-// page runs), and how to send your own typed problems (p=) or make a link on the teacher page. Ideas step 5: one per
+// page runs), and how to send your own typed problems (p=) or make a link in the Teacher app. Ideas step 5: one per
 // unit (?unit=, class pacing), with the words also accepted (links.unitAliases in src/steps-config.js). Run it after editing data/skills.json, src/problems.js, the pool or src/links.js: npm test
 // (test/links.js) fails while the file is out of date.
 //   node scripts/teacher-links.js            write the file
@@ -15,6 +15,7 @@ const CFG = require('../src/steps-config.js');
 const SK = require('../data/skills.json');
 const NYS = require('../data/nys-algebra1-standards.json');
 const STR = require('../src/strings.js');
+const regionName = require('./region-names.js');   // (a teacher's list: with the grade band)
 const FIND = require('../src/find.js');
 
 function build() {
@@ -44,7 +45,7 @@ function build() {
   lines.push('  is still locked for the student (up to ' + config.maxSkills + ' skills: the first opens, the others lead the list). The last column of "By');
   lines.push('  skill" says which skills have one. A round never counts toward finishing a skill.');
   lines.push('');
-  lines.push('The easiest way to make any of these is on the teacher page (`/teacher`), under **Links for students**: **Make a link to');
+  lines.push('The easiest way to make any of these is in the Teacher app (`/teacher`), under **Links for students**: **Make a link to');
   lines.push('one skill**, or **Make a link to a standard, a worksheet or a unit**: pick a standard, paste problem ids or links, or');
   lines.push('type a worksheet one problem per line (it says which lines the checker can\'t read before you share the link), add');
   lines.push('your class code if you have one, and copy the link.');
@@ -78,7 +79,7 @@ function build() {
   lines.push('');
   lines.push('The student page with core mode on (`dist/standalone.html`; `dist/full.html` is the full page, which works as above)');
   lines.push('reads the same keys with the same `src/links.js`, and lands as version 1 did: a set line ("Problem 2 of 5 from your');
-  lines.push('teacher"), "All problems" with each problem\'s status, Next walking the set and an end screen with the teacher card,');
+  lines.push('teacher"), "All problems" with each problem\'s status, Next walking the set and an end screen with the card for the teacher,');
   lines.push('in place of the "From your teacher" topic. Where the two pages read a link differently:');
   lines.push('');
   lines.push('- **Where the link is.** The full page reads the query only. The core page reads the query, or the part after `#` when the');
@@ -108,7 +109,7 @@ function build() {
   const aliases = config.unitAliases || {};
   units.forEach((u) => {
     const also = Object.keys(aliases).filter((a) => aliases[a] === u).map((a) => '`' + a + '`');
-    lines.push('| ' + (STR.en['branch-' + u] || u) + ' | `?unit=' + u + '` | ' + (also.length ? also.join(', ') : '') + ' | ' + skills.filter((s) => s.unit === u).length + ' |');
+    lines.push('| ' + regionName(u) + ' | `?unit=' + u + '` | ' + (also.length ? also.join(', ') : '') + ' | ' + skills.filter((s) => s.unit === u).length + ' |');
   });
   lines.push('');
   lines.push('Capitals, spaces and other marks do not matter, so each name in the first column works too (`?unit=Linear%20Equations`');

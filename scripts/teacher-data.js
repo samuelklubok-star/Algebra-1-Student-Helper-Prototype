@@ -20,6 +20,7 @@ function build() {
   const S = require(path.join(__dirname, '..', 'src', 'engine.js'));
   const D = require(path.join(__dirname, '..', 'src', 'problems.js'));
   const T = require(path.join(__dirname, '..', 'src', 'strings.js'));
+  const regionName = require(path.join(__dirname, 'region-names.js'));
   const CFG = require(path.join(__dirname, '..', 'src', 'tree-config.js'));
   const MAP = require(path.join(__dirname, '..', 'data', 'skills.json'));
   const skillsList = Array.isArray(MAP) ? MAP : (MAP.skills || []);
@@ -56,7 +57,8 @@ function build() {
     });
   });
   D.problems.forEach((p) => { if (p.warmOnly) problems[p.id][0] += ' (practice only)'; });   // (it counts for no skill: a teacher who picks it sees that)
-  const units = unitOrder.map((u) => [u, (T.en['branch-' + u] || u), unitSkills[u], (T.es['branch-' + u] || T.en['branch-' + u] || u)]);
+  // (a region's name for the teacher, with its grade band; then its skills; then the names a student sees, Spanish and English)
+  const units = unitOrder.map((u) => [u, regionName(u), unitSkills[u], (T.es['branch-' + u] || T.en['branch-' + u] || u), (T.en['branch-' + u] || u)]);
   // the pick path in English and Spanish (K24), with the names the students' own list shows: the short ones (step Q16;
   // tree.shortNames in src/tree-config.js). Everything else on the teacher page keeps the long names.
   let es = {};

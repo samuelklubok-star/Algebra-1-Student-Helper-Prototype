@@ -4,7 +4,7 @@
  * For each class code the server keeps only counts, one set per day: how many problems were finished and how
  * many were started but not finished (by problem id), and in how many problems each mistake type came up, and
  * (Classroom-ready version 1, K26, behind its own switch) in how many problems of each id each mistake type came up
- * ("slips": a flat map "problemId mistakeId" -> count, made from the same five fields, never a new field), and
+ * ("slips": a flat map "problemId mistakeId" -> count, made from the same fields, never a new field), and
  * (trial step 6) how many finished problems were finished each way ("paths": clean, alone, help, shown, answer; from
  * the message's sixth field, `path`, which only a finished problem may carry).
  * A day is the school's day (K25 / K26: one time-zone setting, CLASS_TZ), still the date only, never a time.

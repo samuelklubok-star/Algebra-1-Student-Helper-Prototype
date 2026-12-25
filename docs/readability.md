@@ -18,9 +18,9 @@ average of each kind of text (weighted by words) to grade 6 or below, in both la
 | learn lines | English | 141 | 4253 | 2.1 | 0 |
 | learn lines | Spanish | 141 | 4224 | 2.2 | 0 |
 | moves said another way | English | 30 | 629 | 1.6 | 0 |
-| moves said another way | Spanish | 30 | 615 | 2.3 | 0 |
-| page words | English | 2410 | 16605 | 1.1 | 0 |
-| page words | Spanish | 2410 | 16506 | 1.5 | 0 |
+| moves said another way | Spanish | 30 | 619 | 2.3 | 0 |
+| page words | English | 2453 | 17030 | 1.1 | 0 |
+| page words | Spanish | 2453 | 16956 | 1.6 | 0 |
 | stories (Regents practice) | English | 422 | 6108 | 1.5 | 0 |
 | stories (Regents practice) | Spanish | 422 | 6069 | 1.6 | 0 |
 | stories (check-up) | English | 204 | 4770 | 1.4 | 0 |
@@ -108,7 +108,7 @@ The three highest scores among the texts of 8 words or more, for a person to rea
 
 - 6.9 (`mk-loopback`): Esta página funciona solo en esta computadora, así que un enlace completo no abriría para los estudiantes.
 - 6.3 (`door-unknown-end`): Todavía no puedo nombrar el siguiente movimiento para esta línea.
-- 5.9 (`door-unknown`): Todavía no puedo nombrar el siguiente movimiento para esta línea. Un ejemplo parecido puede ayudar.
+- 6.3 (`mk-none`): Primero elige una habilidad o escribe un problema.
 
 **stories (Regents practice), English**
 

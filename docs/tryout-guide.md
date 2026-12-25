@@ -2,7 +2,7 @@
 
 For one or two teachers who try the app with a class for one week. It says what to set up before the week, what to do
 each day, and what to collect at the end. It is written for the app as it is in December 2026. Nobody has run this
-week yet. Where each button is, and what the teacher's card means, is in [`for-teachers.md`](for-teachers.md).
+week yet. Where each button is, and what the card for the teacher means, is in [`for-teachers.md`](for-teachers.md).
 
 **Two things first.**
 
@@ -22,15 +22,15 @@ Do this two or three days ahead. It takes about an hour.
 | Any web host, with `dist/standalone.html` and `dist/teacher.html` side by side | A link. No account. | Links, pacing, print sheets and card codes. No class code and no dashboard, so no reteach box. |
 | The Claude Artifact link | A Claude account | A way for you and other adults to try the app first. Not for students. |
 
-On the class server, start it **with no API key** for the tryout. The AI coach then stays off, and the checker and its
-own hints still work. The coach's hints have not been through their quality check yet (the owner runs it with a key:
+On the class server, start it **with no API key** for the tryout. The AI coach then stays off, and the checker and the
+built-in hints still work. The coach's hints have not been through their quality check yet (the owner runs it with a key:
 the README's "Checking the AI coach"). School mode (`SCHOOL_MODE=on`) also turns the coach off, but it takes away your
 teacher view too, and the answer keys print only from the teacher view. Use it only if your school asks for it.
 
 `npm run serve` also reads a `.env` file at the top of the project by itself. If the owner put a key there (the
 README's "Checking the AI coach" says to), start the server with `ANTHROPIC_API_KEY= npm run serve` instead: the empty
 value typed there wins over the file. Then open the page and check that "How it works" says **The AI coach is off right
-now, so the hints come from the checker’s own list.**
+now, so you get the built-in hints.**
 
 ### 2. Make a class code (class server only)
 
@@ -121,30 +121,33 @@ one: a code from an earlier day does not have what came after it.
 - Walk around. When a line is marked to look at again, ask the student to read that line aloud before you help.
 - On the pacing link, a new student may start below your unit, on a skill that leads into it. The check-up's last
   screen, the lesson and the session card say so: **Your class is on … This skill comes first.** A student who finished the check-up quickly can run it again later
-  with **Run the quick check-up again**, which only adds done skills.
+  with **Take the quick check-up again**, which only adds done skills.
 - After **Done for today** the page says **You finished today’s session. Come back tomorrow for the next one.** A
   student with time left can press **Do one more session**.
-- One session does not finish a skill by itself. Today a skill is done only when, in one visit, a student solves three
-  of its problems with no hints, explains one step, solves one a new way, and solves one more later in the visit after
-  two problems of other skills (the skill's panel on the Skill tree tab lists what is still to do). The save code keeps
-  finished skills, XP and the streak, not the work on a skill that is not finished yet.
+- One full session can finish a skill, for a new student too: no hints, the steps written down, and one step named when
+  the page asks at the end ("Which skills did you use?"). The session has two short problems of other skills in it on
+  purpose. The last screen says where the skill stands: **Done today. Check again another day.**, or what is still to
+  do. The right answer alone is practice until a step is shown.
+- **Done today** opens the skills over it. On a later day, one more problem solved without help, or a right answer in
+  the quick review, finishes the skill for good. That only works when the student types in their save code.
+- The save code keeps finished skills, XP and the streak, not the work on a skill that is not finished yet.
 - Five minutes before the end, each student writes down their save code. Any time, it is in the **Your save code** box
   at the bottom of the Skill tree tab, under the closed **Missions and tools**. It also shows on the Practice tab under
-  "You finished …!" when a skill is finished, and behind **Save my progress** at the end of a session. Closing the page
-  loses the place in a session.
+  "You finished …!" when a skill is finished, and on the last screen of a session. Closing the page
+  loses the place in a session; the browser asks first.
 - Board: **Open the link. Do the quick check-up, then press "Start today's session" ("Empezar la sesión de hoy"). Write
   one step on each line. Write down your save code at the end.**
 
 ### Day 2: the card for you
 
-- On the first screen students press **I have a save code** ("Ya tengo un código") and type their newest save code
-  ("Have a save code? Type it here.", then **Load my tree**). The tree comes back; a short "Quick review" may show near
-  the bottom of the tab; students do it, then start today's session.
+- On the first screen students press **I have a save code** ("Ya tengo un código de progreso") and type their newest save code
+  ("Have a save code? Type it here.", then **Load my tree**). The page says **Welcome back** and the tree
+  comes back; a short "Quick review" may show under it; students do it, then start today's session.
 - They work today's session.
-- At the end, each student presses **Show your teacher** and copies the **Card code** onto a slip. Use a number in
+- At the end, each student presses **Card for your teacher** and copies the **Card code** onto a slip. Use a number in
   place of a name if the slip will leave your classroom.
-- Board: **On the first screen press "I have a save code" ("Ya tengo un código") and type your newest save code. At the end, press "Show
-  your teacher" ("Muéstraselo a tu maestro"), copy your card code, and write down your new save code.**
+- Board: **On the first screen press "I have a save code" ("Ya tengo un código de progreso") and type your newest save code. At the end, press "Card for
+  your teacher" ("Tarjeta para tu maestra o maestro"), copy your card code, and write down your new save code.**
 
 ### Day 3: find the mistake
 
@@ -168,7 +171,7 @@ one: a code from an earlier day does not have what came after it.
 - Share your worksheet link. The problems are under "From your teacher", the first one ready.
 - A student who already did a problem on paper goes to Pick a problem → **Other ways to practice** → **My own
   problem** (on the plain class link, open **Or pick a problem myself** first), types the problem, and types or pastes
-  the steps in the box under it. **Yes, use this problem** checks the lines at once. **Check work I already did** under
+  the steps in the box under it. **Yes, use this problem** checks the lines at once. **Paste work from paper** under
   the session card opens the same box (it waits while the worksheet's problems are on the screen).
 - Board: **Type your save code first. Write one step per line, like on paper. Press "Check my work" ("Revisar mi
   trabajo"). Fix the line it marks. Did it on paper already? Pick a problem → Other ways to practice → My own problem
@@ -180,7 +183,7 @@ one: a code from an earlier day does not have what came after it.
 - Hand out the exit ticket you printed. Students do it on paper, on their own.
 - At the end, each student copies a new card code onto a slip.
 - Ask the questions at the end of this guide, out loud or on paper.
-- Board: **Load your newest save code on the Skill tree tab. Finish one session. Then do the paper exit ticket on
+- Board: **Press "I have a save code" on the first screen and type your newest save code. Finish one session. Then do the paper exit ticket on
   your own.**
 
 ## At the end of the week

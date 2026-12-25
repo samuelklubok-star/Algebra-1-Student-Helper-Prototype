@@ -420,7 +420,7 @@ let scripted = 0;
     { type: 'redo-added', skill: q.skill, id: q.alt.id, key: 'rv-redo-added' }]), 'a miss: the worked lines with their moves, the skill reviewed not ok, "Practice this skill", a redo added');
   ok(same(fx[0].lines.map((l) => l.line), byProblem[q.id].solution) && fx[0].lines.every((l) => l.move === null || moveIds.has(l.move)), 'the worked lines are the problem\'s own solution, each with its move');
   let v = w.view();
-  ok(v.phase === 'feedback' && v.feedback.ok === false && same(v.feedback.worked, q.worked) && v.feedback.practice === true && v.feedback.redoAdded === true && v.feedback.xp === 0 && v.feedback.key === 'rv-miss' && v.total === 4, 'the feedback: here is how it comes out, 4 questions now');
+  ok(v.phase === 'feedback' && v.feedback.ok === false && same(v.feedback.worked, q.worked) && v.feedback.practice === true && v.feedback.redoAdded === true && v.feedback.xp === 0 && v.feedback.key === 'rv-miss' && v.number === 1 && v.total === 3, 'the feedback: here is how it comes out; still "Question 1 of 3"');   // step Q4: the total never grows (the redo is counted apart; it said 4)
   ok(w.prog.skills[q.skill].stale === true && w.prog.skills[q.skill].freshOn === freshOf(FLOW, q.skill) && w.prog.skills[q.skill].done && statusOf(w.prog, q.skill) === 'refresh', `${q.skill} is ready for a refresh, still done, as fresh as before`);
   const last = w.st.questions[w.st.questions.length - 1];
   ok(last.id === q.alt.id && last.redo === true && last.skill === q.skill && last.id !== q.id && last.alt === null, 'the redo is the LAST question: another problem of the same skill');
@@ -428,7 +428,7 @@ let scripted = 0;
   ok(w.st.questions[w.st.questions.length - 1].id === q.alt.id && w.st.questions.length === 4, 'the redo is still last after the other questions');
   ok(same(w.send({ type: 'next' }), [{ type: 'question', index: 3, skill: q.skill, id: q.alt.id, key: q.alt.key, redo: true }]), 'the fourth question is the redo');
   v = w.view();
-  ok(v.question.redo === true && v.number === 4 && v.total === 4 && !/"line"/.test(JSON.stringify(v)), 'the redo: question 4 of 4, no hints');
+  ok(v.question.redo === true && v.number === null && v.total === 3 && !/"line"/.test(JSON.stringify(v)), 'the redo: counted apart, with no number (the page says "One more try on this skill"), the total still 3, no hints');   // step Q4 (it was question 4 of 4)
   const before = JSON.stringify(w.prog), xpBefore = w.xp;
   ok(same(w.send({ type: 'answer', ok: true }), [{ type: 'redo', skill: q.skill, ok: true, key: 'rv-redo-right' }]), 'the redo right: no "reviewed", no XP');
   ok(JSON.stringify(w.prog) === before && w.xp === xpBefore && w.xp === 2 * R.xp && statusOf(w.prog, q.skill) === 'refresh', 'a redo never changes freshness and gives no XP');
@@ -597,12 +597,12 @@ let scripted = 0;
   fx = w.send({ type: 'opened', key: QS[1].key });
   ok(same(fx, [{ type: 'replaced', index: 1, skill: QS[1].skill, id: QS[1].alt.id }]) && w.view().phase === 'feedback' && w.st.questions[1].id === QS[1].alt.id, 'opened: a question still to come is swapped quietly (the feedback stays)');
   fx = w.send({ type: 'opened', key: QS[1].alt.key });
-  ok(same(fx, [{ type: 'left-out', index: 1, skill: QS[1].skill, id: QS[1].alt.id }]) && w.st.questions.length === 2 && w.view().total === 2, 'opened: with no other problem behind it, the question is left out');
+  ok(same(fx, [{ type: 'left-out', index: 1, skill: QS[1].skill, id: QS[1].alt.id }]) && w.st.questions.length === 2 && w.view().number === 1 && w.view().total === 3, 'opened: with no other problem behind it, the question is left out; the counter keeps its total');   // step Q4 (the total went down to 2)
   // the alt of a waiting question opened: the question stays, its redo is gone
   fx = w.send({ type: 'opened', key: QS[2].alt.key });
   ok(same(fx, []) && w.st.questions[1].id === QS[2].id && w.st.questions[1].alt === null, 'opened: a redo waiting behind a question is dropped, the question stays');
   w.send({ type: 'next' });
-  ok(w.view().question.id === QS[2].id && w.view().number === 2, 'opened: the review goes on with what is left');
+  ok(w.view().question.id === QS[2].id && w.view().number === 3 && w.view().total === 3, 'opened: the review goes on with what is left, each question under its own number');   // step Q4 (it was renumbered 2)
   // the last open question opened with nothing behind it: the review is over, with no result for it
   fx = w.send({ type: 'opened', key: QS[2].key });
   ok(same(fx, [{ type: 'left-out', index: 1, skill: QS[2].skill, id: QS[2].id }, { type: 'done', stopped: false, declined: false }]) && w.view().phase === 'done', 'opened: the last question left out ends the review');
@@ -653,6 +653,33 @@ let scripted = 0;
   ok(same(back.snapshot.done.slice().sort(), first.done.slice().sort()) && nextDue[0] === 'lin-two-step' && nextDue.length === 4, 'the next day: every skill is still done, and the one missed is the oldest, so it is asked first');
 }
 
+// ---------------------------------------------------------------- 6b. a skill done on one day only (step C2)
+// "Done today. Check again another day.": the later-day slot goes to such a skill first, with a save code or without
+// one, and a right answer finishes it for good. A miss takes nothing away.
+{
+  const A = 'quad-zero-product', DONE = ['found-distribute', 'lin-two-step', 'expr-binomial-product', A];
+  const first = { day: CODE, done: DONE, again: [A], fresh: { 'found-distribute': OLD, 'lin-two-step': OLD, 'expr-binomial-product': OLD, [A]: CODE }, xp: 40, streak: 2, freezes: 0, abilities: [], solved: 9, quests: 1 };
+  const dec = SC.decode(SC.encode(first)).snapshot;
+  ok(same(dec.again, [A]) && dec.fresh[A] === CODE, 'again: the code says which skill is still to be solved on another day');
+  let prog = PG.init();
+  dec.done.forEach((id) => { prog = PG.step(cat, prog, { type: 'restore', id, doneOn: dec.fresh[id], freshOn: dec.fresh[id], again: dec.again.includes(id), today: TODAY }); });
+  ok(PG.status(cat, prog, A, TODAY) === 'refresh' && prog.skills[A].again === true && prog.skills['lin-two-step'].again === undefined, 'again: loaded on a later day it is ready for a refresh, with its mark');
+  [{ codeDay: CODE }, { codeDay: null }].forEach((o) => {
+    for (let seed = 1; seed <= 20; seed++) {
+      const qs = pick(prog, TODAY, Object.assign({ seed }, o)), later = qs.filter((q) => q.laterDay);
+      ok(qs.length === 3 && later.length === 1 && later[0].skill === A, `again: seed ${seed}, ${o.codeDay ? 'a code' : 'no code'}: the later-day question is on it`);
+    }
+  });
+  // two skills from the code's day, one of them still to be solved again: that one is asked, whatever the seed
+  const two = PG.step(cat, prog, { type: 'restore', id: 'sys-substitution', doneOn: CODE, freshOn: CODE, today: TODAY });
+  for (let seed = 1; seed <= 20; seed++) ok(pick(two, TODAY, { seed }).find((q) => q.laterDay).skill === A, `again: it comes before another skill of the code's day (seed ${seed})`);
+  const q = pick(prog, TODAY).find((x) => x.laterDay);
+  const right = PG.step(cat, prog, { type: 'reviewed', id: q.skill, ok: true, today: TODAY }), miss = PG.step(cat, prog, { type: 'reviewed', id: q.skill, ok: false, today: TODAY });
+  ok(PG.status(cat, right, A, TODAY) === 'done' && right.skills[A].again === undefined && SC.decode(SC.encode(Object.assign({}, first, PG.snapshot(cat, right), { day: TODAY }))).snapshot.again.length === 0, 'again: a right answer finishes it for good, and the new code says so');
+  ok(PG.status(cat, miss, A, TODAY) === 'refresh' && miss.skills[A].done && miss.skills[A].again === true, 'again: a miss takes nothing away: still done, still to be solved again');
+  ok(PG.status(cat, PG.step(cat, prog, { type: 'reviewed', id: A, ok: true, today: CODE }), A, CODE) === 'today', 'again: a right answer on the same day is not a later day');
+}
+
 // ---------------------------------------------------------------- 7. random students
 let fuzzRounds = 0, fuzzSteps = 0;
 {
@@ -675,7 +702,7 @@ let fuzzRounds = 0, fuzzSteps = 0;
     try {
       w = student(qs, { prog: prog0, config: opts.config });
       const cfg = Object.assign({}, R, opts.config || {});
-      let prev = w.view().phase, reviewed = {};
+      let prev = w.view().phase, reviewed = {}, total = null, lastN = 0;
       for (let k = 0; k < 40; k++) {
         fuzzSteps++;
         const type = EVENTS[rnd(EVENTS.length)], ev = type === 'answer' ? { type, ok: [true, false, null][rnd(3)] } : { type }, qBefore = w.st.questions.length, cur = w.st.questions[w.st.at], phaseBefore = w.st.phase;
@@ -693,6 +720,12 @@ let fuzzRounds = 0, fuzzSteps = 0;
         const moves = { none: ['none'], offer: ['offer', 'question', 'away', 'done', 'none'], away: ['away', 'offer', 'none'], question: ['question', 'feedback', 'done'], feedback: ['feedback', 'question', 'done'], done: ['done'] };
         ok(moves[prev].includes(v.phase), `fuzz ${round}: ${prev} → ${v.phase} on ${type}`);
         prev = v.phase;
+        // step Q4: once the review runs its total never changes, the numbers only go up, and a redo has none
+        if (type === 'start' && fx.length) total = v.total;
+        if (v.phase === 'question' || v.phase === 'feedback') {
+          ok(total !== null && v.total === total && (v.question.redo ? v.number === null : v.number >= Math.max(1, lastN) && v.number <= total), `fuzz ${round}: the counter keeps its total (${v.number} of ${v.total}, began with ${total})`);
+          if (!v.question.redo) lastN = v.number;
+        }
         fx.forEach((e) => {
           if (e.type === 'reviewed') { ok(!cur.redo && !reviewed[e.id] && prog0.skills[e.id].done, `fuzz ${round}: one "reviewed" per skill, never for a redo`); reviewed[e.id] = true; }
           if (e.type === 'xp') ok(e.amount === cfg.xp && !cur.redo, `fuzz ${round}: XP only for a first question answered right`);

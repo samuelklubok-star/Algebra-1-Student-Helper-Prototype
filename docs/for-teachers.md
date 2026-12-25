@@ -13,7 +13,7 @@ to keep, you write down on paper while the page is open, or the student writes d
 - **Open the page once yourself.** It has two tabs at the top: **Practice** (one problem at a time, one step per line)
   and **Skill tree** (every Algebra I skill on a map, with the student's progress).
 - **Spanish.** The **Español / English** button at the top switches the student's words. Everything meant for you
-  (the card for the teacher, the tutor view) stays in English.
+  (the card for the teacher, the teacher notes) stays in English.
 - **Class totals (optional): the Teacher app.** If the page runs on the class server, open the Teacher app at
   `/teacher` (or the last link in the closed **For teachers** box at the bottom of the student page) and press **Make a
   class code** under **Make a new class**. Save the class code and the teacher key it shows (**Copy the code and key**
@@ -88,18 +88,19 @@ which the Teacher app does not carry (anyone can open it).
   its first card instead. A link of yours that picks problems (one skill, a standard, problems from the app, your own
   worksheet) opens those problems with no check-up; a link that only names the unit does not skip it.
 - After it, practice follows the tree, level by level: "Pick a problem" lists only problems of skills that are open on
-  the student's tree, and **Start today's session** (on both tabs) begins at the starting point. **Run the quick
-  check-up again** (under the session on Practice and on the Skill tree tab) only adds done skills.
+  the student's tree, and **Start today's session** (on both tabs) begins at the starting point. **Take
+  the quick check-up again** (under the session on Practice and on the Skill tree tab) only adds done skills.
 - At the end of the check-up the student sees "Your starting point: …" and a big **Start today's session** button. A
   basic skill they were asked and missed can be named there too ("Also worth practicing: …"); the tree marks it "Worth
   practicing".
-- Ask the student to press **Show your teacher** on that screen before they start (see "The card for you" below).
+- Ask the student to press **Card for your teacher** on that screen before they start (see "The card for you" below).
 
 ## During class
 
 - **Today's session** is one ready-made lesson on one skill: a short review when there is something to review, one
-  worked example, 4 practice problems from easy to harder, one problem mixed in from a related skill, and **One more on
-  your own** (no hints until the first Check). There is no timer. **Stop for now** keeps the place for the visit.
+  worked example, 4 practice problems from easy to harder, two short problems from other skills, and **One more on
+  your own** (no hints until the first Check). A student who solves them with no hints, writes the steps and names one
+  step finishes the skill in that one session: "Done today. Check again another day." There is no timer. **Stop for now** keeps the place for the visit.
 - **Practice** has every problem by topic, **My own problem** (the student types or photographs a problem from their
   worksheet), **Find the mistake** and, once it opens, **Which move comes first?**.
 - **Regents practice** appears under the "Regents ready" bar on the Skill tree tab once 8 skills are done: a short set
@@ -108,9 +109,9 @@ which the Teacher app does not carry (anyone can open it).
   numbers, pictures, and at the very end a full worked solution. Help never gives the answer before the last step of
   the ladder, and a problem solved with help does not count toward finishing a skill.
 
-## The card for you: "Show your teacher"
+## The card for you: "Card for your teacher"
 
-The student presses **Show your teacher** (in the summary under the problem once they have checked their own work,
+The student presses **Card for your teacher** (in the summary under the problem once they have checked their own work,
 and on the check-up's last screen). The card is short and shows only what there is to say:
 
 - **Started, not finished** (only when there are some): problems the student checked and has not finished, with the
@@ -127,7 +128,7 @@ and on the check-up's last screen). The card is short and shows only what there 
 "Try:"), the check-up's results ("Answered right", "Asked and missed" and "Credited from a right answer"), and one line to copy
 onto a group sheet.
 
-**Two names for each skill.** Your card and the tutor view use a skill's full name ("Solve a linear equation with variables
+**Two names for each skill.** Your card and the teacher notes use a skill's full name ("Solve a linear equation with variables
 on both sides"). Your students read a short one ("Equations with x on both sides"). When a student opens a skill on the
 tree, both names are there, so you can tell that you are talking about the same skill. The whole list, in English and
 Spanish, is the first table of `docs/skill-map-review.md`. The short names are drafts, and we would like you to correct them.
@@ -145,10 +146,11 @@ selected, so you just type the new one. The code holds only what those lines sho
 and mistake ids and counts: no name, problem, work, answer or date), so it carries no rows from Details. It is read in
 your browser and kept nowhere.
 
-## The tutor view
+## The teacher notes
 
-At the very bottom of the **Skill tree** tab is a switch, **Tutor view**. Ticking it shows "Tutor view: this visit":
-the gaps, the help each skill needed, the same card with every row open, and a way to unlock a skill for this visit.
+In the closed "For teachers" box at the very bottom of the page is a switch, **Teacher notes**. Ticking it opens the
+**Skill tree** tab with "Teacher notes: this visit": the gaps, the help each skill needed, the same card with every row
+open, and a way to unlock a skill for this visit.
 It is meant for you, not for the student. Untick it before handing the device back.
 
 The **Teacher view (shows answers)** switch is different: it shows the answer and the mistake the checker found for
@@ -168,10 +170,16 @@ about it is stored in the browser, and what is typed in the box is never stored 
 
 ## Between days: the save code
 
-The Skill tree tab shows a short **save code** (like `0H58-04W8-0S00-1D2S-98TN`). The student writes it down or takes
-a photo. Next time they type it under "Have a save code? Type it here." and their tree comes back. It holds only which
-skills are done and how fresh, the day, XP, the streak and the rewards: no name and no work. A typo is caught. A lost
-code is not a disaster: the check-up rebuilds most of it.
+The Skill tree tab and the last screen of a session show a short **save code** (like `11CN-ECJ1-G0GG-G5X`). The
+student writes it down or takes a photo. Next time they press "I have a save code", type it, and their tree comes back.
+It holds only which skills are done and how fresh, which of them still need another day, the day, XP, the streak and
+the rewards: no name and no work. It does not hold a skill that is only started. A typo
+is caught. A lost code is not a disaster: the check-up rebuilds most of it.
+
+**"Done today" and another day.** A skill finished in one visit says "Done today. Check again another day." The skills
+over it open right away. When the student comes back on a later day with their code, one more problem solved on their
+own, or a right answer in the Quick review, finishes it for good. A student who never types a code in loses nothing
+that they saw. A skill the check-up marked done needs no second day.
 
 ## After class
 
@@ -215,8 +223,8 @@ code is not a disaster: the check-up rebuilds most of it.
 
 ## What is kept, and where
 
-- **In the open page only (gone when it is closed):** the work on screen, the progress on the tree, the card for you,
-  the tutor view, and in the Teacher app the worksheet you typed into its link maker, a student's card
+- **In the open page only (gone when it is closed):** the work on screen, the progress on the tree, the
+  card for you, the teacher notes, and in the Teacher app the worksheet you typed into its link maker, a student's card
   read from a card code (until you press **Clear card**), and the class code and teacher key you signed in with
   (**Sign out** forgets the card, the code and the key; closing the tab does too).
 - **In a link you share:** the problems (skill or standard codes, problem ids, or your typed problems) and the class

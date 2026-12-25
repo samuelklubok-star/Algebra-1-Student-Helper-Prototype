@@ -7,7 +7,17 @@
     - listitem: Done (you are here)
   - heading "You finished today’s session" [level=2]
   - paragraph: You solved one more on your own today.
+  - paragraph:
+    - strong: Two-step equations.
+    - text: Not finished yet. One more session with no hints can finish it.
   - paragraph: Today’s quest is done.
+  - paragraph: Your save code
+  - paragraph: Write this code down or copy it. Next time, press “I have a save code” to get your finished skills back.
+  - text: "Save code: 1 1 7 5, 6 M J 4, 0 F V 8, 5 J 0 R, 4 K 2 G, X 5 0 C, W N 0 W, F."
+  - button "Copy code"
+  - status
+  - button "Done for today"
+  - button "Card for your teacher"
   - paragraph: What you just practiced
   - img "Map of Equations and inequalities. “Two-step equations” is lit."
   - paragraph: Equations and inequalities
@@ -15,7 +25,3 @@
     - listitem:
       - button "Open “Two-step equations” on your tree": Two-step equations
       - paragraph: 1 of 3 on your own
-  - paragraph: Save your progress
-  - button "Save my progress"
-  - button "Done for today"
-  - button "Card for your teacher"

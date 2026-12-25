@@ -1,5 +1,5 @@
 - region "Today’s session":
-  - 'heading "Practice: Problem 1 of 5" [level=2]'
+  - 'heading "Practice: Problem 1 of 6" [level=2]'
   - 'list "Today’s session, step 3 of 5: Practice."':
     - listitem: Review (done)
     - listitem: Learn (done)

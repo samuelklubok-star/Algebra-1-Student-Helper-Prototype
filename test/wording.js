@@ -320,6 +320,66 @@ ok(newStrings >= 2 * (50 + 12 + 4 + 2 * 46 + 37 + 46), `the new features' string
     ok(!lone.test(v.replace(/\b([Tt]u) maestra o maestro\b/g, '$1 MAESTRA_O_MAESTRO')), `es:${k} says "tu maestra o maestro", not "tu maestro": "${v}"`);
   });
 }
+// step Q14: one name for one thing, in every student text, in the Teacher app and in the guides. The table of the names (and
+// the ones that lost) is in the step's pull request; docs/spanish-terms.md lists the Spanish ones for a teacher to read.
+{
+  const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..'), read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
+  const strip = require('../scripts/strip-comments.js');
+  const flat = (o, at, out) => { if (typeof o === 'string') out.push([at, o]); else if (o && typeof o === 'object') Object.keys(o).forEach((k) => flat(o[k], at ? at + '.' + k : k, out)); return out; };
+  // every Spanish text of the data files: a key "es" or "…Es" and what is under it (data/skills-es.json is Spanish all through)
+  const esOf = (o, at, on, out) => { if (typeof o === 'string') { if (on) out.push([at, o]); } else if (o && typeof o === 'object') Object.keys(o).forEach((k) => esOf(o[k], at + '.' + k, on || k === 'es' || /Es$/.test(k), out)); return out; };
+  const es = flat(T.es, 'es', []), en = flat(T.en, 'en', []);
+  ['skills-es', 'learn', 'moves', 'glossary', 'warmups', 'examples', 'examples-pool', 'problems-pool', 'diagnostic-items', 'regents-items', 'regents-reference'].forEach((f) => esOf(JSON.parse(read('data/' + f + '.json')), 'data/' + f, f === 'skills-es', es));
+  ok(es.length > 5000, `step Q14: the Spanish texts are read (${es.length})`);
+  const none = (list, re, why) => { const hit = list.filter((x) => re.test(x[1])); ok(!hit.length, `step Q14: ${why}: ${hit.length} left, like ${hit.slice(0, 2).map((x) => x[0] + ' "' + x[1].slice(0, 90) + '"').join('; ')}`); };
+  // Spanish: the teacher, a skill, the save code, the built-in hints, the check-up, the unlock questions, quotes, dividing
+  none(es, /docente|profesor/i, 'the teacher is "maestra o maestro", never "docente"');
+  // (a story's own "una maestra compra 8 paquetes" is a person in the story, not the student's teacher)
+  none(es.filter((x) => !/story|stories/i.test(x[0])).map((x) => [x[0], x[1].replace(/maestras? (?:o|y) (?:un )?maestros?/gi, '')]), /maestr/i, 'the teacher is named in both forms, "maestra o maestro"');
+  none(es, /destreza/i, 'a skill is a "habilidad", never a "destreza"');
+  none(es, /código para guardar|Ya tengo un código(?! de progreso)/i, 'the save code is the "código de progreso"');
+  none(es, /pistas? del programa|lista propia|sus propias pistas/i, 'the built-in hints are "pistas incluidas"');
+  none(es, /revisión inicial|dónde empiezo|chequeo de esta región/i, 'the quick check-up is the "chequeo rápido"');
+  none(es.filter((x) => /\.unl-/.test(x[0])), /revisión|chequeo/i, 'what unlocks a skill is "preguntas", never a "revisión"');
+  none(es, /para refrescar/i, '"ready for a refresh" is "para repasar"');
+  none(es, /[“”]/, 'Spanish quotes are « »');
+  none(es, /«\s|\s»|[^\s¿¡(]«|»[^\s.,;:?!)]/, 'a space outside « » and none inside');
+  // (the one hint kept: its words are the ones students credited, pinned by test/hint-words.js, at most 12 to a sentence)
+  none(es.filter((x) => x[0] !== 'es.mistakes.inequality-flip.1'), /divid\S*(?: (?!entre\b|multipli)\S+){0,5} por (?:el mismo|(?:un|ese|cada) (?:número|negativo)|[-−]?\d)/i, 'you divide "entre" a number, never "por" it');   // ("por uno" is a unit rate)
+  none(es, /presiona Revisar\b(?! mi| la)/, 'the button is "Revisar mi trabajo", in full');
+  none(es.filter((x) => /\.nx-/.test(x[0])), /toca |toque/i, 'a button is pressed: "presiona"');
+  ok(/movimiento/.test(T.es['door-move']) && !/paso/.test(T.es['door-move']), 'step Q14: es:door-move says "movimiento", as every other line about a move does');
+  // "la habilidad": a skill is done today, done, checked again another day in one gender (the coordinator's item, step C2's words)
+  none(es.filter((x) => /\.(?:tree-st-|today-|strip-today|stamp-|tree-row-|tx-)/.test(x[0]) && x[0] !== 'es.tree-do-met'), /\bhecho\b|compruébalo/i, 'a skill is "Hecha", "Hecha hoy", "Compruébala otro día"');
+  ['tree-st-today', 'stamp-today', 'stamp-done'].forEach((k) => ok(/^Hecha/.test(T.es[k] || ''), `step Q14: es:${k} says "Hecha" of a skill ("${T.es[k]}")`));
+  // English
+  none(en, /find where I start/i, 'the button is "Take the quick check-up"');
+  none(en, /quick check(?!-up)/i, '"quick check" is the quick check-up only: a skill is unlocked with "questions"');
+  none(en.filter((x) => /\.unl-/.test(x[0])), /\bcheck\b/i, 'what unlocks a skill is "questions", never a "check"');
+  none(en, /work I already did/i, 'the button is "Paste work from paper"');
+  none(en, /press Check\b(?! my)/, 'the button is "Check my work", in full');
+  none(en, /own hints|own list/i, 'the built-in hints are "built-in hints"');
+  none(en, /show your teacher”|hand-off card/i, 'the card is "Card for your teacher"');
+  // the first region says no grade band to a student; the teacher's lists keep it (src/tree-config.js branchBands)
+  ['en', 'es'].forEach((lg) => ok(!/[0-9]|grad/i.test(T[lg]['branch-foundations']), `step Q14: ${lg}:branch-foundations tells no student a grade band ("${T[lg]['branch-foundations']}")`));
+  const bands = require('../src/tree-config.js').branchBands || {};
+  ok((bands.foundations || {}).en === 'grades 6–8' && bands.foundations.es === 'grados 6–8', 'step Q14: the grade band is in src/tree-config.js for the teacher\'s lists');
+  ok(/Ground work \(grades 6–8\)/.test(read('docs/teacher-links.md')) && /Ground work \(grades 6–8\)/.test(read('docs/tree-audit.md')), 'step Q14: the teacher\'s lists of links and skills still say "Ground work (grades 6–8)"');
+  // the Teacher app, the card and the prints (their own texts, the comments left out), and the guides
+  const OLD = [[/show your teacher”|“show your teacher|hand-off card/i, 'Card for your teacher'], [/find where I start/i, 'Take the quick check-up'], [/work I already did/i, 'Paste work from paper'],
+    [/press Check\b(?! my)/, 'press Check my work'], [/start on problem 1/i, 'its first problem'], [/'For your teacher'/, 'Card for your teacher'], [/own hints/i, 'built-in hints'], [/'Unlock check'/, 'Questions to unlock']];
+  ['src/teacher.js', 'src/cardcode.js', 'src/app.js', 'src/printpack.js', 'src/brief.js'].forEach((f) => {
+    const code = read(f), own = strip.blank(code, strip.spans(code)).split('\n');
+    OLD.forEach(([re, now]) => { const at = own.findIndex((l) => re.test(l)); ok(at < 0, `step Q14: ${f} says "${now}", never ${re}: line ${at + 1}`); });
+  });
+  const GUIDES = ['README.md', 'docs/for-teachers.md', 'docs/tryout-guide.md', 'docs/trial-teacher-guide.md', 'docs/hosting.md', 'docs/regents-practice.md', 'docs/screen-reader-checklist.md', 'docs/design-system.md', 'docs/privacy/privacy-review.md', 'docs/privacy/student-progress-decision.md'];
+  const GONE = [[/show your\s+teacher"|\*\*show your teacher|hand-off card/i, 'Card for your teacher'], [/tutor view/i, 'Teacher notes'], [/find where I start/i, 'Take the quick check-up'], [/work I already did/i, 'Paste work from paper'],
+    [/Run the quick\s+check-up again/, 'Take the quick check-up again'], [/muéstraselo a tu maestro/i, 'Tarjeta para tu maestra o maestro'], [/own hints|own list/i, 'built-in hints'], [/unlock check|unlock with a quick check/i, 'the questions that unlock a skill'],
+    [/five[- ]fields?/i, 'six fields: code, problem, outcome, was, mistakes, path']];
+  GUIDES.forEach((f) => { const text = read(f); GONE.forEach(([re, now]) => { const m = re.exec(text); ok(!m, `step Q14: ${f} says "${now}", never "${m && m[0]}" (line ${m ? text.slice(0, m.index).split('\n').length : 0})`); }); });
+  // a class message has six fields since step E1 (src/classes and server/classes.js FIELDS); the two instruction files say so
+  ['CLAUDE.md', '.github/copilot-instructions.md'].forEach((f) => ok(!/five[- ]field/i.test(read(f)), `step Q14: ${f} says a class message has six fields`));
+}
 fails.slice(0, 40).forEach((f) => console.log('FAIL wording: ' + f));
 ok(meaning >= 9 * 9 + 9 * 8 + 9 * 3 + 21, `the meaning questions of the pool, the check-up items, the worked examples and the warm-ups are read (${meaning})`);
 console.log(`Wording: ${strings} student-facing strings in English and Spanish, each at most two sentences (${Object.keys(LONGER).length} listed as longer; ${meaning} meaning questions, question and choices), no banned words, lines by number; ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);

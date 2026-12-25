@@ -161,7 +161,7 @@
     //   link-maker    "Make a link for my class" under "For teachers" (K24; kept)
     //   answer-only   the "Try writing one step before your answer" line after two answers with no work (off: the core
     //                 card already says "right answer in one line", K17; the record still runs)
-    //   check-work    "Check work I already did" and the steps box in "My own problem" (off: one sheet holds the lines)
+    //   check-work    "Paste work from paper" and the steps box in "My own problem" (off: one sheet holds the lines)
     //   school        the school-mode note (kept: the host's switch holds on both pages, the coach and the teacher
     //                 switch stay away under it whatever keep says)
     //   brief         the adult brief in the teacher view under a flagged line (kept: the teacher's side)

@@ -471,7 +471,7 @@ async function newIdFlows(open) {
 // ---- the review's flows (raw/c/build/ui-review.md, problems 1 to 5, 8, 9, 12): on the core page the old pick panel
 // never comes back after a Check, a door press or a solve; the worksheet level has "All topics" after Next and a language
 // switch; the check-first line shows no "Try a different problem"; ladder B's rung 1 says "Look at" only with a part
-// marked; one counter per ladder; "Show your teacher" before "See what you found"; and on the full page a problem whose
+// marked; one counter per ladder; "Card for your teacher" before "See what you found"; and on the full page a problem whose
 // full solution was shown is never walked back to, and a later solve of it counts with help.
 async function reviewFlows(open) {
   const T = require('../src/strings.js');
@@ -495,7 +495,7 @@ async function reviewFlows(open) {
       ok(cnt === L['ladder-core'].replace('{n}', 1).replace('{max}', 3) || cnt === L['ladder-core'].replace('{n}', 1).replace('{max}', 2) || cnt === L['ladder-core-pic'].replace('{n}', 1).replace('{max}', 3) || cnt === L['ladder-core-pic'].replace('{n}', 1).replace('{max}', 2), tag + ': the counter beside Check names the rung', cnt);
       const fbText = await words(p, '#feedback-body');
       ok(fbText.indexOf(cnt) < 0, tag + ': the counter\'s words are not in the box a second time', fbText.slice(0, 200));
-      // a solve: Next, then "Show your teacher", then "See what you found" (review 9)
+      // a solve: Next, then "Card for your teacher", then "See what you found" (review 9)
       await p.fill('#line-0', '9x = 18');
       await p.press('#line-0', 'Enter');
       await p.fill('#line-1', 'x = 2');
@@ -506,7 +506,7 @@ async function reviewFlows(open) {
         const pos = (x, y) => !!(x && y && (x.compareDocumentPosition(y) & Node.DOCUMENT_POSITION_FOLLOWING));
         return { next: !!a, ho: !!b, found: !!c, nextBeforeHo: pos(a, b), hoBeforeFound: c ? pos(b, c) : null };
       });
-      ok(order.next && order.ho && order.nextBeforeHo && order.hoBeforeFound !== false, tag + ': after a solve, Next, then "Show your teacher", then the found picture', order);
+      ok(order.next && order.ho && order.nextBeforeHo && order.hoBeforeFound !== false, tag + ': after a solve, Next, then "Card for your teacher", then the found picture', order);
       ok(o.errors.length === 0, tag + ': no page errors (flows 1)', o.errors);
       await o.ctx.close();
 

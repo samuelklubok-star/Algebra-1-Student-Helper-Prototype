@@ -17,7 +17,7 @@ any other host, sends nothing anywhere and stores nothing.
 3. **A custom domain is optional.** School web filters often block a brand-new domain as "uncategorized"; the host's
    own address may pass, or may not. Either way, test before day 1.
 4. **Test on the school's own devices** before day 1: the class's address on a school Chromebook on school Wi-Fi, and
-   on a phone on mobile data. Open a teacher link, check a line, press "Show your teacher". If the filter blocks the
+   on a phone on mobile data. Open a teacher link, check a line, press "Card for your teacher". If the filter blocks the
    address, the school's tech contact can allow it.
 5. **The teacher's copy** is `dist/school-teacher.html`: one file, needs no network, shows answers. Give it to the
    teacher directly (a USB stick, or a file shared with her alone). It is never uploaded and never in a shared folder.
@@ -50,7 +50,7 @@ and `/fonts/…`), the teacher dashboard at `/teacher` and the class totals at `
    together: with a class code on, every class has its own `COACH_RATE_LIMIT`, and classes of the same school no longer
    use up each other's. Pages with no class code share one count per address. The default, 30 requests in 5 minutes,
    is about one hint per student for a class of 30, and it is kept low on purpose: the limit is what caps the cost.
-   Past it the page says to wait a minute and shows the checker's own hints, so no one is stuck. If you turn the coach
+   Past it the page says to wait a minute and shows the built-in hints, so no one is stuck. If you turn the coach
    on for classes, `COACH_RATE_LIMIT=120` gives each student of a class of 30 about four hints in 5 minutes; the most
    it can cost goes up in the same step. A made-up class code does not get a count of its own.
 
