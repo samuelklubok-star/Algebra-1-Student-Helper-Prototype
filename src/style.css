@@ -4123,23 +4123,26 @@ a { color: var(--go-ink); }
 @container season-side (min-width: 12rem) { .season-ground .is-wide { display: block; } }
 
 /* "Let it snow": at most 12 flakes, only where the empty desk is 3rem wide or more, each falling for --dur-snow or longer.
-   .75rem of the desk beside the page's column stays clear of them */
+   .75rem of the desk beside the page's column stays clear of them. A flake is two HTML boxes round its picture, the outer
+   one falls and the inner one sways, both with `transform` alone: the browser moves such a box by itself, and an idle page
+   stays idle (a transform on an <svg> has the whole page's styles worked out again for every frame) */
 .season-flake { top: 0; width: calc(var(--size) * 1rem); height: calc(var(--size) * 1rem); }
+.season-flake__sway, .season-flake svg { display: block; width: 100%; height: 100%; }
 .season-side--l .season-flake { left: calc(var(--x) * (100% - var(--size) * 1rem - 1.25rem)); }
 .season-side--r .season-flake { right: calc(var(--x) * (100% - var(--size) * 1rem - 1.25rem)); }
 @media (prefers-reduced-motion: no-preference) {
   @container season-side (min-width: 3rem) {
-    :root.is-snowing .season-flake { display: block; animation: season-fall calc(var(--dur-snow) * var(--slow)) linear infinite, season-sway calc(var(--dur-snow) * .3) ease-in-out infinite alternate;
-      animation-delay: calc(var(--dur-snow) * var(--slow) * var(--start) * -1), calc(var(--dur-snow) * var(--start) * -1); }
+    :root.is-snowing .season-flake { display: block; animation: season-fall calc(var(--dur-snow) * var(--slow)) linear calc(var(--dur-snow) * var(--slow) * var(--start) * -1) infinite; }
+    :root.is-snowing .season-flake__sway { animation: season-sway calc(var(--dur-snow) * .3) ease-in-out calc(var(--dur-snow) * var(--start) * -1) infinite alternate; }
   }
 }
 .season-side--r .season-flake { --sway: -.5rem; }
-@keyframes season-fall { from { translate: 0 -2rem; } to { translate: 0 calc(100vh + 1rem); } }
+@keyframes season-fall { from { transform: translateY(-2rem); } to { transform: translateY(calc(100vh + 1rem)); } }
 @keyframes season-sway { from { transform: translateX(0); } to { transform: translateX(var(--sway, .5rem)); } }
 
-/* the panel: "Let it snow" is there only where snow can fall (not on a phone, not with less motion asked for, not in
-   forced colors, where no winter look shows at all) */
+/* the panel: "Let it snow" is there only where snow can fall (not with less motion asked for, not in forced colors, where no
+   winter look shows at all, and not under 52rem: the narrowest column, a session's 46rem, leaves 3rem on each side from there) */
 .dp-group .dp-season-wait, .dp-group .dp-snow-note { margin-top: var(--space-2); }
-@media (max-width: 39.99rem) { .dp-group--snow { display: none; } }
+@media (max-width: 51.99rem) { .dp-group--snow { display: none; } }
 @media (prefers-reduced-motion: reduce) { .dp-group--snow { display: none; } }
 @media (forced-colors: active) { .dp-group--season, .dp-group--snow { display: none; } }

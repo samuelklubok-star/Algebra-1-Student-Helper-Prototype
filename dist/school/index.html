@@ -3217,19 +3217,20 @@ a { color: var(--go-ink); }
 @container season-side (min-width: 6rem) { .season-ground { display: block; } }
 @container season-side (min-width: 12rem) { .season-ground .is-wide { display: block; } }
 .season-flake { top: 0; width: calc(var(--size) * 1rem); height: calc(var(--size) * 1rem); }
+.season-flake__sway, .season-flake svg { display: block; width: 100%; height: 100%; }
 .season-side--l .season-flake { left: calc(var(--x) * (100% - var(--size) * 1rem - 1.25rem)); }
 .season-side--r .season-flake { right: calc(var(--x) * (100% - var(--size) * 1rem - 1.25rem)); }
 @media (prefers-reduced-motion: no-preference) {
   @container season-side (min-width: 3rem) {
-    :root.is-snowing .season-flake { display: block; animation: season-fall calc(var(--dur-snow) * var(--slow)) linear infinite, season-sway calc(var(--dur-snow) * .3) ease-in-out infinite alternate;
-      animation-delay: calc(var(--dur-snow) * var(--slow) * var(--start) * -1), calc(var(--dur-snow) * var(--start) * -1); }
+    :root.is-snowing .season-flake { display: block; animation: season-fall calc(var(--dur-snow) * var(--slow)) linear calc(var(--dur-snow) * var(--slow) * var(--start) * -1) infinite; }
+    :root.is-snowing .season-flake__sway { animation: season-sway calc(var(--dur-snow) * .3) ease-in-out calc(var(--dur-snow) * var(--start) * -1) infinite alternate; }
   }
 }
 .season-side--r .season-flake { --sway: -.5rem; }
-@keyframes season-fall { from { translate: 0 -2rem; } to { translate: 0 calc(100vh + 1rem); } }
+@keyframes season-fall { from { transform: translateY(-2rem); } to { transform: translateY(calc(100vh + 1rem)); } }
 @keyframes season-sway { from { transform: translateX(0); } to { transform: translateX(var(--sway, .5rem)); } }
 .dp-group .dp-season-wait, .dp-group .dp-snow-note { margin-top: var(--space-2); }
-@media (max-width: 39.99rem) { .dp-group--snow { display: none; } }
+@media (max-width: 51.99rem) { .dp-group--snow { display: none; } }
 @media (prefers-reduced-motion: reduce) { .dp-group--snow { display: none; } }
 @media (forced-colors: active) { .dp-group--season, .dp-group--snow { display: none; } }
 
@@ -18016,7 +18017,7 @@ StepCheckBoot.add("strings.js", (function () {
     'dp-sound': 'Sound', 'dp-sound-on': 'On', 'dp-sound-off': 'Off', 'dp-sound-teacher': 'Your teacher turned sound off on this device.', 'dp-sound-link': 'Your teacher’s link keeps sound off.',
     'dp-season': 'Winter look', 'dp-season-none': 'None', 'dp-season-holiday': 'Holiday', 'dp-season-winter': 'Winter',
     'dp-season-wait': 'You will see this look when you are done here.',
-    'dp-snow': 'Let it snow', 'dp-snow-on': 'On', 'dp-snow-off': 'Off', 'dp-snow-note': 'Snow falls beside your work when the window has room.',
+    'dp-snow': 'Let it snow', 'dp-snow-on': 'On', 'dp-snow-off': 'Off', 'dp-snow-note': 'Snow falls beside your work when there is room, like in “Today’s session”.',
     'cele-alone': 'You did every step on your own.',
     'cele-example': 'You did every step yourself, with a look at an example.',
     'cele-help': 'You got there with some help, and that counts as practice.',
@@ -19748,7 +19749,7 @@ StepCheckBoot.add("strings.js", (function () {
     'dp-sound': 'Sonido', 'dp-sound-on': 'Activado', 'dp-sound-off': 'Desactivado', 'dp-sound-teacher': 'Tu maestra o maestro apagó el sonido en este dispositivo.', 'dp-sound-link': 'El enlace de tu maestra o maestro deja el sonido apagado.',
     'dp-season': 'Estilo de invierno', 'dp-season-none': 'Ninguno', 'dp-season-holiday': 'Fiestas', 'dp-season-winter': 'Invierno',
     'dp-season-wait': 'Verás este estilo cuando termines aquí.',
-    'dp-snow': 'Que nieve', 'dp-snow-on': 'Sí', 'dp-snow-off': 'No', 'dp-snow-note': 'La nieve cae al lado de tu trabajo si la ventana tiene espacio.',
+    'dp-snow': 'Que nieve', 'dp-snow-on': 'Sí', 'dp-snow-off': 'No', 'dp-snow-note': 'La nieve cae al lado de tu trabajo cuando hay espacio, como en la sesión de hoy.',
     'cele-alone': 'Hiciste cada paso por tu cuenta.',
     'cele-example': 'Hiciste cada paso tú, después de mirar un ejemplo.',
     'cele-help': 'Llegaste con un poco de ayuda, y eso también cuenta como práctica.',
@@ -39496,7 +39497,7 @@ StepCheckBoot.add("look-config.js", (function () {
         ['m', 37, 0.8, 1], ['m', 38, 1.1, 1], ['m', 69.5, 0.95, 1], ['m', 70.6, 1.25, 1], ['m', 72, 0.85, 1],
         ['r', 9.2, 1, 1], ['r', 7.9, 1.4, 1], ['r', 6.5, 1.75, 0], ['r', 5.2, 1.35, 0], ['r', 3.2, 1.95, 0], ['r', 2, 1.3, 1], ['r', 0.5, 1.55, 1]],
       foot: [['l', 0.5, 1.5, 1], ['l', 1.9, 1.1, 1], ['l', 3.4, 1.85, 1], ['l', 4.5, 2.4, 0], ['l', 6.2, 1.75, 0], ['l', 7.6, 1.5, 1],
-        ['m', 41, 0.95, 1], ['m', 42.2, 1.25, 1], ['m', 60, 1.05, 1],
+        ['m', 41, 0.95, 1], ['m', 42.2, 1.25, 1],
         ['r', 9, 1.1, 1], ['r', 7.6, 1.6, 1], ['r', 6.2, 2, 0], ['r', 4.3, 2.5, 0], ['r', 2.8, 1.65, 0], ['r', 1.7, 1.35, 1], ['r', 0.3, 1.75, 1]],
       side: [['l', 3, 4.2, 1, 6], ['l', 0.6, 7, 0, 6], ['l', 9.4, 3.5, 1, 12], ['l', 7.2, 5, 0, 12],
         ['r', 0.3, 4, 1, 6], ['r', 1.5, 6, 0, 6], ['r', 8.9, 4.25, 1, 12], ['r', 6.3, 7.5, 0, 12]],
@@ -44003,6 +44004,11 @@ StepCheckBoot.add("app.js", (function () {
     if (svg) for (k in vars || {}) svg.style.setProperty('--' + k, String(vars[k]));
     return svg;
   }
+  function seasonFlake(f) {
+    var el = h('span', { class: 'season-flake' }, h('span', { class: 'season-flake__sway' }, seasonPiece('flake', '')));
+    [['x', f[1]], ['size', f[2]], ['slow', Math.max(1, f[3])], ['start', f[4]]].forEach(function (v) { el.style.setProperty('--' + v[0], String(v[1])); });
+    return el;
+  }
   function seasonStrip(where, tree, list) {
     var box = h('div', { class: 'season-strip season-strip--' + where, 'aria-hidden': 'true' });
     add(box, seasonPiece('drift', 'season-bank season-bank--back'));
@@ -44022,7 +44028,7 @@ StepCheckBoot.add("app.js", (function () {
     ['l', 'r'].forEach(function (side) {
       var box = h('div', { class: 'season-side season-side--' + side }), ground = h('div', { class: 'season-ground' });
       (S.flakes || []).slice(0, 12).forEach(function (f) {
-        if (f[0] === side) add(box, seasonPiece('flake', 'season-flake', { x: f[1], size: f[2], slow: Math.max(1, f[3]), start: f[4] }));
+        if (f[0] === side) box.appendChild(seasonFlake(f));
       });
       add(ground, seasonPiece('drift', 'season-bank season-bank--back'));
       (S.side || []).forEach(function (x) { if (x[0] === side) add(ground, seasonPiece(tree, 'season-tree season-tree--' + side + (x[3] ? ' is-far' : '') + (x[4] > 6 ? ' is-wide' : ''), { at: x[1], tall: x[2] })); });
@@ -44037,10 +44043,12 @@ StepCheckBoot.add("app.js", (function () {
   function dpSeasonSync() {
     var fs = document.querySelector('#display-panel fieldset[data-group="season"]'), snow = document.querySelector('#display-panel fieldset[data-group="snow"]');
     if (!fs) return;
-    if (!fs.querySelector('.dp-season-wait')) fs.appendChild(h('p', { class: 'dp__note dp-season-wait', text: t('dp-season-wait') }));
+    if (!fs.querySelector('.dp-season-wait')) fs.appendChild(h('p', { class: 'dp__note dp-season-wait', id: 'dp-season-wait', role: 'status', text: t('dp-season-wait') }));
+    if (window.getComputedStyle($('dp-season-wait')).display !== 'none') fs.setAttribute('aria-describedby', 'dp-season-wait'); else fs.removeAttribute('aria-describedby');
     if (seasonNow() && !snow) {
       snow = dpGroup('snow', ['on', 'off'], LOOK.snow ? 'on' : 'off');
-      snow.appendChild(h('p', { class: 'dp__note dp-snow-note', text: t('dp-snow-note') }));
+      snow.appendChild(h('p', { class: 'dp__note dp-snow-note', id: 'dp-snow-note', text: t('dp-snow-note') }));
+      snow.setAttribute('aria-describedby', 'dp-snow-note');
       fs.parentNode.insertBefore(snow, fs.nextSibling);
     } else if (!seasonNow() && snow) {
       var had = snow.contains(document.activeElement);

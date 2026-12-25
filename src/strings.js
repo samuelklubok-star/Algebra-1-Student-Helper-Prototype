@@ -31,7 +31,7 @@
     // step B: the winter looks
     'dp-season': 'Winter look', 'dp-season-none': 'None', 'dp-season-holiday': 'Holiday', 'dp-season-winter': 'Winter',
     'dp-season-wait': 'You will see this look when you are done here.',
-    'dp-snow': 'Let it snow', 'dp-snow-on': 'On', 'dp-snow-off': 'Off', 'dp-snow-note': 'Snow falls beside your work when the window has room.',
+    'dp-snow': 'Let it snow', 'dp-snow-on': 'On', 'dp-snow-off': 'Off', 'dp-snow-note': 'Snow falls beside your work when there is room, like in “Today’s session”.',
     // the one kind line under a solve (friendly look, step 4): on your own, on your own after a look at an example
     // (proposal 1.3), with help, with line 1 done for you
     'cele-alone': 'You did every step on your own.',
@@ -1927,7 +1927,7 @@
     // step B: the winter looks
     'dp-season': 'Estilo de invierno', 'dp-season-none': 'Ninguno', 'dp-season-holiday': 'Fiestas', 'dp-season-winter': 'Invierno',
     'dp-season-wait': 'Verás este estilo cuando termines aquí.',
-    'dp-snow': 'Que nieve', 'dp-snow-on': 'Sí', 'dp-snow-off': 'No', 'dp-snow-note': 'La nieve cae al lado de tu trabajo si la ventana tiene espacio.',
+    'dp-snow': 'Que nieve', 'dp-snow-on': 'Sí', 'dp-snow-off': 'No', 'dp-snow-note': 'La nieve cae al lado de tu trabajo cuando hay espacio, como en la sesión de hoy.',
     'cele-alone': 'Hiciste cada paso por tu cuenta.',
     'cele-example': 'Hiciste cada paso tú, después de mirar un ejemplo.',
     'cele-help': 'Llegaste con un poco de ayuda, y eso también cuenta como práctica.',

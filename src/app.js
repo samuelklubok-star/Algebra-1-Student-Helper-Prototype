@@ -4999,6 +4999,13 @@
     if (svg) for (k in vars || {}) svg.style.setProperty('--' + k, String(vars[k]));
     return svg;
   }
+  // a flake is two HTML boxes round its picture (src/style.css: the outer one falls, the inner one sways): a moving <svg>
+  // would have the whole page's styles worked out again for every frame
+  function seasonFlake(f) {
+    var el = h('span', { class: 'season-flake' }, h('span', { class: 'season-flake__sway' }, seasonPiece('flake', '')));
+    [['x', f[1]], ['size', f[2]], ['slow', Math.max(1, f[3])], ['start', f[4]]].forEach(function (v) { el.style.setProperty('--' + v[0], String(v[1])); });
+    return el;
+  }
   function seasonStrip(where, tree, list) {
     var box = h('div', { class: 'season-strip season-strip--' + where, 'aria-hidden': 'true' });
     add(box, seasonPiece('drift', 'season-bank season-bank--back'));
@@ -5018,7 +5025,7 @@
     ['l', 'r'].forEach(function (side) {
       var box = h('div', { class: 'season-side season-side--' + side }), ground = h('div', { class: 'season-ground' });
       (S.flakes || []).slice(0, 12).forEach(function (f) {
-        if (f[0] === side) add(box, seasonPiece('flake', 'season-flake', { x: f[1], size: f[2], slow: Math.max(1, f[3]), start: f[4] }));
+        if (f[0] === side) box.appendChild(seasonFlake(f));
       });
       add(ground, seasonPiece('drift', 'season-bank season-bank--back'));
       (S.side || []).forEach(function (x) { if (x[0] === side) add(ground, seasonPiece(tree, 'season-tree season-tree--' + side + (x[3] ? ' is-far' : '') + (x[4] > 6 ? ' is-wide' : ''), { at: x[1], tall: x[2] })); });
@@ -5035,10 +5042,14 @@
   function dpSeasonSync() {
     var fs = document.querySelector('#display-panel fieldset[data-group="season"]'), snow = document.querySelector('#display-panel fieldset[data-group="snow"]');
     if (!fs) return;
-    if (!fs.querySelector('.dp-season-wait')) fs.appendChild(h('p', { class: 'dp__note dp-season-wait', text: t('dp-season-wait') }));
+    // each note belongs to its group for a screen reader too: "You will see this look when you are done here." only while
+    // it is on the page (src/style.css), and it is said when a pick brings it
+    if (!fs.querySelector('.dp-season-wait')) fs.appendChild(h('p', { class: 'dp__note dp-season-wait', id: 'dp-season-wait', role: 'status', text: t('dp-season-wait') }));
+    if (window.getComputedStyle($('dp-season-wait')).display !== 'none') fs.setAttribute('aria-describedby', 'dp-season-wait'); else fs.removeAttribute('aria-describedby');
     if (seasonNow() && !snow) {
       snow = dpGroup('snow', ['on', 'off'], LOOK.snow ? 'on' : 'off');
-      snow.appendChild(h('p', { class: 'dp__note dp-snow-note', text: t('dp-snow-note') }));
+      snow.appendChild(h('p', { class: 'dp__note dp-snow-note', id: 'dp-snow-note', text: t('dp-snow-note') }));
+      snow.setAttribute('aria-describedby', 'dp-snow-note');
       fs.parentNode.insertBefore(snow, fs.nextSibling);
     } else if (!seasonNow() && snow) {
       var had = snow.contains(document.activeElement);

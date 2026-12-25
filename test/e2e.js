@@ -20679,7 +20679,7 @@ async function lookSeasonChecks(browser) {
     const box = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width, h: r.height }; }, on = (e) => !!e && e.getClientRects().length > 0, all = (s) => Array.from(document.querySelectorAll(s));
     const strip = (w) => { const e = document.querySelector('.season-strip--' + w); return on(e) ? box(e) : null; }, app = document.querySelector('.page--app');
     const fl = all('.season-flake').filter(on), sway = document.getAnimations().filter((a) => a.animationName === 'season-sway'), flakes = [];
-    [0, 1].forEach((end) => { sway.forEach((a) => { const tm = a.effect.getComputedTiming(); a.pause(); a.currentTime = tm.delay + tm.duration * (end ? 0.9999 : 0) + tm.duration * 200; }); fl.forEach((f) => flakes.push(box(f))); }); sway.forEach((a) => a.play());
+    [0, 1].forEach((end) => { sway.forEach((a) => { const tm = a.effect.getComputedTiming(); a.pause(); a.currentTime = tm.delay + tm.duration * (end ? 0.9999 : 0) + tm.duration * 200; }); fl.forEach((f) => flakes.push(box(f.querySelector('svg') || f))); }); sway.forEach((a) => a.play());
     // the page's own column: everything of the page that can be seen under the top bar
     const own = all('.page--app > main *, .page--app .foot, .page--app .foot *').filter((e) => on(e) && !e.closest('#display-panel') && e.checkVisibility()).map(box).filter((r) => r.w > 1 && r.h > 1);
     const layer = document.querySelector('.season-layer'), ls = layer ? getComputedStyle(layer) : null, bg = getComputedStyle(document.body);
@@ -20739,6 +20739,21 @@ async function lookSeasonChecks(browser) {
     await page.keyboard.press('ArrowLeft'); await settle(page);
     const v = await see(page);
     ok('look-season, keyboard: an arrow turns the snow on: html.is-snowing, at most 12 flakes, each fall 12 seconds or longer', (await focus()) === 'dp-snow-on' && v.snowing && v.count > 0 && v.count <= 12 && v.falls.length === v.count && v.falls.every((x) => x >= 12000), JSON.stringify([v.snowing, v.count, v.falls]));
+    // found in the last look at the step: a transform on an <svg> had the browser work the whole page's styles out again for
+    // every frame, about 55 times a second for as long as it snowed. An idle page with the snow on stays idle
+    const cdp = await ctx.newCDPSession(page); await cdp.send('Performance.enable'); await page.waitForTimeout(400);
+    const styled = async () => (await cdp.send('Performance.getMetrics')).metrics.find((m) => m.name === 'RecalcStyleCount').value;
+    const r0 = await styled(), f0 = await page.evaluate(() => Array.from(document.querySelectorAll('.season-flake')).map((e) => e.getBoundingClientRect().top)), r1 = await styled();
+    await page.waitForTimeout(1500);
+    const r2 = await styled(), f1 = await page.evaluate(() => Array.from(document.querySelectorAll('.season-flake')).map((e) => e.getBoundingClientRect().top));
+    ok('look-season: the snow falls and the idle page stays idle: its styles are not worked out again for every frame', f0.length > 0 && f0.filter((y, i) => Math.abs(y - f1[i]) > 5).length >= f0.length - 1 && r2 - r1 <= 8, JSON.stringify({ styles: r2 - r1, before: r1 - r0, y: f0.map((y, i) => Math.round(f1[i] - y)) }));
+    const told = () => page.evaluate(() => ['season', 'snow'].map((g) => { const f = document.querySelector('#display-panel fieldset[data-group="' + g + '"]'), by = f && f.getAttribute('aria-describedby'); return by ? document.getElementById(by).textContent : null; }));
+    ok('look-season: a screen reader hears the snow\'s note with its group, and no note that is not on the page', JSON.stringify(await told()) === JSON.stringify([null, STR.en['dp-snow-note']]), JSON.stringify(await told()));
+    // offered only where a flake has room beside some screen: from 832 px (a session's column is 736 px wide)
+    const offered = []; for (const w of [1366, 832, 831, 768, 390]) { await page.setViewportSize({ width: w, height: 1000 }); await settle(page); offered.push(await page.evaluate(() => { const f = document.querySelector('#display-panel fieldset[data-group="snow"]'); return !!f && f.getClientRects().length > 0; })); }
+    await page.setViewportSize({ width: 1920, height: 1000 }); await settle(page);
+    ok('look-season: "Let it snow" is offered from 832 px up, and not where no screen has room for a flake (831, 768, 390)', offered.join() === 'true,true,false,false,false', offered.join());
+    if ((await focus()) !== 'dp-snow-on') await page.focus('#dp-snow-on');
     await page.keyboard.press('Shift+Tab');
     for (let i = 0; i < 2; i++) await page.keyboard.press('ArrowLeft');
     await settle(page);
@@ -20871,7 +20886,7 @@ async function lookSeasonChecks(browser) {
     v = await see(page);
     ok(T + '"One more on your own" has none of it: no strip, no layer, no flake, no texture', got && (await step()) === 'exit' && v.season === 'holiday' && away(v), JSON.stringify([await step(), v.top, v.foot, v.layer, v.count, v.texture]));
     await openPanel(page);
-    ok(T + 'and the panel says when the look is back', got && (await note(page)) === STR.en['dp-season-wait'], String(await note(page)));
+    ok(T + 'and the panel says when the look is back', got && (await note(page)) === STR.en['dp-season-wait'] && (await page.evaluate(() => { const e = document.querySelector('.dp-season-wait'); return e.getAttribute('role') === 'status' && !!e.id && e.closest('fieldset').getAttribute('aria-describedby') === e.id; })), String(await note(page)));
     await close(page); await page.click('#ss-stop'); await settle(page);
     v = await see(page);
     ok(T + '"Stop for now": the look is back with the usual page', got && !!v.top && !!v.foot && v.layer === 'block' && errors.length === 0, errors.join(' | '));
