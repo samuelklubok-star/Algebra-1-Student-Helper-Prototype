@@ -1572,6 +1572,12 @@ ok(Object.keys(sx).sort().join() === 'lastMove,lastPrev,recent,skills' && Object
   ok(day(back(true, T1, T1, go(P.init(), one('p9'), T1)), A, T1) === 'today', 'but not when both were the same day');
   ok(day(back(true, T1, T2, sat(P.init(), A, T2)), A, T2) === 'done' && day(back(false, T1, T1, d1), A, T1) === 'done' && day(back(true, T1, T1, d1), A, T1) === 'today', 'done again this visit and done on an earlier day in the code, or done for good in the code: done for good');
   ok(day(back(true, T9, T2, good), A, T2) === 'done', 'a code never takes "done for good" back');
+  // two of her own codes in one visit (a code only says "done on its day" or "done before it", so two days in two codes
+  // are one finish, not two): whichever is typed first, the skill still waits for its solve on a later day
+  const both = (first, second) => back(true, second, T9, back(true, first, T9)), bothOrders = [both(T1, T2), both(T2, T1)];
+  ok(bothOrders.every((s) => day(s, A, T9) === 'refresh' && P.view(cat, s, A, T9).again && P.snapshot(cat, s).fresh[A] !== undefined && day(go(s, one('p9'), T9), A, T9) === 'done'), 'two codes, the newer or the older one first: ready for a refresh both ways, and one solve finishes it');
+  ok(both(T2, T1).skills[A].doneOn === T1 && both(T1, T2).skills[A].doneOn === T1, '... with the earlier day kept as the day it was done');
+  ok(day(back(true, T1, T2, sat(back(false, T1, T1, null), A, T2)), A, T2) === 'done', '... and a code never holds back a skill that is done for good in the visit');
   // what the save code gets
   const snap = P.snapshot(cat, go(d1, { type: 'mark-done', id: 'found-gcf', source: 'diagnostic' }, T1));
   ok(JSON.stringify(snap) === JSON.stringify({ done: cat.ids.filter((id) => id === A || id === 'found-gcf'), fresh: snap.fresh, again: [A] }) && snap.fresh[A] === T1, 'snapshot(): the done skills, their days, and which need one more solve');
