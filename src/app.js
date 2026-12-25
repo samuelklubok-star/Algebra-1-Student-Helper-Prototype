@@ -2154,6 +2154,7 @@
     // K17: the per-problem teacher card hears the student's own check, and a finish the pictures wrote (the merge: a problem
     // finished through "Explore with pictures" is done on the card, with that help, as progress counts it)
     if (!opts.auto && (!opts.byModel || (r && r.ok && r.state === 'complete'))) hpCheck(r);
+    if (!opts.auto && !opts.byModel && r.ok) checkedNote();   // step D3: the problems checked, in order
     if (!opts.auto && !opts.byModel && LINK.on) linkRender();   // K23: "All problems" says at once the status this Check gave
     if (!opts.auto && !opts.byModel && r.ok) ckCheck(r);
     if (!opts.auto && !opts.byModel && r.ok) coreNoteSlip(r);   // K18, K20 (memory only)
@@ -2730,8 +2731,9 @@
     if (student) {
       if (mine && L.skill && recReady()) progSend({ type: 'stumble', id: L.skill, flagged: attemptSkills().indexOf(L.skill) >= 0 });
       if (mine) tutorLogMistake(L);
+      var repeat = mine && warmRepeatDue(mid);   // step D3 (read before this slip goes on the "came up" list)
       cameUpLog(L);
-      if (featureOn('warmup') && L.tries >= NXC.tries.warm && !L.warmed) warmStart(L);   // K18: off on the core page
+      if (featureOn('warmup') && !L.warmed && !(repeat && warmStart(L, true)) && L.tries >= NXC.tries.warm) warmStart(L);   // K18: off on the core page
     }
   }
   // the skill a slip is about: the mistake's home skill; on a meaning question (Part 4 review) the question's own skill (a
@@ -2782,10 +2784,14 @@
     if (A && A.key === problemKey() && A.sample) return;   // a sample's planted slip is not the student's (as in the class totals)
     var list = cameUpList(), spot = progressKey() + '#' + L.lineIndex, i;
     for (i = list.length - 1; i >= 0; i--) {
-      if (list[i].spot === spot && !list[i].fixed) { list[i].type = L.mistake; list[i].skill = L.skill; return; }   // the same spot checked again
+      if (list[i].spot === spot && !list[i].fixed) {
+        list[i].type = L.mistake; list[i].skill = L.skill;   // the same spot checked again
+        if (list[i].types.indexOf(L.mistake) < 0) list[i].types.push(L.mistake);   // (every kind that came up here: step D3 counts them)
+        return;
+      }
     }
     // on: the node being worked on (the problem's main skill), for the hand-off card's rows (Part 2, item 1)
-    list.push({ spot: spot, type: L.mistake, skill: L.skill, on: attemptSkills()[0] || null, helpAt: helpAskedCount(), fixed: false, alone: false, seq: ++hoSeq });
+    list.push({ spot: spot, type: L.mistake, types: [L.mistake], skill: L.skill, on: attemptSkills()[0] || null, helpAt: helpAskedCount(), fixed: false, alone: false, seq: ++hoSeq });
   }
   // the flagged line at lineIndex cleared on this check (runCheck, before state.pending is dropped)
   function cameUpFixed(lineIndex) {
@@ -2852,8 +2858,8 @@
     return { pass: null, keep: item.story ? t('diag-incomplete') : (engineText(r) || t('diag-incomplete')) };
   }
   // the catch-all slips (an arithmetic slip, a sign slip, a slip the engine can't name) have no kind of step of their
-  // own: their warm-up is three problems of the problem's own main skill (plain ones, easiest first, finished by the
-  // engine, none opened, solved, asked or planned this visit), so the numbers are the problem's kind; else the set
+  // own: their warm-up is problems of the problem's own main skill (plain ones, finished by the engine, none opened,
+  // solved, asked or planned this visit), so the numbers are the problem's kind; else the mistake's set.
   var WARM_OWN = { arithmetic: true, 'sign-slip': true, other: true };
   function warmAvoid() {
     var avoid = {};
@@ -2864,35 +2870,43 @@
     }
     return avoid;
   }
-  function warmOwn(mid, seen) {
-    var sk = WARM_OWN[mid] ? attemptSkills()[0] : null, want = NXC.warm.questions, out = [];
-    if (!sk) return null;
-    var avoid = warmAvoid(), cur = S.normalize(problemText() || '');
-    var cands = D.problems.filter(function (p) { return p.text && !p.story && p.skills && p.skills[0] === sk && p.id !== state.problemId && !avoid[p.id] && !seen['problem:' + p.id] && S.normalize(p.text) !== cur && !warmIsOpen({ text: p.text }); })
-      .map(function (p, i) { return { p: p, i: i }; }).sort(function (a, b) { return (a.p.level || 1) - (b.p.level || 1) || a.i - b.i; });
-    for (var i = 0; i < cands.length && out.length < want; i++) {
-      var p = cands[i].p, last = p.solution[p.solution.length - 1], r = null;
-      if (DG && DG.guessable && DG.guessable(p.text)) continue;
-      try { r = S.check(p.text, [last]); } catch (e) { r = null; }
-      if (r && r.ok && r.state === 'complete') out.push({ item: { level: p.level || 1, text: p.text, textEs: p.textEs, answer: last }, id: 'problem:' + p.id });
-    }
-    return out.length >= want ? out : null;
+  // The questions of a warm-up, easiest first and never harder than the open problem (step D3; the choice is src/steps.js
+  // warmSet, tested in Node over the whole bank): its own level, else by the length of its solution (problemLevel, as
+  // everywhere on the page), else, for a problem with neither (typed, or made by "Like terms practice"), by its size.
+  // fresh: only questions not asked yet this visit. [] when nothing is easy enough.
+  function warmItems(mid, fresh) {
+    var p = practice(progressKey()), seen = state.session.warmSeen || (state.session.warmSeen = {}), avoid = WARM_OWN[mid] ? warmAvoid() : {}, cur = S.normalize(problemText() || '');
+    return NX && NX.warmSet ? NX.warmSet({ type: mid, set: WU[mid] || WU.other || [], want: NXC.warm.questions, open: problemText(), level: p ? problemLevel(p) : null, seen: seen, fresh: !!fresh,
+      refuse: warmIsOpen, own: !!WARM_OWN[mid], skill: attemptSkills()[0], problems: D.problems, levelOf: problemLevel, guessable: DG && DG.guessable ? DG.guessable : null,
+      skip: function (q) { return q.id === state.problemId || !!avoid[q.id] || S.normalize(q.text) === cur || linkSet().ids.indexOf(q.id) >= 0; } }) : [];   // (nor a problem of the teacher's set: its answer could be shown here)
   }
-  function warmItems(mid) {
-    var seen = state.session.warmSeen || (state.session.warmSeen = {}), own = warmOwn(mid, seen);
-    if (own) { own.forEach(function (x) { seen[x.id] = true; }); return own; }
-    var all = (WU[mid] || WU.other || []).map(function (it, i) { return { item: it, id: mid + '#' + i }; }).filter(function (x) { return !warmIsOpen(x.item); });
-    var fresh = all.filter(function (x) { return !seen[x.id]; });
-    var want = NXC.warm.questions, pick = (fresh.length >= want ? fresh : fresh.concat(all.filter(function (x) { return seen[x.id]; }))).slice(0, want);
-    pick.sort(function (a, b) { return (a.item.level || 0) - (b.item.level || 0); });
-    pick.forEach(function (x) { seen[x.id] = true; });
-    return pick;
+  // Step D3, help that comes earlier: the same named slip came up on the last tries.repeatWarm problems in a row, so its
+  // first time on the next problem opens the warm-up at once, in the place and with the rules it has at the third try
+  // (once per spot, never help). Read from the "came up" rows and the order the problems were checked in (keys only,
+  // memory only). Never for a bare guess or a slip the engine can't name ("other"), nor on the last question of "Today's
+  // session", whose way on is "Finish today's session".
+  function checkedNote() {
+    var A = state.attempt, list = tree.checked || (tree.checked = []), key = progressKey(), i = list.indexOf(key);
+    if (A && A.key === problemKey() && A.sample) return;   // the sample is not the student's work (as in cameUpLog)
+    if (i >= 0) list.splice(i, 1);
+    list.push(key);
   }
-  function warmStart(L) {
+  function warmRepeatDue(mid) {
+    var v = ssView();
+    if (!NX || !NX.slipRepeats || (v && v.step === 'exit' && ssOnSheet())) return false;
+    return NX.slipRepeats({ type: mid, times: NXC.tries.repeatWarm, key: progressKey(), checked: tree.checked, cameUp: cameUpList() });
+  }
+  // opens the warm-up on this slip; false (and nothing changes: the hint ladder is there as always) when no question is
+  // easy enough. repeat: it opens early (step D3), with new questions only, and its first words say why.
+  function warmStart(L, repeat) {
+    var items = warmItems(L.mistake, repeat), seen = state.session.warmSeen;
+    if (!items.length) return false;
+    items.forEach(function (x) { seen[x.id] = true; });
     L.warmed = true;
     tutorLogMistake(L);
     // retry: the hint is up and one more try is open; shown: the item's answer on show (null until then)
-    state.warm = { key: L.key, mistake: L.mistake, skill: L.skill, items: warmItems(L.mistake), at: 0, answer: '', msg: null, retry: false, help: null, shown: null, done: false, results: [] };
+    state.warm = { key: L.key, mistake: L.mistake, skill: L.skill, items: items, line: repeat ? L.lineIndex : -1, at: 0, answer: '', msg: null, retry: false, help: null, shown: null, done: false, results: [] };
+    return true;
   }
   function warmItem() { var Wm = state.warm; return Wm && Wm.items[Wm.at] ? Wm.items[Wm.at].item : null; }
   // the item's own answer to show: its answer field, a story's equation, else what the engine says the item comes out to
@@ -2972,7 +2986,9 @@
   function renderWarm(body) {
     var Wm = state.warm, n = Wm.items.length, item = warmItem();
     var box = h('section', { class: 'warm', 'aria-label': t('warm-aria') });
-    box.appendChild(verdict('info', t('warm-t'), t('warm-intro')));
+    // how many questions there are, in words, and why it opened now when it opened early (step D3)
+    var many = t('warm-n-' + (n >= 1 && n <= 3 ? n : 'more'));
+    box.appendChild(verdict('info', t('warm-t'), Wm.line >= 0 ? t('warm-intro-repeat', { n: Wm.line + 1, q: many }) : t('warm-intro', { q: cap(many) })));
     if (Wm.done || !item) {
       box.appendChild(h('p', { class: 'warm-done', role: 'status', text: t('warm-done') }));
       box.appendChild(h('div', { class: 'coach-actions' }, h('button', { type: 'button', class: 'btn btn--primary', 'data-fk': 'warm-back', onclick: warmBack }, t('warm-back'))));
@@ -14359,7 +14375,7 @@
   // mistake type from data/warmups.json, the prerequisite's kind of step), when there is one to offer
   function msWarmOffered() {
     var L = state.look;
-    return !!(attemptStuck() && L && L.key === problemKey() && !L.warmed && L.mistake && (WU[L.mistake] || WU.other || []).length);
+    return !!(attemptStuck() && L && L.key === problemKey() && !L.warmed && L.mistake && warmItems(L.mistake).length);   // (never a button with no question behind it: step D3)
   }
   function msWarmPress() {
     var L = state.look;

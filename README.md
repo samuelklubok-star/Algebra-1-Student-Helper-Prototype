@@ -59,6 +59,12 @@ open as a "Yes". The card and the hints already open stay while the line is edit
 check**, until the next Check. Expressions only; everything works by keyboard and in
 Spanish; the teacher view shows which pictures came up; nothing is saved or sent.
 
+**A warm-up that comes earlier.** When the same kind of slip came up on two problems in a row, its first time on the
+next problem opens a short warm-up at once: one to three easier questions, then back to the student's own line. On any
+problem the third try on one line opens it too. No warm-up question is harder than the open problem, a bare guess never
+opens it, it never counts as help, and when nothing easy enough is left the hints stay as they are. The count is
+`tries.repeatWarm` in `src/steps-config.js`; it lives in the page's memory only.
+
 **The skill tree (new, T1).** A second tab next to **Practice**: **Skill tree**. It shows all 141 skills of the skill
 map as a **world map** (since Part A; the first version drew one big canvas tree): one region card per branch, in rows
 from Ground work (grades 6–8) down to the Regents units ("Equations and inequalities", "Quadratics", ...), each with "n

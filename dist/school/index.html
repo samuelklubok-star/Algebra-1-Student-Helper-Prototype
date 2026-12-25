@@ -18889,7 +18889,9 @@ StepCheckBoot.add("strings.js", (function () {
     'mt-exp-ratio-not-root': 'the change for one step', 'mt-exp-start-not-at-zero': 'the starting value at x = 0',
     'mt-shift-axis-swap': 'the direction of the shift', 'mt-association-strength': 'reading the scatter plot',
     'warm-t': 'Let’s warm up on this move.',
-    'warm-intro': 'Three quick questions, then back to your problem. Your work stays as it is.',
+    'warm-intro': '{q}, then back to your problem. Your work stays as it is.',
+    'warm-intro-repeat': 'Line {n} uses a move from your last few problems. Let’s make it easier: {q}, then back to your work.',
+    'warm-n-1': 'one quick question', 'warm-n-2': 'two quick questions', 'warm-n-3': 'three quick questions', 'warm-n-more': 'a few quick questions',
     'warm-q': 'Question {i} of {n}',
     'warm-input-aria': 'Your answer to question {i}',
     'warm-placeholder': 'Type your answer',
@@ -20610,7 +20612,9 @@ StepCheckBoot.add("strings.js", (function () {
     'mt-exp-ratio-not-root': 'el cambio en un solo paso', 'mt-exp-start-not-at-zero': 'el valor inicial en x = 0',
     'mt-shift-axis-swap': 'la dirección del desplazamiento', 'mt-association-strength': 'leer el diagrama de dispersión',
     'warm-t': 'Vamos a calentar con este movimiento.',
-    'warm-intro': 'Tres preguntas rápidas, y luego volvemos a tu problema. Tu trabajo se queda como está.',
+    'warm-intro': '{q}, y luego volvemos a tu problema. Tu trabajo se queda como está.',
+    'warm-intro-repeat': 'La línea {n} usa un movimiento de tus últimos problemas. Vamos a hacerlo más fácil: {q}, y luego vuelves a tu trabajo.',
+    'warm-n-1': 'una pregunta rápida', 'warm-n-2': 'dos preguntas rápidas', 'warm-n-3': 'tres preguntas rápidas', 'warm-n-more': 'unas preguntas rápidas',
     'warm-q': 'Pregunta {i} de {n}',
     'warm-input-aria': 'Tu respuesta a la pregunta {i}',
     'warm-placeholder': 'Escribe tu respuesta',
@@ -26554,7 +26558,7 @@ StepCheckBoot.add("steps-config.js", (function () {
   'use strict';
 
   return {
-    tries: { name: 1, warm: 3 },
+    tries: { name: 1, warm: 3, repeatWarm: 2 },
     hints: { autoFirst: false },
     locate: { maxTerms: 40, maxChars: 400 },
     warm: { questions: 3 },
@@ -28139,6 +28143,51 @@ StepCheckBoot.add("steps.js", (function () {
     } catch (e) { return false; }
   }
 
+  function signCount(text) {
+    var s = S.normalize(String(text == null ? '' : text)).replace(/^\s*[a-z\u00e0-\u00ff]{3,}\b/, '').replace(/\b(?:abs|sqrt)\b/g, '');
+    if (/[a-z\u00e0-\u00ff]{3,}/.test(s)) return null;
+    s = s.replace(/\s+/g, '').replace(/([0-9a-z)])(?=[a-z(])/g, '$1*');
+    return (s.match(/[+\-*\/^±]/g) || []).length;
+  }
+  function warmSet(o) {
+    var seen = o.seen || {}, size = o.level ? 0 : signCount(o.open), out = [], i;
+    var easy = function (level, text, story) {
+      if (level <= 1) return true;
+      if (o.level) return level <= o.level;
+      var n = story ? null : signCount(text);
+      return n !== null && size !== null && n <= size;
+    };
+    var byLevel = function (a, b) { return a.level - b.level || a.at - b.at; };
+    var rows = (o.set || []).map(function (it, k) { return { id: o.type + '#' + k, item: it, level: it.level || 1, at: k }; })
+      .filter(function (x) { return easy(x.level, x.item.check || x.item.text, x.item.story) && !(o.fresh && seen[x.id]) && !o.refuse(x.item); });
+    var isNew = rows.filter(function (x) { return !seen[x.id]; }), old = rows.filter(function (x) { return seen[x.id]; });
+    rows = (isNew.length >= o.want ? isNew : isNew.concat(old)).slice(0, o.want).sort(byLevel);
+    if (o.own && o.skill) {
+      var list = (o.problems || []).map(function (p, k) { return { p: p, at: k }; })
+        .filter(function (x) { var p = x.p; return p.text && !p.story && p.skills && p.skills[0] === o.skill && !seen['problem:' + p.id] && !(o.skip && o.skip(p)); })
+        .map(function (x) { x.level = o.levelOf(x.p); return x; }).filter(function (x) { return easy(x.level, x.p.text, false); }).sort(byLevel);
+      for (i = 0; i < list.length && out.length < o.want; i++) {
+        var p = list[i].p, last = p.solution[p.solution.length - 1], r = null;
+        if ((o.guessable && o.guessable(p.text)) || o.refuse({ text: p.text })) continue;
+        try { r = S.check(p.text, [last]); } catch (e) { r = null; }
+        if (r && r.ok && r.state === 'complete') out.push({ id: 'problem:' + p.id, item: { level: list[i].level, text: p.text, textEs: p.textEs, answer: last } });
+      }
+      if (out.length && out.length >= rows.length) return out;
+    }
+    return rows.map(function (x) { return { id: x.id, item: x.item }; });
+  }
+  function slipRepeats(o) {
+    var on = function (key) {
+      return (o.cameUp || []).some(function (x) {
+        var s = String(x.spot);
+        return s.slice(0, s.lastIndexOf('#')) === key && (x.types || [x.type]).indexOf(o.type) >= 0;
+      });
+    };
+    if (!(o.times >= 1) || !o.type || o.type === 'other' || on(o.key)) return false;
+    var before = (o.checked || []).filter(function (k) { return k !== o.key; }).slice(-o.times);
+    return before.length === o.times && before.every(on);
+  }
+
   function copyOf(P) {
     var t = P && !P.subtractFrom && (P.evaluate ? P.evaluate.expression : P.normalized);
     try { return t ? S.normalize(String(t)).replace(/\s+/g, '') : ''; } catch (e) { return ''; }
@@ -28262,7 +28311,7 @@ StepCheckBoot.add("steps.js", (function () {
     return { a: a, b: m[3], dir: m[2] === '+' ? 'right' : 'left' };
   }
 
-  return { plan: plan, menu: menu, visual: visual, example: example, hasExample: hasExample, warmLeak: warmLeak, numberStep: numberStep,
+  return { plan: plan, menu: menu, visual: visual, example: example, hasExample: hasExample, warmLeak: warmLeak, warmSet: warmSet, slipRepeats: slipRepeats, signCount: signCount, numberStep: numberStep,
     moveTaken: moveTaken, skillForMove: skillForMove, skillsUsed: skillsUsed, compareSkills: compareSkills,
     readProblem: readProblem, sameProblem: sameProblem, answerLike: answerLike, answerKind: answerKind, doneStep: doneStep, judgeAnswer: judgeAnswer,
     ownLines: ownLines, answerOnly: answerOnly, guessTried: guessTried, guessSaid: guessSaid, noStep: noStep, answerOnlyConfig: aoConfig };
@@ -41368,6 +41417,7 @@ StepCheckBoot.add("app.js", (function () {
     state.feedbackLive = !opts.byModel && !opts.auto && (!r.ok || r.state === 'wrong' || r.state === 'unreadable');
     if (!opts.auto) { if (!opts.byModel) state.session.checks++; countCheck(r); }
     if (!opts.auto && (!opts.byModel || (r && r.ok && r.state === 'complete'))) hpCheck(r);
+    if (!opts.auto && !opts.byModel && r.ok) checkedNote();
     if (!opts.auto && !opts.byModel && LINK.on) linkRender();
     if (!opts.auto && !opts.byModel && r.ok) ckCheck(r);
     if (!opts.auto && !opts.byModel && r.ok) coreNoteSlip(r);
@@ -41804,8 +41854,9 @@ StepCheckBoot.add("app.js", (function () {
     if (student) {
       if (mine && L.skill && recReady()) progSend({ type: 'stumble', id: L.skill, flagged: attemptSkills().indexOf(L.skill) >= 0 });
       if (mine) tutorLogMistake(L);
+      var repeat = mine && warmRepeatDue(mid);
       cameUpLog(L);
-      if (featureOn('warmup') && L.tries >= NXC.tries.warm && !L.warmed) warmStart(L);
+      if (featureOn('warmup') && !L.warmed && !(repeat && warmStart(L, true)) && L.tries >= NXC.tries.warm) warmStart(L);
     }
   }
   function lookSkill(r, mid) {
@@ -41844,9 +41895,13 @@ StepCheckBoot.add("app.js", (function () {
     if (A && A.key === problemKey() && A.sample) return;
     var list = cameUpList(), spot = progressKey() + '#' + L.lineIndex, i;
     for (i = list.length - 1; i >= 0; i--) {
-      if (list[i].spot === spot && !list[i].fixed) { list[i].type = L.mistake; list[i].skill = L.skill; return; }
+      if (list[i].spot === spot && !list[i].fixed) {
+        list[i].type = L.mistake; list[i].skill = L.skill;
+        if (list[i].types.indexOf(L.mistake) < 0) list[i].types.push(L.mistake);
+        return;
+      }
     }
-    list.push({ spot: spot, type: L.mistake, skill: L.skill, on: attemptSkills()[0] || null, helpAt: helpAskedCount(), fixed: false, alone: false, seq: ++hoSeq });
+    list.push({ spot: spot, type: L.mistake, types: [L.mistake], skill: L.skill, on: attemptSkills()[0] || null, helpAt: helpAskedCount(), fixed: false, alone: false, seq: ++hoSeq });
   }
   function cameUpFixed(lineIndex) {
     var list = cameUpList(), spot = progressKey() + '#' + lineIndex, asked = helpAskedCount(), i;
@@ -41909,34 +41964,31 @@ StepCheckBoot.add("app.js", (function () {
     }
     return avoid;
   }
-  function warmOwn(mid, seen) {
-    var sk = WARM_OWN[mid] ? attemptSkills()[0] : null, want = NXC.warm.questions, out = [];
-    if (!sk) return null;
-    var avoid = warmAvoid(), cur = S.normalize(problemText() || '');
-    var cands = D.problems.filter(function (p) { return p.text && !p.story && p.skills && p.skills[0] === sk && p.id !== state.problemId && !avoid[p.id] && !seen['problem:' + p.id] && S.normalize(p.text) !== cur && !warmIsOpen({ text: p.text }); })
-      .map(function (p, i) { return { p: p, i: i }; }).sort(function (a, b) { return (a.p.level || 1) - (b.p.level || 1) || a.i - b.i; });
-    for (var i = 0; i < cands.length && out.length < want; i++) {
-      var p = cands[i].p, last = p.solution[p.solution.length - 1], r = null;
-      if (DG && DG.guessable && DG.guessable(p.text)) continue;
-      try { r = S.check(p.text, [last]); } catch (e) { r = null; }
-      if (r && r.ok && r.state === 'complete') out.push({ item: { level: p.level || 1, text: p.text, textEs: p.textEs, answer: last }, id: 'problem:' + p.id });
-    }
-    return out.length >= want ? out : null;
+  function warmItems(mid, fresh) {
+    var p = practice(progressKey()), seen = state.session.warmSeen || (state.session.warmSeen = {}), avoid = WARM_OWN[mid] ? warmAvoid() : {}, cur = S.normalize(problemText() || '');
+    return NX && NX.warmSet ? NX.warmSet({ type: mid, set: WU[mid] || WU.other || [], want: NXC.warm.questions, open: problemText(), level: p ? problemLevel(p) : null, seen: seen, fresh: !!fresh,
+      refuse: warmIsOpen, own: !!WARM_OWN[mid], skill: attemptSkills()[0], problems: D.problems, levelOf: problemLevel, guessable: DG && DG.guessable ? DG.guessable : null,
+      skip: function (q) { return q.id === state.problemId || !!avoid[q.id] || S.normalize(q.text) === cur || linkSet().ids.indexOf(q.id) >= 0; } }) : [];
   }
-  function warmItems(mid) {
-    var seen = state.session.warmSeen || (state.session.warmSeen = {}), own = warmOwn(mid, seen);
-    if (own) { own.forEach(function (x) { seen[x.id] = true; }); return own; }
-    var all = (WU[mid] || WU.other || []).map(function (it, i) { return { item: it, id: mid + '#' + i }; }).filter(function (x) { return !warmIsOpen(x.item); });
-    var fresh = all.filter(function (x) { return !seen[x.id]; });
-    var want = NXC.warm.questions, pick = (fresh.length >= want ? fresh : fresh.concat(all.filter(function (x) { return seen[x.id]; }))).slice(0, want);
-    pick.sort(function (a, b) { return (a.item.level || 0) - (b.item.level || 0); });
-    pick.forEach(function (x) { seen[x.id] = true; });
-    return pick;
+  function checkedNote() {
+    var A = state.attempt, list = tree.checked || (tree.checked = []), key = progressKey(), i = list.indexOf(key);
+    if (A && A.key === problemKey() && A.sample) return;
+    if (i >= 0) list.splice(i, 1);
+    list.push(key);
   }
-  function warmStart(L) {
+  function warmRepeatDue(mid) {
+    var v = ssView();
+    if (!NX || !NX.slipRepeats || (v && v.step === 'exit' && ssOnSheet())) return false;
+    return NX.slipRepeats({ type: mid, times: NXC.tries.repeatWarm, key: progressKey(), checked: tree.checked, cameUp: cameUpList() });
+  }
+  function warmStart(L, repeat) {
+    var items = warmItems(L.mistake, repeat), seen = state.session.warmSeen;
+    if (!items.length) return false;
+    items.forEach(function (x) { seen[x.id] = true; });
     L.warmed = true;
     tutorLogMistake(L);
-    state.warm = { key: L.key, mistake: L.mistake, skill: L.skill, items: warmItems(L.mistake), at: 0, answer: '', msg: null, retry: false, help: null, shown: null, done: false, results: [] };
+    state.warm = { key: L.key, mistake: L.mistake, skill: L.skill, items: items, line: repeat ? L.lineIndex : -1, at: 0, answer: '', msg: null, retry: false, help: null, shown: null, done: false, results: [] };
+    return true;
   }
   function warmItem() { var Wm = state.warm; return Wm && Wm.items[Wm.at] ? Wm.items[Wm.at].item : null; }
   function warmAnswer(item, text) {
@@ -42002,7 +42054,8 @@ StepCheckBoot.add("app.js", (function () {
   function renderWarm(body) {
     var Wm = state.warm, n = Wm.items.length, item = warmItem();
     var box = h('section', { class: 'warm', 'aria-label': t('warm-aria') });
-    box.appendChild(verdict('info', t('warm-t'), t('warm-intro')));
+    var many = t('warm-n-' + (n >= 1 && n <= 3 ? n : 'more'));
+    box.appendChild(verdict('info', t('warm-t'), Wm.line >= 0 ? t('warm-intro-repeat', { n: Wm.line + 1, q: many }) : t('warm-intro', { q: cap(many) })));
     if (Wm.done || !item) {
       box.appendChild(h('p', { class: 'warm-done', role: 'status', text: t('warm-done') }));
       box.appendChild(h('div', { class: 'coach-actions' }, h('button', { type: 'button', class: 'btn btn--primary', 'data-fk': 'warm-back', onclick: warmBack }, t('warm-back'))));
@@ -51153,7 +51206,7 @@ StepCheckBoot.add("app.js", (function () {
   }
   function msWarmOffered() {
     var L = state.look;
-    return !!(attemptStuck() && L && L.key === problemKey() && !L.warmed && L.mistake && (WU[L.mistake] || WU.other || []).length);
+    return !!(attemptStuck() && L && L.key === problemKey() && !L.warmed && L.mistake && warmItems(L.mistake).length);
   }
   function msWarmPress() {
     var L = state.look;
