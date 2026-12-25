@@ -2997,7 +2997,7 @@
     input.addEventListener('input', function () { Wm.answer = input.value; });
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); warmCheck(false); } });
     q.appendChild(input);
-    var row = h('div', { class: 'coach-actions' });
+    var row = h('div', { class: 'coach-actions warm-acts' });
     // the message, the hint after a miss, and the answer when it is shown ("Answer" tag)
     if (Wm.msg) {
       // after a miss, a kept try's own note replaces "Not yet …", so the box never says both at once

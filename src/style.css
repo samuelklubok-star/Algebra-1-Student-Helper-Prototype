@@ -1318,7 +1318,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 @media (max-width: 30rem) {
   .ho-card.ho-card--short { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-2); }
   .ho-card.ho-card--short > * { grid-column: 1 / -1; }
-  .ho-card.ho-card--short > .field-note { grid-column: 1; align-self: center; }
+  .ho-card.ho-card--short > .field-note:not(.hp-lang) { grid-column: 1; align-self: center; }
   .ho-card.ho-card--short > #ho-close { grid-column: 2; align-self: center; }
 }
 .ho-details { border-top: 1px solid var(--rule); }
@@ -1920,6 +1920,7 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .dp__title { margin: 0; font-family: var(--font-heading); font-weight: 700; font-size: var(--t-lg); line-height: 1.2; color: var(--ink); }
 .dp__close { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 44px; min-width: 44px; }
 .dp__close-icon svg { width: 1.1rem; height: 1.1rem; }
+#code-pop-load { align-self: flex-start; margin-inline-start: calc(-1 * var(--space-3) - 2px); }   /* step Q14: at the panel's one left edge, not in the middle */
 .dp__note { margin: 0; color: var(--ink-2); font-size: var(--t-xs); }
 .dp-group { margin: 0; padding: 0; border: 0; min-width: 0; }
 .dp-group__legend { padding: 0; margin-bottom: var(--space-2); font-weight: 700; color: var(--ink); }
@@ -2350,7 +2351,7 @@ body:has(> .page--app) { background: var(--desk); }
 .page--app .foot details[open] > :not(summary) { max-width: 40rem; }
 /* "Pick a problem" stays a heading for a screen reader; the fold's own words are what the eye reads */
 #pick-title { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
-.page--app .ss-opt .btn--quiet { padding-inline: 0; }
+.page--app .ss-opt .btn--quiet { position: relative; inset-inline-start: -2px; padding-inline: 0; }
 @media (max-width: 39.99rem) { .page--app .masthead h1 { font-size: var(--t-md); } }
 /* "More", open: its summary keeps its place and the list opens under it (the heading beside it is for screen readers only) */
 .page--app .sheet-more[open] > .sheet-more__sum { position: static; }
@@ -2678,6 +2679,7 @@ body:has(> .page--app) { background: var(--desk); }
 @media (forced-colors: active) { .page--app #lines .row .row-del { opacity: 1; } }
 /* (the core page keeps its own: its keys tuck away and come back when a line takes the focus) */
 :root:not(.is-core) .page--app .sheet-tools > .keys-show { display: inline-flex; }
+.sheet-tools > .keys-show > .btn__icon { margin-block: -.25rem; }   /* step Q14: its icon is taller than a line of words; the button is as tall as "+ Add a line" beside it, so their words stand on one line */
 :root:not(.is-core) .page--app .sheet-tools:not(.keys-shown) > #keys { display: none; }
 
 /* ================================================================ second pass, item 19: no half-empty sheet
@@ -3790,6 +3792,11 @@ a { color: var(--go-ink); }
 .page--app .mode__acts > .btn { min-height: 3rem; margin: 0; }
 .page--app .mode__acts > .btn--primary { width: auto; }
 .page--app :is(.mode__acts, .which-nav, .own-photo > .photo-row) > .btn--quiet { margin-inline-start: calc(-1 * var(--space-3) - 2px); }   /* a quiet button that starts a row, or wraps to a new one: its words at the left edge */
+/* step Q14: the same for "Clear" on the sample, the grid's "Clear the grid", the warm-up's "Skip this one", "Not today" and
+   "More practice (n)". The box keeps its 44 px and its focus ring; a row gives the room back between its buttons */
+.page--app :is(.example-note, .rv-acts, .gd-actions, .warm-acts) > .btn--quiet, .page--app #more-practice { margin-inline-start: calc(-1 * var(--space-3) - 2px); }
+.page--app .pk-waiting { margin-bottom: var(--space-3); }   /* (it touched the first problem under it) */
+.page--app :is(.example-note, .rv-acts, .gd-actions, .warm-acts):has(> .btn--quiet) { column-gap: var(--space-5); }
 @media (max-width: 39.99rem) {
   .page--app .mode__title { font-size: var(--t-lg); }
   .page--app .mode__step { font-size: var(--t-md); }

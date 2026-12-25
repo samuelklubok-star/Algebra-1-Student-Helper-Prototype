@@ -334,7 +334,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 .page--app .tree-panel { gap: var(--gap-2); }
 
 /* ---- "You are here": the strip. [the rocket] [where the student is, the chips, one near goal] [the way forward] */
-.you { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: var(--space-3) var(--space-5); padding: var(--space-3) var(--space-4); background: var(--sheet); border: 1px solid var(--edge); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); min-width: 0; }
+.you { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: var(--space-3) var(--space-5); padding: var(--space-3) var(--space-5); background: var(--sheet); border: 1px solid var(--edge); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); min-width: 0; }
 .you[hidden], .you [hidden] { display: none; }
 .page--app .you .hud { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-2) var(--space-3); min-width: 0; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; }
 .page--app .you .hud-rocket { display: block; flex: none; width: 4.5rem; height: 4.5rem; max-width: none; padding: 0; gap: 0; overflow: hidden; border-radius: var(--radius); background: var(--sky); }
@@ -411,7 +411,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 /* "Welcome back" after a save code loads (step Q4): the strip's first row, its heading and what came back; the strip is
    shorter while it shows (no quest, near goal or "Next on your path": they come back with it gone), and the check-up is
    one quiet line under the buttons */
-.you__back { grid-column: 1 / -1; min-width: 0; padding-inline-start: var(--space-1); }
+.you__back { grid-column: 1 / -1; min-width: 0; }   /* (step Q14: at the strip's own left edge, which is the Quick review's and the map's) */
 .you__back-title { margin: 0; font-family: var(--font-heading); font-size: var(--t-xl); font-weight: 700; line-height: 1.2; letter-spacing: -.01em; }
 .you__back-line { margin: var(--space-1) 0 0; font-size: var(--t-sm); color: var(--ink-2); }
 .you.is-back :is(.hud-chip--quest, .you__goals, .you__path) { display: none; }
@@ -430,7 +430,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
   .you__skill { grid-column: 1 / -1; font-size: var(--t-md); }
 }
 @container app (min-width: 62rem) {
-  .you { grid-template-columns: minmax(0, 1fr) minmax(0, 27rem); gap: var(--space-3) var(--space-6); padding: var(--space-3) var(--space-5) var(--space-3) var(--space-3); }
+  .you { grid-template-columns: minmax(0, 1fr) minmax(0, 27rem); gap: var(--space-3) var(--space-6); padding: var(--space-3) var(--space-5); }
   .page--app .you .hud { gap: var(--space-3) var(--space-4); }
   .page--app .you .hud-rocket { width: 7rem; height: 7rem; }
   .you__main { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
@@ -823,6 +823,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 .tree-marks__icon svg { width: 1rem; height: 1rem; }
 /* where the skill stands: a quiet box; its count as a short checklist with ticks, the fine print behind a toggle */
 .te-student .tree-status, .te-student .tree-status--locked { align-items: stretch; gap: var(--space-2); padding: var(--space-3) var(--space-4); border: 0; border-radius: var(--radius); background: var(--sheet-2); }
+.page--app .te-student .tree-status { padding-inline: 0; }   /* step Q14: no fill and no rule there (src/style.css), so its words start at the drawer's one left edge */
 .te-student .tree-status--open, .te-student .tree-status--working { background: var(--go-soft); }
 .te-student .tree-status--done, .te-student .tree-status--refresh { background: var(--ok-soft); }
 .te-student .tree-status p { margin: 0; }
