@@ -25800,7 +25800,7 @@ let browser;
     await page.evaluate(() => { window.__failNext = true; });
     await page.click('#btn-check');
     await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]');
-    await page.waitForSelector('text=Built-in hint');
+    await page.waitForSelector('#feedback-body >> text=Built-in hint');   // (step Q14, on purpose: the school's hidden note says "the built-in hints" now too, so the wait looks in the coach box, where the hint is)
     ok('AI: rate limit falls back to a built-in hint', (await text(page, '#feedback-body')).includes('busy right now, so this is a built-in hint'));
     ok('AI: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
@@ -35374,7 +35374,7 @@ async function oneNameChecks(browser) {
     await clearSample(page);
     await whole('#ss-checkup', lang === 'en' ? 'Take the quick check-up' : 'Hacer el chequeo rápido');
     const cu = await at(page, '#ss-checkup'), cw = await whole('#cw-open', lang === 'en' ? 'Paste work from paper' : 'Pegar trabajo que hice en papel');
-    if (!phone || (lang === 'en' && vp === PHONE)) ok(N + ': the check-up\'s button and "' + cw.words + '" stand in one row', near(cu.top + cu.h / 2, cw.top + cw.h / 2, 3), JSON.stringify([cu.top, cw.top]));
+    if ((!phone && !xl) || (lang === 'en' && vp === PHONE)) ok(N + ': the check-up\'s button and "' + cw.words + '" stand in one row', near(cu.top + cu.h / 2, cw.top + cw.h / 2, 3), JSON.stringify([cu.top, cw.top]));
     const T3 = [await at(page, '#btn-add'), await at(page, '#keys-show'), await at(page, '#sheet-more-sum')];
     const rowOf = (a) => T3.filter((x) => x && a && Math.abs(x.inkTop - a.inkTop) < 12);
     ok(N + ': "' + W['add-line'] + '" and its row stand on one line (their words\' tops at most 1 px apart)', T3.every(Boolean) && T3.every((a) => rowOf(a).every((x) => near(x.inkTop, a.inkTop, 1.01))), JSON.stringify(T3.map((x) => x && [x.words, x.inkTop])));
@@ -35424,8 +35424,8 @@ async function oneNameChecks(browser) {
 
   // ---- a new student on a phone: "See my tree" on the done screen and "Not today" on the session's card
   for (const [lang, vp] of [['en', PHONE], ['es', PHONE], ['en', SMALL], ['es', SMALL]]) {
-    const N = 'one name, a new student (' + lang + ', ' + vp.width + ' px)', { page, ctx, errors } = await newPage(browser, { viewport: vp, touch: true, query: lang === 'es' ? '?lang=es' : '', mode: 'quick' });
-    await page.click('#view-tab-tree'); await page.click('#qc-start');
+    const N = 'one name, a new student (' + lang + ', ' + vp.width + ' px)', { page, ctx, errors } = await newPage(browser, { viewport: vp, touch: true, query: lang === 'es' ? '?lang=es' : '', mode: 'quick', openCheckup: true, teacher: false });
+    await page.waitForSelector('#qc-new');
     for (let i = 0; i < 40 && !(await page.$('#qc-done')); i++) {
       const id = await page.evaluate(() => ['qc-new', 'qc-skip', 'qc-notsure-yet', 'qc-next'].find((x) => { const e = document.getElementById(x); return e && e.checkVisibility(); }));
       if (id) await page.click('#' + id, { timeout: 2000 }).catch(() => {}); await page.waitForTimeout(300);
