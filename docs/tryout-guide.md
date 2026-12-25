@@ -125,8 +125,10 @@ one: a code from an earlier day does not have what came after it.
 - After **Done for today** the page says **You finished today’s session. Come back tomorrow for the next one.** A
   student with time left can press **Do one more session**.
 - One session does not finish a skill by itself. Today a skill is done only when, in one visit, a student solves three
-  of its problems with no hints, explains one step, solves one a new way, and solves one more later in the visit after
-  two problems of other skills (the skill's panel on the Skill tree tab lists what is still to do). The save code keeps
+  of its problems with no hints and with the steps written down, names one step ("Which skills did you use?" under a
+  finished problem), solves one a new way, and solves one more later in the visit after two problems of other skills (the
+  skill's panel on the Skill tree tab lists what is still to do). The right answer alone is practice until a step is
+  shown. The save code keeps
   finished skills, XP and the streak, not the work on a skill that is not finished yet.
 - Five minutes before the end, each student writes down their save code. Any time, it is in the **Your save code** box
   at the bottom of the Skill tree tab, under the closed **Missions and tools**. It also shows on the Practice tab under

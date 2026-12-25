@@ -1071,6 +1071,23 @@ presses "Read my work"; it is kept on the page until the problem is used and sto
 **What it shows:** the projector view shows the round and nothing else, so a save code or a student's card on the same page is
 never on the wall.
 
+## What counts toward "done" (step C1, December 2026)
+
+A skill is done when the work shows it: the steps are written down, one step is named on the skill tree, and a skill whose
+questions can be guessed asks for right first tries.
+
+**What stays in memory, for the visit only:** for each skill whose questions can be guessed, which questions were tried, in
+what order, and whether each first try was right or missed (question ids, yes or no, never the pick or a word the student
+wrote); which problems were finished with the answer only (ids, as before); and whether a step was named as the checker saw
+it.
+
+**What is sent or stored:** nothing new. **The save code does not carry misses.** It holds what it held before: the skills
+that are done, the XP, the streak. So a student who comes back with a code starts these questions fresh, and a miss from
+another day is known to nobody. The class totals get the same counts per problem as before.
+
+**What a teacher sees:** the card a student shows still says "Finished alone: 3 (1 with the answer only)", and the tutor view
+says how the skill counts. Both are gone when the page closes.
+
 ## Risks and what was done about them
 
 | Risk | What the prototype does | What is left |

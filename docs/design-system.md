@@ -757,7 +757,8 @@ Rules of the coach's ladder:
 - **One success, one next press** (step Q2). Under Next is the picture of what was found, then one closed box, "More
   for this problem" (`.more-fold`: a native `<details>` under a 1 px rule, its name a 44 px line in `--go-ink` with a small triangle): the naming, the
   explaining and "What you just practiced", side by side when there is room. Nothing else is offered under a finished
-  problem. It opens by itself only when explaining a step is all the skill still needs, with one bold line that says so.
+  problem. It opens by itself only when naming one step is all the skill still needs (step C1), with one bold line that says so
+  and the naming first in it.
 - **The tools step aside.** While the work is finished and not changed, "+ Add a line", "Math keys", "What's next?",
   "See an example" and the check row are not drawn. The first key in a line brings them back under the lines; the line
   being typed does not move.

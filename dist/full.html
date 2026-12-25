@@ -1278,7 +1278,7 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .nm-row__col { min-width: 0; display: flex; flex-direction: column; gap: .15rem; }
 .nm-row__col p { margin: 0; overflow-wrap: anywhere; }
 .nm-row__pick { font-size: var(--t-xs); color: var(--ink-2); }
-.nm-lit { margin: 0; font-weight: 600; }
+.nm-lit, .nm-finished { margin: 0; font-weight: 600; }
 .tree-node__named { display: block; font-size: var(--t-xs); font-weight: 700; color: var(--ok); }
 .tree-node--named { box-shadow: inset 0 0 0 2px var(--ok); }
 .tree-named { margin: .4rem 0; font-weight: 700; color: var(--ok); }
@@ -17963,6 +17963,7 @@ StepCheckBoot.add("strings.js", (function () {
     'pk-waiting': 'More problems here open as you finish skills on your skill tree.',
     'pk-waiting-none': 'These problems open as you finish skills on your skill tree.',
     'pk-went': 'Problems like that one open later on your path. Next up: {skill}.', 'pk-went-on': 'Next up: {skill}.',
+    'pk-back': 'You saw this question before, and now it’s back. A right first try counts this time.',
     'aria-views': 'Sections', 'view-practice': 'Practice', 'view-tree': 'Skill tree',
     'tree-title': 'Your skill tree',
     'tree-intro': 'Each region on the map is one part of Algebra 1. Open a region to work through it one skill at a time, from the top down.',
@@ -17980,6 +17981,11 @@ StepCheckBoot.add("strings.js", (function () {
     'tree-todo': 'To finish this skill:',
     'tree-do-own': 'Solve {need} on your own: {n} of {need}', 'tree-do-varied': 'Solve one a new way', 'tree-do-varied-n': 'Solve {n} a new way',
     'tree-do-spaced': 'Solve one later in this visit', 'tree-do-spaced-n': 'Solve {n} later in this visit', 'tree-do-explain': 'Explain one step in your own words', 'tree-do-met': 'done',
+    'tree-do-name': 'After a solve, name the skill you used in one step', 'tree-do-worked': 'Solve one that has no choices to pick from',
+    'tree-do-answer': 'An answer alone is practice. Show one step, and a solve can count here.',
+    'tree-row-count': 'Get {need} in a row right on the first try: {n} of {need}',
+    'tree-row-rule': 'A pick can be a lucky guess, so only a right first try counts.',
+    'tree-row-rule-why': 'A word can be a lucky guess. So your first word and your first reason both need to fit.',
     'tree-progress-key': 'A new way: from the mixed set, or with a different first move than the problem before. Later: after {others} problems of other skills.',
     'tree-progress-key-move': 'A new way: with a different first move than the problem before. Later: after {others} problems of other skills.',
     'tree-need-varied': 'One more solve from the mixed set, or starting with a different first move, finishes this.',
@@ -18003,6 +18009,8 @@ StepCheckBoot.add("strings.js", (function () {
     'strip-help': '{skill}: solved with help, and that’s how you learn. Solve one on your own to count it toward done.',
     'strip-warm': '{skill}: a good warm-up. This one does not count for the skill yet.',
     'strip-guess': '{skill}: right on a later try, and that’s good practice. Only a right first try counts toward done here.',
+    'strip-answer': '{skill}: the answer alone, and that’s practice. Show one step to count it toward done.',
+    'strip-row': '{skill}: {n} of {need} right on the first try.',
     'strip-done': '{skill}: done.', 'strip-soon': '{skill}: solved on your own.',
     'strip-go': 'Open it on your tree', 'strip-go-aria': 'Open “{skill}” on your tree',
     'more-fold': 'More for this problem', 'more-need': 'One more thing to finish this skill.', 'next-win': 'Next problem',
@@ -18278,10 +18286,11 @@ StepCheckBoot.add("strings.js", (function () {
     'ab-formula-key-tip': 'When factoring is hard, the quadratic formula works on every quadratic.',
     'game-xp': '+{n} XP in all.', 'game-xp-with-check': '+{n} XP in all, with +{a} for checking your work.',
     'lg-aria': 'XP from this problem', 'lg-check': 'Checking your work', 'lg-solve-alone': 'Solved on your own', 'lg-solve-help': 'Solved with help', 'lg-solve-given': 'Solved with line 1 done for you',
-    'lg-solve-answer': 'The answer alone', 'lg-skill': 'Skill finished', 'lg-quest': 'Today’s quest', 'lg-launch': 'Mission launch', 'lg-total': 'Total',
+    'lg-solve-answer': 'The answer alone', 'lg-skill': 'Skill finished', 'lg-quest': 'Today’s quest', 'lg-launch': 'Mission launch', 'lg-named': 'Naming the skills', 'lg-total': 'Total',
     'band-own': '{n} of {need} for this skill', 'band-why-given': 'Line 1 was done for you, so this one is practice. The next ones can count.',
     'band-why-help': 'You used help, so this one is practice. The next ones can count.', 'band-why-guess': 'You got it on a later try, so this one is practice. The next ones can count.',
     'band-why-warm': 'Good warm-up. This one does not count for the skill yet.',
+    'band-why-answer': 'This one is practice for now. Write a step, then your answer, and it can count.',
     'game-ability': 'New tool for your toolbox: {name}.',
     'game-quest': 'Today’s quest is done.',
     'game-quest-session': 'Today’s quest is done. Your session keeps going.',
@@ -18352,7 +18361,7 @@ StepCheckBoot.add("strings.js", (function () {
     'tx-lit-goal': 'Your goal: {skill}. Its route is lit, step by step.',
     'tx-lit-clear': 'Clear the highlight',
     'tx-role-selected': 'Picked', 'tx-role-need': 'Needed first', 'tx-role-opens': 'Opens up', 'tx-role-step': 'Step {n}', 'tx-role-goal': 'Goal',
-    'tx-own': '{n} of {need} on your own',
+    'tx-own': '{n} of {need} on your own', 'tx-own-row': '{n} of {need} right on the first try', 'tx-left-name': 'name one step', 'tx-left-worked': 'one with no choices',
     'tx-left-explain': 'explain one step', 'tx-left-varied': 'one solved a new way', 'tx-left-spaced': 'one more later in this visit', 'tx-left-aria': 'Still to do: {list}.',
     'tx-needs': 'Needs:',
     'tx-regions': 'Regions', 'tx-back-map': 'World map', 'tx-prev': 'Before: {name}', 'tx-next': 'Next: {name}',
@@ -18973,6 +18982,9 @@ StepCheckBoot.add("strings.js", (function () {
     'core-ex-sequences': 'arithmetic and geometric patterns', 'core-ex-quadratics': 'x², factor and solve, the quadratic formula, parabolas',
     'core-ex-statistics': 'mean, median, box plots, scatter plots', 'core-ex-word': 'stories: write the equation, then solve it', 'core-set-title': 'Problems from your teacher', 'core-set-line': 'Problem {n} of {total} from your teacher · {skill}', 'core-set-line-noskill': 'Problem {n} of {total} from your teacher',
     'next-end-skill': 'You did every problem in this skill today.',
+    'row-wait': 'You tried every question for this skill. One can come back after {n} more problems.',
+    'row-wait-1': 'You tried every question for this skill. One can come back after one more problem.',
+    'row-over': 'You tried every question for this skill today. They will be here again on another day.',
     'ladder-core': 'Hint {n} of {max}', 'ladder-core-0': 'No hints yet', 'door-region': 'Hint', 'ladder-core-pic': 'Picture, then hint {n} of {max}',
     'door-move': 'The next move is: {move}.', 'door-look-part': 'In line {n}, look at {part}.',
     'door-end': 'Still stuck? Show your teacher line {n}, or try a different problem.',
@@ -19351,6 +19363,8 @@ StepCheckBoot.add("strings.js", (function () {
     'nm-what-interpret': 'saying what it means in the story',
     'nm-open-title': 'Which skills did you use?',
     'nm-open-note': 'Name each step on your skill tree, then the whole problem.',
+    'nm-open-need': 'Name the skill you used in one step. One match is all this skill still needs.',
+    'nm-step-done': 'You named a step. That part of “{skill}” is done.', 'nm-step-next': 'Name a step on another problem to finish “{skill}”.',
     'nm-open-again': 'You named the skills of this problem before. Naming these lines is just for practice.',
     'nm-open-btn': 'Name the skills',
     'nm-resume-btn': 'Keep naming',
@@ -19535,6 +19549,7 @@ StepCheckBoot.add("strings.js", (function () {
     'in-line': 'the choice in line {n}',
     'tree-in-count': 'Pick right on the first try, then write the meaning in your own words: {n} of {need}',
     'tree-in-rule': 'A choice can be a lucky guess, so only a first pick that is right counts, with the meaning in your own words.',
+    'tree-in-rule-row': 'A choice can be a lucky guess. So {need} of your last {window} first picks need to be right.',
     'mt-input-output-swap': 'the input and the output',
     'mt-non-viable-answer': 'values the story allows',
     'mt-intercept-axis-swap': 'the x-intercept and the y-intercept',
@@ -19666,6 +19681,7 @@ StepCheckBoot.add("strings.js", (function () {
     'pk-waiting': 'Más problemas de aquí se abren cuando terminas habilidades en tu árbol.',
     'pk-waiting-none': 'Estos problemas se abren cuando terminas habilidades en tu árbol.',
     'pk-went': 'Los problemas como ese se abren más adelante en tu camino. Ahora sigue: {skill}.', 'pk-went-on': 'Ahora sigue: {skill}.',
+    'pk-back': 'Ya viste esta pregunta, y ahora vuelve. Esta vez, acertar al primer intento cuenta.',
     'aria-views': 'Secciones', 'view-practice': 'Práctica', 'view-tree': 'Árbol de habilidades',
     'tree-title': 'Tu árbol de habilidades',
     'tree-intro': 'Cada región del mapa es una parte de Álgebra 1. Abre una región y avanza habilidad por habilidad, de arriba hacia abajo.',
@@ -19683,6 +19699,11 @@ StepCheckBoot.add("strings.js", (function () {
     'tree-todo': 'Para terminar esta habilidad:',
     'tree-do-own': 'Resuelve {need} por tu cuenta: {n} de {need}', 'tree-do-varied': 'Resuelve uno de otra manera', 'tree-do-varied-n': 'Resuelve {n} de otra manera',
     'tree-do-spaced': 'Más tarde en esta visita, resuelve uno', 'tree-do-spaced-n': 'Más tarde en esta visita, resuelve {n}', 'tree-do-explain': 'Explica un paso con tus propias palabras', 'tree-do-met': 'hecho',
+    'tree-do-name': 'Después de resolver, nombra la habilidad que usaste en un paso', 'tree-do-worked': 'Resuelve uno sin opciones para elegir',
+    'tree-do-answer': 'La respuesta sola es práctica. Muestra un paso, y lo que resuelves puede contar aquí.',
+    'tree-row-count': 'Logra {need} seguidos bien al primer intento: {n} de {need}',
+    'tree-row-rule': 'Una elección puede salir bien por suerte, así que solo cuenta acertar al primer intento.',
+    'tree-row-rule-why': 'Una palabra puede salir bien por suerte. Por eso, tu primera palabra y tu primera razón tienen que ser las correctas.',
     'tree-progress-key': 'De otra manera: del grupo mixto, o con un primer movimiento distinto al del problema anterior. Más tarde: después de {others} problemas de otras habilidades.',
     'tree-progress-key-move': 'De otra manera: con un primer movimiento distinto al del problema anterior. Más tarde: después de {others} problemas de otras habilidades.',
     'tree-need-varied': 'Resuelve uno más del grupo mixto, o uno que empiece con un primer movimiento distinto, y queda terminada.',
@@ -19706,6 +19727,8 @@ StepCheckBoot.add("strings.js", (function () {
     'strip-help': '{skill}: resuelto con ayuda, y así se aprende. Resuelve uno por tu cuenta para que cuente para «hecha».',
     'strip-warm': '{skill}: un buen calentamiento. Este todavía no cuenta para la habilidad.',
     'strip-guess': '{skill}: bien en otro intento, y eso es buena práctica. Aquí solo cuenta para «hecha» si sale bien al primer intento.',
+    'strip-answer': '{skill}: solo la respuesta, y eso es práctica. Muestra un paso para que cuente para «hecha».',
+    'strip-row': '{skill}: {n} de {need} bien al primer intento.',
     'strip-done': '{skill}: hecha.', 'strip-soon': '{skill}: resuelto por tu cuenta.',
     'strip-go': 'Ábrela en tu árbol', 'strip-go-aria': 'Abrir «{skill}» en tu árbol',
     'more-fold': 'Más sobre este problema', 'more-need': 'Una cosa más para terminar esta habilidad.', 'next-win': 'Siguiente problema',
@@ -19981,10 +20004,11 @@ StepCheckBoot.add("strings.js", (function () {
     'ab-formula-key-tip': 'Cuando factorizar es difícil, la fórmula cuadrática funciona con toda cuadrática.',
     'game-xp': '+{n} XP en total.', 'game-xp-with-check': '+{n} XP en total, con +{a} por revisar tu trabajo.',
     'lg-aria': 'XP de este problema', 'lg-check': 'Revisar tu trabajo', 'lg-solve-alone': 'Resuelto por tu cuenta', 'lg-solve-help': 'Resuelto con ayuda', 'lg-solve-given': 'Resuelto con la línea 1 ya hecha',
-    'lg-solve-answer': 'Solo la respuesta', 'lg-skill': 'Habilidad terminada', 'lg-quest': 'El reto de hoy', 'lg-launch': 'Lanzamiento de misión', 'lg-total': 'Total',
+    'lg-solve-answer': 'Solo la respuesta', 'lg-skill': 'Habilidad terminada', 'lg-quest': 'El reto de hoy', 'lg-launch': 'Lanzamiento de misión', 'lg-named': 'Nombrar las habilidades', 'lg-total': 'Total',
     'band-own': '{n} de {need} para esta habilidad', 'band-why-given': 'La línea 1 ya estaba hecha, así que este es de práctica. Los siguientes pueden contar.',
     'band-why-help': 'Usaste ayuda, así que este es de práctica. Los siguientes pueden contar.', 'band-why-guess': 'Lo lograste en otro intento, así que este es de práctica. Los siguientes pueden contar.',
     'band-why-warm': 'Buen calentamiento. Este todavía no cuenta para la habilidad.',
+    'band-why-answer': 'Por ahora, este es de práctica. Escribe un paso y luego tu respuesta, y puede contar.',
     'game-ability': 'Nueva herramienta en tu caja: {name}.',
     'game-quest': 'El reto de hoy está terminado.',
     'game-quest-session': 'El reto de hoy está terminado. Tu sesión sigue.',
@@ -20055,7 +20079,7 @@ StepCheckBoot.add("strings.js", (function () {
     'tx-lit-goal': 'Tu meta: {skill}. Su camino está iluminado, paso a paso.',
     'tx-lit-clear': 'Quitar el resaltado',
     'tx-role-selected': 'Elegida', 'tx-role-need': 'Se necesita antes', 'tx-role-opens': 'Abre', 'tx-role-step': 'Paso {n}', 'tx-role-goal': 'Meta',
-    'tx-own': '{n} de {need} por tu cuenta',
+    'tx-own': '{n} de {need} por tu cuenta', 'tx-own-row': '{n} de {need} bien al primer intento', 'tx-left-name': 'nombra un paso', 'tx-left-worked': 'uno sin opciones',
     'tx-left-explain': 'explica un paso', 'tx-left-varied': 'uno resuelto de otra manera', 'tx-left-spaced': 'uno más, más tarde en esta visita', 'tx-left-aria': 'Falta: {list}.',
     'tx-needs': 'Necesita:',
     'tx-regions': 'Regiones', 'tx-back-map': 'Mapa del mundo', 'tx-prev': 'Antes: {name}', 'tx-next': 'Siguiente: {name}',
@@ -20679,6 +20703,9 @@ StepCheckBoot.add("strings.js", (function () {
     'core-ex-sequences': 'patrones aritméticos y geométricos', 'core-ex-quadratics': 'x², factorizar y resolver, la fórmula cuadrática, parábolas',
     'core-ex-statistics': 'media, mediana, diagramas de caja, diagramas de dispersión', 'core-ex-word': 'problemas verbales: escribe la ecuación y luego resuélvela', 'core-set-title': 'Problemas de tu maestra o maestro', 'core-set-line': 'Problema {n} de {total} de tu maestra o maestro · {skill}', 'core-set-line-noskill': 'Problema {n} de {total} de tu maestra o maestro',
     'next-end-skill': 'Hoy hiciste todos los problemas de esta destreza.',
+    'row-wait': 'Ya probaste todas las preguntas de esta habilidad. Una puede volver después de {n} problemas más.',
+    'row-wait-1': 'Ya probaste todas las preguntas de esta habilidad. Una puede volver después de un problema más.',
+    'row-over': 'Hoy ya probaste todas las preguntas de esta habilidad. Otro día estarán aquí de nuevo.',
     'ladder-core': 'Pista {n} de {max}', 'ladder-core-0': 'Todavía sin pistas', 'door-region': 'Pista', 'ladder-core-pic': 'Dibujo, luego pista {n} de {max}',
     'door-move': 'El siguiente paso es: {move}.', 'door-look-part': 'En la línea {n}, mira {part}.',
     'door-end': '¿Sigues sin poder? Muéstrale la línea {n} a tu maestra o maestro, o intenta otro problema.',
@@ -20841,6 +20868,7 @@ StepCheckBoot.add("strings.js", (function () {
     'in-line': 'la opción de la línea {n}',
     'tree-in-count': 'Elige bien a la primera y escribe el significado con tus palabras: {n} de {need}',
     'tree-in-rule': 'Una opción puede salir bien por suerte, así que solo cuenta una primera elección correcta, con el significado en tus palabras.',
+    'tree-in-rule-row': 'Una opción puede salir bien por suerte. Por eso, {need} de tus últimas {window} primeras elecciones tienen que ser correctas.',
     'mt-input-output-swap': 'la entrada y la salida',
     'mt-non-viable-answer': 'los valores que pueden pasar en la historia',
     'mt-intercept-axis-swap': 'los interceptos en x y en y',
@@ -21179,6 +21207,8 @@ StepCheckBoot.add("strings.js", (function () {
     'nm-what-interpret': 'decir qué significa en la historia',
     'nm-open-title': '¿Qué habilidades usaste?',
     'nm-open-note': 'Nombra cada paso en tu árbol de habilidades y luego todo el problema.',
+    'nm-open-need': 'Nombra la habilidad que usaste en un paso. Acertar una es lo único que falta para esta habilidad.',
+    'nm-step-done': 'Nombraste un paso. Esa parte de «{skill}» está hecha.', 'nm-step-next': 'Nombra un paso en otro problema para terminar «{skill}».',
     'nm-open-again': 'Ya nombraste las habilidades de este problema. Nombrar estas líneas es solo para practicar.',
     'nm-open-btn': 'Nombrar las habilidades',
     'nm-resume-btn': 'Seguir nombrando',
@@ -21838,13 +21868,14 @@ StepCheckBoot.add("tree-config.js", (function () {
 
     progress: {
       practiceOpenOnly: true,
+      answerOnlyCounts: false,
       done: {
         problems: 3,
         help: ['hint-1', 'hint-2', 'hint-3', 'hint-4', 'hint-5', 'example', 'next-4', 'card', 'card-demo', 'explore', 'pictures-wrote', 'sample', 'worked', 'partial'],
         autoHelpCounts: false,
         showedNothing: ['example-none', 'next-4-none', 'hint-3-none'],
         credit: 'used',
-        explanation: { need: true, minWords: 3 },
+        explanation: { need: true, minWords: 3, written: false, noNaming: ['interpret', 'classify', 'graph', 'graph-choose', 'graph-compare'] },
         varied: { need: 1 },
         spaced: { need: 1, others: 2 }
       },
@@ -21853,12 +21884,16 @@ StepCheckBoot.add("tree-config.js", (function () {
       canFinish: { problems: 3, withTyped: 1 },
       working: { flagged: 1, help: 1 },
       refresh: { days: 14 },
-      guess: { firstTry: true },
-      identifyCountsAsExplained: false,
+      guess: { firstTry: true, reason: true, worked: 1 },
+      identifyCountsAsExplained: true,
       interpret: {
         skills: ['expr-interpret-context', 'func-interpret-notation', 'func-domain-context', 'linf-interpret', 'quad-interpret-context',
           'stat-compare-distributions', 'stat-interpret-slope-intercept', 'stat-correlation-causation', 'exp-compare-growth'],
-        firstTryRight: 2
+        firstTryRight: 5,
+        window: 7,
+        misses: 2,
+        wordMisses: 0,
+        comeBack: { after: 5, most: 1 }
       }
     },
 
@@ -22046,19 +22081,28 @@ StepCheckBoot.add("progress.js", (function () {
   }
 
   function catalog(skills, problems, typedIds, opts) {
-    var R = rules(opts), cat = { ids: [], byId: {} }, i;
+    var R = rules(opts), cat = { ids: [], byId: {} }, i, noNaming = (R.done.explanation || {}).noNaming || [], guessKinds = (CONFIG.diagnostic || {}).guessKinds || [];
+    var naming = !(opts && opts.naming === false);
     for (i = 0; i < skills.length; i++) {
       cat.ids.push(skills[i].id);
-      cat.byId[skills[i].id] = { id: skills[i].id, unit: skills[i].unit || '', prerequisites: (skills[i].prerequisites || []).slice(), main: [], also: [], warm: {} };
+      cat.byId[skills[i].id] = { id: skills[i].id, unit: skills[i].unit || '', prerequisites: (skills[i].prerequisites || []).slice(), main: [], also: [], warm: {}, guess: 0, names: 0 };
     }
     for (i = 0; i < (problems || []).length; i++) {
       var p = problems[i], sk = p.skills || [];
-      for (var j = 0; j < sk.length; j++) if (cat.byId[sk[j]]) { cat.byId[sk[j]][j ? 'also' : 'main'].push(p.id); if (p.warmOnly === true) cat.byId[sk[j]].warm[p.id] = true; }
+      for (var j = 0; j < sk.length; j++) {
+        var cj = cat.byId[sk[j]];
+        if (!cj) continue;
+        cj[j ? 'also' : 'main'].push(p.id);
+        if (p.warmOnly === true) { cj.warm[p.id] = true; continue; }
+        if (has(guessKinds, p.kind)) cj.guess++;
+        if (naming && !has(noNaming, p.kind)) cj.names++;
+      }
     }
     for (i = 0; i < cat.ids.length; i++) {
       var c = cat.byId[cat.ids[i]], n = c.main.length + c.also.length - Object.keys(c.warm).length;
       c.problems = c.main.concat(c.also);
       c.typed = has(typedIds || [], c.id);
+      c.count = n;
       c.canFinish = n >= R.canFinish.problems || (c.typed && n >= R.canFinish.withTyped);
     }
     return cat;
@@ -22101,12 +22145,85 @@ StepCheckBoot.add("progress.js", (function () {
   }
   function needOf(part) { return part && typeof part.need === 'number' ? part.need : 0; }
   function interpretSkill(R, id) { return !!(R.interpret && R.interpret.skills instanceof Array && has(R.interpret.skills, id)); }
-  function meetsRule(R, r, id) {
-    fill(r);
-    if (interpretSkill(R, id)) return r.clean.length >= R.interpret.firstTryRight;
-    return r.clean.length >= R.done.problems && (!R.done.explanation.need || r.explained) &&
-      r.varied >= needOf(R.done.varied) && r.spaced >= needOf(R.done.spaced);
+  function rowRule(R, cat, id) {
+    var I = R.interpret || {}, c = cat.byId[id], misses = typeof I.wordMisses === 'number' ? I.wordMisses : 0;
+    if (!c || !(I.window > 0)) return null;
+    if (interpretSkill(R, id)) return { need: I.firstTryRight, window: Math.max(I.window, I.firstTryRight), misses: typeof I.misses === 'number' ? I.misses : 0 };
+    if (!(c.count > 0 && c.guess === c.count) || (R.guess && R.guess.firstTry === false)) return null;
+    return { need: R.done.problems, window: R.done.problems + misses, misses: misses };
   }
+  function rowNow(W, r) {
+    var list = r.firsts || [], out = { right: 0, missed: 0 };
+    for (var i = list.length - 1; i >= 0 && out.right + out.missed < W.window; i--) {
+      if (!list[i].ok && out.missed >= W.misses) break;
+      if (list[i].ok) out.right++; else out.missed++;
+    }
+    return out;
+  }
+  function rowMet(W, r) { var n = rowNow(W, r); return n.right >= W.need && n.missed <= W.misses; }
+  function workedNeed(R, cat, id) {
+    var c = cat.byId[id];
+    return c && c.guess > 0 && c.guess < c.count && c.names === 0 && R.guess && R.guess.firstTry !== false && typeof R.guess.worked === 'number' && !interpretSkill(R, id) ? R.guess.worked : 0;
+  }
+  function workedCount(r) { var pk = r.picked || []; return r.clean.filter(function (k) { return !has(pk, k); }).length; }
+  function needsExplaining(R, cat, id) {
+    var c = cat.byId[id];
+    return !!R.done.explanation.need && !interpretSkill(R, id) && (R.done.explanation.written === true || (R.identifyCountsAsExplained === true && !!c && c.names > 0));
+  }
+  function meetsRule(R, cat, r, id) {
+    fill(r);
+    var W = rowRule(R, cat, id);
+    if (W && !r.row) return false;
+    if (interpretSkill(R, id)) return !!W || r.clean.length >= R.interpret.firstTryRight;
+    return r.clean.length >= R.done.problems && (!needsExplaining(R, cat, id) || r.explained) &&
+      r.varied >= needOf(R.done.varied) && r.spaced >= needOf(R.done.spaced) && workedCount(r) >= workedNeed(R, cat, id);
+  }
+  function othersSince(state, x) {
+    var list = state.recent || [], n = 0;
+    for (var i = x.at; i < list.length; i++) if (list[i].key !== x.key) n++;
+    return n;
+  }
+  function comeBackRule(R) { var C = (R.interpret || {}).comeBack || {}; return { after: typeof C.after === 'number' ? C.after : 0, most: typeof C.most === 'number' ? C.most : 0 }; }
+  function cameBack(r) {
+    var seen = {}, n = 0;
+    (r.firsts || []).forEach(function (x) { if (seen[x.key]) n++; seen[x.key] = true; });
+    return n;
+  }
+  function mayAskAgain(R, state, r, key) {
+    var C = comeBackRule(R), mine = (r.firsts || []).filter(function (x) { return x.key === key; });
+    return mine.length === 1 && !mine[0].ok && cameBack(r) < C.most && othersSince(state, mine[0]) >= C.after;
+  }
+  function noteFirst(R, cat, state, id, key, ok, back) {
+    var W = rowRule(R, cat, id), r = rec(state, id), mine;
+    if (!W || !key) return true;
+    if (!(r.firsts instanceof Array)) r.firsts = [];
+    mine = r.firsts.filter(function (x) { return x.key === key; });
+    if (mine.length && !(back && mayAskAgain(R, state, r, key))) return mine[mine.length - 1].ok;
+    r.firsts.push({ key: key, ok: ok, at: (state.recent || []).length });
+    if (ok && rowMet(W, r)) r.row = true;
+    return ok;
+  }
+  function guessable(cat, state, id, opts) {
+    var R = rules(opts), W = rowRule(R, cat, id), c = cat.byId[id], seen = (opts && opts.seen) || {};
+    if (!W) return null;
+    state = state || init();
+    var r = fill(copy(state.skills[id] || rec(init(), id))), firsts = r.firsts || [], C = comeBackRule(R);
+    var used = function (k) { return !!seen[k] || has(r.clean, k) || has(r.helped, k) || firsts.some(function (x) { return x.key === k; }); };
+    var left = c.problems.filter(function (k) { return !c.warm[k] && !used(k); });
+    var out = { need: W.need, n: r.row ? W.need : Math.min(W.need, rowNow(W, r).right), met: !!r.row, tries: firsts.length, total: c.count, left: left.length, tried: firsts.map(function (x) { return x.key; }), back: [], wait: null, over: false };
+    if (left.length || r.done || r.row) return out;
+    firsts.forEach(function (x, i) {
+      if (x.ok || !has(c.problems, x.key) || seen[x.key] || firsts.some(function (y, j) { return j !== i && y.key === x.key; }) || cameBack(r) >= C.most) return;
+      var more = C.after - othersSince(state, x);
+      if (more <= 0) out.back.push(x.key);
+      else if (out.wait === null || more < out.wait) out.wait = more;
+    });
+    if (out.back.length) out.wait = null;
+    out.over = !out.back.length && out.wait === null;
+    return out;
+  }
+  function onlyAnswers(r) { return (r.answerOnly || []).filter(function (k) { return !has(r.clean, k); }); }
+  function withHelp(r) { var ao = onlyAnswers(r); return r.helped.filter(function (k) { return !has(ao, k); }); }
   function noteTried(state, key, ids) {
     if (!key) return;
     if (!(state.recent instanceof Array)) state.recent = [];
@@ -22135,6 +22252,10 @@ StepCheckBoot.add("progress.js", (function () {
     var byFulls = typeof G.fullSolutions === 'number' && r.fulls.length >= G.fullSolutions;
     if (byTries || byFulls) r.stuck = true;
   }
+  function dropAnswerOnly(r, key) {
+    var not = function (x) { return x !== key; };
+    r.answerOnly = r.answerOnly.filter(not); r.helped = r.helped.filter(not);
+  }
   function countsAsHelp(R, h) {
     return has(R.done.help, h.kind) && (h.asked || R.done.autoHelpCounts);
   }
@@ -22154,7 +22275,7 @@ StepCheckBoot.add("progress.js", (function () {
       changed = false;
       for (var i = 0; i < cat.ids.length; i++) {
         var id = cat.ids[i], r = state.skills[id];
-        if (!r || r.done || !cat.byId[id].canFinish || !meetsRule(R, r, id) || !isOpen(cat, state, id)) continue;
+        if (!r || r.done || !cat.byId[id].canFinish || !meetsRule(R, cat, r, id) || !isOpen(cat, state, id)) continue;
         r.done = true; r.doneOn = today || null; r.freshOn = today || null; r.source = 'practice';
         changed = true;
       }
@@ -22165,27 +22286,44 @@ StepCheckBoot.add("progress.js", (function () {
     var R = rules(opts), next = copy(state || init()), i;
     if (!ev || !ev.type) return next;
     var ids = credited(R, cat, ev), evKey = String(ev.key || ''), late = ev.type === 'used', warm = ev.warmOnly === true;
+    var aoPractice = R.answerOnlyCounts !== true, shown = ev.type === 'work-shown' && aoPractice && evKey !== '' && ev.skills instanceof Array;
+    if (shown) {
+      Object.keys(next.skills).forEach(function (sid) { var s0 = next.skills[sid]; if (s0.answerOnly instanceof Array && has(s0.answerOnly, evKey)) dropAnswerOnly(s0, evKey); });
+      noteTriedLate(next, evKey, ids);
+    }
     if ((ev.type === 'attempt' || ev.type === 'flagged' || ev.type === 'solved' || late) && evKey) {
       if (late) noteTriedLate(next, evKey, ids); else noteTried(next, evKey, ids);
       for (i = 0; i < ids.length && !warm; i++) { var ar = fill(rec(next, ids[i])); if (!has(ar.attempts, evKey)) ar.attempts.push(evKey); }
     }
-    if (ev.type === 'solved' || (late && ids.length)) {
+    if (ev.type === 'solved' || shown || (late && ids.length)) {
       var helped = (ev.help || []).some(function (h) { return countsAsHelp(R, h); });
       var full = (ev.help || []).some(function (h) { return h && h.kind === 'hint-5'; });
       var move = typeof ev.firstMove === 'string' && ev.firstMove ? ev.firstMove : null, last = next.lastMove || null;
-      if (late) last = typeof ev.prevMove === 'string' && ev.prevMove ? ev.prevMove : ev.prevMove === null ? null : next.lastPrev && next.lastPrev.key === evKey ? next.lastPrev.prev : null;
+      if (late || shown) last = typeof ev.prevMove === 'string' && ev.prevMove ? ev.prevMove : ev.prevMove === null ? null : next.lastPrev && next.lastPrev.key === evKey ? next.lastPrev.prev : null;
       var guessOff = !!(R.guess && R.guess.firstTry !== false && ev.guess && ev.guess.firstTry !== true);
       for (i = 0; i < ids.length && !guessOff && !warm; i++) {
         var r = fill(rec(next, ids[i])), key = evKey;
         if (!key) continue;
         if (interpretSkill(R, ids[i]) && !(ev.interpret && ev.interpret.firstTry === true && ev.interpret.words === true)) continue;
+        if (!helped && !noteFirst(R, cat, next, ids[i], key, true, !!(ev.guess && ev.guess.back === true))) continue;
+        if (!helped && aoPractice && ev.answerOnly === true) {
+          if (!has(r.clean, key)) {
+            if (!has(r.helped, key)) r.helped.push(key);
+            if (!(r.answerOnly instanceof Array)) r.answerOnly = [];
+            if (!has(r.answerOnly, key)) r.answerOnly.push(key);
+          }
+          r.attempts = r.attempts.filter(function (x) { return x !== key; });
+          continue;
+        }
+        if (aoPractice && r.answerOnly instanceof Array && has(r.answerOnly, key)) dropAnswerOnly(r, key);
         if (full) { if (!(r.fullKeys instanceof Array)) r.fullKeys = []; if (!has(r.fullKeys, key)) r.fullKeys.push(key); }
         if (helped) { if (!has(r.helped, key)) r.helped.push(key); }
         else if (!has(r.clean, key)) {
           r.clean.push(key);
           if (ev.mixed === true || (move && last && move !== last)) r.varied++;
           var others = R.done.spaced && typeof R.done.spaced.others === 'number' ? R.done.spaced.others : 0;
-          if (spacedCount(next, key, ids[i], late) >= others) r.spaced++;
+          if (spacedCount(next, key, ids[i], late || shown) >= others) r.spaced++;
+          if (ev.guess && workedNeed(R, cat, ids[i])) { if (!(r.picked instanceof Array)) r.picked = []; r.picked.push(key); }
         }
         if (!helped && ev.answerOnly === true) { if (!(r.answerOnly instanceof Array)) r.answerOnly = []; if (!has(r.answerOnly, key)) r.answerOnly.push(key); }
         else if (!helped && r.answerOnly instanceof Array) r.answerOnly = r.answerOnly.filter(function (x) { return x !== key; });
@@ -22193,21 +22331,27 @@ StepCheckBoot.add("progress.js", (function () {
         if (!helped && r.done && ev.today) r.freshOn = ev.today;
         if (!helped && r.done) r.stale = false;
       }
-      if (!late) {
+      if ((guessOff || (ev.interpret && ev.interpret.firstTry !== true)) && !warm) for (i = 0; i < ids.length; i++) noteFirst(R, cat, next, ids[i], evKey, false, !!(ev.guess && ev.guess.back === true));
+      if (shown) next.lastMove = move;
+      else if (!late) {
         next.lastMove = move;
         next.lastPrev = evKey ? { key: evKey, prev: last } : null;
       }
     } else if (ev.type === 'work-shown' && evKey) {
       var wk = Object.keys(next.skills);
       for (i = 0; i < wk.length; i++) { var wr = next.skills[wk[i]]; if (wr && wr.answerOnly instanceof Array) wr.answerOnly = wr.answerOnly.filter(function (x) { return x !== evKey; }); }
+    } else if (ev.type === 'missed') {
+      for (i = 0; i < ids.length && !warm; i++) noteFirst(R, cat, next, ids[i], evKey, false, ev.back === true);
     } else if (ev.type === 'flagged') {
       for (i = 0; i < ids.length; i++) rec(next, ids[i]).flagged++;
+      if (ev.guess === true && !warm) for (i = 0; i < ids.length; i++) noteFirst(R, cat, next, ids[i], evKey, false, ev.back === true);
     } else if (ev.type === 'help') {
       if (countsAsHelp(R, ev)) for (i = 0; i < ids.length; i++) { var hr = rec(next, ids[i]); hr.help[ev.kind] = (hr.help[ev.kind] || 0) + 1; }
       if (ev.kind === 'hint-5' && ev.asked && evKey) for (i = 0; i < ids.length; i++) { var fr = fill(rec(next, ids[i])); if (!has(fr.fulls, evKey)) fr.fulls.push(evKey); }
     } else if (ev.type === 'explained') {
       var words = typeof ev.words === 'number' ? ev.words : 0;
-      if (words >= R.done.explanation.minWords && !warm) for (i = 0; i < ids.length; i++) rec(next, ids[i]).explained = true;
+      var counts = ev.named === true ? R.identifyCountsAsExplained === true : R.done.explanation.written === true && words >= R.done.explanation.minWords;
+      if (counts && !warm) for (i = 0; i < ids.length; i++) rec(next, ids[i]).explained = true;
     } else if (ev.type === 'named' && cat.byId[ev.id] && has(NAMED, ev.result)) {
       var nr = rec(next, ev.id), nkey = ev.key ? String(ev.key) + '|' + (ev.step == null ? 'all' : String(ev.step)) : null;
       if (!nr.named) nr.named = { match: 0, close: 0, different: 0, notsure: 0, keys: [], pairs: [] };
@@ -22262,9 +22406,11 @@ StepCheckBoot.add("progress.js", (function () {
     var R = rules(opts), r = fill(copy(state.skills[id] || rec(init(), id))), c = cat.byId[id];
     if (!c) return null;
     var inSk = interpretSkill(R, id);
-    return { id: id, status: status(cat, state, id, today, opts), clean: r.clean.length, need: inSk ? R.interpret.firstTryRight : R.done.problems, explained: r.explained,
-      interpret: inSk, needExplanation: !inSk && !!R.done.explanation.need, missing: missing(cat, state, id), unlocked: r.unlocked, unlockedBy: r.unlockedBy || null, source: r.source, doneOn: r.doneOn,
-      helped: r.helped.length, flagged: r.flagged, help: copy(r.help), problems: c.problems.slice(), canFinish: c.canFinish,
+    var W = rowRule(R, cat, id);
+    return { id: id, status: status(cat, state, id, today, opts), clean: W ? (r.row ? W.need : Math.min(W.need, rowNow(W, r).right)) : r.clean.length, need: W ? W.need : inSk ? R.interpret.firstTryRight : R.done.problems, explained: r.explained,
+      row: !!W, window: W ? W.window : 0, solves: r.clean.length, worked: workedCount(r), needWorked: workedNeed(R, cat, id),
+      interpret: inSk, needExplanation: needsExplaining(R, cat, id), missing: missing(cat, state, id), unlocked: r.unlocked, unlockedBy: r.unlockedBy || null, source: r.source, doneOn: r.doneOn,
+      helped: withHelp(r).length, answerOnly: onlyAnswers(r).length, flagged: r.flagged, help: copy(r.help), problems: c.problems.slice(), canFinish: c.canFinish,
       varied: r.varied, spaced: r.spaced, needVaried: inSk ? 0 : needOf(R.done.varied), needSpaced: inSk ? 0 : needOf(R.done.spaced), attempts: r.attempts.length, fulls: r.fulls.length, stuck: r.stuck === true,
       named: namedScore(r.named) };
   }
@@ -22304,7 +22450,7 @@ StepCheckBoot.add("progress.js", (function () {
       if (!r) continue;
       if (r.unlocked) unlocked.push(id);
       if (r.done) done.push(id);
-      else if (r.flagged || r.helped.length || helpCount(r)) gaps.push({ id: id, flagged: r.flagged, helped: r.helped.length, clean: r.clean.length, help: copy(r.help), status: status(cat, state, id, today, opts) });
+      else if (r.flagged || withHelp(r).length || helpCount(r)) gaps.push({ id: id, flagged: r.flagged, helped: withHelp(r).length, clean: r.clean.length, help: copy(r.help), status: status(cat, state, id, today, opts) });
     }
     gaps.sort(function (a, b) { return (b.helped + b.flagged + helpCount(b)) - (a.helped + a.flagged + helpCount(a)); });
     return { gaps: gaps, unlocked: unlocked, done: done };
@@ -22377,23 +22523,28 @@ StepCheckBoot.add("progress.js", (function () {
       if (r) {
         for (k = 1; k <= H.rungs; k++) if (r.help['hint-' + k]) { deepest = k; if (k === H.rungs) fulls = r.help['hint-' + k]; }
         for (k = 0; k < r.clean.length; k++) if (!has(aloneKeys, r.clean[k])) aloneKeys.push(r.clean[k]);
-        if (r.answerOnly instanceof Array) for (k = 0; k < r.answerOnly.length; k++) if (has(r.clean, r.answerOnly[k]) && !has(answerKeys, r.answerOnly[k])) answerKeys.push(r.answerOnly[k]);
-        for (k = 0; k < r.helped.length; k++) if (!has(helpedKeys, r.helped[k])) helpedKeys.push(r.helped[k]);
+        for (k = 0; k < (r.answerOnly || []).length; k++) {
+          var aoKey = r.answerOnly[k];
+          if (!has(aloneKeys, aoKey)) aloneKeys.push(aoKey);
+          if (!has(answerKeys, aoKey)) answerKeys.push(aoKey);
+        }
+        var helpKeys = withHelp(r);
+        for (k = 0; k < helpKeys.length; k++) if (!has(helpedKeys, helpKeys[k])) helpedKeys.push(helpKeys[k]);
         if (r.done && today && r.doneOn === today && has(sources, r.source)) recheck.push(id);
       }
-      var helpedOnly = r ? r.helped.filter(function (key) { return !has(r.clean, key); }) : [];
+      var helpedOnly = r ? withHelp(r).filter(function (key) { return !has(r.clean, key); }) : [];
       var worked = !!(r && ((r.attempts && r.attempts.length) || r.clean.length || r.helped.length || helpN || r.stuck === true || r.named));
       var touched = worked || mistakes.length > 0 || (rapid[id] || 0) > 0 || (guessing[id] || 0) > 0;
       if (!touched) continue;
       var F = flagsFor(id, r, mistakes), flags = F.flags, hide = (H.short && H.short.hideFlags instanceof Array) ? H.short.hideFlags : [];
       var helpKinds = {};
       if (r && r.help) for (var hk in r.help) if (Object.prototype.hasOwnProperty.call(r.help, hk) && typeof r.help[hk] === 'number') helpKinds[hk] = r.help[hk];
-      rows.push({ id: id, alone: r ? r.clean.length : 0, helped: helpedOnly.length, flagged: r ? r.flagged : 0,
+      rows.push({ id: id, alone: r ? r.clean.length + onlyAnswers(r).length : 0, helped: helpedOnly.length, flagged: r ? r.flagged : 0,
         mistakes: mistakes.map(function (m) { return { id: m.id, n: m.n, alone: m.alone }; }),
         deepest: deepest, fulls: fulls, flags: flags, suggest: suggestFor(flags, mistakes, helpN > 0),
         shortFlags: flags.filter(function (f) { return !has(hide, f) && !has(F.resolved, f); }), resolved: F.resolved, why: F.why,
         help: helpKinds, worked: worked });
-      var aoN = r && r.answerOnly instanceof Array ? r.answerOnly.filter(function (key) { return has(r.clean, key); }).length : 0;
+      var aoN = r && r.answerOnly instanceof Array ? r.answerOnly.length : 0;
       if (aoN) rows[rows.length - 1].answerOnly = aoN;
       var ufN = (X.unfinished instanceof Array ? X.unfinished : []).filter(function (u) { return u && u.skill === id; }).length;
       if (ufN) rows[rows.length - 1].unfinished = ufN;
@@ -22565,7 +22716,7 @@ StepCheckBoot.add("progress.js", (function () {
     }
     return { key: 'cele-alone', params: {} };
   }
-  return { catalog: catalog, init: init, step: step, status: status, view: view, suggest: suggest, tutor: tutor, handoff: handoff, snapshot: snapshot, config: CONFIG.progress, handoffConfig: CONFIG.handoff,
+  return { catalog: catalog, init: init, step: step, status: status, view: view, guessable: guessable, suggest: suggest, tutor: tutor, handoff: handoff, snapshot: snapshot, config: CONFIG.progress, handoffConfig: CONFIG.handoff,
     skillOrder: skillOrder, nextInSkill: nextInSkill, problemLevel: problemLevel, pressed: pressed, competence: competence, pickerModel: pickerModel };
 }));
 
@@ -24954,12 +25105,13 @@ StepCheckBoot.add("tree-explorer.js", (function () {
     var out = [];
     if (!v || !(v.clean >= v.need) || v.status === 'done' || v.status === 'refresh') return out;
     if (v.needExplanation && !v.explained) out.push('explain');
+    if ((v.worked || 0) < (v.needWorked || 0)) out.push('worked');
     if ((v.varied || 0) < (v.needVaried || 0)) out.push('varied');
     if ((v.spaced || 0) < (v.needSpaced || 0)) out.push('spaced');
     return out;
   }
   function startedOn(v) {
-    return !!(v && (v.clean > 0 || v.attempts > 0 || v.helped > 0 || v.flagged > 0 || v.explained));
+    return !!(v && (v.clean > 0 || v.attempts > 0 || v.helped > 0 || v.answerOnly > 0 || v.flagged > 0 || v.explained));
   }
   function studentRegion(M, S, unit, showSoon) {
     var R = M.regions[unit], hidden = 0, rows = [];
@@ -25569,13 +25721,13 @@ StepCheckBoot.add("tree-explorer.js", (function () {
       if (near) { var nearWords = W(near === 1 ? 'tx-near-one' : 'tx-near', { n: near }); state.appendChild(h('span', { 'class': 'te-skill__near', 'data-near': near, text: nearWords })); label += ' ' + nearWords + '.'; }
       var v0 = S ? S.view[id] : null;
       if (v0 && (sb.code === 'working' || (sb.code === 'open' || sb.code === 'locked') && v0.clean > 0)) {
-        var v = v0, dots = h('span', { 'class': 'te-dots', 'aria-hidden': 'true' }), mine = W('tx-own', { n: Math.min(v.clean, v.need), need: v.need });
+        var v = v0, dots = h('span', { 'class': 'te-dots', 'aria-hidden': 'true' }), mine = W(v.row ? 'tx-own-row' : 'tx-own', { n: Math.min(v.clean, v.need), need: v.need });
         for (var d = 0; d < v.need; d++) dots.appendChild(h('span', { 'class': 'te-dot' + (d < v.clean ? ' is-on' : '') }));
         state.appendChild(h('span', { 'class': 'te-skill__progress' }, [dots, ' ' + mine]));
         label += ' ' + mine + '.';
         var left = leftToDo(v);
         if (left.length) {
-          var leftWords = left.map(function (x) { return W('tx-left-' + x); });
+          var leftWords = left.map(function (x) { return W('tx-left-' + (x === 'explain' && !PG.config.done.explanation.written ? 'name' : x)); });
           body.appendChild(h('span', { 'class': 'te-skill__left', 'data-left': left.join(' ') }, [leftWords.map(function (w) { return '+ ' + w; }).join(' · ')]));
           label += ' ' + W('tx-left-aria', { list: leftWords.join(', ') });
         }
@@ -27978,14 +28130,18 @@ StepCheckBoot.add("steps.js", (function () {
     } catch (e) { return false; }
   }
 
+  function copyOf(P) {
+    var t = P && !P.subtractFrom && (P.evaluate ? P.evaluate.expression : P.normalized);
+    try { return t ? S.normalize(String(t)).replace(/\s+/g, '') : ''; } catch (e) { return ''; }
+  }
   function ownLines(r) {
     var out = { work: 0, line: -1 }, i, L, pn;
     if (!r || !r.ok || !(r.lines instanceof Array)) return out;
-    pn = r.problem && r.problem.normalized;
+    pn = copyOf(r.problem);
     for (i = 0; i < r.lines.length; i++) {
       L = r.lines[i];
       if (!L || L.status === 'empty' || !String(L.raw == null ? '' : L.raw).trim()) continue;
-      if (pn && L.normalized === pn) continue;
+      if (pn && String(L.normalized == null ? '' : L.normalized).replace(/\s+/g, '') === pn) continue;
       out.work++; out.line = i;
     }
     if (out.work !== 1) out.line = -1;
@@ -28003,12 +28159,88 @@ StepCheckBoot.add("steps.js", (function () {
     return ownLines(r).work === 1;
   }
   function guessTried(r, opts) {
-    var C = aoConfig(opts && opts.config), o = ownLines(r), L;
+    var C = aoConfig(opts && opts.config), o = ownLines(r);
     if (!r || !r.ok || r.state !== 'wrong' || !r.problem || C.kinds.indexOf(r.problem.kind) < 0) return null;
     if (o.work !== 1 || r.firstWrong !== o.line) return null;
-    L = r.lines[o.line];
+    return bareAnswer(r.lines[o.line]);
+  }
+  function bareAnswer(L) {
     var n = String(L.normalized == null ? '' : L.normalized).replace(/\s+/g, '');
     return /^(?:[a-z]=)?-?[0-9.\/]+$/.test(n) ? n : null;
+  }
+  function guessSaid(r, opts) {
+    if (guessTried(r, opts)) return true;
+    var C = aoConfig(opts && opts.config);
+    if (!r || !r.ok || r.state !== 'wrong' || !r.problem || C.kinds.indexOf(r.problem.kind) < 0 || !bareAnswer(r.lines[r.firstWrong])) return false;
+    var G = saidAgain(r.problem), prev = null, i;
+    for (i = 0; i < r.firstWrong; i++) {
+      var L = r.lines[i];
+      if (G.copied(L)) continue;
+      if (!G.again(L.normalized || L.raw, prev)) return false;
+      prev = String(L.normalized || L.raw);
+    }
+    return true;
+  }
+
+  function saidAgain(P) {
+    var ord = P.kind === 'expr', written = P.subtractFrom ? '' : P.evaluate ? P.evaluate.expression : P.body || P.normalized;
+    var body = pieces(written, ord), whole = P.subtractFrom || P.evaluate ? body : pieces(P.normalized, ord), copy = copyOf(P);
+    var text = function (line) { return pieces(line, ord); };
+    return { text: text,
+      copied: function (L) { return !L || L.status === 'empty' || !String(L.raw == null ? '' : L.raw).trim() || !!(copy && String(L.normalized || '').replace(/\s+/g, '') === copy); },
+      again: function (line, prev) { var p = text(line); return p === body || p === whole || (prev != null && p === text(prev)); } };
+  }
+  function pieces(text, inOrder) {
+    var n = '';
+    try { n = S.normalize(String(text == null ? '' : text)); } catch (e) { n = String(text == null ? '' : text); }
+    n = n.replace(/[\s()*\u00B7]/g, '');
+    return inOrder ? n : n.replace(/>/g, '<').replace(/\u2265/g, '\u2264').split('').sort().join('');
+  }
+  function sureMove(P, prev, line) {
+    var from = oneRelation(prev == null ? P.body : prev);
+    return [prev].concat(from ? [from[2] + ' ' + TURN[from[1]] + ' ' + from[0]] : []).some(function (x) {
+      var m = null;
+      try { m = moveTaken(P, x, line); } catch (e) { m = null; }
+      return !!(m && m.sure && m.moves.length);
+    });
+  }
+  var TURN = { '=': '=', '<': '>', '>': '<', '<=': '>=', '>=': '<=', '\u2264': '\u2265', '\u2265': '\u2264' };
+  function oneRelation(line) {
+    var m = /^([^=<>\u2264\u2265!\u00B1,;]+?)\s*(<=|>=|=|<|>|\u2264|\u2265)\s*([^=<>\u2264\u2265!\u00B1,;]+)$/.exec(String(line == null ? '' : line).trim());
+    return m && !/\b(or|and|o|y)\b/.test(m[0]) ? [m[1], m[2], m[3]] : null;
+  }
+  function newSide(line, from) {
+    var a = oneRelation(line), b = oneRelation(from);
+    if (!a || !b) return true;
+    return !(spSame(a[0], b[0], 1) && spSame(a[2], b[2], 1)) && !(spSame(a[0], b[2], 1) && spSame(a[2], b[0], 1));
+  }
+  function workedOut(P, text, line) {
+    if (P.evaluate) { var n = S.normalize(line); return !hasLetter(n, P.evaluate.variable) && !/^-?\d+(\.\d+)?$/.test(n.replace(/\s+/g, '')); }
+    return P.kind !== 'expr' && text.length < pieces(P.body || P.normalized).length;
+  }
+  function noStep(r, solution) {
+    if (!r || !r.ok || r.state !== 'complete' || !r.problem) return false;
+    var P = r.problem, G = saidAgain(P), list = [], i, prev = null, odd = 0;
+    for (i = 0; i < r.lines.length; i++) if (!G.copied(r.lines[i])) list.push(String(r.lines[i].normalized || r.lines[i].raw));
+    var answer = list.length ? G.text(list[list.length - 1]) : '';
+    var said = true;
+    for (i = 0; i < list.length; i++) {
+      var last = i === list.length - 1, again = G.again(list[i], prev);
+      if (!again && !(last && said)) {
+        if (sureMove(P, prev, list[i])) return false;
+        if (!last && G.text(list[i]) !== answer) {
+          if (P.kind !== 'expr' && newSide(list[i], prev == null ? P.body : prev) && newSide(list[i], list[list.length - 1])) return false;
+          if (workedOut(P, G.text(list[i]), list[i])) return false;
+          odd++;
+        }
+      }
+      if (!again) said = false;
+      prev = list[i];
+    }
+    if (!odd) return true;
+    var sol = solution instanceof Array ? solution : [];
+    for (i = 0; i < sol.length; i++) if (sureMove(P, i ? sol[i - 1] : null, sol[i])) return true;
+    return false;
   }
 
   function numberStep(text) {
@@ -28024,7 +28256,7 @@ StepCheckBoot.add("steps.js", (function () {
   return { plan: plan, menu: menu, visual: visual, example: example, hasExample: hasExample, warmLeak: warmLeak, numberStep: numberStep,
     moveTaken: moveTaken, skillForMove: skillForMove, skillsUsed: skillsUsed, compareSkills: compareSkills,
     readProblem: readProblem, sameProblem: sameProblem, answerLike: answerLike, answerKind: answerKind, doneStep: doneStep, judgeAnswer: judgeAnswer,
-    ownLines: ownLines, answerOnly: answerOnly, guessTried: guessTried, answerOnlyConfig: aoConfig };
+    ownLines: ownLines, answerOnly: answerOnly, guessTried: guessTried, guessSaid: guessSaid, noStep: noStep, answerOnlyConfig: aoConfig };
 }));
 
 }));
@@ -39911,7 +40143,7 @@ StepCheckBoot.add("app.js", (function () {
     ckStart();
   }
   function attemptPath(A, r) {
-    if (aoIs(r)) return 'answer';
+    if (aoNow(r)) return 'answer';
     if (A.help.some(function (x) { return x.kind === 'hint-5'; })) return 'shown';
     if (!solveHelp(A).clean) return 'help';
     return Object.keys(A.mistakes).length ? 'alone' : 'clean';
@@ -40055,6 +40287,8 @@ StepCheckBoot.add("app.js", (function () {
     treeNote: null,
     strip: null,
     guessFirst: {},
+    guessBack: {},
+    aoGuessed: {},
     lines: [''],
     result: null,
     stale: false,
@@ -40328,7 +40562,10 @@ StepCheckBoot.add("app.js", (function () {
       if (clr && !clr.hidden) note.appendChild(h('button', { type: 'button', class: 'btn btn--quiet example-note__clear', id: 'btn-sample-clear', onclick: function () { if (!clr.disabled) clr.click(); } }, t('btn-clear')));
     }
     var went = $('went-note');
-    if (went) { went.hidden = !state.went; went.textContent = state.went ? t(state.went.key, { skill: skillName(state.went.skill) }) : ''; }
+    if (went) {
+      var goes = state.sampleShown ? '' : rowBackNow() ? t('pk-back') : state.went ? t(state.went.key, { skill: skillName(state.went.skill) }) : '';
+      went.hidden = !goes; went.textContent = goes;
+    }
     $('btn-sample').disabled = !bankTopic();
     calmSync();
     dataPlotRender();
@@ -42994,7 +43231,7 @@ StepCheckBoot.add("app.js", (function () {
     LOOK.seen[sig] = true;
     var A = state.attempt && state.attempt.key === problemKey() ? state.attempt : null, sh = solveHelp(A);
     var kind = sh.clean ? (celeLooked(A) ? 'example' : 'alone') : sh.given ? 'given' : 'help', line = r.lastOkIndex >= 0 ? r.lastOkIndex : r.lines.length - 1;
-    if (celeOn()) LOOK.cele = { result: r, kind: kind, line: line, at: Date.now(), move: celeMove(r, sh, A), answerOnly: kind === 'alone' && celeAnswerOnly(r, sh, A) };
+    if (celeOn()) LOOK.cele = { result: r, kind: kind, line: line, at: Date.now(), move: celeMove(r, sh, A), answerOnly: kind === 'alone' && (celeAnswerOnly(r, sh, A) || (aoPractice() && !!A && A.answerOnly === true)) };
     if (!celebrateSkills(done)) sndPlay('solve');
   }
   function celeAnswerOnly(r, sh, A) {
@@ -43196,16 +43433,16 @@ StepCheckBoot.add("app.js", (function () {
     if (!$('save-line')) return;
     liveQuiet(function () { var body = $('feedback-body'); if (body) body.setAttribute('aria-live', feedbackLiveValue()); saveLineSync(); });
   }
-  function saveLineIntoView() {
+  function saveLineIntoView(seen) {
     var el = $('save-line'), box = el && el.closest ? el.closest('.tree-note') : null;
     if (!box || !el.getClientRects().length || !window.scrollBy) return;
     var ih = window.innerHeight || document.documentElement.clientHeight, pad = 8, nx = checkOrNext();
     if (!ih) return;
-    if (nx && nx.closest('.band-next') && pinRow(nx)) ih -= footCover();
+    if (nx && nx.closest('.band-next') && (seen || pinRow(nx))) ih -= footCover();
     var over = topCover(), top = box.getBoundingClientRect().top - over, bottom = el.getBoundingClientRect().bottom, dy = 0;
     if (top < 0) dy = top - pad;
     else if (bottom > ih) {
-      var v = $('feedback-body').querySelector('.verdict'), vt = v ? v.getBoundingClientRect().top - over : top;
+      var v = seen ? null : $('feedback-body').querySelector('.verdict'), vt = v ? v.getBoundingClientRect().top - over : top;
       dy = Math.min(bottom - ih + pad, Math.max(0, vt - pad));
     }
     if (dy) window.scrollBy(0, dy);
@@ -43699,7 +43936,7 @@ StepCheckBoot.add("app.js", (function () {
     if (linkAtEnd()) { body.appendChild(h('p', { class: 'next-win link-done', id: 'link-done', text: t('link-done') })); return; }
     if (state.topic !== 'link' && !linkOnSheet() && bankTopic() && walkList() && !walkNext()) {
       body.appendChild(h('div', { class: 'coach-actions next-win next-win--end' },
-        h('p', { class: 'field-note next-end', text: t(walkList() && (walkList().kind === 'word' || walkList().kind === 'set') ? 'next-end-list' : 'next-end-skill') }),
+        h('p', { class: 'field-note next-end', text: walkList().kind === 'skill' && rowWaitWords(walkList().skill) || t(walkList().kind === 'word' || walkList().kind === 'set' ? 'next-end-list' : 'next-end-skill') }),
         h('button', { type: 'button', class: 'btn btn--primary next-win__btn', id: 'next-win', 'data-fk': 'next-win', onclick: function () {
           if (coreOn()) { CP.touched = true; coreOpenPicker(); return; }
           var f = $('pick-fold'); if (f) f.open = true; var tab = document.querySelector('#topic-tabs [aria-selected="true"]'); if (tab) { pfReveal(tab); tab.focus(); }
@@ -45999,9 +46236,10 @@ StepCheckBoot.add("app.js", (function () {
   }
   function progInit() {
     if (!(MAP && MAP.length) || !PG || tree.prog) return;
-    if (!tree.cat) tree.cat = PG.catalog(MAP, D.problems, D.typedSkillIds || []);
+    if (!tree.cat) tree.cat = PG.catalog(MAP, D.problems, D.typedSkillIds || [], progOpts());
     tree.prog = PG.init();
   }
+  function progOpts() { return { naming: featureOn('naming') && bandOn() }; }
   function progSend(ev) {
     if (!recReady()) return [];
     var before = {}, after = [];
@@ -46058,8 +46296,16 @@ StepCheckBoot.add("app.js", (function () {
     return !!p && !p.story && (p.solution || []).length >= NX.answerOnlyConfig().minSolutionLines && NX.ownLines(r).work === 1;
   }
   function aoGuess(r) { return aoBare(r) && typeof NX.guessTried === 'function' && !!NX.guessTried(r); }
+  function aoPractice() { return !!(PG && PG.config && PG.config.answerOnlyCounts !== true); }
+  function aoNow(r) {
+    if (aoIs(r)) return true;
+    var A = state.attempt, p = bankTopic() ? practice(state.problemId) : null;
+    return !!(aoPractice() && p && !p.story && !(A && A.sample) && state.aoGuessed[problemKey()] && NX && typeof NX.noStep === 'function' &&
+      (p.solution || []).length >= NX.answerOnlyConfig().minSolutionLines && NX.noStep(r, p.solution));
+  }
   function aoGuessNote(r) {
     if (!NX || typeof NX.guessTried !== 'function' || (state.attempt && state.attempt.sample)) return;
+    if (typeof NX.guessSaid === 'function' && NX.guessSaid(r)) state.aoGuessed[problemKey()] = true;
     var key = problemKey(), tried = state.aoTried || (state.aoTried = {}), list = tried[key] || (tried[key] = []), g = NX.guessTried(r);
     if (!g) { if (r && r.ok && NX.ownLines(r).work > 1) tried[key] = []; return; }
     if (list.indexOf(g) >= 0) return;
@@ -46081,49 +46327,63 @@ StepCheckBoot.add("app.js", (function () {
     if (!recReady() || !A || A.key !== problemKey() || !skills.length) return;
     if (!A.attempted && !A.sample) { A.attempted = true; progSend({ type: 'attempt', key: progressKey(), skills: skills, warmOnly: warmUp }); }
     if (!A.sample && !opts.byModel) youWorkedOn(skills[0]);
-    if (r.firstWrong >= 0 && !opts.byModel && !A.sample) progSend({ type: 'flagged', key: progressKey(), skills: skills, warmOnly: warmUp });
+    if (r.firstWrong >= 0 && !opts.byModel && !A.sample) {
+      var flagEv = { type: 'flagged', key: progressKey(), skills: skills, warmOnly: warmUp };
+      if (guessIs(r) && guessMissed()) { flagEv.guess = true; if (guessAsked()) flagEv.back = true; }
+      progSend(flagEv);
+    }
     inNoteCheck(r);
     if (!opts.byModel && !A.xpAttempt) { A.xpAttempt = true; var xp0 = tree.meta.xp; gameXp('attempt'); A.xpTry = tree.meta.xp - xp0; }
     if (r.state !== 'complete') return;
     if (clWaits(r)) return;
     if (inWaits(r)) return;
     if (A.progressed) {
-      if (A.answerOnly && !aoIs(r)) { A.answerOnly = false; progSend({ type: 'work-shown', key: progressKey() }); }
-      if (A.stripInfo) state.strip = stripRecord(r, A.stripInfo);
       var N0 = state.treeNote;
       if (N0 && N0.key === problemKey()) { N0.game = null; N0.done = []; N0.opened = []; }
+      if (A.answerOnly && !aoNow(r)) workShown(r, A, skills);
+      if (A.stripInfo) state.strip = stripRecord(r, A.stripInfo);
       return;
     }
     A.progressed = true;
     var sh = solveHelp(A), help = sh.help;
     var solvedEv = { type: 'solved', key: progressKey(), skills: skills, help: help }, inF = inSolvedFields(r);
     if (inF) solvedEv.interpret = inF;
-    if (guessIs(r)) solvedEv.guess = { firstTry: guessFirstRight() };
+    if (guessIs(r)) { solvedEv.guess = { firstTry: guessFirstRight() }; if (guessAsked()) solvedEv.guess.back = true; }
     if (warmUp) solvedEv.warmOnly = true;
-    if (aoIs(r)) { solvedEv.answerOnly = true; A.answerOnly = true; }
+    if (aoNow(r)) { solvedEv.answerOnly = true; A.answerOnly = true; }
     var stepIds = warmUp ? [] : usStepSkills(r, skills), hold = stepIds.length > 0 && usHold(r);
     if (stepIds.length && !hold) solvedEv.used = stepIds;
     var sev = msSolvedEvent(whichSolvedEvent(solvedEv)), prevMove = tree.prog.lastMove || null;
     var changes = progSend(sev);
     A.usCredited = hold ? [] : stepIds;
-    if (hold) {
-      var held = tree.usHeld || (tree.usHeld = {}), pk = progressKey();
-      A.usPkey = pk;
-      if (!Object.prototype.hasOwnProperty.call(held, pk)) held[pk] = { key: sev.key, pkey: pk, tkey: problemKey(), skills: skills.slice(), used: stepIds, words: 0, P: nmRead(problemText()), steps: usStepNumbers(r),
-        help: help.slice(), mixed: sev.mixed === true, firstMove: typeof sev.firstMove === 'string' ? sev.firstMove : null, prevMove: prevMove, interpret: sev.interpret || null, guess: sev.guess || null };
-    }
+    if (hold) { A.usPkey = progressKey(); if (!usHeldFor(A.usPkey)) usKeep(r, sev, stepIds, prevMove); }
     var clean = sh.clean, given = sh.given, ao = !!solvedEv.answerOnly;
     var game = gameReady() ? gameSolved(warmUp ? [] : skills, clean && !ao, changes) : null;
     if (game && given) game.why = 'given';
     else if (game && ao && clean) game.why = 'answer';
-    var main = skills[0], v = PG.view(tree.cat, tree.prog, main, today());
-    state.treeNote = { key: problemKey(), skill: main, view: v, done: changes.filter(function (c) { return c.now === 'done'; }).map(function (c) { return c.id; }),
-      opened: changes.filter(function (c) { return c.was === 'locked' && (c.now === 'open' || c.now === 'working'); }).map(function (c) { return c.id; }), game: game };
+    var main = skills[0];
     var guessed = guessIs(r) && !guessFirstRight();
-    state.treeNote.whyNot = warmUp ? 'warm' : given ? 'given' : guessed ? 'guess' : !clean ? 'help' : null;
-    A.stripInfo = { skill: main, clean: clean, given: given, guess: guessed, warm: warmUp };
+    treeNoteSet(main, changes, game, warmUp ? 'warm' : given ? 'given' : guessed ? 'guess' : !clean ? 'help' : ao && aoPractice() ? 'answer' : null);
+    A.stripInfo = { skill: main, clean: clean, given: given, guess: guessed, warm: warmUp, answer: clean && ao && aoPractice() };
     state.strip = stripRecord(r, A.stripInfo);
     ssProblemDone(progressKey(), clean, main);
+  }
+  function treeNoteSet(main, changes, game, whyNot) {
+    state.treeNote = { key: problemKey(), skill: main, view: PG.view(tree.cat, tree.prog, main, today()), done: changes.filter(function (c) { return c.now === 'done'; }).map(function (c) { return c.id; }),
+      opened: changes.filter(function (c) { return c.was === 'locked' && (c.now === 'open' || c.now === 'working'); }).map(function (c) { return c.id; }), game: game, whyNot: whyNot };
+  }
+  function workShown(r, A, skills) {
+    A.answerOnly = false;
+    if (!aoPractice()) { progSend({ type: 'work-shown', key: progressKey() }); return; }
+    var pk = progressKey(), sh = solveHelp(A), was = usHeldFor(pk), last = tree.prog.lastPrev, stepIds = usStepSkills(r, skills), hold = stepIds.length > 0 && usHold(r);
+    var ev = msSolvedEvent({ type: 'work-shown', key: pk, skills: skills, help: sh.help });
+    if (stepIds.length && !hold) ev.used = stepIds;
+    var changes = progSend(ev);
+    A.usCredited = hold ? [] : stepIds;
+    if (hold) { A.usPkey = pk; usKeep(r, ev, stepIds, was ? was.prevMove : last && last.key === pk ? last.prev : null); }
+    var game = gameReady() ? gameWorkShown(skills, sh.clean, changes) : null;
+    treeNoteSet(skills[0], changes, game, sh.given ? 'given' : !sh.clean ? 'help' : null);
+    A.stripInfo = { skill: skills[0], clean: sh.clean, given: sh.given, guess: false, warm: false, answer: false };
   }
   function solveHelp(A) {
     var help = A ? A.help.slice() : [];
@@ -46138,7 +46398,7 @@ StepCheckBoot.add("app.js", (function () {
   }
   function usCfg() { var C = window.StepCheckTreeConfig && window.StepCheckTreeConfig.usedSkills; return C || {}; }
   function stripRecord(r, info) {
-    var out = { key: problemKey(), pkey: progressKey(), sig: nmSig(r), skill: info.skill, clean: info.clean, given: !!info.given, guess: info.guess, warm: !!info.warm, used: [info.skill], steps: [], nameable: false };
+    var out = { key: problemKey(), pkey: progressKey(), sig: nmSig(r), skill: info.skill, clean: info.clean, given: !!info.given, guess: info.guess, warm: !!info.warm, answer: !!info.answer, used: [info.skill], steps: [], nameable: false };
     var nm = tree.nmNamedSig && Object.prototype.hasOwnProperty.call(tree.nmNamedSig, out.sig) ? tree.nmNamedSig[out.sig] : null;
     if (nm && nm.length) out.named = nm.slice();
     if (usCfg().light === false) return out;
@@ -46207,6 +46467,11 @@ StepCheckBoot.add("app.js", (function () {
   }
   function usStepNumbers(r) { var u = null; try { u = nmUsed(r); } catch (e) { u = null; } return u && u.ok ? u.steps.map(function (st) { return st.to; }) : []; }
   function usHold(r) { var on = false; try { on = nmOffered(r); } catch (e) { on = false; } return on && !nmNamedAll(progressKey()); }
+  function usKeep(r, sev, stepIds, prevMove) {
+    var pk = progressKey();
+    (tree.usHeld || (tree.usHeld = {}))[pk] = { key: sev.key, pkey: pk, tkey: problemKey(), skills: sev.skills.slice(), used: stepIds, words: 0, named: false, P: nmRead(problemText()), steps: usStepNumbers(r),
+      help: sev.help.slice(), mixed: sev.mixed === true, firstMove: typeof sev.firstMove === 'string' ? sev.firstMove : null, prevMove: prevMove, interpret: sev.interpret || null, guess: sev.guess || null, answerOnly: sev.answerOnly === true };
+  }
   function usHeldFor(pkey) { return tree.usHeld && Object.prototype.hasOwnProperty.call(tree.usHeld, pkey) ? tree.usHeld[pkey] : null; }
   function usLeave(pkey) {
     var H = usHeldFor(pkey);
@@ -46229,9 +46494,10 @@ StepCheckBoot.add("app.js", (function () {
     var ev = { type: 'used', key: H.key, skills: H.skills, used: H.used, help: H.help, mixed: H.mixed, firstMove: H.firstMove, prevMove: H.prevMove };
     if (H.interpret) ev.interpret = H.interpret;
     if (H.guess) ev.guess = H.guess;
+    if (H.answerOnly) ev.answerOnly = true;
     var changes, fin = celeCollect(function () {
       changes = progSend(ev);
-      if (H.words) changes = changes.concat(progSend({ type: 'explained', skills: [], used: H.used, words: H.words }));
+      if (H.words || H.named) changes = changes.concat(progSend({ type: 'explained', skills: [], used: H.used, words: H.words, named: H.named }));
     });
     if (!leaving) celebrateSkills(fin);
     var g = gameReady() ? gameExplainedDone(changes) : null;
@@ -46266,9 +46532,10 @@ StepCheckBoot.add("app.js", (function () {
     if (Sp.warm) return t('strip-warm', { skill: name });
     if (!Sp.clean) return Sp.given ? t('strip-progress', { skill: name, n: Math.min(v.clean, v.need), need: v.need }) : t('strip-help', { skill: name });
     if (Sp.guess) return t('strip-guess', { skill: name });
+    if (Sp.answer && v.status !== 'done' && v.status !== 'refresh' && v.status !== 'soon') return t('strip-answer', { skill: name });
     if (v.status === 'done') return t('strip-done', { skill: name });
     if (v.status === 'soon') return t('strip-soon', { skill: name });
-    return t('strip-progress', { skill: name, n: Math.min(v.clean, v.need), need: v.need });
+    return t(v.row ? 'strip-row' : 'strip-progress', { skill: name, n: Math.min(v.clean, v.need), need: v.need });
   }
   var SVG_NS = 'http://www.w3.org/2000/svg';
   function svgNode(name, attrs) { var e = document.createElementNS(SVG_NS, name); Object.keys(attrs).forEach(function (k) { if (k === 'text') e.textContent = attrs[k]; else e.setAttribute(k, String(attrs[k])); }); return e; }
@@ -46367,12 +46634,17 @@ StepCheckBoot.add("app.js", (function () {
     if (col.firstChild) row.appendChild(col);
     if (row.firstChild) el.appendChild(row);
   }
-  var MORE = { key: null, open: false, need: false, asked: false };
+  var MORE = { key: null, open: false, need: false, asked: null };
+  function wordsCount() { return !!(PG && PG.config && PG.config.done.explanation.written === true); }
+  function explainWay(r) {
+    if (wordsCount()) return explainHere(r) ? 'words' : null;
+    return bandOn() && nmOffered(r) && !nmNamedAll(progressKey()) ? 'name' : null;
+  }
   function solvedNow() { var r = state.result; return !!r && !!r.ok && r.state === 'complete' && !state.stale; }
   function moreLong(r) { return nmLineIdx(r).length >= (((NXC || {}).more || {}).minLines || 1); }
   function explainLeft() {
     var N = state.treeNote, v = N && N.view;
-    if (!progReady() || !N || N.key !== problemKey() || !v || v.status === 'soon' || v.status === 'done' || v.status === 'refresh' || N.done.indexOf(N.skill) >= 0) return false;
+    if (!progReady() || !N || N.key !== problemKey() || !v || v.status === 'soon' || (v.status === 'locked' && !v.unlocked) || v.status === 'done' || v.status === 'refresh' || N.done.indexOf(N.skill) >= 0) return false;
     var left = TE && TE.leftToDo ? TE.leftToDo(v) : ['explain'];
     return v.clean >= v.need && !!v.needExplanation && !v.explained && left.length === 1 && left[0] === 'explain';
   }
@@ -46382,17 +46654,15 @@ StepCheckBoot.add("app.js", (function () {
     if (!box || !body) return null;
     body.setAttribute('aria-live', feedbackLiveValue());
     clear(body);
-    var on = bandOn() && solvedNow(), need = on && explainHere(r) && explainLeft(), key = problemKey(), fresh = MORE.key !== key;
-    if (fresh || !on) { MORE.key = on ? key : null; MORE.open = MORE.need = MORE.asked = false; }
-    if (need) MORE.asked = true;
+    var on = bandOn() && solvedNow(), way = on && explainLeft() ? explainWay(r) : null, need = !!way, key = problemKey(), fresh = MORE.key !== key;
+    if (fresh || !on) { MORE.key = on ? key : null; MORE.open = MORE.need = false; MORE.asked = null; }
+    if (need) MORE.asked = way;
     line.hidden = !need;
     line.textContent = need ? t('more-need') : '';
     if (on) {
-      if (MORE.asked) renderExplain(body, r);
-      if (moreLong(r)) {
-        nmOfferBox(body, r);
-        if (!MORE.asked && explainHere(r)) renderExplain(body, r);
-      }
+      if (MORE.asked === 'words') renderExplain(body, r);
+      if (moreLong(r) || MORE.asked === 'name') nmOfferBox(body, r, need);
+      if (moreLong(r) && MORE.asked !== 'words' && explainHere(r)) renderExplain(body, r);
     }
     var show = on && (!!body.firstChild || !!$('tree-strip').firstChild);
     if (!show) { box.hidden = true; if (!on) box.open = false; return body; }
@@ -46407,18 +46677,23 @@ StepCheckBoot.add("app.js", (function () {
     return body;
   }
   function progressExplained(text) {
-    var words = String(text || '').trim().split(/\s+/).filter(Boolean).length, skills = attemptSkills();
+    return explainedSend({ words: String(text || '').trim().split(/\s+/).filter(Boolean).length });
+  }
+  function explainedSend(how) {
+    var skills = attemptSkills();
     if (!skills.length) return false;
-    var A = state.attempt, ev = { type: 'explained', skills: skills, words: words, warmOnly: warmUpNow() }, H = usHeldFor(progressKey());
-    if (H) H.words = Math.max(H.words, words);
+    var A = state.attempt, ev = { type: 'explained', skills: skills, warmOnly: warmUpNow() }, H = usHeldFor(progressKey());
+    if (how.named) ev.named = true; else ev.words = how.words || 0;
+    if (H) { if (how.named) H.named = true; else H.words = Math.max(H.words, ev.words); }
     else if (A && A.key === problemKey() && A.usCredited && A.usCredited.length) ev.used = A.usCredited.slice();
-    var changes, fin = celeCollect(function () { changes = progSend(ev); });
-    var g2 = gameReady() ? gameExplainedDone(changes) : null;
-    var moment = celebrateSkills(fin);
-    if (state.treeNote && state.treeNote.key === problemKey()) {
-      state.treeNote.view = PG.view(tree.cat, tree.prog, state.treeNote.skill, today());
-      changes.forEach(function (c) { if (c.now === 'done') state.treeNote.done.push(c.id); else if (c.was === 'locked') state.treeNote.opened.push(c.id); });
-      if (g2 && state.treeNote.game) { state.treeNote.game.xp += g2.xp; state.treeNote.game.abilities = state.treeNote.game.abilities.concat(g2.abilities); state.treeNote.game.parts = (state.treeNote.game.parts || []).concat(g2.parts || []); }
+    return noteMore(function () { return progSend(ev); });
+  }
+  function noteMore(send) {
+    var changes, fin = celeCollect(function () { changes = send(); }), g2 = gameReady() ? gameExplainedDone(changes) : null, moment = celebrateSkills(fin), N = state.treeNote;
+    if (N && N.key === problemKey()) {
+      N.view = PG.view(tree.cat, tree.prog, N.skill, today());
+      changes.forEach(function (c) { var list = c.now === 'done' ? N.done : c.was === 'locked' ? N.opened : null; if (list && list.indexOf(c.id) < 0) list.push(c.id); });
+      if (g2 && N.game) { N.game.xp += g2.xp; N.game.abilities = N.game.abilities.concat(g2.abilities); N.game.parts = (N.game.parts || []).concat(g2.parts || []); }
     }
     return moment;
   }
@@ -46499,8 +46774,9 @@ StepCheckBoot.add("app.js", (function () {
     if (Gn) {
       if (Gn.pre) rows.push({ k: 'check', xp: Gn.pre });
       (Gn.parts || []).forEach(function (pt) { rows.push({ k: pt.k === 'solve' ? 'solve-' + (Gn.why || 'alone') : pt.k, xp: pt.xp }); if (pt.k === 'skill') skillXp += pt.xp; });
+      if (Gn.named) rows.push({ k: 'named', xp: Gn.named });
     }
-    var sum = rows.reduce(function (a, x) { return a + x.xp; }, 0), adds = !!Gn && rows.length > 0 && sum === Gn.xp + (Gn.pre || 0);
+    var sum = rows.reduce(function (a, x) { return a + x.xp; }, 0), adds = !!Gn && rows.length > 0 && sum === Gn.xp + (Gn.pre || 0) + (Gn.named || 0);
     var head = h('div', { class: 'skill-block__head' }, h('span', { class: 'skill-block__stamp', 'aria-hidden': 'true', text: t('stamp-done') }), title,
       adds && skillXp ? h('span', { class: 'xp-chip xp-chip--head', id: 'skill-xp', 'data-xp': String(skillXp), text: '+' + skillXp + ' XP' }) : null);
     sec.appendChild(head);
@@ -46537,7 +46813,7 @@ StepCheckBoot.add("app.js", (function () {
     }
     if (!v || v.status === 'soon') {  }
     else if (N.done.indexOf(N.skill) < 0 && v.status !== 'done' && v.status !== 'refresh') {
-      var explain = explainLeft() && !(state.result && state.result.ok && explainHere(state.result));
+      var explain = wordsCount() && explainLeft() && !(state.result && state.result.ok && explainHere(state.result));
       if (!card) lines.push(t('tree-fb-progress', { skill: skillName(N.skill), n: Math.min(v.clean, v.need), need: v.need }) + (explain ? ' ' + t('tree-fb-explain', { skill: skillName(N.skill) }) : ''));
       else if (explain) lines.push(t('tree-fb-explain', { skill: skillName(N.skill) }));
     }
@@ -46568,14 +46844,24 @@ StepCheckBoot.add("app.js", (function () {
       .sort(function (a, b) { return a.warm - b.warm || a.level - b.level || a.i - b.i; }).map(function (x) { return x.pid; });
   }
   function skillProblem(id, opts) {
-    var v = PG.view(tree.cat, tree.prog, id, today()), r = tree.prog.skills[id] || {}, solved = r.clean || [], skip = (opts && opts.skip) || {};
-    var cands = gradedProblems(v.problems).filter(function (pid) { return solved.indexOf(pid) < 0 && !state.session.finished[pid] && practice(pid) && !reviewShown(pid) && !skip[pid]; });
+    var v = PG.view(tree.cat, tree.prog, id, today()), r = tree.prog.skills[id] || {}, solved = r.clean || [], skip = (opts && opts.skip) || {}, G = rowOf(id);
+    var fresh = gradedProblems(v.problems).filter(function (pid) { return solved.indexOf(pid) < 0 && practice(pid) && !reviewShown(pid) && !(G && G.tried.indexOf(pid) >= 0); });
+    var cands = fresh.filter(function (pid) { return !state.session.finished[pid] && !skip[pid]; });
+    if (!cands.length && G) cands = G.back.concat(fresh).filter(function (pid) { var p = practice(pid); return !!p && !p.warmOnly && !(opts && opts.skip && pid === state.problemId); });
+    cands = workedFirst(v, cands);
     var plain = (opts && opts.plain) || !(solved.length || (r.helped || []).length);
     return (plain && cands.filter(function (pid) { return !practice(pid).story; })[0]) || cands[0] || null;
+  }
+  function workedFirst(v, list) {
+    var left = (v.needWorked || 0) - (v.worked || 0);
+    if (left <= 0 || v.clean < v.need - left) return list;
+    var own = list.filter(function (pid) { return guessKinds().indexOf((practice(pid) || {}).kind) < 0; });
+    return own.length ? own : list;
   }
   function practiceSkill(id, opts) {
     if (!skillOpenNow(id)) { selectSkill(id); return; }
     var v = PG.view(tree.cat, tree.prog, id, today()), next = skillProblem(id, opts);
+    if (!next && rowOf(id)) { selectSkill(id); return; }
     showView('practice');
     if (next) {
       selectTopic(practice(next).topic);
@@ -47874,7 +48160,8 @@ StepCheckBoot.add("app.js", (function () {
   function gameWeights() { return tree.weights || (tree.weights = GM.weights(MAP)); }
   function unitOf(id) { var n = treeIndex()[id]; return n ? n.unit : null; }
   function gameXp(kind) { if (gameReady()) { tree.meta = GM.xp(tree.meta, kind); codeSync(); } }
-  function gamePathAll() { return GM.path(tree.cat.ids, gameWeights(), function (id) { return PG.status(tree.cat, tree.prog, id, today()); }, isStuckId, qcMode() === 'quick' && QK ? qcShownIds() : []); }
+  function gamePathAll() { return GM.path(tree.cat.ids, gameWeights(), function (id) { return PG.status(tree.cat, tree.prog, id, today()); }, notNow, qcMode() === 'quick' && QK ? qcShownIds().filter(function (id) { return !rowWaits(id); }) : []); }
+  function notNow(id) { return isStuckId(id) || rowWaits(id); }
   function gamePace() { return GM.pace(gamePathAll(), { unit: paceUnit(), cat: tree.cat, statusOf: nodeStatus }); }
   function gamePath() { return paceUnit() && GM.pace ? gamePace().ids : gamePathAll(); }
   function paceStart(list) {
@@ -47918,7 +48205,7 @@ StepCheckBoot.add("app.js", (function () {
   }
   function gameQuest() {
     if (!tree.quest || tree.quest.day !== today()) tree.quest = GM.quest(today(), gamePath(), leastFresh());
-    if (!tree.quest.done && tree.quest.skill && isStuckId(tree.quest.skill)) {
+    if (!tree.quest.done && tree.quest.skill && notNow(tree.quest.skill)) {
       var was = tree.quest, Qn = GM.quest(today(), gamePath(), was.refresh);
       Qn.refreshed = was.refreshed; tree.quest = Qn;
     }
@@ -47935,13 +48222,33 @@ StepCheckBoot.add("app.js", (function () {
     GM.abilitiesFor(isDoneId).forEach(function (a) { if (have.indexOf(a) < 0) { have.push(a); fresh.push(a); } });
     return fresh;
   }
+  function gameEarn(note) {
+    return function (k, xpKind) { var b0 = tree.meta.xp; gameXp(xpKind); if (tree.meta.xp !== b0) note.parts.push({ k: k, xp: tree.meta.xp - b0 }); };
+  }
+  function gameQuestSolve(skills, clean, note, earn) {
+    var Q = gameQuest();
+    if (!Q.done && clean) {
+      if (Q.skill && skills.indexOf(Q.skill) >= 0) Q.solved = Math.min(Q.need, Q.solved + 1);
+      if (Q.refresh && skills.indexOf(Q.refresh) >= 0) Q.refreshed = true;
+      if ((!Q.skill || Q.solved >= Q.need) && (!Q.refresh || Q.refreshed)) { Q.done = true; note.quest = true; earn('quest', 'quest'); tree.meta.quests = (tree.meta.quests || 0) + 1; }
+    }
+    if (note.quest) { var sv = ssView(); note.questSession = !!sv && sv.phase === 'running' && sv.step !== 'exit' && sv.step !== 'done'; }
+  }
+  function gameWorkShown(skills, clean, changes) {
+    var before = tree.meta.xp, note = { xp: 0, abilities: [], quest: false, launch: null, bossRetry: null, streak: null, why: null, solveXp: 0, pre: 0, parts: [] }, earn = gameEarn(note);
+    changes.forEach(function (c) { if (c.now === 'done' && c.was !== 'done' && c.was !== 'refresh') earn('skill', 'skillDone'); });
+    note.abilities = gameAbilities();
+    gameQuestSolve(skills, clean, note, earn);
+    note.xp = tree.meta.xp - before;
+    return note.xp || note.abilities.length || note.quest ? note : null;
+  }
   function gameSolved(skills, clean, changes) {
     var kind = clean ? 'solvedAlone' : 'solvedWithHelp';
     var before = tree.meta.xp, note = { xp: 0, abilities: [], quest: false, launch: null, bossRetry: null, streak: null, why: clean ? 'alone' : 'help', solveXp: GM.config.xp[kind] || 0 };
     var A0 = state.attempt && state.attempt.key === problemKey() ? state.attempt : null;
     note.pre = A0 ? (A0.xpTry || 0) : 0;
     note.parts = [];
-    var earn = function (k, xpKind) { var b0 = tree.meta.xp; gameXp(xpKind); if (tree.meta.xp !== b0) note.parts.push({ k: k, xp: tree.meta.xp - b0 }); };
+    var earn = gameEarn(note);
     earn('solve', kind);
     tree.meta.solved = (tree.meta.solved || 0) + 1;
     if (!clean) tree.meta.helped = (tree.meta.helped || 0) + 1;
@@ -47951,13 +48258,7 @@ StepCheckBoot.add("app.js", (function () {
     tree.meta = m;
     changes.forEach(function (c) { if (c.now === 'done' && c.was !== 'done' && c.was !== 'refresh') earn('skill', 'skillDone'); });
     note.abilities = gameAbilities();
-    var Q = gameQuest();
-    if (!Q.done && clean) {
-      if (Q.skill && skills.indexOf(Q.skill) >= 0) Q.solved = Math.min(Q.need, Q.solved + 1);
-      if (Q.refresh && skills.indexOf(Q.refresh) >= 0) Q.refreshed = true;
-      if ((!Q.skill || Q.solved >= Q.need) && (!Q.refresh || Q.refreshed)) { Q.done = true; note.quest = true; earn('quest', 'quest'); tree.meta.quests = (tree.meta.quests || 0) + 1; }
-    }
-    if (note.quest) { var sv = ssView(); note.questSession = !!sv && sv.phase === 'running' && sv.step !== 'exit' && sv.step !== 'done'; }
+    gameQuestSolve(skills, clean, note, earn);
     if (state.topic === 'custom' && state.boss && S.normalize(problemText(), { keepVerb: true }) === S.normalize(state.boss.problem, { keepVerb: true })) {
       if (clean && tree.meta.abilities.indexOf('launch-' + state.boss.branch) < 0) {
         tree.meta.abilities.push('launch-' + state.boss.branch); earn('launch', 'launch'); note.launch = state.boss.branch; tree.justLaunched = true;
@@ -48104,7 +48405,7 @@ StepCheckBoot.add("app.js", (function () {
   function youNow() {
     var out = { id: null, from: null, open: false, sure: false }, T0 = window.StepCheckSession, run = SSN.st && SSN.st.plan ? SSN.st.plan.target : null;
     if (!progReady()) return out;
-    var path = gameReady() ? gamePath() : [], o = run || !T0 ? null : { startHere: paceStart(qcStartHere()), worked: paceStart(youWorked()), path: path, statusOf: nodeStatus };
+    var path = gameReady() ? gamePath() : [], o = run || !T0 ? null : { startHere: paceStart(qcStartHere().filter(function (s) { return !rowWaits(s.id); })), worked: paceStart(youWorked()), path: path, statusOf: nodeStatus };
     var got = run || (o && T0.target(o)) || null;
     out.id = got || path[0] || null;
     out.from = run ? 'session' : (got && T0.targetSource(o)) || (out.id ? 'path' : null);
@@ -48115,7 +48416,7 @@ StepCheckBoot.add("app.js", (function () {
     return out;
   }
   function youHere() { return youNow().id; }
-  function youWorked() { return (tree.worked || []).filter(function (id) { return !isStuckId(id); }); }
+  function youWorked() { return (tree.worked || []).filter(function (id) { return !notNow(id); }); }
   function youWorkedOn(id) { if (id) tree.worked = [id].concat((tree.worked || []).filter(function (x) { return x !== id; })); }
   function qcFoundCount() { var F = tree.qcFound; return (F ? F.right.length + F.credited.length + F.canThen.length + F.newTo.length : 0) + (tree.diagLast ? 1 : 0); }
   function nextNow(id) {
@@ -49959,6 +50260,8 @@ StepCheckBoot.add("app.js", (function () {
   function ssGather(target, full) {
     var qs = full ? ssReviewQs() : [], asked = {};
     qs.forEach(function (q) { asked[q.id] = true; if (q.alt) asked[q.alt.id] = true; });
+    var G = rowOf(target);
+    if (G) G.tried.forEach(function (id) { asked[id] = true; });
     SSN.rvQs = full ? qs : SSN.rvQs;
     return SS.gather({ target: target, cat: tree.cat, problems: D.problems.filter(function (p) { return !reviewShown(p.id) && !asked[p.id]; }), statusOf: nodeStatus,
       solved: ssSolvedKeys(), seen: ssSeenKeys(), guessable: DG && DG.guessable ? function (text) { return DG.guessable(text); } : null, check: full ? S.check : null,
@@ -50278,7 +50581,7 @@ StepCheckBoot.add("app.js", (function () {
     if (!v || !v.need) return null;
     var n = Math.min(v.clean, v.need), p = h('p', { class: 'pips ' + (cls || ''), 'data-n': String(n), 'data-need': String(v.need) }), i;
     for (i = 0; i < v.need; i++) p.appendChild(h('span', { class: 'pips__pip' + (i < n ? ' is-on' : ''), 'aria-hidden': 'true' }));
-    p.appendChild(h('span', { class: 'pips__words', text: t('tx-own', { n: n, need: v.need }) }));
+    p.appendChild(h('span', { class: 'pips__words', text: t(v.row ? 'tx-own-row' : 'tx-own', { n: n, need: v.need }) }));
     return p;
   }
   function hereSkill() {
@@ -50879,9 +51182,16 @@ StepCheckBoot.add("app.js", (function () {
     }
     W.wrong = true;
     if (W.tried.indexOf(W.picked) < 0) W.tried.push(W.picked);
+    reasonMissed();
     W.picked = null;
     W.status = t('cl-why-not');
     renderFeedback();
+  }
+  function reasonMissed() {
+    var A = state.attempt, skills = attemptSkills(), G = PG && PG.config && PG.config.guess;
+    if (!G || G.reason !== true || !guessFirstRight() || !recReady() || !A || A.key !== problemKey() || A.sample || !skills.length) return;
+    state.guessFirst[problemKey()] = 'missed';
+    progSend({ type: 'missed', key: progressKey(), skills: skills, back: guessAsked(), warmOnly: warmUpNow() });
   }
   function clWhyBox(body, r) {
     if (!r || r.problem.kind !== 'classify' || !r.reasons || !r.reasons.length) return;
@@ -50952,12 +51262,23 @@ StepCheckBoot.add("app.js", (function () {
     return kinds.indexOf(r.problem.guessAs || '') >= 0 || kinds.indexOf(r.problem.kind || '') >= 0;
   }
   function guessNoteCheck(r, opts) {
-    if (!guessIs(r) || (opts && opts.byModel) || inSampleOnSheet()) return;
-    var k = problemKey();
-    if (Object.prototype.hasOwnProperty.call(state.guessFirst, k)) return;
-    if (r.firstWrong >= 0) state.guessFirst[k] = 'missed';
-    else if (r.state === 'complete') state.guessFirst[k] = 'right';
+    if (!guessIs(r) || (opts && opts.byModel) || inSampleOnSheet() || (r.firstWrong < 0 && r.state !== 'complete')) return;
+    var k = problemKey(), A = state.attempt, had = Object.prototype.hasOwnProperty.call(state.guessFirst, k);
+    var again = had && guessMissed() && !!A && A.key === k && !A.guessPick && rowBackNow();
+    if (A && A.key === k) A.guessPick = true;
+    if (had && !again) return;
+    if (again) state.guessBack[k] = true;
+    state.guessFirst[k] = r.firstWrong >= 0 ? 'missed' : 'right';
   }
+  function guessAsked() { return state.guessBack[problemKey()] === true; }
+  function rowOf(id) {
+    if (!id || !recReady() || typeof PG.guessable !== 'function') return null;
+    var G = PG.guessable(tree.cat, tree.prog, id, { seen: typeof RVS !== 'undefined' ? RVS.shown : {} }), st = G && !G.met ? PG.status(tree.cat, tree.prog, id, today()) : 'done';
+    return st === 'done' || st === 'refresh' ? null : G;
+  }
+  function rowWaits(id) { var G = rowOf(id); return !!G && !G.left && !G.back.length; }
+  function rowWaitWords(id) { var G = rowOf(id); return !G || G.left || G.back.length ? '' : G.over ? t('row-over') : t(G.wait === 1 ? 'row-wait-1' : 'row-wait', { n: G.wait }); }
+  function rowBackNow() { var k = progressKey(); return bankTopic() && attemptSkills().some(function (id) { var G = rowOf(id); return !!G && G.back.indexOf(k) >= 0; }); }
   function guessMissed() { return state.guessFirst[problemKey()] === 'missed'; }
   function guessFirstRight() { return state.guessFirst[problemKey()] === 'right'; }
 
@@ -51574,7 +51895,7 @@ StepCheckBoot.add("app.js", (function () {
     var d = tree.nmDone && Object.prototype.hasOwnProperty.call(tree.nmDone, sig) ? tree.nmDone[sig] : null;
     return d && d.out ? d : null;
   }
-  function nmOfferBox(body, r) {
+  function nmOfferBox(body, r, need) {
     if (!nmOffered(r)) return;
     var sig = nmSig(r), mine = NM && NM.sig === sig ? NM : nmDoneFor(sig);
     var box = h('div', { class: 'nm-offer', id: 'nm-offer' }, h('span', { class: 'nm-offer__icon', 'aria-hidden': 'true' }, icon('tree')));
@@ -51582,7 +51903,7 @@ StepCheckBoot.add("app.js", (function () {
     col.appendChild(h('h3', { class: 'nm-offer__title', text: t('nm-open-title') }));
     if (mine && mine.out) col.appendChild(h('p', { class: 'nm-offer__counts', text: t('nm-counts', mine.out.counts) }));
     else if (nmNamedAll(progressKey())) col.appendChild(h('p', { class: 'nm-offer__again', text: t('nm-open-again') }));
-    else col.appendChild(h('p', { text: t('nm-open-note') }));
+    else col.appendChild(h('p', { class: need ? 'nm-offer__need' : null, text: t(need ? 'nm-open-need' : 'nm-open-note') }));
     col.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'nm-open', 'data-fk': 'nm-open', onclick: nmOpen },
       mine && mine.out ? t('nm-see-btn') : mine && (mine.picks.some(function (p) { return p.length; }) || mine.unsure.some(Boolean)) ? t('nm-resume-btn') : t('nm-open-btn')));
     box.appendChild(col);
@@ -51734,8 +52055,9 @@ StepCheckBoot.add("app.js", (function () {
     if (bar) { clear(bar); bar.hidden = true; }
     showView('practice');
     renderFeedback();
-    var b = $('nm-open'), mf = $('more-fold');
+    var b = $('nm-open'), mf = $('more-fold'), fin = $('skill-block-title');
     if (b && mf) mf.open = MORE.open = true;
+    if (fin && NM && NM.out && NM.out.done.length && !NM.out.seen) { NM.out.seen = true; fin.tabIndex = -1; fin.focus({ preventScroll: true }); if ($('save-line')) saveLineIntoView(true); else fin.scrollIntoView({ block: 'center' }); return; }
     if (b) { b.focus(); b.scrollIntoView({ block: 'center' }); }
   }
   function nmCombined(fromText, toText) {
@@ -51767,7 +52089,8 @@ StepCheckBoot.add("app.js", (function () {
     if (!NM || NM.phase === 'done') return;
     if (nmEndIfStale()) { renderNameBar(); return; }
     if (nmShownFor(NM.pkey)) { NM.active = false; nmStopPicking(); renderNameBar(); return; }
-    var by = nmMapBy(), out = { steps: [], whole: null, xp: 0, counts: { m: 0, c: 0, d: 0, u: 0 }, lit: [], again: false }, evs = [];
+    var by = nmMapBy(), out = { steps: [], whole: null, xp: 0, counts: { m: 0, c: 0, d: 0, u: 0 }, lit: [], again: false, done: [], step: null }, evs = [];
+    var first = !nmNamedAll(NM.pkey), wasDone = tree.cat.ids.filter(isDoneId), main = attemptSkills()[0], v0 = PG.view(tree.cat, tree.prog, main, today());
     var stepBest = {};
     var RANK = { match: 3, close: 2, different: 1 };
     var note = function (id, res) { if (!stepBest[id] || RANK[res] > RANK[stepBest[id]]) stepBest[id] = res; };
@@ -51805,16 +52128,24 @@ StepCheckBoot.add("app.js", (function () {
       if (!gk[NM.pkey + '|' + (ev.step == null ? 'all' : ev.step)]) xpList.push({ result: ev.result, from: ev.from || null });
     });
     out.again = NM.steps.some(function (st) { return gk[NM.pkey + '|' + st.to]; }) || !!gk[NM.pkey + '|all'];
-    var changes = [];
-    evs.forEach(function (ev) { if (!ev.dup) { var e2 = {}; for (var f in ev) if (f !== 'dup' && f !== 'from') e2[f] = ev[f]; changes = changes.concat(progSend(e2)); } });
     if (gameReady()) {
       var given = (tree.nmXp || (tree.nmXp = {}))[NM.pkey] || 0, res = GM.namedXp(tree.meta, xpList, given);
       tree.meta = res.meta; tree.nmXp[NM.pkey] = given + res.xp; out.xp = res.xp;
-      if (changes.length) gameExplainedDone(changes);
+      if (out.xp && state.treeNote && state.treeNote.key === NM.key && state.treeNote.game) state.treeNote.game.named = (state.treeNote.game.named || 0) + out.xp;
     }
+    noteMore(function () {
+      var changes = [];
+      evs.forEach(function (ev) { if (!ev.dup) { var e2 = {}; for (var f in ev) if (f !== 'dup' && f !== 'from') e2[f] = ev[f]; changes = changes.concat(progSend(e2)); } });
+      return changes;
+    });
+    if (first && nmExplains(evs, whole)) explainedSend({ named: true });
     NM.steps.forEach(function (st) { gk[NM.pkey + '|' + st.to] = true; });
     gk[NM.pkey + '|all'] = true;
     usRelease(NM.pkey, false);
+    out.done = tree.cat.ids.filter(function (id) { return isDoneId(id) && wasDone.indexOf(id) < 0; });
+    var v1 = PG.view(tree.cat, tree.prog, main, today());
+    if (first && v1 && v1.needExplanation && out.done.indexOf(main) < 0 && !isDoneId(main) && !v0.explained) out.step = v1.explained ? 'done' : v1.clean >= v1.need ? 'next' : null;
+    out.main = main;
     NM.out = out; NM.phase = 'done'; NM.status = '';
     nmStopPicking();
     (tree.nmNamedSig || (tree.nmNamedSig = {}))[NM.sig] = out.lit.slice();
@@ -51825,6 +52156,12 @@ StepCheckBoot.add("app.js", (function () {
     renderFeedback();
     renderSession();
     nmFocus('nm-results-title');
+  }
+  function nmExplains(evs, whole) {
+    if (!PG.config.identifyCountsAsExplained) return false;
+    if (evs.some(function (ev) { return ev.scope === 'step' && ev.result === 'match'; })) return true;
+    if (NM.steps.some(function (st) { return st.sure && st.skills.length; })) return false;
+    return nmWholeList().length <= (NMC().maxPicks || 1) && whole.results.some(function (r) { return r.result === 'match'; });
   }
   var NM_ICON = { match: 'check', close: 'approx', different: 'apart', extra: 'plus', missed: 'pending', notsure: 'question' };
   function nmIcon(kind, cls) { return iconAs(NM_ICON[kind] || 'dot', cls); }
@@ -51939,6 +52276,8 @@ StepCheckBoot.add("app.js", (function () {
       h('span', { class: 'nm-count nm-count--different' }, nmIcon('different', 'nm-count__icon'), ' ', t('nm-tag-different') + ' ' + c.d),
       h('span', { class: 'nm-count nm-count--notsure' }, nmIcon('notsure', 'nm-count__icon'), ' ', t('nm-tag-notsure') + ' ' + c.u)));
     bar.appendChild(h('p', { class: 'field-note nm-counts-note', id: 'nm-counts-note', text: t('nm-counts-note') }));
+    O.done.forEach(function (id) { bar.appendChild(h('p', { class: 'nm-finished', 'data-skill': id }, nmIcon('match', 'nm-count__icon'), ' ', t('tree-fb-done', { skill: skillName(id) }))); });
+    if (O.step) bar.appendChild(h('p', { class: 'nm-step-note', id: 'nm-step-note', 'data-step': O.step, text: t(O.step === 'done' ? 'nm-step-done' : 'nm-step-next', { skill: skillName(O.main) }) }));
     if (O.xp > 0) bar.appendChild(h('p', { class: 'nm-xp', id: 'nm-xp' }, iconAs('star', 'nm-xp__icon'), ' ', t('nm-xp', { n: O.xp })));
     else if (O.again) bar.appendChild(h('p', { class: 'field-note nm-again-note', id: 'nm-again-note', text: t('nm-again-note') }));
     bar.appendChild(h('p', { class: 'field-note', text: t('nm-free') }));
@@ -52199,7 +52538,7 @@ StepCheckBoot.add("app.js", (function () {
           P.xp = g ? g.xp : 0;
         }
       } else {
-        progSend({ type: 'flagged', key: item.id, skills: skills });
+        progSend({ type: 'flagged', key: item.id, skills: skills, guess: res.firstTry === true || v.tries === 0 });
         var home = res.mistake ? D.skillOfMistake(res.mistake) : null;
         if (home) progSend({ type: 'stumble', id: home, flagged: skills.indexOf(home) >= 0 });
       }
@@ -52851,12 +53190,16 @@ StepCheckBoot.add("app.js", (function () {
             h('span', null, words, ok ? h('span', { class: 'sr-only', text: ' (' + t('tree-do-met') + ')' }) : null)));
         };
         var own = { n: Math.min(v.clean, v.need), need: v.need };
-        item('own', v.clean >= v.need, t(v.interpret ? 'tree-in-count' : 'tree-do-own', own));
+        item('own', v.clean >= v.need, t(v.interpret ? 'tree-in-count' : v.row ? 'tree-row-count' : 'tree-do-own', own));
+        if (v.needWorked) item('worked', v.worked >= v.needWorked, t('tree-do-worked'));
         if (v.needVaried) item('varied', (v.varied || 0) >= v.needVaried, t(v.needVaried === 1 ? 'tree-do-varied' : 'tree-do-varied-n', { n: v.needVaried }));
         if (v.needSpaced) item('spaced', (v.spaced || 0) >= v.needSpaced, t(v.needSpaced === 1 ? 'tree-do-spaced' : 'tree-do-spaced-n', { n: v.needSpaced }));
-        if (v.needExplanation) item('explain', !!v.explained, t('tree-do-explain'));
+        if (v.needExplanation) item('explain', !!v.explained, t(wordsCount() ? 'tree-do-explain' : 'tree-do-name'));
         stBox.appendChild(todoList);
-        if (v.interpret) stBox.appendChild(h('p', { class: 'tree-status__note', text: t('tree-in-rule') }));
+        if (v.interpret || v.row) stBox.appendChild(h('p', { class: 'tree-status__note', 'data-rule': v.row ? 'row' : 'first', text: v.interpret ? t(v.row ? 'tree-in-rule-row' : 'tree-in-rule', { need: v.need, window: v.window }) : t(v.needExplanation ? 'tree-row-rule' : 'tree-row-rule-why') }));
+        if (v.answerOnly > 0 && aoPractice() && v.clean < v.need) stBox.appendChild(h('p', { class: 'tree-status__note', 'data-rule': 'answer', text: t('tree-do-answer') }));
+        var rowWords = rowWaitWords(n.id);
+        if (rowWords) stBox.appendChild(h('p', { class: 'tree-status__note', id: 'tree-row-wait', text: rowWords }));
         if (v.status === 'working') stBox.appendChild(h('p', { class: 'tree-status__kind', text: t('tree-note-working') }));
         var mixedHere = !!(WMC && (WMC.mixedSkills || []).indexOf(n.id) >= 0);
         if (!v.interpret && v.clean < v.need && ((v.needVaried || 0) > 0 || (v.needSpaced || 0) > 0)) stBox.appendChild(h('details', { class: 'tree-key' }, h('summary', { class: 'tree-key__sum', text: t('tree-key-sum') }),
@@ -52869,7 +53212,7 @@ StepCheckBoot.add("app.js", (function () {
       if (unlockReady() && ((v.status === 'locked' && !v.unlocked && unlockOffered(n.id)) || (tree.unlock && tree.unlock.id === n.id && tree.unlock.finished))) stBox.appendChild(renderUnlockCheck(n, v, !!head));
       var unlPassed = !!(tree.unlock && tree.unlock.id === n.id && tree.unlock.finished && tree.unlock.result && tree.unlock.result.passed);
       var mainBtn = null;
-      if (!unlPassed && (v.status === 'open' || v.status === 'working' || v.status === 'refresh' || v.unlocked && v.status === 'locked')) {
+      if (!unlPassed && !rowWaits(n.id) && (v.status === 'open' || v.status === 'working' || v.status === 'refresh' || v.unlocked && v.status === 'locked')) {
         mainBtn = h('button', { type: 'button', class: 'btn btn--primary tree-practice', onclick: function () { practiceSkill(n.id); } }, t('tree-practice'));
         if (!head) stBox.appendChild(mainBtn);
       } else if (head && unlockReady() && v.status === 'locked' && !v.unlocked && unlockOffered(n.id) && !(tree.unlock && tree.unlock.id === n.id)) mainBtn = unlockOfferBtn(n.id);
@@ -52935,7 +53278,9 @@ StepCheckBoot.add("app.js", (function () {
   function tutorDetails(n, v) {
     var dl = h('dl'), row = function (k, val) { dl.appendChild(h('dt', { text: k })); dl.appendChild(h('dd', { text: val })); };
     var help = Object.keys(v.help).map(function (k) { return (HELP_NAMES[k] || k) + ' × ' + v.help[k]; });
-    row(v.interpret ? 'Right on the first pick, with their words' : 'Solved with no help', v.clean + ' of ' + v.need + (v.needExplanation ? (v.explained ? ', step explained' : ', no step explained yet (after a solve, the student says in their own words why one step works)') : ''));
+    row(v.interpret ? 'Right on the first pick, with their words' : 'Solved with no help', v.clean + ' of ' + v.need + (v.needExplanation ? (v.explained ? ', step explained' : !wordsCount() ? ', no step named yet (after a solve, under “Which skills did you use?”, the student names the skill of one step on the tree)' : ', no step explained yet (after a solve, the student says in their own words why one step works)') : ''));
+    if (v.row) row('How it counts', v.need + ' right first tries in the last ' + v.window + (v.interpret ? '' : ', the word and its reason together') + ': a guess can answer these questions');
+    if (v.answerOnly) row('Answer alone, no steps shown', v.answerOnly + (aoPractice() ? ' (practice until a step is shown)' : ' (counted)'));
     row('Solved with help', String(v.helped));
     row('Help used', help.length ? help.join(', ') : 'none');
     row('Lines flagged', String(v.flagged));
@@ -54279,7 +54624,7 @@ StepCheckBoot.add("app.js", (function () {
   }
   function coreCat() {
     if (tree.cat) return tree.cat;
-    if (MAP && MAP.length && PG) tree.cat = PG.catalog(MAP, D.problems, D.typedSkillIds || []);
+    if (MAP && MAP.length && PG) tree.cat = PG.catalog(MAP, D.problems, D.typedSkillIds || [], progOpts());
     return tree.cat;
   }
   function skillOrderOf(id) { var cat = coreCat(); return cat && PG && PG.skillOrder ? PG.skillOrder(cat, id, coreById()) : []; }
@@ -54304,9 +54649,12 @@ StepCheckBoot.add("app.js", (function () {
     var W = walkList();
     if (!W) return null;
     var skip = opts && opts.keepUnfinished ? (function () { var s = {}; s[state.problemId] = true; return s; }()) : walkSkip();
-    var at = W.ids.indexOf(state.problemId), n = W.ids.length;
-    for (var k = 1; k <= n; k++) { var q = W.ids[(at + k + n) % n]; if (!skip[q]) return q; }
-    return null;
+    var at = W.ids.indexOf(state.problemId), n = W.ids.length, k, list = [], G = W.kind === 'skill' ? rowOf(W.skill) : null;
+    if (G && !(opts && opts.keepUnfinished)) G.tried.forEach(function (id) { skip[id] = true; });
+    for (k = 1; k <= n; k++) { var q = W.ids[(at + k + n) % n]; if (!skip[q]) list.push(q); }
+    if (W.kind === 'skill' && list.length && recReady()) list = workedFirst(PG.view(tree.cat, tree.prog, W.skill, today()) || {}, list);
+    if (!list.length && G) list = G.back.filter(function (id) { return id !== state.problemId && W.ids.indexOf(id) >= 0; });
+    return list[0] || null;
   }
   function openList(ids, n, opts) {
     opts = opts || {};
