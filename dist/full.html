@@ -3720,6 +3720,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 .page--app .you-quest { display: block; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
 .you-quest__sum { position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: var(--space-1); max-width: 100%; min-height: 44px; padding: calc(max(0px, (44px - 2rem) / 2) + var(--space-1)) var(--space-3) calc(max(0px, (44px - 2rem) / 2) + var(--space-1)) var(--space-2); box-sizing: border-box; list-style: none; cursor: pointer; font-size: var(--t-xs); font-weight: 700; line-height: 1.2; color: var(--go-ink); -webkit-tap-highlight-color: transparent; }
 .you-quest__sum::-webkit-details-marker { display: none; }
+@container app (max-width: 22rem) { .you-quest__sum { padding-inline-end: var(--space-2); } }
 .you-quest__sum::before { content: ''; position: absolute; z-index: -1; inset: max(0px, (44px - 2rem) / 2) 0; border: 1px solid var(--go); border-radius: var(--radius-lg); background: var(--sheet); }
 .you-quest__sum::after { content: ''; flex: none; width: .4rem; height: .4rem; margin: -.2rem .1rem 0 .15rem; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); }
 .you-quest[open] > .you-quest__sum::after { margin-top: .2rem; transform: rotate(-135deg); }

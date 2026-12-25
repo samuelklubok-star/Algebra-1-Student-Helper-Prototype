@@ -35403,6 +35403,7 @@ async function oneNameChecks(browser) {
     await page.click('#view-tab-tree'); await page.waitForSelector('#qc-start');
     const qs = await whole('#qc-start', lang === 'en' ? 'Take the quick check-up' : 'Hacer el chequeo rápido');
     if (!phone) { const go = await at(page, '#ss-start-tree'); ok(N + ': "' + (go ? go.words : '?') + '" and the check-up\'s button stand side by side in the strip', !!go && near(go.top, qs.top, 2) && qs.left > go.right, JSON.stringify([go, qs])); }
+    ok(N + ': the quest\'s chip stands on one line', await page.evaluate(() => { const h = document.querySelector('#tree-quest-sum h3'), g = document.createRange(); g.selectNodeContents(h); const tops = Array.from(g.getClientRects()).filter((r) => r.width > 1).map((r) => Math.round(r.top)); return tops.length > 0 && Math.max(...tops) - Math.min(...tops) < 12; }));
     const reg = await page.evaluate(() => (document.querySelector('#tree-explorer [data-unit="foundations"]') || {}).textContent || '');
     ok(N + ': the first region is "' + W['branch-foundations'] + '", with no grade band', reg.includes(lang === 'en' ? 'Ground work' : 'Bases') && !/6–8|grades|grados/.test(await page.evaluate(() => document.getElementById('view-tree').innerText)), reg);
     await treeOpen(page, 'lin-distribute');
@@ -35424,7 +35425,7 @@ async function oneNameChecks(browser) {
 
   // ---- a new student on a phone: "See my tree" on the done screen and "Not today" on the session's card
   for (const [lang, vp] of [['en', PHONE], ['es', PHONE], ['en', SMALL], ['es', SMALL]]) {
-    const N = 'one name, a new student (' + lang + ', ' + vp.width + ' px)', { page, ctx, errors } = await newPage(browser, { viewport: vp, touch: true, query: lang === 'es' ? '?lang=es' : '', mode: 'quick', openCheckup: true, teacher: false });
+    const N = 'one name, a new student (' + lang + ', ' + vp.width + ' px)', { page, ctx, errors } = await newPage(browser, { viewport: vp, touch: true, query: lang === 'es' ? '?lang=es' : '', mode: 'quick', openCheckup: true, calm: true, teacher: false });
     await page.waitForSelector('#qc-new');
     for (let i = 0; i < 40 && !(await page.$('#qc-done')); i++) {
       const id = await page.evaluate(() => ['qc-new', 'qc-skip', 'qc-notsure-yet', 'qc-next'].find((x) => { const e = document.getElementById(x); return e && e.checkVisibility(); }));
