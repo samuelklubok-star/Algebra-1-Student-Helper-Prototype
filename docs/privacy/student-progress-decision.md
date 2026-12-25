@@ -74,9 +74,7 @@ given, so a reader can look.
 
 - **The page stores nothing in the browser.** No code in `src/` writes to the browser's storage or sets a cookie.
   Rule 4 says so in `CLAUDE.md` (lines 26 to 31) and in `.github/copilot-instructions.md` (line 10): "Nothing
-  is stored in the browser (the teacher-view toggle neither, since K10)." Two older lines still say the teacher-view
-  switch is stored (`README.md` line 790 and `docs/for-teachers.md` line 160). They are out of date, and this step
-  does not touch them.
+  is stored in the browser (the teacher-view toggle neither, since K10)."
 - **Progress lives in the open page and is gone when the tab closes.** The **save code** carries it to the next
   visit. The student copies it at the end and types it at the start. It is 20 characters for a new student, about 25
   to 40 for most, and longer as the tree fills. It changes as the student works, so the newest one is the one to

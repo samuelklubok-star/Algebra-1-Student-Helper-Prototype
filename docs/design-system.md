@@ -1320,7 +1320,7 @@ nothing picked everyone gets the same default look (the indigo pen, the device's
 - **Closing**: Close and Escape close the panel and put focus back on the Display button; a press outside it, or Tab
   out of it, closes it and leaves focus where it went (nothing it covers can take focus behind it).
 - **Memory only.** The choices are a plain object in the page's memory (`LOOK.display` in `src/app.js`) for the visit:
-  nothing is stored or sent (the only thing stored in the browser stays the teacher-view toggle), and the card for the
+  nothing is stored or sent, and the card for the
   teacher ("Card for your teacher"), the teacher notes and the class totals never mention them. A new visit starts from the default look.
 - **Fits.** Everything is in rem, so the panel grows with the text; its pills wrap, and a long word wraps inside its pill.
   It fits at 320 px with extra large text. (A topic pill now wraps its name too, so a long Spanish name at large text no

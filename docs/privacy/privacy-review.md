@@ -399,7 +399,7 @@ the lines on screen, the order of the number cards, a session's change of pace (
 checks in a row, the lines of a problem left in the middle), the one finished step a celebration names, and whether
 each new fold ("Or pick a problem myself", "More", "Math keys", "Earlier help", "For teachers", "Missions and tools" (once "My rocket and tools"),
 "What the marks mean", "More for this problem") is open. Nothing new is stored in the browser (the teacher-view
-toggle is still the only thing kept), nothing new is sent, and the class totals have no new field. Moving the teacher
+toggle was still kept then; since K10 nothing is), nothing new is sent, and the class totals have no new field. Moving the teacher
 switches into a closed "For teachers" box folds them away; it does not lock the teacher view.
 
 **The teacher's link (December 2026, the owner's decision on the feel review's first open question).** The teacher view
@@ -794,9 +794,8 @@ before (its answers are checked in the browser by the engine; ids and true / fal
 marks skills done for the visit as before. A save code typed on the first card goes through the same code as the tree's
 save box (`saveLoadBox`, `loadCode`): read in the browser, never stored or sent, and the typed text is dropped when the
 box closes. Which problems the picker lists is worked out in the browser from the tree's record for the visit; nothing
-about it is kept. A teacher's link is read from the address as before. Nothing new is stored or sent (in the browser,
-at most the teacher-view toggle described above; sessionStorage holds nothing), and the class totals have no new
-field. The browser checks
+about it is kept. A teacher's link is read from the address as before. Nothing is stored in the browser, nothing new is
+sent, and the class totals have no new field. The browser checks
 (`E2E_ONLY=open-checkup`, `E2E_ONLY=open-only`) confirm that nothing is stored or sent.
 
 ## The Teacher app: class code sign-in (December 2026)
