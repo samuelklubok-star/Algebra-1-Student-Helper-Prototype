@@ -207,8 +207,9 @@
       <h2 class="step-title" id="tree-title"><span data-i18n="tree-title">Your skill tree</span></h2>
       <p class="tree-intro" data-i18n="tree-intro">Each region on the map is one part of Algebra 1. Open a region to work through it one skill at a time, from the top down.</p>
       <p class="tree-scroll-note" data-i18n="tree-scroll">Pick a skill to see what it needs first and what it opens up.</p>
-      <!-- the check-up: its cards and its done screen while one runs (at rest its outlined button is in the strip below) -->
-      <section class="diag" id="tree-diag" aria-label="Check-up" data-i18n-aria="diag-aria" hidden></section>
+      <!-- the check-up: its cards and its done screen while one runs (at rest its outlined button is in the strip below).
+           Its name is set by the check-up that is open, the quick one or the full one (src/app.js) -->
+      <section class="diag" id="tree-diag" aria-label="Check-up" hidden></section>
       <!-- "You are here": the one strip over the map ("Trail", step R7). The rocket with its near goal, the skill the
            student is on, XP, the streak, the rocket's parts and today's quest as chips (#tree-hud, src/app.js
            renderGame); then the tab's one filled button, "Start today's session" (#ss-tree; hidden while a check-up

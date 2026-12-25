@@ -124,6 +124,8 @@ const NO_FOLD = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "
 // asking steps off (src/steps-config.js asking.on); the asking section (E2E_ONLY=asking) passes { asking: true }, and
 // E2E_ASKING=1 runs every check with them on. Test-only, chained like NO_FOLD.
 const NO_ASKING = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckStepsConfig"); let c; Object.defineProperty(window, "StepCheckStepsConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.asking) v.asking.on = false; if (prev && prev.set) prev.set(v); else c = v; } }); })();';
+// ... and the check-up's asking steps and its step proof on again (as shipped the check-up has neither): askingChecks, langQuestionChecks
+const ASK_BACK = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckStepsConfig"); let c; Object.defineProperty(window, "StepCheckStepsConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.asking) { v.asking.where = ["checkup", "word"]; v.asking.proof.on = true; } if (prev && prev.set) prev.set(v); else c = v; } }); })();';
 // The calm sample ("Trail", step R2; src/look-config.js practice.calmSample): until the first Check or the first change to
 // a line, the sample's sheet holds back "Delete step n", "+ Add a line", "Math keys", "More" and "What's next?". The
 // checks written before it press those controls on the untouched sample, so they run with it off; the calm section
@@ -2442,11 +2444,11 @@ async function quickChecks(browser) {
     ok('quick: the strip\'s "You are here" is the first Start here skill, and "Next on your path" names another', !!firstName && hudHere === firstName && !hudNext.includes(firstName), hudHere + ' / ' + hudNext + ' / ' + firstName);
     const here = await p2.evaluate(() => { location.hash = '#map'; return true; }).then(() => p2.waitForSelector('[data-here="true"]')).then(() => p2.$eval('[data-here="true"]', (e) => e.closest('[data-unit]').dataset.unit)).catch(() => null);
     ok('quick: "You are here" on the world map is the first Start here skill\'s region', !!here && starts.length && SKILL_UNIT[starts[0].id] === here, here + ' / ' + JSON.stringify(starts[0]));
-    // the node panel: "Checked once in the quick check-up" on a skill the check-up found
+    // the node panel: "Checked once in a check-up" on a skill the check-up found (the same line for both check-ups)
     const doneIds = await p2.evaluate(() => Array.from(document.querySelectorAll('.tree-node[data-status="done"]')).map((b) => b.dataset.id));
     const foundOne = doneIds[0] || 'found-integer-add-sub';
     await treeOpen(p2, foundOne);
-    ok('quick: the node panel says "Checked once in the quick check-up" on a skill it found', (await text(p2, '#tree-details')).includes('Checked once in the quick check-up.'), await text(p2, '#tree-details'));   // (step Q14, on purpose: the check-up's one name)
+    ok('quick: the node panel says "Checked once in a check-up" on a skill it found', (await text(p2, '#tree-details')).includes('Checked once in a check-up.'), await text(p2, '#tree-details'));   // (step Q14, on purpose: the check-up's one name; its last look: a line true for both check-ups)
     await p2.keyboard.press('Escape');
     // the tutor-only lines
     await teacherSwitch(p2, '#tree-tutor', true);
@@ -6952,7 +6954,7 @@ async function sessionChecks(browser) {
     const C = await newPage(browser, {}), pc = C.page;
     v = await ss(pc);
     o = await optOf(pc);
-    ok('session, new student (full check-up): "Start today\'s session" is the way in, and the optional button says "' + STR.en['diag-start'] + '" (outlined) and opens it', v.mode === 'session' && (await checkLeads(pc)) && o.words === STR.en['diag-start'] && /btn--ghost/.test(o.cls) && o.desc === 'ss-checkup-note', JSON.stringify(o));
+    ok('session, new student (full check-up): "Start today\'s session" is the way in, and the optional button says "' + STR.en['diag-start'] + '" (outlined) and opens it', v.mode === 'session' && (await checkLeads(pc)) && o.words === STR.en['diag-start'] && /btn--ghost/.test(o.cls) && o.desc === null && o.note === null /* (Q14-2, on purpose: the note, "A few cards …", is the quick check-up's; the full one has no note) */, JSON.stringify(o));
     await pc.click('#ss-checkup');
     await pc.waitForSelector('#diag-answer');
     ok('session, new student (full check-up): its first question is open on the tree tab', await pc.evaluate(() => !document.getElementById('view-tree').hidden && document.activeElement.id === 'diag-answer'));
@@ -15674,7 +15676,7 @@ async function guessChecks(browser) {
       await page.press('#line-0', 'Control+Enter');
       await page.waitForFunction(() => document.getElementById('feedback-body').textContent.trim().length > 0);
       await page.waitForTimeout(300);
-      return page.evaluate(() => ({ why: (document.querySelector('.band-pips--why') || {}).textContent || '', card: (document.querySelector('#tree-strip .tree-strip__line') || {}).textContent || '', band: (document.querySelector('#feedback-body > .solved-band') || {}).innerText || '',
+      return page.evaluate(() => ({ why: (document.querySelector('.band-pips--why') || {}).textContent || '', card: (document.querySelector('#tree-strip .tree-strip__line') || {}).textContent || '', band: (document.querySelector('#feedback-body > .solved-band') || {}).innerText || '', pips: ((p) => (p ? p.querySelectorAll('.pips__pip').length : null))(document.querySelector('.band-pips')),
         need: !document.getElementById('more-need') || document.getElementById('more-need').hidden ? '' : document.getElementById('more-need').textContent, open: !!(document.getElementById('more-fold') || {}).open }));
     };
     const tree = async (page) => {
@@ -15722,6 +15724,42 @@ async function guessChecks(browser) {
         await openIt(page);
         const a = await typeCheck(page, [last]), x = await tree(page);
         ok(tag + ': with progress.answerOnlyCounts true the answer alone counts as before the step (1 of 3), and no line says otherwise', a.why === '' && x.box.includes(solved(1)) && !has(x.box, 'tree-do-answer') && a.band.includes(T['cele-answer-only']) && errors.length === 0, JSON.stringify([a, x]) + errors.join(' | '));
+        await ctx.close();
+      }
+      // step C2: the same skill, done on an earlier day (`again`: one more solve finishes it; without it, done weeks ago and
+      // ready for a refresh). The answer alone leaves it so, and the page says what is missing, never "0 of 3" of a skill
+      // that is done; a step written into the same problem is what finishes it
+      const SC = require('../src/savecode.js'), MAP = Object.fromEntries(require('../data/skills.json').map((x) => [x.id, x])), under = (id, seen) => { (MAP[id].prerequisites || []).forEach((q) => { if (!seen.has(q)) { seen.add(q); under(q, seen); } }); return seen; };
+      const ago = (n) => new Date(Date.now() - n * 86400000).toLocaleDateString('en-CA'), codeFrom = (n, id, again) => { const done = [...under(id, new Set()), id]; return SC.encode({ day: ago(n), done, again: again || [], fresh: Object.fromEntries(done.map((x) => [x, ago(n)])), xp: 40, streak: 1, solved: 3 }); };
+      const typeCode = async (page, code) => { await page.click('#view-tab-tree'); await page.fill('#save-input', code); await page.press('#save-input', 'Enter'); await page.waitForSelector('#save-note'); };
+      const line = (key) => say(lang, key, { skill: lang === 'es' ? ES_SKILLS[SK].name : SKILL_NAME[SK] });
+      for (const [days, again, key, note] of [[1, [SK], 'strip-answer-again', 'tree-note-again'], [20, [], 'strip-answer-fresh', 'tree-note-refresh']]) {
+        const { page, ctx, errors } = await newPage(browser, { viewport: vp, query: q }), when = again.length ? 'done yesterday' : 'done 20 days ago';
+        await typeCode(page, codeFrom(days, SK, again));
+        await treeShow(page, SK);
+        const s0 = await treeStatus(page, SK);
+        await page.click('#view-tab-practice'); await page.click('#tab-linear'); await page.click('.problem-btn[data-id="lin-2"]');
+        const a = await typeCheck(page, [last]), x1 = await tree(page);
+        ok(tag + ', ' + when + ': the skill is ready for a refresh, and after the answer alone the card says "' + a.card + '", with no count', s0 === 'refresh' && a.card.includes(line(key)) && a.why === T['band-why-answer'] && a.pips === 0, JSON.stringify([s0, a, line(key)]));
+        ok(tag + ', ' + when + ': ... and the panel says "' + T[note] + '" and that a step is what makes a solve count', x1.box.includes(T[note]) && x1.box.includes(T['tree-do-answer']) && !x1.box.includes(solved(0)), x1.box);
+        const b = await typeCheck(page, steps), x2 = await tree(page);
+        await treeShow(page, SK);
+        ok(tag + ', ' + when + ': a step written into the same problem: the skill is done, and nothing says otherwise', (await treeStatus(page, SK)) === 'done' && b.card.includes(line('strip-done')) && b.pips === null && x2.box.includes(T['tree-note-done']) && !x2.box.includes(T['tree-do-answer']) && !x2.box.includes(T[note]) && errors.length === 0, JSON.stringify([b, x2]) + errors.join(' | '));
+        await ctx.close();
+      }
+      // a slip on the day a skill was finished: it glows, and no word says "another day" (one more solve today brings
+      // back "done today")
+      {
+        const { page, ctx, errors } = await newPage(browser, { viewport: vp, query: q }), F = 'found-one-step-equation';
+        await typeCode(page, codeFrom(0, F, [F]));
+        await treeShow(page, F);
+        const s0 = await treeStatus(page, F);
+        await page.click('#view-tab-practice');
+        await customProblem(page, 'Solve 2x + 3 = 11');
+        await typeCheck(page, ['2x = 14']);
+        await treeOpen(page, F);
+        const box = await page.evaluate(() => (document.querySelector('#tree-details .tree-status') || {}).textContent || '');
+        ok(tag + ': a slip on the day a skill was finished: "' + T['tree-st-refresh'] + '. ' + T['tree-note-refresh'] + '", and nothing about another day', s0 === 'today' && (await treeStatus(page, F)) === 'refresh' && box.includes(T['tree-note-refresh']) && !box.includes(T['tree-note-again']) && errors.length === 0, JSON.stringify([s0, box]) + errors.join(' | '));
         await ctx.close();
       }
     }
@@ -19643,7 +19681,6 @@ async function askingChecks(browser) {
   // check-up short) goes straight to the answer box: no own words, no pick, no Find line; the step proof stays on it. A
   // question of another kind (here a graph question) keeps the two steps before the answer box.
   {
-    const ASK_BACK = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckStepsConfig"); let c; Object.defineProperty(window, "StepCheckStepsConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.asking) { v.asking.where = ["checkup", "word"]; v.asking.proof.on = true; } if (prev && prev.set) prev.set(v); else c = v; } }); })();';
     const { page, ctx, errors } = await newPage(browser, { asking: true, mode: 'quick', init: ASK_BACK });
     const sent = []; page.on('request', (r) => { if (!quiet(r.url())) sent.push(r.method() + ' ' + r.url()); });
     const itemOf = (key) => { const m = /^item:[^:]+:(\d+)$/.exec(key || ''); return m ? ITEMS[Number(m[1])] : null; };
@@ -25820,6 +25857,8 @@ let browser;
   if (process.env.E2E_ONLY === 'pick-else') { await pickElseChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'short-names') { await shortNamesChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'one-name') { await oneNameChecks(browser); await finish(); return; }
+  // E2E_ONLY=lang-question runs the language button pressed on a check-up or unlock question alone (step Q14's last look)
+  if (process.env.E2E_ONLY === 'lang-question') { await langQuestionChecks(browser); await finish(); return; }
 
   // ------------------------------------------------ 1. No AI available
   {
@@ -32306,6 +32345,7 @@ let browser;
   await treeReviewChecks(browser);   // step R7 after its design review
   await shortNamesChecks(browser);   // step Q16: the short student names
   await oneNameChecks(browser);   // step Q14: one name for one thing, one left edge
+  await langQuestionChecks(browser);   // step Q14's last look: the language button on a question
   // ------------------------------------------------ December 2026 review, 4.12: a clearer "Look again" mark
   await feel412Checks(browser);
   // ------------------------------------------------ review 4.13: keep the student's place (docs/review-2026-12-feel.md)
@@ -37309,6 +37349,224 @@ async function accessChecks(browser) {
     const M = TX.model(require('../scripts/tree-explorer-data.js').build(), { lang });
     ok(N + ': Enter opens the first skill of a search that matched', await page.evaluate((x) => location.hash === '#skill-' + x, TX.find(M, Q.find).ids[0]));
     ok(N + ': what was typed is in no address and in nothing the browser keeps', await page.evaluate((w) => { const all = location.href + JSON.stringify(localStorage) + JSON.stringify(sessionStorage) + document.cookie; return all.indexOf(w) < 0 && all.indexOf(encodeURIComponent(w)) < 0; }, Q.find));
+    ok(N + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+}
+
+// The last look at step Q14: Español / English pressed while a question with a typed answer is on screen. The page opens on
+// the quick check-up, so a Spanish-speaking student may meet this in the first minute. The same question comes back in the
+// new language, both ways: its heading, its words, what to type, the box's name and every button; what was typed stays,
+// the focus stays where it was, no answer is checked, no card is counted and the browser gets no new history entry. The
+// quick check-up (the opening one), a region check (a question asked in words, the two asking steps, the switch pressed on
+// the Practice tab), the full check-up and the unlock check; and #tree-diag has the name of the check-up that is open.
+// Also (Q14-2): the full check-up carries none of the quick one's words.
+// Every check was seen to fail on the page of before the fix. Nothing stored or sent. E2E_ONLY=lang-question runs these alone.
+async function langQuestionChecks(browser) {
+  const STR = require('../src/strings.js'), BOTH = [['es', 'en'], ['en', 'es']];
+  const stored = (page) => page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0 && document.cookie === '');
+  const watch = (page) => { const sent = []; page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent.push(r.method() + ' ' + u); }); return sent; };
+  const look = (page, box) => page.evaluate((b) => {
+    const $ = (id) => document.getElementById(id), words = (e) => (e ? e.textContent.replace(/\s+/g, ' ').trim() : null), el = $('tree-diag'), inp = $(b), pr = $('qc-problem') || $('diag-problem') || $('unl-problem');
+    const host = b === 'unl-answer' ? $('tree-unlock-check') : el;
+    return { lang: document.documentElement.lang, name: el.getAttribute('aria-label'), head: words($('qc-head')), line: words(el.querySelector('.qc-open__why')), problem: words($('diag-story') || $('unl-story') || pr), key: pr ? pr.dataset.key || pr.dataset.problem : null,
+      prompt: words($('qc-prompt') || host.querySelector('.field-note:not([id]), .field-note[id="unl-on"] ~ .field-note')), steps: !!inp && inp.dataset.steps === 'yes', label: inp ? inp.getAttribute('aria-label') || words(document.querySelector('label[for="' + b + '"]')) : null, value: inp ? inp.value : null,
+      note: words($('qc-note') || $('diag-note') || $('unl-note')), buttons: Object.fromEntries(Array.from(host.querySelectorAll('button[id]')).map((x) => [x.id, words(x)])), count: words($('diag-count') || $('unl-count')),
+      focus: document.activeElement ? document.activeElement.id : null, hist: history.length };
+  }, box);
+  // where the check-up stands, from the page's own memory: the screens so far, the answers given
+  const place = (page) => pageMemory(page, 'tree', 'function () { return { quick: this.qc ? [this.qc.st.hist.length, this.qc.st.screen.kind, this.qc.st.screen.key || null] : null, full: this.diag ? [this.diag.state.asked.length, this.diag.current] : null, unlock: this.unlock ? [this.unlock.state.asked.length, this.unlock.current] : null }; }');
+  // from a card on, until a question (want: until one that shows this, "In your own words" or a question asked in words); the questions met
+  const toQuestion = async (page, want) => {
+    const met = [];
+    for (let i = 0; i < 24; i++) {
+      const v = await page.evaluate((w) => ({ key: (document.getElementById('qc-problem') || { dataset: {} }).dataset.key || null, there: !w || !!document.querySelector(w), go: ['qc-can', 'qc-yes', 'qc-next', 'qc-notsure-yet'].find((x) => document.getElementById(x)) || null }), want || '');
+      if (v.key) met.push(v.key);
+      if ((v.key && v.there) || !v.go) break;
+      await page.click('#' + v.go);
+    }
+    return met;
+  };
+  const quickOk = (v, lg) => { const S = STR[lg], has = (id, k) => v.buttons[id] === undefined || v.buttons[id] === S[k]; return v.lang === lg && [S['qc-turn'], S['qc-turn-again']].includes(v.head) && v.prompt === S[v.steps ? 'ask-proof-prompt' : 'qc-prompt'] && v.label === S[v.steps ? 'ask-proof-label' : 'qc-answer-aria'] && v.buttons['qc-submit'] === S['diag-submit'] && v.buttons['qc-notsure-yet'] === S['diag-skip'] && has('qc-back', 'qc-back') && has('qc-stop', 'qc-stop'); };
+
+  // ---- 1. the opening check-up, by keyboard: half an answer typed, then Español, then English
+  for (const vp of [{ width: 1366, height: 768 }, { width: 390, height: 844 }]) {
+    const N = 'language on a question (opening check-up, ' + vp.width + ' px)';
+    const { page, ctx, errors } = await newPage(browser, { openCheckup: true, mode: 'quick', asking: true, teacher: false, viewport: vp }), sent = watch(page);
+    await page.waitForSelector('#qc-open-title');
+    await toQuestion(page);
+    await page.fill('#qc-answer', '−1');
+    const a = await look(page, 'qc-answer'), at = await place(page);
+    await page.focus('#lang-toggle'); await page.keyboard.press('Enter');
+    const b = await look(page, 'qc-answer');
+    if (vp.width === 390) await page.screenshot({ path: path.join(SHOTS, 'lang-question-es-390.png') });
+    ok(N + ': "Español" draws the same question in Spanish: "' + STR.es['qc-turn'] + '", what to type, the box\'s name and every button', quickOk(a, 'en') && quickOk(b, 'es') && b.key === a.key, JSON.stringify([a, b]));
+    ok(N + ': what was typed stays, the focus is still on the language button', b.value === '−1' && b.focus === 'lang-toggle', JSON.stringify([b.value, b.focus]));
+    ok(N + ': the check-up keeps its own name for a screen reader, "' + STR.es['qc-aria'] + '"', b.name === STR.es['qc-aria'], b.name);
+    await page.keyboard.press('Enter');
+    const c = await look(page, 'qc-answer');
+    ok(N + ': "English" brings back the words it had, the typed text and its name', quickOk(c, 'en') && c.problem === a.problem && c.key === a.key && c.line === a.line && c.value === '−1' && c.name === STR.en['qc-aria'], JSON.stringify([a, c]));
+    ok(N + ': nothing was checked, no card counted, no new history entry', !b.note && !c.note && JSON.stringify(await place(page)) === JSON.stringify(at) && c.hist === a.hist, JSON.stringify([at, await place(page), a.hist, c.hist]));
+    // a press that leaves the focus in the box (Safari does not move it to a pressed button): typing goes on in the new box
+    await page.focus('#qc-answer'); await page.keyboard.press('End');
+    await page.evaluate(() => document.getElementById('lang-toggle').click());
+    await page.keyboard.type('5');
+    const d = await look(page, 'qc-answer');
+    ok(N + ': a press that leaves the focus in the box: the new box has it, and typing goes on', quickOk(d, 'es') && d.focus === 'qc-answer' && d.value === '−15', JSON.stringify([d.focus, d.value, d.head]));
+    // the note under the box, a sentence made for this question, is in the new language too
+    await page.fill('#qc-answer', '%%%'); await page.press('#qc-answer', d.steps ? 'Control+Enter' : 'Enter');
+    const e = await look(page, 'qc-answer');
+    await page.focus('#lang-toggle'); await page.keyboard.press('Enter');
+    const f = await look(page, 'qc-answer');
+    ok(N + ': the note under the box follows too', !!e.note && !!f.note && e.note !== f.note && quickOk(f, 'en') && f.value === '%%%', JSON.stringify([e.note, f.note]));
+    ok(N + ': nothing stored, nothing sent, no page errors', await stored(page) && sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
+    await ctx.close();
+  }
+
+  // the opening card's box for a save code, half a code typed, pressed with the focus left in the box (Safari)
+  {
+    const N = 'language while a save code is typed (opening check-up)';
+    const { page, ctx, errors } = await newPage(browser, { openCheckup: true, mode: 'quick', teacher: false });
+    await page.waitForSelector('#qc-open-code');
+    await page.click('#qc-open-code');
+    await page.fill('#qc-open-input', '11CS-0');
+    await page.focus('#qc-open-input'); await page.keyboard.press('End');
+    const see = () => page.evaluate(() => { const i = document.getElementById('qc-open-input'), g = document.getElementById('qc-open-go'); return { lang: document.documentElement.lang, go: g && g.textContent.trim(), value: i && i.value, focus: document.activeElement ? document.activeElement.id : null }; });
+    const a = await see();
+    await page.evaluate(() => document.getElementById('lang-toggle').click());
+    const b = await see();
+    await page.keyboard.type('4');
+    const c = await see();
+    ok(N + ': the box is drawn in Spanish, what was typed stays and typing goes on', a.lang === 'en' && b.lang === 'es' && !!b.go && b.go !== a.go && b.value === '11CS-0' && b.focus === 'qc-open-input' && c.value === '11CS-04', JSON.stringify([a, b, c]));
+    ok(N + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- 2. region checks: "In your own words" first, then its box of a few lines; a question asked in words; the switch
+  // pressed on the Practice tab, then back
+  {
+    const N = 'language on a question (region check)';
+    // (the asking steps are off in the check-up as the page ships: ASK_BACK turns them on, as in the asking checks)
+    const { page, ctx, errors } = await newPage(browser, { mode: 'quick', asking: true, init: ASK_BACK }), sent = watch(page);
+    await page.click('#view-tab-tree');
+    await treeShow(page, 'linf-slope-graph');
+    await page.click('#qc-region-go');
+    const met = await toQuestion(page, '#qc-ask-words');
+    ok(N + ': one of its questions starts with "In your own words"', !!(await page.$('#qc-ask-words')), met.join(', '));
+    await page.fill('#qc-ask-words', 'the slope of the line');
+    await page.focus('#lang-toggle'); await page.keyboard.press('Enter');
+    const w = await look(page, 'qc-ask-words');
+    ok(N + ': "In your own words" in Spanish, the student\'s words kept, the focus still on the language button', w.label === STR.es['ask-words-label'] && w.head === STR.es['qc-turn'] && w.value === 'the slope of the line' && w.focus === 'lang-toggle' && w.name === STR.es['qc-aria'], JSON.stringify(w));
+    await page.click('#qc-ask-words-skip');
+    await page.waitForSelector('#qc-answer');
+    const steps = await page.evaluate(() => document.getElementById('qc-answer').tagName === 'TEXTAREA');
+    const work = steps ? '6 − 2 = 4\n4/' : '4/';
+    await page.fill('#qc-answer', work);
+    const at = await place(page);
+    await page.click('#view-tab-practice');
+    await page.click('#lang-toggle');
+    await page.click('#view-tab-tree');
+    const v = await look(page, 'qc-answer');
+    ok(N + ': the switch pressed on the Practice tab: back on the tree tab the question is in English, both lines typed kept', steps && quickOk(v, 'en') && v.value === work && v.name === STR.en['qc-aria'], JSON.stringify(v));
+    ok(N + ': the same question, nothing checked', JSON.stringify(await place(page)) === JSON.stringify(at) && !v.note, JSON.stringify([at, await place(page)]));
+    ok(N + ': nothing stored, nothing sent, no page errors', await stored(page) && sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
+    await ctx.close();
+  }
+  for (const [from, to] of BOTH) {
+    const N = 'language on a question asked in words (' + from + ' to ' + to + ')';
+    const { page, ctx, errors } = await newPage(browser, { mode: 'quick', query: from === 'es' ? '?lang=es' : '' });
+    await page.click('#view-tab-tree');
+    await treeShow(page, 'seq-identify-type');
+    await page.click('#qc-region-go');
+    await toQuestion(page, '#qc-problem .story');
+    const a = await look(page, 'qc-answer'), item = QC_ITEMS[Number((/:(\d+)$/.exec(a.key || '') || [])[1])] || {};
+    await page.fill('#qc-answer', '4');
+    await page.click('#lang-toggle');
+    const b = await look(page, 'qc-answer'), said = (lg) => (lg === 'es' ? item.storyEs : item.story);
+    ok(N + ': the sentence is the item\'s own in the new language, the typed text kept', !!said(from) && a.problem === said(from).replace(/\s+/g, ' ') && b.problem === said(to).replace(/\s+/g, ' ') && quickOk(b, to) && b.key === a.key && b.value === '4', JSON.stringify([a, b]));
+    ok(N + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- 3. the full check-up (the teacher notes'): the same, and its own name
+  for (const [from, to] of BOTH) {
+    const N = 'language on a question (full check-up, ' + from + ' to ' + to + ')';
+    const { page, ctx, errors } = await newPage(browser, { query: from === 'es' ? '?lang=es' : '' }), sent = watch(page);
+    await page.click('#view-tab-tree');
+    await page.click('#diag-start');
+    await page.waitForSelector('#diag-answer');
+    await page.fill('#diag-answer', '3/');
+    const a = await look(page, 'diag-answer'), at = await place(page);
+    const fullOk = (v, lg) => { const S = STR[lg]; return v.lang === lg && v.count === S['diag-q'].replace('{n}', '1').replace('{max}', '17') && v.label === S['diag-answer-aria'] && [S['diag-prompt'], S['diag-story']].includes(v.prompt) && v.buttons['diag-next'] === S['diag-submit'] && v.buttons['diag-skip'] === S['diag-skip'] && v.buttons['diag-stop'] === S['diag-stop']; };
+    await page.focus('#lang-toggle'); await page.keyboard.press('Enter');
+    const b = await look(page, 'diag-answer');
+    ok(N + ': question 1 again in the new language, the typed text kept, the focus on the language button', fullOk(a, from) && fullOk(b, to) && b.key === a.key && b.value === '3/' && b.focus === 'lang-toggle', JSON.stringify([a, b]));
+    ok(N + ': its name for a screen reader is "' + STR[to]['diag-aria'] + '"', b.name === STR[to]['diag-aria'], b.name);
+    await page.keyboard.press('Enter');
+    const c = await look(page, 'diag-answer');
+    ok(N + ': and back: the same words as before, nothing checked', fullOk(c, from) && c.problem === a.problem && c.value === '3/' && !c.note && c.hist === a.hist && JSON.stringify(await place(page)) === JSON.stringify(at), JSON.stringify([a, c]));
+    ok(N + ': nothing stored, nothing sent, no page errors', await stored(page) && sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
+    await ctx.close();
+  }
+  {
+    const N = 'the check-up\'s name for a screen reader';
+    const { page, ctx, errors } = await newPage(browser, { mode: 'quick' });
+    const name = () => page.getAttribute('#tree-diag', 'aria-label');
+    await page.click('#view-tab-tree');
+    await page.waitForSelector('#qc-start');
+    const q = await name();
+    await teacherSwitch(page, '#tree-tutor', true);
+    await page.evaluate(() => { const m = document.getElementById('tutor-more'); if (m) m.open = true; });
+    await page.click('#qc-full');
+    await page.waitForSelector('#diag-start');
+    const f = await name();
+    await page.click('#qc-full');
+    const again = await name();
+    ok(N + ': "Quick check-up", then "Full check-up" once the teacher notes open the long one, then "Quick check-up" again', q === STR.en['qc-aria'] && f === STR.en['diag-aria'] && again === STR.en['qc-aria'], JSON.stringify([q, f, again]));
+    ok(N + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // the full check-up never carries the quick one's words (Q14-2): its button on Practice has no note about cards, and a
+  // skill it found says a line that is true for both
+  for (const lg of ['en', 'es']) {
+    const N = 'the full check-up\'s own words (' + lg + ')', S = STR[lg];
+    const { page, ctx, errors } = await newPage(browser, { query: lg === 'es' ? '?lang=es' : '' });
+    const b = await page.evaluate(() => { const x = document.getElementById('ss-checkup'); return { words: x.textContent.trim(), desc: x.getAttribute('aria-describedby'), note: !!document.getElementById('ss-checkup-note'), box: document.getElementById('ss-opt').textContent }; });
+    ok(N + ': "' + S['diag-start'] + '" stands alone on Practice: no note about cards under it, none read with it', b.words === S['diag-start'] && b.desc === null && !b.note && b.box.indexOf(S['qc-optional-note']) < 0, JSON.stringify(b));
+    await page.click('#view-tab-tree');
+    await page.click('#diag-start');
+    const key = await page.getAttribute('#diag-problem', 'data-problem'), it = QC_ITEMS[Number((/:(\d+)$/.exec(key) || [])[1])];
+    await page.fill('#diag-answer', it.answer); await page.press('#diag-answer', 'Enter');
+    await page.click('#diag-stop');
+    await page.click('#diag-close');
+    await treeOpen(page, it.skill);
+    const line = await page.evaluate(() => (document.querySelector('#tree-details .qc-checked') || {}).textContent || null);
+    ok(N + ': a skill it found says it was checked once in a check-up, not in the quick one', line === (lg === 'es' ? 'Vista una vez en un chequeo.' : 'Checked once in a check-up.'), it.skill + ': ' + line);
+    ok(N + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- 4. the unlock check in a skill's drawer: the typed text and the note under it
+  {
+    const N = 'language on a question (unlock check)';
+    const { page, ctx, errors } = await newPage(browser, { mode: 'quick' });
+    await page.click('#view-tab-tree');
+    await treeOpen(page, 'lin-formula-rearrange');
+    await page.click('#unl-offer');
+    await page.waitForSelector('#unl-answer');
+    await page.fill('#unl-answer', '(y −');
+    const a = await look(page, 'unl-answer'), at = await place(page);
+    await page.evaluate(() => document.getElementById('lang-toggle').click());
+    const b = await look(page, 'unl-answer');
+    ok(N + ': the question in Spanish, the typed text kept, nothing checked', b.key === a.key && b.label === STR.es['diag-answer-aria'] && b.buttons['unl-next'] === STR.es['unl-submit'] && b.value === '(y −' && !b.note && JSON.stringify(await place(page)) === JSON.stringify(at), JSON.stringify([a, b]));
+    // the answer with no "x =" in front: "Start with the letter", said for this question's letter, in the new language too
+    const full = QC_ITEMS[Number((/:(\d+)$/.exec(a.key) || [])[1])].answer, letter = full.replace(/\s*=.*$/, '').trim(), bare = full.replace(/^\s*[a-zA-Z]\s*=\s*/, '');
+    await page.fill('#unl-answer', bare); await page.press('#unl-answer', 'Enter');
+    const c = await look(page, 'unl-answer');
+    await page.evaluate(() => document.getElementById('lang-toggle').click());
+    const d = await look(page, 'unl-answer'), say = (lg) => STR[lg]['diag-no-letter'].replace('{v}', letter);
+    ok(N + ': the note made for this question is in the new language too', c.note === say('es') && d.note === say('en') && d.value === bare, JSON.stringify([c.note, d.note, d.value]));
     ok(N + ': no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }

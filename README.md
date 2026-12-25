@@ -821,8 +821,8 @@ An older browser does not get a blank page. It gets the page's title and one pla
 
 ## Privacy
 
-The page stores no student work. Practice with made-up work only; don't upload names or personal details. The browser
-stores only the teacher-view toggle. Explore with pictures keeps its record (taps, guesses, quick checks, the why
+The page stores no student work. Practice with made-up work only; don't upload names or personal details. Nothing is
+stored in the browser. Explore with pictures keeps its record (taps, guesses, quick checks, the why
 question) only in the open page for the in-page teacher view; nothing is stored or sent. The picture cards for
 mistakes add nothing: which picture showed, whether the flip or a hint was pressed and whether the line was fixed live
 only in the open page's teacher view. Find the mistake keeps ids, counts and yes / no for the visit (the student's own

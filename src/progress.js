@@ -505,8 +505,12 @@
         if (still) { rr.again = true; solvedAgain(rr, rr.solvedOn); if (rr.again !== true && rr.solvedOn > rr.freshOn) rr.freshOn = rr.solvedOn; }
       } else {
         if (ev.freshOn && (!rr.freshOn || ev.freshOn > rr.freshOn)) rr.freshOn = ev.freshOn;
-        // (step C2) done again this visit and done on an earlier day in the code, or done for good in the code
-        if (rr.again === true && (!still || (fromDay && rr.doneOn && days(fromDay, rr.doneOn) > 0))) delete rr.again;
+        // (step C2) done again this visit and done on an earlier day in the code, or done for good in the code. Two codes
+        // are one finish however far apart their days are (a code only says "on its day" or "before it"): the skill still
+        // waits for its later day, whichever was typed first, and the earlier day is kept
+        var earlier = !!fromDay && !!rr.doneOn && days(fromDay, rr.doneOn) > 0;
+        if (rr.again === true && (!still || (earlier && rr.source !== 'code'))) delete rr.again;
+        else if (rr.again === true && earlier) rr.doneOn = fromDay;
       }
     } else if (ev.type === 'mark-done' && cat.byId[ev.id]) {
       var m = rec(next, ev.id);

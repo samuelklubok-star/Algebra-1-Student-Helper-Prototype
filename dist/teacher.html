@@ -8872,7 +8872,7 @@ a { color: var(--go-ink); }
     var tightOf = function (x) { return String(x).toLowerCase().replace(/\s+/g, '').replace(/\*/g, ''); };
     var given = tightOf(normalize(P.body || P.normalized || ''));
     var parts = [];
-    normalize(String(t)).split(/[;:?!,¿¡“”"]|\.(?!\d)/).forEach(function (chunk) {
+    normalize(String(t)).split(/[;:?!,¿¡“”"«»‹›]|\.(?!\d)/).forEach(function (chunk) {
       var run = [];
       parts.push({ word: '|' });
       chunk.split(/\s+/).forEach(function (tok) {
@@ -10034,7 +10034,7 @@ a { color: var(--go-ink); }
   }
   function mlMathRuns(t, P) {
     var s = normalize(String(t)).replace(/[≤⩽]/g, '<=').replace(/[≥⩾]/g, '>='), out = [];
-    s.split(/[;:?!,¿¡“”"]|\.(?!\d)/).forEach(function (chunk) {
+    s.split(/[;:?!,¿¡“”"«»‹›]|\.(?!\d)/).forEach(function (chunk) {
       var run = [];
       var flush = function () { if (run.length) out.push(run.join(' ')); run = []; };
       chunk.split(/\s+/).forEach(function (tok) {
@@ -10471,7 +10471,7 @@ a { color: var(--go-ink); }
       if (re.test(c)) return { form: f };
     }
     var runs = [];
-    normalize(String(t)).split(/[;:?!,¿¡“”"]|\.(?!\d)/).forEach(function (chunk) {
+    normalize(String(t)).split(/[;:?!,¿¡“”"«»‹›]|\.(?!\d)/).forEach(function (chunk) {
       var run = [];
       chunk.split(/\s+/).forEach(function (tok) {
         var word = /^[a-záéíóúñ]+$/.test(tok) && (tok.length > 1 || (!P.anyLetter && tok !== P.variable));

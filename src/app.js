@@ -8679,6 +8679,8 @@
     if (!Sp.clean) return Sp.given ? t('strip-progress', { skill: name, n: Math.min(v.clean, v.need), need: v.need }) : t('strip-help', { skill: name });
     if (Sp.guess) return t('strip-guess', { skill: name });   // a guessable problem right on a later try (Part 4 review)
     if (Sp.answer && !PG.isDone(v.status) && v.status !== 'soon') return t('strip-answer', { skill: name });   // the answer alone (step C1)
+    // a skill that is done and ready for a refresh: the answer alone leaves it so, and one step shown is what it needs (step C2)
+    if (Sp.answer && v.status === 'refresh') return t(v.againNow ? 'strip-answer-again' : 'strip-answer-fresh', { skill: name });
     if (v.status === 'done') return t('strip-done', { skill: name });
     if (v.status === 'today') return t('strip-today', { skill: name });   // done on one day so far (step C2)
     if (v.status === 'soon') return t('strip-soon', { skill: name });
@@ -8927,12 +8929,19 @@
   // The skill's pips in the band, with a caption that never leaves the count bare. A solve that counted: "1 of 3 for
   // this skill". A solve that did not count toward done (the done rule's help, src/tree-config.js progress.done.help:
   // solveHelp; line 1 done for you; a problem a guess can answer, right on a later try; a warm-up): the reason in one kind
-  // sentence, and that the next ones can count.
+  // sentence, and that the next ones can count. A skill that is done with fewer solves than that this visit (a save code or
+  // the check-up says so) has no count, which would read "1 of 3" of a finished skill (step C2): only the reason, and only
+  // while the skill is ready for a refresh, when a solve can still count.
   function bandPips(N) {
     var p = ownPips(N.skill, 'band-pips');
     if (!p) return null;
     var words = p.querySelector('.pips__words'), n = Number(p.getAttribute('data-n')), need = Number(p.getAttribute('data-need'));
     var full = n >= need || (N.view && PG.isDone(N.view.status));
+    if (full && n < need) {
+      if (!N.whyNot || N.view.status !== 'refresh') return null;
+      Array.prototype.slice.call(p.querySelectorAll('.pips__pip')).forEach(function (x) { p.removeChild(x); });
+      full = false;
+    }
     if (N.whyNot && !full) { p.setAttribute('data-why', N.whyNot); p.classList.add('band-pips--why'); words.textContent = t('band-why-' + N.whyNot); }
     else words.textContent = t('band-own', { n: n, need: need });
     return p;
@@ -9182,7 +9191,9 @@
     return ex ? { ph: t('diag-placeholder', { e: ex }), un: t('diag-unreadable', { e: ex }) } : { ph: t('diag-placeholder-any'), un: t('diag-unreadable-any') };
   }
   function isIneq(text) { var k = null; try { k = NX && NX.answerKind ? NX.answerKind(text) : null; } catch (e) { k = null; } return k === 'ineq' || k === 'compound'; }
-  function likeNote(note, like) { return note && note.text ? note.text : note === 'diag-unreadable' ? like.un : t(note); }
+  // the note's words, made at every drawing, so a note follows the page's language: its key, or a sentence made for this
+  // question (say: a function that gives it)
+  function likeNote(note, like) { return note && note.say ? note.say() : note === 'diag-unreadable' ? like.un : t(note); }
   // the expression alone on a "solve for x" question (state no-steps, review 4b-3): say to start with the letter
   function noStepsNote(text) { var P = null; try { P = S.analyzeProblem(text); } catch (e) { P = null; } return t('diag-no-letter', { v: (P && P.variable) || 'x' }); }
   function diagAnswer(skip) {
@@ -9195,7 +9206,7 @@
       var r = S.check(p.text, [text]);
       if (!r.ok || r.state === 'unreadable') { G.typed = text; G.note = 'diag-unreadable'; renderDiag(true); return; }
       // a step on the way, or a "solve for x" answer typed as the expression alone (no "x ="), gets one more try
-      if ((r.state === 'incomplete' || r.state === 'no-steps') && !G.again) { G.typed = text; G.note = r.state === 'no-steps' ? { text: noStepsNote(p.text) } : 'diag-incomplete'; G.again = true; renderDiag(true); return; }
+      if ((r.state === 'incomplete' || r.state === 'no-steps') && !G.again) { G.typed = text; G.note = r.state === 'no-steps' ? { say: function () { return noStepsNote(p.text); } } : 'diag-incomplete'; G.again = true; renderDiag(true); return; }
       knows = r.state === 'complete';
     }
     G.again = false;
@@ -9209,6 +9220,8 @@
     qcFocusSet();   // the full check-up (the tutor view's) keeps the whole tab
     el.hidden = !diagReady();
     if (el.hidden) return;
+    tree.diagLang = lang;   // (renderTreeRest)
+    el.setAttribute('aria-label', t('diag-aria'));   // the box is the quick check-up's too: each one gives it its name
     var G = tree.diag, plan = tree.diagPlan || diagPlanNow();
     if (!G || (G.finished && G.closed)) {
       var any = tree.cat.ids.some(isDoneId);
@@ -9654,7 +9667,7 @@
     });
   }
   // the notes that mean "this can't be read as an answer yet" (a step on the way is no such thing: its note stays quiet)
-  function qcBadNote(note) { return !!note && (note === 'diag-empty' || note === 'diag-unreadable' || (typeof note === 'object' && !!note.text)); }
+  function qcBadNote(note) { return !!note && (note === 'diag-empty' || note === 'diag-unreadable' || !!note.say); }
   function qcAnswer(notSure) {
     var Gq = tree.qc, s = Gq && Gq.st.screen, input = $('qc-answer'), AQ = ASK.qc && s && ASK.qc.key === s.key ? ASK.qc : null;
     if (!s || s.kind !== 'question') return;
@@ -9668,7 +9681,7 @@
     // an answer the checker can't read, or a step on the way, gets one more try (as in the full check-up)
     if (!r.ok || r.state === 'unreadable') { Gq.typed = raw; Gq.note = 'diag-unreadable'; renderQuick(false); if ($('qc-answer')) $('qc-answer').focus(); return; }
     // (the expression alone for a "solve for x" question, with no "x =", is state no-steps: "write it like x = 5")
-    if ((r.state === 'incomplete' || r.state === 'no-steps') && !Gq.again) { Gq.typed = raw; Gq.note = r.state === 'no-steps' ? { text: noStepsNote(s.text) } : 'diag-incomplete'; Gq.again = true; renderQuick(false); if ($('qc-answer')) $('qc-answer').focus(); return; }
+    if ((r.state === 'incomplete' || r.state === 'no-steps') && !Gq.again) { Gq.typed = raw; Gq.note = r.state === 'no-steps' ? { say: function () { return noStepsNote(s.text); } } : 'diag-incomplete'; Gq.again = true; renderQuick(false); if ($('qc-answer')) $('qc-answer').focus(); return; }
     var right = r.state === 'complete', proof = null;
     // the check-up proves it (step-asking): a right answer counts with a step of the student's own before it; with none,
     // the student is asked once for one, and a second answer alone is a miss ("not yet confirmed": a second question)
@@ -9892,6 +9905,7 @@
     el.hidden = !qcReady();
     if (el.hidden) return;
     qhSync();   // the browser's Back follows the check-up's cards (step Q4)
+    tree.diagLang = lang;   // (renderTreeRest)
     el.setAttribute('aria-label', t('qc-aria'));
     el.classList.add('qc');
     el.classList.remove('qc--run');
@@ -10343,8 +10357,7 @@
   // the unlock check's note on a first unfinished answer: the engine's own finish sentence (Simplify review K15, part 2);
   // the two check-ups keep their own note, since the check-up never shows a verdict (owner decision 7)
   function finishNote(r) {
-    var e = r && r.messageKey ? engineText(r) : '';
-    return e ? { text: e } : 'diag-incomplete';
+    return r && r.messageKey && engineText(r) ? { say: function () { return engineText(r); } } : 'diag-incomplete';
   }
   function unlockAnswer() {
     var U = tree.unlock, input = $('unl-answer');
@@ -10353,7 +10366,7 @@
     if (!text) { U.note = 'unl-empty'; renderTreeDetails(); if ($('unl-answer')) $('unl-answer').focus(); return; }
     var r = S.check(q.text, [text]);
     if (!r.ok || r.state === 'unreadable') { U.typed = text; U.note = 'diag-unreadable'; renderTreeDetails(); if ($('unl-answer')) $('unl-answer').focus(); return; }
-    if ((r.state === 'incomplete' || r.state === 'no-steps') && !U.again) { U.typed = text; U.note = r.state === 'no-steps' ? { text: noStepsNote(q.text) } : finishNote(r); U.again = true; renderTreeDetails(); if ($('unl-answer')) $('unl-answer').focus(); return; }
+    if ((r.state === 'incomplete' || r.state === 'no-steps') && !U.again) { U.typed = text; U.note = r.state === 'no-steps' ? { say: function () { return noStepsNote(q.text); } } : finishNote(r); U.again = true; renderTreeDetails(); if ($('unl-answer')) $('unl-answer').focus(); return; }
     U.state = UNL.answer(U.plan, U.state, U.current, r.state === 'complete');
     unlockNext();
   }
@@ -13902,7 +13915,7 @@
     var open = full ? !!(tree.diag && !(tree.diag.finished && tree.diag.closed)) : !!(tree.qc && !(tree.qc.finished && tree.qc.closed));
     var back = open || (!full && !!qcResumable());
     var any = full ? tree.cat.ids.some(isDoneId) : !!tree.qcTaken;
-    var minutes = full ? Math.round(DG.config.maxQuestions * DG.config.secondsEach / 60) : QK.minutesFor(null);
+    var minutes = full ? null : QK.minutesFor(null);   // (the note under the button is the quick one's)
     return { full: full, back: back, any: any, minutes: minutes };
   }
   // "Check my work" is offered beside the session's start (build step 3), never while the student is on "My own problem";
@@ -13929,7 +13942,8 @@
     var item = h('div', { class: 'ss-opt__item' }, b);
     acts.appendChild(item);
     if (cwb) acts.appendChild(h('div', { class: 'ss-opt__item' }, cwb));
-    if (!O.back && !O.any) {
+    // (its note is the quick check-up's, a few cards: the full one has none)
+    if (!O.back && !O.any && !O.full) {
       b.setAttribute('aria-describedby', 'ss-checkup-note');
       item.appendChild(h('p', { class: 'field-note ss-opt__note', id: 'ss-checkup-note', text: t('qc-optional-note', { minutes: O.minutes }) }));
     }
@@ -14249,7 +14263,7 @@
     var v = id && progReady() ? PG.view(tree.cat, tree.prog, id, today()) : null, icons = (TE && TE.config && TE.config.states) || {};
     if (!v || v.status === 'soon') return null;
     var box = h('div', { class: 'ss-close__state', id: 'ss-close-state', tabindex: '-1', 'data-skill': id, 'data-status': v.status }), words, name = false;
-    if (PG.isDone(v.status)) words = t(v.status === 'today' ? 'today-line' : v.again ? 'tree-note-again' : 'ss-close-done');
+    if (PG.isDone(v.status)) words = t(v.againNow ? 'tree-note-again' : v.again ? 'today-line' : 'ss-close-done');   // (a slip the same day leaves it done today)
     else {
       // one thing left: that thing, by name (naming a step only where its button can stand under it: the last problem
       // offers the naming). Else one more session, which has everything in it, and no list to read at the end of the work
@@ -16660,7 +16674,7 @@
     // the tree asked (Back, Forward or a typed link): the explorer draws its view next, in the page's language, and
     // the rest of the tab (the rocket bar, the quest, the missions, the save code, ...) is drawn fresh here
     if (name === 'tree' && fromTree && was !== 'tree') {
-      if (tree.x && tree.xLang !== lang) { tree.xLang = lang; tree.x.setModel(treeModel(), lang); }
+      if (tree.x && tree.xLang !== lang) treeTurn();
       renderTreeRest();
     }
     if (name === 'tree' && !fromTree) {
@@ -16864,11 +16878,20 @@
     tree.xLang = lang;
     return tree.x;
   }
+  // the tree in the page's new language; an answer being typed in the drawer (the unlock check) is kept, its box in focus
+  // again when it had it
+  function treeTurn() {
+    var box = $('unl-answer'), had = !!box && document.activeElement === box, at = had ? box.selectionStart : 0;
+    if (box && tree.unlock) tree.unlock.typed = box.value;
+    tree.xLang = lang;
+    tree.x.setModel(treeModel(), lang);
+    if (had && $('unl-answer')) { $('unl-answer').focus({ preventScroll: true }); $('unl-answer').setSelectionRange(at, at); }
+  }
   function renderTree() {
     if (!treeReady()) return;
     if (tree.view !== 'tree') return;   // drawn again when the tab opens
     if (!tree.x) treeMount();
-    else if (tree.xLang !== lang) { tree.xLang = lang; tree.x.setModel(treeModel(), lang); }
+    else if (tree.xLang !== lang) treeTurn();
     else {
       // a question being typed in the drawer (the unlock check) keeps its input as it is
       var a = document.activeElement, typing = a && a.id === 'unl-answer';
@@ -16884,12 +16907,25 @@
     renderGame();
     backRender();   // "Welcome back" after a save code (step Q4)
     ssRenderTree();   // "Today's session": the one start button of the world map
-    // a question in progress keeps its input as it is
-    // (and a code being typed in the opening check-up's save box stays as it is)
+    // a question in progress keeps its input as it is, and so does a code being typed in the opening check-up's save box;
+    // only the page's other language draws them again (checkupTurn)
     if (qcMode() === 'full' || !QK) youCheckupSlot(null);   // the full check-up keeps its own card (its start is not the strip's)
     var typingCode = !!(document.activeElement && document.activeElement.id === 'qc-open-input');
-    if (qcMode() === 'full' || !QK ? !tree.diag || tree.diag.finished : !(qcRunning() && tree.qc.st.screen.kind === 'question') && !typingCode) renderDiag();
+    var full = qcMode() === 'full' || !QK, asking = full ? !!(tree.diag && !tree.diag.finished) : qcRunning() && tree.qc.st.screen.kind === 'question';
+    if ((asking || (!full && typingCode)) && tree.diagLang !== lang) checkupTurn(full);
+    else if (!asking && (full || !typingCode)) renderDiag();
     if (!document.activeElement || !$('tree-save').contains(document.activeElement)) renderSave();   // typing a code: left as it is
+  }
+  // the language button pressed while a check-up question is on screen (on this tab, or on Practice before coming back):
+  // the same question in the new language, what is typed kept (a save code being typed: OPEN.typed has it). No answer is
+  // checked and no card is counted; the focus stays where it was, in the box too when the press did not take it (Safari)
+  function checkupTurn(full) {
+    var box = $(full ? 'diag-answer' : 'qc-answer'), a = document.activeElement, keep = a && a.id && $('tree-diag').contains(a) ? a.id : null, at = keep ? a.selectionStart : null;
+    if (box) (full ? tree.diag : tree.qc).typed = box.value;
+    renderDiag(false);
+    if (!keep || !$(keep)) return;
+    $(keep).focus({ preventScroll: true });
+    if (typeof at === 'number') $(keep).setSelectionRange(at, at);
   }
   // the marks' key: one closed fold, "What the marks mean" (review 4.9), made here once and put in the top row of the
   // tree's sheet by the explorer (opts.tools, "Trail", step R7), before the search
@@ -16981,7 +17017,7 @@
       var stBox = h('div', { class: 'tree-status tree-status--' + v.status },
         h('p', { class: 'tree-status__title' }, head ? null : h('strong', { text: t(ST_ICON[v.status]) + '. ' }),
           // a locked skill the student has worked on says the work is kept (review of December 2026, proposal 1.1)
-          t(todo ? 'tree-todo' : v.status === 'locked' && TE.startedOn && TE.startedOn(v) ? 'tree-note-locked-started' : v.status === 'refresh' && v.again ? 'tree-note-again' : 'tree-note-' + v.status)));
+          t(todo ? 'tree-todo' : v.status === 'locked' && TE.startedOn && TE.startedOn(v) ? 'tree-note-locked-started' : v.status === 'refresh' && v.againNow ? 'tree-note-again' : 'tree-note-' + v.status)));
       if (v.unlocked && !PG.isDone(v.status)) stBox.appendChild(h('p', { text: t(v.unlockedBy === 'check' ? 'tree-unlocked-check' : 'tree-unlocked-note') }));
       if (todo) {
         // the done rule (src/progress.js, item 4a) as things to do, each with a tick once it is met: solves on your own,
@@ -17012,7 +17048,7 @@
         if (v.clean >= v.need && (v.varied || 0) < (v.needVaried || 0)) stBox.appendChild(h('p', { class: 'tree-status__note', 'data-need': 'varied', text: t(mixedHere ? 'tree-need-varied' : 'tree-need-varied-move') }));
         if (v.clean >= v.need && (v.spaced || 0) < (v.needSpaced || 0)) stBox.appendChild(h('p', { class: 'tree-status__note', 'data-need': 'spaced', text: t('tree-need-spaced', { others: (PG.config.done.spaced || {}).others || 0 }) }));
         msStuckBox(stBox, n.id);   // the wheel-spinning guard's smaller step (item 4a)
-      }
+      } else if (v.status === 'refresh' && v.answerOnly > 0 && aoPractice()) stBox.appendChild(h('p', { class: 'tree-status__note', 'data-rule': 'answer', text: t('tree-do-answer') }));   // why the answer alone left it so (step C2)
       if (v.status === 'locked' && !v.unlocked) stBox.appendChild(goList(v.missing));
       // a locked skill (not opened by the tutor): the unlock check (part 2, section 6), or its result just after it ran
       // (a skill whose every question is a guess, like a two-word classification, has no unlock check: Part 3 review)

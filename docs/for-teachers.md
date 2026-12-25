@@ -120,8 +120,9 @@ and on the check-up's last screen). The card is short and shows only what there 
 - **Exit question**: how the last problem of today's session went on its first check.
 - **Needs you most**: the one skill to look at, why, and one move to try with the student.
 - **Came up twice or more**: mistakes that kept coming back.
-- **Recheck on paper another day**: the skills finished today. The app can't check them on a later day, so a short
-  paper question next week is yours to give. A skill marked "(credited, not asked)" was given by the check-up from a
+- **Recheck on paper another day**: the skills finished today. The app can check them on a later day only when the
+  student types their save code in, and it does not tell you the result, so a short paper question next week is yours
+  to give. A skill marked "(credited, not asked)" was given by the check-up from a
   right answer on a harder skill; the student was not asked it.
 
 **Details** (closed at first) has one block per skill touched, in short lines ("Solved:", "Came up:", "Help used:",
@@ -148,16 +149,17 @@ your browser and kept nowhere.
 
 ## The teacher notes
 
-In the closed "For teachers" box at the very bottom of the page is a switch, **Teacher notes**. Ticking it opens the
-**Skill tree** tab with "Teacher notes: this visit": the gaps, the help each skill needed, the same card with every row
-open, and a way to unlock a skill for this visit.
+Open the page with your own link (`?teacher=1`, see below) or type the teacher word. The closed "For teachers" box at the
+very bottom then has a switch, **Teacher notes**. Ticking it opens the **Skill tree** tab with "Teacher notes: this
+visit": the gaps, the help each skill needed, the same card with every row open, and a way to unlock a skill for this
+visit.
 It is meant for you, not for the student. Untick it before handing the device back.
 
-The **Teacher view (shows answers)** switch is different: it shows the answer and the mistake the checker found for
-the problem on screen. It is only in the page when you open it with your own link: add `?teacher=1` to the page's
-address (`…/?teacher=1`, or `&teacher=1` after another setting, as in `…/?lang=es&teacher=1`). The switch is then in
-"For teachers" at the very bottom of the page. Without that link the switch is not in the page and the teacher view
-stays off. When the address can't be changed (for example, the page shared as a Claude Artifact inside claude.ai),
+The **Teacher view (shows answers)** switch is in the same box and needs the same link or word. It shows the answer and
+the mistake the checker found for the problem on screen. To use your own link, add `?teacher=1` to the page's
+address (`…/?teacher=1`, or `&teacher=1` after another setting, as in `…/?lang=es&teacher=1`). Both switches are then in
+"For teachers" at the very bottom of the page. Without the link or the word neither switch is in the page and the teacher
+view stays off. When the address can't be changed (for example, the page shared as a Claude Artifact inside claude.ai),
 open "For teachers" and type the teacher word in the "Teacher word" box, then press **Show the teacher tools**. The
 word is set in `src/look-config.js` (`teachers.word`), and these docs do not print it; ask the person who runs your
 copy. The tools (the teacher view, Teacher notes, Map review and "Make a link for my class") appear for this visit
@@ -178,7 +180,7 @@ is caught. A lost code is not a disaster: the check-up rebuilds most of it.
 
 **"Done today" and another day.** A skill finished in one visit says "Done today. Check again another day." The skills
 over it open right away. When the student comes back on a later day with their code, one more problem solved on their
-own, or a right answer in the Quick review, finishes it for good. A student who never types a code in loses nothing
+own with a step shown, or a right answer in the Quick review, finishes it for good. A student who never types a code in loses nothing
 that they saw. A skill the check-up marked done needs no second day.
 
 ## After class
@@ -229,7 +231,7 @@ that they saw. A skill the check-up marked done needs no second day.
   (**Sign out** forgets the card, the code and the key; closing the tab does too).
 - **In a link you share:** the problems (skill or standard codes, problem ids, or your typed problems) and the class
   code if you add it. Nothing about a student.
-- **In the browser:** only whether the Teacher view switch is on.
+- **In the browser:** nothing.
 - **On the class server (only with a class code):** counts per class code per day, no names, no work, nothing that
   tells students apart. Days older than 30 are deleted, and a class with no practice for 30 days is deleted with its
   code.
