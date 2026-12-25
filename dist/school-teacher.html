@@ -4333,7 +4333,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
       <h2 class="step-title" id="tree-title"><span data-i18n="tree-title">Your skill tree</span></h2>
       <p class="tree-intro" data-i18n="tree-intro">Each region on the map is one part of Algebra 1. Open a region to work through it one skill at a time, from the top down.</p>
       <p class="tree-scroll-note" data-i18n="tree-scroll">Pick a skill to see what it needs first and what it opens up.</p>
-      <section class="diag" id="tree-diag" aria-label="Check-up" data-i18n-aria="diag-aria" hidden></section>
+      <section class="diag" id="tree-diag" aria-label="Check-up" hidden></section>
       <div class="you" id="tree-you" hidden>
         <div class="you__back" id="tree-back" hidden></div>
         <section class="hud" id="tree-hud" aria-label="Your rocket and score" data-i18n-aria="hud-aria" hidden></section>
@@ -47196,7 +47196,7 @@ StepCheckBoot.add("app.js", (function () {
     return ex ? { ph: t('diag-placeholder', { e: ex }), un: t('diag-unreadable', { e: ex }) } : { ph: t('diag-placeholder-any'), un: t('diag-unreadable-any') };
   }
   function isIneq(text) { var k = null; try { k = NX && NX.answerKind ? NX.answerKind(text) : null; } catch (e) { k = null; } return k === 'ineq' || k === 'compound'; }
-  function likeNote(note, like) { return note && note.text ? note.text : note === 'diag-unreadable' ? like.un : t(note); }
+  function likeNote(note, like) { return note && note.say ? note.say() : note === 'diag-unreadable' ? like.un : t(note); }
   function noStepsNote(text) { var P = null; try { P = S.analyzeProblem(text); } catch (e) { P = null; } return t('diag-no-letter', { v: (P && P.variable) || 'x' }); }
   function diagAnswer(skip) {
     var G = tree.diag, input = $('diag-answer');
@@ -47207,7 +47207,7 @@ StepCheckBoot.add("app.js", (function () {
       if (!text) { G.note = 'diag-empty'; renderDiag(true); return; }
       var r = S.check(p.text, [text]);
       if (!r.ok || r.state === 'unreadable') { G.typed = text; G.note = 'diag-unreadable'; renderDiag(true); return; }
-      if ((r.state === 'incomplete' || r.state === 'no-steps') && !G.again) { G.typed = text; G.note = r.state === 'no-steps' ? { text: noStepsNote(p.text) } : 'diag-incomplete'; G.again = true; renderDiag(true); return; }
+      if ((r.state === 'incomplete' || r.state === 'no-steps') && !G.again) { G.typed = text; G.note = r.state === 'no-steps' ? { say: function () { return noStepsNote(p.text); } } : 'diag-incomplete'; G.again = true; renderDiag(true); return; }
       knows = r.state === 'complete';
     }
     G.again = false;
@@ -47221,6 +47221,8 @@ StepCheckBoot.add("app.js", (function () {
     qcFocusSet();
     el.hidden = !diagReady();
     if (el.hidden) return;
+    tree.diagLang = lang;
+    el.setAttribute('aria-label', t('diag-aria'));
     var G = tree.diag, plan = tree.diagPlan || diagPlanNow();
     if (!G || (G.finished && G.closed)) {
       var any = tree.cat.ids.some(isDoneId);
@@ -47576,7 +47578,7 @@ StepCheckBoot.add("app.js", (function () {
       }
     });
   }
-  function qcBadNote(note) { return !!note && (note === 'diag-empty' || note === 'diag-unreadable' || (typeof note === 'object' && !!note.text)); }
+  function qcBadNote(note) { return !!note && (note === 'diag-empty' || note === 'diag-unreadable' || !!note.say); }
   function qcAnswer(notSure) {
     var Gq = tree.qc, s = Gq && Gq.st.screen, input = $('qc-answer'), AQ = ASK.qc && s && ASK.qc.key === s.key ? ASK.qc : null;
     if (!s || s.kind !== 'question') return;
@@ -47587,7 +47589,7 @@ StepCheckBoot.add("app.js", (function () {
     if (!text) { Gq.note = 'diag-empty'; renderQuick(false); if ($('qc-answer')) $('qc-answer').focus(); return; }
     var r = S.check(s.text, lines);
     if (!r.ok || r.state === 'unreadable') { Gq.typed = raw; Gq.note = 'diag-unreadable'; renderQuick(false); if ($('qc-answer')) $('qc-answer').focus(); return; }
-    if ((r.state === 'incomplete' || r.state === 'no-steps') && !Gq.again) { Gq.typed = raw; Gq.note = r.state === 'no-steps' ? { text: noStepsNote(s.text) } : 'diag-incomplete'; Gq.again = true; renderQuick(false); if ($('qc-answer')) $('qc-answer').focus(); return; }
+    if ((r.state === 'incomplete' || r.state === 'no-steps') && !Gq.again) { Gq.typed = raw; Gq.note = r.state === 'no-steps' ? { say: function () { return noStepsNote(s.text); } } : 'diag-incomplete'; Gq.again = true; renderQuick(false); if ($('qc-answer')) $('qc-answer').focus(); return; }
     var right = r.state === 'complete', proof = null;
     if (right && steps) {
       var pr = ASKM.proof(r, { lines: s.lines }, ASKC);
@@ -47767,6 +47769,7 @@ StepCheckBoot.add("app.js", (function () {
     el.hidden = !qcReady();
     if (el.hidden) return;
     qhSync();
+    tree.diagLang = lang;
     el.setAttribute('aria-label', t('qc-aria'));
     el.classList.add('qc');
     el.classList.remove('qc--run');
@@ -48123,8 +48126,7 @@ StepCheckBoot.add("app.js", (function () {
     if ($('unl-done')) $('unl-done').focus();
   }
   function finishNote(r) {
-    var e = r && r.messageKey ? engineText(r) : '';
-    return e ? { text: e } : 'diag-incomplete';
+    return r && r.messageKey && engineText(r) ? { say: function () { return engineText(r); } } : 'diag-incomplete';
   }
   function unlockAnswer() {
     var U = tree.unlock, input = $('unl-answer');
@@ -48133,7 +48135,7 @@ StepCheckBoot.add("app.js", (function () {
     if (!text) { U.note = 'unl-empty'; renderTreeDetails(); if ($('unl-answer')) $('unl-answer').focus(); return; }
     var r = S.check(q.text, [text]);
     if (!r.ok || r.state === 'unreadable') { U.typed = text; U.note = 'diag-unreadable'; renderTreeDetails(); if ($('unl-answer')) $('unl-answer').focus(); return; }
-    if ((r.state === 'incomplete' || r.state === 'no-steps') && !U.again) { U.typed = text; U.note = r.state === 'no-steps' ? { text: noStepsNote(q.text) } : finishNote(r); U.again = true; renderTreeDetails(); if ($('unl-answer')) $('unl-answer').focus(); return; }
+    if ((r.state === 'incomplete' || r.state === 'no-steps') && !U.again) { U.typed = text; U.note = r.state === 'no-steps' ? { say: function () { return noStepsNote(q.text); } } : finishNote(r); U.again = true; renderTreeDetails(); if ($('unl-answer')) $('unl-answer').focus(); return; }
     U.state = UNL.answer(U.plan, U.state, U.current, r.state === 'complete');
     unlockNext();
   }
@@ -53259,7 +53261,7 @@ StepCheckBoot.add("app.js", (function () {
     if (name === 'practice') ssRender();
     if (name === 'practice') pickerFresh();
     if (name === 'tree' && fromTree && was !== 'tree') {
-      if (tree.x && tree.xLang !== lang) { tree.xLang = lang; tree.x.setModel(treeModel(), lang); }
+      if (tree.x && tree.xLang !== lang) treeTurn();
       renderTreeRest();
     }
     if (name === 'tree' && !fromTree) {
@@ -53429,11 +53431,18 @@ StepCheckBoot.add("app.js", (function () {
     tree.xLang = lang;
     return tree.x;
   }
+  function treeTurn() {
+    var box = $('unl-answer'), had = !!box && document.activeElement === box, at = had ? box.selectionStart : 0;
+    if (box && tree.unlock) tree.unlock.typed = box.value;
+    tree.xLang = lang;
+    tree.x.setModel(treeModel(), lang);
+    if (had && $('unl-answer')) { $('unl-answer').focus({ preventScroll: true }); $('unl-answer').setSelectionRange(at, at); }
+  }
   function renderTree() {
     if (!treeReady()) return;
     if (tree.view !== 'tree') return;
     if (!tree.x) treeMount();
-    else if (tree.xLang !== lang) { tree.xLang = lang; tree.x.setModel(treeModel(), lang); }
+    else if (tree.xLang !== lang) treeTurn();
     else {
       var a = document.activeElement, typing = a && a.id === 'unl-answer';
       if (typing) tree.x.renderView(); else tree.x.render();
@@ -53449,8 +53458,18 @@ StepCheckBoot.add("app.js", (function () {
     ssRenderTree();
     if (qcMode() === 'full' || !QK) youCheckupSlot(null);
     var typingCode = !!(document.activeElement && document.activeElement.id === 'qc-open-input');
-    if (qcMode() === 'full' || !QK ? !tree.diag || tree.diag.finished : !(qcRunning() && tree.qc.st.screen.kind === 'question') && !typingCode) renderDiag();
+    var full = qcMode() === 'full' || !QK, asking = full ? !!(tree.diag && !tree.diag.finished) : qcRunning() && tree.qc.st.screen.kind === 'question';
+    if ((asking || (!full && typingCode)) && tree.diagLang !== lang) checkupTurn(full);
+    else if (!asking && (full || !typingCode)) renderDiag();
     if (!document.activeElement || !$('tree-save').contains(document.activeElement)) renderSave();
+  }
+  function checkupTurn(full) {
+    var box = $(full ? 'diag-answer' : 'qc-answer'), a = document.activeElement, keep = a && a.id && $('tree-diag').contains(a) ? a.id : null, at = keep ? a.selectionStart : null;
+    if (box) (full ? tree.diag : tree.qc).typed = box.value;
+    renderDiag(false);
+    if (!keep || !$(keep)) return;
+    $(keep).focus({ preventScroll: true });
+    if (typeof at === 'number') $(keep).setSelectionRange(at, at);
   }
   var legendBox = null;
   function treeLegendBox() {

@@ -9103,7 +9103,9 @@
     return ex ? { ph: t('diag-placeholder', { e: ex }), un: t('diag-unreadable', { e: ex }) } : { ph: t('diag-placeholder-any'), un: t('diag-unreadable-any') };
   }
   function isIneq(text) { var k = null; try { k = NX && NX.answerKind ? NX.answerKind(text) : null; } catch (e) { k = null; } return k === 'ineq' || k === 'compound'; }
-  function likeNote(note, like) { return note && note.text ? note.text : note === 'diag-unreadable' ? like.un : t(note); }
+  // the note's words, made at every drawing, so a note follows the page's language: its key, or a sentence made for this
+  // question (say: a function that gives it)
+  function likeNote(note, like) { return note && note.say ? note.say() : note === 'diag-unreadable' ? like.un : t(note); }
   // the expression alone on a "solve for x" question (state no-steps, review 4b-3): say to start with the letter
   function noStepsNote(text) { var P = null; try { P = S.analyzeProblem(text); } catch (e) { P = null; } return t('diag-no-letter', { v: (P && P.variable) || 'x' }); }
   function diagAnswer(skip) {
@@ -9116,7 +9118,7 @@
       var r = S.check(p.text, [text]);
       if (!r.ok || r.state === 'unreadable') { G.typed = text; G.note = 'diag-unreadable'; renderDiag(true); return; }
       // a step on the way, or a "solve for x" answer typed as the expression alone (no "x ="), gets one more try
-      if ((r.state === 'incomplete' || r.state === 'no-steps') && !G.again) { G.typed = text; G.note = r.state === 'no-steps' ? { text: noStepsNote(p.text) } : 'diag-incomplete'; G.again = true; renderDiag(true); return; }
+      if ((r.state === 'incomplete' || r.state === 'no-steps') && !G.again) { G.typed = text; G.note = r.state === 'no-steps' ? { say: function () { return noStepsNote(p.text); } } : 'diag-incomplete'; G.again = true; renderDiag(true); return; }
       knows = r.state === 'complete';
     }
     G.again = false;
@@ -9130,6 +9132,8 @@
     qcFocusSet();   // the full check-up (the tutor view's) keeps the whole tab
     el.hidden = !diagReady();
     if (el.hidden) return;
+    tree.diagLang = lang;   // (renderTreeRest)
+    el.setAttribute('aria-label', t('diag-aria'));   // the box is the quick check-up's too: each one gives it its name
     var G = tree.diag, plan = tree.diagPlan || diagPlanNow();
     if (!G || (G.finished && G.closed)) {
       var any = tree.cat.ids.some(isDoneId);
@@ -9575,7 +9579,7 @@
     });
   }
   // the notes that mean "this can't be read as an answer yet" (a step on the way is no such thing: its note stays quiet)
-  function qcBadNote(note) { return !!note && (note === 'diag-empty' || note === 'diag-unreadable' || (typeof note === 'object' && !!note.text)); }
+  function qcBadNote(note) { return !!note && (note === 'diag-empty' || note === 'diag-unreadable' || !!note.say); }
   function qcAnswer(notSure) {
     var Gq = tree.qc, s = Gq && Gq.st.screen, input = $('qc-answer'), AQ = ASK.qc && s && ASK.qc.key === s.key ? ASK.qc : null;
     if (!s || s.kind !== 'question') return;
@@ -9589,7 +9593,7 @@
     // an answer the checker can't read, or a step on the way, gets one more try (as in the full check-up)
     if (!r.ok || r.state === 'unreadable') { Gq.typed = raw; Gq.note = 'diag-unreadable'; renderQuick(false); if ($('qc-answer')) $('qc-answer').focus(); return; }
     // (the expression alone for a "solve for x" question, with no "x =", is state no-steps: "write it like x = 5")
-    if ((r.state === 'incomplete' || r.state === 'no-steps') && !Gq.again) { Gq.typed = raw; Gq.note = r.state === 'no-steps' ? { text: noStepsNote(s.text) } : 'diag-incomplete'; Gq.again = true; renderQuick(false); if ($('qc-answer')) $('qc-answer').focus(); return; }
+    if ((r.state === 'incomplete' || r.state === 'no-steps') && !Gq.again) { Gq.typed = raw; Gq.note = r.state === 'no-steps' ? { say: function () { return noStepsNote(s.text); } } : 'diag-incomplete'; Gq.again = true; renderQuick(false); if ($('qc-answer')) $('qc-answer').focus(); return; }
     var right = r.state === 'complete', proof = null;
     // the check-up proves it (step-asking): a right answer counts with a step of the student's own before it; with none,
     // the student is asked once for one, and a second answer alone is a miss ("not yet confirmed": a second question)
@@ -9813,6 +9817,7 @@
     el.hidden = !qcReady();
     if (el.hidden) return;
     qhSync();   // the browser's Back follows the check-up's cards (step Q4)
+    tree.diagLang = lang;   // (renderTreeRest)
     el.setAttribute('aria-label', t('qc-aria'));
     el.classList.add('qc');
     el.classList.remove('qc--run');
@@ -10264,8 +10269,7 @@
   // the unlock check's note on a first unfinished answer: the engine's own finish sentence (Simplify review K15, part 2);
   // the two check-ups keep their own note, since the check-up never shows a verdict (owner decision 7)
   function finishNote(r) {
-    var e = r && r.messageKey ? engineText(r) : '';
-    return e ? { text: e } : 'diag-incomplete';
+    return r && r.messageKey && engineText(r) ? { say: function () { return engineText(r); } } : 'diag-incomplete';
   }
   function unlockAnswer() {
     var U = tree.unlock, input = $('unl-answer');
@@ -10274,7 +10278,7 @@
     if (!text) { U.note = 'unl-empty'; renderTreeDetails(); if ($('unl-answer')) $('unl-answer').focus(); return; }
     var r = S.check(q.text, [text]);
     if (!r.ok || r.state === 'unreadable') { U.typed = text; U.note = 'diag-unreadable'; renderTreeDetails(); if ($('unl-answer')) $('unl-answer').focus(); return; }
-    if ((r.state === 'incomplete' || r.state === 'no-steps') && !U.again) { U.typed = text; U.note = r.state === 'no-steps' ? { text: noStepsNote(q.text) } : finishNote(r); U.again = true; renderTreeDetails(); if ($('unl-answer')) $('unl-answer').focus(); return; }
+    if ((r.state === 'incomplete' || r.state === 'no-steps') && !U.again) { U.typed = text; U.note = r.state === 'no-steps' ? { say: function () { return noStepsNote(q.text); } } : finishNote(r); U.again = true; renderTreeDetails(); if ($('unl-answer')) $('unl-answer').focus(); return; }
     U.state = UNL.answer(U.plan, U.state, U.current, r.state === 'complete');
     unlockNext();
   }
@@ -16574,7 +16578,7 @@
     // the tree asked (Back, Forward or a typed link): the explorer draws its view next, in the page's language, and
     // the rest of the tab (the rocket bar, the quest, the missions, the save code, ...) is drawn fresh here
     if (name === 'tree' && fromTree && was !== 'tree') {
-      if (tree.x && tree.xLang !== lang) { tree.xLang = lang; tree.x.setModel(treeModel(), lang); }
+      if (tree.x && tree.xLang !== lang) treeTurn();
       renderTreeRest();
     }
     if (name === 'tree' && !fromTree) {
@@ -16778,11 +16782,20 @@
     tree.xLang = lang;
     return tree.x;
   }
+  // the tree in the page's new language; an answer being typed in the drawer (the unlock check) is kept, its box in focus
+  // again when it had it
+  function treeTurn() {
+    var box = $('unl-answer'), had = !!box && document.activeElement === box, at = had ? box.selectionStart : 0;
+    if (box && tree.unlock) tree.unlock.typed = box.value;
+    tree.xLang = lang;
+    tree.x.setModel(treeModel(), lang);
+    if (had && $('unl-answer')) { $('unl-answer').focus({ preventScroll: true }); $('unl-answer').setSelectionRange(at, at); }
+  }
   function renderTree() {
     if (!treeReady()) return;
     if (tree.view !== 'tree') return;   // drawn again when the tab opens
     if (!tree.x) treeMount();
-    else if (tree.xLang !== lang) { tree.xLang = lang; tree.x.setModel(treeModel(), lang); }
+    else if (tree.xLang !== lang) treeTurn();
     else {
       // a question being typed in the drawer (the unlock check) keeps its input as it is
       var a = document.activeElement, typing = a && a.id === 'unl-answer';
@@ -16798,12 +16811,25 @@
     renderGame();
     backRender();   // "Welcome back" after a save code (step Q4)
     ssRenderTree();   // "Today's session": the one start button of the world map
-    // a question in progress keeps its input as it is
-    // (and a code being typed in the opening check-up's save box stays as it is)
+    // a question in progress keeps its input as it is, and so does a code being typed in the opening check-up's save box;
+    // only the page's other language draws them again (checkupTurn)
     if (qcMode() === 'full' || !QK) youCheckupSlot(null);   // the full check-up keeps its own card (its start is not the strip's)
     var typingCode = !!(document.activeElement && document.activeElement.id === 'qc-open-input');
-    if (qcMode() === 'full' || !QK ? !tree.diag || tree.diag.finished : !(qcRunning() && tree.qc.st.screen.kind === 'question') && !typingCode) renderDiag();
+    var full = qcMode() === 'full' || !QK, asking = full ? !!(tree.diag && !tree.diag.finished) : qcRunning() && tree.qc.st.screen.kind === 'question';
+    if ((asking || (!full && typingCode)) && tree.diagLang !== lang) checkupTurn(full);
+    else if (!asking && (full || !typingCode)) renderDiag();
     if (!document.activeElement || !$('tree-save').contains(document.activeElement)) renderSave();   // typing a code: left as it is
+  }
+  // the language button pressed while a check-up question is on screen (on this tab, or on Practice before coming back):
+  // the same question in the new language, what is typed kept (a save code being typed: OPEN.typed has it). No answer is checked and no card is counted; the focus stays
+  // where it was, in the box too when the press did not take it (Safari)
+  function checkupTurn(full) {
+    var box = $(full ? 'diag-answer' : 'qc-answer'), a = document.activeElement, keep = a && a.id && $('tree-diag').contains(a) ? a.id : null, at = keep ? a.selectionStart : null;
+    if (box) (full ? tree.diag : tree.qc).typed = box.value;
+    renderDiag(false);
+    if (!keep || !$(keep)) return;
+    $(keep).focus({ preventScroll: true });
+    if (typeof at === 'number') $(keep).setSelectionRange(at, at);
   }
   // the marks' key: one closed fold, "What the marks mean" (review 4.9), made here once and put in the top row of the
   // tree's sheet by the explorer (opts.tools, "Trail", step R7), before the search

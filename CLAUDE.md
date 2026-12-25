@@ -510,6 +510,12 @@ this one describes the layout at more length, file by file. If they disagree, th
   by `StepCheckSteps.answerKind`). The accuracy bars were not lowered, and without "Want to try one anyway?" a student
   who says too little of themselves would start 1.7 levels too low instead of 1.0, so that question stays. Tested by
   `test/diagnostic.js` and `E2E_ONLY=quick` (`quickQ9`).
+  The language button on a question (step Q14's last look): `renderTreeRest` leaves a question on screen as it is, except when
+  the page's language is no longer the one it was drawn in (`tree.diagLang`, set by `renderQuick` and `renderDiagFull`): then
+  `checkupTurn` draws the same question again with what was typed and the focus kept, nothing checked, no card counted (the
+  quick, the region and the full check-up, also when the switch was pressed on Practice). `treeTurn` keeps an unlock
+  question's typed text the same way. A note under an answer box is a key or `{ say }`, a function, never ready words. Each
+  renderer names `#tree-diag` (`qc-aria`, `diag-aria`). Tested by `test/e2e.js` `langQuestionChecks` (`E2E_ONLY=lang-question`).
 - The opening check-up and practice on open skills (branch `step-open-checkup`; the owner's decisions of December 20,
   2026, which reverse the November 2026 rule that the check-up is optional and never the way in). (1) `diagnostic.openOnLoad`
   in `src/tree-config.js` (true; false brings back the older start): on the full page (core off; the core page, version 1,
@@ -2668,7 +2674,7 @@ npm run check        # build + every Node test file + every browser check, in pa
                      # (first: npx playwright install --with-deps chromium)
 npm run test:e2e                               # build + browser tests only (about 15 minutes)
 E2E_ONLY=find node test/e2e.js                 # one browser section alone, after a build. The names: aria, both, clean,
-                     # asking, cardcode, comeback, counting (step C1: what counts toward done), es-lines, classes, explorer, find, frame, frame-press, pick-else, lost, gloss, handoff, inview, natural, own, pacing, phone, q2, quick, regents, repeat-warm, review, school, links, links-plus, dead-ends, access, print, print-more, reteach, brief, regents-day, save-line, learn, small, selfhost, guess, keep, regents-link, measure, session, shipped, size, speak, teacher-app, teacher-look, trail, used, win,
+                     # asking, cardcode, comeback, counting (step C1: what counts toward done), es-lines, classes, explorer, find, frame, frame-press, pick-else, lang-question, lost, gloss, handoff, inview, natural, own, pacing, phone, q2, quick, regents, repeat-warm, review, school, links, links-plus, dead-ends, access, print, print-more, reteach, brief, regents-day, save-line, learn, small, selfhost, guess, keep, regents-link, measure, session, shipped, size, speak, teacher-app, teacher-look, trail, used, win,
                      # usedcredit, tree-trail, tree-review, fixes and fixes-…, look-…, feel-1-1 to feel-1-5, feel-2-1 to feel-2-5, feel-3-1
                      # to feel-3-4, feel-4-1 to feel-4-15, dec-1, dec-3, dec-6, dec-7, dec-9 (the E2E_ONLY === lines near the end of
                      # test/e2e.js are the list)
