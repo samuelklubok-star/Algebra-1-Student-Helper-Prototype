@@ -20825,6 +20825,8 @@ async function lookSeasonChecks(browser) {
   // ---- E. less motion, the snow switch, forced colors, print (the browser's own, a printed sheet, the hand-off card)
   {
     const { page, ctx, errors } = await newPage(browser, { viewport: { width: 1920, height: 1000 }, init: PRINT_STUB });
+    // (the coach's note slides in as the page opens: measured once it stands still, or a hair's breadth of the slide is in the numbers)
+    await page.waitForFunction(() => document.getAnimations().every((x) => x.playState !== 'running')); await rest(page);
     const plainPrint = await (async () => { await page.emulateMedia({ media: 'print' }); const p = await paint(page), b = await page.evaluate(() => getComputedStyle(document.body).backgroundColor + getComputedStyle(document.body).backgroundImage); await page.emulateMedia({ media: null }); return { p, b }; })();
     const got = await look(page, 'holiday', true), v0 = await see(page);
     ok('look-season: with room beside the page the snow falls', got && v0.count > 0 && v0.moving >= v0.count, JSON.stringify([v0.count, v0.moving]));
