@@ -2451,7 +2451,7 @@
       // (over a pinned Check a quiet button's whole place counts, its empty edge over the words too: half of it under the
       // strip is half a place to press. The sixth number is where that place starts)
       var whole = card && foot && e.matches('.btn--quiet') ? e.getBoundingClientRect() : r;
-      if (near(r) && r.height < 170) boxes.push([r.top, whole.bottom, e.classList.contains('row') || (e.tagName === 'DIV' && !e.matches('.mode-note')) ? 2 : 3, edge(e), over(e), whole.top]);   // (what is said about a pick weighs as much as a control)
+      if (near(r) && r.height < 170) boxes.push([r.top, whole.bottom, e.matches('.mode-note') ? 4 : e.classList.contains('row') || e.tagName === 'DIV' ? 2 : 3, edge(e), over(e), whole.top]);   // (what is said about a pick weighs more than a control)
     });
     if (card) all('.mode__title, .mode__name').forEach(function (e) { var r = e.getBoundingClientRect(); if (!skip(e) && near(r)) boxes.push([r.top, r.bottom, 1, edge(e), over(e)]); });   // (a title, or its label, of two lines is one thing)
     // what stands over the card: the top bar, the session's strip (as wide as the page), the picker on a phone
