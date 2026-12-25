@@ -15139,10 +15139,13 @@ async function cardCodeChecks(browser) {
     const v = await longView(page, '#ho-card');
     ok('12-17 with the longest code (' + longest.replace(/-/g, '').length + ' characters): at 320 px the closed card, from its top to Close, still fits the 568 px screen; the code wraps between groups; no sideways scroll', v.code === longest && v.whole && v.lines <= 3 && v.span !== null && v.span <= v.win &&
       v.lineRight <= v.cardRight && v.pageW <= v.winW, JSON.stringify({ span: v.span, win: v.win, lines: v.lines, whole: v.whole, lineRight: v.lineRight, cardRight: v.cardRight, pageW: v.pageW, items: v.items.length }));
-    // another device's font: words a little wider, so the items take one line more (GitHub's machine draws them so)
-    await page.addStyleTag({ content: '.ho-short { word-spacing: .12em; }' });
-    const w = await longView(page, '#ho-card');
-    ok('12-17 with the longest code, the items one line longer (another font): the closed card still fits the 568 px screen', w.span > v.span + 10 && w.span <= w.win && w.pageW <= w.winW, JSON.stringify({ span: v.span, wide: w.span, win: w.win }));
+    // another device's font: its words are a little wider and the items take one line more than here (17 lines in all, as
+    // GitHub's machine draws them). The words are widened until the items are that long, and not at all where they already are
+    const itemLines = () => page.evaluate(() => Array.from(document.querySelectorAll('#ho-card .ho-short > li')).reduce((n, li) => { const c = getComputedStyle(li); return n + Math.round((li.getBoundingClientRect().height - parseFloat(c.paddingTop) - parseFloat(c.paddingBottom)) / parseFloat(c.lineHeight)); }, 0));
+    const lines0 = await itemLines(); let em = 0;
+    while ((await itemLines()) < 17 && em < 0.4) { em += 0.02; await page.evaluate((x) => { document.querySelector('#ho-card .ho-short').style.wordSpacing = x + 'em'; }, em.toFixed(2)); }
+    const w = await longView(page, '#ho-card'), lines1 = await itemLines();
+    ok('12-17 with the longest code, the items 17 lines long (another font): the closed card still fits the 568 px screen', lines1 >= 17 && (lines1 === 17 || lines1 === lines0) && w.span <= w.win && w.pageW <= w.winW, JSON.stringify({ lines: [lines0, lines1], em: em.toFixed(2), span: [v.span, w.span], win: w.win }));
     ok('12-17 with the longest code: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
