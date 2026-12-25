@@ -503,3 +503,4 @@ Decided in the brief, for the steps still to come (each takes effect when its st
 - **Q14, in the guides the "tutor view" is now "teacher notes",** as its switch has said since the feel review.
 - **Q14, in Spanish a skill is spoken of as "la habilidad" on every screen:** "Hecha", "Hecha hoy", "Compruébala otro día". Steps of a session and things to do stay "hecho". One line is left for a teacher to judge: "Nombrado por tu cuenta" under the XP, which speaks of the step, not the skill.
 - **Q14, "Every try helps." and "desliz" are unchanged.** The first was settled in an earlier step. You asked to leave the second.
+- **Steps F and G (a record for each student, and the teacher's views of it) are the two steps not done.** They store data about students, so they wait for written approval from you and the school's data privacy contact. `docs/privacy/student-progress-decision.md`, from Step E, says what there is to approve.
