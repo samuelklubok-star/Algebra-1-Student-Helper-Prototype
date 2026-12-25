@@ -48,25 +48,28 @@ The server refuses any message with a field other than the six allowed ones (`co
 
 ## The skill tree's save code (T4)
 
-The skill tree (the "Skill tree" tab) keeps a student's progress only while the page is open. To carry it to the next visit, the page shows a **save code**, like `0H60-00CG-0000-042M-V153-4J0J-W2MB-GKN`. The student writes it down or takes a photo, and types it back in next time. **Nothing is stored or sent:** not on a server, not in the browser. The code is only shown on the screen, and copied to the clipboard if the student presses **Copy code**.
+The skill tree (the "Skill tree" tab) keeps a student's progress only while the page is open. To carry it to the next visit, the page shows a **save code**, like `11CA-4W9C-R006-H80G-E9HV-0FCC-1`. The student writes it down or takes a photo, and types it back in next time. **Nothing is stored or sent:** not on a server, not in the browser. The code is only shown on the screen, and copied to the clipboard if the student presses **Copy code**.
 
-**Exactly what the code holds** (version 1, `src/savecode.js`):
+**Exactly what the code holds** (version 2, since step C2, December 2026; `src/savecode.js`). Each number takes the shortest room it fits in, so the sizes below are the most it can take:
 
 | What | Size | Example |
 | --- | --- | --- |
-| The code's format version | 6 bits | 1 |
+| The code's format version | 6 bits | 2 |
 | The day the code was made | 12 bits (days since January 1, 2026) | 2026-10-26 |
-| XP | 20 bits | 1,250 |
-| Streak, in days | 10 bits | 6 |
+| XP | 2 to 22 bits (at most 1,048,575) | 1,250 |
+| Streak, in days | 2 to 12 bits (at most 1,023) | 6 |
 | Freeze days left | 3 bits | 2 |
-| Abilities earned and mission launches | 16 bits, one per ability or launch (8 abilities, 6 launches today) | Zero pairs, Flip the group, Linear-equations launch |
-| Which skills are done | one bit per skill of the skill map (or the same, shorter, as runs) | 24 of 141 |
-| How fresh each done skill is | 2 bits per done skill: this week, last week, or two weeks ago or more (for the "ready for a refresh" glow) | |
+| Abilities earned and mission launches | 1 bit when there is none, else 17: one per ability or launch (8 abilities, 6 launches today) | Zero pairs, Flip the group, Linear-equations launch |
+| Which skills are done | 2 bits when there is none, else at most one bit per skill of the skill map (or the same, shorter, as places or runs) | 24 of 141 |
+| How each done skill stands | at most 2 bits per done skill: done for good and how fresh it is (this week, last week, or two weeks ago or more, for the "ready for a refresh" glow), or **still to be solved once on a later day** (new in version 2) | "Done today. Check again another day." |
+| For each skill still to be solved on a later day: was it done on the day the code was made, or before | 1 bit per such skill (new in version 2). The day itself is not in the code | on that day |
 | Problems solved (a count, for the rocket's upgrades; part 2, section 7) | a few bits (shorter for small counts; at most 4,095) | 14 |
 | Daily quests finished (a count, for the rocket's decorations) | a few bits (at most 1,023) | 2 |
 | A check against typos | 2 characters | |
 
 The two counts (part 2) are totals only: not which problems, not when, not whether help was used. A code from before part 2 still loads; its counts read as 0.
+
+**What is new in version 2 is one thing:** for a done skill, whether it is still to be solved once on a later day (and, for such a skill, whether it was done on the code's own day). Everything else is what version 1 held, in less room: a new student's code is 8 characters long (20 before), about 15 after a first session (24 before). A version 1 code still loads, and its skills count as done with no later day asked for. A skill that is only started is not in the code, in either version: the page says "finished skills and XP" beside the code, not "progress".
 
 **What it never holds:** no name, no student number, no school or class, no problem text, no work, no answers, no explanations, no hints, no times of day, nothing about the device. The same progress makes the same code for any student, so a code can't identify who it belongs to. Someone who sees a code learns only which skills are done, which missions were launched and those numbers.
 
@@ -1087,6 +1090,21 @@ another day is known to nobody. The class totals get the same counts per problem
 
 **What a teacher sees:** the card a student shows still says "Finished alone: 3 (1 with the answer only)", and the tutor view
 says how the skill counts. Both are gone when the page closes.
+
+## "Done today" and a later day (step C2, December 2026)
+
+A skill finished in one visit says "Done today. Check again another day." One more solve on the student's own on a later
+day, or a right answer in the Quick review, finishes it for good. The session's last screen says where today's skill
+stands: done today, done, or what is still to do.
+
+**What stays in memory, for the visit only:** for each skill, the day it was done, whether a later day is still to come,
+and the day of the last solve with no help (dates only, from the device's own clock; no times of day). They sit in the
+same record as the counts the tree already keeps and are gone when the page closes.
+
+**What the save code holds about it:** the one mark in the table above ("The skill tree's save code"). The student
+carries it, on paper or as a photo.
+
+**What is stored or sent:** nothing. The class totals have no new field and hear nothing about it.
 
 ## Help that comes earlier (step D3, December 2026)
 

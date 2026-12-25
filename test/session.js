@@ -4,7 +4,7 @@
  *
  *  - where to start: target() and primary() on hand cases, the separate "Quick review" card;
  *  - the plan: every skip rule (no review due, no worked example, no done related skill, one problem left, no problem
- *    left), a "Finish" problem first when the skill has no attempts yet, the interleaved problem right before the exit
+ *    left), a "Finish" problem first when the skill has no attempts yet, the interleaved problems right before the exit
  *    question, the exit problem never one of the practice problems, never a problem solved this visit, the progress
  *    line (at most 5 names, no timer), the seed, config overrides;
  *  - the flow: a scripted student through a whole session; the hide list on until the exit question's first Check and
@@ -16,6 +16,9 @@
  *  - the real bank and pool: a plan for EVERY skill that can be finished now, for three students (new, returning with
  *    the skills under the target done, late in a visit), each checked again here with the math engine; prints how many
  *    skills get a full session, a shortened one or none, and why;
+ *  - one clean session finishes a skill (step C2): for every skill that gets a full session, a student who solves every
+ *    problem alone and names one step once, played through the real rules of src/progress.js (with everything under the
+ *    skill done, and as a brand-new student with nothing done); prints the skills where it can't and why;
  *  - a random-event fuzz that never throws and never changes the record it is given;
  *  - privacy: the plan, the record and the summary hold ids, counts and true / false only;
  *  - the words: once src/strings.js has the ss- keys, every key the module names is there in both languages;
@@ -32,6 +35,10 @@ const GM = require('../src/game.js');
 const EX = require('../src/examples.js');
 const T = require('../src/strings.js');
 const CFG = require('../src/steps-config.js');
+const TREE = require('../src/tree-config.js');
+const NX = require('../src/steps.js');
+const W = require('../src/which.js');
+const TE = require('../src/tree-explorer.js');
 const SKILLS = require('../data/skills.json');
 const SS = require('../src/session.js');
 
@@ -46,7 +53,10 @@ const run = (st, events) => events.reduce((acc, ev) => { const r = SS.step(acc.s
 const types = (effects) => effects.map((e) => e.type);
 
 // ---------------------------------------------------------------- 0. the config
-ok(R && R.review === 2 && R.practice === 4 && R.interleave === 1, 'session config: review 2, practice 4, interleave 1');
+// step C2, changed on purpose (interleave was 1, from done related skills only): two short problems of other skills, as many
+// as the spaced solve asks for, so "One more on your own" is that solve; from open skills when none is done
+ok(R && R.review === 2 && R.practice === 4 && R.interleave === 2, 'session config: review 2, practice 4, interleave 2');
+ok(R.interleave >= TREE.progress.done.spaced.others && R.levels.mixed === 1 && R.related.sameBranch === true && R.related.open === true, 'session config: at least as many interleaved problems as progress.done.spaced.others, short ones, from open skills too');
 ok(same(R.steps, ['review', 'learn', 'practice', 'mixed', 'exit']), 'session config: the steps order');
 ok(R.line.max === 5 && same(R.confidence, ['very', 'kind', 'not-very']), 'session config: a 5-step line and three confidence picks');
 ok(SS.config === R, 'the module reads the session section of src/steps-config.js');
@@ -115,7 +125,8 @@ const ids = (plan) => plan.steps.map((s) => s.id);
   ok(p.practice.length === 4 && same(p.practice.map((x) => x.level), [1, 2, 2, 3]), 'plan: 4 practice problems, easy to harder');
   ok(p.practice.every((x) => x.finish === false) && p.finish.given === false && p.finish.reason === 'has-attempts' && p.firstSeen === false, 'plan: a skill with attempts gets no Finish problem');
   ok(p.exit && p.exit.level === 2 && p.practice.every((x) => x.key !== p.exit.key), 'plan: the exit question is a typical problem and never a practice problem');
-  ok(p.mixed.length === 1 && p.mixed[0].skill === 'r1' && p.mixed[0].key === 'r1-b', 'plan: one mixed problem, from the nearest done related skill, a typical one');
+  // (step C2, changed on purpose: two short ones, it was one typical one)
+  ok(p.mixed.length === 2 && p.mixed[0].skill === 'r1' && p.mixed[0].key === 'r1-a' && p.mixed[1].skill === 'r2' && p.mixed.every((x) => x.done === true), 'plan: two mixed problems, short ones, from the nearest done related skills, one of each');
   ok(p.kind === 'full' && p.skipped.length === 0, 'plan: a full session, nothing skipped');
   ok(!/minute|second|timer/i.test(JSON.stringify(p)), 'plan: no timer and no minutes');
   ok(same(SS.plan(FULL), p), 'plan: the same seed gives the same plan');
@@ -191,11 +202,29 @@ const ids = (plan) => plan.steps.map((s) => s.id);
     ok(q.ok && !ids(q).includes('mixed') && q.mixed.length === 0 && q.skipped.some((x) => x.step === 'mixed' && x.reason === 'no-related-done'), 'plan: no mixed problem without a done related skill');
     ok(same(ids(q), ['review', 'learn', 'practice', 'exit', 'done']) && q.kind === 'full', 'plan: the other steps stay');
     const q2 = SS.plan(Object.assign({}, FULL, { relatedDone: [{ skill: 'r1', problems: [] }, { skill: 'r2', problems: [{ key: 'r2-a', level: 2, skills: ['r2'] }] }] }));
-    ok(q2.mixed.length === 1 && q2.mixed[0].skill === 'r2', 'plan: the nearest related skill has no problem left -> the next one');
+    ok(q2.mixed.length === 1 && q2.mixed[0].skill === 'r2' && q2.mixed[0].done === true, 'plan: the nearest related skill has no problem left -> the next one');
     const q3 = SS.plan(Object.assign({}, FULL, { relatedDone: [{ skill: 'r1', problems: [{ key: 'both', level: 2, skills: ['r1', 't'] }] }] }));
     ok(q3.mixed.length === 0 && q3.skipped.some((x) => x.step === 'mixed' && x.reason === 'no-related-problem'), 'plan: a problem that also lists the target skill is not a mixed problem');
     const q4 = SS.plan(Object.assign({}, FULL, { relatedDone: [{ skill: 'r1', problems: ['r1-a'] }], solved: ['r1-a'] }));
     ok(q4.mixed.length === 0, 'plan: a mixed problem is never one solved this visit');
+    // step C2: a done skill gives a second problem before a skill not done yet gives its first; a problem that uses the
+    // target skill in a step is passed over; a story only when there is no plain one
+    const K = (key, skill, more) => Object.assign({ key, level: 1, skills: [skill] }, more || {}), openB = { skill: 'o1', done: false, problems: [K('o1-a', 'o1')] }, openC = { skill: 'o2', done: false, problems: [K('o2-a', 'o2')] };
+    const m1 = SS.plan(Object.assign({}, FULL, { relatedDone: [{ skill: 'r1', done: true, problems: [K('r1-a', 'r1'), K('r1-b', 'r1')] }, openB] })).mixed;
+    ok(same(m1.map((x) => [x.skill, x.done]), [['r1', true], ['r1', true]]), 'plan: a second problem of a done skill before one of a skill not done yet');
+    const m2 = SS.plan(Object.assign({}, FULL, { relatedDone: [{ skill: 'r1', done: true, problems: [K('r1-a', 'r1')] }, openB, openC] })).mixed;
+    ok(same(m2.map((x) => [x.key, x.done]), [['r1-a', true], ['o1-a', false]]), 'plan: then a skill open now, marked as not done');
+    const m3 = SS.plan(Object.assign({}, FULL, { relatedDone: [openB, openC] })).mixed;
+    ok(same(m3.map((x) => x.key), ['o1-a', 'o2-a']), 'plan: nothing done yet: two skills open now');
+    const m4 = SS.plan(Object.assign({}, FULL, { relatedDone: [{ skill: 'r1', problems: [K('r1-a', 'r1'), K('r1-b', 'r1', { level: 2 })] }], usesTarget: (key) => key === 'r1-a' })).mixed;
+    ok(same(m4.map((x) => x.key), ['r1-b']), 'plan: a problem that uses the target skill in a step is not mixed in');
+    const m5 = SS.plan(Object.assign({}, FULL, { relatedDone: [{ skill: 'r1', problems: [K('r1-s', 'r1', { story: true }), K('r1-g', 'r1', { guess: true }), K('r1-p', 'r1', { level: 2 })] }] }), { config: { interleave: 1 } }).mixed;
+    ok(same(m5.map((x) => x.key), ['r1-p']), 'plan: a plain problem that takes work before a story or one a guess can answer');
+    const picksOnly = { skill: 'r1', done: true, problems: [K('r1-g', 'r1', { guess: true }), K('r1-h', 'r1', { guess: true })] };
+    const m6 = SS.plan(Object.assign({}, FULL, { relatedDone: [picksOnly, openB, openC] })).mixed;
+    ok(same(m6.map((x) => x.key), ['o1-a', 'o2-a']), 'plan: a pick-one question (no steps to write) is not mixed in while a problem with steps is left, not even from a done skill');
+    const m7 = SS.plan(Object.assign({}, FULL, { relatedDone: [picksOnly, openB] })).mixed;
+    ok(m7.length === 2 && m7[0].key === 'o1-a' && m7[1].skill === 'r1', 'plan: ... and it is taken when nothing else is left');
     const q5 = SS.plan(Object.assign({}, FULL, { relatedDone: [{ skill: 't', problems: ['zz'] }] }));
     ok(q5.mixed.length === 0, 'plan: the target skill is never its own related skill');
   }
@@ -301,7 +330,7 @@ function toExit(plan, opts) {
   r = SS.step(r.state, { type: 'review-done', results: [{ id: 'old-1', ok: true }, { id: 'old-2', ok: false, text: 'x = 4' }] });
   ok(same(r.effects, [{ type: 'example', skill: 't' }]) && same(r.state.review.results, [{ id: 'old-1', ok: true }, { id: 'old-2', ok: false }]), 'flow: review-done -> the worked example; only ids and true / false are kept');
   r = SS.step(r.state, { type: 'example-seen' });
-  ok(r.effects.length === 1 && r.effects[0].type === 'problem' && r.effects[0].role === 'practice' && r.effects[0].finish === true && r.effects[0].n === 1 && r.effects[0].m === 5 && r.effects[0].key === plan.practice[0].key, 'flow: the Finish problem first, problem 1 of 5');
+  ok(r.effects.length === 1 && r.effects[0].type === 'problem' && r.effects[0].role === 'practice' && r.effects[0].finish === true && r.effects[0].n === 1 && r.effects[0].m === 6 && r.effects[0].key === plan.practice[0].key, 'flow: the Finish problem first, problem 1 of 6');
   let v = SS.view(r.state);
   ok(v.step === 'practice' && v.problem.finish === true && v.problem.finished === false && v.next === 'leave' && v.hide.length === 0 && v.lineAt === 3, 'view: practice, line 1 done, the usual help all there');
   ok(same(v.line.map((x) => x.state), ['done', 'done', 'now', 'todo', 'todo']) && v.line.every((x) => /^ss-step-/.test(x.key)), 'view: the progress line');
@@ -318,11 +347,24 @@ function toExit(plan, opts) {
     r = SS.step(r.state, { type: 'problem-done', key: plan.practice[i].key, alone: i !== 2, skill: 't' });
   }
   r = SS.step(r.state, { type: 'next' });
-  ok(r.effects[0].role === 'mixed' && r.effects[0].skill === 'r1' && r.effects[0].n === 5 && r.effects[0].m === 5 && SS.view(r.state).step === 'mixed' && SS.view(r.state).lineStep === 'practice', 'flow: the mixed problem comes after the last practice problem, still under "Practice"');
-  ok(SS.view(r.state).hide.length === 0, 'view: nothing hidden on the mixed problem');
+  // (step C2: two mixed problems, so six in all)
+  ok(r.effects[0].role === 'mixed' && r.effects[0].skill === 'r1' && r.effects[0].n === 5 && r.effects[0].m === 6 && SS.view(r.state).step === 'mixed' && SS.view(r.state).lineStep === 'practice', 'flow: the mixed problems come after the last practice problem, still under "Practice"');
+  ok(SS.view(r.state).hide.length === 0 && SS.view(r.state).problem.other === false, 'view: nothing hidden on a mixed problem; it is from a finished skill');
+  ok(SS.exitMixed(r.state) === false, 'exitMixed: not before the mixed problems are finished');
   r = SS.step(r.state, { type: 'problem-done', key: plan.mixed[0].key, alone: true, skill: 'r1' });
   r = SS.step(r.state, { type: 'next' });
-  ok(same(r.effects, [{ type: 'problem', key: plan.exit.key, skill: 't', role: 'exit', finish: false, n: 1, m: 1 }]), 'flow: then the exit question, right after the mixed problem');
+  ok(r.effects[0].role === 'mixed' && r.effects[0].skill === 'r2' && r.effects[0].n === 6 && r.effects[0].m === 6 && SS.exitMixed(r.state) === false, 'flow: then the second one');
+  const leftOne = SS.step(r.state, { type: 'next' });
+  ok(leftOne.effects[0].role === 'exit' && SS.exitMixed(leftOne.state) === false, 'exitMixed: a mixed problem left unfinished: the exit question is no mixed solve');
+  r = SS.step(r.state, { type: 'problem-done', key: plan.mixed[1].key, alone: false, skill: 'r2' });
+  r = SS.step(r.state, { type: 'next' });
+  ok(same(r.effects, [{ type: 'problem', key: plan.exit.key, skill: 't', role: 'exit', finish: false, n: 1, m: 1 }]) && SS.exitMixed(r.state) === true, 'flow: then the exit question, right after the mixed problems: a mixed solve (with help on them or not)');
+  {
+    const none = SS.plan(Object.assign({}, FULL, { relatedDone: [] }));
+    ok(SS.exitMixed(toExit(none).state) === false && SS.exitMixed(null) === false, 'exitMixed: never without a mixed problem');
+    const openOnly = SS.init(SS.plan(Object.assign({}, FULL, { hasAttempts: true, reviewDue: 0, example: false, practiceProblems: [cand('b1', 2)], relatedDone: [{ skill: 'o1', done: false, problems: ['o1-a'] }] })));
+    ok(SS.view(SS.step(openOnly, { type: 'start' }).state).problem.other === true, 'view: a mixed problem of a skill not done yet says so (the page\'s note)');
+  }
   ok(shown.indexOf(plan.exit.key) < 0, 'flow: the exit problem was never a practice problem');
   const atExit = r.state;
   v = SS.view(atExit);
@@ -520,7 +562,7 @@ function toExit(plan, opts) {
     const st = run(SS.init(plan), script.slice(0, 3)).state;
     const r = SS.step(st, { type: 'next' });
     ok(r.effects[0].type === 'problem' && r.effects[0].key === plan.practice[1].key && SS.teacherSummary(r.state).practice.left === 1, 'flow: "next" on an unfinished practice problem leaves it (counted as left, never served again)');
-    const end = run(r.state, [{ type: 'next' }, { type: 'next' }, { type: 'next' }, { type: 'next' }]);
+    const end = run(r.state, [{ type: 'next' }, { type: 'next' }, { type: 'next' }, { type: 'next' }, { type: 'next' }]);   // (one more: two mixed problems since step C2)
     ok(SS.view(end.state).step === 'exit' && SS.teacherSummary(end.state).practice.left === 4 && SS.closing(end.state).practiced.length === 0, 'flow: leaving every problem still reaches the exit question; nothing counts as practiced');
   }
   // closing early
@@ -553,7 +595,7 @@ function toExit(plan, opts) {
     ok(st.phase === 'done' && cl.finished === true, what + ': the closing screen');
     ok(cl.exit === res.exit && cl.sentence === (res.exit === 'right' ? 'ss-close-right' : 'ss-close-notyet'), what + ': ONE sentence about the exit question');
     ok(cl.extra === (level === 'not-very' && res.exit === 'right' ? 'ss-close-unsure' : null), what + ': the extra line only when she was not very sure and solved it');
-    ok(same(cl.practiced, ['t', 'r1']) && same(cl.reviewed, ['old-1', 'old-2']), what + ': what was practiced, the target skill first');
+    ok(same(cl.practiced, ['t', 'r1', 'r2']) && same(cl.reviewed, ['old-1', 'old-2']), what + ': what was practiced, the target skill first');
     ok(same(Object.keys(cl).sort(), ['exit', 'extra', 'finished', 'practiced', 'reviewed', 'sentence', 'target']) && !/\d/.test(JSON.stringify([cl.exit, cl.sentence, cl.extra])), what + ': never a count of right answers');
     ok(JSON.stringify(cl).indexOf('sure') < 0 || cl.extra === 'ss-close-unsure', what + ': the closing data never carries the confidence itself');
     ok(JSON.stringify(cl).indexOf('tutorOnly') < 0 && JSON.stringify(cl).indexOf('sureButNotYet') < 0 && JSON.stringify(SS.view(st)).indexOf('sureButNotYet') < 0, what + ': the tutor-only line never reaches the student');
@@ -575,18 +617,19 @@ function toExit(plan, opts) {
   const plan = SS.plan(Object.assign({}, FULL, { hasAttempts: false }));
   const evs = [{ type: 'start' }, { type: 'review-done', results: [{ id: 'old-1', ok: true }, { id: 'old-2', ok: false }] }, { type: 'example-seen' }];
   plan.practice.forEach((x, i) => { evs.push({ type: 'problem-done', key: x.key, alone: i % 2 === 1, skill: 't' }, { type: 'next' }); });
-  evs.push({ type: 'problem-done', key: plan.mixed[0].key, alone: true, skill: 'r1' }, { type: 'next' }, { type: 'confidence', level: 'very' }, { type: 'exit-checked', ok: false, verdict: 'not-yet' }, { type: 'next' });
+  evs.push({ type: 'problem-done', key: plan.mixed[0].key, alone: true, skill: 'r1' }, { type: 'next' }, { type: 'problem-done', key: plan.mixed[1].key, alone: false, skill: 'r2' }, { type: 'next' }, { type: 'confidence', level: 'very' }, { type: 'exit-checked', ok: false, verdict: 'not-yet' }, { type: 'next' });
   const st = run(SS.init(plan), evs).state, sum = SS.teacherSummary(st);
   ok(sum.target === 't' && sum.firstSeenToday === true && sum.started && sum.finished && !sum.stopped, 'teacher: the target skill, first seen today');
   ok(same(sum.review, { planned: 2, done: true, results: [{ id: 'old-1', ok: true }, { id: 'old-2', ok: false }], stillGotIt: 1, needsRefresh: 1 }), 'teacher: the review results');
   ok(same(sum.practice, { planned: 4, alone: 2, helped: 2, left: 0, lineOneDone: true }), 'teacher: practice alone / with help');
-  ok(same(sum.mixed, { skills: ['r1'], alone: 1, helped: 0, left: 0 }) && same(sum.learn, { seen: true }), 'teacher: the mixed problem and the example');
+  ok(same(sum.mixed, { skills: ['r1', 'r2'], planned: 2, alone: 1, helped: 1, left: 0 }) && same(sum.learn, { seen: true }), 'teacher: the mixed problems (two since step C2) and the example');
+  ok(SS.teacherWords(sum, (x) => 'Skill ' + x).tutor.indexOf('Mixed in from Skill r1, Skill r2: alone 1, with help 1 (of 2).') >= 0, 'teacher: the tutor view counts the mixed problems');
   ok(same(sum.exit, { id: 't', ok: false }) && sum.confidence === 'very' && same(sum.tutorOnly, { sureButNotYet: true }) && same(sum.recheck, ['t']), 'teacher: the exit result as first checked, the confidence, the tutor-only line, the recheck list');
   ok(same(sum.steps, ['review', 'learn', 'practice', 'exit', 'done']), 'teacher: the steps that happened');
-  const words = SS.teacherWords(sum, (id) => ({ t: 'Two-step equations', r1: 'One-step equations', 'old-1': 'Powers', 'old-2': 'Like terms' })[id]);
+  const words = SS.teacherWords(sum, (id) => ({ t: 'Two-step equations', r1: 'One-step equations', r2: 'Distributing', 'old-1': 'Powers', 'old-2': 'Like terms' })[id]);
   ok(words.details === 'Today\'s session on Two-step equations (first seen in the app today): review: still got it 1, needs a refresh 1; practice alone 2, with help 2; before checking the exit question the student felt very sure.', 'teacher: one clause for the card\'s Details: ' + words.details);
   ok(words.tutor.length === 7 && /^Target skill: Two-step equations \(first seen in the app today\)\.$/.test(words.tutor[0]) && /still got it 1, needs a refresh 1 \(Powers: still got it; Like terms: needs a refresh\)/.test(words.tutor[1]) &&
-    /^Practice: alone 2, with help 2 \(of 4\); problem 1 had line 1 done by the app\.$/.test(words.tutor[2]) && /^Mixed in from One-step equations: solved alone\.$/.test(words.tutor[3]) &&
+    /^Practice: alone 2, with help 2 \(of 4\); problem 1 had line 1 done by the app\.$/.test(words.tutor[2]) && /^Mixed in from One-step equations, Distributing: alone 1, with help 1 \(of 2\)\.$/.test(words.tutor[3]) &&
     /^Exit question: not yet on the first check\.$/.test(words.tutor[4]) && /very sure\.$/.test(words.tutor[5]) && /^Private: /.test(words.tutor[6]), 'teacher: the tutor view\'s lines');
   ok(words.tutor.concat([words.details]).every((l) => !/\b(she|her|he|his)\b/i.test(l)), 'teacher: the words name no one');
   // the hand-off card's exit slot (src/progress.js): the summary's exit goes in as extra.exit and comes back on the short card
@@ -607,12 +650,12 @@ function toExit(plan, opts) {
   ok(SS.teacherSummary(picked).confidence === null && same(SS.teacherSummary(picked).tutorOnly, {}), 'teacher: a pick with no Check is not reported');
   // quest counts
   const q = SS.questCounts(st);
-  ok(q.skill === 't' && q.planned === 6 && q.problems === 5 && q.alone === 3 && q.helped === 2 && same(q.target, { problems: 4, alone: 2, helped: 2 }) && q.finished === true, 'quest: the session\'s finished problems, all and of the target skill');
+  ok(q.skill === 't' && q.planned === 7 && q.problems === 6 && q.alone === 3 && q.helped === 3 && same(q.target, { problems: 4, alone: 2, helped: 2 }) && q.finished === true, 'quest: the session\'s finished problems, all and of the target skill');
   const q2 = SS.questCounts(run(toExit(SS.plan(FULL)).state, [{ type: 'exit-checked', ok: true, verdict: 'right' }]).state);
-  ok(q2.problems === 6 && q2.alone === 6 && same(q2.target, { problems: 5, alone: 5, helped: 0 }) && q2.finished === false, 'quest: a solved exit question counts too');
+  ok(q2.problems === 7 && q2.alone === 7 && same(q2.target, { problems: 5, alone: 5, helped: 0 }) && q2.finished === false, 'quest: a solved exit question counts too');
   const q3 = SS.questCounts(run(toExit(SS.plan(FULL)).state, [{ type: 'exit-checked', ok: false, verdict: 'not-yet' }, { type: 'exit-checked', ok: true, verdict: 'right' }, { type: 'next' }]).state);
-  ok(q3.problems === 6 && q3.alone === 5 && q3.helped === 1 && q3.finished === true, 'quest: an exit question fixed afterwards counts as solved with help');
-  ok(same(SS.questCounts(SS.init(plan)), { skill: 't', planned: 6, problems: 0, alone: 0, helped: 0, target: { problems: 0, alone: 0, helped: 0 }, finished: false }) && SS.questCounts(null).skill === null, 'quest: nothing yet');
+  ok(q3.problems === 7 && q3.alone === 6 && q3.helped === 1 && q3.finished === true, 'quest: an exit question fixed afterwards counts as solved with help');
+  ok(same(SS.questCounts(SS.init(plan)), { skill: 't', planned: 7, problems: 0, alone: 0, helped: 0, target: { problems: 0, alone: 0, helped: 0 }, finished: false }) && SS.questCounts(null).skill === null, 'quest: nothing yet');
 }
 
 // ---------------------------------------------------------------- 8. the real bank and pool: a plan for every skill
@@ -640,9 +683,16 @@ function hasExample(id) {
   if (!(id in exampleMemo)) exampleMemo[id] = !!EX.pick([id], null, { exclude: cat.byId[id].problems.map((pid) => byProblem[pid].target || byProblem[pid].text) });
   return exampleMemo[id];
 }
+const usesMemo = {}, mapBy = Object.fromEntries(SKILLS.map((s) => [s.id, s]));
+// the skills a problem's worked solution uses in its steps, as the page works them out (src/app.js ssUsesTarget)
+function usedBy(key) {
+  if (!(key in usesMemo)) { const p = byProblem[key]; let u = null; try { u = NX.skillsUsed(S.analyzeProblem(p.target || p.text), p.solution, { skills: p.skills, map: mapBy, word: !!p.story }); } catch (e) { u = null; } usesMemo[key] = u; }
+  return usesMemo[key];
+}
+const usesSkill = (key, id) => { const u = usedBy(key); return !!u && u.ok && u.skills.some((x) => x.id === id); };
 function planFor(id, student) {
-  const done = student.done(id), isDone = (x) => done.has(x);
-  const input = SS.gather({ target: id, cat, problems: D.problems, isDone, solved: student.solved(id), seen: student.seen ? student.seen(id) : [], guessable, check: S.check,
+  const done = student.done(id), isDone = (x) => done.has(x), openToo = (x) => (done.has(x) ? 'done' : cat.byId[x].prerequisites.every((p) => done.has(p)) ? 'open' : 'locked');
+  const input = SS.gather({ target: id, cat, problems: D.problems, isDone, statusOf: openToo, usesTarget: (key) => usesSkill(key, id), solved: student.solved(id), seen: student.seen ? student.seen(id) : [], guessable, check: S.check,
     hasAttempts: student.hasAttempts, reviewDue: student.reviewDue, example: hasExample(id), seed: student.seed });
   return { input, plan: SS.plan(input), done };
 }
@@ -680,14 +730,17 @@ function checkPlan(id, input, plan, done, student, label) {
   ok(after.every((x, i) => i === 0 || isStory(after[i - 1]) <= isStory(x)), w + ': the plain practice problems come before the stories');
   ok([false, true].every((k) => { const l = after.filter((x) => isStory(x) === k).map((x) => x.level); return l.every((n, i) => i === 0 || l[i - 1] <= n); }), w + ': practice builds up, easy to harder (the plain ones, then the stories)');
   if (plan.practice[0] && plan.practice[0].finish && isStory(plan.practice[0])) ok(!input.practiceProblems.some((c) => c.finish && c.main && !c.story && c.key !== (plan.exit && plan.exit.key)), w + ': a new skill\'s Finish problem is a story only when the skill has no plain one to finish');
-  // the mixed problem: a done related skill, a prerequisite when one is done
+  // the mixed problems (step C2, changed on purpose: it was one, from a done related skill): a done prerequisite first, then
+  // the other done skills, then a skill open now, which the plan marks; never one that uses the target skill in a step
+  const nowOpen = (x) => !done.has(x) && cat.byId[x].prerequisites.every((p) => done.has(p));
   plan.mixed.forEach((m) => {
     const p = byProblem[m.key], pre = under(id);
-    ok(done.has(m.skill) && m.skill !== id && p.skills.includes(m.skill) && !p.skills.includes(id), w + ': the mixed problem is from a done skill and is not a problem of the target');
-    ok(pre.includes(m.skill) || cat.byId[m.skill].unit === cat.byId[id].unit, w + ': the mixed skill is a prerequisite of the target or in its branch');
-    if (!pre.includes(m.skill)) ok(!pre.some((x) => done.has(x) && input.relatedDone.some((r) => r.skill === x)), w + ': a branch neighbor only when no done prerequisite has a problem');
+    ok((m.done ? done.has(m.skill) : nowOpen(m.skill)) && m.skill !== id && p.skills.includes(m.skill) && !p.skills.includes(id), w + ': a mixed problem is from a done skill or one open now, and is not a problem of the target');
+    ok(!usesSkill(m.key, id), w + ': a mixed problem does not use the target skill in a step');
+    if (m.done && !pre.includes(m.skill)) ok(pre.filter((x) => input.relatedDone.some((r) => r.skill === x)).every((x) => plan.mixed.some((q) => q.skill === x)) || plan.mixed.filter((q) => pre.includes(q.skill)).length > 0 || !pre.some((x) => done.has(x) && input.relatedDone.some((r) => r.skill === x)), w + ': another done skill only after the done prerequisites');
+    if (!m.done) ok(input.relatedDone.filter((r) => r.done !== false).every((r) => r.problems.filter((c) => !usesSkill(c.key, id) && !plan.mixed.some((q) => q.key === c.key) && !keys.includes(c.key) && !solved.has(c.key)).length === 0), w + ': a skill not done yet only when the done ones have no problem left to give');
   });
-  ok(plan.mixed.length <= R.interleave, w + ': at most ' + R.interleave + ' mixed problem');
+  ok(plan.mixed.length <= R.interleave, w + ': at most ' + R.interleave + ' mixed problems');
   ok(plan.review ? plan.review.count === Math.min(R.review, student.reviewDue) : !student.reviewDue, w + ': the review happens only when something is due');
   ok(!!plan.learn === hasExample(id), w + ': the Learn step only with a worked example');
 }
@@ -743,12 +796,13 @@ STUDENTS.forEach((student, si) => {
   REPORT.push({ student: student.name, sm });
   if (si === 0) {
     ok(sm.none === 0, 'real bank: every skill that can be finished now gets a session at the start of a visit');
-    ok(plans.every(({ plan }) => plan.ok && plan.exit && plan.practice.length === R.practice && plan.mixed.length === 0 && !plan.review), 'real bank, new student: 4 practice problems and an exit question for every skill, no review, nothing to mix in');
+    ok(plans.every(({ plan }) => plan.ok && plan.exit && plan.practice.length === R.practice && plan.mixed.length === R.interleave && plan.mixed.every((m) => m.done === false) && !plan.review), 'real bank, new student: 4 practice problems, two short ones from the skills open now (step C2: a new student had none) and an exit question for every skill, no review');
   }
   if (si === 1) {
-    ok(plans.every(({ id, plan }) => plan.ok && (plan.mixed.length === 1) === (under(id).some((p) => cat.byId[p].problems.length > 0))), 'real bank, returning student: a mixed problem whenever the target has a skill under it');
+    ok(plans.every(({ id, plan }) => plan.ok && plan.mixed.length === R.interleave && (under(id).length === 0 || plan.mixed[0].done === true)), 'real bank, returning student: two mixed problems, a finished skill\'s first whenever the target has a skill under it');
     ok(plans.every(({ plan }) => plan.review && plan.review.count === 2), 'real bank, returning student: the review gets 2 questions');
   }
+  if (si <= 1) ok(plans.every(({ plan }) => plan.mixed.every((m) => !guessable(byProblem[m.key].target || byProblem[m.key].text))), 'real bank, student ' + (si + 1) + ': no mixed problem is a pick-one question');
   if (si === 2) ok(plans.every(({ plan }) => plan.ok && plan.practice.every((x) => !x.finish) && !plan.firstSeen), 'real bank, working student: no Finish problem');
   if (si === 3) ok(plans.every(({ id, plan }) => plan.ok && plan.practice.length === 0 && plan.exit && plan.exit.key === cat.byId[id].problems[0]), 'real bank, one problem left: it is the exit question and practice is skipped');
   if (si === 4) ok(sm.none === CAN.length && plans.every(({ plan }) => plan.reason === 'no-problems'), 'real bank, every problem solved: no session');
@@ -764,6 +818,63 @@ const realMs = Date.now() - t0;
   });
   ok(differ > CAN.length / 2, 'real bank: another seed gives other problems for most skills (' + differ + ' of ' + CAN.length + ')');
   REPORT.seedDiffer = differ;
+}
+// ---------------------------------------------------------------- 8b. one clean session finishes a skill (step C2, item 4)
+// The page's own events, problem by problem: a check (attempt), the solve with its help, first move and, on the exit
+// question, SS.exitMixed; the step skills held while naming is offered and sent on leaving; the naming asked for once,
+// when it is the last thing left (src/app.js explainLeft), every step named as the checker saw it. Then the real rule.
+{
+  const DAY = '2026-11-12', PC = TREE.progress, GUESS = TREE.diagnostic.guessKinds, NO_NAMING = PC.done.explanation.noNaming || [];
+  const clean = (id, rec0) => {
+    let rec = rec0, asked = 0;
+    const send = (ev) => { rec = PG.step(cat, rec, Object.assign({ today: DAY }, ev)); };
+    const plan = SS.plan(SS.gather({ target: id, cat, problems: D.problems, statusOf: (x) => PG.status(cat, rec0, x, DAY), solved: [], seen: [], guessable, check: S.check, hasAttempts: SS.hasAttempts(rec0.skills[id]), reviewDue: 0,
+      example: hasExample(id), usesTarget: (key) => usesSkill(key, id), seed: 'seed-clean|' + id }));
+    if (!plan.ok) return { id, plan, rec, why: 'no session (' + plan.reason + ')' };
+    let r = SS.step(SS.init(plan), { type: 'start' });
+    if (plan.learn) r = SS.step(r.state, { type: 'example-seen' });
+    for (let guard = 0; r.state.phase === 'running' && guard < 20; guard++) {
+      const ef = r.effects.filter((e) => e.type === 'problem')[0], p = byProblem[ef.key], text = p.target || p.text, kind = S.analyzeProblem(text).kind, u = usedBy(ef.key);
+      const steps = u && u.ok ? u.skills.map((x) => x.id).filter((x) => !p.skills.includes(x)) : [], nameable = !NO_NAMING.includes(kind) && !p.warmOnly;
+      const ev = { type: 'solved', key: ef.key, skills: p.skills, help: ef.finish ? [{ kind: 'partial', asked: true }] : [], firstMove: W.firstMoveOf(text, p.solution, { word: !!p.story }) || undefined };
+      if (ef.role === 'exit' && SS.exitMixed(r.state)) ev.mixed = true;
+      if (kind === 'interpret') ev.interpret = { firstTry: true, words: true };
+      if (GUESS.includes(kind)) ev.guess = { firstTry: true };
+      if (!nameable && steps.length) ev.used = steps;
+      send({ type: 'attempt', key: ef.key, skills: p.skills });
+      const prevMove = rec.lastMove || null;
+      send(ev);
+      // the naming, asked for once, when it is all the skill still lacks
+      const v = PG.view(cat, rec, id, DAY), left = TE.leftToDo(v);
+      if (nameable && p.skills[0] === id && !asked && v.needExplanation && left.length === 1 && left[0] === 'explain') {
+        asked++;
+        if (u && u.ok) { u.steps.forEach((s) => { if (s.sure) s.skills.forEach((x) => send({ type: 'named', id: x.id, result: 'match', scope: 'step', key: ef.key, step: s.to })); }); send({ type: 'explained', skills: p.skills, named: true }); }
+      }
+      if (nameable && steps.length) send(Object.assign({}, ev, { type: 'used', used: steps, prevMove }));
+      r = ef.role === 'exit' ? SS.step(r.state, { type: 'exit-checked', ok: true, verdict: 'right' }) : SS.step(r.state, { type: 'problem-done', key: ef.key, alone: !ef.finish, skill: p.skills[0] });
+      r = SS.step(r.state, { type: 'next' });
+    }
+    const v = PG.view(cat, rec, id, DAY), st = PG.status(cat, rec, id, DAY);
+    return { id, plan, rec, asked, status: st, why: PG.isDone(st) ? null : v.clean < v.need ? v.clean + ' of ' + v.need + ' solves count' : TE.leftToDo(v).join(' and ') || st };
+  };
+  const markDone = (rec, ids) => ids.reduce((a, x) => PG.step(cat, a, { type: 'mark-done', id: x, source: 'diagnostic', today: DAY }), rec);
+  const open0 = CAN.filter((id) => PG.status(cat, PG.init(), id, DAY) === 'open');
+  REPORT.clean = [];
+  [['everything under the skill marked done by the check-up', (id) => markDone(PG.init(), under(id))],
+    ['a brand-new student with nothing done (the skill opened by the tutor when it was locked)', (id) => PG.step(cat, PG.init(), { type: 'unlock', id, today: DAY })]].forEach(([name, start]) => {
+    const all = CAN.map((id) => clean(id, start(id))), full = all.filter((x) => x.plan.ok && x.plan.kind === 'full'), not = full.filter((x) => x.why);
+    REPORT.clean.push({ name, full: full.length, done: full.length - not.length, not, asked: full.filter((x) => x.asked).length });
+    ok(full.length === CAN.length, name + ': every skill gets a full session (' + full.length + ' of ' + CAN.length + ')');
+    ok(not.length === 0, 'one clean session, ' + name + ': the skill is done today (' + not.map((x) => x.id + ': ' + x.why).join('; ') + ')');
+    full.forEach((x) => {
+      ok(x.why || x.status === 'today', x.id + ': done today, one more solve on a later day to come');
+      ok(x.asked <= 1, x.id + ': the naming is asked for once at most');
+      // a Finish problem counts as help and a warm-up toward nothing: neither is among the solves the rule used
+      ok(x.rec.skills[x.id].clean.every((k) => !byProblem[k].warmOnly && !x.plan.practice.some((q) => q.finish && q.key === k)), x.id + ': no Finish problem and no warm-up among the solves that count');
+    });
+  });
+  // the skills a new student can really start with, from an empty page (nothing unlocked, nothing done)
+  open0.forEach((id) => { const x = clean(id, PG.init()); ok(!x.why && x.status === 'today' && x.plan.mixed.every((m) => m.done === false && open0.includes(m.skill)), id + ': a new student\'s first session finishes it, with two short problems of other skills open now (' + (x.why || x.status) + ')'); });
 }
 // target() on the real map, with the real path
 {
@@ -936,7 +1047,7 @@ const realMs = Date.now() - t0;
   const box = vm.createContext({ self: win });
   ['steps-config.js', 'session.js'].forEach((f) => vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'src', f), 'utf8'), box));
   ok(win.StepCheckSession && typeof win.StepCheckSession.plan === 'function' && same(win.StepCheckSession.plan(FULL), SS.plan(FULL)), 'session.js loads as a plain script after steps-config.js (window.StepCheckSession)');
-  ok(same(Object.keys(SS).sort(), ['VERSION', 'candidates', 'closing', 'config', 'exitVerdict', 'finishLine', 'gather', 'hasAttempts', 'init', 'keys', 'learnLines', 'levelOf', 'plan', 'primary', 'questCounts', 'related', 'reviewCard',
+  ok(same(Object.keys(SS).sort(), ['VERSION', 'candidates', 'closing', 'config', 'exitMixed', 'exitVerdict', 'finishLine', 'gather', 'hasAttempts', 'init', 'keys', 'learnLines', 'levelOf', 'mixable', 'plan', 'primary', 'questCounts', 'related', 'reviewCard',
     'step', 'target', 'targetSource', 'teacherSummary', 'teacherWords', 'view']), 'session.js: the API');
   // every number of the rules is in the config: the module holds no session number of its own
   ok(!/\b(practice|review|interleave)\s*[:=]\s*\d/.test(src), 'session.js holds no session number of its own');
@@ -969,7 +1080,11 @@ REPORT.forEach((row, i) => {
   if (why.length) console.log('    why (a session can have more than one):');
   why.forEach((k) => console.log('    ' + String(row.sm.why[k]).padStart(4) + '  ' + k));
 });
-console.log('\n  "full" = a worked example, ' + R.practice + ' practice problems and the exit question; the review and the mixed problem depend on the visit.');
+console.log('\n  "full" = a worked example, ' + R.practice + ' practice problems and the exit question; the review and the mixed problems depend on the visit.');
+REPORT.clean.forEach((x) => {
+  console.log('\n  One clean session, ' + x.name + ': ' + x.done + ' of ' + x.full + ' skills that get a full session are done today after it (a step named on ' + x.asked + ' of them).');
+  x.not.forEach((n) => console.log('    not done: ' + n.id + ' (' + n.why + ')'));
+});
 console.log('  Another seed gives other problems for ' + REPORT.seedDiffer + ' of ' + CAN.length + ' skills. ' + realPlans + ' plans made, ' + realRuns + ' sessions played through (' + realMs + ' ms).');
 console.log('  Fuzz: ' + REPORT.fuzz + ' random events, no throw, no record changed.');
 console.log('  Words: ' + (REPORT.strings ? REPORT.strings + ' ss- keys in src/strings.js checked.' : 'the ss- keys are not in src/strings.js yet (the integration adds them; the table is in the notes).'));

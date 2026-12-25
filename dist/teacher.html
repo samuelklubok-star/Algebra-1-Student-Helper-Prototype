@@ -778,6 +778,20 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .tree-status { border-left: 4px solid var(--rule-strong); border-radius: var(--radius-sm); background: var(--neutral-soft); padding: var(--space-3) var(--space-4); display: flex; flex-direction: column; gap: var(--space-2); align-items: flex-start; }
 .tree-status--open, .tree-status--working { border-left-color: var(--go); background: var(--go-soft); }
 .tree-status--done, .tree-status--refresh { border-left-color: var(--ok); background: var(--ok-soft); }
+.tree-legend__item--today .tree-legend__icon, .tree-head__status--today .tree-head__icon { background: var(--ok-soft); color: var(--ok); }
+.tree-status--today { border-left-color: var(--ok); background: var(--ok-soft); }
+.today-line, .ss-close__state, .rv-fully { display: flex; align-items: flex-start; gap: var(--space-2); margin: 0; }
+.today-line { font-weight: 600; }
+.page--app .tree-note > div > p.today-line { display: flex; }
+.today-line__icon, .ss-close__stateicon { display: inline-grid; flex: none; margin-top: .1em; color: var(--ok); }
+.today-line__icon svg, .ss-close__stateicon svg { width: 1.25rem; height: 1.25rem; }
+.ss-close__state:focus { outline: none; }
+.ss-close__state:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: var(--radius-sm); }
+.ss-close__state:not([data-status="done"], [data-status="today"]) .ss-close__stateicon { color: var(--ink-2); }
+.ss-close__statecol { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
+.ss-close__statecol .ss-close__line { margin: 0; overflow-wrap: break-word; }
+.rv-fully .rv-line__icon { color: var(--ok); }
+@media (forced-colors: active) { .tree-status--today { border: 1px solid CanvasText; border-left: 4px solid Highlight; } }
 .tree-status ul { width: 100%; max-width: 30rem; }
 .tree-practice { margin-top: var(--space-1); }
 .te-panel__top.tree-head { flex-direction: column; align-items: stretch; gap: var(--space-2); }
@@ -2509,6 +2523,7 @@ a { color: var(--go-ink); }
 .page--app .skill-block .skill-block__title { flex: 1 1 12rem; display: block; margin: 0; font-family: var(--font-heading); font-size: var(--t-xl); font-weight: 700; line-height: 1.2; color: var(--on-celebrate); min-width: 0; overflow-wrap: break-word; }
 .page--app .skill-block__title .cele__burst { display: none; }
 .page--app .skill-block__stamp { flex: none; padding: .1rem var(--space-3); border: 3px solid var(--on-celebrate); border-radius: var(--radius); color: var(--on-celebrate); transform: rotate(-5deg); font-family: var(--font-heading); font-size: var(--t-lg); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; line-height: 1.4; }
+.page--app .skill-block__stamp--today { padding-inline: var(--space-2); letter-spacing: .02em; }
 .page--app .xp-chip--head { flex: none; display: inline-block; margin: 0; padding: .2rem .9rem; background: var(--on-celebrate); color: var(--celebrate); font-size: var(--t-md); }
 .page--app .skill-block .skill-block__body { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-4); margin: 0; }
 .page--app .skill-block .skill-block__cols { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-3) var(--space-6); min-width: 0; margin: 0; }
@@ -2799,11 +2814,20 @@ a { color: var(--go-ink); }
   .page--app .ss-stage > .ss-acts:has(#ss-learn-go) { margin: 0 -16px calc(-1 * var(--space-4)); padding: var(--space-3) 16px; border-radius: 0; }
   .page--app .ss-stage > .ss-acts:has(#ss-learn-go) #ss-learn-go { flex: 1 1 auto; justify-content: center; }
 }
-.page--app .ss-stage .ss-code { max-width: none; }
+.page--app .ss-stage .ss-code { max-width: none; margin: 0; }
 @media (max-width: 30rem) {
-  .page--app .ss-stage .ss-code { margin: 0; padding-block: var(--space-2) var(--space-3); }
+  .page--app .ss-stage .ss-code { padding-block: var(--space-2) var(--space-3); }
   .page--app .ss-stage .ss-code .ss-close__line { margin-bottom: 0; font-size: var(--t-sm); }
   .page--app .ss-stage .ss-code .save-code { font-size: var(--t-sm); letter-spacing: .05em; }
+  .page--app .ss-stage:has(> .ss-close__head) { gap: var(--space-2); }
+  .page--app .ss-stage:has(> .ss-close__head) > .ss-close__head { margin-bottom: 0; }
+  .page--app .ss-stage .ss-close__state .ss-close__line { font-size: var(--t-sm); }
+}
+@media (max-width: 22rem) {
+  .page--app .ss-stage > .ss-close__head > .ss-title, .page--app #ss-box .ss-stage > .ss-close__head > .ss-title { font-size: var(--t-lg); }
+  .page--app .ss-stage:has(> .ss-close__head) .ss-close__line { font-size: var(--t-sm); }
+  .page--app .ss-stage .ss-code { padding: var(--space-2) var(--space-3); }
+  .page--app .ss-stage .ss-close__statecol { gap: var(--space-1); }
 }
 .page--app .ss-stage .ss-practiced { column-gap: var(--space-6); }
 .page--app .ss-stage .ss-practiced .tree-strip__pic { flex: 0 0 auto; }
@@ -3542,7 +3566,7 @@ a { color: var(--go-ink); }
       minLines: 2, tapsBeforeMark: 2, choices: 3, pickTries: 2, sayMinWords: 1, fixTries: 2,
       listBatch: 8,
       listFirst: 6, searchFrom: 6, nameNext: 3,
-      offer: { statuses: ['working', 'done', 'refresh'], solves: 1 },
+      offer: { statuses: ['working', 'done', 'today', 'refresh'], solves: 1 },
       skipKinds: ['classify', 'data-association', 'interpret', 'graph-choose', 'graph-compare'],
       notChoices: ['other', 'arithmetic', 'one-side-only', 'word-setup', 'extra-solution', 'non-viable-answer', 'combine-numbers'],
       confusable: {
@@ -3638,17 +3662,17 @@ a { color: var(--go-ink); }
       same: { tries: 3, maxSteps: 5 } },
     session: {
       steps: ['review', 'learn', 'practice', 'mixed', 'exit'],
-      review: 2, practice: 4, interleave: 1,
+      review: 2, practice: 4, interleave: 2,
       line: { max: 5, order: ['review', 'learn', 'practice', 'exit', 'done'], mixedAs: 'practice' },
       targetStatuses: ['open', 'working'],
-      levels: { practice: [1, 2, 2, 3], exit: 2, mixed: 2 },
+      levels: { practice: [1, 2, 2, 3], exit: 2, mixed: 1 },
       finish: { minLines: 2 },
       plainFirst: true,
       exit: { ask: 'optional', unfinishedTries: 1, guessable: 'last',
         hide: ['hint', 'example', 'whats-next', 'whats-next-idle', 'explore', 'picture-cards', 'coach', 'find'],
         keep: ['glossary', 'read-aloud'] },
       confidence: ['very', 'kind', 'not-very'],
-      related: { sameBranch: true }
+      related: { sameBranch: true, open: true }
     }
   };
 }));
@@ -16581,10 +16605,11 @@ a { color: var(--go-ink); }
     'stat-two-way-table', 'stat-conditional-association', 'stat-scatter-association', 'stat-regression-line',
     'stat-interpret-slope-intercept', 'stat-correlation-r', 'stat-correlation-causation'
   ];
-  var LISTS = { 1: V1 };
+  var LISTS = { 1: V1, 2: V1 };
   var ABILITIES = ['zero-pairs', 'check-number', 'flip-group', 'balance', 'factor-finder', 'graph-glasses', 'pattern-spotter', 'formula-key',
     'launch-expressions', 'launch-linear-equations', 'launch-systems', 'launch-exponential', 'launch-quadratics', 'launch-foundations'];
-  var VERSION = 1;
+  var VERSION = 2;
+  var XP_BITS = [0, 9, 13, 20], STREAK_BITS = [0, 3, 6, 10], PLACE_BITS = 8;
 
   function dayNum(s) {
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || '');
@@ -16603,7 +16628,13 @@ a { color: var(--go-ink); }
     while (x > 1) { x >>= 1; n++; }
     this.put(0, n); this.put(v, n + 1);
   };
+  Writer.prototype.sized = function (value, lengths) {
+    var k = 0;
+    while (k < 3 && value >= Math.pow(2, lengths[k])) k++;
+    this.put(k, 2); this.put(value, lengths[k]);
+  };
   function Reader(bits) { this.bits = bits; this.i = 0; }
+  Reader.prototype.sized = function (lengths) { return this.get(lengths[this.get(2)]); };
   Reader.prototype.get = function (n) {
     var v = 0;
     for (var k = 0; k < n; k++) { if (this.i >= this.bits.length) throw new Error('short'); v = v * 2 + this.bits[this.i++]; }
@@ -16626,34 +16657,46 @@ a { color: var(--go-ink); }
     return [Math.floor(sum / 32), sum % 32];
   }
 
+  function bitRuns(bits) {
+    var rs = runs(bits), rw = new Writer();
+    rw.put(bits[0], 1);
+    for (var k = 0; k < rs.length; k++) rw.gamma(rs[k].n);
+    return rw.bits;
+  }
   function encode(snap) {
     var list = LISTS[VERSION], w = new Writer(), today = dayNum(snap.day), i;
-    var done = {}, k;
+    var done = {}, again = {}, k;
     (snap.done || []).forEach(function (id) { done[id] = true; });
+    (snap.again || []).forEach(function (id) { again[id] = true; });
     w.put(VERSION, 6);
     w.put(clamp(today, 4095), 12);
-    w.put(clamp(snap.xp, 1048575), 20);
-    w.put(clamp(snap.streak, 1023), 10);
+    w.sized(clamp(snap.xp, 1048575), XP_BITS);
+    w.sized(clamp(snap.streak, 1023), STREAK_BITS);
     w.put(clamp(snap.freezes, 7), 3);
     var mask = 0;
     (snap.abilities || []).forEach(function (a) { var b = ABILITIES.indexOf(a); if (b >= 0) mask |= 1 << b; });
-    w.put(mask, 16);
-    var bits = list.map(function (id) { return done[id] ? 1 : 0; }), rs = runs(bits), rw = new Writer();
-    rw.put(bits[0], 1);
-    for (k = 0; k < rs.length; k++) rw.gamma(rs[k].n);
-    if (rw.bits.length < list.length) { w.put(1, 1); w.bits = w.bits.concat(rw.bits); }
-    else { w.put(0, 1); w.bits = w.bits.concat(bits); }
-    var fresh = [];
-    for (i = 0; i < list.length; i++) {
-      if (!done[list[i]]) continue;
-      var f = snap.fresh && snap.fresh[list[i]] ? today - dayNum(snap.fresh[list[i]]) : 0;
-      fresh.push(f >= 14 ? 2 : f >= 7 ? 1 : 0);
+    w.put(mask ? 1 : 0, 1);
+    if (mask) w.put(mask, 16);
+    var bits = list.map(function (id) { return done[id] ? 1 : 0; }), ids = list.filter(function (id) { return done[id]; });
+    if (!ids.length) w.put(0, 2);
+    else {
+      var pw = new Writer(), rb = bitRuns(bits);
+      pw.gamma(ids.length);
+      for (i = 0; i < list.length; i++) if (bits[i]) pw.put(i, PLACE_BITS);
+      var way = pw.bits.length <= rb.length && pw.bits.length <= bits.length ? 1 : rb.length < bits.length ? 2 : 3;
+      w.put(way, 2);
+      w.bits = w.bits.concat(way === 1 ? pw.bits : way === 2 ? rb : bits);
+      var age = function (id) { return snap.fresh && snap.fresh[id] ? today - dayNum(snap.fresh[id]) : 0; };
+      var stand = ids.map(function (id) { return again[id] ? 3 : age(id) >= 14 ? 2 : age(id) >= 7 ? 1 : 0; });
+      var sr = runs(stand), sw = new Writer();
+      if (sr.length === 1 && (stand[0] === 0 || stand[0] === 3)) w.put(stand[0] ? 1 : 0, 2);
+      else {
+        for (k = 0; k < sr.length; k++) { sw.put(sr[k].v, 2); sw.gamma(sr[k].n); }
+        if (sw.bits.length < stand.length * 2) { w.put(2, 2); w.bits = w.bits.concat(sw.bits); }
+        else { w.put(3, 2); for (k = 0; k < stand.length; k++) w.put(stand[k], 2); }
+      }
+      for (k = 0; k < ids.length; k++) if (again[ids[k]]) w.put(age(ids[k]) > 0 ? 1 : 0, 1);
     }
-    var fr = runs(fresh), fw = new Writer();
-    for (k = 0; k < fr.length; k++) { fw.put(fr[k].v, 2); fw.gamma(fr[k].n); }
-    if (fw.bits.length < fresh.length * 2) { w.put(1, 1); w.bits = w.bits.concat(fw.bits); }
-    else { w.put(0, 1); for (k = 0; k < fresh.length; k++) w.put(fresh[k], 2); }
-    w.put(1, 1);
     w.gamma(clamp(snap.solved, 4095) + 1);
     w.gamma(clamp(snap.quests, 1023) + 1);
     while (w.bits.length % 5) w.bits.push(0);
@@ -16664,12 +16707,57 @@ a { color: var(--go-ink); }
     return s.replace(/(.{4})(?=.)/g, '$1-');
   }
 
+  var MIN = 8;
   function clean(code) {
     return String(code || '').toUpperCase().replace(/[\s\-–—_.]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1');
   }
+  function readRuns(r, n) {
+    var out = [], bit = r.get(1);
+    while (out.length < n) {
+      var len = r.gamma();
+      if (out.length + len > n) return null;
+      while (len--) out.push(bit);
+      bit = 1 - bit;
+    }
+    return out;
+  }
+  function read2(r, list) {
+    var today = r.get(12), snap = { day: dayStr(today), xp: r.sized(XP_BITS), streak: r.sized(STREAK_BITS), freezes: r.get(3), abilities: [], done: [], fresh: {}, again: [], version: 2 }, i, k, n;
+    var mask = r.get(1) ? r.get(16) : 0;
+    for (i = 0; i < ABILITIES.length; i++) if (mask & (1 << i)) snap.abilities.push(ABILITIES[i]);
+    var way = r.get(2), bits = null;
+    if (way === 1) {
+      n = r.gamma();
+      if (n > list.length) return null;
+      for (var last = -1; n > 0; n--) { var at = r.get(PLACE_BITS); if (at <= last || at >= list.length) return null; snap.done.push(list[at]); last = at; }
+    } else if (way) {
+      if (way === 2) bits = readRuns(r, list.length);
+      else for (bits = []; bits.length < list.length;) bits.push(r.get(1));
+      if (!bits) return null;
+      snap.done = list.filter(function (id, j) { return bits[j]; });
+    }
+    if (snap.done.length) {
+      var count = snap.done.length, stand = [], how = r.get(2);
+      while (stand.length < count) {
+        var v = how > 1 ? r.get(2) : how ? 3 : 0;
+        n = how > 2 ? 1 : how > 1 ? r.gamma() : count;
+        if (stand.length + n > count) return null;
+        while (n--) stand.push(v);
+      }
+      for (k = 0; k < count; k++) {
+        var id0 = snap.done[k];
+        if (stand[k] === 3) snap.again.push(id0);
+        snap.fresh[id0] = dayStr(today - (stand[k] === 3 ? r.get(1) : 7 * stand[k]));
+      }
+    }
+    snap.solved = r.gamma() - 1; snap.quests = r.gamma() - 1;
+    if (r.bits.length - r.i > 4) return null;
+    while (r.i < r.bits.length) if (r.get(1)) return null;
+    return snap;
+  }
   function decode(code) {
     var s = clean(code), vals = [], i;
-    if (s.length < 10) return { ok: false, reason: s.length ? 'short' : 'empty' };
+    if (s.length < MIN) return { ok: false, reason: s.length ? 'short' : 'empty' };
     for (i = 0; i < s.length; i++) {
       var v = ALPHABET.indexOf(s.charAt(i));
       if (v < 0) return { ok: false, reason: 'letters' };
@@ -16682,7 +16770,8 @@ a { color: var(--go-ink); }
     try {
       var r = new Reader(bits), version = r.get(6), list = LISTS[version];
       if (!list) return { ok: false, reason: version > VERSION ? 'newer' : 'typo' };
-      var today = r.get(12), snap = { day: dayStr(today), xp: r.get(20), streak: r.get(10), freezes: r.get(3), abilities: [], done: [], fresh: {}, version: version };
+      if (version === 2) { var two = read2(r, list); return two ? { ok: true, snapshot: two } : { ok: false, reason: 'typo' }; }
+      var today = r.get(12), snap = { day: dayStr(today), xp: r.get(20), streak: r.get(10), freezes: r.get(3), abilities: [], done: [], fresh: {}, again: [], version: version };
       var mask = r.get(16);
       for (i = 0; i < ABILITIES.length; i++) if (mask & (1 << i)) snap.abilities.push(ABILITIES[i]);
       var asRuns = r.get(1), bit = asRuns ? r.get(1) : 0, got = 0, doneList = [];

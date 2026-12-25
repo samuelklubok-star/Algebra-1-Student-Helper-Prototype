@@ -127,6 +127,11 @@
     // a locked skill the student has worked on (review of December 2026, proposal 1.1): the work is kept, and what opens it
     'tree-note-locked-started': 'You’ve started this one, and your work on it is kept. It opens when these skills are done:',
     'tree-note-soon': 'Practice for this skill is coming soon. It doesn’t block the skills after it.',
+    // step C2: a skill that met the rule on one day only, the next days until it is solved again, and when it is
+    'tree-st-today': 'Done today', 'tree-note-today': 'Check again another day.', 'today-line': 'Done today. Check again another day.',
+    'tree-note-again': 'You did this on another day. Solve one on your own, and it is fully done.',
+    'strip-today': '{skill}: done today. Check again another day.', 'tree-fb-again': 'You solved it on another day too. Now “{skill}” is fully done.',
+    'stamp-today': 'Done today',
     'tree-unlocked-note': 'Your teacher opened this skill for today.',
     // mastery within a visit (Algebra 1 plan, Part 2, item 4a): the node panel's progress line, the two notes when the
     // count is there but a condition is missing, the smaller-step box of a stuck skill and the marker on the skills it points to
@@ -374,7 +379,7 @@
     // the save code (T4)
     'code-btn': 'Your code', 'code-pop-load': 'Type a code instead', 'code-pop-copied': 'Copied.',
     'save-title': 'Your save code',
-    'save-text': 'Write this code down or take a photo of it. Next time, type it below to get your tree back.',
+    'save-text': 'Write this code down or take a photo of it. Next time, type it below to get your finished skills and XP back.',
     'save-code-aria': 'Save code: {code}', 'save-copy': 'Copy code', 'save-copied': 'Copied.',
     // ideas step 7: the line under “You finished …!” after the save code (src/app.js saveLineEl); it names the tab where the
     // code goes next time by the tab's own label (view-tree), since many students never leave Practice
@@ -382,7 +387,7 @@
     'save-line': 'Write it down. Next time, press “I have a save code”.',
     'save-copy-failed': 'This browser can’t copy it. Write it down instead.',
     'save-load-label': 'Have a save code? Type it here.',
-    'prs-sum': 'Have a save code?', 'save-placeholder': 'Like 0H58-04W8-0S00', 'save-load': 'Load my tree',
+    'prs-sum': 'Have a save code?', 'save-placeholder': 'Like 1H58-04W8', 'save-load': 'Load my tree',
     'save-empty': 'Type your save code first.',
     'save-typo': 'That code doesn’t match. Check each letter and number, then try again.',
     'save-is-card': 'That is the card code for your teacher. Your save code is the one under “Your save code”.',
@@ -1474,7 +1479,7 @@
     'rv-worked-label': 'How it comes out, line by line',
     'rv-worked-line': 'Line {n}',
     'rv-worked-move': 'The move: {move}',
-    'rv-refresh': 'This skill is ready for a refresh.',
+    'rv-refresh': 'This skill is ready for a refresh.', 'rv-fully': 'Now it is fully done.',
     'rv-practice': 'Practice this skill',
     'rv-practice-named': 'Practice this skill: {skill}',
     'rv-redo-added': 'You will get one more like it at the end.',
@@ -1518,6 +1523,7 @@
     'ss-learn-on': 'I read it. Go on',
     'ss-count': 'Problem {n} of {m}',
     'ss-mixed-note': 'Here is one from a skill you already finished. Mixing skills helps you remember.',
+    'ss-mixed-note-open': 'Here is one from another skill. Mixing skills helps you remember.',
     'ss-next': 'Next',
     'ss-leave': 'Skip this one',
     'ss-exit-intro': 'Try this one without hints first. They come back after you check.',
@@ -1555,7 +1561,10 @@
     'ss-close-btn': 'Done for today',
     // the owner's "Save my progress" (December 2026): the closing screen's button, then the line over the code it shows
     // (the tree box's own words where they fit: "Write this code down", "Next time, type it")
-    'ss-close-code': 'Write this code down or copy it. Next time, press “I have a save code” to get your progress back.',
+    'ss-close-code': 'Write this code down or copy it. Next time, press “I have a save code” to get your finished skills back.',
+    // step C2: where today's skill really stands, on the closing screen
+    'ss-close-done': 'This skill is done.', 'ss-close-left': 'Not finished yet. Still to do: {list}.', 'ss-close-more': 'Not finished yet. One more session with no hints can finish it.', 'ss-close-own': 'solve {n} more on your own',
+    'ss-close-row': 'get {n} more right on the first try', 'ss-close-name': 'Name a step',
     // Algebra 1 plan, Part 2, item 4: the "same pan vs both pans" balance (src/visuals.js contrast). The words of each
     // frame for a screen reader, its caption, the three sentences, and the buttons. No total, no next line.
     'vz-contrast': 'A balance scale, before and after.',
@@ -1994,6 +2003,10 @@
     'tree-note-locked': 'Se abre cuando termines estas habilidades:',
     'tree-note-locked-started': 'Ya empezaste esta habilidad, y tu trabajo en ella no se pierde. Se abre cuando termines estas habilidades:',
     'tree-note-soon': 'La práctica de esta habilidad llega pronto. No bloquea las habilidades que siguen.',
+    'tree-st-today': 'Hecho hoy', 'tree-note-today': 'Compruébalo otro día.', 'today-line': 'Hecho hoy. Compruébalo otro día.',
+    'tree-note-again': 'La hiciste otro día. Resuelve uno por tu cuenta y queda hecha del todo.',
+    'strip-today': '{skill}: hecho hoy. Compruébalo otro día.', 'tree-fb-again': 'También la resolviste otro día. Ahora «{skill}» está hecha del todo.',
+    'stamp-today': 'Hecho hoy',
     'tree-unlocked-note': 'Tu maestra o maestro abrió esta habilidad por hoy.',
     'tree-todo': 'Para terminar esta habilidad:',
     'tree-do-own': 'Resuelve {need} por tu cuenta: {n} de {need}', 'tree-do-varied': 'Resuelve uno de otra manera', 'tree-do-varied-n': 'Resuelve {n} de otra manera',
@@ -2221,12 +2234,12 @@
     'tree-unlocked-check': 'Hoy abriste esta habilidad con unas preguntas.',
     'code-btn': 'Tu código', 'code-pop-load': 'Escribir un código', 'code-pop-copied': 'Copiado.',
     'save-title': 'Tu código para guardar',
-    'save-text': 'Anota este código o tómale una foto. La próxima vez, escríbelo abajo para recuperar tu árbol.',
+    'save-text': 'Anota este código o tómale una foto. La próxima vez, escríbelo abajo para recuperar tus habilidades hechas y tu XP.',
     'save-code-aria': 'Código: {code}', 'save-copy': 'Copiar código', 'save-copied': 'Copiado.',
     'save-line': 'Anótalo. La próxima vez, presiona «Ya tengo un código».',
     'save-copy-failed': 'Este navegador no puede copiarlo. Anótalo en papel.',
     'save-load-label': '¿Tienes un código? Escríbelo aquí.',
-    'prs-sum': '¿Tienes un código para guardar?', 'save-placeholder': 'Como 0H58-04W8-0S00', 'save-load': 'Cargar mi árbol',
+    'prs-sum': '¿Tienes un código para guardar?', 'save-placeholder': 'Como 1H58-04W8', 'save-load': 'Cargar mi árbol',
     'save-empty': 'Primero escribe tu código.',
     'save-typo': 'Ese código no coincide. Revisa cada letra y número, e intenta otra vez.',
     'save-is-card': 'Ese es el código de la tarjeta para tu maestra o maestro. El tuyo es el que está bajo «Tu código para guardar».',
@@ -3415,7 +3428,7 @@
     'rv-worked-label': 'Cómo sale, línea por línea',
     'rv-worked-line': 'Línea {n}',
     'rv-worked-move': 'El movimiento: {move}',
-    'rv-refresh': 'Esta habilidad está lista para repasar.',
+    'rv-refresh': 'Esta habilidad está lista para repasar.', 'rv-fully': 'Ahora está hecha del todo.',
     'rv-practice': 'Practicar esta habilidad',
     'rv-practice-named': 'Practicar esta habilidad: {skill}',
     'rv-redo-added': 'Al final tendrás una más como esta.',
@@ -3455,6 +3468,7 @@
     'ss-learn-on': 'Ya lo leí. Seguir adelante',
     'ss-count': 'Problema {n} de {m}',
     'ss-mixed-note': 'Aquí va uno de una habilidad que ya terminaste. Mezclar habilidades te ayuda a recordar.',
+    'ss-mixed-note-open': 'Aquí va uno de otra habilidad. Mezclar habilidades te ayuda a recordar.',
     'ss-next': 'Siguiente',
     'ss-leave': 'Saltar este',
     'ss-exit-intro': 'Intenta este primero sin pistas. Vuelven cuando revises tu trabajo.',
@@ -3488,7 +3502,9 @@
     'ss-close-notyet': 'El último problema de hoy es un buen lugar para empezar la próxima vez.',
     'ss-close-unsure': 'No tenías mucha confianza, y aun así lo resolviste por tu cuenta.',
     'ss-close-btn': 'Terminar por hoy',
-    'ss-close-code': 'Anota este código o cópialo. La próxima vez, presiona «Ya tengo un código» para recuperar tu progreso.',
+    'ss-close-code': 'Anota este código o cópialo. La próxima vez, presiona «Ya tengo un código» para recuperar tus habilidades hechas.',
+    'ss-close-done': 'Esta habilidad está hecha.', 'ss-close-left': 'Todavía no está terminada. Falta: {list}.', 'ss-close-more': 'Todavía no está terminada. Otra sesión sin pistas puede terminarla.', 'ss-close-own': 'resolver {n} más por tu cuenta',
+    'ss-close-row': 'acertar {n} más al primer intento', 'ss-close-name': 'Nombrar un paso',
     // rewards (Part 2, item 5): the XP line under "You solved it" and the bar under the tree
     'game-xp-alone': 'Resuelto por tu cuenta: +{n} XP.',
     'game-xp-help': 'Resuelto con ayuda: +{n} XP. Usar ayuda nunca te quita XP.',

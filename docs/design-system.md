@@ -1193,7 +1193,7 @@ One rounded line set (`src/look-icons.js`): a 24 px grid, a 2 px stroke with rou
 no fill unless the shape needs one. Besides the header's and the sheet's icons, the tree tab and the screens around it
 use: `next` (start, go on, check an answer), `back`, `pause` ("Stop for now"), `check`, `question` ("Not sure yet"),
 `wave` ("Not sure"), `sprout` ("New to me"), `chevron` (an answer that goes on when pressed), `key` (a save code), `flag` (the end of a trail), `current` and `pending` (the "How sure" pick),
-`refresh`, `lock` / `unlock` / `practice` (a skill locked, open, working on it), `pin` ("Your starting point"), `map`
+`refresh`, `day` (a calendar page with a tick: a skill "Done today", never the plain tick of "Done"), `lock` / `unlock` / `practice` (a skill locked, open, working on it), `pin` ("Your starting point"), `map`
 (check a region), `target` (today's quest), `rocket` (missions), `star` (XP, the next skill, a goal), `flame` (the
 streak), `snow` (freeze days), `toolbox`, `scale` and `swap` (two tools), `practice` (Regents practice, a teacher's
 note), `calculator`, `grid`, `sheet` (the formula sheet), `info`, `look`, `current` / `down` / `up` (a picked skill, what it

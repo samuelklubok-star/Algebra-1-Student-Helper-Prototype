@@ -802,6 +802,20 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .tree-status { border-left: 4px solid var(--rule-strong); border-radius: var(--radius-sm); background: var(--neutral-soft); padding: var(--space-3) var(--space-4); display: flex; flex-direction: column; gap: var(--space-2); align-items: flex-start; }
 .tree-status--open, .tree-status--working { border-left-color: var(--go); background: var(--go-soft); }
 .tree-status--done, .tree-status--refresh { border-left-color: var(--ok); background: var(--ok-soft); }
+.tree-legend__item--today .tree-legend__icon, .tree-head__status--today .tree-head__icon { background: var(--ok-soft); color: var(--ok); }
+.tree-status--today { border-left-color: var(--ok); background: var(--ok-soft); }
+.today-line, .ss-close__state, .rv-fully { display: flex; align-items: flex-start; gap: var(--space-2); margin: 0; }
+.today-line { font-weight: 600; }
+.page--app .tree-note > div > p.today-line { display: flex; }
+.today-line__icon, .ss-close__stateicon { display: inline-grid; flex: none; margin-top: .1em; color: var(--ok); }
+.today-line__icon svg, .ss-close__stateicon svg { width: 1.25rem; height: 1.25rem; }
+.ss-close__state:focus { outline: none; }
+.ss-close__state:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: var(--radius-sm); }
+.ss-close__state:not([data-status="done"], [data-status="today"]) .ss-close__stateicon { color: var(--ink-2); }
+.ss-close__statecol { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
+.ss-close__statecol .ss-close__line { margin: 0; overflow-wrap: break-word; }
+.rv-fully .rv-line__icon { color: var(--ok); }
+@media (forced-colors: active) { .tree-status--today { border: 1px solid CanvasText; border-left: 4px solid Highlight; } }
 .tree-status ul { width: 100%; max-width: 30rem; }
 .tree-practice { margin-top: var(--space-1); }
 .te-panel__top.tree-head { flex-direction: column; align-items: stretch; gap: var(--space-2); }
@@ -2533,6 +2547,7 @@ a { color: var(--go-ink); }
 .page--app .skill-block .skill-block__title { flex: 1 1 12rem; display: block; margin: 0; font-family: var(--font-heading); font-size: var(--t-xl); font-weight: 700; line-height: 1.2; color: var(--on-celebrate); min-width: 0; overflow-wrap: break-word; }
 .page--app .skill-block__title .cele__burst { display: none; }
 .page--app .skill-block__stamp { flex: none; padding: .1rem var(--space-3); border: 3px solid var(--on-celebrate); border-radius: var(--radius); color: var(--on-celebrate); transform: rotate(-5deg); font-family: var(--font-heading); font-size: var(--t-lg); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; line-height: 1.4; }
+.page--app .skill-block__stamp--today { padding-inline: var(--space-2); letter-spacing: .02em; }
 .page--app .xp-chip--head { flex: none; display: inline-block; margin: 0; padding: .2rem .9rem; background: var(--on-celebrate); color: var(--celebrate); font-size: var(--t-md); }
 .page--app .skill-block .skill-block__body { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-4); margin: 0; }
 .page--app .skill-block .skill-block__cols { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-3) var(--space-6); min-width: 0; margin: 0; }
@@ -2823,11 +2838,20 @@ a { color: var(--go-ink); }
   .page--app .ss-stage > .ss-acts:has(#ss-learn-go) { margin: 0 -16px calc(-1 * var(--space-4)); padding: var(--space-3) 16px; border-radius: 0; }
   .page--app .ss-stage > .ss-acts:has(#ss-learn-go) #ss-learn-go { flex: 1 1 auto; justify-content: center; }
 }
-.page--app .ss-stage .ss-code { max-width: none; }
+.page--app .ss-stage .ss-code { max-width: none; margin: 0; }
 @media (max-width: 30rem) {
-  .page--app .ss-stage .ss-code { margin: 0; padding-block: var(--space-2) var(--space-3); }
+  .page--app .ss-stage .ss-code { padding-block: var(--space-2) var(--space-3); }
   .page--app .ss-stage .ss-code .ss-close__line { margin-bottom: 0; font-size: var(--t-sm); }
   .page--app .ss-stage .ss-code .save-code { font-size: var(--t-sm); letter-spacing: .05em; }
+  .page--app .ss-stage:has(> .ss-close__head) { gap: var(--space-2); }
+  .page--app .ss-stage:has(> .ss-close__head) > .ss-close__head { margin-bottom: 0; }
+  .page--app .ss-stage .ss-close__state .ss-close__line { font-size: var(--t-sm); }
+}
+@media (max-width: 22rem) {
+  .page--app .ss-stage > .ss-close__head > .ss-title, .page--app #ss-box .ss-stage > .ss-close__head > .ss-title { font-size: var(--t-lg); }
+  .page--app .ss-stage:has(> .ss-close__head) .ss-close__line { font-size: var(--t-sm); }
+  .page--app .ss-stage .ss-code { padding: var(--space-2) var(--space-3); }
+  .page--app .ss-stage .ss-close__statecol { gap: var(--space-1); }
 }
 .page--app .ss-stage .ss-practiced { column-gap: var(--space-6); }
 .page--app .ss-stage .ss-practiced .tree-strip__pic { flex: 0 0 auto; }
@@ -3954,6 +3978,11 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 .te-student .te-st-refresh .te-skill { background: var(--sheet); border-style: dashed; }
 .te-student .te-st-refresh .te-skill__disc { background: var(--ok-soft); color: var(--ok); }
 .te-student .te-st-done .te-skill__state, .te-student .te-st-refresh .te-skill__state { color: var(--ok); }
+.te-st-today .te-skill { background: var(--rc-soft); border-color: var(--rc); }
+.te-student .te-st-today .te-skill { border: 2px solid var(--ok); background: var(--ok-soft); }
+.te-student .te-st-today .te-skill__disc { background: var(--sheet); color: var(--ok); box-shadow: inset 0 0 0 2px var(--ok); }
+.te-student .te-st-today .te-skill__state { color: var(--ok); }
+.te-student .tree-status--today { background: var(--ok-soft); }
 .te-student .te-st-locked .te-skill, .te-student .te-st-soon .te-skill { border-style: dashed; border-color: var(--rule-strong); background: var(--sheet-2); }
 .te-student .te-st-soon .te-skill { border-style: dotted; }
 .te-student .te-st-locked .te-skill__name, .te-student .te-st-soon .te-skill__name { font-weight: 700; color: var(--ink-2); }
@@ -4006,7 +4035,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 .te-student .te-chip__where { color: var(--neutral); }
 .te-student .te-need.is-lit, .te-student .te-chip--text.is-lit { border: 0; box-shadow: none; font-weight: 700; color: var(--ink); }
 @container app (max-width: 35.99rem) {
-  .te-student .te-node:not(.te-st-done):not(.te-st-refresh) > .te-needs { display: flex; gap: 0 var(--space-2); }
+  .te-student .te-node:not(.te-st-done, .te-st-today, .te-st-refresh) > .te-needs { display: flex; gap: 0 var(--space-2); }
   .te-student .te-lines { display: none; }
   .te-student .te-branch__nav { justify-content: flex-start; }
   .te-pager__name { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
@@ -4014,7 +4043,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
   .te-student .te-climb { margin-top: var(--space-4); }
 }
 @container app (max-width: 24rem) {
-  .te-student .te-node:not(.te-st-done):not(.te-st-refresh) > .te-needs { display: block; }
+  .te-student .te-node:not(.te-st-done, .te-st-today, .te-st-refresh) > .te-needs { display: block; }
   .te-skill__flags { right: var(--space-2); max-width: calc(100% - var(--space-3)); }
   .te-student .te-skill__flags :is(svg, .te-ico, .ico) { display: none; }
 }
@@ -17989,6 +18018,10 @@ StepCheckBoot.add("strings.js", (function () {
     'tree-note-locked': 'It opens when these skills are done:',
     'tree-note-locked-started': 'You’ve started this one, and your work on it is kept. It opens when these skills are done:',
     'tree-note-soon': 'Practice for this skill is coming soon. It doesn’t block the skills after it.',
+    'tree-st-today': 'Done today', 'tree-note-today': 'Check again another day.', 'today-line': 'Done today. Check again another day.',
+    'tree-note-again': 'You did this on another day. Solve one on your own, and it is fully done.',
+    'strip-today': '{skill}: done today. Check again another day.', 'tree-fb-again': 'You solved it on another day too. Now “{skill}” is fully done.',
+    'stamp-today': 'Done today',
     'tree-unlocked-note': 'Your teacher opened this skill for today.',
     'tree-todo': 'To finish this skill:',
     'tree-do-own': 'Solve {need} on your own: {n} of {need}', 'tree-do-varied': 'Solve one a new way', 'tree-do-varied-n': 'Solve {n} a new way',
@@ -18214,12 +18247,12 @@ StepCheckBoot.add("strings.js", (function () {
     'tree-unlocked-check': 'You opened this skill with a quick check today.',
     'code-btn': 'Your code', 'code-pop-load': 'Type a code instead', 'code-pop-copied': 'Copied.',
     'save-title': 'Your save code',
-    'save-text': 'Write this code down or take a photo of it. Next time, type it below to get your tree back.',
+    'save-text': 'Write this code down or take a photo of it. Next time, type it below to get your finished skills and XP back.',
     'save-code-aria': 'Save code: {code}', 'save-copy': 'Copy code', 'save-copied': 'Copied.',
     'save-line': 'Write it down. Next time, press “I have a save code”.',
     'save-copy-failed': 'This browser can’t copy it. Write it down instead.',
     'save-load-label': 'Have a save code? Type it here.',
-    'prs-sum': 'Have a save code?', 'save-placeholder': 'Like 0H58-04W8-0S00', 'save-load': 'Load my tree',
+    'prs-sum': 'Have a save code?', 'save-placeholder': 'Like 1H58-04W8', 'save-load': 'Load my tree',
     'save-empty': 'Type your save code first.',
     'save-typo': 'That code doesn’t match. Check each letter and number, then try again.',
     'save-is-card': 'That is the card code for your teacher. Your save code is the one under “Your save code”.',
@@ -19229,7 +19262,7 @@ StepCheckBoot.add("strings.js", (function () {
     'rv-worked-label': 'How it comes out, line by line',
     'rv-worked-line': 'Line {n}',
     'rv-worked-move': 'The move: {move}',
-    'rv-refresh': 'This skill is ready for a refresh.',
+    'rv-refresh': 'This skill is ready for a refresh.', 'rv-fully': 'Now it is fully done.',
     'rv-practice': 'Practice this skill',
     'rv-practice-named': 'Practice this skill: {skill}',
     'rv-redo-added': 'You will get one more like it at the end.',
@@ -19268,6 +19301,7 @@ StepCheckBoot.add("strings.js", (function () {
     'ss-learn-on': 'I read it. Go on',
     'ss-count': 'Problem {n} of {m}',
     'ss-mixed-note': 'Here is one from a skill you already finished. Mixing skills helps you remember.',
+    'ss-mixed-note-open': 'Here is one from another skill. Mixing skills helps you remember.',
     'ss-next': 'Next',
     'ss-leave': 'Skip this one',
     'ss-exit-intro': 'Try this one without hints first. They come back after you check.',
@@ -19301,7 +19335,9 @@ StepCheckBoot.add("strings.js", (function () {
     'ss-close-notyet': 'Today’s last problem is a good place to start next time.',
     'ss-close-unsure': 'You weren’t sure, and you still solved it on your own.',
     'ss-close-btn': 'Done for today',
-    'ss-close-code': 'Write this code down or copy it. Next time, press “I have a save code” to get your progress back.',
+    'ss-close-code': 'Write this code down or copy it. Next time, press “I have a save code” to get your finished skills back.',
+    'ss-close-done': 'This skill is done.', 'ss-close-left': 'Not finished yet. Still to do: {list}.', 'ss-close-more': 'Not finished yet. One more session with no hints can finish it.', 'ss-close-own': 'solve {n} more on your own',
+    'ss-close-row': 'get {n} more right on the first try', 'ss-close-name': 'Name a step',
     'vz-contrast': 'A balance scale, before and after.',
     'vz-contrast-before': 'Before.',
     'vz-contrast-after': 'After.',
@@ -19709,6 +19745,10 @@ StepCheckBoot.add("strings.js", (function () {
     'tree-note-locked': 'Se abre cuando termines estas habilidades:',
     'tree-note-locked-started': 'Ya empezaste esta habilidad, y tu trabajo en ella no se pierde. Se abre cuando termines estas habilidades:',
     'tree-note-soon': 'La práctica de esta habilidad llega pronto. No bloquea las habilidades que siguen.',
+    'tree-st-today': 'Hecho hoy', 'tree-note-today': 'Compruébalo otro día.', 'today-line': 'Hecho hoy. Compruébalo otro día.',
+    'tree-note-again': 'La hiciste otro día. Resuelve uno por tu cuenta y queda hecha del todo.',
+    'strip-today': '{skill}: hecho hoy. Compruébalo otro día.', 'tree-fb-again': 'También la resolviste otro día. Ahora «{skill}» está hecha del todo.',
+    'stamp-today': 'Hecho hoy',
     'tree-unlocked-note': 'Tu maestra o maestro abrió esta habilidad por hoy.',
     'tree-todo': 'Para terminar esta habilidad:',
     'tree-do-own': 'Resuelve {need} por tu cuenta: {n} de {need}', 'tree-do-varied': 'Resuelve uno de otra manera', 'tree-do-varied-n': 'Resuelve {n} de otra manera',
@@ -19934,12 +19974,12 @@ StepCheckBoot.add("strings.js", (function () {
     'tree-unlocked-check': 'Hoy abriste esta habilidad con unas preguntas.',
     'code-btn': 'Tu código', 'code-pop-load': 'Escribir un código', 'code-pop-copied': 'Copiado.',
     'save-title': 'Tu código para guardar',
-    'save-text': 'Anota este código o tómale una foto. La próxima vez, escríbelo abajo para recuperar tu árbol.',
+    'save-text': 'Anota este código o tómale una foto. La próxima vez, escríbelo abajo para recuperar tus habilidades hechas y tu XP.',
     'save-code-aria': 'Código: {code}', 'save-copy': 'Copiar código', 'save-copied': 'Copiado.',
     'save-line': 'Anótalo. La próxima vez, presiona «Ya tengo un código».',
     'save-copy-failed': 'Este navegador no puede copiarlo. Anótalo en papel.',
     'save-load-label': '¿Tienes un código? Escríbelo aquí.',
-    'prs-sum': '¿Tienes un código para guardar?', 'save-placeholder': 'Como 0H58-04W8-0S00', 'save-load': 'Cargar mi árbol',
+    'prs-sum': '¿Tienes un código para guardar?', 'save-placeholder': 'Como 1H58-04W8', 'save-load': 'Cargar mi árbol',
     'save-empty': 'Primero escribe tu código.',
     'save-typo': 'Ese código no coincide. Revisa cada letra y número, e intenta otra vez.',
     'save-is-card': 'Ese es el código de la tarjeta para tu maestra o maestro. El tuyo es el que está bajo «Tu código para guardar».',
@@ -21093,7 +21133,7 @@ StepCheckBoot.add("strings.js", (function () {
     'rv-worked-label': 'Cómo sale, línea por línea',
     'rv-worked-line': 'Línea {n}',
     'rv-worked-move': 'El movimiento: {move}',
-    'rv-refresh': 'Esta habilidad está lista para repasar.',
+    'rv-refresh': 'Esta habilidad está lista para repasar.', 'rv-fully': 'Ahora está hecha del todo.',
     'rv-practice': 'Practicar esta habilidad',
     'rv-practice-named': 'Practicar esta habilidad: {skill}',
     'rv-redo-added': 'Al final tendrás una más como esta.',
@@ -21132,6 +21172,7 @@ StepCheckBoot.add("strings.js", (function () {
     'ss-learn-on': 'Ya lo leí. Seguir adelante',
     'ss-count': 'Problema {n} de {m}',
     'ss-mixed-note': 'Aquí va uno de una habilidad que ya terminaste. Mezclar habilidades te ayuda a recordar.',
+    'ss-mixed-note-open': 'Aquí va uno de otra habilidad. Mezclar habilidades te ayuda a recordar.',
     'ss-next': 'Siguiente',
     'ss-leave': 'Saltar este',
     'ss-exit-intro': 'Intenta este primero sin pistas. Vuelven cuando revises tu trabajo.',
@@ -21165,7 +21206,9 @@ StepCheckBoot.add("strings.js", (function () {
     'ss-close-notyet': 'El último problema de hoy es un buen lugar para empezar la próxima vez.',
     'ss-close-unsure': 'No tenías mucha confianza, y aun así lo resolviste por tu cuenta.',
     'ss-close-btn': 'Terminar por hoy',
-    'ss-close-code': 'Anota este código o cópialo. La próxima vez, presiona «Ya tengo un código» para recuperar tu progreso.',
+    'ss-close-code': 'Anota este código o cópialo. La próxima vez, presiona «Ya tengo un código» para recuperar tus habilidades hechas.',
+    'ss-close-done': 'Esta habilidad está hecha.', 'ss-close-left': 'Todavía no está terminada. Falta: {list}.', 'ss-close-more': 'Todavía no está terminada. Otra sesión sin pistas puede terminarla.', 'ss-close-own': 'resolver {n} más por tu cuenta',
+    'ss-close-row': 'acertar {n} más al primer intento', 'ss-close-name': 'Nombrar un paso',
     'game-xp-alone': 'Resuelto por tu cuenta: +{n} XP.',
     'game-xp-help': 'Resuelto con ayuda: +{n} XP. Usar ayuda nunca te quita XP.',
     'game-xp-answer': 'Solo la respuesta: +{n} XP. Muestra tus pasos para ganar más.',
@@ -21893,7 +21936,8 @@ StepCheckBoot.add("tree-config.js", (function () {
         credit: 'used',
         explanation: { need: true, minWords: 3, written: false, noNaming: ['interpret', 'classify', 'graph', 'graph-choose', 'graph-compare'] },
         varied: { need: 1 },
-        spaced: { need: 1, others: 2 }
+        spaced: { need: 1, others: 2 },
+        laterDay: true
       },
       stuck: { attempts: 8, fullSolutions: 2 },
       findCountsAsSolve: false,
@@ -21991,7 +22035,7 @@ StepCheckBoot.add("tree-config.js", (function () {
       day: { hide: ['hint', 'example', 'whats-next', 'whats-next-idle', 'explore', 'picture-cards', 'coach', 'find'] },
       sheetStartsOpen: false,
       classProblem: 'custom',
-      set: { mc: 6, two: 2, four: 1, sixEvery: 3, minGrid: 1, minItems: 5, from: ['done', 'refresh', 'working'] },
+      set: { mc: 6, two: 2, four: 1, sixEvery: 3, minGrid: 1, minItems: 5, from: ['done', 'today', 'refresh', 'working'] },
       seed: null,
       parts: {
         1: { type: 'mc', credits: 2, questions: 24 },
@@ -22285,6 +22329,9 @@ StepCheckBoot.add("progress.js", (function () {
     }
     return list;
   }
+  function laterDay(R) { return R.done.laterDay === true; }
+  function isAgain(R, r) { return !!r && r.done === true && r.again === true && laterDay(R); }
+  function solvedAgain(r, day) { if (r.again === true && day && r.doneOn && days(r.doneOn, day) > 0) delete r.again; }
   function settle(R, cat, state, today) {
     var changed = true;
     while (changed) {
@@ -22293,6 +22340,7 @@ StepCheckBoot.add("progress.js", (function () {
         var id = cat.ids[i], r = state.skills[id];
         if (!r || r.done || !cat.byId[id].canFinish || !meetsRule(R, cat, r, id) || !isOpen(cat, state, id)) continue;
         r.done = true; r.doneOn = today || null; r.freshOn = today || null; r.source = 'practice';
+        if (laterDay(R)) r.again = true;
         changed = true;
       }
     }
@@ -22344,7 +22392,8 @@ StepCheckBoot.add("progress.js", (function () {
         if (!helped && ev.answerOnly === true) { if (!(r.answerOnly instanceof Array)) r.answerOnly = []; if (!has(r.answerOnly, key)) r.answerOnly.push(key); }
         else if (!helped && r.answerOnly instanceof Array) r.answerOnly = r.answerOnly.filter(function (x) { return x !== key; });
         if (!helped) { r.stuck = false; r.fulls = []; r.attempts = []; }
-        if (!helped && r.done && ev.today) r.freshOn = ev.today;
+        if (!helped && laterDay(R) && ev.today) r.solvedOn = ev.today;
+        if (!helped && r.done && ev.today) { r.freshOn = ev.today; solvedAgain(r, ev.today); }
         if (!helped && r.done) r.stale = false;
       }
       if ((guessOff || (ev.interpret && ev.interpret.firstTry !== true)) && !warm) for (i = 0; i < ids.length; i++) noteFirst(R, cat, next, ids[i], evKey, false, !!(ev.guess && ev.guess.back === true));
@@ -22385,18 +22434,25 @@ StepCheckBoot.add("progress.js", (function () {
       next.skills[ev.id].unlocked = false; next.skills[ev.id].unlockedBy = null;
     } else if (ev.type === 'restore' && cat.byId[ev.id]) {
       var rr = rec(next, ev.id);
-      if (!rr.done) { rr.done = true; rr.doneOn = ev.doneOn || ev.today || null; rr.freshOn = ev.freshOn || ev.today || null; rr.source = 'code'; }
-      else if (ev.freshOn && (!rr.freshOn || ev.freshOn > rr.freshOn)) rr.freshOn = ev.freshOn;
+      var fromDay = ev.doneOn || ev.today || null, still = ev.again === true && laterDay(R);
+      if (!rr.done) {
+        rr.done = true; rr.doneOn = fromDay; rr.freshOn = ev.freshOn || ev.today || null; rr.source = 'code';
+        if (still) { rr.again = true; solvedAgain(rr, rr.solvedOn); if (rr.again !== true && rr.solvedOn > rr.freshOn) rr.freshOn = rr.solvedOn; }
+      } else {
+        if (ev.freshOn && (!rr.freshOn || ev.freshOn > rr.freshOn)) rr.freshOn = ev.freshOn;
+        if (rr.again === true && (!still || (fromDay && rr.doneOn && days(fromDay, rr.doneOn) > 0))) delete rr.again;
+      }
     } else if (ev.type === 'mark-done' && cat.byId[ev.id]) {
       var m = rec(next, ev.id);
       if (!m.done) { m.done = true; m.doneOn = ev.today || null; m.freshOn = ev.today || null; m.source = ev.source || 'tutor'; }
+      else solvedAgain(m, ev.today);
     } else if (ev.type === 'stumble' && cat.byId[ev.id]) {
       var sm = rec(next, ev.id);
       if (sm.done) sm.stale = true; else if (!ev.flagged) sm.flagged++;
     } else if (ev.type === 'reviewed' && cat.byId[ev.id]) {
       var rv = next.skills[ev.id];
       if (rv && rv.done) {
-        if (ev.ok === true) { if (ev.today && (!rv.freshOn || ev.today > rv.freshOn)) rv.freshOn = ev.today; rv.stale = false; }
+        if (ev.ok === true) { if (ev.today && (!rv.freshOn || ev.today > rv.freshOn)) rv.freshOn = ev.today; rv.stale = false; solvedAgain(rv, ev.today); }
         else rv.stale = true;
       }
     }
@@ -22409,9 +22465,11 @@ StepCheckBoot.add("progress.js", (function () {
   var NAMED = ['match', 'close', 'different', 'notsure'];
   function namedScore(n) { return n ? n.match + n.close / 2 : 0; }
   function helpCount(r) { var n = 0; for (var k in r.help) if (Object.prototype.hasOwnProperty.call(r.help, k)) n += r.help[k]; return n; }
+  function isDone(st) { return st === 'done' || st === 'today' || st === 'refresh'; }
   function status(cat, state, id, today, opts) {
     var R = rules(opts), r = state.skills[id], c = cat.byId[id];
     if (!c) return null;
+    if (isAgain(R, r)) return r.stale || (today && r.doneOn && days(r.doneOn, today) > 0) ? 'refresh' : 'today';
     if (r && r.done) return r.stale || (today && r.freshOn && days(r.freshOn, today) >= R.refresh.days) ? 'refresh' : 'done';
     if (!c.canFinish) return 'soon';
     if (!isOpen(cat, state, id)) return 'locked';
@@ -22426,6 +22484,7 @@ StepCheckBoot.add("progress.js", (function () {
     return { id: id, status: status(cat, state, id, today, opts), clean: W ? (r.row ? W.need : Math.min(W.need, rowNow(W, r).right)) : r.clean.length, need: W ? W.need : inSk ? R.interpret.firstTryRight : R.done.problems, explained: r.explained,
       row: !!W, window: W ? W.window : 0, solves: r.clean.length, worked: workedCount(r), needWorked: workedNeed(R, cat, id),
       interpret: inSk, needExplanation: needsExplaining(R, cat, id), missing: missing(cat, state, id), unlocked: r.unlocked, unlockedBy: r.unlockedBy || null, source: r.source, doneOn: r.doneOn,
+      again: isAgain(R, r), againNow: isAgain(R, r) && !!today && !!r.doneOn && days(r.doneOn, today) > 0,
       helped: withHelp(r).length, answerOnly: onlyAnswers(r).length, flagged: r.flagged, help: copy(r.help), problems: c.problems.slice(), canFinish: c.canFinish,
       varied: r.varied, spaced: r.spaced, needVaried: inSk ? 0 : needOf(R.done.varied), needSpaced: inSk ? 0 : needOf(R.done.spaced), attempts: r.attempts.length, fulls: r.fulls.length, stuck: r.stuck === true,
       named: namedScore(r.named) };
@@ -22648,13 +22707,16 @@ StepCheckBoot.add("progress.js", (function () {
       recheck: recheck.filter(function (id) { return has(checked, id) || has(credited, id); }) };
   }
 
-  function snapshot(cat, state) {
-    var done = [], fresh = {};
+  function snapshot(cat, state, opts) {
+    var R = rules(opts), done = [], fresh = {}, again = [];
     for (var i = 0; i < cat.ids.length; i++) {
       var r = state.skills[cat.ids[i]];
-      if (r && r.done) { done.push(cat.ids[i]); if (r.freshOn) fresh[cat.ids[i]] = r.freshOn; }
+      if (!r || !r.done) continue;
+      done.push(cat.ids[i]);
+      if (isAgain(R, r)) { again.push(cat.ids[i]); if (r.doneOn) fresh[cat.ids[i]] = r.doneOn; }
+      else if (r.freshOn) fresh[cat.ids[i]] = r.freshOn;
     }
-    return { done: done, fresh: fresh };
+    return { done: done, fresh: fresh, again: again };
   }
 
   function problemLevel(p) { if (!p) return 3; if (p.level) return p.level; var n = (p.solution || []).length; return n <= 1 ? 1 : n === 2 ? 2 : 3; }
@@ -22732,7 +22794,7 @@ StepCheckBoot.add("progress.js", (function () {
     }
     return { key: 'cele-alone', params: {} };
   }
-  return { catalog: catalog, init: init, step: step, status: status, view: view, guessable: guessable, suggest: suggest, tutor: tutor, handoff: handoff, snapshot: snapshot, config: CONFIG.progress, handoffConfig: CONFIG.handoff,
+  return { catalog: catalog, init: init, step: step, status: status, isDone: isDone, view: view, guessable: guessable, suggest: suggest, tutor: tutor, handoff: handoff, snapshot: snapshot, config: CONFIG.progress, handoffConfig: CONFIG.handoff,
     skillOrder: skillOrder, nextInSkill: nextInSkill, problemLevel: problemLevel, pressed: pressed, competence: competence, pickerModel: pickerModel };
 }));
 
@@ -23542,10 +23604,11 @@ StepCheckBoot.add("savecode.js", (function () {
     'stat-two-way-table', 'stat-conditional-association', 'stat-scatter-association', 'stat-regression-line',
     'stat-interpret-slope-intercept', 'stat-correlation-r', 'stat-correlation-causation'
   ];
-  var LISTS = { 1: V1 };
+  var LISTS = { 1: V1, 2: V1 };
   var ABILITIES = ['zero-pairs', 'check-number', 'flip-group', 'balance', 'factor-finder', 'graph-glasses', 'pattern-spotter', 'formula-key',
     'launch-expressions', 'launch-linear-equations', 'launch-systems', 'launch-exponential', 'launch-quadratics', 'launch-foundations'];
-  var VERSION = 1;
+  var VERSION = 2;
+  var XP_BITS = [0, 9, 13, 20], STREAK_BITS = [0, 3, 6, 10], PLACE_BITS = 8;
 
   function dayNum(s) {
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || '');
@@ -23564,7 +23627,13 @@ StepCheckBoot.add("savecode.js", (function () {
     while (x > 1) { x >>= 1; n++; }
     this.put(0, n); this.put(v, n + 1);
   };
+  Writer.prototype.sized = function (value, lengths) {
+    var k = 0;
+    while (k < 3 && value >= Math.pow(2, lengths[k])) k++;
+    this.put(k, 2); this.put(value, lengths[k]);
+  };
   function Reader(bits) { this.bits = bits; this.i = 0; }
+  Reader.prototype.sized = function (lengths) { return this.get(lengths[this.get(2)]); };
   Reader.prototype.get = function (n) {
     var v = 0;
     for (var k = 0; k < n; k++) { if (this.i >= this.bits.length) throw new Error('short'); v = v * 2 + this.bits[this.i++]; }
@@ -23587,34 +23656,46 @@ StepCheckBoot.add("savecode.js", (function () {
     return [Math.floor(sum / 32), sum % 32];
   }
 
+  function bitRuns(bits) {
+    var rs = runs(bits), rw = new Writer();
+    rw.put(bits[0], 1);
+    for (var k = 0; k < rs.length; k++) rw.gamma(rs[k].n);
+    return rw.bits;
+  }
   function encode(snap) {
     var list = LISTS[VERSION], w = new Writer(), today = dayNum(snap.day), i;
-    var done = {}, k;
+    var done = {}, again = {}, k;
     (snap.done || []).forEach(function (id) { done[id] = true; });
+    (snap.again || []).forEach(function (id) { again[id] = true; });
     w.put(VERSION, 6);
     w.put(clamp(today, 4095), 12);
-    w.put(clamp(snap.xp, 1048575), 20);
-    w.put(clamp(snap.streak, 1023), 10);
+    w.sized(clamp(snap.xp, 1048575), XP_BITS);
+    w.sized(clamp(snap.streak, 1023), STREAK_BITS);
     w.put(clamp(snap.freezes, 7), 3);
     var mask = 0;
     (snap.abilities || []).forEach(function (a) { var b = ABILITIES.indexOf(a); if (b >= 0) mask |= 1 << b; });
-    w.put(mask, 16);
-    var bits = list.map(function (id) { return done[id] ? 1 : 0; }), rs = runs(bits), rw = new Writer();
-    rw.put(bits[0], 1);
-    for (k = 0; k < rs.length; k++) rw.gamma(rs[k].n);
-    if (rw.bits.length < list.length) { w.put(1, 1); w.bits = w.bits.concat(rw.bits); }
-    else { w.put(0, 1); w.bits = w.bits.concat(bits); }
-    var fresh = [];
-    for (i = 0; i < list.length; i++) {
-      if (!done[list[i]]) continue;
-      var f = snap.fresh && snap.fresh[list[i]] ? today - dayNum(snap.fresh[list[i]]) : 0;
-      fresh.push(f >= 14 ? 2 : f >= 7 ? 1 : 0);
+    w.put(mask ? 1 : 0, 1);
+    if (mask) w.put(mask, 16);
+    var bits = list.map(function (id) { return done[id] ? 1 : 0; }), ids = list.filter(function (id) { return done[id]; });
+    if (!ids.length) w.put(0, 2);
+    else {
+      var pw = new Writer(), rb = bitRuns(bits);
+      pw.gamma(ids.length);
+      for (i = 0; i < list.length; i++) if (bits[i]) pw.put(i, PLACE_BITS);
+      var way = pw.bits.length <= rb.length && pw.bits.length <= bits.length ? 1 : rb.length < bits.length ? 2 : 3;
+      w.put(way, 2);
+      w.bits = w.bits.concat(way === 1 ? pw.bits : way === 2 ? rb : bits);
+      var age = function (id) { return snap.fresh && snap.fresh[id] ? today - dayNum(snap.fresh[id]) : 0; };
+      var stand = ids.map(function (id) { return again[id] ? 3 : age(id) >= 14 ? 2 : age(id) >= 7 ? 1 : 0; });
+      var sr = runs(stand), sw = new Writer();
+      if (sr.length === 1 && (stand[0] === 0 || stand[0] === 3)) w.put(stand[0] ? 1 : 0, 2);
+      else {
+        for (k = 0; k < sr.length; k++) { sw.put(sr[k].v, 2); sw.gamma(sr[k].n); }
+        if (sw.bits.length < stand.length * 2) { w.put(2, 2); w.bits = w.bits.concat(sw.bits); }
+        else { w.put(3, 2); for (k = 0; k < stand.length; k++) w.put(stand[k], 2); }
+      }
+      for (k = 0; k < ids.length; k++) if (again[ids[k]]) w.put(age(ids[k]) > 0 ? 1 : 0, 1);
     }
-    var fr = runs(fresh), fw = new Writer();
-    for (k = 0; k < fr.length; k++) { fw.put(fr[k].v, 2); fw.gamma(fr[k].n); }
-    if (fw.bits.length < fresh.length * 2) { w.put(1, 1); w.bits = w.bits.concat(fw.bits); }
-    else { w.put(0, 1); for (k = 0; k < fresh.length; k++) w.put(fresh[k], 2); }
-    w.put(1, 1);
     w.gamma(clamp(snap.solved, 4095) + 1);
     w.gamma(clamp(snap.quests, 1023) + 1);
     while (w.bits.length % 5) w.bits.push(0);
@@ -23625,12 +23706,57 @@ StepCheckBoot.add("savecode.js", (function () {
     return s.replace(/(.{4})(?=.)/g, '$1-');
   }
 
+  var MIN = 8;
   function clean(code) {
     return String(code || '').toUpperCase().replace(/[\s\-–—_.]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1');
   }
+  function readRuns(r, n) {
+    var out = [], bit = r.get(1);
+    while (out.length < n) {
+      var len = r.gamma();
+      if (out.length + len > n) return null;
+      while (len--) out.push(bit);
+      bit = 1 - bit;
+    }
+    return out;
+  }
+  function read2(r, list) {
+    var today = r.get(12), snap = { day: dayStr(today), xp: r.sized(XP_BITS), streak: r.sized(STREAK_BITS), freezes: r.get(3), abilities: [], done: [], fresh: {}, again: [], version: 2 }, i, k, n;
+    var mask = r.get(1) ? r.get(16) : 0;
+    for (i = 0; i < ABILITIES.length; i++) if (mask & (1 << i)) snap.abilities.push(ABILITIES[i]);
+    var way = r.get(2), bits = null;
+    if (way === 1) {
+      n = r.gamma();
+      if (n > list.length) return null;
+      for (var last = -1; n > 0; n--) { var at = r.get(PLACE_BITS); if (at <= last || at >= list.length) return null; snap.done.push(list[at]); last = at; }
+    } else if (way) {
+      if (way === 2) bits = readRuns(r, list.length);
+      else for (bits = []; bits.length < list.length;) bits.push(r.get(1));
+      if (!bits) return null;
+      snap.done = list.filter(function (id, j) { return bits[j]; });
+    }
+    if (snap.done.length) {
+      var count = snap.done.length, stand = [], how = r.get(2);
+      while (stand.length < count) {
+        var v = how > 1 ? r.get(2) : how ? 3 : 0;
+        n = how > 2 ? 1 : how > 1 ? r.gamma() : count;
+        if (stand.length + n > count) return null;
+        while (n--) stand.push(v);
+      }
+      for (k = 0; k < count; k++) {
+        var id0 = snap.done[k];
+        if (stand[k] === 3) snap.again.push(id0);
+        snap.fresh[id0] = dayStr(today - (stand[k] === 3 ? r.get(1) : 7 * stand[k]));
+      }
+    }
+    snap.solved = r.gamma() - 1; snap.quests = r.gamma() - 1;
+    if (r.bits.length - r.i > 4) return null;
+    while (r.i < r.bits.length) if (r.get(1)) return null;
+    return snap;
+  }
   function decode(code) {
     var s = clean(code), vals = [], i;
-    if (s.length < 10) return { ok: false, reason: s.length ? 'short' : 'empty' };
+    if (s.length < MIN) return { ok: false, reason: s.length ? 'short' : 'empty' };
     for (i = 0; i < s.length; i++) {
       var v = ALPHABET.indexOf(s.charAt(i));
       if (v < 0) return { ok: false, reason: 'letters' };
@@ -23643,7 +23769,8 @@ StepCheckBoot.add("savecode.js", (function () {
     try {
       var r = new Reader(bits), version = r.get(6), list = LISTS[version];
       if (!list) return { ok: false, reason: version > VERSION ? 'newer' : 'typo' };
-      var today = r.get(12), snap = { day: dayStr(today), xp: r.get(20), streak: r.get(10), freezes: r.get(3), abilities: [], done: [], fresh: {}, version: version };
+      if (version === 2) { var two = read2(r, list); return two ? { ok: true, snapshot: two } : { ok: false, reason: 'typo' }; }
+      var today = r.get(12), snap = { day: dayStr(today), xp: r.get(20), streak: r.get(10), freezes: r.get(3), abilities: [], done: [], fresh: {}, again: [], version: version };
       var mask = r.get(16);
       for (i = 0; i < ABILITIES.length; i++) if (mask & (1 << i)) snap.abilities.push(ABILITIES[i]);
       var asRuns = r.get(1), bit = asRuns ? r.get(1) : 0, got = 0, doneList = [];
@@ -24130,6 +24257,7 @@ StepCheckBoot.add("game.js", (function () {
     from = Math.max(0, Math.floor(Number(from) || 0));
     return { bar: n >= from, n: n, from: from, percent: regentsReady(w, isDone) };
   }
+  function doneNow(s) { return s === 'done' || s === 'today' || s === 'refresh'; }
   function path(ids, w, statusOf, isStuck, startHere) {
     var sh = startHere instanceof Array ? startHere : [];
     function shRank(id) { var i = sh.indexOf(id); return i < 0 ? sh.length : i; }
@@ -24145,7 +24273,7 @@ StepCheckBoot.add("game.js", (function () {
     var own = cat && cat.ids ? cat.ids.filter(function (id) { return unitOf(id) === unit; }) : [];
     if (!unit || !own.length) return { ids: list, from: null, unit: null, under: {} };
     var now = function (id) { var s = statusOf(id); return s === 'open' || s === 'working'; };
-    var notDone = function (id) { var s = statusOf(id); return s !== 'done' && s !== 'refresh'; };
+    var notDone = function (id) { return !doneNow(statusOf(id)); };
     var dist = {}, queue = own.filter(notDone), at = 0, under = {};
     queue.forEach(function (id) { dist[id] = 0; });
     while (at < queue.length) {
@@ -24168,7 +24296,7 @@ StepCheckBoot.add("game.js", (function () {
     var cat = o.cat, path = o.path || [], statusOf = typeof o.statusOf === 'function' ? o.statusOf : function () { return null; };
     if (!cur || !cat || !cat.byId || !cat.byId[cur]) return null;
     var unit = cat.byId[cur].unit;
-    var past = function (id) { var s = statusOf(id); return s === 'done' || s === 'refresh' || s === 'soon'; };
+    var past = function (id) { var s = statusOf(id); return doneNow(s) || s === 'soon'; };
     var now = function (id) { var s = statusOf(id); return s === 'open' || s === 'working'; };
     var at = function (id) { var i = path.indexOf(id); return i < 0 ? path.length + cat.ids.indexOf(id) : i; };
     var opens = cat.ids.filter(function (id) {
@@ -24428,6 +24556,7 @@ StepCheckBoot.add("tree-explorer-config.js", (function () {
 
     states: {
       done: { label: 'Done', icon: '✓', svg: 'check' },
+      today: { label: 'Done today', icon: '◕', svg: 'day' },
       refresh: { label: 'Ready for a refresh', icon: '↻', svg: 'refresh' },
       open: { label: 'Open', icon: '○', svg: 'next' },
       working: { label: 'In progress', icon: '…', svg: 'practice' },
@@ -25101,12 +25230,13 @@ StepCheckBoot.add("tree-explorer.js", (function () {
     out.example = exampleId; out.day = today; out.record = prog;
     return out;
   }
+  function doneNow(c) { return c === 'done' || c === 'today' || c === 'refresh'; }
   function realStates(M, fns) {
     var status = {}, view = {}, i;
     M.ids.forEach(function (id) { status[id] = fns.status(id); view[id] = fns.view ? fns.view(id) : null; });
     var counts = {};
     M.units.forEach(function (u) {
-      var R = M.regions[u], done = R.skills.filter(function (id) { return status[id] === 'done' || status[id] === 'refresh'; }).length;
+      var R = M.regions[u], done = R.skills.filter(function (id) { return doneNow(status[id]); }).length;
       var soon = R.skills.filter(function (id) { return status[id] === 'soon'; }).length;
       counts[u] = { done: done, total: R.skills.length, soon: soon };
     });
@@ -25119,7 +25249,7 @@ StepCheckBoot.add("tree-explorer.js", (function () {
   }
   function leftToDo(v) {
     var out = [];
-    if (!v || !(v.clean >= v.need) || v.status === 'done' || v.status === 'refresh') return out;
+    if (!v || !(v.clean >= v.need) || doneNow(v.status)) return out;
     if (v.needExplanation && !v.explained) out.push('explain');
     if ((v.worked || 0) < (v.needWorked || 0)) out.push('worked');
     if ((v.varied || 0) < (v.needVaried || 0)) out.push('varied');
@@ -25142,18 +25272,18 @@ StepCheckBoot.add("tree-explorer.js", (function () {
     var SR = studentRegion(M, S, unit, showSoon), ids = [];
     if (!SR) return null;
     SR.rows.forEach(function (row) { ids = ids.concat(row); });
-    var live = S ? ids.filter(function (id) { var c = S.status[id]; return c === 'open' || c === 'working' || c === 'done' || c === 'refresh'; }).length : ids.length;
+    var live = S ? ids.filter(function (id) { var c = S.status[id]; return c === 'open' || c === 'working' || doneNow(c); }).length : ids.length;
     return { unit: unit, done: SR.done, total: SR.total, state: SR.total > 0 && SR.done >= SR.total ? 'done' : live ? 'open' : 'locked', here: !!S && S.hereUnit === unit };
   }
   function nearCount(M, S, id) {
     if (!S || !M.skills[id] || S.status[id] !== 'locked') return 0;
-    var left = M.skills[id].prereqs.filter(function (p) { var c = S.status[p]; return !!M.skills[p] && c !== 'done' && c !== 'refresh' && c !== 'soon'; });
+    var left = M.skills[id].prereqs.filter(function (p) { var c = S.status[p]; return !!M.skills[p] && !doneNow(c) && c !== 'soon'; });
     return left.length && left.every(function (p) { return S.status[p] === 'open' || S.status[p] === 'working'; }) ? left.length : 0;
   }
   function wayIn(M, S, unit) {
     var R = M.regions[unit], best = null;
     if (!R || !S) return null;
-    var past = function (id) { var c = S.status[id]; return c === 'done' || c === 'refresh' || c === 'soon'; };
+    var past = function (id) { var c = S.status[id]; return doneNow(c) || c === 'soon'; };
     var now = function (id) { return S.status[id] === 'open' || S.status[id] === 'working'; };
     R.skills.forEach(function (id) {
       if (S.status[id] !== 'locked') return;
@@ -25179,7 +25309,7 @@ StepCheckBoot.add("tree-explorer.js", (function () {
   }
   function trailLead(states, a, b) { return states[b] === 'walked' ? 'walked' : states[b] === 'here' && states[a] === 'walked' ? 'here' : 'ahead'; }
   function linkState(S, from, to) {
-    var done = function (id) { return !!S && (S.status[id] === 'done' || S.status[id] === 'refresh'); };
+    var done = function (id) { return !!S && doneNow(S.status[id]); };
     if (done(from) && done(to)) return 'walked';
     return done(from) && !!S && (S.here === to || S.status[to] === 'working') ? 'here' : 'ahead';
   }
@@ -25748,6 +25878,7 @@ StepCheckBoot.add("tree-explorer.js", (function () {
           label += ' ' + W('tx-left-aria', { list: leftWords.join(', ') });
         }
       }
+      if (sb.code === 'today') { body.appendChild(h('span', { 'class': 'te-skill__left', 'data-left': 'today', text: W('tree-note-today') })); label += ' ' + W('tree-note-today'); }
       if (isHere) { var hw = W(calm ? 'tx-today' : 'tx-here'); flag('here', h('span', { 'class': 'te-tag te-tag--here' }, [lineIcon(calm ? 'star' : 'pin', '●'), hw])); label += ' ' + hw + '.'; }
       if (isNext) { var nx = W('hud-next').replace(/[:：]\s*$/, ''); flag('next', h('span', { 'class': 'te-tag te-tag--next' }, [lineIcon('star', '★'), W('tx-next-tag')])); label += ' ' + nx + '.'; }
       if (k.enrichment) { mark('bonus', h('span', { 'class': 'te-tag te-tag--quiet te-tag--bonus', text: W('tree-bonus') })); label += ' ' + W('tree-bonus') + '.'; }
@@ -25840,7 +25971,7 @@ StepCheckBoot.add("tree-explorer.js", (function () {
           ms.go ? h('button', { type: 'button', 'class': 'btn btn--ghost te-boss__go', 'data-key': 'mission-go-' + u, text: W('mission-go'), on: { click: function () { ms.go(); } } }) : null]));
       } else if (R.boss && !student) rows.appendChild(h('div', { 'class': 'te-boss' }, [h('span', { 'class': 'te-boss__crown', 'aria-hidden': 'true', text: '♛' }), h('span', {}, [h('strong', { text: 'Boss mission' }), ' at the top of the climb: ', h('span', { 'class': 'te-boss__problem', text: R.boss.problem })])]));
       var shownRows = R.rows.map(function (row) { return row.filter(function (x) { return !hiddenSoon(x); }); });
-      var path = student ? trail(shownRows, S ? S.here : null, function (x) { return !!S && (S.status[x] === 'done' || S.status[x] === 'refresh'); }) : [], rowNo = 0;
+      var path = student ? trail(shownRows, S ? S.here : null, function (x) { return !!S && doneNow(S.status[x]); }) : [], rowNo = 0;
       var after = function (x) { for (var y = x + 1; y < shownRows.length; y++) if (shownRows[y].length) return y; return -1; };
       for (var q = 0; q < R.rows.length; q++) {
         var d = student ? q : R.rows.length - 1 - q;
@@ -26609,7 +26740,7 @@ StepCheckBoot.add("steps-config.js", (function () {
       minLines: 2, tapsBeforeMark: 2, choices: 3, pickTries: 2, sayMinWords: 1, fixTries: 2,
       listBatch: 8,
       listFirst: 6, searchFrom: 6, nameNext: 3,
-      offer: { statuses: ['working', 'done', 'refresh'], solves: 1 },
+      offer: { statuses: ['working', 'done', 'today', 'refresh'], solves: 1 },
       skipKinds: ['classify', 'data-association', 'interpret', 'graph-choose', 'graph-compare'],
       notChoices: ['other', 'arithmetic', 'one-side-only', 'word-setup', 'extra-solution', 'non-viable-answer', 'combine-numbers'],
       confusable: {
@@ -26705,17 +26836,17 @@ StepCheckBoot.add("steps-config.js", (function () {
       same: { tries: 3, maxSteps: 5 } },
     session: {
       steps: ['review', 'learn', 'practice', 'mixed', 'exit'],
-      review: 2, practice: 4, interleave: 1,
+      review: 2, practice: 4, interleave: 2,
       line: { max: 5, order: ['review', 'learn', 'practice', 'exit', 'done'], mixedAs: 'practice' },
       targetStatuses: ['open', 'working'],
-      levels: { practice: [1, 2, 2, 3], exit: 2, mixed: 2 },
+      levels: { practice: [1, 2, 2, 3], exit: 2, mixed: 1 },
       finish: { minLines: 2 },
       plainFirst: true,
       exit: { ask: 'optional', unfinishedTries: 1, guessable: 'last',
         hide: ['hint', 'example', 'whats-next', 'whats-next-idle', 'explore', 'picture-cards', 'coach', 'find'],
         keep: ['glossary', 'read-aloud'] },
       confidence: ['very', 'kind', 'not-very'],
-      related: { sameBranch: true }
+      related: { sameBranch: true, open: true }
     }
   };
 }));
@@ -28799,7 +28930,7 @@ StepCheckBoot.add("session.js", (function () {
       if (cat) return cat.byId[id] ? cat.byId[id].unit : null;
       return typeof o.unitOf === 'function' ? o.unitOf(id) : (o.unitOf || {})[id];
     };
-    var isDone = typeof o.isDone === 'function' ? o.isDone : function (id) { var s = typeof o.statusOf === 'function' ? o.statusOf(id) : null; return s === 'done' || s === 'refresh'; };
+    var isDone = typeof o.isDone === 'function' ? o.isDone : function (id) { var s = typeof o.statusOf === 'function' ? o.statusOf(id) : null; return s === 'done' || s === 'today' || s === 'refresh'; };
     if (!tgt) return out;
     seen[tgt] = true;
     var level = prereqsOf(tgt).slice();
@@ -28820,18 +28951,35 @@ StepCheckBoot.add("session.js", (function () {
     }
     return out;
   }
+  function mixable(o, opts) {
+    o = o || {};
+    var R = rules(opts), tgt = o.target, cat = o.cat || null, ids = o.ids || (cat && cat.ids) || [], out = [], seen = {}, i;
+    if (!tgt) return out;
+    var avoid = typeof o.avoid === 'function' ? o.avoid : function () { return false; };
+    var st = typeof o.statusOf === 'function' ? o.statusOf : function (id) { return typeof o.isDone === 'function' && o.isDone(id) ? 'done' : null; };
+    var unitOf = function (id) { return cat ? (cat.byId[id] ? cat.byId[id].unit : null) : typeof o.unitOf === 'function' ? o.unitOf(id) : (o.unitOf || {})[id]; };
+    var add = function (id, done) { if (id !== tgt && !seen[id] && !avoid(id)) { seen[id] = true; out.push({ skill: id, done: done }); } };
+    related(o, opts).forEach(function (id) { add(id, true); });
+    if (!R.related.open) return out;
+    for (i = 0; i < ids.length; i++) { var s = st(ids[i]); if (s === 'done' || s === 'today' || s === 'refresh') add(ids[i], true); }
+    var unit = unitOf(tgt), isOpen = function (id) { var x = st(id); return x === 'open' || x === 'working'; };
+    for (i = 0; i < ids.length; i++) if (unitOf(ids[i]) === unit && isOpen(ids[i])) add(ids[i], false);
+    for (i = 0; i < ids.length; i++) if (isOpen(ids[i])) add(ids[i], false);
+    return out;
+  }
   function gather(o, opts) {
     o = o || {};
     var R = rules(opts), tgt = o.target || null, rel = [], i;
     var base = { problems: o.problems, solved: o.solved, seen: o.seen, guessable: o.guessable };
     var practice = tgt ? candidates(merge(base, { skill: tgt, check: o.check, finish: !o.hasAttempts }), opts) : [];
-    var ids = tgt && count(R.interleave, 0) > 0 ? related(o, opts) : [];
+    var ids = tgt && count(R.interleave, 0) > 0 ? mixable(o, opts) : [];
     for (i = 0; i < ids.length && rel.length < count(R.interleave, 0) + 2; i++) {
-      var c = candidates(merge(base, { skill: ids[i], finish: false }), opts).filter(function (x) { return !has(x.skills, tgt); });
-      if (c.length) rel.push({ skill: ids[i], problems: c });
+      var c = candidates(merge(base, { skill: ids[i].skill, finish: false }), opts).filter(function (x) { return !has(x.skills, tgt); });
+      if (c.length) rel.push({ skill: ids[i].skill, problems: c, done: ids[i].done });
     }
     var out = { target: tgt, hasAttempts: !!o.hasAttempts, reviewDue: o.reviewDue, example: o.example, learnLines: o.learnLines, practiceProblems: practice, relatedDone: rel,
       solved: o.solved, seen: o.seen, seed: o.seed };
+    if (typeof o.usesTarget === 'function') out.usesTarget = o.usesTarget;
     if (own(o, 'exitProblem')) out.exitProblem = o.exitProblem;
     return out;
   }
@@ -28925,16 +29073,31 @@ StepCheckBoot.add("session.js", (function () {
     else if (practice.length < wantPractice) skipped.push({ step: 'practice', reason: 'fewer-problems', planned: practice.length });
 
     var mixed = [], wantMixed = count(R.interleave, 0), rel = isArr(o.relatedDone) ? o.relatedDone : [], hadSkill = false;
-    for (i = 0; i < rel.length && mixed.length < wantMixed; i++) {
+    var uses = typeof o.usesTarget === 'function' ? o.usesTarget : function () { return false; };
+    var fit = function (c) { return !isSeen(c) && !(plainFirst && c.story); };
+    var pools = [];
+    for (i = 0; i < rel.length; i++) {
       var sk = rel[i] && idOf(rel[i].skill ? rel[i].skill : rel[i]);
       if (!sk || sk === tgt) continue;
       hadSkill = true;
-      var M = shuffled(norm(rel[i].problems || (rel[i].key ? [rel[i].key] : []), sk).filter(function (c) { return notSolved(c) && !used[c.key] && !has(c.skills, tgt); }), rnd);
-      if (!M.length) continue;
-      var m = M[best(M, count(L.mixed, 2), function (c) { return !isSeen(c) && !c.guess; })];
-      used[m.key] = true;
-      mixed.push({ key: m.key, skill: sk, level: m.level });
+      var all = shuffled(norm(rel[i].problems || (rel[i].key ? [rel[i].key] : []), sk).filter(function (c) { return notSolved(c) && !used[c.key] && !has(c.skills, tgt); }), rnd);
+      pools.push({ skill: sk, done: rel[i].done !== false, steps: all.filter(notGuess), picks: all.filter(function (c) { return c.guess; }) });
     }
+    [['steps', true], ['steps', false], ['picks', true], ['picks', false]].forEach(function (pass) {
+      var kind = pass[0], done = pass[1];
+      for (var round = 0; round < wantMixed; round++) {
+        pools.forEach(function (pool) {
+          if (pool.done !== done || mixed.length >= wantMixed || pool.took > round) return;
+          while (pool[kind].length) {
+            var m = take(pool[kind], best(pool[kind], count(L.mixed, 1), fit));
+            if (used[m.key] || uses(m.key)) continue;
+            used[m.key] = true; pool.took = (pool.took || 0) + 1;
+            mixed.push({ key: m.key, skill: pool.skill, level: m.level, done: pool.done });
+            break;
+          }
+        });
+      }
+    });
     if (!mixed.length) skipped.push({ step: 'mixed', reason: !wantMixed ? 'off' : hadSkill ? 'no-related-problem' : 'no-related-done' });
 
     var due = o.reviewDue === true ? count(R.review, 0) : isArr(o.reviewDue) ? o.reviewDue.length : count(Number(o.reviewDue), 0);
@@ -28974,7 +29137,7 @@ StepCheckBoot.add("session.js", (function () {
     st.plan = copy(plan0);
     st.phase = 'ready';
     st.plan.steps.forEach(function (s) {
-      if (s.id === 'practice' || s.id === 'mixed') (s.problems || []).forEach(function (p) { st.problems.push({ key: p.key, skill: p.skill, role: s.id, finish: p.finish === true, status: 'todo', alone: null }); });
+      if (s.id === 'practice' || s.id === 'mixed') (s.problems || []).forEach(function (p) { st.problems.push({ key: p.key, skill: p.skill, role: s.id, finish: p.finish === true, status: 'todo', alone: null, other: s.id === 'mixed' && p.done === false ? true : undefined }); });
       if (s.id === 'exit') st.exit = { key: s.key, guess: s.guess === true, confidence: null, asked: false, decided: false, ok: null, skipped: false, unfinished: 0, fixed: false, dropped: null };
     });
     return st;
@@ -29122,7 +29285,7 @@ StepCheckBoot.add("session.js", (function () {
       hide: hiding ? P.rules.hide.slice() : [], keep: P.rules.keep.slice(),
       exit: null, next: null, canNext: false, canStop: running && id !== 'done', canKeepGoing: st.phase === 'paused', canClose: st.phase !== 'closed' };
     if (id === 'review') { out.m = s.count; }
-    if (c) { out.n = st.problems.indexOf(c) + 1; out.m = st.problems.length; out.problem = { key: c.key, skill: c.skill, role: c.role, finish: c.finish, finished: c.status !== 'todo' }; }
+    if (c) { out.n = st.problems.indexOf(c) + 1; out.m = st.problems.length; out.problem = { key: c.key, skill: c.skill, role: c.role, finish: c.finish, finished: c.status !== 'todo', other: c.other === true }; }
     if (id === 'exit' && X && !X.dropped) {
       out.problem = { key: X.key, skill: P.target, role: 'exit', finish: false, finished: X.decided && (X.ok || X.fixed) };
       out.exit = { key: X.key, choices: P.rules.confidence.map(function (lv) { return { level: lv, key: KEYS.confidence[lv] || null, picked: X.confidence === lv }; }),
@@ -29136,6 +29299,13 @@ StepCheckBoot.add("session.js", (function () {
       out.canNext = !!out.next;
     }
     return out;
+  }
+
+  function exitMixed(state) {
+    var st = state || {}, n = 0, done = 0;
+    if (!valid(st) || !st.exit) return false;
+    st.problems.forEach(function (p) { if (p.role === 'mixed') { n++; if (p.status === 'done') done++; } });
+    return n > 0 && done === n;
   }
 
   function uniq(list) { var out = []; list.forEach(function (x) { if (x && !has(out, x)) out.push(x); }); return out; }
@@ -29172,7 +29342,7 @@ StepCheckBoot.add("session.js", (function () {
       review: P.review ? { planned: P.review.count, done: !!rev, results: rev ? copy(rev) : [], stillGotIt: rev ? rev.filter(function (r) { return r.ok; }).length : 0, needsRefresh: rev ? rev.filter(function (r) { return !r.ok; }).length : 0 } : null,
       learn: P.learn ? { seen: !!(st.learn && st.learn.seen) } : null,
       practice: practice,
-      mixed: P.mixed.length ? { skills: P.mixed.map(function (m) { return m.skill; }), alone: mixedT.alone, helped: mixedT.helped, left: mixedT.left } : null,
+      mixed: P.mixed.length ? { skills: uniq(P.mixed.map(function (m) { return m.skill; })), planned: P.mixed.length, alone: mixedT.alone, helped: mixedT.helped, left: mixedT.left } : null,
       exit: decided ? { id: P.target, ok: X.ok } : null,
       exitPlanned: !!P.exit, exitSkipped: decided && X.skipped, exitGuess: !!X && X.guess, exitLeftOut: !!X && !!X.dropped,
       confidence: decided ? X.confidence : null,
@@ -29194,7 +29364,8 @@ StepCheckBoot.add("session.js", (function () {
     lines.push('Target skill: ' + name(sum.target) + (sum.firstSeenToday ? ' (first seen in the app today).' : '.'));
     if (sum.review) lines.push('Review: ' + (sum.review.done ? 'still got it ' + sum.review.stillGotIt + ', needs a refresh ' + sum.review.needsRefresh + (sum.review.results.length ? ' (' + sum.review.results.map(function (r) { return name(r.id) + ': ' + (r.ok ? 'still got it' : 'needs a refresh'); }).join('; ') + ')' : '') + '.' : 'not done.'));
     lines.push('Practice: alone ' + p.alone + ', with help ' + p.helped + (p.left ? ', left unfinished ' + p.left : '') + ' (of ' + p.planned + ')' + (p.lineOneDone ? '; problem 1 had line 1 done by the app.' : '.'));
-    if (sum.mixed) lines.push('Mixed in from ' + sum.mixed.skills.map(name).join(', ') + ': ' + (sum.mixed.alone ? 'solved alone.' : sum.mixed.helped ? 'solved with help.' : sum.mixed.left ? 'left unfinished.' : 'not reached.'));
+    if (sum.mixed) lines.push('Mixed in from ' + sum.mixed.skills.map(name).join(', ') + ': ' + (sum.mixed.alone + sum.mixed.helped + sum.mixed.left > 1 || (sum.mixed.planned || 1) > 1 ? 'alone ' + sum.mixed.alone + ', with help ' + sum.mixed.helped + (sum.mixed.left ? ', left unfinished ' + sum.mixed.left : '') + ' (of ' + (sum.mixed.planned || 1) + ').'
+      : sum.mixed.alone ? 'solved alone.' : sum.mixed.helped ? 'solved with help.' : sum.mixed.left ? 'left unfinished.' : 'not reached.'));
     lines.push('Exit question: ' + exitWords + (sum.exitGuess && sum.exit ? ' (a pick-one question).' : '.'));
     if (sum.confidence) lines.push('Before checking, the student felt: ' + SURE[sum.confidence] + '.');
     if (sum.tutorOnly && sum.tutorOnly.fixedAfter) lines.push('The student fixed the exit question afterwards (the result above is the first check).');
@@ -29217,7 +29388,7 @@ StepCheckBoot.add("session.js", (function () {
     return out;
   }
 
-  return { target: target, targetSource: targetSource, primary: primary, reviewCard: reviewCard, hasAttempts: hasAttempts, related: related, candidates: candidates,
+  return { target: target, targetSource: targetSource, primary: primary, reviewCard: reviewCard, hasAttempts: hasAttempts, related: related, mixable: mixable, exitMixed: exitMixed, candidates: candidates,
     finishLine: finishLine, levelOf: levelOf, gather: gather, learnLines: learnLines, plan: plan, init: init, step: step, view: view, closing: closing, teacherSummary: teacherSummary,
     teacherWords: teacherWords, questCounts: questCounts, exitVerdict: exitVerdict, keys: KEYS, config: CONFIG.session, VERSION: VERSION };
 }));
@@ -37633,7 +37804,7 @@ StepCheckBoot.add("find.js", (function () {
 
   function order(ids, o) {
     o = o || {};
-    var given = o.given || [], recent = o.recent || [], place = { working: 2, refresh: 3, done: 4 };
+    var given = o.given || [], recent = o.recent || [], place = { working: 2, refresh: 3, today: 4, done: 4 };
     var rows = ids.map(function (id, i) {
       var st = o.statusOf ? o.statusOf(id) : '', at = has(given, id) ? 0 : has(recent, id) ? 1 : place[st] || 5;
       return { id: id, i: i, at: at, in_: at === 0 ? given.indexOf(id) : at === 1 ? recent.indexOf(id) : 0, on: at === 4 && o.freshOf ? String(o.freshOf(id) || '') : '' };
@@ -38236,7 +38407,7 @@ StepCheckBoot.add("review.js", (function () {
     for (i = 0; i < cat.ids.length; i++) {
       var id = cat.ids[i], r = state.skills[id], d = r && r.done ? days(r.freshOn, today) : null;
       if (d === null || d < R.minDays || has(skip, id)) continue;
-      out.push({ id: id, on: r.freshOn, at: i });
+      out.push({ id: id, on: r.freshOn, at: i, again: r.again === true });
     }
     out.sort(function (a, b) { return a.on < b.on ? -1 : a.on > b.on ? 1 : a.at - b.at; });
     return out;
@@ -38342,9 +38513,9 @@ StepCheckBoot.add("review.js", (function () {
     }
     var chosen = [], later = [], left = rows.slice(), rank = {}, q;
     shuffled(rows.map(function (x) { return x.id; }), 'tie|' + seed).forEach(function (id, k) { rank[id] = k; });
-    var slots = opts.codeDay ? Math.min(R.laterDaySlots, count) : 0;
+    var slots = opts.codeDay || left.some(function (x) { return x.again; }) ? Math.min(R.laterDaySlots, count) : 0;
     if (slots > 0) {
-      var recent = left.filter(function (x) { return x.on === opts.codeDay; }).sort(function (a, b) { return rank[a.id] - rank[b.id]; });
+      var recent = left.filter(function (x) { return x.again || (!!opts.codeDay && x.on === opts.codeDay); }).sort(function (a, b) { return (b.again ? 1 : 0) - (a.again ? 1 : 0) || rank[a.id] - rank[b.id]; });
       for (i = 0; i < recent.length && later.length < slots; i++) {
         q = questionFor(recent[i].id, true);
         left.splice(left.indexOf(recent[i]), 1);
@@ -39297,6 +39468,7 @@ StepCheckBoot.add("look-icons.js", (function () {
     aside: [circle(12, 12, 8), 'M8.5 12h7'],
     pause: ['M9 6.5v11', 'M15 6.5v11'],
     question: ['M9 9a3 3 0 1 1 4.2 2.7c-.8.4-1.2 1-1.2 1.8v.5', dot(12, 18, 1.2)],
+    day: ['M5.5 6h13a1 1 0 0 1 1 1v11.5a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z', 'M8.5 3.5V8', 'M15.5 3.5V8', 'M8.5 13.5l2.5 2.5 4.5-5'],
     refresh: ['M19 12a7 7 0 1 1-2.05-4.95', 'M19.5 4.5v3.5H16'],
     current: [circle(12, 12, 7.5), dot(12, 12, 3)],
     flame: ['M12 21c-3.6 0-6-2.4-6-5.6c0-3.2 2.4-5 3.4-7.9c.3 1.6 1.2 2.6 2.1 3c0-3 1.2-5.6 3.4-7.5c-.2 3 1 5 2.1 6.6c.6.9 1 1.9 1 3.4C18 18.6 15.6 21 12 21z'],
@@ -39373,7 +39545,8 @@ StepCheckBoot.add("look-icons.js", (function () {
     'read-aloud': 'read-aloud', 'stop-reading': 'stop',
     'hint': 'hint', 'example': 'example', 'whats-next': 'compass', 'math-keys': 'keys', 'pick': 'list',
     'display': 'settings', 'can-do': 'check', 'not-sure': 'wave', 'new-to-me': 'sprout', 'save-code': 'key', 'trail-end': 'flag',
-    'locked': 'lock', 'open': 'unlock', 'you-are-here': 'pin', 'refresh': 'refresh'
+    'locked': 'lock', 'open': 'unlock', 'you-are-here': 'pin', 'refresh': 'refresh',
+    'done-today': 'day'
   };
   function role(name) { return Object.prototype.hasOwnProperty.call(ROLES, name) ? ROLES[name] : null; }
   function roles() { var out = [], k; for (k in ROLES) if (Object.prototype.hasOwnProperty.call(ROLES, k)) out.push(k); return out; }
@@ -39789,7 +39962,7 @@ StepCheckBoot.add("app.js", (function () {
   function skillOpenNow(id) {
     if (!practiceOpenNow()) return true;
     var st = nodeStatus(id);
-    return st === 'open' || st === 'working' || st === 'done' || st === 'refresh';
+    return st === 'open' || st === 'working' || PG.isDone(st);
   }
   function problemOpen(p) { return !p || !p.skills || !p.skills.length || skillOpenNow(p.skills[0]); }
   function topicWaiting(id) {
@@ -43441,7 +43614,7 @@ StepCheckBoot.add("app.js", (function () {
     var B = LOOK.burst, words = t('tree-fb-done', { skill: skillName(id) });
     if (!B || B.ids.indexOf(id) < 0 || B.result !== state.result) return words;
     var p = h('p', { class: 'tree-note__done cele--skill' },
-      h('span', { class: 'cele__burst', 'aria-hidden': 'true', 'data-done': t('stamp-done') }, window.StepCheckArt ? window.StepCheckArt.draw('burst', document) : null),
+      h('span', { class: 'cele__burst', 'aria-hidden': 'true', 'data-done': stampWords(id) }, window.StepCheckArt ? window.StepCheckArt.draw('burst', document) : null),
       h('span', { class: 'cele__words', text: words }));
     var dt = celeMoving(B.at, celeCfg().skillMs || 0);
     if (dt != null) celeTime(p, dt);
@@ -46302,9 +46475,14 @@ StepCheckBoot.add("app.js", (function () {
     tree.prog = PG.init();
   }
   function progOpts() { return { naming: featureOn('naming') && bandOn() }; }
+  function laterDayOn() { return !!(PG && PG.config && PG.config.done.laterDay === true); }
+  function finishedBy(c) { return laterDayOn() ? PG.isDone(c.now) && !PG.isDone(c.was) : c.now === 'done'; }
+  function finishedNew(c) { return PG.isDone(c.now) && !PG.isDone(c.was); }
+  function fullyBy(c) { return c.fully === true; }
+  function todayLine(cls, id) { return h('p', { class: 'today-line' + (cls ? ' ' + cls : ''), id: id || null }, iconAs('day', 'today-line__icon'), h('span', { text: t('today-line') })); }
   function progSend(ev) {
     if (!recReady()) return [];
-    var before = {}, after = [];
+    var before = {}, after = [], again = PG.snapshot(tree.cat, tree.prog).again;
     tree.cat.ids.forEach(function (id) { before[id] = PG.status(tree.cat, tree.prog, id, today()); });
     ev.today = ev.today || today();
     tree.prog = PG.step(tree.cat, tree.prog, ev);
@@ -46312,7 +46490,8 @@ StepCheckBoot.add("app.js", (function () {
       var now = PG.status(tree.cat, tree.prog, id, today());
       if (now !== before[id]) after.push({ id: id, was: before[id], now: now });
     });
-    if (LOOK.watch) after.forEach(function (c) { if (c.now === 'done' && c.was !== 'done' && c.was !== 'refresh') LOOK.watch.push(c.id); });
+    if (again.length) { var still = PG.snapshot(tree.cat, tree.prog).again; after.forEach(function (c) { if (again.indexOf(c.id) >= 0 && still.indexOf(c.id) < 0) c.fully = true; }); }
+    if (LOOK.watch) after.forEach(function (c) { if (finishedNew(c)) LOOK.watch.push(c.id); });
     if (tree.view === 'tree') renderTree();
     codeSync();
     return after;
@@ -46401,7 +46580,7 @@ StepCheckBoot.add("app.js", (function () {
     if (inWaits(r)) return;
     if (A.progressed) {
       var N0 = state.treeNote;
-      if (N0 && N0.key === problemKey()) { N0.game = null; N0.done = []; N0.opened = []; }
+      if (N0 && N0.key === problemKey()) { N0.game = null; N0.done = []; N0.fully = []; N0.opened = []; }
       if (A.answerOnly && !aoNow(r)) workShown(r, A, skills);
       if (A.stripInfo) state.strip = stripRecord(r, A.stripInfo);
       return;
@@ -46431,7 +46610,7 @@ StepCheckBoot.add("app.js", (function () {
     ssProblemDone(progressKey(), clean, main);
   }
   function treeNoteSet(main, changes, game, whyNot) {
-    state.treeNote = { key: problemKey(), skill: main, view: PG.view(tree.cat, tree.prog, main, today()), done: changes.filter(function (c) { return c.now === 'done'; }).map(function (c) { return c.id; }),
+    state.treeNote = { key: problemKey(), skill: main, view: PG.view(tree.cat, tree.prog, main, today()), done: changes.filter(finishedBy).map(function (c) { return c.id; }), fully: changes.filter(fullyBy).map(function (c) { return c.id; }),
       opened: changes.filter(function (c) { return c.was === 'locked' && (c.now === 'open' || c.now === 'working'); }).map(function (c) { return c.id; }), game: game, whyNot: whyNot };
   }
   function workShown(r, A, skills) {
@@ -46565,7 +46744,7 @@ StepCheckBoot.add("app.js", (function () {
     var g = gameReady() ? gameExplainedDone(changes) : null;
     var N = state.treeNote;
     if (!leaving && N && N.key === H.tkey && N.key === problemKey()) {
-      changes.forEach(function (c) { if (c.now === 'done' && N.done.indexOf(c.id) < 0) N.done.push(c.id); else if (c.was === 'locked' && c.now !== 'locked' && N.opened.indexOf(c.id) < 0) N.opened.push(c.id); });
+      changes.forEach(function (c) { if (finishedBy(c) && N.done.indexOf(c.id) < 0) N.done.push(c.id); else if (c.was === 'locked' && c.now !== 'locked' && N.opened.indexOf(c.id) < 0) N.opened.push(c.id); });
       if (g && N.game) { N.game.xp += g.xp; N.game.abilities = N.game.abilities.concat(g.abilities); N.game.parts = (N.game.parts || []).concat(g.parts || []); }
     }
   }
@@ -46594,8 +46773,9 @@ StepCheckBoot.add("app.js", (function () {
     if (Sp.warm) return t('strip-warm', { skill: name });
     if (!Sp.clean) return Sp.given ? t('strip-progress', { skill: name, n: Math.min(v.clean, v.need), need: v.need }) : t('strip-help', { skill: name });
     if (Sp.guess) return t('strip-guess', { skill: name });
-    if (Sp.answer && v.status !== 'done' && v.status !== 'refresh' && v.status !== 'soon') return t('strip-answer', { skill: name });
+    if (Sp.answer && !PG.isDone(v.status) && v.status !== 'soon') return t('strip-answer', { skill: name });
     if (v.status === 'done') return t('strip-done', { skill: name });
+    if (v.status === 'today') return t('strip-today', { skill: name });
     if (v.status === 'soon') return t('strip-soon', { skill: name });
     return t(v.row ? 'strip-row' : 'strip-progress', { skill: name, n: Math.min(v.clean, v.need), need: v.need });
   }
@@ -46706,7 +46886,7 @@ StepCheckBoot.add("app.js", (function () {
   function moreLong(r) { return nmLineIdx(r).length >= (((NXC || {}).more || {}).minLines || 1); }
   function explainLeft() {
     var N = state.treeNote, v = N && N.view;
-    if (!progReady() || !N || N.key !== problemKey() || !v || v.status === 'soon' || (v.status === 'locked' && !v.unlocked) || v.status === 'done' || v.status === 'refresh' || N.done.indexOf(N.skill) >= 0) return false;
+    if (!progReady() || !N || N.key !== problemKey() || !v || v.status === 'soon' || (v.status === 'locked' && !v.unlocked) || PG.isDone(v.status) || N.done.indexOf(N.skill) >= 0) return false;
     var left = TE && TE.leftToDo ? TE.leftToDo(v) : ['explain'];
     return v.clean >= v.need && !!v.needExplanation && !v.explained && left.length === 1 && left[0] === 'explain';
   }
@@ -46754,7 +46934,7 @@ StepCheckBoot.add("app.js", (function () {
     var changes, fin = celeCollect(function () { changes = send(); }), g2 = gameReady() ? gameExplainedDone(changes) : null, moment = celebrateSkills(fin), N = state.treeNote;
     if (N && N.key === problemKey()) {
       N.view = PG.view(tree.cat, tree.prog, N.skill, today());
-      changes.forEach(function (c) { var list = c.now === 'done' ? N.done : c.was === 'locked' ? N.opened : null; if (list && list.indexOf(c.id) < 0) list.push(c.id); });
+      changes.forEach(function (c) { var list = finishedBy(c) ? N.done : c.was === 'locked' ? N.opened : null; if (list && list.indexOf(c.id) < 0) list.push(c.id); });
       if (g2 && N.game) { N.game.xp += g2.xp; N.game.abilities = N.game.abilities.concat(g2.abilities); N.game.parts = (N.game.parts || []).concat(g2.parts || []); }
     }
     return moment;
@@ -46783,7 +46963,7 @@ StepCheckBoot.add("app.js", (function () {
     var p = ownPips(N.skill, 'band-pips');
     if (!p) return null;
     var words = p.querySelector('.pips__words'), n = Number(p.getAttribute('data-n')), need = Number(p.getAttribute('data-need'));
-    var full = n >= need || (N.view && (N.view.status === 'done' || N.view.status === 'refresh'));
+    var full = n >= need || (N.view && PG.isDone(N.view.status));
     if (N.whyNot && !full) { p.setAttribute('data-why', N.whyNot); p.classList.add('band-pips--why'); words.textContent = t('band-why-' + N.whyNot); }
     else words.textContent = t('band-own', { n: n, need: need });
     return p;
@@ -46839,10 +47019,11 @@ StepCheckBoot.add("app.js", (function () {
       if (Gn.named) rows.push({ k: 'named', xp: Gn.named });
     }
     var sum = rows.reduce(function (a, x) { return a + x.xp; }, 0), adds = !!Gn && rows.length > 0 && sum === Gn.xp + (Gn.pre || 0) + (Gn.named || 0);
-    var head = h('div', { class: 'skill-block__head' }, h('span', { class: 'skill-block__stamp', 'aria-hidden': 'true', text: t('stamp-done') }), title,
+    var head = h('div', { class: 'skill-block__head' }, h('span', { class: 'skill-block__stamp' + (nodeStatus(N.done[0]) === 'today' ? ' skill-block__stamp--today' : ''), 'aria-hidden': 'true', text: stampWords(N.done[0]) }), title,
       adds && skillXp ? h('span', { class: 'xp-chip xp-chip--head', id: 'skill-xp', 'data-xp': String(skillXp), text: '+' + skillXp + ' XP' }) : null);
     sec.appendChild(head);
     var inner = h('div', { class: 'skill-block__body' });
+    if (N.done.some(function (id) { return nodeStatus(id) === 'today'; })) inner.appendChild(todayLine('skill-block__today', 'skill-today'));
     N.done.slice(1).forEach(function (id) { var l = celeSkillLine(id); inner.appendChild(typeof l === 'string' ? h('p', { class: 'skill-block__also tree-note__done', text: l }) : l); });
     var acts = h('div', { class: 'skill-block__actions' }), xpCol = h('div', { class: 'skill-block__xp' });
     if (N.opened.length) {
@@ -46864,21 +47045,24 @@ StepCheckBoot.add("app.js", (function () {
     if (inner.firstChild) sec.appendChild(inner);
     return sec;
   }
+  function stampWords(id) { return t(nodeStatus(id) === 'today' ? 'stamp-today' : 'stamp-done'); }
   function treeNoteBox(body) {
     var N = state.treeNote;
     if (!progReady() || !N || N.key !== problemKey()) return;
     var lines = [], v = N.view, card = !!stripText(), blockHere = bandOn() && N.done.length > 0;
     if (!blockHere) {
       N.done.forEach(function (id) { lines.push(celeSkillLine(id)); });
+      if (N.done.some(function (id) { return nodeStatus(id) === 'today'; })) lines.push(todayLine('', 'skill-today'));
       var sl = saveLineFor(N.done);
       if (sl) lines.push(sl);
     }
     if (!v || v.status === 'soon') {  }
-    else if (N.done.indexOf(N.skill) < 0 && v.status !== 'done' && v.status !== 'refresh') {
+    else if (N.done.indexOf(N.skill) < 0 && !PG.isDone(v.status)) {
       var explain = wordsCount() && explainLeft() && !(state.result && state.result.ok && explainHere(state.result));
       if (!card) lines.push(t('tree-fb-progress', { skill: skillName(N.skill), n: Math.min(v.clean, v.need), need: v.need }) + (explain ? ' ' + t('tree-fb-explain', { skill: skillName(N.skill) }) : ''));
       else if (explain) lines.push(t('tree-fb-explain', { skill: skillName(N.skill) }));
     }
+    (N.fully || []).forEach(function (id) { lines.push(t('tree-fb-again', { skill: skillName(id) })); });
     N.opened.forEach(function (id) { lines.push(t('tree-fb-opened', { skill: skillName(id) })); });
     var Gn = N.game;
     if (Gn) {
@@ -46967,9 +47151,9 @@ StepCheckBoot.add("app.js", (function () {
   function diagFinish(stopped) {
     var G = tree.diag, res = DG.result(tree.diagPlan, stopped ? DG.stop(G.state) : G.state);
     G.state.asked.forEach(function (id) { if (tree.diagPlan.items && tree.diagPlan.items[id]) tree.diagUsed[tree.diagPlan.item[id]] = true; });
-    var before = tree.cat.ids.filter(function (id) { var st = PG.status(tree.cat, tree.prog, id, today()); return st === 'done' || st === 'refresh'; }).length;
+    var before = tree.cat.ids.filter(isDoneId).length;
     progSendMany(res.known.map(function (id) { return { type: 'mark-done', id: id, source: 'diagnostic' }; }));
-    var after = tree.cat.ids.filter(function (id) { var st = PG.status(tree.cat, tree.prog, id, today()); return st === 'done' || st === 'refresh'; }).length;
+    var after = tree.cat.ids.filter(isDoneId).length;
     G.finished = true; G.stopped = !!stopped; G.marked = after - before; G.current = null;
     tree.diagLast = G.state;
     renderTree();
@@ -47009,7 +47193,7 @@ StepCheckBoot.add("app.js", (function () {
     if (el.hidden) return;
     var G = tree.diag, plan = tree.diagPlan || diagPlanNow();
     if (!G || (G.finished && G.closed)) {
-      var any = tree.cat.ids.some(function (id) { var st = PG.status(tree.cat, tree.prog, id, today()); return st === 'done' || st === 'refresh'; });
+      var any = tree.cat.ids.some(isDoneId);
       el.appendChild(h('h3', { text: any ? t('diag-again-title') : t('diag-title') }));
       el.appendChild(h('p', { text: any ? t('diag-again-text') : t('diag-text', { minutes: Math.round(plan.maxQuestions * plan.secondsEach / 60) }) }));
       el.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'diag-start', onclick: function () { diagStart(); } }, any ? t('diag-again') : t('diag-start')));
@@ -47215,7 +47399,7 @@ StepCheckBoot.add("app.js", (function () {
   var QK = DG && DG.quick;
   function qcMode() { return tree.diagForce || (DG && DG.config && DG.config.mode) || 'quick'; }
   function qcReady() { return !!(diagReady() && QK); }
-  function qcIsDone(id) { var st = PG.status(tree.cat, tree.prog, id, today()); return st === 'done' || st === 'refresh'; }
+  function qcIsDone(id) { return isDoneId(id); }
   function qcDoneMap() { var m = {}; tree.cat.ids.forEach(function (id) { if (qcIsDone(id)) m[id] = true; }); return m; }
   function qcPlan(region) {
     var P0 = tree.qcPlans || (tree.qcPlans = {}), k = region || '*';
@@ -47977,7 +48161,7 @@ StepCheckBoot.add("app.js", (function () {
   function visitEarned() { var m = tree.meta, B = codeBase(); return { xp: Math.max(0, (m.xp || 0) - B.xp), solved: Math.max(0, (m.solved || 0) - B.solved), quests: Math.max(0, (m.quests || 0) - B.quests) }; }
   function saveCode() {
     var snap = PG.snapshot(tree.cat, tree.prog), m = tree.meta, st = GM.carry(m, today());
-    var code = SC.encode({ day: today(), done: snap.done, fresh: snap.fresh, xp: m.xp, streak: st.streak, freezes: st.freezes, abilities: m.abilities, solved: m.solved || 0, quests: m.quests || 0 });
+    var code = SC.encode({ day: today(), done: snap.done, fresh: snap.fresh, again: snap.again, xp: m.xp, streak: st.streak, freezes: st.freezes, abilities: m.abilities, solved: m.solved || 0, quests: m.quests || 0 });
     (tree.codesMade || (tree.codesMade = {}))[code] = visitEarned();
     return code;
   }
@@ -48005,7 +48189,8 @@ StepCheckBoot.add("app.js", (function () {
       return;
     }
     var sn = res.snapshot;
-    progSendMany(sn.done.map(function (id) { return { type: 'restore', id: id, doneOn: sn.fresh[id] || sn.day, freshOn: sn.fresh[id] || sn.day }; }));
+    var againIds = sn.again || [];
+    progSendMany(sn.done.map(function (id) { return { type: 'restore', id: id, doneOn: sn.fresh[id] || sn.day, freshOn: sn.fresh[id] || sn.day, again: againIds.indexOf(id) >= 0 }; }));
     var m = tree.meta, B = codeBase(), V = visitEarned(), canon = null;
     try { canon = SC.encode(sn); } catch (e) { canon = null; }
     var had = (canon && tree.codesMade && tree.codesMade[canon]) || { xp: 0, solved: 0, quests: 0 };
@@ -48218,7 +48403,7 @@ StepCheckBoot.add("app.js", (function () {
 
   var GM = window.StepCheckGame;
   function gameReady() { return !!(featureOn('game') && progReady() && GM); }
-  function isDoneId(id) { var st = PG.status(tree.cat, tree.prog, id, today()); return st === 'done' || st === 'refresh'; }
+  function isDoneId(id) { return PG.isDone(PG.status(tree.cat, tree.prog, id, today())); }
   function gameWeights() { return tree.weights || (tree.weights = GM.weights(MAP)); }
   function unitOf(id) { var n = treeIndex()[id]; return n ? n.unit : null; }
   function gameXp(kind) { if (gameReady()) { tree.meta = GM.xp(tree.meta, kind); codeSync(); } }
@@ -48298,7 +48483,7 @@ StepCheckBoot.add("app.js", (function () {
   }
   function gameWorkShown(skills, clean, changes) {
     var before = tree.meta.xp, note = { xp: 0, abilities: [], quest: false, launch: null, bossRetry: null, streak: null, why: null, solveXp: 0, pre: 0, parts: [] }, earn = gameEarn(note);
-    changes.forEach(function (c) { if (c.now === 'done' && c.was !== 'done' && c.was !== 'refresh') earn('skill', 'skillDone'); });
+    changes.forEach(function (c) { if (finishedNew(c)) earn('skill', 'skillDone'); });
     note.abilities = gameAbilities();
     gameQuestSolve(skills, clean, note, earn);
     note.xp = tree.meta.xp - before;
@@ -48318,7 +48503,7 @@ StepCheckBoot.add("app.js", (function () {
     if (m.streak !== tree.meta.streak || m.streakDay !== tree.meta.streakDay) note.streak = { days: m.streak, used: m.usedFreezes || 0 };
     delete m.usedFreezes;
     tree.meta = m;
-    changes.forEach(function (c) { if (c.now === 'done' && c.was !== 'done' && c.was !== 'refresh') earn('skill', 'skillDone'); });
+    changes.forEach(function (c) { if (finishedNew(c)) earn('skill', 'skillDone'); });
     note.abilities = gameAbilities();
     gameQuestSolve(skills, clean, note, earn);
     if (state.topic === 'custom' && state.boss && S.normalize(problemText(), { keepVerb: true }) === S.normalize(state.boss.problem, { keepVerb: true })) {
@@ -48331,7 +48516,7 @@ StepCheckBoot.add("app.js", (function () {
   }
   function gameExplainedDone(changes) {
     var before = tree.meta.xp, parts = [];
-    changes.forEach(function (c) { if (c.now === 'done' && c.was !== 'done' && c.was !== 'refresh') { var b0 = tree.meta.xp; gameXp('skillDone'); if (tree.meta.xp !== b0) parts.push({ k: 'skill', xp: tree.meta.xp - b0 }); } });
+    changes.forEach(function (c) { if (finishedNew(c)) { var b0 = tree.meta.xp; gameXp('skillDone'); if (tree.meta.xp !== b0) parts.push({ k: 'skill', xp: tree.meta.xp - b0 }); } });
     return { xp: tree.meta.xp - before, abilities: gameAbilities(), parts: parts };
   }
   function bossTryUsed() {
@@ -49960,7 +50145,9 @@ StepCheckBoot.add("app.js", (function () {
         RVS.shown[e.id] = true;
         if (state.attempt && state.attempt.problem === e.id && state.attempt.key === problemKey() && !state.attempt.progressed) state.attempt.help.push({ kind: 'worked', asked: true });
       } else if (e.type === 'reviewed') {
+        var againWas = PG.snapshot(tree.cat, tree.prog).again.indexOf(e.id) >= 0;
         tree.prog = PG.step(tree.cat, tree.prog, { type: 'reviewed', id: e.id, ok: e.ok, today: today() });
+        if (againWas && PG.snapshot(tree.cat, tree.prog).again.indexOf(e.id) < 0) (run.fully || (run.fully = {}))[e.id] = true;
         if (RVS.skip.indexOf(e.id) < 0) RVS.skip.push(e.id);
         changed = true;
       } else if (e.type === 'xp') { tree.meta.xp = (tree.meta.xp || 0) + e.amount; changed = true; }
@@ -50122,6 +50309,7 @@ StepCheckBoot.add("app.js", (function () {
       iconAs(f.ok ? 'check' : 'look', 'rv-verdict__icon'), t(f.key));
     box.appendChild(head);
     if (f.ok && f.xp) box.appendChild(h('p', { class: 'rv-xp', id: 'rv-xp', text: t('rv-xp', { n: f.xp }) }));
+    if (f.ok && run.fully && run.fully[f.skill]) box.appendChild(h('p', { class: 'rv-fully', id: 'rv-fully' }, iconAs('check', 'rv-line__icon'), h('span', null, h('strong', { text: skillName(f.skill) + '. ' }), t('rv-fully'))));
     if (!f.ok) {
       var p = practice(q.id), story = q.story ? problemWords(p || q).story : null;
       if (story) box.appendChild(h('p', { class: 'rv-problem story', id: 'rv-problem', text: story }));
@@ -50236,7 +50424,7 @@ StepCheckBoot.add("app.js", (function () {
     s.reviewed.forEach(function (r) {
       var rd = s.redo.filter(function (x) { return x.id === r.id; })[0];
       tb.appendChild(h('tr', { 'data-skill': r.id, 'data-ok': r.ok ? 'true' : 'false' }, h('td', { text: skillNameEn(r.id) }), h('td', { text: r.ok ? 'still got it' : 'needs a refresh' }),
-        h('td', { text: r.laterDay ? 'yes: fresh on the day the save code was made' : 'no' }), h('td', { text: r.ok ? '—' : rd ? (rd.ok ? 'right' : 'not yet') : 'not asked' })));
+        h('td', { text: r.laterDay ? 'yes: last solved on an earlier day' : 'no' }), h('td', { text: r.ok ? '—' : rd ? (rd.ok ? 'right' : 'not yet') : 'not asked' })));
     });
     table.appendChild(tb);
     el.appendChild(h('div', { class: 'table-wrap' }, table));
@@ -50319,6 +50507,16 @@ StepCheckBoot.add("app.js", (function () {
     }
     return lines;
   }
+  function ssUsesTarget(target) {
+    var memo = tree.ssUses || (tree.ssUses = {});
+    return function (key) {
+      var k = target + '|' + key, p, u = null;
+      if (Object.prototype.hasOwnProperty.call(memo, k)) return memo[k];
+      p = practice(key);
+      try { u = p && NX && NX.skillsUsed ? NX.skillsUsed(S.analyzeProblem(p.target || p.text), p.solution || [], { skills: p.skills, map: nmMapBy(), word: !!p.story }) : null; } catch (e) { u = null; }
+      return (memo[k] = !!u && !!u.ok && u.skills.some(function (x) { return x.id === target; }));
+    };
+  }
   function ssGather(target, full) {
     var qs = full ? ssReviewQs() : [], asked = {};
     qs.forEach(function (q) { asked[q.id] = true; if (q.alt) asked[q.alt.id] = true; });
@@ -50328,7 +50526,7 @@ StepCheckBoot.add("app.js", (function () {
     return SS.gather({ target: target, cat: tree.cat, problems: D.problems.filter(function (p) { return !reviewShown(p.id) && !asked[p.id]; }), statusOf: nodeStatus,
       solved: ssSolvedKeys(), seen: ssSeenKeys(), guessable: DG && DG.guessable ? function (text) { return DG.guessable(text); } : null, check: full ? S.check : null,
       hasAttempts: full ? SS.hasAttempts(tree.prog.skills[target]) : true, reviewDue: full ? qs.length : 0, example: full ? !!ssExampleFor(target, null, []) : true,
-      learnLines: ssIdeaFor(target, []).length, seed: SSN.seed + '|' + SSN.past.length });
+      learnLines: ssIdeaFor(target, []).length, avoid: isStuckId, usesTarget: full ? ssUsesTarget(target) : null, seed: SSN.seed + '|' + SSN.past.length });
   }
   function ssWay() {
     if (!ssReady()) return { way: null, target: null, full: false };
@@ -50714,7 +50912,7 @@ StepCheckBoot.add("app.js", (function () {
     if (full ? !diagReady() : !qcReady()) return null;
     var open = full ? !!(tree.diag && !(tree.diag.finished && tree.diag.closed)) : !!(tree.qc && !(tree.qc.finished && tree.qc.closed));
     var back = open || (!full && !!qcResumable());
-    var any = full ? tree.cat.ids.some(function (id) { var st = PG.status(tree.cat, tree.prog, id, today()); return st === 'done' || st === 'refresh'; }) : !!tree.qcTaken;
+    var any = full ? tree.cat.ids.some(isDoneId) : !!tree.qcTaken;
     var minutes = full ? Math.round(DG.config.maxQuestions * DG.config.secondsEach / 60) : QK.minutesFor(null);
     return { full: full, back: back, any: any, minutes: minutes };
   }
@@ -50811,7 +51009,7 @@ StepCheckBoot.add("app.js", (function () {
     bar.appendChild(title);
     bar.appendChild(ssLine(v));
     var onSheet = ssOnSheet() && !!notes && bandOn(), host = onSheet ? notes : head;
-    if (v.step === 'mixed') host.appendChild(h('p', { class: 'ss-note', id: 'ss-mixed-note', text: t('ss-mixed-note') }));
+    if (v.step === 'mixed') host.appendChild(h('p', { class: 'ss-note', id: 'ss-mixed-note', text: t(P && P.other ? 'ss-mixed-note-open' : 'ss-mixed-note') }));
     if (isProblem && P.finish && SSN.given[P.key] && !P.finished && state.prefilled[0] && ssOnSheet() && !askHold()) host.appendChild(h('p', { class: 'ss-note', id: 'ss-finish-note', text: t('fd-partial-start') }));
     if (v.step === 'exit' && v.exit && !v.exit.decided) {
       host.appendChild(h('p', { class: 'ss-note', id: 'ss-exit-intro', text: t('ss-exit-intro') }));
@@ -50986,6 +51184,27 @@ StepCheckBoot.add("app.js", (function () {
     return null;
   }
   RA_TEXT.session = function () { var el = $('ss-stage'); return el && !el.hidden ? raRead(Array.prototype.slice.call(el.querySelectorAll('.ss-idea, .exm-card')), '.lost-note, .lost-panel') : ''; };
+  function ssCloseState(id) {
+    var v = id && progReady() ? PG.view(tree.cat, tree.prog, id, today()) : null, icons = (TE && TE.config && TE.config.states) || {};
+    if (!v || v.status === 'soon') return null;
+    var box = h('div', { class: 'ss-close__state', id: 'ss-close-state', tabindex: '-1', 'data-skill': id, 'data-status': v.status }), words, name = false;
+    if (PG.isDone(v.status)) words = t(v.status === 'today' ? 'today-line' : v.again ? 'tree-note-again' : 'ss-close-done');
+    else {
+      var full = {}, k, left, own = v.clean < v.need;
+      for (k in v) full[k] = v[k];
+      full.clean = v.need;
+      left = TE.leftToDo(full);
+      name = !own && left.length === 1 && left[0] === 'explain' && nmOffered(state.result) && attemptSkills().indexOf(id) >= 0 && !nmDoneFor(nmSig(state.result));
+      words = name ? t('ss-close-left', { list: t(PG.config.done.explanation.written ? 'tx-left-explain' : 'tx-left-name') })
+        : own && !left.length ? t('ss-close-left', { list: t(v.row ? 'ss-close-row' : 'ss-close-own', { n: v.need - v.clean }) }) : t('ss-close-more');
+    }
+    box.appendChild(treeStatusIcon(v.status, icons, 'ss-close__stateicon'));
+    var col = h('div', { class: 'ss-close__statecol' }, h('p', { class: 'ss-close__line' }, h('strong', { text: skillName(id) + '. ' }), words));
+    if (name)
+      col.appendChild(h('button', { type: 'button', class: 'btn btn--ghost ss-btn', id: 'ss-close-name', onclick: nmOpen }, iconAs('tree', 'ss-btn__icon'), h('span', { text: t('ss-close-name') })));
+    box.appendChild(col);
+    return box;
+  }
   function ssDrawClosing(stage) {
     var c = SS.closing(SSN.st);
     var ssTitle = h('h2', { class: 'ss-title', id: 'ss-close-title', tabindex: '-1', text: t('ss-close-title') }), ssArt = artNode('plane');
@@ -50995,6 +51214,8 @@ StepCheckBoot.add("app.js", (function () {
     var ssLines = function () {
       if (c.sentence) stage.appendChild(h('p', { class: 'ss-close__line', id: 'ss-close-sentence', 'data-exit': c.exit, text: t(c.sentence) }));
       if (c.extra) stage.appendChild(h('p', { class: 'ss-close__line', id: 'ss-close-extra', text: t(c.extra) }));
+      var stateBox = ssCloseState(ssTarget);
+      if (stateBox) stage.appendChild(stateBox);
       if (SSN.questDone) stage.appendChild(h('p', { class: 'ss-close__line', id: 'ss-close-quest' }, iconAs('target', 'ss-close__icon'), t('game-quest')));
     };
     if (bandOn()) ssLines();
@@ -51182,6 +51403,7 @@ StepCheckBoot.add("app.js", (function () {
   }
   function msSolvedEvent(ev) {
     if (!ev.firstMove) { var m = msFirstMove(); if (m) ev.firstMove = m; }
+    if (!ev.mixed && ssOnSheet() && ssView().step === 'exit' && SS.exitMixed(SSN.st)) ev.mixed = true;
     return ev;
   }
   function msSuggest(id) { return progReady() && typeof PG.suggest === 'function' ? PG.suggest(tree.cat, tree.prog, id) : { prereq: null, sibling: null }; }
@@ -51336,7 +51558,7 @@ StepCheckBoot.add("app.js", (function () {
   function rowOf(id) {
     if (!id || !recReady() || typeof PG.guessable !== 'function') return null;
     var G = PG.guessable(tree.cat, tree.prog, id, { seen: typeof RVS !== 'undefined' ? RVS.shown : {} }), st = G && !G.met ? PG.status(tree.cat, tree.prog, id, today()) : 'done';
-    return st === 'done' || st === 'refresh' ? null : G;
+    return PG.isDone(st) ? null : G;
   }
   function rowWaits(id) { var G = rowOf(id); return !!G && !G.left && !G.back.length; }
   function rowWaitWords(id) { var G = rowOf(id); return !G || G.left || G.back.length ? '' : G.over ? t('row-over') : t(G.wait === 1 ? 'row-wait-1' : 'row-wait', { n: G.wait }); }
@@ -52117,6 +52339,7 @@ StepCheckBoot.add("app.js", (function () {
     if (bar) { clear(bar); bar.hidden = true; }
     showView('practice');
     renderFeedback();
+    if (ssView() && ssView().phase === 'done') { ssRender(true); ssFocus('ss-close-state'); if (NM && NM.out) NM.out.seen = true; return; }
     var b = $('nm-open'), mf = $('more-fold'), fin = $('skill-block-title');
     if (b && mf) mf.open = MORE.open = true;
     if (fin && NM && NM.out && NM.out.done.length && !NM.out.seen) { NM.out.seen = true; fin.tabIndex = -1; fin.focus({ preventScroll: true }); if ($('save-line')) saveLineIntoView(true); else fin.scrollIntoView({ block: 'center' }); return; }
@@ -52596,7 +52819,7 @@ StepCheckBoot.add("app.js", (function () {
         var changes = progSend({ type: 'solved', key: item.id, skills: skills, help: [], guess: res.progress.guess });
         if (res.firstTry) {
           var g = gameReady() ? gameSolved(skills, true, changes) : null;
-          P.done = changes.filter(function (c) { return c.now === 'done'; }).map(function (c) { return c.id; });
+          P.done = changes.filter(finishedBy).map(function (c) { return c.id; });
           P.xp = g ? g.xp : 0;
         }
       } else {
@@ -53041,7 +53264,7 @@ StepCheckBoot.add("app.js", (function () {
     if (def.svg && IC && IC.svg(def.svg)) return iconAs(def.svg, cls);
     return h('span', { class: cls, 'aria-hidden': 'true', text: def.icon || '•' });
   }
-  var ST_ICON = { locked: 'tree-st-locked', open: 'tree-st-open', working: 'tree-st-working', done: 'tree-st-done', refresh: 'tree-st-refresh', soon: 'tree-st-soon' };
+  var ST_ICON = { locked: 'tree-st-locked', open: 'tree-st-open', working: 'tree-st-working', done: 'tree-st-done', today: 'tree-st-today', refresh: 'tree-st-refresh', soon: 'tree-st-soon' };
   function nodeStatus(id) { return progReady() ? PG.status(tree.cat, tree.prog, id, today()) : null; }
   function tutorMeta(id) {
     var r = tree.prog.skills[id];
@@ -53186,8 +53409,8 @@ StepCheckBoot.add("app.js", (function () {
     if (!progReady()) return;
     var icons = (TE.config && TE.config.states) || {};
     var soon = tree.cat.ids.some(function (id) { return !tree.cat.byId[id].canFinish; });
-    ['open', 'working', 'done', 'refresh', 'locked'].concat(soon ? ['soon'] : []).forEach(function (st) {
-      el.appendChild(h('li', { class: 'tree-legend__item tree-legend__item--' + st }, treeStatusIcon(st, icons, 'tree-legend__icon'), h('span', { text: t(ST_ICON[st]) })));
+    ['open', 'working'].concat(laterDayOn() ? ['today'] : [], ['done', 'refresh', 'locked'], soon ? ['soon'] : []).forEach(function (st) {
+      el.appendChild(h('li', { class: 'tree-legend__item tree-legend__item--' + st }, treeStatusIcon(st, icons, 'tree-legend__icon'), h('span', { text: t(st === 'today' ? 'today-line' : ST_ICON[st]) })));
     });
   }
   function focusSkill(id) {
@@ -53243,8 +53466,8 @@ StepCheckBoot.add("app.js", (function () {
       var todo = v.status === 'open' || v.status === 'working' || v.status === 'locked' && v.unlocked;
       var stBox = h('div', { class: 'tree-status tree-status--' + v.status },
         h('p', { class: 'tree-status__title' }, head ? null : h('strong', { text: t(ST_ICON[v.status]) + '. ' }),
-          t(todo ? 'tree-todo' : v.status === 'locked' && TE.startedOn && TE.startedOn(v) ? 'tree-note-locked-started' : 'tree-note-' + v.status)));
-      if (v.unlocked && v.status !== 'done' && v.status !== 'refresh') stBox.appendChild(h('p', { text: t(v.unlockedBy === 'check' ? 'tree-unlocked-check' : 'tree-unlocked-note') }));
+          t(todo ? 'tree-todo' : v.status === 'locked' && TE.startedOn && TE.startedOn(v) ? 'tree-note-locked-started' : v.status === 'refresh' && v.again ? 'tree-note-again' : 'tree-note-' + v.status)));
+      if (v.unlocked && !PG.isDone(v.status)) stBox.appendChild(h('p', { text: t(v.unlockedBy === 'check' ? 'tree-unlocked-check' : 'tree-unlocked-note') }));
       if (todo) {
         var todoList = h('ul', { class: 'tree-status__progress tree-checks', 'data-interpret': v.interpret ? 'true' : null });
         var item = function (key, ok, words) {
@@ -53283,7 +53506,7 @@ StepCheckBoot.add("app.js", (function () {
         head.appendChild(h('div', { class: 'tree-head__act' }, h('p', { class: 'tree-head__status tree-head__status--' + v.status, 'data-status': v.status },
           treeStatusIcon(v.status, icons, 'tree-legend__icon tree-head__icon'), h('span', { text: t(ST_ICON[v.status]) })), mainBtn));
       }
-      if ((v.status === 'done' || v.status === 'refresh') && v.source === 'diagnostic' && !v.clean) stBox.appendChild(h('p', { class: 'tree-status__note qc-checked', 'data-checked-once': 'true', text: t('qc-node-checked') }));
+      if (PG.isDone(v.status) && v.source === 'diagnostic' && !v.clean) stBox.appendChild(h('p', { class: 'tree-status__note qc-checked', 'data-checked-once': 'true', text: t('qc-node-checked') }));
       el.appendChild(stBox);
       if (v.named > 0) el.appendChild(h('p', { class: 'tree-named', 'data-named': nmNumber(v.named) }, iconAs('star', 'tree-named__icon'), ' ', t('nm-node', { n: nmNumber(v.named) })));
     }
@@ -53352,7 +53575,7 @@ StepCheckBoot.add("app.js", (function () {
     row('Also needed for done', more.length ? more.join(' · ') : 'nothing else');
     row('Since the last solve on their own', (v.attempts || 0) + ' problems tried, ' + (v.fulls || 0) + ' with the full solution shown' +
       (v.stuck ? '; looks stuck, so the app suggests an easier skill and a warm-up first and leaves this skill off the path for now (it never locks it)' : ''));
-    if (v.status === 'done' || v.status === 'refresh') row('Done', (v.source === 'practice' ? 'by practice' : 'by ' + v.source) + (v.doneOn ? ' on ' + v.doneOn : ''));
+    if (PG.isDone(v.status)) row('Done', (v.source === 'practice' ? 'by practice' : 'by ' + v.source) + (v.doneOn ? ' on ' + v.doneOn : '') + (v.again ? '; on one day so far, so one solve on their own on a later day (or a right “Quick review”) finishes it fully' : ''));
     var dl0 = tree.diagLast || (tree.diag && tree.diag.state);
     if (dl0 && tree.diagPlan && tree.diagPlan.item[n.id]) {
       row('Check-up', Object.prototype.hasOwnProperty.call(dl0.knows, n.id) ? (dl0.knows[n.id] ? 'answered: knew it' : 'answered: not yet') :
@@ -53365,7 +53588,7 @@ StepCheckBoot.add("app.js", (function () {
     var hr = hoRow(n.id);
     if (hr) { row('Flags', hr.flags.length ? hoFlagWords(hr).join(', ') : 'none'); row('Try', hoMoveWords(hr.suggest)); }
     var box = h('div', { class: 'tree-review tree-tutor-box', lang: 'en' }, h('h4', { text: 'Teacher notes' }), dl);
-    if (v.status === 'locked' || v.unlocked && v.status !== 'done' && v.status !== 'refresh') {
+    if (v.status === 'locked' || v.unlocked && !PG.isDone(v.status)) {
       box.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'tree-unlock', onclick: function () {
         progSend({ type: v.unlocked ? 'relock' : 'unlock', id: n.id });
         renderTree();

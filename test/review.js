@@ -653,6 +653,33 @@ let scripted = 0;
   ok(same(back.snapshot.done.slice().sort(), first.done.slice().sort()) && nextDue[0] === 'lin-two-step' && nextDue.length === 4, 'the next day: every skill is still done, and the one missed is the oldest, so it is asked first');
 }
 
+// ---------------------------------------------------------------- 6b. a skill done on one day only (step C2)
+// "Done today. Check again another day.": the later-day slot goes to such a skill first, with a save code or without
+// one, and a right answer finishes it for good. A miss takes nothing away.
+{
+  const A = 'quad-zero-product', DONE = ['found-distribute', 'lin-two-step', 'expr-binomial-product', A];
+  const first = { day: CODE, done: DONE, again: [A], fresh: { 'found-distribute': OLD, 'lin-two-step': OLD, 'expr-binomial-product': OLD, [A]: CODE }, xp: 40, streak: 2, freezes: 0, abilities: [], solved: 9, quests: 1 };
+  const dec = SC.decode(SC.encode(first)).snapshot;
+  ok(same(dec.again, [A]) && dec.fresh[A] === CODE, 'again: the code says which skill is still to be solved on another day');
+  let prog = PG.init();
+  dec.done.forEach((id) => { prog = PG.step(cat, prog, { type: 'restore', id, doneOn: dec.fresh[id], freshOn: dec.fresh[id], again: dec.again.includes(id), today: TODAY }); });
+  ok(PG.status(cat, prog, A, TODAY) === 'refresh' && prog.skills[A].again === true && prog.skills['lin-two-step'].again === undefined, 'again: loaded on a later day it is ready for a refresh, with its mark');
+  [{ codeDay: CODE }, { codeDay: null }].forEach((o) => {
+    for (let seed = 1; seed <= 20; seed++) {
+      const qs = pick(prog, TODAY, Object.assign({ seed }, o)), later = qs.filter((q) => q.laterDay);
+      ok(qs.length === 3 && later.length === 1 && later[0].skill === A, `again: seed ${seed}, ${o.codeDay ? 'a code' : 'no code'}: the later-day question is on it`);
+    }
+  });
+  // two skills from the code's day, one of them still to be solved again: that one is asked, whatever the seed
+  const two = PG.step(cat, prog, { type: 'restore', id: 'sys-substitution', doneOn: CODE, freshOn: CODE, today: TODAY });
+  for (let seed = 1; seed <= 20; seed++) ok(pick(two, TODAY, { seed }).find((q) => q.laterDay).skill === A, `again: it comes before another skill of the code's day (seed ${seed})`);
+  const q = pick(prog, TODAY).find((x) => x.laterDay);
+  const right = PG.step(cat, prog, { type: 'reviewed', id: q.skill, ok: true, today: TODAY }), miss = PG.step(cat, prog, { type: 'reviewed', id: q.skill, ok: false, today: TODAY });
+  ok(PG.status(cat, right, A, TODAY) === 'done' && right.skills[A].again === undefined && SC.decode(SC.encode(Object.assign({}, first, PG.snapshot(cat, right), { day: TODAY }))).snapshot.again.length === 0, 'again: a right answer finishes it for good, and the new code says so');
+  ok(PG.status(cat, miss, A, TODAY) === 'refresh' && miss.skills[A].done && miss.skills[A].again === true, 'again: a miss takes nothing away: still done, still to be solved again');
+  ok(PG.status(cat, PG.step(cat, prog, { type: 'reviewed', id: A, ok: true, today: CODE }), A, CODE) === 'today', 'again: a right answer on the same day is not a later day');
+}
+
 // ---------------------------------------------------------------- 7. random students
 let fuzzRounds = 0, fuzzSteps = 0;
 {

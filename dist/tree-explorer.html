@@ -778,6 +778,20 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .tree-status { border-left: 4px solid var(--rule-strong); border-radius: var(--radius-sm); background: var(--neutral-soft); padding: var(--space-3) var(--space-4); display: flex; flex-direction: column; gap: var(--space-2); align-items: flex-start; }
 .tree-status--open, .tree-status--working { border-left-color: var(--go); background: var(--go-soft); }
 .tree-status--done, .tree-status--refresh { border-left-color: var(--ok); background: var(--ok-soft); }
+.tree-legend__item--today .tree-legend__icon, .tree-head__status--today .tree-head__icon { background: var(--ok-soft); color: var(--ok); }
+.tree-status--today { border-left-color: var(--ok); background: var(--ok-soft); }
+.today-line, .ss-close__state, .rv-fully { display: flex; align-items: flex-start; gap: var(--space-2); margin: 0; }
+.today-line { font-weight: 600; }
+.page--app .tree-note > div > p.today-line { display: flex; }
+.today-line__icon, .ss-close__stateicon { display: inline-grid; flex: none; margin-top: .1em; color: var(--ok); }
+.today-line__icon svg, .ss-close__stateicon svg { width: 1.25rem; height: 1.25rem; }
+.ss-close__state:focus { outline: none; }
+.ss-close__state:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: var(--radius-sm); }
+.ss-close__state:not([data-status="done"], [data-status="today"]) .ss-close__stateicon { color: var(--ink-2); }
+.ss-close__statecol { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
+.ss-close__statecol .ss-close__line { margin: 0; overflow-wrap: break-word; }
+.rv-fully .rv-line__icon { color: var(--ok); }
+@media (forced-colors: active) { .tree-status--today { border: 1px solid CanvasText; border-left: 4px solid Highlight; } }
 .tree-status ul { width: 100%; max-width: 30rem; }
 .tree-practice { margin-top: var(--space-1); }
 .te-panel__top.tree-head { flex-direction: column; align-items: stretch; gap: var(--space-2); }
@@ -2509,6 +2523,7 @@ a { color: var(--go-ink); }
 .page--app .skill-block .skill-block__title { flex: 1 1 12rem; display: block; margin: 0; font-family: var(--font-heading); font-size: var(--t-xl); font-weight: 700; line-height: 1.2; color: var(--on-celebrate); min-width: 0; overflow-wrap: break-word; }
 .page--app .skill-block__title .cele__burst { display: none; }
 .page--app .skill-block__stamp { flex: none; padding: .1rem var(--space-3); border: 3px solid var(--on-celebrate); border-radius: var(--radius); color: var(--on-celebrate); transform: rotate(-5deg); font-family: var(--font-heading); font-size: var(--t-lg); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; line-height: 1.4; }
+.page--app .skill-block__stamp--today { padding-inline: var(--space-2); letter-spacing: .02em; }
 .page--app .xp-chip--head { flex: none; display: inline-block; margin: 0; padding: .2rem .9rem; background: var(--on-celebrate); color: var(--celebrate); font-size: var(--t-md); }
 .page--app .skill-block .skill-block__body { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-4); margin: 0; }
 .page--app .skill-block .skill-block__cols { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-3) var(--space-6); min-width: 0; margin: 0; }
@@ -2799,11 +2814,20 @@ a { color: var(--go-ink); }
   .page--app .ss-stage > .ss-acts:has(#ss-learn-go) { margin: 0 -16px calc(-1 * var(--space-4)); padding: var(--space-3) 16px; border-radius: 0; }
   .page--app .ss-stage > .ss-acts:has(#ss-learn-go) #ss-learn-go { flex: 1 1 auto; justify-content: center; }
 }
-.page--app .ss-stage .ss-code { max-width: none; }
+.page--app .ss-stage .ss-code { max-width: none; margin: 0; }
 @media (max-width: 30rem) {
-  .page--app .ss-stage .ss-code { margin: 0; padding-block: var(--space-2) var(--space-3); }
+  .page--app .ss-stage .ss-code { padding-block: var(--space-2) var(--space-3); }
   .page--app .ss-stage .ss-code .ss-close__line { margin-bottom: 0; font-size: var(--t-sm); }
   .page--app .ss-stage .ss-code .save-code { font-size: var(--t-sm); letter-spacing: .05em; }
+  .page--app .ss-stage:has(> .ss-close__head) { gap: var(--space-2); }
+  .page--app .ss-stage:has(> .ss-close__head) > .ss-close__head { margin-bottom: 0; }
+  .page--app .ss-stage .ss-close__state .ss-close__line { font-size: var(--t-sm); }
+}
+@media (max-width: 22rem) {
+  .page--app .ss-stage > .ss-close__head > .ss-title, .page--app #ss-box .ss-stage > .ss-close__head > .ss-title { font-size: var(--t-lg); }
+  .page--app .ss-stage:has(> .ss-close__head) .ss-close__line { font-size: var(--t-sm); }
+  .page--app .ss-stage .ss-code { padding: var(--space-2) var(--space-3); }
+  .page--app .ss-stage .ss-close__statecol { gap: var(--space-1); }
 }
 .page--app .ss-stage .ss-practiced { column-gap: var(--space-6); }
 .page--app .ss-stage .ss-practiced .tree-strip__pic { flex: 0 0 auto; }
@@ -3681,6 +3705,11 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 .te-student .te-st-refresh .te-skill { background: var(--sheet); border-style: dashed; }
 .te-student .te-st-refresh .te-skill__disc { background: var(--ok-soft); color: var(--ok); }
 .te-student .te-st-done .te-skill__state, .te-student .te-st-refresh .te-skill__state { color: var(--ok); }
+.te-st-today .te-skill { background: var(--rc-soft); border-color: var(--rc); }
+.te-student .te-st-today .te-skill { border: 2px solid var(--ok); background: var(--ok-soft); }
+.te-student .te-st-today .te-skill__disc { background: var(--sheet); color: var(--ok); box-shadow: inset 0 0 0 2px var(--ok); }
+.te-student .te-st-today .te-skill__state { color: var(--ok); }
+.te-student .tree-status--today { background: var(--ok-soft); }
 .te-student .te-st-locked .te-skill, .te-student .te-st-soon .te-skill { border-style: dashed; border-color: var(--rule-strong); background: var(--sheet-2); }
 .te-student .te-st-soon .te-skill { border-style: dotted; }
 .te-student .te-st-locked .te-skill__name, .te-student .te-st-soon .te-skill__name { font-weight: 700; color: var(--ink-2); }
@@ -3733,7 +3762,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 .te-student .te-chip__where { color: var(--neutral); }
 .te-student .te-need.is-lit, .te-student .te-chip--text.is-lit { border: 0; box-shadow: none; font-weight: 700; color: var(--ink); }
 @container app (max-width: 35.99rem) {
-  .te-student .te-node:not(.te-st-done):not(.te-st-refresh) > .te-needs { display: flex; gap: 0 var(--space-2); }
+  .te-student .te-node:not(.te-st-done, .te-st-today, .te-st-refresh) > .te-needs { display: flex; gap: 0 var(--space-2); }
   .te-student .te-lines { display: none; }
   .te-student .te-branch__nav { justify-content: flex-start; }
   .te-pager__name { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
@@ -3741,7 +3770,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
   .te-student .te-climb { margin-top: var(--space-4); }
 }
 @container app (max-width: 24rem) {
-  .te-student .te-node:not(.te-st-done):not(.te-st-refresh) > .te-needs { display: block; }
+  .te-student .te-node:not(.te-st-done, .te-st-today, .te-st-refresh) > .te-needs { display: block; }
   .te-skill__flags { right: var(--space-2); max-width: calc(100% - var(--space-3)); }
   .te-student .te-skill__flags :is(svg, .te-ico, .ico) { display: none; }
 }
@@ -3969,7 +3998,14 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
         // must be spaced (the solve came after `spaced.others` or more problems of other skills since the student's
         // last try of this skill). One solve may count for both. 0 and 0 bring back the plain rule.
         varied: { need: 1 },
-        spaced: { need: 1, others: 2 }
+        spaced: { need: 1, others: 2 },
+        // A later day (step C2, item 5). true (the default): a skill that meets the rule in one visit is "Done today.
+        // Check again another day.": it opens the skills after it, its XP is paid, and it never goes back; one more
+        // solve with no help (or a right answer in the "Quick review") on a later day finishes it for good, and from
+        // that day on the tree says it is ready for a refresh until then. The save code carries which skills still need
+        // that solve. A skill the check-up, the unlock check or the tutor marked done, or an older save code brought
+        // back, needs no later day. false is the rule before step C2: done at once, for good.
+        laterDay: true
       },
       // The wheel-spinning guard (item 4a): a skill not done yet is `stuck` after `attempts` problems tried (checked at
       // least once) with no solve with no help, or after `fullSolutions` full solutions (hint 5) since its last clean
@@ -4151,8 +4187,9 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
     //                 code's day, 7 days before it or 14 days before it, so a code loaded on a later day makes its skills due.
     //  count          questions in one review ("Today's session" asks for fewer through pick()'s `count`); never two from
     //                 the same skill; fewer when fewer skills are due; none due means no review is offered
-    //  laterDaySlots  of those, the slots saved for a skill whose freshness is the save code's own day: the later-day
-    //                 check of a skill learned most recently. The other slots go to the oldest freshness first.
+    //  laterDaySlots  of those, the slots saved for a later-day check: first a skill done on one day only (step C2: a
+    //                 right answer finishes it for good), else one whose freshness is the save code's own day (a skill
+    //                 learned most recently). The other slots go to the oldest freshness first.
     //  xp             XP for each review question answered right (small; a miss costs nothing, and a redo gives none)
     //  redo           after a miss, one more problem of the same skill comes back as the LAST question (no hints, one
     //                 try), so the last thing the student does on that skill is a fresh try; false leaves it out
@@ -4284,7 +4321,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
       // set draws from (src/progress.js status(); "Mix in every topic" uses every skill). The title's count is the
       // set's real length (9 with these numbers), never minutes. `minItems`: when the student's own skills give fewer
       // questions than this, the set mixes in every topic by itself and the page says so in one kind line.
-      set: { mc: 6, two: 2, four: 1, sixEvery: 3, minGrid: 1, minItems: 5, from: ['done', 'refresh', 'working'] },
+      set: { mc: 6, two: 2, four: 1, sixEvery: 3, minGrid: 1, minItems: 5, from: ['done', 'today', 'refresh', 'working'] },
       // the seed of a visit's sets: null lets the page pick a new one each visit; a number fixes it (the browser checks)
       seed: null,
       // the format of each part of the exam (questions and credits each: "as quoted in the owner's prompt, not yet
@@ -4473,10 +4510,12 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
  *      { type: 'unlock', id } / { type: 'relock', id }                   the tutor opens a locked skill, or undoes it
  *      { type: 'unlock-check', id }                                       the unlock check passed (part 2, section 6)
  *      { type: 'mark-done', id, source, today }                          the check-up (T3)
- *      { type: 'restore', id, doneOn, freshOn }                          a save code (T4)
+ *      { type: 'restore', id, doneOn, freshOn, again }                   a save code (T4); again: true, done on one day only
+ *                                                                        (step C2: `again` below)
  *      { type: 'stumble', id, flagged }                                   a mistake of this skill's kind (small steps, 1e)
  *      { type: 'reviewed', id, ok, today }                                a review question on a done skill (src/review.js):
- *                                                                        ok: fresh today, "ready for a refresh" cleared;
+ *                                                                        ok: fresh today, "ready for a refresh" cleared (and
+ *                                                                        on a later day the solve that finishes it for good);
  *                                                                        not ok: "ready for a refresh"; nothing else changes
  *      { type: 'named', id, result, scope, key, step, picked, move, seen } a step ('step') or the whole problem ('problem')
  *                                                                        named on the tree (Part B; src/steps.js compareSkills):
@@ -4498,9 +4537,16 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
  *    status, never a lockout) after `stuck.attempts` problems tried since its last clean solve, or `stuck.fullSolutions`
  *    problems whose full solution was shown since then; a clean solve clears it. suggest(cat, state, id) -> { prereq, sibling } for a stuck skill: the nearest
  *    prerequisite not done and one other open skill of the same unit.
- *  - status(cat, state, id, today): 'done' | 'refresh' | 'locked' | 'working' | 'open' | 'soon'.
+ *    A later day (step C2, progress.done.laterDay): a skill that meets the rule is done at once (it opens the skills after
+ *    it, and it never goes back) and keeps `again`: true until one more solve with no help, or a right answer in the
+ *    "Quick review", on a day after the day it was done. Until then its status is 'today' on that day ("Done today. Check
+ *    again another day.") and 'refresh' from the next day on. A skill the check-up, the unlock check or the tutor marked
+ *    done, or a version 1 save code brought back, has no `again`. With laterDay false nothing ever has it: the rule as it was.
+ *  - status(cat, state, id, today): 'done' | 'today' | 'refresh' | 'locked' | 'working' | 'open' | 'soon'.
+ *  - isDone(status): true for the three statuses of a done skill ('done', 'today', 'refresh').
  *  - view(cat, state, id, today): the status plus what the page shows (problems solved with no help, the need, the
- *    explanation, the skills still to do under a locked one, the help used, the varied and spaced counts, stuck).
+ *    explanation, the skills still to do under a locked one, the help used, the varied and spaced counts, stuck; again: a
+ *    solve on a later day is still to come; againNow: and today is a later day).
  *  - guessable(cat, state, id, { seen }): the miss rule (step C1, item 2) of a skill whose every counting problem a guess
  *    can answer, or null: its first tries in order (`firsts`: a problem key, right or missed, and its place among the
  *    tries; memory only), how many of the last `window` were right, the questions left, and the missed ones that may be
@@ -4772,6 +4818,13 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
     }
     return list;
   }
+  // ---- a later day (step C2). `again` is on a record only while the solve on a later day is still to come, so a record
+  // with laterDay off is the record it always was.
+  function laterDay(R) { return R.done.laterDay === true; }
+  function isAgain(R, r) { return !!r && r.done === true && r.again === true && laterDay(R); }
+  // a solve with no help, or a right answer in the "Quick review", on `day`: after the day the skill was done it is the
+  // one that finishes it for good
+  function solvedAgain(r, day) { if (r.again === true && day && r.doneOn && days(r.doneOn, day) > 0) delete r.again; }
   function settle(R, cat, state, today) {
     var changed = true;
     while (changed) {
@@ -4780,6 +4833,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
         var id = cat.ids[i], r = state.skills[id];
         if (!r || r.done || !cat.byId[id].canFinish || !meetsRule(R, cat, r, id) || !isOpen(cat, state, id)) continue;
         r.done = true; r.doneOn = today || null; r.freshOn = today || null; r.source = 'practice';
+        if (laterDay(R)) r.again = true;   // done today; one more solve on a later day (step C2)
         changed = true;
       }
     }
@@ -4852,7 +4906,8 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
         if (!helped && ev.answerOnly === true) { if (!(r.answerOnly instanceof Array)) r.answerOnly = []; if (!has(r.answerOnly, key)) r.answerOnly.push(key); }
         else if (!helped && r.answerOnly instanceof Array) r.answerOnly = r.answerOnly.filter(function (x) { return x !== key; });
         if (!helped) { r.stuck = false; r.fulls = []; r.attempts = []; }   // a clean solve clears the guard and starts its counts again
-        if (!helped && r.done && ev.today) r.freshOn = ev.today;   // solving it again keeps a done skill fresh
+        if (!helped && laterDay(R) && ev.today) r.solvedOn = ev.today;   // (the day of the last solve with no help: 'restore' reads it)
+        if (!helped && r.done && ev.today) { r.freshOn = ev.today; solvedAgain(r, ev.today); }   // solving it again keeps a done skill fresh, and on a later day finishes it for good
         if (!helped && r.done) r.stale = false;                     // and clears a "ready for a refresh" from a slip
       }
       // a first pick that missed (step C1, item 2): kept for the skills with the miss rule
@@ -4906,11 +4961,20 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
     } else if (ev.type === 'restore' && cat.byId[ev.id]) {
       // from a save code (T4): done, with the dates it carries; a skill already done keeps the fresher date
       var rr = rec(next, ev.id);
-      if (!rr.done) { rr.done = true; rr.doneOn = ev.doneOn || ev.today || null; rr.freshOn = ev.freshOn || ev.today || null; rr.source = 'code'; }
-      else if (ev.freshOn && (!rr.freshOn || ev.freshOn > rr.freshOn)) rr.freshOn = ev.freshOn;
+      var fromDay = ev.doneOn || ev.today || null, still = ev.again === true && laterDay(R);
+      if (!rr.done) {
+        rr.done = true; rr.doneOn = fromDay; rr.freshOn = ev.freshOn || ev.today || null; rr.source = 'code';
+        // (step C2) solved with no help this visit, before the code was typed: that is the later day's solve
+        if (still) { rr.again = true; solvedAgain(rr, rr.solvedOn); if (rr.again !== true && rr.solvedOn > rr.freshOn) rr.freshOn = rr.solvedOn; }
+      } else {
+        if (ev.freshOn && (!rr.freshOn || ev.freshOn > rr.freshOn)) rr.freshOn = ev.freshOn;
+        // (step C2) done again this visit and done on an earlier day in the code, or done for good in the code
+        if (rr.again === true && (!still || (fromDay && rr.doneOn && days(fromDay, rr.doneOn) > 0))) delete rr.again;
+      }
     } else if (ev.type === 'mark-done' && cat.byId[ev.id]) {
       var m = rec(next, ev.id);
       if (!m.done) { m.done = true; m.doneOn = ev.today || null; m.freshOn = ev.today || null; m.source = ev.source || 'tutor'; }
+      else solvedAgain(m, ev.today);   // (step C2) marked done by a check on a later day
     } else if (ev.type === 'stumble' && cat.byId[ev.id]) {
       // a mistake of this skill's kind (small steps, part 1): a done skill stays done and glows "ready for a refresh"
       // until it is solved again with no help; a skill not done yet counts it as a flagged line ("working on it")
@@ -4923,7 +4987,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
       // changes: a review answer is not a solve (no clean solve, no help, no attempt).
       var rv = next.skills[ev.id];
       if (rv && rv.done) {
-        if (ev.ok === true) { if (ev.today && (!rv.freshOn || ev.today > rv.freshOn)) rv.freshOn = ev.today; rv.stale = false; }
+        if (ev.ok === true) { if (ev.today && (!rv.freshOn || ev.today > rv.freshOn)) rv.freshOn = ev.today; rv.stale = false; solvedAgain(rv, ev.today); }
         else rv.stale = true;
       }
     }
@@ -4937,9 +5001,12 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
   var NAMED = ['match', 'close', 'different', 'notsure'];
   function namedScore(n) { return n ? n.match + n.close / 2 : 0; }
   function helpCount(r) { var n = 0; for (var k in r.help) if (Object.prototype.hasOwnProperty.call(r.help, k)) n += r.help[k]; return n; }
+  function isDone(st) { return st === 'done' || st === 'today' || st === 'refresh'; }
   function status(cat, state, id, today, opts) {
     var R = rules(opts), r = state.skills[id], c = cat.byId[id];
     if (!c) return null;
+    // step C2: done on one day only: 'today' on that day, and from the next day on ready for the solve that finishes it
+    if (isAgain(R, r)) return r.stale || (today && r.doneOn && days(r.doneOn, today) > 0) ? 'refresh' : 'today';
     if (r && r.done) return r.stale || (today && r.freshOn && days(r.freshOn, today) >= R.refresh.days) ? 'refresh' : 'done';
     if (!c.canFinish) return 'soon';
     if (!isOpen(cat, state, id)) return 'locked';
@@ -4957,6 +5024,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
       // worked / needWorked: of a skill with both kinds of problem, the solves a guess can't give
       row: !!W, window: W ? W.window : 0, solves: r.clean.length, worked: workedCount(r), needWorked: workedNeed(R, cat, id),
       interpret: inSk, needExplanation: needsExplaining(R, cat, id), missing: missing(cat, state, id), unlocked: r.unlocked, unlockedBy: r.unlockedBy || null, source: r.source, doneOn: r.doneOn,
+      again: isAgain(R, r), againNow: isAgain(R, r) && !!today && !!r.doneOn && days(r.doneOn, today) > 0,   // a later day (step C2)
       helped: withHelp(r).length, answerOnly: onlyAnswers(r).length, flagged: r.flagged, help: copy(r.help), problems: c.problems.slice(), canFinish: c.canFinish,
       // mastery within a visit (item 4a): the varied and spaced solves against their need, the problems tried and the
       // problems with a full solution since the last clean solve, and the guard
@@ -5253,14 +5321,19 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
       recheck: recheck.filter(function (id) { return has(checked, id) || has(credited, id); }) };
   }
 
-  // What a save code keeps (T4): the done skills and how fresh each one is. Nothing else from the record.
-  function snapshot(cat, state) {
-    var done = [], fresh = {};
+  // What a save code keeps (T4): the done skills, how fresh each one is and (step C2) which of them still need a solve on
+  // a later day (their date is the day they were done, so the code knows whether "later" has come). Nothing else from
+  // the record.
+  function snapshot(cat, state, opts) {
+    var R = rules(opts), done = [], fresh = {}, again = [];
     for (var i = 0; i < cat.ids.length; i++) {
       var r = state.skills[cat.ids[i]];
-      if (r && r.done) { done.push(cat.ids[i]); if (r.freshOn) fresh[cat.ids[i]] = r.freshOn; }
+      if (!r || !r.done) continue;
+      done.push(cat.ids[i]);
+      if (isAgain(R, r)) { again.push(cat.ids[i]); if (r.doneOn) fresh[cat.ids[i]] = r.doneOn; }
+      else if (r.freshOn) fresh[cat.ids[i]] = r.freshOn;
     }
-    return { done: done, fresh: fresh };
+    return { done: done, fresh: fresh, again: again };
   }
 
   // K08: one order for a skill's problems, used by "Next problem", "Practice this skill" and the core picker. The problems
@@ -5353,7 +5426,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
     }
     return { key: 'cele-alone', params: {} };
   }
-  return { catalog: catalog, init: init, step: step, status: status, view: view, guessable: guessable, suggest: suggest, tutor: tutor, handoff: handoff, snapshot: snapshot, config: CONFIG.progress, handoffConfig: CONFIG.handoff,
+  return { catalog: catalog, init: init, step: step, status: status, isDone: isDone, view: view, guessable: guessable, suggest: suggest, tutor: tutor, handoff: handoff, snapshot: snapshot, config: CONFIG.progress, handoffConfig: CONFIG.handoff,
     skillOrder: skillOrder, nextInSkill: nextInSkill, problemLevel: problemLevel, pressed: pressed, competence: competence, pickerModel: pickerModel };
 }));
 
@@ -5443,6 +5516,8 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
   }
   // startHere (step N, optional): the quick check-up's Start here skills, lowest first (global depth, then branch order, as
   // src/diagnostic.js quick result() sorts them); within one rank they come first, in that order. Without it, as before.
+  // the statuses of a done skill (src/progress.js isDone): 'today' (step C2) is done on one day only, and is never "next"
+  function doneNow(s) { return s === 'done' || s === 'today' || s === 'refresh'; }
   function path(ids, w, statusOf, isStuck, startHere) {
     var sh = startHere instanceof Array ? startHere : [];
     function shRank(id) { var i = sh.indexOf(id); return i < 0 ? sh.length : i; }
@@ -5475,7 +5550,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
     var own = cat && cat.ids ? cat.ids.filter(function (id) { return unitOf(id) === unit; }) : [];
     if (!unit || !own.length) return { ids: list, from: null, unit: null, under: {} };
     var now = function (id) { var s = statusOf(id); return s === 'open' || s === 'working'; };
-    var notDone = function (id) { var s = statusOf(id); return s !== 'done' && s !== 'refresh'; };
+    var notDone = function (id) { return !doneNow(statusOf(id)); };
     // the skills under the unit's skills not done yet, reached through skills not done (prerequisites at any depth), each
     // with its fewest links up to one
     var dist = {}, queue = own.filter(notDone), at = 0, under = {};
@@ -5509,7 +5584,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
     var cat = o.cat, path = o.path || [], statusOf = typeof o.statusOf === 'function' ? o.statusOf : function () { return null; };
     if (!cur || !cat || !cat.byId || !cat.byId[cur]) return null;
     var unit = cat.byId[cur].unit;
-    var past = function (id) { var s = statusOf(id); return s === 'done' || s === 'refresh' || s === 'soon'; };   // (a coming-soon skill never blocks)
+    var past = function (id) { var s = statusOf(id); return doneNow(s) || s === 'soon'; };   // (a coming-soon skill never blocks)
     var now = function (id) { var s = statusOf(id); return s === 'open' || s === 'working'; };
     var at = function (id) { var i = path.indexOf(id); return i < 0 ? path.length + cat.ids.indexOf(id) : i; };
     var opens = cat.ids.filter(function (id) {
@@ -5837,6 +5912,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
     states: {
       // icon: the mark on the audit page; svg: the line icon of the friendly look (src/look-icons.js) on the student page
       done: { label: 'Done', icon: '✓', svg: 'check' },
+      today: { label: 'Done today', icon: '◕', svg: 'day' },   // (step C2: done on one day; one more solve on a later day)
       refresh: { label: 'Ready for a refresh', icon: '↻', svg: 'refresh' },
       open: { label: 'Open', icon: '○', svg: 'next' },   // (an arrow, "go": never a padlock, which is the locked skill's mark)
       working: { label: 'In progress', icon: '…', svg: 'practice' },
@@ -6626,12 +6702,14 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
   // N, the quick check-up's first Start here skill) comes before both. The student page decides `here` itself (fns.here:
   // src/app.js youNow, the one answer the strip, the map, the session and the quest share), and says with fns.calm that
   // nothing this visit shows it yet: the page then says "Start here today", not "You are here".
+  // the statuses of a done skill (src/progress.js isDone): 'today' (step C2) is done on one day only
+  function doneNow(c) { return c === 'done' || c === 'today' || c === 'refresh'; }
   function realStates(M, fns) {
     var status = {}, view = {}, i;
     M.ids.forEach(function (id) { status[id] = fns.status(id); view[id] = fns.view ? fns.view(id) : null; });
     var counts = {};
     M.units.forEach(function (u) {
-      var R = M.regions[u], done = R.skills.filter(function (id) { return status[id] === 'done' || status[id] === 'refresh'; }).length;
+      var R = M.regions[u], done = R.skills.filter(function (id) { return doneNow(status[id]); }).length;
       var soon = R.skills.filter(function (id) { return status[id] === 'soon'; }).length;
       counts[u] = { done: done, total: R.skills.length, soon: soon };
     });
@@ -6650,7 +6728,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
   // progress.js's and does not change here.
   function leftToDo(v) {
     var out = [];
-    if (!v || !(v.clean >= v.need) || v.status === 'done' || v.status === 'refresh') return out;
+    if (!v || !(v.clean >= v.need) || doneNow(v.status)) return out;
     if (v.needExplanation && !v.explained) out.push('explain');
     if ((v.worked || 0) < (v.needWorked || 0)) out.push('worked');
     if ((v.varied || 0) < (v.needVaried || 0)) out.push('varied');
@@ -6682,7 +6760,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
     var SR = studentRegion(M, S, unit, showSoon), ids = [];
     if (!SR) return null;
     SR.rows.forEach(function (row) { ids = ids.concat(row); });
-    var live = S ? ids.filter(function (id) { var c = S.status[id]; return c === 'open' || c === 'working' || c === 'done' || c === 'refresh'; }).length : ids.length;
+    var live = S ? ids.filter(function (id) { var c = S.status[id]; return c === 'open' || c === 'working' || doneNow(c); }).length : ids.length;
     return { unit: unit, done: SR.done, total: SR.total, state: SR.total > 0 && SR.done >= SR.total ? 'done' : live ? 'open' : 'locked', here: !!S && S.hereUnit === unit };
   }
   // nearCount(M, S, id): for a locked skill, how many of the skills it needs are still to do when every one of them
@@ -6691,7 +6769,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
   // counted.
   function nearCount(M, S, id) {
     if (!S || !M.skills[id] || S.status[id] !== 'locked') return 0;
-    var left = M.skills[id].prereqs.filter(function (p) { var c = S.status[p]; return !!M.skills[p] && c !== 'done' && c !== 'refresh' && c !== 'soon'; });
+    var left = M.skills[id].prereqs.filter(function (p) { var c = S.status[p]; return !!M.skills[p] && !doneNow(c) && c !== 'soon'; });
     return left.length && left.every(function (p) { return S.status[p] === 'open' || S.status[p] === 'working'; }) ? left.length : 0;
   }
   // wayIn(M, S, unit): the way into a region where nothing can be practiced yet (step R7, after review): { id, n, skill } or
@@ -6701,7 +6779,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
   function wayIn(M, S, unit) {
     var R = M.regions[unit], best = null;
     if (!R || !S) return null;
-    var past = function (id) { var c = S.status[id]; return c === 'done' || c === 'refresh' || c === 'soon'; };
+    var past = function (id) { var c = S.status[id]; return doneNow(c) || c === 'soon'; };
     var now = function (id) { return S.status[id] === 'open' || S.status[id] === 'working'; };
     R.skills.forEach(function (id) {
       if (S.status[id] !== 'locked') return;
@@ -6735,7 +6813,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
   // done), 'here' (the skill under it is done and the one over it is where the student is or what they work on),
   // else 'ahead'.
   function linkState(S, from, to) {
-    var done = function (id) { return !!S && (S.status[id] === 'done' || S.status[id] === 'refresh'); };
+    var done = function (id) { return !!S && doneNow(S.status[id]); };
     if (done(from) && done(to)) return 'walked';
     return done(from) && !!S && (S.here === to || S.status[to] === 'working') ? 'here' : 'ahead';
   }
@@ -7392,6 +7470,8 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
           label += ' ' + W('tx-left-aria', { list: leftWords.join(', ') });
         }
       }
+      // done on one day so far (step C2): what another day is for, under "Done today"
+      if (sb.code === 'today') { body.appendChild(h('span', { 'class': 'te-skill__left', 'data-left': 'today', text: W('tree-note-today') })); label += ' ' + W('tree-note-today'); }
       // where the student is: "You are here" (the states' `here`), and "Next on your path"
       if (isHere) { var hw = W(calm ? 'tx-today' : 'tx-here'); flag('here', h('span', { 'class': 'te-tag te-tag--here' }, [lineIcon(calm ? 'star' : 'pin', '●'), hw])); label += ' ' + hw + '.'; }
       if (isNext) { var nx = W('hud-next').replace(/[:：]\s*$/, ''); flag('next', h('span', { 'class': 'te-tag te-tag--next' }, [lineIcon('star', '★'), W('tx-next-tag')])); label += ' ' + nx + '.'; }
@@ -7508,7 +7588,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
       // number is for a screen reader (the group's name); on screen the rail says the order. The audit page keeps its
       // rows from the bottom up.
       var shownRows = R.rows.map(function (row) { return row.filter(function (x) { return !hiddenSoon(x); }); });
-      var path = student ? trail(shownRows, S ? S.here : null, function (x) { return !!S && (S.status[x] === 'done' || S.status[x] === 'refresh'); }) : [], rowNo = 0;
+      var path = student ? trail(shownRows, S ? S.here : null, function (x) { return !!S && doneNow(S.status[x]); }) : [], rowNo = 0;
       var after = function (x) { for (var y = x + 1; y < shownRows.length; y++) if (shownRows[y].length) return y; return -1; };   // the next row on the way that shows
       for (var q = 0; q < R.rows.length; q++) {
         var d = student ? q : R.rows.length - 1 - q;
