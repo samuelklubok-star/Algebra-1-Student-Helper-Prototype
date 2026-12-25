@@ -41808,7 +41808,7 @@ StepCheckBoot.add("app.js", (function () {
       if (skip(e)) return;
       var r = card && e.matches('.btn--quiet, .find-line') ? words(e) : e.getBoundingClientRect();
       var whole = card && foot && e.matches('.btn--quiet') ? e.getBoundingClientRect() : r;
-      if (near(r) && r.height < 170) boxes.push([r.top, whole.bottom, e.classList.contains('row') || (e.tagName === 'DIV' && !e.matches('.mode-note')) ? 2 : 3, edge(e), over(e), whole.top]);
+      if (near(r) && r.height < 170) boxes.push([r.top, whole.bottom, e.matches('.mode-note') ? 4 : e.classList.contains('row') || e.tagName === 'DIV' ? 2 : 3, edge(e), over(e), whole.top]);
     });
     if (card) all('.mode__title, .mode__name').forEach(function (e) { var r = e.getBoundingClientRect(); if (!skip(e) && near(r)) boxes.push([r.top, r.bottom, 1, edge(e), over(e)]); });
     if (card) Array.prototype.forEach.call(document.querySelectorAll('.masthead, #ss-box button, #ss-box p, #ss-box li, #pick-panel button, #pick-panel summary'), function (e) {

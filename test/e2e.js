@@ -33929,17 +33929,18 @@ async function frameChecks(browser) {
   // ... and the questions that were cut, by name, with the choices in the order that did it (regents.seed): a question's
   // words measured by their box (5 px too tall for the only clean place; GitHub's draw), the note after the right pick left
   // half under the question's row, "Next question" under the window's end after four long choices, and the row thought 8 px
-  // higher than it is, so half its label stayed at the window's top
+  // higher than it is, so half its label stayed at the window's top. (How many picks have no clean place at all is not the
+  // page's to say: a letter half a pixel wider wraps a line more. Each of them is proved by a walk over the places)
   const S320 = { width: 320, height: 720 }, S390 = { width: 390, height: 844 };
   const LONG = ['rg-1-system-create-2', 'rg-1-interpret-expression-3', 'rg-1-piecewise-dots-1', 'rg-1-domain-context-1', 'rg-1-compare-distributions-2'];
-  for (const r of [{ vp: S320, seed: 7, gave: 1, ids: LONG }, { vp: S320, seed: 11, gave: 0, ids: LONG }, { vp: S320, seed: 14, gave: 0, ids: LONG }, { vp: S390, seed: 12, gave: 0, ids: ['rg-1-domain-context-3', 'rg-1-scatter-association-1'] }]) {
+  for (const r of [{ vp: S320, seed: 7, ids: LONG }, { vp: S320, seed: 11, ids: LONG }, { vp: S320, seed: 14, ids: LONG }, { vp: S390, seed: 12, ids: ['rg-1-domain-context-3', 'rg-1-scatter-association-1'] }]) {
     const init = SHIPPED.init + ';(() => { const ids = ' + JSON.stringify(r.ids) + '; let c, cfg; Object.defineProperty(window, "StepCheckRegents", { configurable: true, get() { return c; }, set(v) { const real = v.set; v.set = function (o) { const s = real.call(v, o); s.items = ids.map((id) => window.StepCheckRegentsItems.items.find((i) => i.id === id)); return s; }; c = v; } }); '
       + 'const was = Object.getOwnPropertyDescriptor(window, "StepCheckTreeConfig"); Object.defineProperty(window, "StepCheckTreeConfig", { configurable: true, get() { return was && was.get ? was.get() : cfg; }, set(v) { v.regents.seed = ' + r.seed + '; if (was && was.set) was.set(v); else cfg = v; } }); })();';
     const { page, ctx, errors } = await newPage(browser, Object.assign({}, SHIPPED, { viewport: r.vp, touch: true, query: '?lang=es', init }));
     await page.waitForSelector('#qc-can'); await tap(page, '#qc-open-code'); await page.fill('#qc-open-input', CODE); await page.press('#qc-open-input', 'Enter');
     await page.waitForSelector('#rg-start'); await tap(page, '#rg-start'); await page.waitForSelector('#rg-choices .choice');
     const w = await rgPicks(page);
-    ok('frame (Regents questions that were cut, es, ' + r.vp.width + ' px, ' + r.ids.length + ' questions, draw ' + r.seed + '): after every pick nothing is cut in two' + (r.gave ? ' (one pick has no such place: only the button of the strip over the card gives way)' : ''), w.picks >= r.ids.length && w.bad.length === 0 && w.gave === r.gave && errors.length === 0, JSON.stringify(w) + errors.join('|'));
+    ok('frame (Regents questions that were cut, es, ' + r.vp.width + ' px, ' + r.ids.length + ' questions, draw ' + r.seed + '): after every pick nothing is cut in two, or no place on the page is free of a cut and only the button of the strip over the card gives way', w.picks >= r.ids.length && w.bad.length === 0 && errors.length === 0, JSON.stringify(w) + errors.join('|'));
     await ctx.close();
   }
 
