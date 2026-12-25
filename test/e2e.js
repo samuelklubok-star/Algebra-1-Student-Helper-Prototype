@@ -2486,7 +2486,7 @@ async function quickChecks(browser) {
     ok('quick: "Check this region" stays, in the region\'s header (review 4.10: not in the skill\'s drawer)', !!(await page.$('.te-branch #qc-region-go')) && !(await page.$('#te-panel #qc-region-go')));
     await page.click('#qc-region-go');
     const rs = await qcScreen(page);
-    ok('quick: "Check this region": the same cards along that region\'s chain, under its name', rs.kind === 'card' && QC_CFG.spine.number.includes(rs.skill) && (await text(page, '.qc-region')) === 'Quick check: Numbers and roots', JSON.stringify(rs));
+    ok('quick: "Check this region": the same cards along that region\'s chain, under its name', rs.kind === 'card' && QC_CFG.spine.number.includes(rs.skill) && (await text(page, '.qc-region')) === 'Quick check-up: Numbers and roots' /* step Q14, on purpose: one name for the check-up */, JSON.stringify(rs));
     // (step A2) a region whose first skill is asked in words: the card's example and the question are the sentence a student
     // reads, in the page's language, and the arithmetic behind it is nowhere on the page, for a screen reader neither
     for (const L of [{ q: '', word: 'story', vp: null }, { q: '?lang=es', word: 'storyEs', vp: { width: 320, height: 800 } }]) {
@@ -2570,7 +2570,7 @@ async function quickChecks(browser) {
   {
     const { page, ctx, errors } = await newPage(browser, { mode: 'quick', viewport: { width: 320, height: 700 }, query: '?lang=es' });
     await qcOpen(page);
-    ok('quick, Spanish: the intro', !(await text(page, '#tree-you-checkup')).includes('Muestra lo que ya sabes para avanzar más rápido.') && (await text(page, '#tree-you-checkup')).includes('Ver dónde empiezo') && (await text(page, '#tree-you-checkup')).includes(require('../src/strings.js').es['qc-optional-note']) &&
+    ok('quick, Spanish: the intro', !(await text(page, '#tree-you-checkup')).includes('Muestra lo que ya sabes para avanzar más rápido.') && (await text(page, '#tree-you-checkup')).includes('Hacer el chequeo rápido') /* step Q14, on purpose */ && (await text(page, '#tree-you-checkup')).includes(require('../src/strings.js').es['qc-optional-note']) &&
       !/prueba|examen|puntaje|calificación/i.test(await text(page, '#tree-you-checkup')) && await page.$eval('#tree-you-checkup', (g) => g.getAttribute('aria-label') === 'Chequeo rápido'), await text(page, '#tree-you-checkup'));
     await page.click('#qc-start');
     const es = await page.$$eval('.qc-choices .qc-choice__w', (bs) => bs.map((b) => b.textContent));
@@ -13517,7 +13517,7 @@ async function fixes2026Code(browser) {
     await page.waitForSelector('#qc-offer-go');
     await page.click('#qc-offer-go');
     const rs = await qcScreen(page);
-    ok('fix 14a-10: "Check this region" in the quiet offer starts the region check: a card of that region under its name', rs.kind === 'card' && SKILL_UNIT[rs.skill] === 'expressions' && /^Quick check: /.test(await text(page, '.qc-region')), JSON.stringify(rs));
+    ok('fix 14a-10: "Check this region" in the quiet offer starts the region check: a card of that region under its name', rs.kind === 'card' && SKILL_UNIT[rs.skill] === 'expressions' && /^Quick check-up: / /* step Q14, on purpose */.test(await text(page, '.qc-region')), JSON.stringify(rs));
     await page.click('#qc-stop');
     await ctx.close();
     const P2 = await newPage(browser, { mode: 'quick' }), p2 = P2.page;
@@ -14287,7 +14287,7 @@ async function feel415Checks(browser) {
     // before December 20, 2026, "Unos 5 minutos. Puedes saltarlo si quieres." The owner's note since then is "Unas tarjetas
     // rápidas." (no minutes, no skip). The check keeps what it was for: the note is the string of src/strings.js, the
     // check-up is "el chequeo" (never "revisión", never the feminine "saltarla"); the section now runs in the whole run too.)
-    ok('feel 4.15, Spanish: the optional check-up\'s note on Practice is "' + ES['qc-optional-note'] + '", and nothing there calls the check-up "revisión" or says "saltarla"', opt.note === fillEs('qc-optional-note', { minutes }) && opt.note === 'Unas tarjetas rápidas.' && !/revis|saltarla/i.test(opt.btn + opt.note), JSON.stringify(opt));
+    ok('feel 4.15, Spanish: the optional check-up\'s note on Practice is "' + ES['qc-optional-note'] + '", and nothing there calls the check-up "revisión" or says "saltarla"', opt.note === fillEs('qc-optional-note', { minutes }) && opt.note === 'Unas tarjetas para hallar la habilidad con la que empiezas.' /* step Q14, on purpose: the note says what the cards are for */ && !/revis|saltarla/i.test(opt.btn + opt.note), JSON.stringify(opt));
     await press(page, '#view-tab-tree');
     await page.waitForSelector('#qc-start');
     const card = await page.evaluate(() => { const el = document.getElementById('tree-you-checkup') /* (R7: at rest the check-up's words are in the strip's group, #tree-you-checkup) */; return { label: el.getAttribute('aria-label'), title: el.querySelector('h3').textContent, text: el.textContent, w: document.documentElement.scrollWidth }; });
@@ -22964,7 +22964,7 @@ async function feel410Checks(browser) {
     await page.focus('#qc-region-go');
     await page.keyboard.press('Enter');
     await page.waitForSelector('.qc-region');
-    ok('feel-4-10: the header\'s "Check this region" starts that region\'s check', (await text(page, '.qc-region')) === 'Quick check: Numbers and roots');
+    ok('feel-4-10: the header\'s "Check this region" starts that region\'s check', (await text(page, '.qc-region')) === 'Quick check-up: Numbers and roots' /* step Q14, on purpose */);
     ok('feel-4-10 (region): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
@@ -28423,7 +28423,7 @@ let browser;
         done.includes('Also marked done:') && await page.evaluate(() => document.activeElement.id === 'unl-done') && ['open', 'working'].includes(await statusOf(page, 'lin-distribute')), done.slice(0, 300));
       ok('unlock check (all right): the details say the check opened it, and "Practice this skill" is there', (await text(page, '#tree-details')).includes('You opened this skill with a few questions today.') && !!(await page.$('#unl-practice')));
       await teacherSwitch(page, '#tree-tutor', true);
-      ok('tutor view: the unlock check row', /Unlock check\s*passed \(\d questions, \d missed\)/.test(await text(page, '#tree-details')));
+      ok('tutor view: the unlock check row', /Questions to unlock\s*passed \(\d questions, \d missed\)/.test(await text(page, '#tree-details')));   // (step Q14, on purpose: the row has the questions' one name)
       await teacherSwitch(page, '#tree-tutor', false);
       ok('unlock check: nothing stored but the teacher toggle', await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher')));
       ok('unlock check (pass): no page errors', errors.length === 0, errors.join(' | '));
@@ -29499,7 +29499,7 @@ let browser;
     {
       const { page, ctx, errors } = await newPage(browser, { query: '?lang=es', viewport: { width: 390, height: 844 }, scale: 2 });
       await page.click('#view-tab-tree');
-      ok('check-up, Spanish: the offer', (await text(page, '#tree-diag')).includes('Chequeo completo') && (await text(page, '#tree-diag')).includes('Ver dónde empiezo'), await text(page, '#tree-diag'));
+      ok('check-up, Spanish: the offer', (await text(page, '#tree-diag')).includes('Chequeo completo') && (await text(page, '#tree-diag')).includes('Hacer el chequeo completo') /* step Q14, on purpose */, await text(page, '#tree-diag'));
       await page.click('#diag-start');
       const es = await page.evaluate(() => ({ count: document.getElementById('diag-count').textContent, skip: document.getElementById('diag-skip').textContent,
         ph: document.getElementById('diag-answer').placeholder, w: document.documentElement.scrollWidth,
@@ -29565,7 +29565,7 @@ let browser;
       await page.click('#view-tab-tree');
       const es = await page.evaluate(() => ({ t: document.getElementById('tree-save').textContent, w: document.documentElement.scrollWidth,
         small: Array.from(document.querySelectorAll('#tree-save button, #save-input')).filter((b) => b.getBoundingClientRect().height < 44).length }));
-      ok('save code, Spanish at 320 px: the words, no sideways scroll, 44 px controls', es.t.includes('Tu código para guardar') && es.t.includes('Cargar mi árbol') && es.w <= 320 && es.small === 0, JSON.stringify(es).slice(0, 300));
+      ok('save code, Spanish at 320 px: the words, no sideways scroll, 44 px controls', es.t.includes('Tu código de progreso') /* step Q14, on purpose */ && es.t.includes('Cargar mi árbol') && es.w <= 320 && es.small === 0, JSON.stringify(es).slice(0, 300));
       ok('save code, Spanish: no page errors', errors.length === 0, errors.join(' | '));
       await ctx.close();
     }

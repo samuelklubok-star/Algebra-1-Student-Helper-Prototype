@@ -3520,6 +3520,9 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
   .page--app .you__checkup.is-quiet .btn { min-height: 44px; }
   .you__go > .you__checkup.is-quiet { flex: 1 1 100%; }
 }
+@container app (min-width: 66rem) {
+  .you { grid-template-columns: minmax(0, 1fr) minmax(0, 31.5rem); }
+}
 .rocket__moon { fill: var(--hill-3); }
 .rocket__crater { fill: var(--sky); }
 .page--app .rocket__twinkle { fill: var(--sun); stroke: none; }
