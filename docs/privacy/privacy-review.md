@@ -239,7 +239,7 @@ the last problem is left out at "Keep going"; a browser check reads the page's m
 
 **What is sent:** nothing new. A session problem sends the same class message it would send outside a
 session (a browser check solves the same problems both ways on the class server and compares the messages one by
-one). The session's own steps (the review, the example, the "how sure" pick, the closing screen, the teacher's card)
+one). The session's own steps (the review, the example, the "how sure" pick, the closing screen, the card for the teacher)
 send nothing. On the practice problems the AI coach works as it does outside a session. While the last problem waits
 for its first check, the AI coach is not called at all, and the photo reader, which uses it, is off.
 
@@ -416,7 +416,7 @@ page's code), and the page has no way to tell who opened it.
 A worked example as help (the owner's decision on the feel review's item 3): a worked example that "See an example" or
 "What's next?" level 4 shows on the problem now counts as help, as the hint ladder's example already did. The page
 records it as one more help kind (`example`, `next-4`) in the same visit-only progress record (ids, keys and counts, in
-memory); the teacher's card and the teacher notes count that solve as "with help". Nothing new is stored or sent, and the class
+memory); the card for the teacher and the teacher notes count that solve as "with help". Nothing new is stored or sent, and the class
 totals have no new field.
 
 ## Classroom-ready version 1, the teacher's side (prototype, December 2026)
@@ -482,7 +482,7 @@ counts as nothing. `test/messy.js` and `docs/messy-work.md` use only the bank's 
 ## "Answer only" and answers tried without work (build step 2, December 2026)
 
 When a bank problem is finished with only the answer line, the page's visit-only progress record keeps that problem's key
-(a practice id) on the skill, so the teacher card can say "1 with the answer only". When different answers are tried on
+(a practice id) on the skill, so the card for the teacher can say "1 with the answer only". When different answers are tried on
 one problem with no work, the page keeps the engine's reading of each answer for that problem while the tab is open, so it
 can show one kind line asking for a step, and it counts, per skill, how many problems reached that line, for the card's
 flag. All of it is in the page's memory and gone when the tab closes. Nothing new is stored in the browser or put in the
@@ -729,7 +729,7 @@ them. The page only picks the lines of the session's skill in the page's languag
 could give away a problem of the session (the leak guard, worked out in the page's memory). The student types nothing
 there and nothing about her is used to choose them. "Read aloud" reads them with the device's own voice, as it reads the
 example, and the math words in them open the same glossary card as elsewhere. Nothing is stored in the browser (no
-storage, no cookie), nothing is sent, the class totals and the teacher's card have no new field, and no AI is called.
+storage, no cookie), nothing is sent, the class totals and the card for the teacher have no new field, and no AI is called.
 
 ## The hand-over docs (ideas step 9, December 2026)
 
@@ -912,7 +912,7 @@ The checker names one more kind of slip (the plain numbers of one side put toget
 "Look at: …" where it said "The slip: …", some pictures and hints changed, and the AI coach's hints get one more check.
 
 **What stays in memory, for the visit only:** nothing new. The new name is one more id in the list of mistake types the
-page already keeps for the visit (the teacher view, the teacher's card). The check of an AI hint runs in the page: the
+page already keeps for the visit (the teacher view, the card for the teacher). The check of an AI hint runs in the page: the
 hint's text is given to the math checker next to the student's own lines, and nothing of it is kept beyond the guard
 log the teacher view already had.
 
@@ -1029,7 +1029,7 @@ A save code that is loaded empties it. No answer and no words the student typed 
 **What is sent or stored:** nothing. The save code, the class totals and the card's code are as before.
 
 **What it shows:** the student sees at most two of them by name on the check-up's last screen ("Also worth practicing:
-…") and a mark, "Worth practicing", on the skill tree. The teacher's card, on the student's own screen, lists them in the
+…") and a mark, "Worth practicing", on the skill tree. The card for the teacher, on the student's own screen, lists them in the
 check-up's row ("Asked and missed: …") and in the line to copy onto a group sheet. There is still no score and no count.
 
 ## The way on after a solved problem (step Q2, December 2026)
@@ -1044,7 +1044,7 @@ writes in it is kept as before: on the page, until the next problem or the tab c
 **What is sent:** nothing new. Opening or closing the box sends nothing and counts as nothing: not as help, not as a try, and
 it gives or takes no XP. The class totals have the same six fields.
 
-**What it shows the teacher:** nothing new. The teacher's card and the teacher notes say the same whether the box was opened or not.
+**What it shows the teacher:** nothing new. The card for the teacher and the teacher notes say the same whether the box was opened or not.
 
 ## The picker folded to one line, and Regents practice's row and sheet (step Q12, December 2026)
 
@@ -1054,7 +1054,7 @@ question" and the formula sheet stand under the work.
 **What stays in memory, for the visit only:** whether the two folds are open, which way or round folded them last, and
 whether the formula sheet is open in this set. None of it holds an answer or what the student typed.
 
-**What is sent or stored:** nothing. The class totals, the save code and the teacher's card are as before.
+**What is sent or stored:** nothing. The class totals, the save code and the card for the teacher are as before.
 
 ## "Find the mistake" from a link, and a short list (step Q13, December 2026)
 

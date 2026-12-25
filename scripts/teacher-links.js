@@ -79,7 +79,7 @@ function build() {
   lines.push('');
   lines.push('The student page with core mode on (`dist/standalone.html`; `dist/full.html` is the full page, which works as above)');
   lines.push('reads the same keys with the same `src/links.js`, and lands as version 1 did: a set line ("Problem 2 of 5 from your');
-  lines.push('teacher"), "All problems" with each problem\'s status, Next walking the set and an end screen with the teacher card,');
+  lines.push('teacher"), "All problems" with each problem\'s status, Next walking the set and an end screen with the card for the teacher,');
   lines.push('in place of the "From your teacher" topic. Where the two pages read a link differently:');
   lines.push('');
   lines.push('- **Where the link is.** The full page reads the query only. The core page reads the query, or the part after `#` when the');

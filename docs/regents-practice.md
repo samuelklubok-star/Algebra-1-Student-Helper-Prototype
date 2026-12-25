@@ -301,7 +301,7 @@ So the owner's "28 to 29 of 82" is confirmed: 29 on five of the six charts and 2
 one credit fewer converts to 64. The app uses 35% for the share, says it to students as "about 1 in 3 credits", and
 keeps every number above in `regents.passLine` in `src/tree-config.js`. Add a line there after each new exam.
 
-On the teacher card the set's share of credits is shown next to 35%, labeled **"rough guide from one short set"**.
+On the card for the teacher the set's share of credits is shown next to 35%, labeled **"rough guide from one short set"**.
 It is 9 questions, not 35, with our questions, not NYSED's, and with fixes allowed: it says where a student stands
 on these skills today, not what the student would get in June.
 

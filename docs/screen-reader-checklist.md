@@ -1,7 +1,7 @@
 # Screen reader checklist
 
 *Six improvements, Part 4, item 7b; brought up to date in December 2026 (ideas step 9) with what came after it: the
-steps box under "My own problem", the print buttons and the card code on the teacher's card, the "Like the real day"
+steps box under "My own problem", the print buttons and the card code on the card for the teacher, the "Like the real day"
 switch, the Learn lines of "Today's session", a link from a teacher and the save code under "You finished …!". About
 35 minutes. Written for a teacher or a tester who has never used a screen reader.*
 
@@ -274,8 +274,8 @@ named **Cambiar a español**). The screen reader should change to a Spanish voic
 | S.2 | Flow 1 in Spanish: topic **Mi propio problema**, type `Resuelve 3x + 5x + 4 = 20`, press **Usar este problema**. | **¿Es este tu problema?**, **Sí, usar este problema**, **El revisor lee:** Resuelve 3x + 5x + 4 = 20, then the box **Tus pasos, uno por línea (si ya los tienes)**. | ☐ | |
 | S.3 | Press **Sí, usar este problema**. Type `2x + 4 = 20`, `2x = 16`, `x = 8` and press **Revisar mi trabajo**. | **Línea 1: vuelve a mirar.**, then **Mira: juntar los términos de un mismo lado.** | ☐ | |
 | S.4 | Go back to the box **Paso 1**, then to **Paso 2**. | **Paso 1** … **Vuelve a mirar la línea 1, en 2.** and **Paso 2** … **Todavía sin revisar**. | ☐ | |
-| S.5 | Press **Quiero una pista**. | **Pista 1**, **¿Los dos términos con x están del mismo lado del signo igual? Si es así, juntarlos solo reescribe ese lado.**; with the AI coach on, the source **Pista del programa**, with it off no source line; then the button **Todavía no lo entiendo**. | ☐ | |
-| S.6 | Flow 4 in Spanish: tab **Árbol de habilidades**, press **Ver dónde empiezo**. | **Apenas empiezas.**, a skill in Spanish, **Por ejemplo**, **¿Sabes hacer esto?**, and the buttons **Sé hacerlo**, **No sé bien**, **Nuevo para mí**, **Parar por ahora**. | ☐ | |
+| S.5 | Press **Quiero una pista**. | **Pista 1**, **¿Los dos términos con x están del mismo lado del signo igual? Si es así, juntarlos solo reescribe ese lado.**; with the AI coach on, the source **Pista incluida**, with it off no source line; then the button **Todavía no lo entiendo**. | ☐ | |
+| S.6 | Flow 4 in Spanish: tab **Árbol de habilidades**, press **Hacer el chequeo rápido**. | **Apenas empiezas.**, a skill in Spanish, **Por ejemplo**, **¿Sabes hacer esto?**, and the buttons **Sé hacerlo**, **No sé bien**, **Nuevo para mí**, **Parar por ahora**. | ☐ | |
 | S.7 | Press **Sé hacerlo** until a card says **Intenta esta**. | **Escribe solo la respuesta.**, a box named **Tu respuesta**, a group **Insertar un símbolo matemático**, and **Siguiente**, **Todavía no sé**, **Volver atrás**, **Parar por ahora**. | ☐ | |
 | S.8 | Listen for English. | No English word is left on these screens, and the words "prueba", "examen", "nota" and "puntaje" are never said. | ☐ | |
 
@@ -317,5 +317,5 @@ These were found by reading the recorded snapshots, and need a design decision b
 - **In Regents practice the feedback for a choice can be heard twice** when you read down the page: once where it is
   shown, and once more at the end of the question, in the hidden line that makes the screen reader say it by itself.
   The same is true of the line that says what "Find the mistake" just did.
-- **"Details"** on the teacher's card and **"See credits by part"** are the browser's own open-and-close lines. Each
+- **"Details"** on the card for the teacher and **"See credits by part"** are the browser's own open-and-close lines. Each
   screen reader says "collapsed" and "expanded" for them in its own way.

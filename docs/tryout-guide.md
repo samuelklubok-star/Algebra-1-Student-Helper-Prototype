@@ -2,7 +2,7 @@
 
 For one or two teachers who try the app with a class for one week. It says what to set up before the week, what to do
 each day, and what to collect at the end. It is written for the app as it is in December 2026. Nobody has run this
-week yet. Where each button is, and what the teacher's card means, is in [`for-teachers.md`](for-teachers.md).
+week yet. Where each button is, and what the card for the teacher means, is in [`for-teachers.md`](for-teachers.md).
 
 **Two things first.**
 

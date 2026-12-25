@@ -792,7 +792,7 @@ Rules of the coach's ladder:
   there has the filled one).
 - **A code that does not read** leaves the focus in its box with the typed code selected and the kind line under it in
   the window, in all three boxes.
-- **The teacher's card** opens at the top of the window, its code first and at the lead size, so a teacher copies it
+- **The card for the teacher** opens at the top of the window, its code first and at the lead size, so a teacher copies it
   without scrolling.
 - **Heard as seen**: the band's XP sentence is one sentence with the chip inside it; the stamp and the tick are
   decoration (`aria-hidden`); the ledger is a description list named "XP from this problem"; `test/aria/1-solved.yml`
