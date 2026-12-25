@@ -2446,7 +2446,7 @@ async function quickChecks(browser) {
     const doneIds = await p2.evaluate(() => Array.from(document.querySelectorAll('.tree-node[data-status="done"]')).map((b) => b.dataset.id));
     const foundOne = doneIds[0] || 'found-integer-add-sub';
     await treeOpen(p2, foundOne);
-    ok('quick: the node panel says "Checked once in the quick check-up" on a skill it found', (await text(p2, '#tree-details')).includes('Checked once in the quick check-up.'), await text(p2, '#tree-details'));
+    ok('quick: the node panel says "Checked once in the quick check-up" on a skill it found', (await text(p2, '#tree-details')).includes('Checked once in the quick check-up.'), await text(p2, '#tree-details'));   // (step Q14, on purpose: the check-up's one name)
     await p2.keyboard.press('Escape');
     // the tutor-only lines
     await teacherSwitch(p2, '#tree-tutor', true);
@@ -2473,7 +2473,7 @@ async function quickChecks(browser) {
     await page.click('.te-card[data-unit="expressions"]:visible');
     await page.waitForSelector('.te-branch[data-unit="expressions"]');
     const offer = await page.$('#qc-offer');
-    ok('quick: a tap on the world map: the quiet line in the region\'s header, focus never on it', !!offer && (await text(page, '#qc-offer')).includes('A quick check-up for this region: just a few cards.') &&
+    ok('quick: a tap on the world map: the quiet line in the region\'s header, focus never on it', !!offer && (await text(page, '#qc-offer')).includes('A quick check-up for this region: just a few cards.') &&   // (step Q14, on purpose: "check-up", its one name)
       (await page.evaluate(() => !document.getElementById('qc-offer').contains(document.activeElement))) && !(await page.$('#qc-offer[role="dialog"], #qc-offer[role="alert"]')));
     await page.click('#qc-offer-no');
     ok('quick: "Not now": the line goes', !(await page.$('#qc-offer')));
@@ -13131,7 +13131,7 @@ async function fixes2026Students(browser) {
     // (step Q14, on purpose: the button and its note)
     ok('fix 1d-11: before the check-up the box offers it, optional', before.includes('Take the quick check-up') && before.includes('A few cards to find your starting skill.'), before);
     ok('fix 1d-11: after a check-up that found nothing, the box says it can be run again (not the first offer)', last.kind === 'done' && /your starting point\s*:/i.test(last.text) &&
-      after.includes('Quick check-up') && after.includes('You can run it again.') && !after.includes('(optional)') && !after.includes('A few cards to find your starting skill.') && btn.includes('Take the quick check-up again'), last.text + ' || ' + after);
+      after.includes('Quick check-up') && after.includes('You can run it again.') && !after.includes('(optional)') && !after.includes('A few cards to find your starting skill.') && btn.includes('Take the quick check-up again'), last.text + ' || ' + after);   // (step Q14, on purpose: the check-up has one verb, "Take the quick check-up")
     ok('fix 1d-11: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
@@ -28421,7 +28421,7 @@ let browser;
         run1.on.slice(2).every((x) => !x.includes(NAME_EN['lin-distribute'])), JSON.stringify(run1.on));
       ok('unlock check (all right): "You opened it!", focus on the title, the skill open for today, the prerequisites covered marked done', done.includes('You opened it!') && done.includes('“' + NAME_EN['lin-distribute'] + '” is open for today.') &&
         done.includes('Also marked done:') && await page.evaluate(() => document.activeElement.id === 'unl-done') && ['open', 'working'].includes(await statusOf(page, 'lin-distribute')), done.slice(0, 300));
-      ok('unlock check (all right): the details say the check opened it, and "Practice this skill" is there', (await text(page, '#tree-details')).includes('You opened this skill with a few questions today.') && !!(await page.$('#unl-practice')));
+      ok('unlock check (all right): the details say the check opened it, and "Practice this skill" is there', (await text(page, '#tree-details')).includes('You opened this skill with a few questions today.') && !!(await page.$('#unl-practice')));   // (step Q14, on purpose: "quick check" is only the check-up's word now)
       await teacherSwitch(page, '#tree-tutor', true);
       ok('tutor view: the unlock check row', /Questions to unlock\s*passed \(\d questions, \d missed\)/.test(await text(page, '#tree-details')));   // (step Q14, on purpose: the row has the questions' one name)
       await teacherSwitch(page, '#tree-tutor', false);
@@ -28951,7 +28951,7 @@ let browser;
       const climb = await page.evaluate(() => ({ skill: document.querySelector('.tree-node[data-id="lin-distribute"] .tree-node__name').textContent, needs: document.querySelector('.te-node[data-id="lin-distribute"] .te-needs').textContent, bonus: document.querySelector('.tree-node[data-id="lin-ineq-compound"]').textContent,
         back: document.querySelector('[data-key="nav-map"]').textContent, chip: (document.querySelector('.te-chip') || {}).textContent, status: document.querySelector('.tree-node[data-id="lin-distribute"] .tree-node__status').textContent }));
       ok('skill tree, Spanish: a climb in Spanish: skill names (T6), "Extra", the chips, the states, "Mapa del mundo" (its arrow a line icon since the friendly look)', climb.skill === ES_SKILLS['lin-distribute'].name && climb.bonus.includes('Extra') && climb.back === 'Mapa del mundo' &&
-        /Bases/.test(climb.chip) && !/grados/.test(climb.chip) && climb.needs.startsWith('Necesita:') && /Cerrada/.test(climb.status), JSON.stringify(climb));
+        /Bases/.test(climb.chip) && !/grados/.test(climb.chip) && climb.needs.startsWith('Necesita:') && /Cerrada/.test(climb.status), JSON.stringify(climb));   // (step Q14, on purpose: a student's first region has no grade band)
       await treeOpen(page, 'lin-distribute');
       ok('skill tree, Spanish: the drawer all in Spanish: the skill\'s name and description (T6)', await page.evaluate((w) => {
         const d = document.getElementById('tree-details');
@@ -29237,7 +29237,7 @@ let browser;
       await treeShow(page, 'found-integer-add-sub');
       const es = await page.evaluate(() => ({ legend: Array.from(document.querySelectorAll('#tree-legend li')).map((li) => li.querySelector('span:last-child').textContent).join('|'),
         open: document.querySelector('.tree-node[data-id="found-integer-add-sub"]').textContent, pageW: document.documentElement.scrollWidth }));
-      ok('tree progress, Spanish: the states in Spanish; the page fits a phone', es.legend === 'Abierta|Trabajando en ella|Hecha hoy. Compruébala otro día.|Hecha|Lista para repasar|Cerrada' && es.open.includes('Abierta') && es.pageW <= 390, JSON.stringify(es));
+      ok('tree progress, Spanish: the states in Spanish; the page fits a phone', es.legend === 'Abierta|Trabajando en ella|Hecha hoy. Compruébala otro día.|Hecha|Lista para repasar|Cerrada' && es.open.includes('Abierta') && es.pageW <= 390, JSON.stringify(es));   // (step Q14, on purpose: "Hecha hoy": a skill is "la habilidad")
       await treeOpen(page, 'found-integer-add-sub');
       ok('tree progress, Spanish: "Practicar esta habilidad"', (await text(page, '#tree-details .tree-practice')) === 'Practicar esta habilidad');
       ok('tree progress, Spanish: the open skill stays in view above the drawer on a phone', await page.evaluate(() => {
@@ -29468,7 +29468,7 @@ let browser;
       await page.click('#diag-close');
       ok('check-up: "See my tree" moves focus to a skill to practice, and offers the check-up again', await page.evaluate(() => {
         const a = document.activeElement; return a.classList.contains('tree-node') && /open|working/.test(a.dataset.status);
-      }) && (await text(page, '#tree-diag')).includes('Take the full check-up again'));
+      }) && (await text(page, '#tree-diag')).includes('Take the full check-up again'));   // (step Q14, on purpose: the long one is always "the full check-up")
       await teacherSwitch(page, '#tree-tutor', true);
       await treeOpen(page, 'lin-distribute');
       ok('tutor view: the check-up\'s answer for a skill', /Check-up(answered: knew it|known from a harder answer)/.test((await text(page, '#tree-details')).replace(/\s+/g, '')) ||
@@ -30840,7 +30840,7 @@ let browser;
       // (step R7's review: the done rule as things to do; here as data: "own 1 of 3 · varied to do · spaced done · explain to do")
       const todo = Array.from(d.querySelectorAll('.tree-status__progress .tree-check')).map((c) => c.dataset.todo + ' ' + (c.dataset.todo === 'own' ? (c.textContent.match(/\d+ (?:of|de) \d+/) || [''])[0] : c.dataset.done === 'true' ? 'done' : 'to do'));
       return { status: b.dataset.status, progress: todo.length ? todo.join(' · ') : null, notes: Array.from(d.querySelectorAll('.tree-status__note')).map((p) => p.dataset.need + ': ' + p.textContent),
-        explained: !!d.querySelector('.tree-check[data-todo="explain"][data-done="true"]'), stays: /This skill stays done|Esta habilidad queda hecha/.test(d.textContent), again: /Check again another day\.|Compruébala otro día\./.test(d.textContent),
+        explained: !!d.querySelector('.tree-check[data-todo="explain"][data-done="true"]'), stays: /This skill stays done|Esta habilidad queda hecha/.test(d.textContent), again: /Check again another day\.|Compruébala otro día\./.test(d.textContent),   // (step Q14: "Compruébala", la habilidad)
         stuck: d.querySelector('.tree-stuck') ? { text: d.querySelector('.tree-stuck p').textContent, links: Array.from(d.querySelectorAll('.tree-stuck .tree-go')).map((l) => l.textContent.trim()) } : null, practice: !!d.querySelector('.tree-practice') };
     }, id);
     const openNode = async (page, id) => { await page.click('#view-tab-tree'); await treeShow(page, id); await treeOpen(page, id); return panel(page, id); };
@@ -35397,7 +35397,8 @@ async function oneNameChecks(browser) {
     await page.click('#code-toggle'); await page.waitForSelector('#code-pop-code');
     const load = await at(page, '#code-pop-load'), kode = await at(page, '#code-pop-title');
     ok(N + ': "' + (load ? load.words : '?') + '" starts where the panel\'s other words start', !!load && near(load.ink, kode.ink, 2) && !load.cut && load.h >= 43.9, JSON.stringify([load, kode]));
-    if (!(phone && xl)) { const shut = await at(page, '#code-panel .dp__close'); ok(N + ': Close stands beside the panel\'s title, not under it', !!shut && shut.top < kode.bottom && shut.left > kode.ink + 60, JSON.stringify([kode, shut])); }
+    if (phone && xl) { const shut = await at(page, '#code-panel .dp__close'), x = await page.evaluate(() => document.querySelector('#code-panel .dp__close svg').getBoundingClientRect().left); ok(N + ': Close stands beside the panel\'s title, or under it at the title\'s left edge', !!shut && (shut.top < kode.bottom ? shut.left > kode.ink + 60 : near(x, kode.ink, 4)), JSON.stringify([kode, shut, x])); }
+    else { const shut = await at(page, '#code-panel .dp__close'); ok(N + ': Close stands beside the panel\'s title, not under it', !!shut && shut.top < kode.bottom && shut.left > kode.ink + 60, JSON.stringify([kode, shut])); }
     await page.keyboard.press('Escape');
     // ---- the tree: the check-up's button, the first region, a locked skill's questions, the skill's own block
     await page.click('#view-tab-tree'); await page.waitForSelector('#qc-start');
