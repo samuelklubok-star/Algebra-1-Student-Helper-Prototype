@@ -1091,6 +1091,20 @@ another day is known to nobody. The class totals get the same counts per problem
 **What a teacher sees:** the card a student shows still says "Finished alone: 3 (1 with the answer only)", and the tutor view
 says how the skill counts. Both are gone when the page closes.
 
+## Help that comes earlier (step D3, December 2026)
+
+When the same kind of slip came up on two problems in a row, its first time on the next problem opens the short warm-up at
+once.
+
+**What stays in memory, for the visit only:** the order in which the problems were checked, as the keys the page already
+used for them (a practice problem's id, or a hash of a typed one, never its text), and with each slip that came up the
+kinds it was named as. A reload clears both.
+
+**What is sent or stored:** nothing new. The warm-up's questions come from the page's own files, its answers are checked
+on the page, and the class totals hear nothing about it, as before.
+
+**What it shows the teacher:** the tutor view's row for the slip says that a warm-up opened, as it did at the third try.
+
 ## "Done today" and a later day (step C2, December 2026)
 
 A skill finished in one visit says "Done today. Check again another day." One more solve on the student's own on a later
@@ -1105,7 +1119,6 @@ same record as the counts the tree already keeps and are gone when the page clos
 carries it, on paper or as a photo.
 
 **What is stored or sent:** nothing. The class totals have no new field and hear nothing about it.
-
 
 ## Risks and what was done about them
 

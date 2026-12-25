@@ -2291,13 +2291,30 @@ this one describes the layout at more length, file by file. If they disagree, th
   sentence when it says more than the general "Line n doesn't follow from line m" (since the redesign's second pass the
   heading already names the line, so that one is not said again), and the coach box opens with the picture card and the hint ladder behind "I'd like a hint"; with `tries.name`
   at 2 the first check only marks; at `tries.warm` (3) a try that doesn't work opens
-  the warm-up (`state.warm`: three questions on that mistake type from `data/warmups.json`, easier to harder, none seen
+  the warm-up (`state.warm`: at most `warm.questions` (3) questions on that mistake type from `data/warmups.json`, easier to harder, none seen
   this visit, the engine checks each answer; a miss gets the mistake's question as a hint and one more try ("Check
   again" / "Show me how"); a second miss, a skip or "Show me how" shows the item's own answer under an "Answer" tag
   (`item.answer`, else the engine's `answerText`), then the student moves on, never a loop; then back to the student's
   work). A mistake's home skill gets a `stumble`
   (`src/progress.js`: "working on it", or "ready for a refresh" when done). The tutor view logs type, skill, tries and
   the warm-up (memory only). Tested by `test/locate.js`, `test/warmups.js` and `test/e2e.js`.
+  Step D3 (help that comes earlier): the same named slip on the last `tries.repeatWarm` (2; 0 turns it off) problems
+  checked, one after the other, opens its warm-up at the first slip of that kind on the next problem (`lookCheck`,
+  `warmRepeatDue`; the rule is `src/steps.js` `slipRepeats({ type, times, key, checked, cameUp })`, read from the "came
+  up" rows, `cameUpLog`, whose `types` keep every kind that came up on a spot, and `tree.checked`, the keys of the
+  problems the student checked in order, `checkedNote`; memory only). A problem between them without that slip starts
+  the count again. Never for `other` (a bare guess, a slip the engine can't name), never on the core page
+  (`featureOn('warmup')`), never twice on a spot (`L.warmed`), never on the last question of "Today's session"; it asks
+  only questions not asked yet this visit (`fresh`), and its first words say why (`warm-intro-repeat`). Every warm-up's
+  questions come from `src/steps.js` `warmSet()` (called by `warmItems`): the type's own set, or for a catch-all slip
+  (`WARM_OWN`) the bank's problems of the open problem's main skill when they give at least as many; the easiest first
+  and NONE above the open problem's level (`problemLevel`: its `level`, else by the length of its solution, so the 64
+  hand-written problems need none in the bank), so an easy problem has one question. A problem with no level (typed, or
+  from "Like terms practice") gets the level 1 questions, and a harder one only with no more signs than it has
+  (`signCount`). `[]` when nothing is easy enough or the answer guard refuses it: then no warm-up opens (`warmStart`
+  gives false) and the hint ladder is there as always; `msWarmOffered` offers no button either. The number of questions
+  is said in words (`warm-n-1` to `warm-n-3`). `test/warmups.js` checks every mistake type on every bank problem;
+  `E2E_ONLY=repeat-warm` the page.
 - `src/steps.js`, `src/steps-config.js` – "What's next?" (small steps, part 1, section 2): `plan(P, fromText, {word, lines})`
   names the next move from the last correct line by its shape (never the next line), `menu()` the 3–4 moves to pick
   from, `visual()` the picture kind for the move, `example()` a worked example of the move with other numbers (built
@@ -2635,7 +2652,7 @@ npm run check        # build + every Node test file + every browser check, in pa
                      # (first: npx playwright install --with-deps chromium)
 npm run test:e2e                               # build + browser tests only (about 15 minutes)
 E2E_ONLY=find node test/e2e.js                 # one browser section alone, after a build. The names: aria, both, clean,
-                     # asking, cardcode, comeback, counting (step C1: what counts toward done), es-lines, classes, explorer, find, frame, frame-press, pick-else, lost, gloss, handoff, inview, natural, own, pacing, phone, q2, quick, regents, review, school, links, links-plus, dead-ends, access, print, print-more, reteach, brief, regents-day, save-line, learn, small, selfhost, guess, keep, regents-link, measure, session, shipped, size, speak, teacher-app, teacher-look, trail, used, win,
+                     # asking, cardcode, comeback, counting (step C1: what counts toward done), es-lines, classes, explorer, find, frame, frame-press, pick-else, lost, gloss, handoff, inview, natural, own, pacing, phone, q2, quick, regents, repeat-warm, review, school, links, links-plus, dead-ends, access, print, print-more, reteach, brief, regents-day, save-line, learn, small, selfhost, guess, keep, regents-link, measure, session, shipped, size, speak, teacher-app, teacher-look, trail, used, win,
                      # usedcredit, tree-trail, tree-review, fixes and fixes-…, look-…, feel-1-1 to feel-1-5, feel-2-1 to feel-2-5, feel-3-1
                      # to feel-3-4, feel-4-1 to feel-4-15, dec-1, dec-3, dec-6, dec-7, dec-9 (the E2E_ONLY === lines near the end of
                      # test/e2e.js are the list)

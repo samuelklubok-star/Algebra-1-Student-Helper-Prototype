@@ -17,6 +17,17 @@ const { spawn } = require('child_process');
 const ROOT = path.join(__dirname, '..'), PART = path.join('test', 'e2e-part.js');
 const LIMIT = 45 * 60000;   // a part that hangs is stopped; none takes a third of this
 
+// The day must not change while a part runs. A save code "made today" is yesterday's one minute after midnight, and then a
+// Quick review is due that the check did not expect (found on December 25, 2026, at 00:00 UTC). So a part that starts with
+// less than LIMIT left of the day runs in a time zone where it is about noon: the same clock, another "today". The app and
+// its checks use the device's own day everywhere, so nothing else changes. null: the day is long enough, nothing is set.
+function zoneFor(now, offsetMinutes) {
+  const DAY = 24 * 60 * 60000, local = now - offsetMinutes * 60000, left = DAY - ((local % DAY) + DAY) % DAY;
+  if (left > LIMIT) return null;
+  const west = new Date(now).getUTCHours() - 12;   // "Etc/GMT+11" is 11 hours behind UTC
+  return west === 0 ? 'Etc/GMT' : 'Etc/GMT' + (west > 0 ? '+' : '-') + Math.abs(west);
+}
+
 // The longest ones start first, so the run does not end waiting for one of them. A name that is not here takes its turn.
 const LONG = ['main', 'test/core.js', 'trailChecks', 'usedChecks', 'selfhostChecks', 'sessionChecks', 'test/examples.js', 'fixes2026Look', 'fixes2026Words',
   'treeReviewChecks', 'test/steps.js', 'lookSizesChecks', 'quickChecks', 'test/glossary.js'];
@@ -37,6 +48,7 @@ function workersOf() {
 function run(u, out, tag) {
   return new Promise((done) => {
     const t0 = Date.now(), text = [], env = Object.assign({}, process.env); delete env.E2E_ONLY;
+    const zone = zoneFor(t0, new Date(t0).getTimezoneOffset()); if (zone) env.TZ = zone;
     const child = spawn(process.execPath, u.args, { cwd: ROOT, env, stdio: ['ignore', 'pipe', 'pipe'] });
     const stop = setTimeout(() => child.kill('SIGKILL'), LIMIT);
     child.stdout.on('data', (d) => text.push(d)); child.stderr.on('data', (d) => text.push(d));
@@ -81,5 +93,5 @@ async function main(argv) {
   return bad.length || rows.length !== list.length ? 1 : 0;
 }
 
-module.exports = { units, workersOf, run };
+module.exports = { units, workersOf, run, zoneFor };
 if (require.main === module) main(process.argv).then((code) => { process.exitCode = code; }, (e) => { console.error(e); process.exitCode = 1; });

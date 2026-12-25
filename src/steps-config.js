@@ -14,7 +14,9 @@
     // Section 1: a try is an edit followed by a Check. At `name` tries the slip is named and the coach box opens (the
     // owner asked for the kind of slip to be clear right away, so 1: the first check marks the line and names it; 2 was
     // the part-1 design, where the first check only marked the line); at `warm` tries the warm-up opens, once per spot.
-    tries: { name: 1, warm: 3 },
+    // `repeatWarm` (step D3): when the same named slip came up on this many problems in a row, its first time on the next
+    // problem opens the warm-up at once; 0 turns that off (then only the `warm`th try on one line opens it, as before).
+    tries: { name: 1, warm: 3, repeatWarm: 2 },
     // The first hint on its own (build step 10): with autoFirst true, a Check that opens the coach box on a new slip also
     // shows hint 1 at once, as if the student had pressed "I'd like a hint" (it counts as help the student did not ask
     // for). Off (false), the default: hint 1 waits behind "I'd like a hint", as it always has. Never in the practice path
@@ -26,7 +28,8 @@
     // normalized, skips that search and is marked as the side that changed or the whole line. No practice line comes
     // near these (the longest today has 8 terms and 126 characters).
     locate: { maxTerms: 40, maxChars: 400 },
-    // the warm-up: this many questions, easier to harder, none seen already this visit
+    // the warm-up: at most this many questions, easier to harder, none seen already this visit, none harder than the
+    // problem on the sheet (step D3: so fewer on an easy problem; src/steps.js warmSet)
     warm: { questions: 3 },
     // Section 2, "What's next?": each press gives one more level of help (1 highlight the part, 2 pick the move from a
     // menu of `menuSize` moves, 3 the picture for the move, 4 a worked example with other numbers), never the next line.

@@ -403,6 +403,9 @@ async function warmThrough(page) {
   }
   return shown;
 }
+// step D3: a walk that makes the same slip on problem after problem in one visit now meets the warm-up at the third
+// problem's first Check (E2E_ONLY=repeat-warm checks that); the student goes through it, and the hint waits as before
+async function pastEarlyWarm(page) { if (await page.$('#warm-input')) await warmThrough(page); }
 
 // A page from a running server/index.js (math.js and fonts served locally, as in newPage).
 async function serverPage(browser, url, opts) {
@@ -682,6 +685,22 @@ async function startChecks(browser) {
     return { page, ctx, errors, asked, go };
   }
   const shown = (page, q) => page.waitForSelector(q, { state: 'visible' }).then(() => true, () => false);
+
+  // --- (step Q8) the page cut off right before its start script, as a busy device can paint it: "Loading…" and no title yet.
+  //     Cut off right after it: the title is there, in the page's language
+  {
+    const at = page_html.indexOf('<script>', page_html.indexOf('class="masthead"')), end = page_html.indexOf('</script>', at) + 9, seen = [];
+    for (const q of ['', '?lang=es']) for (const cut of [at, end]) {
+      const { page, ctx, errors } = await open({ html: page_html.slice(0, cut), query: q, viewport: { width: 390, height: 844 } });
+      await page.waitForFunction(() => window.__frames.length > 3 && document.readyState === 'complete');
+      seen.push(await page.evaluate(() => { const h = document.querySelector('.masthead h1'); return { h1: !!h, title: !!h && getComputedStyle(h).visibility === 'visible' && h.getClientRects().length > 0, text: h ? h.textContent.replace(/\s+/g, ' ').trim() : '', line: document.getElementById('boot-line').getClientRects().length > 0, booting: /is-booting/.test(document.documentElement.className) }; }));
+      if (errors.length) seen[seen.length - 1].errors = errors.join(' | ');
+      await ctx.close();
+    }
+    const word = (lg) => ['title-a', 'title-b', 'title-c'].map((k) => STR[lg][k]).join(' ').replace(/\s+/g, ' ').trim();
+    ok('start: before the start script runs "Loading…" shows and the title waits; right after it the title is there, in the page\'s language (English and Spanish)', seen.every((v) => v.h1 && v.line && v.booting && !v.errors) &&
+      !seen[0].title && seen[1].title && seen[1].text.replace(/\s/g, '') === word('en').replace(/\s/g, '') && !seen[2].title && seen[3].title && seen[3].text.replace(/\s/g, '') === word('es').replace(/\s/g, ''), JSON.stringify(seen));
+  }
 
   // --- frame by frame, and what the engine reads
   for (const v of [{ name: 'English, 1366 px', viewport: { width: 1366, height: 768 } }, { name: 'Spanish, 390 px, dark', query: '?lang=es', viewport: { width: 390, height: 844 }, dark: true }]) {
@@ -3411,6 +3430,22 @@ async function findChecks(browser) {
     const codeFor = (done) => { const day = new Date().toLocaleDateString('en-CA'); return SCODE.encode({ day, done, fresh: Object.fromEntries(done.map((id) => [id, day])), xp: 0, streak: 1, freezes: 0, abilities: [], solved: 5, quests: 0 }); };
     const load = async (page, done) => { await page.click('#view-tab-tree'); await page.fill('#save-input', codeFor(done)); await page.press('#save-input', 'Enter'); await page.waitForSelector('#save-note'); };
     const status = async (page, id) => { await treeShow(page, id); return page.$eval('.tree-node[data-id="' + id + '"]', (b) => b.dataset.status); };
+    // (step Q8's full check: one round in five of this skill has five lines, and on the small phone its last line was under the
+    // window's edge, because the page stood at the title. Every round of the skill is opened here, not one by chance.)
+    {
+      const seen = {};
+      for (let k = 0; k < 12; k++) {
+        const { page, ctx, errors } = await newPage(browser, { query: '?lang=es&find=nope,' + SKILL, viewport: { width: 320, height: 568 }, openCheckup: true, openOnly: true, mode: 'quick', init: '(() => { let n = 0; Math.random = () => { n += 1; return (' + ((k + .5) / 12) + ' + n * .0001) % 1; }; })()' });
+        await page.waitForSelector('#find-lines');
+        const v = await view(page), it = itemOf(v.item);
+        const at = await page.evaluate(() => { const r = (id) => document.getElementById(id).getBoundingClientRect(); return { top: Math.round(r('find-step').top), bottom: Math.round(r('find-lines').bottom), vh: innerHeight, lines: document.querySelectorAll('#find-lines > li').length }; });
+        if (errors.length) at.errors = errors.join(' | ');
+        if (it) seen[v.item] = at;
+        await ctx.close();
+      }
+      const all = Object.keys(seen);
+      ok('find link (320): every round of the skill opens with its question and all its lines in the window (one of them has five lines)', all.length >= 4 && all.some((id) => seen[id].lines === 5) && all.every((id) => !seen[id].errors && seen[id].top >= 0 && seen[id].bottom <= seen[id].vh), JSON.stringify(seen));
+    }
     // the link: it opens on a round of a skill that is locked for this student, on a phone with its lines in the window
     for (const o of [{ q: '?find=' + SKILL, vp: { width: 390, height: 844 } }, { q: '?lang=es&find=nope,' + SKILL, vp: { width: 320, height: 568 } }]) {
       const { page, ctx, errors } = await newPage(browser, { query: o.q, viewport: o.vp, openCheckup: true, openOnly: true, mode: 'quick' });
@@ -9249,6 +9284,7 @@ async function fixes2026Slips(browser) {
       for (let i = 0; i < lines.length; i++) { if (i) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); }
       await page.click('#btn-check');
       await page.waitForSelector('#lines .row .look-mark');
+      await pastEarlyWarm(page);   // (changed in step D3: the third and fourth problems in a row with this slip open its warm-up first)
       return page.evaluate(() => ({ rows: Array.from(document.querySelectorAll('#lines .row')).map((row) => ({ mark: (row.querySelector('.look-mark') || {}).textContent || null, sr: (row.querySelector('.mark .sr-only') || {}).textContent || null })), feedback: (document.getElementById('feedback-body') || {}).textContent || '' }));
     };
     const CASES = [
@@ -9758,6 +9794,7 @@ async function fixes2026Hints(browser) {
       for (let i = 0; i < lines.length; i++) { if (i > 0 && !(await page.$('#line-' + i))) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); }
       await page.evaluate((m) => { window.__hint2 = m; }, nudge);
       await page.click('#btn-check');
+      await pastEarlyWarm(page);   // (changed in step D3: "2x = 14" is the third problem in a row with this slip)
       await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]');
       await page.waitForSelector('[data-fk="hint-1"] .hint-src');
       await page.click('[data-fk="still-stuck"]');
@@ -12929,13 +12966,18 @@ async function fixes2026Students(browser) {
         qs.push(await text(page, '.warm-problem'));
         await page.click('[data-fk="warm-skip"]');
         qs[i] += ' => ' + (await text(page, '.warm-shown'));
-        await page.click(i < 2 ? '[data-fk="warm-next"]' : '[data-fk="warm-back"]');
+        if (!(await page.$('[data-fk="warm-next"]'))) break;   // (step D3: an easy problem has fewer than three questions)
+        await page.click('[data-fk="warm-next"]');
       }
+      await page.click('[data-fk="warm-back"]');
       return qs;
     };
     const a = await warmQs('pool-found-gcf-2', ['1/6']);
-    ok('fix 2-7: an arithmetic slip on Simplify 3/6 warms up on simplifying fractions (three other problems of that skill, each with its answer), not 17 − 9',
-      a.length === 3 && a.every((q) => /Simplify \d+\/\d+ => Answer\s*\d+\/\d+$/.test(q) && !q.includes('3/6')) && !a.join().includes('17'), JSON.stringify(a));
+    // (changed in step D3: "Simplify 3/6" is a level 1 problem, so only the level 1 problems of its skill are asked, never
+    // the harder two that made it three questions before)
+    const easy = PD.problems.filter((x) => x.text && !x.story && x.skills[0] === byId['pool-found-gcf-2'].skills[0] && x.id !== 'pool-found-gcf-2' && x.level === 1).map((x) => x.text);
+    ok('fix 2-7: an arithmetic slip on Simplify 3/6 warms up on simplifying fractions (the other easy problems of that skill, each with its answer), not 17 − 9',
+      a.length >= 1 && a.length === Math.min(3, easy.length) && a.every((q) => easy.includes(q.split(' => ')[0].trim())) && a.every((q) => /Simplify \d+\/\d+ => Answer\s*\d+\/\d+$/.test(q) && !q.includes('3/6')) && !a.join().includes('17'), JSON.stringify(a));
     // review S-1: a warm-up problem whose answer was shown counts as solved with help when it is opened and solved later
     {
       const q0 = a[0].split(' => ')[0].replace(/\s+/g, ' ').trim();
@@ -14983,11 +15025,11 @@ async function feel13Checks(browser) {
     await page.click('#btn-check');
     for (let k = 0; k < 3 && !(await page.$('#warm-input')); k++) { await tryAgain(page); await page.waitForSelector('#feedback-body .verdict, #warm-input'); }
     await page.waitForSelector('#warm-input');
-    const shown = await warmThrough(page);
+    const shown = await warmThrough(page);   // (changed in step D3: one question, not three: lin-8 has level 2, and the guard refuses the level 1 question)
     await fillLines(page, sol('lin-8'));
     await page.click('#btn-check');
     const c = await cele(page);
-    ok('feel-1-3: after the warm-up showed its answers, a solve with no hint says "with a look at an example" (the warm-up is not help: the "solved on your own" XP line)', shown.length === 3 && !!c && c.kind === 'example' && c.words === STR.en['cele-example'] && (await text(page, '#feedback-body')).includes(xpAlone('en')), JSON.stringify({ c, shown }));
+    ok('feel-1-3: after the warm-up showed its answers, a solve with no hint says "with a look at an example" (the warm-up is not help: the "solved on your own" XP line)', shown.length === 1 && !!c && c.kind === 'example' && c.words === STR.en['cele-example'] && (await text(page, '#feedback-body')).includes(xpAlone('en')), JSON.stringify({ c, shown }));
     ok('feel-1-3 (warm-up): nothing stored, nothing sent, no page errors', await stored(page) && sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
     await ctx.close();
   }
@@ -19980,7 +20022,7 @@ async function dec3Checks(browser) {
     await ctx.close();
   }
 
-  // ---- C. the warm-up (three questions on other problems, its answers shown) stays not help
+  // ---- C. the warm-up (questions on other problems, its answers shown) stays not help
   {
     const { page, ctx, errors } = await newPage(browser, {});
     outside(page);
@@ -19989,10 +20031,10 @@ async function dec3Checks(browser) {
     await page.click('#btn-check');
     for (let k = 0; k < 3 && !(await page.$('#warm-input')); k++) { await tryAgain(page); await page.waitForSelector('#feedback-body .verdict, #warm-input'); }
     await page.waitForSelector('#warm-input');
-    const shown = await warmThrough(page);
+    const shown = await warmThrough(page);   // (changed in step D3: one question, not three: lin-8 has level 2, and the guard refuses the level 1 question)
     await solveBy(page, 'lin-8');
     const c = await cele(page), body = await text(page, '#feedback-body');
-    ok('dec-3: after the warm-up, the solve is still on her own ("' + STR.en['cele-example'] + '", +' + XP.solvedAlone + ' XP)', shown.length === 3 && !!c && c.kind === 'example' && body.includes(xp('en', 'game-xp-alone', XP.solvedAlone)), JSON.stringify({ c, shown }));
+    ok('dec-3: after the warm-up, the solve is still on her own ("' + STR.en['cele-example'] + '", +' + XP.solvedAlone + ' XP)', shown.length === 1 && !!c && c.kind === 'example' && body.includes(xp('en', 'game-xp-alone', XP.solvedAlone)), JSON.stringify({ c, shown }));
     const t = await card(page);
     ok('dec-3: the teacher card after the warm-up says "Finished alone: 1. With help: 0."', t.includes('Finished alone: 1. With help: 0.'), t.slice(0, 300));
     ok('dec-3 (warm-up): nothing stored, nothing sent, no page errors', await stored(page) && sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
@@ -25374,6 +25416,7 @@ let browser;
   // E2E_ONLY=frame-press runs what a student sees right after each press in those modes alone (step R8's review)
   if (process.env.E2E_ONLY === 'frame-press') { await frameFixChecks(browser); await finish(); return; }
   // E2E_ONLY=pick-else runs the picker folded to one line while a way to practice is on, and a Regents question's row and sheet (step Q12)
+  if (process.env.E2E_ONLY === 'repeat-warm') { await repeatWarmChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'pick-else') { await pickElseChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'short-names') { await shortNamesChecks(browser); await finish(); return; }
 
@@ -27834,9 +27877,10 @@ let browser;
     await customProblem(page, 'Solve 2(x + 3) = 14');
     // the phone keyboard: the first keys, "More keys", insertion by keyboard, no sideways scrolling at 400 px
     // (second pass of the redesign: the keys wait behind "Math keys" at every width; the student opens them first)
+    // (step Q8, on purpose: "+" and "=" are in the first set too, so it is 11 with "More keys"; it was 9)
     await openMathKeys(page);
     let v = await nx();
-    ok('s2, keys: at 400 px the keyboard shows x, x², the signs, parentheses, the fraction bar, ≤ and ≥, and "More keys"; the page fits', v.keys.join(' ') === 'x x² ( ) − / ≤ ≥ More keys' && v.scrollW <= 400, JSON.stringify(v.keys) + ' ' + v.scrollW);
+    ok('s2, keys: at 400 px the keyboard shows x, x², the signs, parentheses, the fraction bar, ≤ and ≥, and "More keys"; the page fits', v.keys.join(' ') === 'x x² ( ) − + / = ≤ ≥ More keys' && v.scrollW <= 400, JSON.stringify(v.keys) + ' ' + v.scrollW);
     await page.focus('#line-0');
     await page.keyboard.type('2');
     await page.focus('button[aria-label="Insert x²"]');
@@ -27847,7 +27891,7 @@ let browser;
     v = await nx();
     ok('s2, keys: "More keys" opens the rest and says so (aria-expanded), focus stays on it', v.keys.length > 12 && v.keys[v.keys.length - 1] === 'Fewer keys' && v.focus === 'keys-more' && await page.$eval('#keys-more', (b) => b.getAttribute('aria-expanded') === 'true'), JSON.stringify(v.keys));
     await page.keyboard.press('Enter');
-    ok('s2, keys: "Fewer keys" closes them again', (await nx()).keys.length === 9);
+    ok('s2, keys: "Fewer keys" closes them again', (await nx()).keys.length === 11);
     await page.fill('#line-0', '');
     // "What's next?" from the problem: four levels by keyboard, nothing shows the next line
     await page.focus('#btn-next');
@@ -31725,6 +31769,7 @@ let browser;
   await trailChecks(browser);   // "Trail", step R6: the check-up's trail and cards, the session's bar and its one column
   await frameChecks(browser);   // "Trail", step R8: the one frame of the other ways to practice and the asking steps
   await frameFixChecks(browser);   // step R8's review: what a student sees right after each press in them
+  await repeatWarmChecks(browser);   // step D3: the same named slip on two problems in a row opens its warm-up at once on the next
   await pickElseChecks(browser);   // step Q12: "Pick something else", and a Regents question's row and formula sheet
   await feel49Checks(browser);   // feel review 4.9 (the tree tab's folds): ran only by name until step R5
   await feel415Checks(browser);   // feel review 4.15 (Spanish check-up words): ran only by name until step R5
@@ -34352,6 +34397,214 @@ async function frameFixChecks(browser) {
 }
 
 // ------------------------------------------------------------------------------------------------------------------
+// Step D3 (help that comes earlier): the same named slip on tries.repeatWarm problems in a row opens its warm-up at the
+// first slip of that kind on the next problem, with questions no harder than that problem and one kind sentence that says
+// why; a bare guess, a problem between with no slip, the core page and the last question of "Today's session" don't.
+// The app as a student gets it (no opt-outs of the older checks); the problems come from a teacher's link, so their order
+// is known. E2E_ONLY=repeat-warm runs these alone.
+async function repeatWarmChecks(browser) {
+  const { STR, ENG, byId, SHIPPED, settle, ready, tap, seen } = frameKit();
+  const W = require('../data/warmups.json'), PG = require('../src/progress.js'), DATA = require('../src/problems.js'), LV = PG.problemLevel;
+  const LAPTOP = { width: 1366, height: 768 }, PHONE = { width: 390, height: 844 }, SMALL = { width: 320, height: 568 };
+  const part = async (name, fn) => { if (process.env.E2E_PART && name.indexOf(process.env.E2E_PART) < 0) return; const open = []; try { await fn(open); } catch (e) { ok('repeat-warm, ' + name + ': the walk runs to its end', false, String(e && e.message || e).split('\n')[0]); } for (const c of open) await c.close(); };
+  const start = async (open, ids, o) => {
+    const { page, ctx, errors } = await newPage(browser, Object.assign({}, SHIPPED, { viewport: o.vp, touch: o.vp.width < 900, dark: !!o.dark, query: '?set=' + ids.join(',') + (o.lang === 'es' ? '&lang=es' : '') }, o.init ? { init: o.init } : {}));
+    open.push(ctx);
+    const sent = []; page.on('request', (r) => { if (r.method() === 'POST') sent.push(r.url()); });
+    await page.waitForSelector('#line-0', { state: 'visible' });
+    return { page, errors, sent, S: STR[o.lang === 'es' ? 'es' : 'en'], N: 'repeat-warm (' + (o.lang || 'en') + ', ' + o.vp.width + 'x' + o.vp.height + (o.dark ? ', dark' : '') + '): ' };
+  };
+  const clean = (page) => page.evaluate(() => Object.keys(localStorage).length === 0 && sessionStorage.length === 0 && document.cookie === '');
+  const write = async (page, lines) => {
+    for (let i = 0; i < lines.length; i++) { if (!(await page.$('#line-' + i))) await page.press('#line-' + (i - 1), 'Enter'); await page.waitForSelector('#line-' + i); await page.fill('#line-' + i, lines[i]); }
+    while (await page.$('#line-' + lines.length)) await page.evaluate((i) => document.querySelector('#row-' + i + ' .row-del').click(), lines.length);
+  };
+  const check = async (page, lines) => { await write(page, lines); await tap(page, '#btn-check'); await settle(page); await settle(page); };
+  // the sheet and the warm-up as they stand
+  const at = (page) => page.evaluate(() => {
+    const vis = (e) => !!e && e.getClientRects().length > 0 && e.checkVisibility(), $ = (q) => document.querySelector(q), w = $('.warm'), row = $('.row.is-wrong'), R = (e) => { const r = e.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom)]; }, a = document.activeElement;
+    const inp = $('#warm-input'), q = $('.warm-problem'), go = $('[data-fk="warm-check"]');
+    return { warm: vis(w), text: vis(w) ? w.textContent : '', why: vis(w) ? w.querySelector('.verdict').textContent : '', of: vis(w) && w.querySelector('.warm-q > .hint-tag') ? w.querySelector('.warm-q > .hint-tag').textContent : '', q: vis(q) ? q.textContent.replace(/\s+/g, ' ').trim() : null,
+      hint: vis($('[data-fk="pm-hint"], [data-fk="look-hint"]')), focus: a ? a.id || a.getAttribute('data-fk') || a.className : '', flagged: row ? Number(row.id.slice(4)) : -1, lines: Array.from(document.querySelectorAll('.line-input')).map((e) => e.value),
+      place: vis(w) && row ? (w.getBoundingClientRect().left >= row.getBoundingClientRect().right ? (R(w)[0] <= R(row)[1] + 20 && R(w)[1] >= R(row)[0] ? 'beside' : 'away') : R(w)[0] >= R(row)[1] - 1 && R(w)[0] <= R(row)[1] + 40 ? 'under' : 'away') : null, inView: vis(inp) && vis(q) ? R(q)[0] >= 0 && R(inp)[1] <= innerHeight && R(go)[1] <= innerHeight : null, side: document.documentElement.scrollWidth > innerWidth,
+      small: vis(w) ? Array.from(w.querySelectorAll('button:not(.gl-term), input')).filter((e) => vis(e) && e.getBoundingClientRect().height < 43.5).length : 0 };
+  });
+  const words = (S, k, o) => ENG.fillMessage(S[k], o);
+  // where a warm-up question comes from (its level), and its answer
+  const flat = (s) => String(s).replace(/\s+/g, '').replace(/-/g, '−');
+  const bank = Object.keys(W).reduce((l, k) => l.concat(Array.isArray(W[k]) ? W[k].map((it) => ({ text: it.text, textEs: it.textEs, level: it.level, answer: it.answer, type: k })) : []), []).concat(DATA.problems.filter((p) => p.text && !p.story).map((p) => ({ text: p.text, level: LV(p), answer: p.solution[p.solution.length - 1], type: 'bank' })));
+  const itemOf = (q, type, lang) => { const same = (it) => it.text && (flat(it.text) === flat(q) || (lang === 'es' && flat(it.text).replace(/^[A-Za-z]+/, '') === flat(q).replace(/^[A-Za-zÁ-ú]+/, ''))); return bank.find((it) => it.type === type && same(it)) || bank.find((it) => it.type === 'bank' && same(it)) || null; };
+  const answerOf = (it) => it.answer || ENG.check(it.check || it.text, []).problem.answerText;
+  // the slip of a problem: its planted sample up to the first line the engine flags, and what it is named
+  const slip = (id) => { const p = byId[id], r = ENG.check(p.text, p.sample); return { lines: p.sample.slice(0, r.firstWrong + 1), at: r.firstWrong, type: DATA.pickMistake(r) }; };
+  const next = async (page) => { await tap(page, '#next-win'); await page.waitForFunction(() => { const l = document.getElementById('line-0'); return l && !l.value; }); await settle(page); };
+  const solve = async (page, id) => { await check(page, byId[id].solution); };
+  // through the rest of a warm-up: each question read, then answered with its own answer
+  const walk = async (page, type, lang) => {
+    const qs = [];
+    for (let i = 0; i < 4 && (await at(page)).q; i++) {
+      const v = await at(page), it = itemOf(v.q, type, lang);
+      qs.push({ q: v.q, level: it ? it.level : null, of: v.of });
+      if (!it) await tap(page, '[data-fk="warm-skip"]');
+      else { await page.fill('#warm-input', answerOf(it)); await page.press('#warm-input', 'Enter'); }
+      await settle(page);
+      qs[i].said = await page.evaluate(() => { const m = document.querySelector('[data-fk="warm-msg"]'); return m ? m.textContent : null; });
+      if (await seen(page, '[data-fk="warm-next"]')) { await tap(page, '[data-fk="warm-next"]'); await settle(page); } else break;
+    }
+    return qs;
+  };
+
+  const INT = 'pool-found-integer-add-sub-', BOTH = 'pool-lin-vars-both-sides-';
+  // ---- 1. a sign slip on two problems, then the third problem's first one opens the warm-up at once, no harder than it
+  for (const o of [{ vp: LAPTOP }, { vp: PHONE, lang: 'es' }, { vp: SMALL, dark: true }]) await part('three in a row (' + o.vp.width + ')', async (open) => {
+    const ids = [INT + 3, INT + 6, INT + 5, BOTH + 5], { page, errors, sent, S, N } = await start(open, ids, o);
+    ok(N + 'the slip of each problem is a sign slip', [0, 1, 2].every((i) => slip(ids[i]).type === 'sign-slip'), ids.slice(0, 3).map((id) => slip(id).type).join());
+    for (const i of [0, 1]) {
+      await check(page, slip(ids[i]).lines);
+      const v = await at(page);
+      ok(N + 'problem ' + (i + 1) + ': the first sign slip keeps the coach box and its hint, no warm-up', !v.warm && v.hint && v.flagged === 0, JSON.stringify(v));
+      await solve(page, ids[i]);
+      await next(page);
+    }
+    const p = byId[ids[2]], sl = slip(ids[2]);
+    await check(page, sl.lines);
+    const v = await at(page), many = v.of.match(/\d+/g) || [], n = Number(many[1]);
+    ok(N + 'problem 3: its first sign slip opens the warm-up at once, in the coach\'s place at the flagged line, its question, its box and its button in the window with the focus in the box', v.warm && v.flagged === sl.at && v.place === (o.vp === LAPTOP ? 'beside' : 'under') && v.inView && v.focus === 'warm-input' && !v.side && v.small === 0, JSON.stringify(v));
+    ok(N + '... and says why, with the number of questions there are', v.why === S['warm-t'] + words(S, 'warm-intro-repeat', { n: sl.at + 1, q: S['warm-n-' + n] }) && n >= 1 && n <= 3, v.why);
+    ok(N + '... with the student\'s line as typed, and no hint beside it (one help at a time)', JSON.stringify(v.lines.filter(Boolean)) === JSON.stringify(sl.lines) && !v.hint, JSON.stringify(v.lines));
+    const answer = p.solution[p.solution.length - 1];
+    ok(N + '... and never the problem\'s own answer', !new RegExp('(^|[^0-9])' + answer + '([^0-9]|$)').test(v.text), v.text);
+    // a try that doesn't work gets the hint first, by the engine; then every question with its answer
+    await page.fill('#warm-input', '99'); await page.press('#warm-input', 'Enter'); await settle(page);
+    ok(N + 'the engine checks the answer: 99 gets "' + S['warm-retry'] + '"', (await page.textContent('[data-fk="warm-msg"]')) === S['warm-retry']);
+    const qs = await walk(page, 'sign-slip', o.lang);
+    ok(N + 'the questions go from easier to harder, none above the problem\'s level (' + LV(p) + '), each right answer accepted', qs.length === n && qs.every((x, i) => x.level >= 1 && x.level <= LV(p) && (!i || x.level >= qs[i - 1].level) && x.said === S['warm-good']) && qs[0].level === 1, JSON.stringify(qs));
+    await tap(page, '[data-fk="warm-back"]'); await settle(page); await settle(page);
+    const b = await at(page);
+    ok(N + 'back to the problem: the coach box and the hint, the focus on the line, the work as it was', !b.warm && b.hint && b.focus === 'line-' + sl.at && JSON.stringify(b.lines.filter(Boolean)) === JSON.stringify(sl.lines), JSON.stringify(b));
+    const more = [];
+    for (const sp of [' ', '  ']) { await check(page, sl.lines.slice(0, -1).concat(sl.lines[sl.at] + sp)); more.push((await at(page)).warm); }
+    ok(N + 'the same line a second and a third time: the warm-up opens once per spot', more.join() === 'false,false', more.join());
+    await solve(page, ids[2]);
+    const fin = await page.textContent('#feedback-body');
+    ok(N + 'the warm-up never counts as help: the problem is solved on her own', fin.indexOf(words(S, 'game-xp-alone', { n: 10 })) >= 0, fin.slice(0, 300));
+    ok(N + 'nothing stored, nothing sent, no page errors', errors.length === 0 && sent.length === 0 && await clean(page), errors.concat(sent).join(' | '));
+    // another kind of slip on the next problem: the row of sign slips is no reason to open anything
+    await next(page);
+    await check(page, slip(ids[3]).lines);
+    ok(N + 'problem 4, another kind of slip (' + slip(ids[3]).type + '): no warm-up', !(await at(page)).warm && slip(ids[3]).type !== 'sign-slip');
+  });
+
+  // ---- 2. a kind of slip with a set of its own: an easy problem gets the easy question alone; and it needs two in a row
+  await part('in a row', async (open) => {
+    const T = 'move-term-sign', ids = [BOTH + 2, BOTH + 6, BOTH + 3, BOTH + 5, BOTH + 8, 'lin-2'], { page, errors, S, N } = await start(open, ids, { vp: LAPTOP });
+    ok(N + 'the slip of each problem is the same', ids.every((id) => slip(id).type === T), ids.map((id) => slip(id).type).join());
+    await check(page, slip(ids[0]).lines); await solve(page, ids[0]); await next(page);
+    await check(page, slip(ids[1]).lines); await solve(page, ids[1]); await next(page);
+    await check(page, slip(ids[2]).lines);
+    const v = await at(page);
+    ok(N + 'an easy problem (level ' + LV(byId[ids[2]]) + '): one question, the easy one, said as "' + S['warm-n-1'] + '"', v.warm && v.of === words(S, 'warm-q', { i: 1, n: 1 }) && v.why.indexOf(S['warm-n-1']) > 0 && (itemOf(v.q, T) || {}).level === 1 && LV(byId[ids[2]]) === 1, JSON.stringify(v));
+    const qs = await walk(page, T);
+    ok(N + '... and its answer is taken', qs.length === 1 && qs[0].said === S['warm-good'], JSON.stringify(qs));
+    await tap(page, '[data-fk="warm-back"]'); await solve(page, ids[2]); await next(page);
+    // a problem with no slip between: the count starts again
+    await solve(page, ids[3]); await next(page);
+    await check(page, slip(ids[4]).lines);
+    ok(N + 'a problem with no slip came between: the next slip keeps the coach box', !(await at(page)).warm && (await at(page)).hint);
+    await solve(page, ids[4]); await next(page);
+    await check(page, slip(ids[5]).lines);
+    ok(N + '... and so does the second one in a row', !(await at(page)).warm);
+    ok(N + 'in a row: no page errors', errors.length === 0, errors.join(' | '));
+  });
+
+  // ---- 3. a bare guess, or a slip the engine can't name, never opens it
+  await part('a guess', async (open) => {
+    const ids = [BOTH + 2, BOTH + 3, 'pool-lin-combine-first-2', 'pool-lin-combine-first-3'], { page, errors, N } = await start(open, ids, { vp: LAPTOP });
+    for (let i = 0; i < 4; i++) {
+      const g = i < 3 ? ['x = 50'] : slip(ids[3]).lines;   // the last: a line the engine flags and can't name
+      await check(page, g);
+      const v = await at(page);
+      ok(N + (i < 3 ? 'guess ' + (i + 1) + ' in a row: no warm-up' : 'a slip with no name after three guesses: no warm-up'), !v.warm && v.flagged === 0, JSON.stringify(v));
+      if (i < 3) { await solve(page, ids[i]); await next(page); }
+    }
+    ok(N + 'a slip with no name is "other"', slip(ids[3]).type === 'other');
+    ok(N + 'a guess: no page errors', errors.length === 0, errors.join(' | '));
+  });
+
+  // ---- 4. the switches: the core page has no warm-up; tries.repeatWarm at 0 keeps only the third try's
+  await part('the switches', async (open) => {
+    const ids = [INT + 3, INT + 6, INT + 5];
+    // (after newPage's own CORE_OFF: the last word is this one's)
+    const CORE = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckLookConfig"); Object.defineProperty(window, "StepCheckLookConfig", { configurable: true, get() { return prev.get(); }, set(v) { prev.set(v); if (v && v.core) v.core.on = true; } }); })();';
+    for (const [what, init] of [['the core page', CORE], ['tries.repeatWarm: 0', '(() => { let c; Object.defineProperty(window, "StepCheckStepsConfig", { configurable: true, get() { return c; }, set(v) { if (v && v.tries) v.tries.repeatWarm = 0; c = v; } }); })();']]) {
+      const { page, errors, N } = await start(open, ids, { vp: LAPTOP, init });
+      const core = init === CORE;
+      for (const i of [0, 1]) { await check(page, slip(ids[i]).lines); await solve(page, ids[i]); await page.click(core ? '#next-win, [data-fk="next-win"]' : '#next-win'); await page.waitForFunction(() => { const l = document.getElementById('line-0'); return l && !l.value; }); await settle(page); }
+      await check(page, slip(ids[2]).lines);
+      const v = await at(page);
+      ok(N + what + ': the third problem\'s first sign slip keeps the plain coach box', !v.warm && v.flagged === 0, JSON.stringify(v));
+      await tryAgain(page); await settle(page); await tryAgain(page); await settle(page);
+      const w = await at(page);
+      ok(N + what + ': ' + (core ? 'no warm-up at the third try either' : 'the third try on the line opens it, in its own words'), core ? !w.warm : w.warm && w.why.indexOf(STR.en['warm-t'] + STR.en['warm-n-2'].charAt(0).toUpperCase()) === 0, JSON.stringify(w));
+      ok(N + what + ': no page errors', errors.length === 0, errors.join(' | '));
+    }
+  });
+
+  // ---- 5. by keyboard only
+  await part('keyboard', async (open) => {
+    const ids = [INT + 3, INT + 6, INT + 5], { page, errors, N, S } = await start(open, ids, { vp: LAPTOP });
+    const tabTo = async (sel) => { for (let i = 0; i < 40; i++) { if (await page.evaluate((q) => document.activeElement.matches(q), sel)) return true; await page.keyboard.press('Tab'); } return false; };
+    const type = async (lines) => { await page.focus('#line-0'); await page.keyboard.press('Control+A'); await page.keyboard.type(lines[0]); for (const l of lines.slice(1)) { await page.keyboard.press('Enter'); await settle(page); await page.keyboard.type(l); } };
+    const go = async (sel) => { await ready(page); const there = await tabTo(sel); await page.keyboard.press('Enter'); await settle(page); await settle(page); return there; };
+    for (const i of [0, 1]) { await type(slip(ids[i]).lines); await go('#btn-check'); await type(byId[ids[i]].solution); await go('#btn-check'); await go('#next-win'); await page.waitForFunction(() => { const l = document.getElementById('line-0'); return l && !l.value; }); }
+    await type(['4 − 9']); await go('#btn-check');
+    const v = await at(page);
+    ok(N + 'keyboard: the warm-up is open with the focus in its box', v.warm && v.focus === 'warm-input', JSON.stringify(v));
+    const said = [];
+    for (let i = 0; i < 4 && (await at(page)).q; i++) {
+      const it = itemOf((await at(page)).q, 'sign-slip');
+      await page.keyboard.type(answerOf(it)); await page.keyboard.press('Enter'); await settle(page); await settle(page);
+      said.push(await page.textContent('[data-fk="warm-msg"]'));
+      if (await seen(page, '[data-fk="warm-next"]')) await go('[data-fk="warm-next"]'); else break;
+    }
+    const back = await go('[data-fk="warm-back"]');
+    ok(N + 'keyboard: every question answered, then back on the line', said.every((x) => x === S['warm-good']) && back && (await at(page)).focus === 'line-0', JSON.stringify([said, (await at(page)).focus]));
+    ok(N + 'keyboard: no page errors', errors.length === 0, errors.join(' | '));
+  });
+
+  // ---- 6. "Today's session" of a new student: the early warm-up in its practice, never on "One more on your own"
+  await part('session', async (open) => {
+    const { page, ctx, errors } = await newPage(browser, Object.assign({}, SHIPPED, { viewport: LAPTOP }));
+    open.push(ctx);
+    const N = 'repeat-warm (session): ', S = STR.en;
+    await page.waitForSelector('#qc-new');
+    for (let i = 0; i < 6 && !(await seen(page, '#qc-go')); i++) { await tap(page, '#qc-new'); await settle(page); }
+    await tap(page, '#qc-go'); await page.waitForSelector('#ss-learn-go', { state: 'visible' }); await tap(page, '#ss-learn-go');
+    const cur = async () => { const t = flat(await page.textContent('#problem-line')); return DATA.problems.find((p) => p.skills && p.skills[0] === 'found-integer-add-sub' && (p.story ? t.indexOf(flat(p.story).slice(0, 50)) >= 0 : t === flat(p.text) || t.indexOf(flat(p.text.replace(/^Simplify /, ''))) >= 0 && t.length <= flat(p.text).length)); };
+    const toSheet = async () => { for (let i = 0; i < 10 && !(await seen(page, '#line-0')); i++) { await ready(page); await page.evaluate(() => { const vis = (e) => e && e.getClientRects().length > 0 && e.checkVisibility(); const b = [document.getElementById('ask-words-skip'), document.getElementById('ask-pick-go')].concat(Array.from(document.querySelectorAll('[id^="ask-ch-"]')).filter((e) => e.getAttribute('aria-disabled') !== 'true')).find(vis); if (b) b.click(); }); await settle(page); } };
+    const seenWarm = [];
+    for (let k = 0; k < 4; k++) {
+      await settle(page); await toSheet();
+      const p = await cur(), r = ENG.check(p.target || p.text, p.sample, p.story ? { word: true } : undefined);
+      if (k >= 2) {   // slips on problems 3 and 4 only: two in a row, and the last question is the third
+        await check(page, p.sample.slice(0, r.firstWrong + 1));
+        seenWarm.push((await at(page)).warm);
+      }
+      await check(page, p.solution);
+      await tap(page, '#feedback-body .btn--primary, #next-win'); await settle(page);
+    }
+    await page.waitForFunction(() => { const b = document.getElementById('ss-bar'); return b && b.getClientRects().length > 0; });
+    await toSheet();
+    const last = await cur(), rl = ENG.check(last.target || last.text, last.sample, last.story ? { word: true } : undefined);
+    await check(page, last.sample.slice(0, rl.firstWrong + 1));
+    if (!(await seen(page, '.row.is-wrong'))) { const c = await page.$('#ss-sure button, #ss-sure input'); if (c) await c.click(); await tap(page, '#btn-check'); await settle(page); }
+    const v = await at(page), bar = await page.textContent('#ss-bar');
+    ok(N + 'the last question, after sign slips on the two problems before it: its first sign slip opens no warm-up', bar.indexOf(S['ss-step-exit'] || 'One more on your own') >= 0 && seenWarm.join() === 'false,false' && v.flagged === rl.firstWrong && !v.warm, JSON.stringify([seenWarm, bar, v]));
+    ok(N + 'no page errors', errors.length === 0, errors.join(' | '));
+  });
+}
+
+// ------------------------------------------------------------------------------------------------------------------
 // Step Q12: while a way to practice is on, the picker is one quiet line, "Pick something else", and the card is what the
 // student sees; and a Regents question's credit, its "Next question" and its formula sheet stand under the work, never in
 // the coach's card. The app as a student gets it (no opt-outs of the older checks). E2E_ONLY=pick-else runs these alone.
@@ -35537,6 +35790,7 @@ async function winChecks(browser) {
       await page.fill('#line-0', lines[0]);
       await page.click('#btn-check');
       await page.waitForSelector('#lines .row.is-wrong');
+      await pastEarlyWarm(page);   // (changed in step D3: the third and fourth problems in a row with a sign slip open its warm-up first)
       const h1 = await hint1(), zero = h1.includes(mid(L['kh-number-sign-q']));
       ok('win (' + lang + '), "' + prob + '" written as ' + lines[0] + ': hint 1 ' + (asks ? 'asks about the ' + lines[0] + ' and zero' : 'keeps the question about the signs, not "above or below zero"'),
         zero === asks && (asks ? h1.includes(lines[0]) : h1.includes(start(CAT))) && !/(wrote|escribiste) [−-](?!\d)/.test(h1), h1);
