@@ -49,6 +49,17 @@ ok(C.workersOf() >= 1, 'at least one at a time');
 const pkg = require('../package.json').scripts;
 ok(pkg.check === 'npm run build && node test/check.js', '`npm run check` builds, then runs test/check.js');
 
+// ---- the day never changes while a part runs
+{
+  const at = (h, m) => Date.UTC(2026, 11, 24, h, m), hourIn = (now, zone) => +new Date(now).toLocaleString('en-GB', { timeZone: zone, hour: '2-digit', hour12: false });
+  ok(C.zoneFor(at(12, 0), 0) === null && C.zoneFor(at(0, 0), 0) === null && C.zoneFor(at(23, 0), 0) === null, 'a part that ends long before midnight keeps the computer\'s own time zone');
+  ok(C.zoneFor(at(23, 20), 0) === 'Etc/GMT+11' && C.zoneFor(at(23, 59), 0) === 'Etc/GMT+11', 'shortly before midnight it runs where it is about noon: ' + C.zoneFor(at(23, 59), 0));
+  ok(C.zoneFor(at(4, 30), 300) === 'Etc/GMT-8' && C.zoneFor(at(9, 0), 300) === null, 'and so on a computer in New York (04:30 UTC is 23:30 there): ' + C.zoneFor(at(4, 30), 300));
+  let all = true;
+  for (let h = 0; h < 24; h++) { const now = at(h, 45), off = ((h + 1) % 24) * 60, z = C.zoneFor(now, off); if (z === null || hourIn(now, z) !== 12) all = false; }
+  ok(all, 'wherever its midnight is, the part gets a time zone that exists and where it is 12:45');
+}
+
 // ---- a failure is a failure
 (async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'check-')), file = (name, js) => { const f = path.join(dir, name); fs.writeFileSync(f, js); return f; };

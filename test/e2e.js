@@ -686,6 +686,22 @@ async function startChecks(browser) {
   }
   const shown = (page, q) => page.waitForSelector(q, { state: 'visible' }).then(() => true, () => false);
 
+  // --- (step Q8) the page cut off right before its start script, as a busy device can paint it: "Loading…" and no title yet.
+  //     Cut off right after it: the title is there, in the page's language
+  {
+    const at = page_html.indexOf('<script>', page_html.indexOf('class="masthead"')), end = page_html.indexOf('</script>', at) + 9, seen = [];
+    for (const q of ['', '?lang=es']) for (const cut of [at, end]) {
+      const { page, ctx, errors } = await open({ html: page_html.slice(0, cut), query: q, viewport: { width: 390, height: 844 } });
+      await page.waitForFunction(() => window.__frames.length > 3 && document.readyState === 'complete');
+      seen.push(await page.evaluate(() => { const h = document.querySelector('.masthead h1'); return { h1: !!h, title: !!h && getComputedStyle(h).visibility === 'visible' && h.getClientRects().length > 0, text: h ? h.textContent.replace(/\s+/g, ' ').trim() : '', line: document.getElementById('boot-line').getClientRects().length > 0, booting: /is-booting/.test(document.documentElement.className) }; }));
+      if (errors.length) seen[seen.length - 1].errors = errors.join(' | ');
+      await ctx.close();
+    }
+    const word = (lg) => ['title-a', 'title-b', 'title-c'].map((k) => STR[lg][k]).join(' ').replace(/\s+/g, ' ').trim();
+    ok('start: before the start script runs "Loading…" shows and the title waits; right after it the title is there, in the page\'s language (English and Spanish)', seen.every((v) => v.h1 && v.line && v.booting && !v.errors) &&
+      !seen[0].title && seen[1].title && seen[1].text.replace(/\s/g, '') === word('en').replace(/\s/g, '') && !seen[2].title && seen[3].title && seen[3].text.replace(/\s/g, '') === word('es').replace(/\s/g, ''), JSON.stringify(seen));
+  }
+
   // --- frame by frame, and what the engine reads
   for (const v of [{ name: 'English, 1366 px', viewport: { width: 1366, height: 768 } }, { name: 'Spanish, 390 px, dark', query: '?lang=es', viewport: { width: 390, height: 844 }, dark: true }]) {
     const { page, ctx, errors } = await open(Object.assign({ mathMs: 600 }, v));
