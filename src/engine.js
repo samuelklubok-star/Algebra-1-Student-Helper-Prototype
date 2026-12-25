@@ -6087,7 +6087,7 @@
     var tightOf = function (x) { return String(x).toLowerCase().replace(/\s+/g, '').replace(/\*/g, ''); };
     var given = tightOf(normalize(P.body || P.normalized || ''));
     var parts = [];   // { run } or { word }, in order
-    normalize(String(t)).split(/[;:?!,¿¡“”"]|\.(?!\d)/).forEach(function (chunk) {
+    normalize(String(t)).split(/[;:?!,¿¡“”"«»‹›]|\.(?!\d)/).forEach(function (chunk) {
       var run = [];
       parts.push({ word: '|' });
       chunk.split(/\s+/).forEach(function (tok) {
@@ -7464,7 +7464,7 @@
   // punctuation, as written
   function mlMathRuns(t, P) {
     var s = normalize(String(t)).replace(/[≤⩽]/g, '<=').replace(/[≥⩾]/g, '>='), out = [];
-    s.split(/[;:?!,¿¡“”"]|\.(?!\d)/).forEach(function (chunk) {
+    s.split(/[;:?!,¿¡“”"«»‹›]|\.(?!\d)/).forEach(function (chunk) {
       var run = [];
       var flush = function () { if (run.length) out.push(run.join(' ')); run = []; };
       chunk.split(/\s+/).forEach(function (tok) {
@@ -7950,7 +7950,7 @@
     // any other spelling worth the answer (0.5n − 6 for n/2 − 6, 2(3 + n), n·2 + 5): each math run between words and
     // punctuation, in the problem's letter (or any one letter when the words name none), compared by value
     var runs = [];
-    normalize(String(t)).split(/[;:?!,¿¡“”"]|\.(?!\d)/).forEach(function (chunk) {
+    normalize(String(t)).split(/[;:?!,¿¡“”"«»‹›]|\.(?!\d)/).forEach(function (chunk) {
       var run = [];
       chunk.split(/\s+/).forEach(function (tok) {
         var word = /^[a-záéíóúñ]+$/.test(tok) && (tok.length > 1 || (!P.anyLetter && tok !== P.variable));

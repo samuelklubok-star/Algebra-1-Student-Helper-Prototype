@@ -1,6 +1,6 @@
 # Math checker test report
 
-Engine version 0.13.0, run 2026-12-23.
+Engine version 0.13.0, run 2026-12-25.
 
 ```
 Step cases: 1924
@@ -9,7 +9,7 @@ Step cases: 1924
   Mistake type detected (where specified): 610/610 (100%)
   Cases fully passing: 1924/1924 (100%)
 Rounding switches (Step A1): 151 rounding cases as they were before the step with strictLast: false and exactFinishes: true (28 of them with another verdict as shipped), each switch alone, and no config: all pass
-Answer-leak guard: 615/615; picture facts (group, merged, picture) hold ids and written terms only: all pass
+Answer-leak guard: 623/623; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
 Windows and named points of a given graph's picture: 5/5
@@ -2571,6 +2571,14 @@ prime | yes | yes | pass |
 | DCL5 | So x = 2,000. | yes | yes | pass |
 | DCL6 | Is x = 2,5? | yes | yes | pass |
 | DCL7 | What can you do to both sides of 2x = 5? | no | no | pass |
+| QG1 | ¿Qué pasa si escribes «5(x + 4)» en la línea 1? | yes | yes | pass |
+| QG2 | ¿Qué pasa si escribes ‹5(x + 4)› en la línea 1? | yes | yes | pass |
+| QG3 | ¿Qué pasa si escribes «15 − x» en la línea 2? | yes | yes | pass |
+| QG4 | ¿Qué pasa si escribes «(24 − 2y)/6» en la línea 2? | yes | yes | pass |
+| QG5 | Mira la línea 1: «−8 + n·3» dice lo mismo. | yes | yes | pass |
+| QG6 | ¿Qué le hace el signo menos de «−(x − 7)» a cada término en la línea 1? | no | no | pass |
+| QG7 | ¿Qué harías primero para dejar «3x» solo en la línea 1? | no | no | pass |
+| QG8 | ¿Qué te dice «ocho menos que» sobre el orden en la línea 1? | no | no | pass |
 
 ## AI example verifier
 

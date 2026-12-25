@@ -2280,7 +2280,7 @@ this one describes the layout at more length, file by file. If they disagree, th
   ("pistas incluidas"), "Paste work from paper", "Check my work" in full, "Teacher notes" (this file's "tutor view", the
   code's `tutor`; this file's "hand-off card" is the card for the teacher, the code's `handoff`). In Spanish a skill is "la
   habilidad" ("Hecha", "Hecha hoy", "Compruébala otro día"), the teacher "tu maestra o maestro", you divide "entre", and quotes
-  are « ». The first region is "Ground work" / "Bases" to a student; a teacher's list adds the grades from `branchBands` in
+  are « » (the answer guard in `src/engine.js` cuts a text at « » ‹ › as at “ ”, so an answer inside them is seen). The first region is "Ground work" / "Bases" to a student; a teacher's list adds the grades from `branchBands` in
   `src/tree-config.js` through `scripts/region-names.js` (`regionName(unit, lang)`) (the Teacher app, the link maker, the audit page,
   `docs/teacher-links.md`). A solved one-word or meaning question says what is finished (`done-classify-why`,
   `done-interpret-words`), not what to do next. The checks are the "step Q14" block of `test/wording.js` (every text, the data files,
