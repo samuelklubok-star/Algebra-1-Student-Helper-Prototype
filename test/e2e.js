@@ -24844,8 +24844,12 @@ async function moreChecks(browser) {
     const off = prac.filter((x) => !ways1(x.v, 'ss-next-fb'));
     ok(N + ': after each of the session\'s ' + prac.length + ' solved problems "' + W['ss-next'] + '" is inside the window with nothing over it, has the focus, and is the one Next and the one filled button; the verdict is in the window too (' + prac.map((x) => x.how + ' ' + (x.v.next ? x.v.next.top + '-' + x.v.next.bottom : '-')).join(', ') + ' of ' + vp.height + ')',
       prac.length >= 4 && off.length === 0, JSON.stringify(off.map(brief)));
-    const loud = seen.filter((x) => !quiet(x.v));
-    ok(N + ': after each solve the sheet\'s tools and the check row are away, and naming, explaining and "What you just practiced" are not on screen: they are in one closed box', loud.length === 0, JSON.stringify(loud.map(brief)));
+    // (step C2, on purpose: "One more on your own" is now the solve that can finish the skill. When naming a step is all
+    // that is left, the box opens by itself there, once, with its line "One more thing to finish this skill."; nothing is
+    // outside the box, and after every other solve the box is closed as before)
+    const asksName = (x) => x.step === 'exit' && x.v.box.open && x.v.need === W['more-need'] && x.v.tools.length === 0 && x.v.loose.length === 0;
+    const loud = seen.filter((x) => !quiet(x.v) && !asksName(x));
+    ok(N + ': after each solve the sheet\'s tools and the check row are away, and naming, explaining and "What you just practiced" are not on screen: they are in one closed box, open only at the last question when naming a step is all that is left', loud.length === 0, JSON.stringify(loud.map((x) => brief(x).concat(x.v.need))));
     const long = prac.filter((x) => x.lines - x.given >= 2);
     ok(N + ': the box is "' + W['more-fold'] + '", its line at least 44 px tall, with the naming, the explaining and the card in it', long.length > 0 && long.every((x) => !x.v.box.hidden && x.v.box.words === W['more-fold'] && x.v.box.sum && x.v.box.sum.h >= 44 && x.v.box.has.join() === 'naming,explaining,card'), JSON.stringify(long.map((x) => [x.id, x.v.box])));
     const firstQ = prac.find((x) => x.given);
