@@ -297,7 +297,7 @@
     var at = list.indexOf(sent[0]), run = sent.length > 0 && at >= 0 && sent.every(function (id, k) { return list[at + k] === id; });
     // (the names the students' list shows, step Q16: scripts/teacher-data.js)
     var shown = (TD.pickNames && TD.pickNames[P.skill]) || [TD.skills[P.skill], TD.skills[P.skill]];
-    var en = 'Pick what to practice → ' + unit[1] + ' → ' + shown[0];
+    var en = 'Pick what to practice → ' + (unit[4] || unit[1]) + ' → ' + shown[0];
     var es = 'Elige qué practicar → ' + (unit[3] || unit[1]) + ' → ' + shown[1];
     if (ids.length || from > 1) {
       en += !run ? ' (use the link for these problems)' : sent.length === 1 ? ' → problem ' + (at + 1) : ' → problems ' + (at + 1) + ' to ' + (at + sent.length);
@@ -1127,7 +1127,7 @@
       cc.node.id = 'cc-panel';
       cc.node.classList.add('t-noprint');
       cc.node.appendChild(CCD.reader(document, { id: 'cc', level: 3, name: function (id) { return SKN[id] || id; }, label: function (id) { return mistakeName(id); },
-        intro: 'Type the short code a student shows you from under “Show your teacher” to see their card. It is read here, in your browser, and kept nowhere.' }));
+        intro: 'Type the short code a student shows you from under “Card for your teacher” to see their card. It is read here, in your browser, and kept nowhere.' }));
       cc.node.querySelector('#cc-read').addEventListener('click', ccDress);
       cc.node.querySelector('#cc-input').addEventListener('keydown', function (e) { if (e.key === 'Enter') ccDress(); });
     }
@@ -1209,11 +1209,11 @@
     how.appendChild(h('ol', { class: 't-facts' },
       h('li', { text: 'Make a new class and save its class code and teacher key. Next time, sign in with them on this page.' }),
       h('li', { text: 'Make a link: pick a skill and tick a few problems in “Make a link to one skill”, or use “' + LK_TITLE + '”. Copy the link for students.' }),
-      h('li', { text: 'Students open the link. They start on problem 1, write one step per line and press Check. A hint asks a question; it never gives the answer. At home they can use the student app without a class code.' }),
+      h('li', { text: 'Students open the link. It opens on its first problem. They write one step per line and press Check my work. A hint asks a question; it never gives the answer. At home they can use the student app without a class code.' }),
       h('li', { text: 'Your dashboard refreshes itself. Today shows each problem: finished, not finished yet, and the mistake that came up most. A raised hand is still how a student asks for you.' }),
       // (the card's own buttons: the core page's card has Print and Copy; the full page's has Print and a card code, read on this page)
-      h('li', { text: SP.cardcode ? 'At the end, each student opens “Show your teacher”: one card per device, with Print and a short card code you can type into “Read a card code” on this page. The app keeps nothing after the tab closes.' :
-        'At the end, each student opens “Show your teacher”: one card per device, with Print and Copy. The app keeps nothing after the tab closes.' }),
+      h('li', { text: SP.cardcode ? 'At the end, each student opens “Card for your teacher”: one card per device, with Print and a short card code you can type into “Read a card code” on this page. The app keeps nothing after the tab closes.' :
+        'At the end, each student opens “Card for your teacher”: one card per device, with Print and Copy. The app keeps nothing after the tab closes.' }),
       h('li', { text: 'The next day, “Last practice day” shows the class’s last day, and “Make a warm-up link” picks fresh problems of the skills that were hardest.' })));
     how.appendChild(h('p', { class: 'field-note', text: 'Share the student link only with your class, keep the teacher key and any private sign-in link to yourself, and delete the class at the end of a unit or year. The privacy review in the project’s docs says what is kept and where.' }));
     more.appendChild(how);

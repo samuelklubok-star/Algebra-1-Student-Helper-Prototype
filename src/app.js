@@ -4090,9 +4090,9 @@
   }
   // K12: how many sentences a hint text has (a period, question or exclamation mark followed by a space and a capital, a
   // digit or an opening sign)
-  function sentenceCount(text) { return String(text || '').split(/[.?!]\s+(?=[A-ZÁÉÍÓÚÑ¿¡“"(0-9])/).filter(function (x) { return /\S/.test(x); }).length; }
+  function sentenceCount(text) { return String(text || '').split(/[.?!]\s+(?=[A-ZÁÉÍÓÚÑ¿¡“«"(0-9])/).filter(function (x) { return /\S/.test(x); }).length; }
   function lastSentence(text) {
-    var t0 = String(text || ''), re = /[.?!]\s+(?=[A-ZÁÉÍÓÚÑ¿¡“"(0-9])/g, m, at = 0;
+    var t0 = String(text || ''), re = /[.?!]\s+(?=[A-ZÁÉÍÓÚÑ¿¡“«"(0-9])/g, m, at = 0;
     while ((m = re.exec(t0))) at = m.index + m[0].length;
     return t0.slice(at);
   }
@@ -5718,7 +5718,7 @@
         exploreFeedbackButton(body);
         break;
       case 'complete': {
-        var msg = r.problem.kind === 'classify' ? t('done-classify') : r.problem.kind === 'interpret' ? t('done-interpret') : r.problem.kind === 'system' ? (r.problem.sys.type === 'one' ? t('done-sys-one', { a: r.problem.variables[0], b: r.problem.variables[1] }) : t('done-sys-special')) :
+        var msg = r.problem.kind === 'classify' ? t(clWaits(r) || !(r.reasons && r.reasons.length) ? 'done-classify' : 'done-classify-why') : r.problem.kind === 'interpret' ? t(inWaits(r) ? 'done-interpret' : 'done-interpret-words') : r.problem.kind === 'system' ? (r.problem.sys.type === 'one' ? t('done-sys-one', { a: r.problem.variables[0], b: r.problem.variables[1] }) : t('done-sys-special')) :
           // function notation (Algebra 1 plan, Part 3, item 12): a value, a new rule or a graph phrase has its own words
           r.problem.kind === 'func' && r.problem.doneKey ? t(r.problem.doneKey) :
           r.problem.kind === 'graph' ? t('done-graph') :   // graphs (Part 4, item 15a; extension 6): typed on the sheet
@@ -8124,6 +8124,8 @@
   // K16: the help and progress records run on the skill map alone (no tree tab), so the teacher's card works in core
   function recReady() { return !!(MAP && MAP.length && PG && tree.cat); }
   function branchName(unit) { var k = 'branch-' + unit, w = t(k); return w === k ? unit : w; }
+  // the same with its grade band, for a teacher's list only (branchBands in src/tree-config.js, step Q14)
+  function branchNameT(unit) { var b = ((window.StepCheckTreeConfig || {}).branchBands || {})[unit]; return branchName(unit) + (b ? ' (' + (b[lang] || b.en) + ')' : ''); }
   // Each skill as the panel reads it: its plain name (the map marks the two enrichment skills "[enrichment]"; the tree
   // calls them bonus), its region, what it needs and what it opens
   var BONUS_TAG = /\s*\[enrichment\]\s*$/;
@@ -9845,7 +9847,7 @@
     // as its description), or "Take your time."
     var endNote = null, noteIds = null;
     if (!(open1 && s.kind === 'card')) {
-      var lineKey = qcLine(Gq), topic = lineKey === 'qc-end' && !Gq.region && s.branch ? paceName(s.branch) : null;
+      var lineKey = qcLine(Gq), topic = lineKey === 'qc-end' && !Gq.region && s.branch ? branchName(s.branch) : null;
       endNote = lineKey ? h('p', { class: 'qc-open__why qc-end-note', id: 'qc-end-note', 'data-line': lineKey, text: t(lineKey) }) : null;
       noteIds = endNote ? (topic ? 'qc-topic ' : '') + 'qc-end-note' : null;
       el.appendChild(h('div', { class: 'qc-open qc-open--on' },
@@ -10043,7 +10045,7 @@
     var sp0 = qcStartHere().filter(function (s0) { return s0.id === (ssGoal || first); })[0], isUp0 = !!sp0 && sp0.reason === 'above';
     var up0 = sp0 && !isUp0 && sp0.from && sp0.from !== sp0.id && tree.cat.byId[sp0.from] && !qcIsDone(sp0.from) ? sp0.from : null;
     var why = (ssGoal || first) ? h('p', { class: 'field-note qc-why', id: 'qc-why', 'data-from': up0 || (isUp0 ? sp0.from : null), 'data-why': up0 ? 'under' : isUp0 ? 'above' : sp0 ? 'answers' : 'path',
-      text: up0 ? t('qc-why-under', { region: paceName(unitOf(up0)) }) : t(isUp0 ? 'qc-why-above' : sp0 ? 'qc-why-answers' : 'qc-why-path') }) : null;
+      text: up0 ? t('qc-why-under', { region: branchName(unitOf(up0)) }) : t(isUp0 ? 'qc-why-above' : sp0 ? 'qc-why-answers' : 'qc-why-path') }) : null;
     // the gaps found under Ground work, at most two (step Q9), beside the starting point
     var gapIds = qcGapNamed().filter(function (id) { return id !== (ssGoal || first); });
     var also = gapIds.length ? h('p', { class: 'field-note qc-also', id: 'qc-also', 'data-skills': gapIds.join(' '),
@@ -10642,16 +10644,13 @@
     if (P.from !== 'unit' && P.from !== 'route') return list;
     return list.filter(function (x) { return P.ids.indexOf(typeof x === 'string' ? x : x && x.id) >= 0; });
   }
-  // the unit's name in these sentences: the region's name without its grade band ("Ground work", never "Ground work
-  // (grades 6–8)": the class is an Algebra 1 class)
-  function paceName(u) { return branchName(u).replace(/\s*\([^)]*\)\s*$/, ''); }
   // one line when the unit can't be the pick now: its skills need others first ('route': the skill named just above is
   // one of them), or nothing is left in it ('none')
   function paceWords() {
     var u = paceUnit();
     if (!u || !gameReady() || !GM.pace) return null;
     var from = gamePace().from;
-    return from === 'route' ? t('pace-route', { unit: paceName(u) }) : from === 'none' ? t('pace-none', { unit: paceName(u) }) : null;
+    return from === 'route' ? t('pace-route', { unit: branchName(u) }) : from === 'none' ? t('pace-none', { unit: branchName(u) }) : null;
   }
   function paceLine(id) { var w = paceWords(); return w ? h('p', { class: 'field-note unit-pace', id: id, text: w }) : null; }
   // "Your class is on {unit}." in the header of another region's climb (never a lock): not while the unit has nothing
@@ -10663,7 +10662,7 @@
     var P = gamePace();
     if (P.from !== 'unit' && P.from !== 'route') return null;
     if (Object.keys(P.under).some(function (x) { return unitOf(x) === u; })) return null;
-    return h('p', { class: 'field-note te-pace', id: 'pace-region', 'data-unit': u }, iconAs('map', 'te-pace__icon'), h('span', { text: t('pace-region', { unit: paceName(id) }) }));
+    return h('p', { class: 'field-note te-pace', id: 'pace-region', 'data-unit': u }, iconAs('map', 'te-pace__icon'), h('span', { text: t('pace-region', { unit: branchName(id) }) }));
   }
   // the tree tab's first view (treeMount): the unit's region when the student has a skill there to practice now and
   // "You are here" is in it; else the world map, as with no unit (a region of locked skills is no place to land)
@@ -11349,12 +11348,15 @@
   // page's (core off) is main's closed card with its card code (hoCard, ideas step 6), so a card read from its code on the
   // teacher page says what the student's says. Which one the page uses is the next step's decision.
   function teacherCard(opts) { return coreOn() ? hpCard(opts) : hoCard(opts); }
+  // the card's name, the same as its button's in English (ho-show, step Q14); the card itself is English, for the teacher
+  var HO_TITLE = T.en['ho-show'];
   function hoCard(opts) {
     var d = hoData();
     if (!d) return null;
     var full = !!(opts && opts.full), cid = (opts && opts.id) || 'ho-card', pre = opts && opts.id ? opts.id + '-' : '';
-    var card = h('section', { class: 'ho-card' + (full ? '' : ' ho-card--short'), lang: 'en', role: 'region', 'aria-label': 'For your teacher', id: opts && opts.id });
-    card.appendChild(h('h3', { class: 'ho-card__title', tabindex: '-1', text: 'For your teacher' }));
+    var card = h('section', { class: 'ho-card' + (full ? '' : ' ho-card--short'), lang: 'en', role: 'region', 'aria-label': HO_TITLE, id: opts && opts.id });
+    card.appendChild(h('h3', { class: 'ho-card__title', tabindex: '-1', text: HO_TITLE }));
+    if (!full && hpLangNote()) card.appendChild(h('p', { class: 'field-note hp-lang', lang: lang, text: hpLangNote() }));   // step Q14: on a Spanish page the card starts with one Spanish line
     // one row per skill touched this visit
     var rowsEl;
     if (d.rows.length) {
@@ -16808,7 +16810,7 @@
   // the tutor's buttons call it again to redraw the open panel)
   // o.close (src/tree-explorer.js): the drawer's Close button. The panel then starts with its own title bar (review
   // 4.10, December 2026): the skill's name, its status in words and the ONE filled button ("Practice this skill" or
-  // "Unlock with a quick check"), sticky at the drawer's top. A redraw from the page (the unlock check) keeps that button.
+  // "Unlock with a few questions"), sticky at the drawer's top. A redraw from the page (the unlock check) keeps that button.
   function renderTreeDetails(target, id, o) {   // id: the skill src/tree-explorer.js names (tree.selected is the same one)
     var el = target || $('tree-details');
     if (!el) return;
@@ -16995,7 +16997,7 @@
     }
     if (!v.canFinish) row('Practice', 'coming soon: fewer than ' + PG.config.canFinish.problems + ' practice problems so far, so it never blocks the skills after it');
     var ulog = (tree.unlockLog || []).filter(function (x) { return x.id === n.id; });
-    if (ulog.length) row('Unlock check', ulog.map(function (x) { return (x.stopped ? 'stopped' : x.passed ? 'passed' : 'not yet') + ' (' + x.asked + ' questions, ' + x.misses + ' missed' + (x.gap && !x.passed ? ', gap: ' + skillNameEn(x.gap) : '') + ')'; }).join('; '));
+    if (ulog.length) row('Questions to unlock', ulog.map(function (x) { return (x.stopped ? 'stopped' : x.passed ? 'passed' : 'not yet') + ' (' + x.asked + ' questions, ' + x.misses + ' missed' + (x.gap && !x.passed ? ', gap: ' + skillNameEn(x.gap) : '') + ')'; }).join('; '));
     var hr = hoRow(n.id);   // the hand-off card's flags and move for this node (Part 2, item 1)
     if (hr) { row('Flags', hr.flags.length ? hoFlagWords(hr).join(', ') : 'none'); row('Try', hoMoveWords(hr.suggest)); }
     var box = h('div', { class: 'tree-review tree-tutor-box', lang: 'en' }, h('h4', { text: 'Teacher notes' }), dl);
@@ -17158,7 +17160,7 @@
   // terms, a session step with no sheet, a Regents multiple-choice question) and while the work is solved: then that
   // step's button, or "Next problem" in Check's place, is the filled one. The start button of "Today's session" leads
   // only when neither Check nor another filled button is on the tab.
-  // Skill tree: while the drawer shows a filled button ("Practice this skill", "Unlock with a quick check"), the tab's
+  // Skill tree: while the drawer shows a filled button ("Practice this skill", "Unlock with a few questions"), the tab's
   // other filled buttons (the start button, "Practice this skill" under the path) are outlined until the drawer closes.
   var lookBusy = false, LOOK_START = ['ss-start', 'ss-keep-going'];   // (the optional check-up's button is never filled)
   function outline(b, on) {   // on: drawn outlined for now (marked, so the same button is filled again later)
@@ -17403,7 +17405,7 @@
   // the card as plain text, for Copy (the same strings, never the page's DOM text), its problem list uncapped
   function hpText() {
     var L = hpLines(), F = hpFace(L), out = [];
-    out.push('For your teacher' + (L.skill ? ' · ' + skillNameEn(L.skill) : ''));
+    out.push(HO_TITLE + (L.skill ? ' · ' + skillNameEn(L.skill) : ''));
     out.push(hpTopWords(L, F));
     if (hpLangNote()) out.push(hpLangNote());
     L.lines.forEach(function (l) { out.push(hpLineWords(l)); });
@@ -17447,8 +17449,8 @@
   function hpCard(opts) {
     opts = opts || {};
     var L = hpLines(), F = hpFace(L), cid = opts.id || 'ho-card', hl = opts.level || 3;
-    var card = h('section', { class: 'ho-card ho-card--short hp-card', lang: 'en', role: 'region', 'aria-label': 'For your teacher', id: cid });
-    card.appendChild(h('h' + hl, { class: 'ho-card__title', id: opts.titleId || null, tabindex: '-1', text: 'For your teacher' + (L.skill ? ' · ' + skillNameEn(L.skill) : '') }));
+    var card = h('section', { class: 'ho-card ho-card--short hp-card', lang: 'en', role: 'region', 'aria-label': HO_TITLE, id: cid });
+    card.appendChild(h('h' + hl, { class: 'ho-card__title', id: opts.titleId || null, tabindex: '-1', text: HO_TITLE + (L.skill ? ' · ' + skillNameEn(L.skill) : '') }));
     // the top line in the page's language, right after the heading (a screen reader that lands on the heading hears it next)
     card.appendChild(h('p', { class: 'hp-top', lang: lang, text: hpTopWords(L, F) }));
     if (hpLangNote()) card.appendChild(h('p', { class: 'field-note hp-lang', lang: lang, text: hpLangNote() }));
@@ -18046,7 +18048,7 @@
       });
       return h('div', { class: 'mk-row mk-row--col' }, h('p', { class: 'mk-label', text: label }), ul);
     };
-    panel.appendChild(pickList('mk-unit', t('mk-region'), mkUnits().map(function (u) { return { id: u, name: branchName(u) }; }), MK.unit, function (u) {
+    panel.appendChild(pickList('mk-unit', t('mk-region'), mkUnits().map(function (u) { return { id: u, name: branchNameT(u) }; }), MK.unit, function (u) {
       MK.unit = MK.unit === u ? '' : u; MK.skill = ''; MK.ticks = {}; MK.link = ''; mkRender();
       var b = document.querySelector('#mk-skill .mk-pick') || document.querySelector('#mk-unit [data-id="' + u + '"]'); if (b) b.focus();
     }));

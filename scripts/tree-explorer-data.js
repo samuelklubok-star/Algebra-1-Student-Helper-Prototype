@@ -50,7 +50,7 @@ function build() {
   const skills = json('data/skills.json');
   const ids = new Set(skills.map((s) => s.id));
   const es = json('data/skills-es.json');
-  const STR = require('../src/strings.js');
+  const regionName = require('./region-names.js');   // (the explorer is for teachers: with the grade band)
   const D = require('../src/problems.js');
   const S = require('../src/engine.js');
   const items = json('data/diagnostic-items.json').items;
@@ -59,7 +59,7 @@ function build() {
   const report = read('docs/content-report.md');
   const units = Array.from(new Set(skills.map((s) => s.unit)));
   const branchNames = { en: {}, es: {} };
-  units.forEach((u) => { branchNames.en[u] = STR.en['branch-' + u] || u; branchNames.es[u] = (STR.es && STR.es['branch-' + u]) || branchNames.en[u]; });
+  units.forEach((u) => { branchNames.en[u] = regionName(u, 'en'); branchNames.es[u] = regionName(u, 'es'); });
   const count = (list, key) => { const c = {}; list.forEach((x) => { c[x[key]] = (c[x[key]] || 0) + 1; }); return c; };
   const exCount = {};
   [ex.skills || {}, exPool.skills || {}].forEach((m) => Object.keys(m).forEach((id) => { exCount[id] = (exCount[id] || 0) + (m[id] || []).length; }));

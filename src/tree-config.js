@@ -23,6 +23,10 @@
     // it, and everything for teachers keeps the long name. false: the long names everywhere, as before.
     tree: { shortNames: true },
 
+    // The grade band of a region (step Q14): a student never reads it (the class is an Algebra 1 class); the teacher's lists
+    // do (the teacher view's link maker and the skill's panel there, the Teacher app, the skill tree explorer, the docs).
+    branchBands: { foundations: { en: 'grades 6–8', es: 'grados 6–8' } },
+
     // K08 / K21: a walk across skills (the Word problems list) never enters these skills; they open only when picked
     next: { neverEnter: ['lin-special-cases', 'sys-number-of-solutions'] },
 

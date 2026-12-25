@@ -647,7 +647,7 @@
         "Adding or subtracting a number does not flip the sign."
       ],
       "es": [
-        "Multiplicar o dividir por un número negativo invierte el signo de desigualdad.",
+        "Multiplicar por un número negativo o dividir entre un número negativo invierte el signo de desigualdad.",
         "Por ejemplo, `2 < 5`, pero `−2 > −5`.",
         "Sumar o restar un número no invierte el signo."
       ]

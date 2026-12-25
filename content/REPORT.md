@@ -640,14 +640,14 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - You multiply or divide both sides by a negative. What happens to the inequality symbol?
   - Pick a number that makes {p} true. Does it make {n} true too?
   - undefined
-  - Multiplicas o divides los dos lados por un número negativo. ¿Qué pasa con el símbolo de desigualdad?
+  - Multiplicas los dos lados por un número negativo, o los divides entre un número negativo. ¿Qué pasa con el símbolo de desigualdad?
   - Elige un número que funcione en {p}. ¿También funciona en {n}?
 - `inequality-words` (Mixed up “at least” and “at most”):
   - Can “at least” mean more, less, or the same amount?
   - In {n}, “at least” means ≥ and “at most” means ≤. Check the symbol.
   - undefined
-  - ¿“Por lo menos” permite más, menos o la misma cantidad?
-  - En {n}, “por lo menos” es ≥ y “como máximo” es ≤. Revisa el símbolo.
+  - ¿«Por lo menos» permite más, menos o la misma cantidad?
+  - En {n}, «por lo menos» es ≥ y «como máximo» es ≤. Revisa el símbolo.
 - `input-output-swap` (Mixed up the input (x) and the output (y or f(x))):
   - Which values go in, and which values come out?
   - In {n}, check which values go in and which come out. The input goes in, and the output comes back out.
@@ -682,8 +682,8 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - With “less than” or “subtracted from”, the first number is taken away. Which number is taken away in {n}?
   - “5 less than a number” means the number, then take 5 away. Check the order in {n}.
   - undefined
-  - Con “menos que” o “restado de”, se quita el primer número. ¿Qué número se quita en {n}?
-  - “5 menos que un número” significa el número, y luego quitar 5. Revisa el orden en {n}.
+  - Con «menos que» o «restado de», se quita el primer número. ¿Qué número se quita en {n}?
+  - «5 menos que un número» significa el número, y luego quitar 5. Revisa el orden en {n}.
 - `like-terms-exponent` (Changed the exponent when adding like terms):
   - {n} has a higher power than {p}. Is x + x equal to x times x, or two x’s?
   - In {n}, count the x tiles instead. Adding like terms changes the number in front, not the power.
@@ -797,7 +797,7 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - “Subtract A from B” means B − A. In {n}, put the expression that comes after “from” first.
   - undefined
   - Cuando restas A de B, ¿con cuál empiezas? Revisa el orden en {n}.
-  - “Resta A de B” significa B − A. En {n}, pon primero lo que va después de “de”.
+  - «Resta A de B» significa B − A. En {n}, pon primero lo que va después de «de».
 - `setup-wrong-operation` (Used an operation that doesn’t match the words):
   - Does the story make the amount go up or go down?
   - In {n}, check the sign before the amount that changes.
@@ -1017,7 +1017,7 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - x + 2(x + 3) = 21 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
   - 3x + 6 = 21 (distribute: Multiply the number in front by every term inside the parentheses. / Multiplica el número de afuera por cada término de adentro del paréntesis.)
   - 3x = 15 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
-  - x = 5 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - x = 5 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica los dos lados por el mismo número, o divídelos entre el mismo número.)
   - y = 5 + 3 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
   - y = 8 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
 - **sys-substitution**, typical: Solve the system: y = 3x − 3 and 4x − y = 8
@@ -1033,44 +1033,44 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - 18 − 3y + 2y = 15 (distribute: Multiply the number in front by every term inside the parentheses. / Multiplica el número de afuera por cada término de adentro del paréntesis.)
   - 18 − y = 15 (combine-like-terms: Add the terms that are the same kind, like 3x and 2x. / Suma los términos que son del mismo tipo, como 3x y 2x.)
   - −y = −3 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
-  - y = 3 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - y = 3 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica los dos lados por el mismo número, o divídelos entre el mismo número.)
   - x = 3 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
 - **sys-elimination**, easy: Solve the system: x + y = 4 and 2x − y = 14
   - 3x = 18 (add-equations: Line up the terms and add or subtract so one letter cancels. / Alinea los términos y suma o resta para que una letra se cancele.)
-  - x = 6 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - x = 6 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica los dos lados por el mismo número, o divídelos entre el mismo número.)
   - 6 + y = 4 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
   - y = −2 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
 - **sys-elimination**, typical: Solve the system: 2x + 2y = 16 and 2x + 4y = 24
   - 2y = 8 (add-equations: Line up the terms and add or subtract so one letter cancels. / Alinea los términos y suma o resta para que una letra se cancele.)
-  - y = 4 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - y = 4 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica los dos lados por el mismo número, o divídelos entre el mismo número.)
   - 2x + 2(4) = 16 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
   - 2x = 8 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
-  - x = 4 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - x = 4 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica los dos lados por el mismo número, o divídelos entre el mismo número.)
 - **sys-elimination**, harder: Solve the system: 2x + 3y = 20 and 3x − 2y = 4
-  - 4x + 6y = 40 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
-  - 9x − 6y = 12 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - 4x + 6y = 40 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica los dos lados por el mismo número, o divídelos entre el mismo número.)
+  - 9x − 6y = 12 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica los dos lados por el mismo número, o divídelos entre el mismo número.)
   - 13x = 52 (add-equations: Line up the terms and add or subtract so one letter cancels. / Alinea los términos y suma o resta para que una letra se cancele.)
-  - x = 4 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - x = 4 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica los dos lados por el mismo número, o divídelos entre el mismo número.)
   - 2(4) + 3y = 20 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
   - 3y = 12 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
-  - y = 4 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - y = 4 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica los dos lados por el mismo número, o divídelos entre el mismo número.)
 - **sys-number-of-solutions**, easy: Solve the system: y = 4x + 5 and y = x + 8
   - 4x + 5 = x + 8 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
   - 5 = −3x + 8 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
   - -3 = −3x (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
-  - x = 1 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - x = 1 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica los dos lados por el mismo número, o divídelos entre el mismo número.)
   - y = 9 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
 - **sys-number-of-solutions**, typical: Solve the system: y = 2x + 3 and y = 4x + 1
   - 2x + 3 = 4x + 1 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
   - 3 = 2x + 1 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
   - 2 = 2x (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
-  - x = 1 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - x = 1 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica los dos lados por el mismo número, o divídelos entre el mismo número.)
   - y = 5 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
 - **sys-number-of-solutions**, harder: Solve the system: y = x + 12 and y = 3x + 6
   - x + 12 = 3x + 6 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
   - 12 = 2x + 6 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
   - 6 = 2x (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
-  - x = 3 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - x = 3 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica los dos lados por el mismo número, o divídelos entre el mismo número.)
   - y = 15 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
 - **sys-create**, easy: Solve the system: a + c = 11 and 8a + 6c = 84
   - a + c = 11 (write-equation: Turn the story into an equation or expression with a letter. / Convierte la historia en una ecuación o expresión con una letra.)
@@ -1079,7 +1079,7 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - 8(11 − c) + 6c = 84 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
   - 88 − 2c = 84 (distribute: Multiply the number in front by every term inside the parentheses. / Multiplica el número de afuera por cada término de adentro del paréntesis.)
   - −2c = −4 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
-  - c = 2 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - c = 2 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica los dos lados por el mismo número, o divídelos entre el mismo número.)
   - a = 9 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
 - **sys-create**, typical: Solve the system: l = w + 1 and 2l + 2w = 14
   - l = w + 1 (write-equation: Turn the story into an equation or expression with a letter. / Convierte la historia en una ecuación o expresión con una letra.)
@@ -1087,7 +1087,7 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - 2(w + 1) + 2w = 14 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
   - 4w + 2 = 14 (distribute: Multiply the number in front by every term inside the parentheses. / Multiplica el número de afuera por cada término de adentro del paréntesis.)
   - 4w = 12 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
-  - w = 3 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - w = 3 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica los dos lados por el mismo número, o divídelos entre el mismo número.)
   - l = 4 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
 - **sys-create**, harder: Solve the system: a + b = 10 and 14a + 10b = 108
   - a + b = 10 (write-equation: Turn the story into an equation or expression with a letter. / Convierte la historia en una ecuación o expresión con una letra.)
@@ -1096,7 +1096,7 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - 14(10 − b) + 10b = 108 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
   - 140 − 4b = 108 (distribute: Multiply the number in front by every term inside the parentheses. / Multiplica el número de afuera por cada término de adentro del paréntesis.)
   - −4b = −32 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
-  - b = 8 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - b = 8 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica los dos lados por el mismo número, o divídelos entre el mismo número.)
   - a = 2 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
 - **sys-linquad-solve**, easy: Solve x² = 2x + 3
   - x² − 2x − 3 = 0 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
@@ -1170,13 +1170,13 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - k = −11 (undo-mult-div: Divide both sides by 13. / Divide los dos lados entre 13.)
 - **linf-graph-intercepts**, easy: Solve 3x + 5(0) = 15
   - 3x = 15 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
-  - x = 5 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - x = 5 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica los dos lados por el mismo número, o divídelos entre el mismo número.)
 - **linf-graph-intercepts**, typical: Solve 3x − 4(0) = 15
   - 3x = 15 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
-  - x = 5 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - x = 5 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica los dos lados por el mismo número, o divídelos entre el mismo número.)
 - **linf-graph-intercepts**, harder: Solve 0 = 3x − 15
   - 15 = 3x (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
-  - x = 5 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - x = 5 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica los dos lados por el mismo número, o divídelos entre el mismo número.)
 - **linf-write-equation**, easy: Solve −6 = 2(1) + b
   - −6 = 2 + b (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
   - b = −8 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
@@ -1185,7 +1185,7 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - b = 4 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
 - **linf-write-equation**, harder: Solve the system: 15 = 2m + b and 30 = 5m + b
   - 15 = 3m (add-equations: Line up the terms and add or subtract so one letter cancels. / Alinea los términos y suma o resta para que una letra se cancele.)
-  - m = 5 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - m = 5 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica los dos lados por el mismo número, o divídelos entre el mismo número.)
   - 15 = 10 + b (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
   - b = 5 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
 - **linf-model**, easy: Evaluate 25 + 7g for g = 9
@@ -1194,7 +1194,7 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - 88 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
 - **linf-model**, typical: Solve 50 + 26h = 128
   - 26h = 78 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
-  - h = 3 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - h = 3 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica los dos lados por el mismo número, o divídelos entre el mismo número.)
 - **linf-model**, harder: Evaluate 100 − 10t for t = 6
   - 100 − 10(6) (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
   - 100 − 60 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
@@ -1217,22 +1217,22 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - 730(0.86)⁴ (substitute: Put 4 in place of t. / Pon 4 en lugar de t.)
   - 399.32 (multiply-signed: Keep every digit until here, then round once to the place the problem asks for. / Conserva todos los dígitos hasta aquí y luego redondea una sola vez al lugar que pide el problema.)
 - **exp-write-context**, easy: Solve 10(3)^d = 810
-  - 3^d = 81 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - 3^d = 81 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica los dos lados por el mismo número, o divídelos entre el mismo número.)
   - d = 4 (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
 - **exp-write-context**, typical: Solve 60(3)^d = 1620
-  - 3^d = 27 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - 3^d = 27 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica los dos lados por el mismo número, o divídelos entre el mismo número.)
   - d = 3 (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
 - **exp-write-context**, harder: Solve 3840(0.5)^t = 480
-  - 0.5^t = 0.125 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - 0.5^t = 0.125 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica los dos lados por el mismo número, o divídelos entre el mismo número.)
   - t = 3 (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
 - **exp-solve-table-graph**, easy: Solve 25(3)^d = 2025
-  - 3^d = 81 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - 3^d = 81 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica los dos lados por el mismo número, o divídelos entre el mismo número.)
   - d = 4 (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
 - **exp-solve-table-graph**, typical: Solve 6(3)^m = 486
-  - 3^m = 81 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - 3^m = 81 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica los dos lados por el mismo número, o divídelos entre el mismo número.)
   - m = 4 (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
 - **exp-solve-table-graph**, harder: Solve 1000(0.5)^h = 62.5
-  - 0.5^h = 0.0625 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - 0.5^h = 0.0625 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica los dos lados por el mismo número, o divídelos entre el mismo número.)
   - h = 4 (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
 - **seq-identify-type**, easy: Is the sequence 14, 23, 32, 41, … arithmetic or geometric?
   - 23 − 14 = 9, 32 − 23 = 9, 41 − 32 = 9 (compare: Subtract each term from the next one. The change is 9 every time. / Resta cada término del siguiente. El cambio es 9 cada vez.)
@@ -1269,16 +1269,16 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - 3n + 3 (combine-like-terms: Add the terms that are the same kind, like 3x and 2x. / Suma los términos que son del mismo tipo, como 3x y 2x.)
 - **seq-arith-find-n**, easy: Solve 6 + 6(n − 1) = 66
   - 6(n − 1) = 60 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
-  - n − 1 = 10 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - n − 1 = 10 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica los dos lados por el mismo número, o divídelos entre el mismo número.)
   - n = 11 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
 - **seq-arith-find-n**, typical: Solve 3 + 4(n − 1) = 19
   - 3 + 4n − 4 = 19 (distribute: Multiply the number in front by every term inside the parentheses. / Multiplica el número de afuera por cada término de adentro del paréntesis.)
   - 4n − 1 = 19 (combine-like-terms: Add the terms that are the same kind, like 3x and 2x. / Suma los términos que son del mismo tipo, como 3x y 2x.)
   - 4n = 20 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
-  - n = 5 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - n = 5 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica los dos lados por el mismo número, o divídelos entre el mismo número.)
 - **seq-arith-find-n**, harder: Solve 66 − 5(n − 1) = 41
   - −5(n − 1) = −25 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
-  - n − 1 = 5 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - n − 1 = 5 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica los dos lados por el mismo número, o divídelos entre el mismo número.)
   - n = 6 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
 - **seq-geom-term**, easy: Evaluate 3(2)^(n − 1) for n = 6
   - 3(2)^(6 − 1) (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
@@ -1304,7 +1304,7 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
 - **quad-zero-product**, harder: Solve (3x + 5)(4x − 7) = 0
   - 3x + 5 = 0 or 4x − 7 = 0 (zero-product: If a product is 0, one of the factors is 0. Solve each one. / Si un producto es 0, uno de los factores es 0. Resuelve cada uno.)
   - 3x = −5 or 4x = 7 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
-  - x = −5/3 or x = 7/4 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - x = −5/3 or x = 7/4 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica los dos lados por el mismo número, o divídelos entre el mismo número.)
 - **quad-factor-solve**, easy: Solve x² + 7x + 12 = 0
   - (x + 3)(x + 4) = 0 (factor: Write the expression as a product. / Escribe la expresión como un producto.)
   - x = −3 or x = −4 (zero-product: If a product is 0, one of the factors is 0. Solve each one. / Si un producto es 0, uno de los factores es 0. Resuelve cada uno.)
@@ -1331,7 +1331,7 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - 2x(x + 7) = 0 (factor: Write the expression as a product. / Escribe la expresión como un producto.)
   - x = 0 or x = −7 (zero-product: If a product is 0, one of the factors is 0. Solve each one. / Si un producto es 0, uno de los factores es 0. Resuelve cada uno.)
 - **quad-factor-gcf**, typical: Solve 3x² − 15x + 18 = 0
-  - x² − 5x + 6 = 0 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - x² − 5x + 6 = 0 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica los dos lados por el mismo número, o divídelos entre el mismo número.)
   - (x − 2)(x − 3) = 0 (factor: Write the expression as a product. / Escribe la expresión como un producto.)
   - x = 2 or x = 3 (zero-product: If a product is 0, one of the factors is 0. Solve each one. / Si un producto es 0, uno de los factores es 0. Resuelve cada uno.)
 - **quad-factor-gcf**, harder: Solve −3x² + 21x = 0
@@ -1343,7 +1343,7 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
 - **quad-factor-a-not-1**, typical: Solve 3x² − 5x − 2 = 0
   - (3x + 1)(x − 2) = 0 (factor: Write the expression as a product. / Escribe la expresión como un producto.)
   - 3x = −1 or x = 2 (zero-product: If a product is 0, one of the factors is 0. Solve each one. / Si un producto es 0, uno de los factores es 0. Resuelve cada uno.)
-  - x = −1/3 or x = 2 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - x = −1/3 or x = 2 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica los dos lados por el mismo número, o divídelos entre el mismo número.)
 - **quad-factor-a-not-1**, harder: Solve 6x² + 11x + 4 = 0
   - (2x + 1)(3x + 4) = 0 (factor: Write the expression as a product. / Escribe la expresión como un producto.)
   - x = −1/2 or x = −4/3 (zero-product: If a product is 0, one of the factors is 0. Solve each one. / Si un producto es 0, uno de los factores es 0. Resuelve cada uno.)
@@ -1358,7 +1358,7 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
 - **quad-sqrt-solve**, easy: Solve x² = 121
   - x = ±11 (square-root: Find the number that squares to this one. In an equation, keep both signs. / Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos.)
 - **quad-sqrt-solve**, typical: Solve 6x² = 24
-  - x² = 4 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - x² = 4 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica los dos lados por el mismo número, o divídelos entre el mismo número.)
   - x = ±2 (square-root: Find the number that squares to this one. In an equation, keep both signs. / Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos.)
 - **quad-sqrt-solve**, harder: Solve x² = 80
   - x = ±√80 (square-root: Find the number that squares to this one. In an equation, keep both signs. / Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos.)
@@ -1544,7 +1544,7 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - solid line y = 3x − 1, shaded below (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
 - **sys-ineq-graph**, harder: Graph −9x − 3y ≥ 9.
   - −3y ≥ 9 + 9x (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
-  - y ≤ −3x − 3 (flip-inequality: Turn the sign around when you multiply or divide by a negative number. / Voltea el signo cuando multiplicas o divides por un número negativo.)
+  - y ≤ −3x − 3 (flip-inequality: Turn the sign around when you multiply or divide by a negative number. / Voltea el signo cuando multiplicas por un número negativo o divides entre un número negativo.)
   - solid line y = −3x − 3, shaded below (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
 - **sys-ineq-system-graph**, easy: Graph the system y ≥ −x + 4 and y ≥ −2x − 3.
   - solid line y = −x + 4, shaded above (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
@@ -1555,7 +1555,7 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - solid line y = −x + 5, shaded above (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
   - solid line y = −x + 5, shaded above; solid line y = 2x + 1, shaded above (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
 - **sys-ineq-system-graph**, harder: Graph the system −y < −x − 3 and y ≥ 2x + 1.
-  - y > x + 3 (flip-inequality: Turn the sign around when you multiply or divide by a negative number. / Voltea el signo cuando multiplicas o divides por un número negativo.)
+  - y > x + 3 (flip-inequality: Turn the sign around when you multiply or divide by a negative number. / Voltea el signo cuando multiplicas por un número negativo o divides entre un número negativo.)
   - dashed line y = x + 3, shaded above; solid line y = 2x + 1, shaded above (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
 - **sys-intersect-solve**, easy: Use the graphs of f(x) = 2x − 4 and g(x) = x − 1 to solve f(x) = g(x).
   - f(3) = 2 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)

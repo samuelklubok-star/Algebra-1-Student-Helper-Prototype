@@ -15,6 +15,7 @@ const CFG = require('../src/steps-config.js');
 const SK = require('../data/skills.json');
 const NYS = require('../data/nys-algebra1-standards.json');
 const STR = require('../src/strings.js');
+const regionName = require('./region-names.js');   // (a teacher's list: with the grade band)
 const F = require('../src/find.js');
 
 function build() {
@@ -22,7 +23,7 @@ function build() {
   const config = CFG.links;
   const data = { problems: D.problems, skills, config };
   const out = { units: [], skills: [], standards: [], ids: D.problems.map((p) => p.id) };
-  skills.forEach((s) => { if (!out.units.some((u) => u.id === s.unit)) out.units.push({ id: s.unit, name: STR.en['branch-' + s.unit] || s.unit }); });
+  skills.forEach((s) => { if (!out.units.some((u) => u.id === s.unit)) out.units.push({ id: s.unit, name: regionName(s.unit) }); });
   skills.forEach((s) => {
     const r = L.resolve({ kind: 'skill', values: [s.id] }, data, config);
     if (!r.ids.length) return;

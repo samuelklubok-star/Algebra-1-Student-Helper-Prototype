@@ -15,6 +15,7 @@ const CFG = require('../src/steps-config.js');
 const SK = require('../data/skills.json');
 const NYS = require('../data/nys-algebra1-standards.json');
 const STR = require('../src/strings.js');
+const regionName = require('./region-names.js');   // (a teacher's list: with the grade band)
 const FIND = require('../src/find.js');
 
 function build() {
@@ -108,7 +109,7 @@ function build() {
   const aliases = config.unitAliases || {};
   units.forEach((u) => {
     const also = Object.keys(aliases).filter((a) => aliases[a] === u).map((a) => '`' + a + '`');
-    lines.push('| ' + (STR.en['branch-' + u] || u) + ' | `?unit=' + u + '` | ' + (also.length ? also.join(', ') : '') + ' | ' + skills.filter((s) => s.unit === u).length + ' |');
+    lines.push('| ' + regionName(u) + ' | `?unit=' + u + '` | ' + (also.length ? also.join(', ') : '') + ' | ' + skills.filter((s) => s.unit === u).length + ' |');
   });
   lines.push('');
   lines.push('Capitals, spaces and other marks do not matter, so each name in the first column works too (`?unit=Linear%20Equations`');

@@ -267,12 +267,12 @@
  "lin-ineq-flip": {
   "name": "Resolver una desigualdad lineal en la que hay que voltear el signo",
   "shortName": "Desigualdades donde se voltea el signo",
-  "studentDescription": "Cuando multiplicas o divides ambos lados entre un número negativo, voltea el signo de la desigualdad."
+  "studentDescription": "Cuando multiplicas los dos lados por un número negativo o los divides entre un número negativo, voltea el signo de la desigualdad."
  },
  "lin-ineq-create": {
   "name": "Escribir una desigualdad lineal de una variable para una situación real",
   "shortName": "Escribir la desigualdad de una historia",
-  "studentDescription": "Convierte palabras como “al menos” o “no más de” en una desigualdad."
+  "studentDescription": "Convierte palabras como «al menos» o «no más de» en una desigualdad."
  },
  "lin-interpret-solution": {
   "name": "Interpretar la solución de una ecuación o desigualdad en contexto",
@@ -292,7 +292,7 @@
  "lin-ineq-compound": {
   "name": "Resolver una desigualdad compuesta (y / o)",
   "shortName": "Desigualdades con y / o",
-  "studentDescription": "Resuelve dos desigualdades unidas por “y” u “o”, como −5 < 2x + 1 ≤ 9."
+  "studentDescription": "Resuelve dos desigualdades unidas por «y» u «o», como −5 < 2x + 1 ≤ 9."
  },
  "sys-graph-solve": {
   "name": "Resolver un sistema de dos ecuaciones lineales graficando",
