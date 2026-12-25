@@ -773,12 +773,14 @@
   // N, the quick check-up's first Start here skill) comes before both. The student page decides `here` itself (fns.here:
   // src/app.js youNow, the one answer the strip, the map, the session and the quest share), and says with fns.calm that
   // nothing this visit shows it yet: the page then says "Start here today", not "You are here".
+  // the statuses of a done skill (src/progress.js isDone): 'today' (step C2) is done on one day only
+  function doneNow(c) { return c === 'done' || c === 'today' || c === 'refresh'; }
   function realStates(M, fns) {
     var status = {}, view = {}, i;
     M.ids.forEach(function (id) { status[id] = fns.status(id); view[id] = fns.view ? fns.view(id) : null; });
     var counts = {};
     M.units.forEach(function (u) {
-      var R = M.regions[u], done = R.skills.filter(function (id) { return status[id] === 'done' || status[id] === 'refresh'; }).length;
+      var R = M.regions[u], done = R.skills.filter(function (id) { return doneNow(status[id]); }).length;
       var soon = R.skills.filter(function (id) { return status[id] === 'soon'; }).length;
       counts[u] = { done: done, total: R.skills.length, soon: soon };
     });
@@ -797,7 +799,7 @@
   // progress.js's and does not change here.
   function leftToDo(v) {
     var out = [];
-    if (!v || !(v.clean >= v.need) || v.status === 'done' || v.status === 'refresh') return out;
+    if (!v || !(v.clean >= v.need) || doneNow(v.status)) return out;
     if (v.needExplanation && !v.explained) out.push('explain');
     if ((v.worked || 0) < (v.needWorked || 0)) out.push('worked');
     if ((v.varied || 0) < (v.needVaried || 0)) out.push('varied');
@@ -829,7 +831,7 @@
     var SR = studentRegion(M, S, unit, showSoon), ids = [];
     if (!SR) return null;
     SR.rows.forEach(function (row) { ids = ids.concat(row); });
-    var live = S ? ids.filter(function (id) { var c = S.status[id]; return c === 'open' || c === 'working' || c === 'done' || c === 'refresh'; }).length : ids.length;
+    var live = S ? ids.filter(function (id) { var c = S.status[id]; return c === 'open' || c === 'working' || doneNow(c); }).length : ids.length;
     return { unit: unit, done: SR.done, total: SR.total, state: SR.total > 0 && SR.done >= SR.total ? 'done' : live ? 'open' : 'locked', here: !!S && S.hereUnit === unit };
   }
   // nearCount(M, S, id): for a locked skill, how many of the skills it needs are still to do when every one of them
@@ -838,7 +840,7 @@
   // counted.
   function nearCount(M, S, id) {
     if (!S || !M.skills[id] || S.status[id] !== 'locked') return 0;
-    var left = M.skills[id].prereqs.filter(function (p) { var c = S.status[p]; return !!M.skills[p] && c !== 'done' && c !== 'refresh' && c !== 'soon'; });
+    var left = M.skills[id].prereqs.filter(function (p) { var c = S.status[p]; return !!M.skills[p] && !doneNow(c) && c !== 'soon'; });
     return left.length && left.every(function (p) { return S.status[p] === 'open' || S.status[p] === 'working'; }) ? left.length : 0;
   }
   // wayIn(M, S, unit): the way into a region where nothing can be practiced yet (step R7, after review): { id, n, skill } or
@@ -848,7 +850,7 @@
   function wayIn(M, S, unit) {
     var R = M.regions[unit], best = null;
     if (!R || !S) return null;
-    var past = function (id) { var c = S.status[id]; return c === 'done' || c === 'refresh' || c === 'soon'; };
+    var past = function (id) { var c = S.status[id]; return doneNow(c) || c === 'soon'; };
     var now = function (id) { return S.status[id] === 'open' || S.status[id] === 'working'; };
     R.skills.forEach(function (id) {
       if (S.status[id] !== 'locked') return;
@@ -882,7 +884,7 @@
   // done), 'here' (the skill under it is done and the one over it is where the student is or what they work on),
   // else 'ahead'.
   function linkState(S, from, to) {
-    var done = function (id) { return !!S && (S.status[id] === 'done' || S.status[id] === 'refresh'); };
+    var done = function (id) { return !!S && doneNow(S.status[id]); };
     if (done(from) && done(to)) return 'walked';
     return done(from) && !!S && (S.here === to || S.status[to] === 'working') ? 'here' : 'ahead';
   }
@@ -1539,6 +1541,8 @@
           label += ' ' + W('tx-left-aria', { list: leftWords.join(', ') });
         }
       }
+      // done on one day so far (step C2): what another day is for, under "Done today"
+      if (sb.code === 'today') { body.appendChild(h('span', { 'class': 'te-skill__left', 'data-left': 'today', text: W('tree-note-today') })); label += ' ' + W('tree-note-today'); }
       // where the student is: "You are here" (the states' `here`), and "Next on your path"
       if (isHere) { var hw = W(calm ? 'tx-today' : 'tx-here'); flag('here', h('span', { 'class': 'te-tag te-tag--here' }, [lineIcon(calm ? 'star' : 'pin', '●'), hw])); label += ' ' + hw + '.'; }
       if (isNext) { var nx = W('hud-next').replace(/[:：]\s*$/, ''); flag('next', h('span', { 'class': 'te-tag te-tag--next' }, [lineIcon('star', '★'), W('tx-next-tag')])); label += ' ' + nx + '.'; }
@@ -1655,7 +1659,7 @@
       // number is for a screen reader (the group's name); on screen the rail says the order. The audit page keeps its
       // rows from the bottom up.
       var shownRows = R.rows.map(function (row) { return row.filter(function (x) { return !hiddenSoon(x); }); });
-      var path = student ? trail(shownRows, S ? S.here : null, function (x) { return !!S && (S.status[x] === 'done' || S.status[x] === 'refresh'); }) : [], rowNo = 0;
+      var path = student ? trail(shownRows, S ? S.here : null, function (x) { return !!S && doneNow(S.status[x]); }) : [], rowNo = 0;
       var after = function (x) { for (var y = x + 1; y < shownRows.length; y++) if (shownRows[y].length) return y; return -1; };   // the next row on the way that shows
       for (var q = 0; q < R.rows.length; q++) {
         var d = student ? q : R.rows.length - 1 - q;

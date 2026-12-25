@@ -1,7 +1,7 @@
 /*
  * Algebra Step Checker: the rules of "Today's session" (six improvements, Part 2, item 5).
  * One ready-made session on ONE target skill: a short review (when something is due), one worked example, a few
- * practice problems with one problem of an already-done related skill mixed in, then "One more on your own" (the exit
+ * practice problems, two short problems of other skills mixed in, then "One more on your own" (the exit
  * question) and a closing screen. This module only decides what happens and in which order, and keeps the record of
  * one session. It never checks math (the page does, with StepCheck.check) and never picks or asks a review question
  * (src/review.js does): it only says WHETHER the review step happens and how many questions it gets.
@@ -26,12 +26,16 @@
  *   hasAttempts(record) -> true when the skill's progress record (src/progress.js state.skills[id]) holds any try.
  *   related({ target, cat | (ids, prereqsOf, unitOf), isDone | statusOf }) -> done related skills, best first: the
  *       target's prerequisites nearest first (direct ones, then theirs), then other done skills of its branch.
+ *   mixable({ ...the same, avoid }) -> [{ skill, done }], the skills the interleaved problems may come from, best first
+ *       (step C2): the related ones, then every other done skill, then the skills open now (the target's branch first).
+ *       avoid(id) -> true leaves a skill out (the page: a skill the student is stuck on).
  *   candidates({ skill, problems, solved, seen, guessable, check, finish }) -> the skill's bank problems not solved this
  *       visit: [{ key, skills, main, level, lines, guess, finish, seen }]. `guessable(text)` is
  *       StepCheckDiagnostic.guessable; `check` is StepCheck.check: `finish` is true only when the engine calls line 1
  *       of the problem's own solution right and the problem not finished (finishLine(problem, check) -> { ok, line }).
  *   gather({ target, cat, problems, isDone | statusOf, solved, seen, guessable, check, hasAttempts, reviewDue, example,
- *       learnLines, seed }) -> the object plan() takes (practiceProblems and relatedDone built with the two helpers above).
+ *       learnLines, avoid, usesTarget, learnClear, seed }) -> the object plan() takes (practiceProblems and relatedDone built with the
+ *       helpers above).
  *   learnLines(data, skill, lang) -> the Learn step's lines of a skill (ideas step 8, data/learn.json, the page's
  *       window.StepCheckLearn: { skill: { en: [...], es: [...] } }), each line a list of pieces { text, math }: a piece
  *       written between backticks is math (math: true, the backticks gone), the rest is words. [] when the skill has no
@@ -44,7 +48,10 @@
  *     reviewDue: how many done skills are due for review (a number, a list, or true); example: anything truthy when a
  *     worked example of the target skill exists; learnLines: how many Learn lines the target skill has (ideas step 8;
  *     a number, a list, or true); practiceProblems: candidates (or keys) of the target skill;
- *     relatedDone: [{ skill, problems }] best first; exitProblem: a key to use as the exit question (left out: the
+ *     relatedDone: [{ skill, problems, done }] best first (done: false = a skill open now, not done yet); usesTarget(key)
+ *     -> true when a problem's worked solution uses the target skill in a step (it is then no problem "of another skill"
+ *     for the done rule, so it is not mixed in); learnClear(key, { exit, practice }) -> true when the Learn step keeps its
+ *     lines and its picture beside that problem (such a one is mixed in first); exitProblem: a key to use as the exit question (left out: the
  *     plan picks it; null: none).
  *     steps, in session.steps order, each only when it will really happen:
  *       { id: 'review', count }            session.review questions at most; skipped when nothing is due
@@ -54,8 +61,9 @@
  *                                          skill, easy to harder, never the exit problem, never one solved this visit;
  *                                          when the skill has no attempts yet, problem 1 is a "Finish" problem (finish:
  *                                          true: the page fills in line 1 from the problem's own solution)
- *       { id: 'mixed', problems: [{ key, skill, level }] }   the interleaved problem, from a done related skill; it
- *                                          sits right before the exit question; skipped when there is none
+ *       { id: 'mixed', problems: [{ key, skill, level, done }] }   the interleaved problems, session.interleave of them,
+ *                                          each of another skill (done: the student finished that skill); they
+ *                                          sit right before the exit question; skipped when there is none
  *       { id: 'exit', key, guess }         "One more on your own": one new problem of the target skill, not seen this
  *                                          visit. One problem left: it is the exit question and practice is skipped.
  *                                          None left: no exit step, and the closing screen says nothing about it.
@@ -68,6 +76,16 @@
  * The flow: a pure state machine (the record given is never changed)
  *   init(plan) -> state     step(state, event) -> { state, effects }     view(state)     closing(state)
  *   teacherSummary(state)   teacherWords(summary, nameOf)   questCounts(state)   exitVerdict(checkResult)
+ *   exitMixed(state) -> true when the exit question comes right after interleaved problems that were finished.
+ *
+ * One clean session can finish a skill (step C2; the done rule: src/progress.js meetsRule). Its parts, for a skill never
+ * tried: three clean solves = practice problems 2 to 4 (problem 1 has line 1 done, so it counts as help) and the exit
+ * question; the spaced solve = the exit question, since session.interleave (2) problems of other skills come right
+ * before it, as many as progress.done.spaced.others asks for; the varied solve = the exit question too: it is served
+ * mixed among problems of other skills, so the student picks the method again, and the page sends its solve as mixed
+ * (exitMixed) when those problems were finished; the explanation = one step named on the tree, asked for once, when it is
+ * the last thing left (src/app.js moreRender), which in such a session is right after the exit question. test/session.js
+ * plays this through the real rules for every skill that gets a full session.
  * Events:
  *   { type: 'start' }
  *   { type: 'review-done', results: [{ id, ok }] }      the review step is over (src/review.js ran it)
@@ -246,7 +264,7 @@
       if (cat) return cat.byId[id] ? cat.byId[id].unit : null;
       return typeof o.unitOf === 'function' ? o.unitOf(id) : (o.unitOf || {})[id];
     };
-    var isDone = typeof o.isDone === 'function' ? o.isDone : function (id) { var s = typeof o.statusOf === 'function' ? o.statusOf(id) : null; return s === 'done' || s === 'refresh'; };
+    var isDone = typeof o.isDone === 'function' ? o.isDone : function (id) { var s = typeof o.statusOf === 'function' ? o.statusOf(id) : null; return s === 'done' || s === 'today' || s === 'refresh'; };
     if (!tgt) return out;
     seen[tgt] = true;
     // the prerequisites, nearest first: the direct ones, then theirs
@@ -269,19 +287,40 @@
     }
     return out;
   }
+  // The skills the interleaved problems may come from, best first (step C2). A new student has no done skill at all, and
+  // the last question is the spaced solve only after problems of other skills: so after the done related skills come
+  // the other done ones, then (session.related.open) the skills open now, those of the target's branch first.
+  function mixable(o, opts) {
+    o = o || {};
+    var R = rules(opts), tgt = o.target, cat = o.cat || null, ids = o.ids || (cat && cat.ids) || [], out = [], seen = {}, i;
+    if (!tgt) return out;
+    var avoid = typeof o.avoid === 'function' ? o.avoid : function () { return false; };
+    var st = typeof o.statusOf === 'function' ? o.statusOf : function (id) { return typeof o.isDone === 'function' && o.isDone(id) ? 'done' : null; };
+    var unitOf = function (id) { return cat ? (cat.byId[id] ? cat.byId[id].unit : null) : typeof o.unitOf === 'function' ? o.unitOf(id) : (o.unitOf || {})[id]; };
+    var add = function (id, done) { if (id !== tgt && !seen[id] && !avoid(id)) { seen[id] = true; out.push({ skill: id, done: done }); } };
+    related(o, opts).forEach(function (id) { add(id, true); });
+    if (!R.related.open) return out;
+    for (i = 0; i < ids.length; i++) { var s = st(ids[i]); if (s === 'done' || s === 'today' || s === 'refresh') add(ids[i], true); }
+    var unit = unitOf(tgt), isOpen = function (id) { var x = st(id); return x === 'open' || x === 'working'; };
+    for (i = 0; i < ids.length; i++) if (unitOf(ids[i]) === unit && isOpen(ids[i])) add(ids[i], false);
+    for (i = 0; i < ids.length; i++) if (isOpen(ids[i])) add(ids[i], false);
+    return out;
+  }
   function gather(o, opts) {
     o = o || {};
     var R = rules(opts), tgt = o.target || null, rel = [], i;
     var base = { problems: o.problems, solved: o.solved, seen: o.seen, guessable: o.guessable };
     var practice = tgt ? candidates(merge(base, { skill: tgt, check: o.check, finish: !o.hasAttempts }), opts) : [];
-    var ids = tgt && count(R.interleave, 0) > 0 ? related(o, opts) : [];
-    // a few related skills are enough: the plan takes one problem from each of the first session.interleave that have one
+    var ids = tgt && count(R.interleave, 0) > 0 ? mixable(o, opts) : [];
+    // a few other skills are enough: the plan takes one problem from each of the first session.interleave that have one
     for (i = 0; i < ids.length && rel.length < count(R.interleave, 0) + 2; i++) {
-      var c = candidates(merge(base, { skill: ids[i], finish: false }), opts).filter(function (x) { return !has(x.skills, tgt); });
-      if (c.length) rel.push({ skill: ids[i], problems: c });
+      var c = candidates(merge(base, { skill: ids[i].skill, finish: false }), opts).filter(function (x) { return !has(x.skills, tgt); });
+      if (c.length) rel.push({ skill: ids[i].skill, problems: c, done: ids[i].done });
     }
     var out = { target: tgt, hasAttempts: !!o.hasAttempts, reviewDue: o.reviewDue, example: o.example, learnLines: o.learnLines, practiceProblems: practice, relatedDone: rel,
       solved: o.solved, seen: o.seen, seed: o.seed };
+    if (typeof o.usesTarget === 'function') out.usesTarget = o.usesTarget;
+    if (typeof o.learnClear === 'function') out.learnClear = o.learnClear;
     if (own(o, 'exitProblem')) out.exitProblem = o.exitProblem;
     return out;
   }
@@ -384,18 +423,48 @@
     if (!practice.length) skipped.push({ step: 'practice', reason: wantPractice ? 'one-problem-left' : 'off' });
     else if (practice.length < wantPractice) skipped.push({ step: 'practice', reason: 'fewer-problems', planned: practice.length });
 
-    // (d) the interleaved problem: one problem from an already-done related skill, nearest first
+    // (d) the interleaved problems (step C2: session.interleave of them, so the last question is a spaced solve): short
+    // ones, one from each skill, the done skills first, nearest first; a done skill gives a second one before a skill the
+    // student has not done yet gives its first. A pick-one question has no steps to write, so it is taken only when no
+    // other problem is left.
+    // The Learn step's lines and picture are held back when a word of them could give away a problem of the session (the
+    // page's leak guard): so of a skill's short problems the first one that leaves them on the page is taken (learnClear),
+    // and with none, the best one as before (then the guard holds the picture back).
     var mixed = [], wantMixed = count(R.interleave, 0), rel = isArr(o.relatedDone) ? o.relatedDone : [], hadSkill = false;
-    for (i = 0; i < rel.length && mixed.length < wantMixed; i++) {
+    var uses = typeof o.usesTarget === 'function' ? o.usesTarget : function () { return false; };
+    var fit = function (c) { return !isSeen(c) && !(plainFirst && c.story); };
+    var plain = { exit: exit ? exit.key : null, practice: practice.map(function (x) { return x.key; }) };
+    var clear = typeof o.learnClear === 'function' ? function (c) { return !!o.learnClear(c.key, plain); } : null, short1 = count(L.mixed, 1);
+    var pools = [];
+    for (i = 0; i < rel.length; i++) {
       var sk = rel[i] && idOf(rel[i].skill ? rel[i].skill : rel[i]);
       if (!sk || sk === tgt) continue;
       hadSkill = true;
-      var M = shuffled(norm(rel[i].problems || (rel[i].key ? [rel[i].key] : []), sk).filter(function (c) { return notSolved(c) && !used[c.key] && !has(c.skills, tgt); }), rnd);
-      if (!M.length) continue;
-      var m = M[best(M, count(L.mixed, 2), function (c) { return !isSeen(c) && !c.guess; })];
-      used[m.key] = true;
-      mixed.push({ key: m.key, skill: sk, level: m.level });
+      var all = shuffled(norm(rel[i].problems || (rel[i].key ? [rel[i].key] : []), sk).filter(function (c) { return notSolved(c) && !used[c.key] && !has(c.skills, tgt); }), rnd);
+      pools.push({ skill: sk, done: rel[i].done !== false, steps: all.filter(notGuess), picks: all.filter(function (c) { return c.guess; }) });
     }
+    [['steps', true], ['steps', false], ['picks', true], ['picks', false]].forEach(function (pass) {
+      var kind = pass[0], done = pass[1];
+      for (var round = 0; round < wantMixed; round++) {
+        pools.forEach(function (pool) {
+          if (pool.done !== done || mixed.length >= wantMixed || pool.took > round) return;
+          while (pool[kind].length) {
+            var m = take(pool[kind], best(pool[kind], short1, fit));
+            if (used[m.key] || uses(m.key)) continue;   // (one that uses the target skill in a step is no problem of another skill)
+            if (clear && fit(m) && !clear(m)) {
+              var better = pool[kind].filter(function (c) { return fit(c) && c.main === m.main && c.level <= short1 + 1 && !used[c.key]; });
+              while (better.length) {
+                var b = take(better, best(better, short1, fit));
+                if (clear(b) && !uses(b.key)) { take(pool[kind], pool[kind].indexOf(b)); pool[kind].push(m); m = b; break; }
+              }
+            }
+            used[m.key] = true; pool.took = (pool.took || 0) + 1;
+            mixed.push({ key: m.key, skill: pool.skill, level: m.level, done: pool.done });
+            break;
+          }
+        });
+      }
+    });
     if (!mixed.length) skipped.push({ step: 'mixed', reason: !wantMixed ? 'off' : hadSkill ? 'no-related-problem' : 'no-related-done' });
 
     // (a) the review, (b) the worked example
@@ -411,7 +480,7 @@
       practice: practice.length ? { id: 'practice', problems: practice } : null, mixed: mixed.length ? { id: 'mixed', problems: mixed } : null,
       exit: exit ? { id: 'exit', key: exit.key, level: exit.level, guess: !!exit.guess } : null };
     var order = (isArr(R.steps) ? R.steps : []).filter(function (id, idx, all) { return own(parts, id) && all.indexOf(id) === idx; });
-    // the interleaved problem sits right before the exit question, whatever the order above says
+    // the interleaved problems sit right before the exit question, whatever the order above says
     if (has(order, 'mixed') && has(order, 'exit')) { order.splice(order.indexOf('mixed'), 1); order.splice(order.indexOf('exit'), 0, 'mixed'); }
     var steps = [];
     for (i = 0; i < order.length; i++) if (parts[order[i]]) steps.push(parts[order[i]]);
@@ -440,7 +509,7 @@
     st.plan = copy(plan0);
     st.phase = 'ready';
     st.plan.steps.forEach(function (s) {
-      if (s.id === 'practice' || s.id === 'mixed') (s.problems || []).forEach(function (p) { st.problems.push({ key: p.key, skill: p.skill, role: s.id, finish: p.finish === true, status: 'todo', alone: null }); });
+      if (s.id === 'practice' || s.id === 'mixed') (s.problems || []).forEach(function (p) { st.problems.push({ key: p.key, skill: p.skill, role: s.id, finish: p.finish === true, status: 'todo', alone: null, other: s.id === 'mixed' && p.done === false ? true : undefined }); });
       if (s.id === 'exit') st.exit = { key: s.key, guess: s.guess === true, confidence: null, asked: false, decided: false, ok: null, skipped: false, unfinished: 0, fixed: false, dropped: null };
     });
     return st;
@@ -605,7 +674,7 @@
       hide: hiding ? P.rules.hide.slice() : [], keep: P.rules.keep.slice(),
       exit: null, next: null, canNext: false, canStop: running && id !== 'done', canKeepGoing: st.phase === 'paused', canClose: st.phase !== 'closed' };
     if (id === 'review') { out.m = s.count; }
-    if (c) { out.n = st.problems.indexOf(c) + 1; out.m = st.problems.length; out.problem = { key: c.key, skill: c.skill, role: c.role, finish: c.finish, finished: c.status !== 'todo' }; }
+    if (c) { out.n = st.problems.indexOf(c) + 1; out.m = st.problems.length; out.problem = { key: c.key, skill: c.skill, role: c.role, finish: c.finish, finished: c.status !== 'todo', other: c.other === true }; }   // other: mixed in from a skill not done yet
     if (id === 'exit' && X && !X.dropped) {
       out.problem = { key: X.key, skill: P.target, role: 'exit', finish: false, finished: X.decided && (X.ok || X.fixed) };
       out.exit = { key: X.key, choices: P.rules.confidence.map(function (lv) { return { level: lv, key: KEYS.confidence[lv] || null, picked: X.confidence === lv }; }),
@@ -619,6 +688,15 @@
       out.canNext = !!out.next;
     }
     return out;
+  }
+
+  // The exit question is a mixed solve (progress.done.varied) when the interleaved problems before it were finished, on
+  // the student's own or with help: the page sends its solve with mixed: true then (step C2, the header above).
+  function exitMixed(state) {
+    var st = state || {}, n = 0, done = 0;
+    if (!valid(st) || !st.exit) return false;
+    st.problems.forEach(function (p) { if (p.role === 'mixed') { n++; if (p.status === 'done') done++; } });
+    return n > 0 && done === n;
   }
 
   // ---------------------------------------------------------------- the closing screen
@@ -659,7 +737,7 @@
       review: P.review ? { planned: P.review.count, done: !!rev, results: rev ? copy(rev) : [], stillGotIt: rev ? rev.filter(function (r) { return r.ok; }).length : 0, needsRefresh: rev ? rev.filter(function (r) { return !r.ok; }).length : 0 } : null,
       learn: P.learn ? { seen: !!(st.learn && st.learn.seen) } : null,
       practice: practice,
-      mixed: P.mixed.length ? { skills: P.mixed.map(function (m) { return m.skill; }), alone: mixedT.alone, helped: mixedT.helped, left: mixedT.left } : null,
+      mixed: P.mixed.length ? { skills: uniq(P.mixed.map(function (m) { return m.skill; })), planned: P.mixed.length, alone: mixedT.alone, helped: mixedT.helped, left: mixedT.left } : null,
       // the hand-off card's exit slot (src/progress.js handoff(), extra.exit): the target skill and the result as first checked
       exit: decided ? { id: P.target, ok: X.ok } : null,
       exitPlanned: !!P.exit, exitSkipped: decided && X.skipped, exitGuess: !!X && X.guess, exitLeftOut: !!X && !!X.dropped,
@@ -686,7 +764,8 @@
     lines.push('Target skill: ' + name(sum.target) + (sum.firstSeenToday ? ' (first seen in the app today).' : '.'));
     if (sum.review) lines.push('Review: ' + (sum.review.done ? 'still got it ' + sum.review.stillGotIt + ', needs a refresh ' + sum.review.needsRefresh + (sum.review.results.length ? ' (' + sum.review.results.map(function (r) { return name(r.id) + ': ' + (r.ok ? 'still got it' : 'needs a refresh'); }).join('; ') + ')' : '') + '.' : 'not done.'));
     lines.push('Practice: alone ' + p.alone + ', with help ' + p.helped + (p.left ? ', left unfinished ' + p.left : '') + ' (of ' + p.planned + ')' + (p.lineOneDone ? '; problem 1 had line 1 done by the app.' : '.'));
-    if (sum.mixed) lines.push('Mixed in from ' + sum.mixed.skills.map(name).join(', ') + ': ' + (sum.mixed.alone ? 'solved alone.' : sum.mixed.helped ? 'solved with help.' : sum.mixed.left ? 'left unfinished.' : 'not reached.'));
+    if (sum.mixed) lines.push('Mixed in from ' + sum.mixed.skills.map(name).join(', ') + ': ' + (sum.mixed.alone + sum.mixed.helped + sum.mixed.left > 1 || (sum.mixed.planned || 1) > 1 ? 'alone ' + sum.mixed.alone + ', with help ' + sum.mixed.helped + (sum.mixed.left ? ', left unfinished ' + sum.mixed.left : '') + ' (of ' + (sum.mixed.planned || 1) + ').'
+      : sum.mixed.alone ? 'solved alone.' : sum.mixed.helped ? 'solved with help.' : sum.mixed.left ? 'left unfinished.' : 'not reached.'));
     lines.push('Exit question: ' + exitWords + (sum.exitGuess && sum.exit ? ' (a pick-one question).' : '.'));
     if (sum.confidence) lines.push('Before checking, the student felt: ' + SURE[sum.confidence] + '.');
     if (sum.tutorOnly && sum.tutorOnly.fixedAfter) lines.push('The student fixed the exit question afterwards (the result above is the first check).');
@@ -712,7 +791,7 @@
     return out;
   }
 
-  return { target: target, targetSource: targetSource, primary: primary, reviewCard: reviewCard, hasAttempts: hasAttempts, related: related, candidates: candidates,
+  return { target: target, targetSource: targetSource, primary: primary, reviewCard: reviewCard, hasAttempts: hasAttempts, related: related, mixable: mixable, exitMixed: exitMixed, candidates: candidates,
     finishLine: finishLine, levelOf: levelOf, gather: gather, learnLines: learnLines, plan: plan, init: init, step: step, view: view, closing: closing, teacherSummary: teacherSummary,
     teacherWords: teacherWords, questCounts: questCounts, exitVerdict: exitVerdict, keys: KEYS, config: CONFIG.session, VERSION: VERSION };
 }));

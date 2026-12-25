@@ -170,7 +170,18 @@ ok(H.totals.answerOnly === 0 && !('answerOnly' in H.rows[0]), 'a visit with none
 {
   const run = (extra, opts) => { let s = null; ['a', 'b', 'c'].forEach((k) => { s = PG.step(cat, s, Object.assign({ type: 'solved', key: k, skills: ['found-integer-add-sub'], help: [], mixed: true, today: '2026-12-24' }, extra), opts); }); return PG.status(cat, PG.step(cat, s, { type: 'explained', skills: ['found-integer-add-sub'], named: true, today: '2026-12-24' }, opts), 'found-integer-add-sub', '2026-12-24', opts); };
   const easy = (on) => ({ config: { answerOnlyCounts: on, done: { spaced: { need: 0 } } } });
-  ok(run({}, easy(false)) === 'done' && run({ answerOnly: true }, easy(false)) !== 'done' && run({ answerOnly: true }, easy(true)) === 'done', 'three solves with work finish a skill, three answers alone do not; with the switch on they do');
+  // (step C2, on purpose: a rule met in one visit is "done today"; with progress.done.laterDay false it is done, as before)
+  ok(run({}, easy(false)) === 'today' && !PG.isDone(run({ answerOnly: true }, easy(false))) && run({ answerOnly: true }, easy(true)) === 'today', 'three solves with work finish a skill, three answers alone do not; with the switch on they do');
+  const older = (on) => ({ config: { answerOnlyCounts: on, done: { spaced: { need: 0 }, laterDay: false } } });
+  ok(run({}, older(false)) === 'done' && !PG.isDone(run({ answerOnly: true }, older(false))) && run({ answerOnly: true }, older(true)) === 'done', 'both switches of the step set the other way: three answers alone finish a skill, and it is done at once');
+  // an answer with no work on a later day does not finish a "done today" skill for good; a solve with work does, and so
+  // does the answer once the student adds a step (work-shown)
+  const F = 'found-integer-add-sub', NEXT = '2026-12-25', O = easy(false);
+  let s = null; ['a', 'b', 'c'].forEach((k) => { s = PG.step(cat, s, { type: 'solved', key: k, skills: [F], help: [], mixed: true, today: '2026-12-24' }, O); });
+  s = PG.step(cat, s, { type: 'explained', skills: [F], named: true, today: '2026-12-24' }, O);
+  const st1 = (x) => PG.status(cat, x, F, NEXT, O), bare = PG.step(cat, s, { type: 'solved', key: 'd', skills: [F], help: [], answerOnly: true, today: NEXT }, O);
+  ok(st1(s) === 'refresh' && st1(bare) === 'refresh', 'the next day it is ready for a refresh, and an answer with no work leaves it so');
+  ok(st1(PG.step(cat, s, { type: 'solved', key: 'd', skills: [F], help: [], today: NEXT }, O)) === 'done' && st1(PG.step(cat, bare, { type: 'work-shown', key: 'd', skills: [F], help: [], today: NEXT }, O)) === 'done', '... a solve with work finishes it for good, and so does the same answer once a step is added');
 }
 // ---- 3b. progress.answerOnlyCounts: true brings the older counting back (these are the checks of before step C1; the
 // proof over random events, and against a record of the older code, is in test/progress.js section 4c1)

@@ -98,8 +98,9 @@ which the Teacher app does not carry (anyone can open it).
 ## During class
 
 - **Today's session** is one ready-made lesson on one skill: a short review when there is something to review, one
-  worked example, 4 practice problems from easy to harder, one problem mixed in from a related skill, and **One more on
-  your own** (no hints until the first Check). There is no timer. **Stop for now** keeps the place for the visit.
+  worked example, 4 practice problems from easy to harder, two short problems from other skills, and **One more on
+  your own** (no hints until the first Check). A student who solves them with no hints, writes the steps and names one
+  step finishes the skill in that one session: "Done today. Check again another day." There is no timer. **Stop for now** keeps the place for the visit.
 - **Practice** has every problem by topic, **My own problem** (the student types or photographs a problem from their
   worksheet), **Find the mistake** and, once it opens, **Which move comes first?**.
 - **Regents practice** appears under the "Regents ready" bar on the Skill tree tab once 8 skills are done: a short set
@@ -119,8 +120,9 @@ and on the check-up's last screen). The card is short and shows only what there 
 - **Exit question**: how the last problem of today's session went on its first check.
 - **Needs you most**: the one skill to look at, why, and one move to try with the student.
 - **Came up twice or more**: mistakes that kept coming back.
-- **Recheck on paper another day**: the skills finished today. The app can't check them on a later day, so a short
-  paper question next week is yours to give. A skill marked "(credited, not asked)" was given by the check-up from a
+- **Recheck on paper another day**: the skills finished today. The app can check them on a later day only when the
+  student types their save code in, and it does not tell you the result, so a short paper question next week is yours
+  to give. A skill marked "(credited, not asked)" was given by the check-up from a
   right answer on a harder skill; the student was not asked it.
 
 **Details** (closed at first) has one block per skill touched, in short lines ("Solved:", "Came up:", "Help used:",
@@ -168,10 +170,16 @@ about it is stored in the browser, and what is typed in the box is never stored 
 
 ## Between days: the save code
 
-The Skill tree tab and the last screen of a session show a short **save code** (like `0H58-04W8-0S00-1D2S-98TN`). The
+The Skill tree tab and the last screen of a session show a short **save code** (like `11CN-ECJ1-G0GG-G5X`). The
 student writes it down or takes a photo. Next time they press "I have a save code", type it, and their tree comes back.
-It holds only which skills are done and how fresh, the day, XP, the streak and the rewards: no name and no work. A typo
+It holds only which skills are done and how fresh, which of them still need another day, the day, XP, the streak and
+the rewards: no name and no work. It does not hold a skill that is only started. A typo
 is caught. A lost code is not a disaster: the check-up rebuilds most of it.
+
+**"Done today" and another day.** A skill finished in one visit says "Done today. Check again another day." The skills
+over it open right away. When the student comes back on a later day with their code, one more problem solved on their
+own with a step shown, or a right answer in the Quick review, finishes it for good. A student who never types a code in loses nothing
+that they saw. A skill the check-up marked done needs no second day.
 
 ## After class
 

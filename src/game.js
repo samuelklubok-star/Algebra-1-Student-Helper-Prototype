@@ -82,6 +82,8 @@
   }
   // startHere (step N, optional): the quick check-up's Start here skills, lowest first (global depth, then branch order, as
   // src/diagnostic.js quick result() sorts them); within one rank they come first, in that order. Without it, as before.
+  // the statuses of a done skill (src/progress.js isDone): 'today' (step C2) is done on one day only, and is never "next"
+  function doneNow(s) { return s === 'done' || s === 'today' || s === 'refresh'; }
   function path(ids, w, statusOf, isStuck, startHere) {
     var sh = startHere instanceof Array ? startHere : [];
     function shRank(id) { var i = sh.indexOf(id); return i < 0 ? sh.length : i; }
@@ -114,7 +116,7 @@
     var own = cat && cat.ids ? cat.ids.filter(function (id) { return unitOf(id) === unit; }) : [];
     if (!unit || !own.length) return { ids: list, from: null, unit: null, under: {} };
     var now = function (id) { var s = statusOf(id); return s === 'open' || s === 'working'; };
-    var notDone = function (id) { var s = statusOf(id); return s !== 'done' && s !== 'refresh'; };
+    var notDone = function (id) { return !doneNow(statusOf(id)); };
     // the skills under the unit's skills not done yet, reached through skills not done (prerequisites at any depth), each
     // with its fewest links up to one
     var dist = {}, queue = own.filter(notDone), at = 0, under = {};
@@ -148,7 +150,7 @@
     var cat = o.cat, path = o.path || [], statusOf = typeof o.statusOf === 'function' ? o.statusOf : function () { return null; };
     if (!cur || !cat || !cat.byId || !cat.byId[cur]) return null;
     var unit = cat.byId[cur].unit;
-    var past = function (id) { var s = statusOf(id); return s === 'done' || s === 'refresh' || s === 'soon'; };   // (a coming-soon skill never blocks)
+    var past = function (id) { var s = statusOf(id); return doneNow(s) || s === 'soon'; };   // (a coming-soon skill never blocks)
     var now = function (id) { var s = statusOf(id); return s === 'open' || s === 'working'; };
     var at = function (id) { var i = path.indexOf(id); return i < 0 ? path.length + cat.ids.indexOf(id) : i; };
     var opens = cat.ids.filter(function (id) {

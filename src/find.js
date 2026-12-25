@@ -401,7 +401,7 @@
 
   function order(ids, o) {
     o = o || {};
-    var given = o.given || [], recent = o.recent || [], place = { working: 2, refresh: 3, done: 4 };
+    var given = o.given || [], recent = o.recent || [], place = { working: 2, refresh: 3, today: 4, done: 4 };
     var rows = ids.map(function (id, i) {
       var st = o.statusOf ? o.statusOf(id) : '', at = has(given, id) ? 0 : has(recent, id) ? 1 : place[st] || 5;
       return { id: id, i: i, at: at, in_: at === 0 ? given.indexOf(id) : at === 1 ? recent.indexOf(id) : 0, on: at === 4 && o.freshOf ? String(o.freshOf(id) || '') : '' };

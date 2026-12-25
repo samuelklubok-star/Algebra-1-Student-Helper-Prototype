@@ -525,7 +525,7 @@ ITEMS.forEach((it) => {
 }
 // offered(): only for a skill that is working or done, or with one solve this visit
 {
-  ok(F.offered('working', 0) && F.offered('done', 0) && F.offered('refresh', 0), 'offered for a skill that is working, done or ready for a refresh');
+  ok(F.offered('working', 0) && F.offered('done', 0) && F.offered('refresh', 0) && F.offered('today', 0), 'offered for a skill that is working, done, done today (step C2) or ready for a refresh');
   ok(!F.offered('open', 0) && !F.offered('locked', 0) && !F.offered('soon', 0) && !F.offered(null, 0) && !F.offered(undefined), 'not offered for a skill that is open, locked or coming soon with no solve');
   ok(F.offered('open', 1) && F.offered('locked', 2) && !F.offered('open', 0), 'offered after one solve this visit');
   ok(!F.offered('open', 1, { config: { offer: { solves: 2 } } }) && F.offered('open', 1, { config: { offer: { statuses: ['open'] } } }), 'the offer rule follows the config');
@@ -536,6 +536,7 @@ ITEMS.forEach((it) => {
     const ST = { a: 'open', b: 'done', c: 'working', d: 'refresh', e: 'done', f: 'locked', g: 'done', h: 'working' }, ON = { b: '2026-12-01', e: '2026-12-09', g: '2026-12-09' }, IDS = Object.keys(ST);
     const by = (o) => F.order(IDS, Object.assign({ statusOf: (id) => ST[id], freshOf: (id) => ON[id] }, o)).join('');
     ok(by({}) === 'chdgebaf', 'order: working, ready for a refresh, done (the freshest first, on one day the later one of the map), then the rest', by({}));
+    ok(F.order(IDS, { statusOf: (id) => (ST[id] === 'done' ? 'today' : ST[id]), freshOf: (id) => ON[id] }).join('') === 'chdgebaf', 'order: a skill done today is placed as a done one (step C2)');
     ok(by({ recent: ['b', 'h'] }) === 'bhcdgeaf', 'order: practiced this visit first, the latest first', by({ recent: ['b', 'h'] }));
     ok(by({ given: ['f', 'a'], recent: ['a', 'b'] }) === 'fabchdge', 'order: what a teacher\'s link names comes before everything, in the link\'s order', by({ given: ['f', 'a'], recent: ['a', 'b'] }));
     ok(F.order([], {}).length === 0 && F.order(['x', 'y']).join('') === 'xy' && IDS.join('') === 'abcdefgh', 'order: an empty list, no options, and the list given is not changed');

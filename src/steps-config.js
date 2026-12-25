@@ -207,7 +207,7 @@
       // the tree's skill search over them when there are at least `searchFrom`; before anything is practiced the page names
       // one open skill to start with and up to `nameNext` more that have a student's work to look at
       listFirst: 6, searchFrom: 6, nameNext: 3,
-      offer: { statuses: ['working', 'done', 'refresh'], solves: 1 },
+      offer: { statuses: ['working', 'done', 'today', 'refresh'], solves: 1 },
       skipKinds: ['classify', 'data-association', 'interpret', 'graph-choose', 'graph-compare'],
       // (Step Q3: combine-numbers, "Got a different total for the plain numbers on one side", is a wide label too: it
       // would fit a planted arithmetic or sign slip's line, so it is never one of the other choices)
@@ -320,17 +320,23 @@
     // (the check-up's first starting-point skill that is not done, else the next skill on the path). Every number and
     // list here is a proposal: change it here, never in src/session.js or src/app.js.
     //  - steps: the order of the steps that can happen; a step with nothing to do is left out (no review due, no
-    //    worked example, no done related skill, no problem left). 'mixed' is the interleaved problem (one problem of an
-    //    already-done related skill): it sits right before the exit question.
+    //    worked example, no problem left). 'mixed' is the interleaved problems (short problems of other skills): they
+    //    sit right before the exit question.
     //  - review: the review questions at the start (the questions themselves are src/review.js's); practice: the
-    //    problems of the target skill; interleave: the problems mixed in from done related skills (one per skill).
+    //    problems of the target skill; interleave: the problems of other skills mixed in (one per skill first). Step C2: 2,
+    //    as many as src/tree-config.js progress.done.spaced.others asks for between two solves of a skill, so "One more on
+    //    your own" is the spaced solve and one clean session can finish a skill.
+    //  - related: where the interleaved problems come from. The done skills related to the target first (its
+    //    prerequisites, nearest first, then with sameBranch the other done skills of its branch); with open (step C2) then
+    //    every other done skill, then the skills open now: a new student has no done skill, and still gets two problems of
+    //    other skills. open: false = done related skills only, as before.
     //  - line: the progress line names at most `max` steps, in `order`; the mixed problem shows as part of `mixedAs`.
     //    No timer and no minutes anywhere.
     //  - targetStatuses: a skill can be the target only while its status is one of these (never a done, locked or
     //    coming-soon skill).
     //  - levels: the level each practice problem aims for, easy to harder (the nearest level the skill still has, a
     //    lower one first; with more practice problems than entries the last entry repeats), and the level of the exit
-    //    question and of the mixed problem (2: a typical problem, never harder than what was just practiced).
+    //    question (2: a typical problem, never harder than what was just practiced) and of the mixed problems (1: short).
     //  - finish: when the target skill has no attempts yet, practice problem 1 is a "Finish" problem, line 1 done for
     //    the student from the problem's own solution; only a problem whose solution has at least `minLines` lines
     //    (and whose line 1 the math engine calls right and not finished) can be one.
@@ -348,8 +354,6 @@
     //      hide: what the page takes away until the first Check that decides (then all of it comes back);
     //      keep: reading help that stays the whole time.
     //  - confidence: the three picks of "How sure are you about this answer?", most sure first.
-    //  - related: the mixed problem comes from a done prerequisite of the target (nearest first), else, with
-    //    `sameBranch`, another done skill of its branch.
     // "Answer only" and answers tried without work (build step 2). A finished bank problem whose only line is the answer,
     // when its worked solution has `minSolutionLines` lines or more, is "answer only" on the teacher card (it still counts
     // toward done). After `guessTries` different answers tried with no work on one problem, a kind line asks for one step
@@ -443,17 +447,17 @@
       same: { tries: 3, maxSteps: 5 } },
     session: {
       steps: ['review', 'learn', 'practice', 'mixed', 'exit'],
-      review: 2, practice: 4, interleave: 1,
+      review: 2, practice: 4, interleave: 2,
       line: { max: 5, order: ['review', 'learn', 'practice', 'exit', 'done'], mixedAs: 'practice' },
       targetStatuses: ['open', 'working'],
-      levels: { practice: [1, 2, 2, 3], exit: 2, mixed: 2 },
+      levels: { practice: [1, 2, 2, 3], exit: 2, mixed: 1 },
       finish: { minLines: 2 },
       plainFirst: true,
       exit: { ask: 'optional', unfinishedTries: 1, guessable: 'last',
         hide: ['hint', 'example', 'whats-next', 'whats-next-idle', 'explore', 'picture-cards', 'coach', 'find'],
         keep: ['glossary', 'read-aloud'] },
       confidence: ['very', 'kind', 'not-very'],
-      related: { sameBranch: true }
+      related: { sameBranch: true, open: true }
     }
   };
 }));

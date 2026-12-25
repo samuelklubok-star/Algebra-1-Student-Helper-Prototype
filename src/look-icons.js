@@ -80,6 +80,8 @@
     pause: ['M9 6.5v11', 'M15 6.5v11'],
     // not sure: a question mark
     question: ['M9 9a3 3 0 1 1 4.2 2.7c-.8.4-1.2 1-1.2 1.8v.5', dot(12, 18, 1.2)],
+    // done today, check again another day (step C2): a calendar page with a tick
+    day: ['M5.5 6h13a1 1 0 0 1 1 1v11.5a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z', 'M8.5 3.5V8', 'M15.5 3.5V8', 'M8.5 13.5l2.5 2.5 4.5-5'],
     // ready for a refresh: a circle of arrows
     refresh: ['M19 12a7 7 0 1 1-2.05-4.95', 'M19.5 4.5v3.5H16'],
     // where you are now: a ring with its middle filled
@@ -183,7 +185,8 @@
     'read-aloud': 'read-aloud', 'stop-reading': 'stop',
     'hint': 'hint', 'example': 'example', 'whats-next': 'compass', 'math-keys': 'keys', 'pick': 'list',
     'display': 'settings', 'can-do': 'check', 'not-sure': 'wave', 'new-to-me': 'sprout', 'save-code': 'key', 'trail-end': 'flag',
-    'locked': 'lock', 'open': 'unlock', 'you-are-here': 'pin', 'refresh': 'refresh'
+    'locked': 'lock', 'open': 'unlock', 'you-are-here': 'pin', 'refresh': 'refresh',
+    'done-today': 'day'
   };
   function role(name) { return Object.prototype.hasOwnProperty.call(ROLES, name) ? ROLES[name] : null; }
   function roles() { var out = [], k; for (k in ROLES) if (Object.prototype.hasOwnProperty.call(ROLES, k)) out.push(k); return out; }
