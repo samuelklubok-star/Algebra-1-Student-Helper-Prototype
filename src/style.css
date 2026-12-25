@@ -2664,7 +2664,7 @@ body:has(> .page--app) { background: var(--desk); }
 @media (forced-colors: active) { .page--app .tree-node__start { forced-color-adjust: auto; background: none; color: CanvasText; } }
 /* the hand-off card's "This visit:" counts, one sentence */
 .page--app .session .chip { display: inline; border: 0; border-radius: 0; padding: 0; background: none; font-weight: 400; min-height: 0; }
-.page--app .session .chip + .chip::before { content: ' \00b7 '; content: ' \00b7 ' / ''; color: var(--ink-3); }
+.page--app .session .chip + .chip::before { content: '\00b7\00a0'; content: '\00b7\00a0' / ''; color: var(--ink-3); }   /* (a space right after a CSS escape is swallowed: "·1 problem") */
 @media (forced-colors: active) { .page--app .session .chip { border: 0; } }
 /* "My own problem": the forms it reads, a plain list of lines to press */
 /* "What is it asking?": steps under hairlines, no pen stripes */
