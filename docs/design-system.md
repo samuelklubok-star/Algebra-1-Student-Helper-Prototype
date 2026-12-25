@@ -1371,7 +1371,8 @@ nothing picked everyone gets the same default look (the indigo pen, the device's
   - **Text size**: "Default" (no `data-text`), "Large", "Extra large".
   - **Winter look** (step B): "None" (no `data-season`), "Holiday", "Winter". While one is picked, **Let it snow**
     ("On", "Off", Off at first; `html.is-snowing`) stands right under it; picking None takes it away again. "Let it snow" is
-    not there on a phone or under reduced motion, and neither group is there in forced colors: they could do nothing.
+    not there in a window under 52rem (832 px) or under reduced motion, and neither group is there in forced colors: they
+    could do nothing.
   - **Sound**: "On", "Off" (Off at the start). While the teacher's switch is on, the group shows Off, is disabled and
     says "Your teacher turned sound off on this device." (`aria-describedby`); with a link that says `sound=off`, "Your
     teacher’s link keeps sound off."
