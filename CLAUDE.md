@@ -784,6 +784,28 @@ this one describes the layout at more length, file by file. If they disagree, th
   (5) `AI.json` gives every coach request a time limit of the page's own (`ai.waitMs`, by task; `aiTimed`); past it the
   caller gets `{ code: 'timeout' }`, the fallback that was there. Stop still answers at once.
   Tested by `E2E_ONLY=inview`, `test/brief.js` (the "Q7" checks) and `test/examples.js`.
+- Step Q8, typing and checking on a phone (`docs/quality-audit.md` practice-phone-2, -3, -5, -10, -12, help-8,
+  robustness-9). The styles are the "step Q8" block of `src/style.css`.
+  (1) The key strip (`STRIP`, `stripInit`, `stripSync`, `stripPlace`, `stripKeep` in `src/app.js`, after
+  `insertAtCaret`): while a line of the sheet has the focus on a touch screen (`pointer: coarse`), `#key-strip` (the keys
+  of `keyboard.strip` in `src/steps-config.js`) is fixed over the keyboard and `#btn-check` stands at its end. It is the
+  same button, moved by CSS alone (`:root.is-strip`), so the order in the page and for Tab stays; its place in the sheet
+  is kept. `--kb` is the part of the window the keyboard covers, read from `window.visualViewport`. The keys are no Tab
+  stops and never take the focus. `footCover()` answers for the strip while it is there, so every landing leaves room for
+  it: there is one pin, not two. `is-strip-apart` is for a browser that keeps a fixed box inside `#main` (Check stays
+  pinned over the strip). A press on Check takes the strip away first, then checks. On a session's last question
+  `sureIntoView()` then brings the picks and Check into the window. `enterkeyhint` is on every one-line box: what Enter does there.
+  (2) Lines: `lineFit()` sets a row's `--line-k` from `sheet.lineScale` (never under `sheet.lineMinPx`; the marked copy
+  takes it too), `lineCut()` sets `cut-start` / `cut-end`, which fade the edge the words go past.
+  (3) Delete: `lineGone` / `lineGoneShow` / `lineBack` offer "Line n removed. Put it back" in `#line-back` for
+  `sheet.putBackMs` (it waits while the focus or the pointer is on it; not for an empty line). Memory only; a Check, a
+  new problem, another delete or the other language ends it.
+  (4) The header at 480 px and narrower has fixed places, so "Your code" moves nothing. `server/index.js` `classesPage`
+  puts `<meta name="stepcheck-classes" content="on">` in the page's head when class totals are on, and
+  `initClasses` reads it, so "Join a class" is there from the start. While the page loads its title is in the page's
+  language (`titleIn` in `src/boot.js`). Look at the bar with the real fonts (`dist/school/fonts`): the browser tests
+  run with a stand-in, whose words are narrower.
+  Tested by `E2E_ONLY=phone` (a keyboard is a shorter visual viewport there: `PHONE_KB`) and `test/server.js`.
 - Keeping progress (trial step 4, `src/app.js` near the save code): "Have a save code?" on the Practice tab (`#pr-save`,
   `prSaveRender`, `prSaveLoad` through the tree box's `loadCode`; a closed `details` above "Pick a problem", until a code
   is loaded (it stays through the visit, so a Check moves nothing above line 1); the `prs-sum` key and the save box's words) and the
@@ -2541,7 +2563,7 @@ npm run check        # build + every Node test file + every browser check, in pa
                      # (first: npx playwright install --with-deps chromium)
 npm run test:e2e                               # build + browser tests only (about 15 minutes)
 E2E_ONLY=find node test/e2e.js                 # one browser section alone, after a build. The names: aria, both,
-                     # asking, cardcode, es-lines, classes, explorer, find, frame, frame-press, pick-else, lost, gloss, handoff, inview, natural, own, pacing, q2, quick, regents, review, school, links, links-plus, dead-ends, access, print, print-more, reteach, brief, regents-day, save-line, learn, small, selfhost, guess, keep, regents-link, measure, session, shipped, size, speak, teacher-app, teacher-look, trail, used, win,
+                     # asking, cardcode, es-lines, classes, explorer, find, frame, frame-press, pick-else, lost, gloss, handoff, inview, natural, own, pacing, phone, q2, quick, regents, review, school, links, links-plus, dead-ends, access, print, print-more, reteach, brief, regents-day, save-line, learn, small, selfhost, guess, keep, regents-link, measure, session, shipped, size, speak, teacher-app, teacher-look, trail, used, win,
                      # usedcredit, tree-trail, tree-review, fixes and fixes-…, look-…, feel-1-1 to feel-1-5, feel-2-1 to feel-2-5, feel-3-1
                      # to feel-3-4, feel-4-1 to feel-4-15, dec-1, dec-3, dec-6, dec-7, dec-9 (the E2E_ONLY === lines near the end of
                      # test/e2e.js are the list)

@@ -464,7 +464,10 @@ level above it, and headings never skip a level.
 
 `--t-sup`, `--t-rel-sm`, `--t-rel-md`, `--t-rel-lg` and `--t-rel-xl` are sizes relative to the words around them (a
 raised power, a small glyph inside a line, the projector view). `--t-display` is a number shown large on the teacher
-page. Body line height 1.45; headings 1.2.
+page. `--t-bar` and `--t-bar-name` are the words of one row across a phone (the top bar, step Q8): the button and reading
+sizes, but never wider than the window has room for. `--t-line` is a student's line: `--t-lg` times the step
+`sheet.lineScale` gives a long one (at most a fifth smaller), never under 16 px. At Extra large the smallest step is the full
+size of the usual text. Body line height 1.45; headings 1.2.
 
 ### Text sizes
 
@@ -679,6 +682,14 @@ sheet in the page and no script moves it):
   page and for Tab stays), with Check as the filled button. On a wider screen the whole row is pinned while the sheet is
   taller than the window (step Q7): square corners and a line on top while it is pinned, the sheet's own round corners
   when it is at its place. Focus and jumps leave room for it (`scroll-padding-bottom`).
+- *While a line is being written on a touch screen* (step Q8): Check leaves its pinned place for the end of the key strip
+  (`.key-strip`), one row over the keyboard: eight soft keys (the ink at 9 % over the sheet, no border) and Check with
+  its short word, the only filled thing in the row. Its place in the sheet is kept, so nothing moves. The strip is there
+  only while a line has the focus; a mouse never sees it.
+- *A long line* (step Q8): its words get smaller in steps (`sheet.lineScale`), at most a fifth, never under 16 px, then fade over 1.75rem
+  at the edge they go past. A cut line never ends in a clean letter.
+- *A deleted line* (step Q8): one row under the lines, "Line 2 removed." and the quiet link "Put it back". On a touch
+  screen the delete button shows on the line being written only.
 - *Work changed after a check* (step Q7): the card stays where it was. Its heading is "You changed your work", and
   under the label "Help from your last check" the hints and the picture stay to be read, with no button of the ladder.
   The marks, the notes and the underline on the lines are gone at the first key.

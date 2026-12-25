@@ -13,6 +13,7 @@
   - button "Check my work"
   - button "Show me a similar example"
   - text: Press Enter for a new line. Ctrl+Enter checks your work. Hint 1 of 2
+  - status
   - region "Feedback":
     - heading "Feedback" [level=2]
     - heading "One step per line" [level=3]

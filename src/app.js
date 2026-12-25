@@ -801,7 +801,7 @@
       bar.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', id: 'class-leave', onclick: leaveClass }, t('class-leave')));
     } else if (Classes.form) {
       var input = h('input', {
-        type: 'text', id: 'class-code', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', maxlength: '12',
+        type: 'text', enterkeyhint: 'go', id: 'class-code', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', maxlength: '12',
         'aria-describedby': 'class-msg', 'aria-invalid': Classes.error ? 'true' : null
       });
       input.value = Classes.typed;
@@ -835,8 +835,12 @@
   }
   function initClasses() {
     if (window.claude) return;   // a Claude Artifact never has a class server
+    // step Q8: a page its class server sent says so in its head, so "Join a class" is there from the start and never moves
+    // the page when the server's answer comes (a class link shows its class line instead)
+    var told = !!document.querySelector('meta[name="stepcheck-classes"][content="on"]');
+    if (told && !/[?&]class=/.test(window.location.search || '')) { Classes.available = true; renderClassBar(); }
     serverStatus().then(function (st) {
-      Classes.available = !!(st && st.classes);
+      Classes.available = st ? !!st.classes : told;
       if (!Classes.available) return;
       teacherAppLink();
       renderClassBar(); renderTeacher();
@@ -1256,6 +1260,7 @@
     MORE.key = null;      // and the box it sits in starts closed (step Q2)
     state.grid = null;    // the grid's marks go with the work too (Part 4, item 15b)
     state.went = null;    // and the line that said where Next went (step Q1)
+    lineGoneShow(null);   // and a deleted line that could still come back (step Q8)
     nextIdleArm();
     exploreClose(true);
     nmOnReset();   // naming the skills of other work ends (Part B)
@@ -1454,7 +1459,7 @@
     var list = clear($('lines'));
     state.lines.forEach(function (text, i) {
       var input = h('input', {
-        class: 'line-input', id: 'line-' + i, type: 'text', autocomplete: 'off', autocapitalize: 'off',
+        class: 'line-input', id: 'line-' + i, type: 'text', enterkeyhint: 'next', autocomplete: 'off', autocapitalize: 'off',
         spellcheck: 'false', translate: 'no', dir: 'ltr', 'aria-label': t('aria-step', { n: i + 1 }),   // K12: a browser translator leaves the student's math alone
         placeholder: i === 0 ? firstPlaceholder() : (i === state.lines.length - 1 ? t('placeholder-next') : '')
       });
@@ -1467,7 +1472,7 @@
       var row = h('li', { class: 'row', id: 'row-' + i },
         h('span', { class: 'gutter' }, h('span', { class: 'num', 'aria-hidden': 'true', text: String(i + 1) }), h('span', { class: 'mark', id: 'mark-' + i })),
         input,
-        h('button', { type: 'button', class: 'row-del', tabindex: '-1', title: t('del-title'), 'aria-label': t('aria-del', { n: i + 1 }), disabled: whichPickerUp() ? 'disabled' : null, onclick: function () { removeLine(i, true); } }, icon('close')));
+        h('button', { type: 'button', class: 'row-del', tabindex: '-1', title: t('del-title'), 'aria-label': t('aria-del', { n: i + 1 }), disabled: whichPickerUp() ? 'disabled' : null, onmousedown: function (e) { e.preventDefault(); }, onclick: function () { removeLine(i, true); } }, icon('close')));   // (step Q8: the press leaves the focus in the line, so its button is still there when the finger lifts)
       list.appendChild(row);
     });
     applyStatuses();
@@ -1577,6 +1582,7 @@
   // or the copy is the engine's tidy form, not the typed text) it is drawn under the line instead (look-line--below).
   // Every box is measured first, then the classes are set, so the page is laid out once.
   function lookMirrorFit() {
+    lineFit();   // step Q8: the lines' sizes first (the copy is drawn at its line's size)
     var els = Array.prototype.slice.call(document.querySelectorAll('#lines .look-line'));
     var below = els.map(function (el) {
       var row = el.parentNode, input = row && row.querySelector('.line-input');
@@ -1586,6 +1592,44 @@
       if (el.classList.contains('look-line--below') !== below[i]) el.classList.toggle('look-line--below', below[i]);
       if (el.classList.contains('look-line--mirror') !== !below[i]) el.classList.toggle('look-line--mirror', !below[i]);
     });
+  }
+
+  // Step Q8: a line too long for its box is drawn smaller, by the steps of steps-config sheet.lineScale, never under
+  // sheet.lineMinPx; what still does not fit fades out at the edge it goes past (src/style.css .cut-start / .cut-end), so
+  // a cut line never looks like a whole one. The room is the room the line has while it is being written (the delete
+  // button beside it), so a line keeps its size when the focus comes and goes. The words are measured on a hidden copy
+  // that is emptied at once.
+  function lineFit() {
+    var list = $('lines'), els = list ? Array.prototype.slice.call(list.querySelectorAll('.line-input')) : [], C = NXC.sheet || {}, ks = C.lineScale || [1];
+    if (!els.length || !window.getComputedStyle || !els[0].getClientRects().length) return;
+    var probe = $('line-probe'), base, room, wide;
+    if (!probe) { probe = h('span', { class: 'line-probe', id: 'line-probe', 'aria-hidden': 'true', translate: 'no', dir: 'ltr' }); document.body.appendChild(probe); }
+    base = parseFloat(getComputedStyle(probe).fontSize) || 16;
+    room = els.map(function (el) {
+      var r = el.getBoundingClientRect(), d = el.parentNode.querySelector('.row-del'), dr = d ? d.getBoundingClientRect() : null, cs = getComputedStyle(el);
+      return (dr && dr.width ? Math.min(r.right, dr.left) : r.right) - r.left - parseFloat(cs.paddingLeft) - 8 - 2;   // (2: the caret)
+    });
+    wide = els.map(function (el) { probe.textContent = el.value; return el.value ? probe.getBoundingClientRect().width : 0; });
+    probe.textContent = '';
+    els.forEach(function (el, i) {
+      var k = 1, j;
+      for (j = 0; j < ks.length && wide[i] * k > room[i]; j++) if (ks[j] * base >= (C.lineMinPx || 16) - 0.5) k = ks[j];
+      if (k === 1) el.parentNode.style.removeProperty('--line-k'); else if (el.parentNode.style.getPropertyValue('--line-k') !== String(k)) el.parentNode.style.setProperty('--line-k', String(k));
+    });
+    lineCut();
+  }
+  var CUT = { frame: 0 };
+  function lineCut() {
+    CUT.frame = 0;
+    Array.prototype.map.call(document.querySelectorAll('#lines .line-input'), function (el) {
+      var over = el.value ? el.scrollWidth - el.clientWidth : 0, x = el.scrollLeft;
+      return [el, over > 1 && x > 1, over > 1 && x < over - 1];
+    }).forEach(function (c) { c[0].classList.toggle('cut-start', c[1]); c[0].classList.toggle('cut-end', c[2]); });
+  }
+  function lineCutSoon() { if (!CUT.frame) CUT.frame = window.requestAnimationFrame ? window.requestAnimationFrame(lineCut) : setTimeout(lineCut, 16); }
+  function lineCutInit() {
+    var list = $('lines');
+    ['scroll', 'focusin', 'focusout', 'keyup', 'pointerup'].forEach(function (k) { list.addEventListener(k, lineCutSoon, true); });
   }
 
   // The marked copy of a line under its input (section 1a): the line as the student typed it, with the part that went
@@ -1672,6 +1716,7 @@
       try { input.setSelectionRange(before.length, before.length); } catch (e) { /* ignore */ }
     }
     state.lines[i] = input.value;
+    lineFit();   // step Q8
     coreToolsSync();   // K19: the sheet's tools show once line 1 has text
     topWrote();   // a shorter top once the student has written and checked (proposal 4.6)
     state.edited = true;
@@ -1729,6 +1774,7 @@
     exploreSheetEdited();
   }
   function removeLine(i, fromButton) {
+    lineGone(i);
     topWrote();
     if (state.lines.length === 1) { state.lines[0] = ''; state.fromModel = {}; state.prefilled = {}; renderSheet(0); markStale(); helpKeptSync(); exploreSheetEdited(); return; }
     state.lines.splice(i, 1);
@@ -1739,8 +1785,59 @@
     renderFeedback();
     exploreSheetEdited();
   }
+  // Step Q8: a deleted line can come back. For a few seconds (steps-config sheet.putBackMs) the place under the lines says
+  // "Line n removed." with "Put it back", which puts the line and its own marks where they were. One line, in memory only;
+  // an empty line has nothing to put back. The count waits while the focus or the pointer is on the words. Another delete,
+  // a Check, new work or the other language ends it.
+  var GONE = { line: null, timer: 0 }, GONE_MARKS = ['unclear', 'fromModel', 'prefilled', 'copied'];
+  function lineGone(i) {
+    var text = String(state.lines[i] == null ? '' : state.lines[i]), L = null;
+    if (text.trim()) {
+      L = { at: i, text: text, only: state.lines.length === 1, note: state.noteAt === i, marks: {} };
+      GONE_MARKS.forEach(function (k) { if (state[k][i]) L.marks[k] = state[k][i]; });
+    }
+    lineGoneShow(L);
+  }
+  function lineGoneShow(L) {
+    var box = $('line-back');
+    if (GONE.timer) { clearTimeout(GONE.timer); GONE.timer = 0; }
+    GONE.line = L;
+    if (!box || (!L && !box.firstChild)) return;
+    clear(box);
+    if (!L) return;
+    box.appendChild(h('span', { class: 'line-back__words', text: t('line-gone', { n: L.at + 1 }) + ' ' }));
+    box.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', id: 'btn-line-back', onmousedown: function (e) { e.preventDefault(); }, onclick: lineBack }, t('line-back')));
+    lineGoneWait();
+  }
+  function lineGoneWait() {
+    if (GONE.timer) clearTimeout(GONE.timer);
+    GONE.timer = setTimeout(function () {
+      GONE.timer = 0;
+      var box = $('line-back');
+      // (a finger leaves no pointer behind: on a touch screen "hover" is only where the last tap was, the × that took the line)
+      if (box && (box.contains(document.activeElement) || (!stripTouch() && box.matches && box.matches(':hover')))) { lineGoneWait(); return; }
+      lineGoneShow(null);
+    }, (NXC.sheet && NXC.sheet.putBackMs) || 10000);
+  }
+  function lineBack() {
+    var L = GONE.line, at;
+    if (!L) return;
+    lineGoneShow(null);
+    at = Math.min(L.at, state.lines.length);
+    if (L.only && state.lines.length === 1 && !String(state.lines[0] || '').trim()) { at = 0; state.lines[0] = L.text; }
+    else { state.lines.splice(at, 0, L.text); remapUnclear(at, 1); }
+    Object.keys(L.marks).forEach(function (k) { state[k][at] = L.marks[k]; });
+    if (L.note) state.noteAt = at;
+    state.edited = true;
+    markStale();
+    renderSheet(at);
+    renderFeedback();
+    helpKeptSync();
+    exploreSheetEdited();
+  }
   // Lines moved: the unclear marks (photo) and the "Written with the pictures" badges move with their lines.
   function remapUnclear(from, delta) {
+    if (GONE.line && GONE.line.at >= from) GONE.line.at += delta;   // step Q8: and the place a deleted line goes back to
     var move = function (map) {
       var next = {};
       Object.keys(map).forEach(function (k) {
@@ -1834,7 +1931,7 @@
   function linesToCheck() { return state.lines.map(function (l, i) { return isCopy(i) ? '' : l; }); }
 
   var KEYS = [
-    ['x', 'x'], ['y', 'y'], ['x²', '^2'], ['xⁿ', '^'], ['(', '('], [')', ')'], ['−', '−'], ['×', '×'],
+    ['x', 'x'], ['y', 'y'], ['x²', '^2'], ['xⁿ', '^'], ['(', '('], [')', ')'], ['−', '−'], ['+', '+'], ['×', '×'],
     ['÷', '÷'], ['/', '/'], ['=', ' = '], ['<', ' < '], ['>', ' > '], ['≤', ' ≤ '], ['≥', ' ≥ '],
     ['±', '±'], ['√', '√('], ['key-or', ' or ']
   ];
@@ -1886,11 +1983,126 @@
     onLineInput(i, el);
   }
 
+  // ---------------------------------------------------------------- a phone's keys and Check, over its keyboard (step Q8)
+  // While a line has the focus on a touch screen, one row of keys (steps-config keyboard.strip) sits at the bottom of what
+  // the student sees, right over the phone's own keyboard, with Check at its end. The keyboard covers the page without
+  // making the window smaller, so the row is lifted by what it covers (--kb, from window.visualViewport). Check is the
+  // page's one Check button, drawn there for as long as the strip shows (src/style.css, :root.is-strip): its place in the
+  // page, its name and its order for Tab stay. No line with the focus: no strip, and Check is pinned as before.
+  var STRIP = { on: false, kb: 0, frame: 0, el: null, lang: '' };
+  function stripTouch() { try { return !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches); } catch (e) { return false; } }
+  function stripLine() {
+    var a = document.activeElement;
+    return a && a.classList && a.classList.contains('line-input') && !a.disabled && a.getClientRects().length ? a : null;
+  }
+  function stripBuild() {
+    var box = STRIP.el, pick = NXC.keyboard.strip || [];
+    if (!box) {
+      box = STRIP.el = h('div', { class: 'key-strip', id: 'key-strip', role: 'group', hidden: true });
+      // a tap on the strip never takes the focus out of the line, so the keyboard stays up
+      box.addEventListener('mousedown', function (e) { e.preventDefault(); });
+      document.body.appendChild(box);
+    }
+    if (STRIP.lang === lang) return box;
+    STRIP.lang = lang;
+    clear(box).setAttribute('aria-label', t('aria-keys'));
+    var row = h('div', { class: 'key-strip__keys' });
+    pick.forEach(function (name) {
+      KEYS.forEach(function (k) {
+        // (tabindex -1: a keyboard's Tab goes from line to line; the same keys are its stops under "Math keys")
+        if (k[0] === name) row.appendChild(h('button', { type: 'button', class: 'key-strip__key', tabindex: '-1', 'aria-label': t('key-insert', { k: name }), onclick: function () { insertAtCaret(keyText(k)); } }, h('span', { class: 'key-strip__face', text: name })));
+      });
+    });
+    box.appendChild(row);
+    return box;
+  }
+  function stripSoon() {
+    if (STRIP.frame) return;
+    STRIP.frame = window.requestAnimationFrame ? window.requestAnimationFrame(stripSync) : setTimeout(stripSync, 16);
+  }
+  // on or off, by where the focus is now. Off waits for the next frame (stripSoon), so a tap that ends the typing is
+  // not taken from the control under the finger.
+  function stripSync() {
+    STRIP.frame = 0;
+    var line = stripTouch() ? stripLine() : null, b = $('btn-check'), root = document.documentElement;
+    if (!line) { stripOff(); return; }
+    var box = stripBuild(), fresh = !STRIP.on;
+    if (fresh) {
+      // Check's own place is kept while it is drawn in the strip, so nothing under it moves
+      var r0 = b && b.getClientRects().length ? b.getBoundingClientRect() : null;
+      root.style.setProperty('--check-w', (r0 ? Math.ceil(r0.width) : 0) + 'px'); root.style.setProperty('--check-h', (r0 ? Math.ceil(r0.height) : 0) + 'px');
+      STRIP.on = true; box.hidden = false; root.classList.add('is-strip');
+      if (b) b.setAttribute('data-short', t('btn-check-short'));
+    }
+    stripPlace();
+    if (fresh) { pinSync(); stripKeep(line); }
+  }
+  function stripOff() {
+    if (!STRIP.on) return;
+    var root = document.documentElement;
+    STRIP.on = false; STRIP.kb = 0;
+    STRIP.el.hidden = true;
+    root.classList.remove('is-strip', 'is-strip-apart', 'is-strip-bare');
+    ['--kb', '--strip-h', '--strip-end', '--check-w', '--check-h', 'scroll-padding-bottom'].forEach(function (k) { root.style.removeProperty(k); });
+    pinSoon();
+  }
+  // where the strip sits: on the bottom edge of what the student sees now (the keyboard's top edge when it is up). A page
+  // zoomed in by the fingers keeps it over the keyboard only: it never follows the zoomed view about.
+  function stripPlace() {
+    if (!STRIP.on) return;
+    var root = document.documentElement, box = STRIP.el, b = $('btn-check'), vv = window.visualViewport, r, kb = 0;
+    var has = !!b && b.getClientRects().length > 0;
+    root.classList.toggle('is-strip-bare', !has);   // (the page's sample untouched, or finished work: nothing to check)
+    if (vv) {
+      if ((vv.scale || 1) > 1.01) { kb = root.clientHeight - vv.height * vv.scale; if (kb < 80) kb = 0; }
+      else kb = STRIP.kb + box.getBoundingClientRect().bottom - (vv.offsetTop + vv.height);
+      kb = Math.max(0, Math.round(kb));
+    }
+    if (kb !== STRIP.kb || !root.style.getPropertyValue('--kb')) { STRIP.kb = kb; root.style.setProperty('--kb', kb + 'px'); }
+    r = box.getBoundingClientRect();
+    root.style.setProperty('--strip-h', Math.round(r.height) + 'px');
+    if (has) {
+      // an older browser holds a fixed button inside #main (its container query): there Check stays pinned over the strip
+      var c = b.getBoundingClientRect(), apart = root.classList.contains('is-strip-apart') || c.top < r.top - 2 || c.bottom > r.bottom + 2;
+      root.classList.toggle('is-strip-apart', apart);
+      root.style.setProperty('--strip-end', apart ? '0px' : Math.ceil(c.width) + 'px');
+    } else root.style.removeProperty('--strip-end');
+    root.style.scrollPaddingBottom = (stripCover() + 8) + 'px';   // the browser's own scrolling to the line stops above the strip
+  }
+  // how much of the window the strip and the keyboard cover, in px (footCover)
+  function stripCover() {
+    if (!STRIP.on) return 0;
+    var top = STRIP.el.getBoundingClientRect().top, b = $('btn-check');
+    if (document.documentElement.classList.contains('is-strip-apart') && b && b.getClientRects().length) top -= b.getBoundingClientRect().height + 12;
+    return Math.max(0, Math.ceil((window.innerHeight || document.documentElement.clientHeight) - top));
+  }
+  // the line the student is in stays between what covers the window's top and the strip
+  function stripKeep(line) {
+    if (!STRIP.on || !line || !window.scrollBy) return;
+    var row = line.closest('.row') || line, r = row.getBoundingClientRect(), low = Math.min(r.bottom, line.getBoundingClientRect().bottom + 8);
+    var hi = (window.innerHeight || document.documentElement.clientHeight) - stripCover() - 4, lo = topCover() + 4;
+    var dy = low > hi ? low - hi : r.top < lo ? r.top - lo : 0;
+    if (dy) window.scrollBy(0, Math.round(dy));
+  }
+  function stripView() { if (STRIP.on) { stripPlace(); stripKeep(stripLine()); } }
+  function stripInit() {
+    var vv = window.visualViewport, b = $('btn-check');
+    document.addEventListener('focusin', function (e) { if (e.target && e.target.classList && e.target.classList.contains('line-input')) stripSync(); else stripSoon(); });
+    document.addEventListener('focusout', stripSoon);
+    if (vv && vv.addEventListener) { vv.addEventListener('resize', stripView); vv.addEventListener('scroll', stripPlace); }
+    window.addEventListener('resize', stripView);
+    // Check in the strip: the press lands before anything moves, then the strip goes (the keyboard with it) and the check
+    // runs as from the button's own place
+    b.addEventListener('mousedown', function (e) { if (STRIP.on) e.preventDefault(); });
+    b.addEventListener('click', function () { if (STRIP.on) { stripOff(); b.focus({ preventScroll: true }); } });
+  }
+
   // ---------------------------------------------------------------- checking
   function runCheck(opts) {
     opts = opts || {};
     raCancel();   // "Read aloud" stops when Check runs
     glClose(false);   // a math word's open card closes when Check runs
+    lineGoneShow(null);   // step Q8: a deleted line can't come back into work that is being checked
     if (!opts.auto && !opts.byModel && !opts.fromGrid && gdAsk()) return;   // step Q1: points on the grid no line has yet: the way to add them
     // "Today's session": until "One more on your own" is decided, the student's Check goes through the session first
     if (!opts.auto && !opts.byModel && ssExitPending()) { ssExitPress(); return; }
@@ -2144,7 +2356,7 @@
   function noteFit(a, z) {
     var ih = window.innerHeight || document.documentElement.clientHeight, lo = topCover() + 4, cover = footCover(), hi = ih - cover - 6;
     var by = function (h) { return z - a > h - lo ? null : z > h ? z - h : a < lo ? a - lo : 0; }, dy;
-    if (ssHasTab() || !cover) return by(hi);
+    if (ssHasTab() || !cover || STRIP.on) return by(hi);
     var own = checkPlace();
     dy = by(ih - 6);
     if (dy === null || own - dy <= ih) return dy;
@@ -2203,7 +2415,7 @@
     hosts = hosts.filter(function (e) { return !!e && e.getClientRects().length > 0; });
     if (!hosts.length || !window.scrollBy || !document.createRange) return;
     pinSync();
-    var ih = window.innerHeight || document.documentElement.clientHeight, foot = bar ? Math.ceil(bar.getBoundingClientRect().height) : work && work.classList.contains('is-pinned') ? footCover() : 0, top = topCover(), qbar = card ? $('regents').querySelector('.rg-bar') : null, lo = card ? Math.max(top, stuck('#regents:not([hidden]) .rg-bar')) : top, hi = ih - foot, boxes = [], keep = [], i;
+    var ih = window.innerHeight || document.documentElement.clientHeight, foot = bar ? Math.ceil(bar.getBoundingClientRect().height) : work && (STRIP.on || work.classList.contains('is-pinned')) ? footCover() : 0, top = topCover(), qbar = card ? $('regents').querySelector('.rg-bar') : null, lo = card ? Math.max(top, stuck('#regents:not([hidden]) .rg-bar')) : top, hi = ih - foot, boxes = [], keep = [], i;
     var far = card ? 200 : 125, pinned = checkOrNext(), prow = bar ? bar : pinned && foot ? pinned.closest('.check-row') || pinRow(pinned) || pinned : null, near = function (r) { return r.height > 1 && r.width > 1 && r.bottom > lo - far - 10 && r.top < hi + far + 10; };
     var skip = function (e) { return !e.getClientRects().length || (prow && (prow === e || prow.contains(e))) || (lo > top && qbar.contains(e)) || !!e.closest('.sr-only, svg'); };
     // a Regents question's row covers only what comes after it: what stands over it is cut by the window's own edge, and
@@ -2211,8 +2423,11 @@
     var over = function (e) { return lo > top && !!(e.compareDocumentPosition(qbar) & 4); }, rowAt = null;
     if (lo > top) {
       rowAt = qbar.getBoundingClientRect().top;
-      var before = qbar.previousElementSibling;
-      if (rowAt < top + 1 && before && before.getClientRects().length) rowAt = before.getBoundingClientRect().bottom + (parseFloat(getComputedStyle(before).marginBottom) || 0) + (parseFloat(getComputedStyle(qbar.parentNode).rowGap) || 0);
+      // (the row's own head is display: contents, so the gap over the row is the card's: with the head's it came out 8 px
+      // too high, and half the label over the question stayed at the window's top)
+      var before = qbar.previousElementSibling, holds = qbar.parentNode;
+      while (holds.parentElement && getComputedStyle(holds).display === 'contents') holds = holds.parentElement;
+      if (rowAt < top + 1 && before && before.getClientRects().length) rowAt = before.getBoundingClientRect().bottom + (parseFloat(getComputedStyle(before).marginBottom) || 0) + (parseFloat(getComputedStyle(holds).rowGap) || 0);
     }
     var edge = function (e) { return over(e) ? top : lo; };
     var all = function (sel) { return hosts.reduce(function (l, e) { return l.concat(Array.prototype.slice.call(e.querySelectorAll(sel))); }, []); };
@@ -2227,7 +2442,7 @@
       // (over a pinned Check a quiet button's whole place counts, its empty edge over the words too: half of it under the
       // strip is half a place to press. The sixth number is where that place starts)
       var whole = card && foot && e.matches('.btn--quiet') ? e.getBoundingClientRect() : r;
-      if (near(r) && r.height < 170) boxes.push([r.top, whole.bottom, e.classList.contains('row') || e.tagName === 'DIV' ? 2 : 3, edge(e), over(e), whole.top]);
+      if (near(r) && r.height < 170) boxes.push([r.top, whole.bottom, e.matches('.mode-note') ? 4 : e.classList.contains('row') || e.tagName === 'DIV' ? 2 : 3, edge(e), over(e), whole.top]);   // (what is said about a pick weighs more than a control)
     });
     if (card) all('.mode__title, .mode__name').forEach(function (e) { var r = e.getBoundingClientRect(); if (!skip(e) && near(r)) boxes.push([r.top, r.bottom, 1, edge(e), over(e)]); });   // (a title, or its label, of two lines is one thing)
     // what stands over the card: the top bar, the session's strip (as wide as the page), the picker on a phone
@@ -2249,7 +2464,10 @@
       var pt = pl.getBoundingClientRect().top + (parseFloat(getComputedStyle(pl).paddingTop) || 0), w1 = range.getClientRects()[0];
       if (w1 && w1.top - pt > 8 && near({ height: 9, width: 9, top: pt, bottom: w1.top })) boxes.push([pt, w1.top - 2, 1, edge(pl)]);
     }
-    (must || []).forEach(function (e) { if (e && e.getClientRects().length) { var r = e.getBoundingClientRect(); if (r.top >= lo - 1 && r.bottom <= hi + 1) keep.push([r.top, r.bottom]); } });
+    // (what has no frame of its own, a question's words, starts where its first letters do: measured by its box, a Regents
+    // question had no clean place by 5 px and half the session's button was left at the window's top)
+    var bare = function (e) { var c = window.getComputedStyle ? getComputedStyle(e) : null; return !!card && !!c && !e.matches('button, input, textarea, .btn') && /^(transparent|rgba\(0, 0, 0, 0\))$/.test(c.backgroundColor) && !(parseFloat(c.borderTopWidth) > 0); };
+    (must || []).forEach(function (e) { if (e && e.getClientRects().length) { var r = e.getBoundingClientRect(); if (r.top >= lo - 1 && r.bottom <= hi + 1) keep.push([bare(e) ? Math.max(r.top, words(e).top + 2) : r.top, r.bottom]); } });
     var cuts = function (dy) {
       var n = 0;
       for (i = 0; i < boxes.length; i++) { var a = boxes[i][0] - dy, b = boxes[i][1] - dy, c = boxes[i][3]; if (((lo || card) && a < c - 1 && b > c + (card ? .25 : 1) && !(boxes[i][4] && rowAt - dy < top + .5)) || ((foot || card) && (boxes[i].length > 5 ? boxes[i][5] - dy : a) < hi - .25 && b > hi + 1)) n += boxes[i][2]; }   // (a button's top edge alone, one pixel over the bar, is a cut too)
@@ -2415,6 +2633,7 @@
     PIN.frame = 0;
     var work = $('work');
     if (!work || !window.getComputedStyle) return;
+    if (STRIP.on || stripLine()) stripSoon();   // step Q8: after a redraw the strip looks again at where the focus is
     pinReach();
     var b = work.hidden ? null : checkOrNext(), on = false, foot = '', rowPx = '';
     if (b && b.getClientRects().length) {
@@ -2753,7 +2972,7 @@
     }
     var q = h('div', { class: 'warm-q' }, h('span', { class: 'hint-tag', text: t('warm-q', { i: Wm.at + 1, n: n }) }));
     q.appendChild(glMark(h('p', { class: 'warm-problem' }, item.story ? h('span', { class: 'story', text: lang === 'es' && item.storyEs ? item.storyEs : item.story }) : problemNodes(item.text, item.textEs)), glData(item.text)));
-    var input = h('input', { type: 'text', id: 'warm-input', class: 'warm-input', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
+    var input = h('input', { type: 'text', enterkeyhint: 'done', id: 'warm-input', class: 'warm-input', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
       'aria-label': t('warm-input-aria', { i: Wm.at + 1 }), placeholder: t('warm-placeholder') });
     input.value = Wm.answer;
     input.addEventListener('input', function () { Wm.answer = input.value; });
@@ -6783,7 +7002,7 @@
     };
     if (g.numberLine) form.appendChild(h('div', { class: 'explore-field' }, h('span', { class: 'explore-label', 'aria-hidden': 'true', text: t('lab-nl-guess') }), exploreSlider(submit)));
     else {
-      var input = h('input', { type: 'text', id: 'explore-count', inputmode: 'numeric', autocomplete: 'off', maxlength: '3', 'data-fk': 'guess' });
+      var input = h('input', { type: 'text', enterkeyhint: 'done', id: 'explore-count', inputmode: 'numeric', autocomplete: 'off', maxlength: '3', 'data-fk': 'guess' });
       input.value = X.ui.count;
       input.addEventListener('input', function () { X.ui.count = input.value; });
       input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
@@ -6840,7 +7059,7 @@
       var key = q.id + '|' + JSON.stringify(q.params || {});
       if (X.ui.answerFor !== key) { X.ui.answerFor = key; X.ui.answer = ''; }
       var go = function () { exploreAct({ type: 'prereqAnswer', answer: X.ui.answer }); };
-      var input = h('input', { type: 'text', id: 'explore-answer', autocomplete: 'off', maxlength: '6', 'data-fk': 'prereq' });
+      var input = h('input', { type: 'text', enterkeyhint: 'done', id: 'explore-answer', autocomplete: 'off', maxlength: '6', 'data-fk': 'prereq' });
       input.value = X.ui.answer;
       input.addEventListener('input', function () { X.ui.answer = input.value; });
       input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); go(); } });
@@ -7172,7 +7391,7 @@
       return box;
     }
     if (it.input) {
-      var input = h('input', { type: 'text', id: 'path-check-answer', autocomplete: 'off', maxlength: '6' });
+      var input = h('input', { type: 'text', enterkeyhint: 'done', id: 'path-check-answer', autocomplete: 'off', maxlength: '6' });
       input.value = Q.answer;
       input.addEventListener('input', function () { Q.answer = input.value; });
       input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); pathPrereqAnswer({ value: Q.answer }); } });
@@ -8826,7 +9045,7 @@
     if (!p.story) add(el, gdGivenFigs(p.text, p.textEs, el));   // the graph the question tells of
     el.appendChild(h('p', { class: 'field-note', text: t(p.story ? 'diag-story' : 'diag-prompt') }));
     add(el, raSlot('checkup', 'speak-question'));   // "Read the question aloud"
-    var like = answerLike(p.text), input = h('input', { type: 'text', id: 'diag-answer', class: 'diag-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
+    var like = answerLike(p.text), input = h('input', { type: 'text', enterkeyhint: 'done', id: 'diag-answer', class: 'diag-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
       'aria-label': t('diag-answer-aria'), 'aria-describedby': 'diag-count ' + (p.story ? 'diag-story' : 'diag-problem') + (G.note ? ' diag-note' : ''), placeholder: like.ph });
     input.value = G.typed || '';
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); diagAnswer(false); } });
@@ -8920,7 +9139,7 @@
     var C = ASKC, B = A.built, ab = about ? about + ' ' : '';   // about: the problem's own element, read with the first box
     if (A.stage === 'words') {
       var msg = A.note === 'short' ? modeNote('p', 'note', { class: 'ask__msg', id: pre + 'words-msg', role: 'status' }, t('ask-words-short')) : null;
-      var inp = h('input', { type: 'text', id: pre + 'words', class: 'mode__box ask__words', autocomplete: 'off', maxlength: String(C.ownWords.maxChars),
+      var inp = h('input', { type: 'text', enterkeyhint: 'next', id: pre + 'words', class: 'mode__box ask__words', autocomplete: 'off', maxlength: String(C.ownWords.maxChars),
         'aria-describedby': ab + pre + 'words-note' + (msg ? ' ' + pre + 'words-msg' : '') });
       inp.value = A.words || '';
       inp.addEventListener('input', function () { A.words = inp.value; if (A.note) { A.note = ''; var m = $(pre + 'words-msg'); if (m) m.remove(); inp.setAttribute('aria-describedby', ab + pre + 'words-note'); } });
@@ -9345,6 +9564,7 @@
   // on the last question "How sure are you about this answer?" is pinned on top of the row (step Q2; src/style.css)
   function sureCover() { var s = $('ss-sure'); return s && s.getClientRects().length && getComputedStyle(s).position === 'sticky' ? Math.ceil(s.getBoundingClientRect().height) : 0; }
   function footCover() {
+    if (STRIP.on) return stripCover();   // step Q8: the keys over a phone's keyboard, Check among them
     var el = pinnedEl(), alone = !!el && el.tagName === 'BUTTON';
     if (!el) return 0;
     var px = Math.ceil(el.getBoundingClientRect().height + (parseFloat(getComputedStyle(el).bottom) || 0)) + (alone ? 0 : sureCover());
@@ -9537,7 +9757,7 @@
       var like = answerLike(s.text), input = steps ?
         h('textarea', { id: 'qc-answer', class: 'diag-answer qc-answer--steps', rows: '3', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
           'aria-label': t('ask-proof-label'), 'aria-describedby': said, placeholder: t('ask-proof-label'), 'data-steps': 'yes' }) :
-        h('input', { type: 'text', id: 'qc-answer', class: 'diag-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
+        h('input', { type: 'text', enterkeyhint: 'done', id: 'qc-answer', class: 'diag-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
           'aria-label': t('qc-answer-aria'), 'aria-describedby': said, placeholder: like.ph });
       input.value = Gq.typed || '';
       // an empty box, or an answer the checker can't read (step Q9): the box says so (aria-invalid, an amber edge) and the
@@ -9928,7 +10148,7 @@
     box.appendChild(glMark(h('p', { class: 'diag-problem', id: 'unl-problem', 'data-key': q.key, hidden: q.story ? '' : null }, q.story ? null : problemNodes(q.text, q.textEs)), gd));
     if (!q.story) add(box, gdGivenFigs(q.text, q.textEs, $('tree-diag')));   // the graph the question tells of
     box.appendChild(h('p', { class: 'field-note', text: t(q.story ? 'diag-story' : 'unl-prompt') }));
-    var like = answerLike(q.text), input = h('input', { type: 'text', id: 'unl-answer', class: 'diag-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
+    var like = answerLike(q.text), input = h('input', { type: 'text', enterkeyhint: 'done', id: 'unl-answer', class: 'diag-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
       'aria-label': t('diag-answer-aria'), 'aria-describedby': 'unl-count unl-on ' + (q.story ? 'unl-story' : 'unl-problem') + (U.note ? ' unl-note' : ''), placeholder: like.ph });
     input.value = U.typed || '';
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); unlockAnswer(); } });
@@ -10032,7 +10252,7 @@
     if (open || N) box.open = true;
     if (!N || N.bad) {
       var bad = !!(N && N.bad);
-      var input = h('input', { type: 'text', id: 'pr-save-input', class: 'save-input', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false',
+      var input = h('input', { type: 'text', enterkeyhint: 'go', id: 'pr-save-input', class: 'save-input', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false',
         placeholder: t('save-placeholder'), 'aria-invalid': bad ? 'true' : null, 'aria-describedby': bad ? 'pr-save-note' : null });
       input.value = tree.prSaveTyped || '';
       input.addEventListener('input', function () { tree.prSaveTyped = input.value; });
@@ -10141,7 +10361,7 @@
   // (qcOpenFoot) are both this. o: { ids: { box, input, load, note }, cls, typed, note, onType(value), onLoad(value) }
   function saveLoadBox(o) {
     var ids = o.ids, N = o.note, bad = !!(N && N.bad);   // a code that did not load: the box says so, and the note is its description
-    var input = h('input', { type: 'text', id: ids.input, class: 'save-input', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false',
+    var input = h('input', { type: 'text', enterkeyhint: 'go', id: ids.input, class: 'save-input', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false',
       placeholder: t('save-placeholder'), 'aria-invalid': bad ? 'true' : null, 'aria-describedby': bad ? ids.note : null });
     input.value = o.typed || '';
     input.addEventListener('input', function () { o.onType(input.value); });
@@ -12083,7 +12303,7 @@
       var hintText = FMS.hint ? cap(fillLineLabels(mistakeText(FMS.hint.mistake, 'question'), lineLabel(FMS.hint.n - 1), lineLabel(FMS.hint.p - 1))) : '';
       if (hintText && !fmSafe(v, hintText)) hintText = '';
       if (hintText) box.appendChild(modeNote('div', 'hint', { id: 'find-hint', tabindex: '-1' }, [h('span', { class: 'mode-note__name', text: t('find-hint-tag') }), glMark(h('p', { class: 'hint-text' }, mathNodes(hintText, true)), glData(X.text, p ? p.skills : null))]));
-      var inp = h('input', { type: 'text', id: 'find-fix', class: 'mode__box mode__box--math', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-labelledby': 'find-step' });   // no description: the feedback is said once, by the status region (fmAnnounce)
+      var inp = h('input', { type: 'text', enterkeyhint: 'done', id: 'find-fix', class: 'mode__box mode__box--math', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-labelledby': 'find-step' });   // no description: the feedback is said once, by the status region (fmAnnounce)
       inp.value = FMS.fix == null ? pageLine(v.lines[n - 1].text, X.text) : FMS.fix;   // it starts as the line was written: change the part that slipped
       inp.addEventListener('input', function () { FMS.fix = inp.value; });
       inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); fmFix(); } });
@@ -12472,7 +12692,7 @@
     else box.appendChild(glMark(h('p', { class: 'rv-problem', id: 'rv-problem' }, problemNodes(q.text, q.textEs)), data));
     box.appendChild(h('p', { class: 'field-note', id: 'rv-how', text: t('rv-how') }));
     add(box, raSlot('review', 'speak-question'));   // "Read the question aloud"
-    var input = h('input', { type: 'text', id: 'rv-answer', class: 'rv-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
+    var input = h('input', { type: 'text', enterkeyhint: 'done', id: 'rv-answer', class: 'rv-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
       'aria-label': t('rv-answer-label'), 'aria-describedby': 'rv-problem rv-how' + (run.note ? ' rv-note' : ''), placeholder: answerLike(q.check).ph });
     input.value = run.typed || '';
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); rvCheck(); } });
@@ -12882,6 +13102,16 @@
     if (p) ssOpen(p, ['']); else resetWork(['']);
   }
   function ssPickSure(level) { ssSend({ type: 'confidence', level: level }); }
+  // Step Q8: Check can be pressed from the keys over a phone's keyboard, with "How sure are you …" still under the window (a
+  // long story): the note, the picks and Check itself come into the window together, moving the page as little as that takes
+  function sureIntoView() {
+    var box = $('ss-sure'), b = $('btn-check');
+    if (!box || box.hidden || !b || !$('work').classList.contains('is-exit-open') || !b.getClientRects().length) return;
+    stickSync();
+    var top = box.getBoundingClientRect().top, dy = noteFit(top, b.getBoundingClientRect().bottom);
+    if (dy === null) dy = top - topCover() - 4;   // (too tall for the window: the question first)
+    if (dy && window.scrollBy) window.scrollBy(0, Math.ceil(dy));
+  }
   function ssExitPress() { ssSend({ type: 'exit-press' }); }
   // "Write your work first, then press Check my work." is true only while nothing is written (step Q6)
   function ssExitTyped(text) {
@@ -12916,7 +13146,7 @@
     if (!fx.some(function (e) { return e.type === 'exit-decided'; })) {
       // step Q1: "This is not finished yet. Keep going …" has a line to go on with. The focus stays on that note, and
       // nothing is marked
-      if (verdict === 'unfinished' && nextLineFor(r) >= 0) { renderSheet(); landClean([$('ss-exit-note'), $('ss-sure')]); }
+      if (verdict === 'unfinished' && nextLineFor(r) >= 0) { renderSheet(); sureIntoView(); landClean([$('ss-exit-note'), $('ss-sure'), $('btn-check')]); }
       return;
     }
     ssExitRan();
@@ -12982,7 +13212,7 @@
     if (A.focus) {
       ssFocus(A.closed && !$(A.focus) ? 'pick-title' : A.focus);   // (step Q6: with every skill done no session is offered any more, so its card is gone)
       // a Check that doesn't count yet: the note and the picks stay in view, and no line is left half under the bar
-      if (A.focus === 'ss-exit-note' || A.focus === 'ss-sure-ask') landClean([$(A.focus), $('ss-sure')]);
+      if (A.focus === 'ss-exit-note' || A.focus === 'ss-sure-ask') { sureIntoView(); landClean([$(A.focus), $('ss-sure'), $('btn-check')]); }
     }
     return r.effects;
   }
@@ -14590,7 +14820,7 @@
     // confirming: how the engine read the problem (the instruction word, x², ...), under "Is this your problem?"
     var read = null;
     if (confirming && O.text) { try { read = S.analyzeProblem(O.text); } catch (e) { read = null; } }
-    var input = h('input', { type: 'text', id: 'custom-problem', class: 'mode__box mode__box--math', autocomplete: 'off', spellcheck: 'false', placeholder: t('custom-placeholder'), 'aria-describedby': (read && read.ok ? 'own-reading ' : '') + 'own-msg' });
+    var input = h('input', { type: 'text', enterkeyhint: 'go', id: 'custom-problem', class: 'mode__box mode__box--math', autocomplete: 'off', spellcheck: 'false', placeholder: t('custom-placeholder'), 'aria-describedby': (read && read.ok ? 'own-reading ' : '') + 'own-msg' });
     input.value = O.text != null ? O.text : state.custom;
     input.addEventListener('input', function () { O.text = input.value; });
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); useCustom(input.value); } });
@@ -15498,7 +15728,9 @@
     // after a pick to look at again the question leads (it is what to look at), after the right one the way on ends it. The
     // question's row over it is always in the window while it is stuck there
     var q = $('rg-question'), fb = $('rg-fb'), again = !res.right && !rgDay(), head = stuck('#regents .rg-bar') ? null : $('rg-title');
-    modeLandFit(again ? [head, q] : [head, q, fb, $('rg-choices')], again ? [$('rg-nav'), $('rg-choices'), fb] : [$('rg-nav')], { clean: true });
+    // (four long choices and the way on can be taller than a small phone: then the page starts at the picked choice, or at
+    // the filled button itself, so "Next question" is never under the window's end)
+    modeLandFit(again ? [head, q] : [head, q, fb, $('rg-choices'), document.querySelector('#rg-choices [data-choice="' + pos + '"]'), $('rg-next')], again ? [$('rg-nav'), $('rg-choices'), fb] : [$('rg-nav')], { clean: true });
     rgSay(rgPickWords(item, P).join(' '));
   }
 
@@ -16470,6 +16702,7 @@
   function setLang(next) {
     if (next === lang || !T[next]) return;
     lang = next;
+    lineGoneShow(null);   // step Q8
     raCancel(); raLook(false);   // "Read aloud" stops, and the voices are looked at again for the new language
     glClose(false);   // a math word's open card closes: its words are in the other language
     if (state.hint && state.hint.ctl) state.hint.ctl.abort();
@@ -18630,6 +18863,8 @@
     Array.prototype.forEach.call(document.querySelectorAll('[data-boot-wait]'), function (el) { el.disabled = false; el.removeAttribute('data-boot-wait'); });
     teacherInit();
     schoolInit();
+    lineCutInit();
+    stripInit();   // step Q8: a phone's keys and Check over its keyboard (before the line below: the strip goes, then the check runs)
     $('btn-check').addEventListener('click', function () { runCheck(); });
     $('btn-next').addEventListener('click', nextPress);
     // "Math keys" (a laptop only, src/style.css): opens and closes the sheet's keys; the focus stays where it was, so a key
@@ -18732,7 +18967,7 @@
     initClasses();
     openTreeLink();   // a tree link (#map, #branch-…, #skill-…) opens the tree tab; Practice stays as it is underneath
     qcOpenInit();   // the opening check-up (December 20, 2026): the quick check-up's first card, unless a teacher's link chose problems
-    if (linkFindOn() && state.topic === 'find' && fmView()) modeLandFit([$('find-title')], [$('find-lines')]);   // (?find=, step Q13: the round is what the page opened for, also on a small phone)
+    if (linkFindOn() && state.topic === 'find' && fmView()) modeLandFit([$('find-title'), $('find-problem'), $('find-step')], [$('find-lines')]);   // (?find=, step Q13: the round is what the page opened for, also on a small phone; a round of five lines does not fit there under its title, so from its problem or its question)
     mkInit();   // K24: "Make a link for my class" (the teacher's link itself opened above, before the opening problem)
     skipInit();       // K22: "Skip to my work", and line 1 takes the focus on a wide screen with a fine pointer (empty sheet only)
   }

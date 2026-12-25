@@ -339,6 +339,16 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
       B.shown();
       ok(X.F.root.document.documentElement.className === 'a b' && X.F.made.length === 0, 'Q10: shown() twice does nothing more');
     }
+    // step Q8: the title is in the page's language while it loads (a Spanish page began with the English title, then changed it)
+    {
+      const built = /StepCheckBoot = factory\(root, (\{[^\n]*?\})\);/.exec(read('dist/standalone.html')), BW = built ? JSON.parse(built[1]) : {};
+      for (const lg of ['en', 'es']) {
+        const X = mk({ location: { search: '?lang=' + lg } }), h1 = ['Algebra ', 'Step', ' Checker'].map((x) => ({ textContent: x })), old = X.F.root.document.querySelectorAll;
+        X.F.root.document.querySelectorAll = function (q) { return /h1/.test(q) ? h1 : old.apply(this, arguments); };
+        makeBoot(X.F.root, Object.assign({}, W2, { title: BW.title })).data({ A: PD.pack([1]) });
+        ok(h1.map((x) => x.textContent).join('') === T[lg]['title-a'] + T[lg]['title-b'] + T[lg]['title-c'] && X.F.root.document.documentElement.lang === lg, 'Q8 (' + lg + '): the title is in the page\'s language from the start, and the page says which language it is', [h1.map((x) => x.textContent), X.F.root.document.documentElement.lang]);
+      }
+    }
     for (const kind of ['old', 'load']) {
       const X = mk(kind === 'old' ? { DecompressionStream: undefined } : {}), B = makeBoot(X.F.root, W2);
       B.data(kind === 'old' ? { A: PD.pack([1]) } : { A: 'not base64 !!' }); B.start(); await ended(B, 'the loading line, a page that cannot start (' + kind + ')');
