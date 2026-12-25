@@ -24051,7 +24051,7 @@ async function dec6Checks(browser) {
     outside(page);
     await toClosing(page);
     const f = await facts(page);
-    ok('dec-6, Spanish 320 px, dark: the line, the code ("Código: …") and "Copiar código" in Spanish, all inside the width, no page scroll sideways', f.line === STR.es['ss-close-code'] && f.line.includes(STR.es['qc-open-code']) && CODE_RE.test(f.code || '') && f.label === 'Código: ' + spellSave(f.code) + '.' &&
+    ok('dec-6, Spanish 320 px, dark: the line, the code ("Código de progreso: …": step Q14, on purpose, its one name) and "Copiar código" in Spanish, all inside the width, no page scroll sideways', f.line === STR.es['ss-close-code'] && f.line.includes(STR.es['qc-open-code']) && CODE_RE.test(f.code || '') && f.label === 'Código de progreso: ' + spellSave(f.code) + '.' &&
       f.copy.words === STR.es['save-copy'] && f.copy.h >= 44 && f.copy.ink !== f.copy.bg && f.copy.left >= 0 && f.copy.right <= 320 && f.codeRight <= 320 && f.pageW <= f.winW, JSON.stringify(f));
     await page.screenshot({ path: path.join(SHOTS, 'dec-6-save-code-es-320-dark.png'), fullPage: true });
     const tc = await treeCode(page);

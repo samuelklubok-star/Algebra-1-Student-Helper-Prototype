@@ -26623,7 +26623,7 @@ StepCheckBoot.add("tree-explorer.js", (function () {
         return;
       }
       var b = node.getBoundingClientRect(), edge = rem(C.student.drawer.edge), vh = winH();
-      if (b.top < edge) win.scrollBy(0, b.top - 2 * edge); else if (b.bottom > vh - edge) win.scrollBy(0, b.bottom - vh + 2 * edge);
+      if (b.top < edge - 1) win.scrollBy(0, b.top - 2 * edge); else if (b.bottom > vh - edge + 1) win.scrollBy(0, b.bottom - vh + 2 * edge);
       fitDrawer();
       var R = drawerRoom(), want = Math.min(rem(C.student.drawer.room), els.panel.scrollHeight, vh - 2 * edge, R.high), short = want - R.room;
       if (short >= 1) { win.scrollBy(0, R.top > edge ? Math.min(short, R.top - edge) : -short); fitDrawer(); }
