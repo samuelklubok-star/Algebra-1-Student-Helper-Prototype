@@ -34,7 +34,7 @@
  *       StepCheckDiagnostic.guessable; `check` is StepCheck.check: `finish` is true only when the engine calls line 1
  *       of the problem's own solution right and the problem not finished (finishLine(problem, check) -> { ok, line }).
  *   gather({ target, cat, problems, isDone | statusOf, solved, seen, guessable, check, hasAttempts, reviewDue, example,
- *       learnLines, avoid, usesTarget, seed }) -> the object plan() takes (practiceProblems and relatedDone built with the
+ *       learnLines, avoid, usesTarget, learnClear, seed }) -> the object plan() takes (practiceProblems and relatedDone built with the
  *       helpers above).
  *   learnLines(data, skill, lang) -> the Learn step's lines of a skill (ideas step 8, data/learn.json, the page's
  *       window.StepCheckLearn: { skill: { en: [...], es: [...] } }), each line a list of pieces { text, math }: a piece
@@ -50,7 +50,8 @@
  *     a number, a list, or true); practiceProblems: candidates (or keys) of the target skill;
  *     relatedDone: [{ skill, problems, done }] best first (done: false = a skill open now, not done yet); usesTarget(key)
  *     -> true when a problem's worked solution uses the target skill in a step (it is then no problem "of another skill"
- *     for the done rule, so it is not mixed in); exitProblem: a key to use as the exit question (left out: the
+ *     for the done rule, so it is not mixed in); learnClear(key, { exit, practice }) -> true when the Learn step keeps its
+ *     lines and its picture beside that problem (such a one is mixed in first); exitProblem: a key to use as the exit question (left out: the
  *     plan picks it; null: none).
  *     steps, in session.steps order, each only when it will really happen:
  *       { id: 'review', count }            session.review questions at most; skipped when nothing is due
@@ -319,6 +320,7 @@
     var out = { target: tgt, hasAttempts: !!o.hasAttempts, reviewDue: o.reviewDue, example: o.example, learnLines: o.learnLines, practiceProblems: practice, relatedDone: rel,
       solved: o.solved, seen: o.seen, seed: o.seed };
     if (typeof o.usesTarget === 'function') out.usesTarget = o.usesTarget;
+    if (typeof o.learnClear === 'function') out.learnClear = o.learnClear;
     if (own(o, 'exitProblem')) out.exitProblem = o.exitProblem;
     return out;
   }
@@ -425,9 +427,14 @@
     // ones, one from each skill, the done skills first, nearest first; a done skill gives a second one before a skill the
     // student has not done yet gives its first. A pick-one question has no steps to write, so it is taken only when no
     // other problem is left.
+    // The Learn step's lines and picture are held back when a word of them could give away a problem of the session (the
+    // page's leak guard): so of a skill's short problems the first one that leaves them on the page is taken (learnClear),
+    // and with none, the best one as before (then the guard holds the picture back).
     var mixed = [], wantMixed = count(R.interleave, 0), rel = isArr(o.relatedDone) ? o.relatedDone : [], hadSkill = false;
     var uses = typeof o.usesTarget === 'function' ? o.usesTarget : function () { return false; };
     var fit = function (c) { return !isSeen(c) && !(plainFirst && c.story); };
+    var plain = { exit: exit ? exit.key : null, practice: practice.map(function (x) { return x.key; }) };
+    var clear = typeof o.learnClear === 'function' ? function (c) { return !!o.learnClear(c.key, plain); } : null, short1 = count(L.mixed, 1);
     var pools = [];
     for (i = 0; i < rel.length; i++) {
       var sk = rel[i] && idOf(rel[i].skill ? rel[i].skill : rel[i]);
@@ -442,8 +449,15 @@
         pools.forEach(function (pool) {
           if (pool.done !== done || mixed.length >= wantMixed || pool.took > round) return;
           while (pool[kind].length) {
-            var m = take(pool[kind], best(pool[kind], count(L.mixed, 1), fit));
+            var m = take(pool[kind], best(pool[kind], short1, fit));
             if (used[m.key] || uses(m.key)) continue;   // (one that uses the target skill in a step is no problem of another skill)
+            if (clear && fit(m) && !clear(m)) {
+              var better = pool[kind].filter(function (c) { return fit(c) && c.main === m.main && c.level <= short1 + 1 && !used[c.key]; });
+              while (better.length) {
+                var b = take(better, best(better, short1, fit));
+                if (clear(b) && !uses(b.key)) { take(pool[kind], pool[kind].indexOf(b)); pool[kind].push(m); m = b; break; }
+              }
+            }
             used[m.key] = true; pool.took = (pool.took || 0) + 1;
             mixed.push({ key: m.key, skill: pool.skill, level: m.level, done: pool.done });
             break;

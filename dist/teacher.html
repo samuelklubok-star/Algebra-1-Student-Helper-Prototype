@@ -2092,7 +2092,7 @@ body:has(> .page--app) { background: var(--desk); }
 .page--app .tree-node__start { background: none; color: var(--ink-2); padding: 0; font-weight: 600; }
 @media (forced-colors: active) { .page--app .tree-node__start { forced-color-adjust: auto; background: none; color: CanvasText; } }
 .page--app .session .chip { display: inline; border: 0; border-radius: 0; padding: 0; background: none; font-weight: 400; min-height: 0; }
-.page--app .session .chip + .chip::before { content: ' \00b7 '; content: ' \00b7 ' / ''; color: var(--ink-3); }
+.page--app .session .chip + .chip::before { content: '\00b7\00a0'; content: '\00b7\00a0' / ''; color: var(--ink-3); }
 @media (forced-colors: active) { .page--app .session .chip { border: 0; } }
 .page--app #lines .row .row-del { opacity: 0; transition: opacity var(--dur-quick) var(--ease-out); }
 .page--app #lines .row:is(:hover, :focus-within) .row-del { opacity: 1; }

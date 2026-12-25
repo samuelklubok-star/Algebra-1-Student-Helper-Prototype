@@ -2107,7 +2107,7 @@ body:has(> .page--app) { background: var(--desk); }
 .page--app .tree-node__start { background: none; color: var(--ink-2); padding: 0; font-weight: 600; }
 @media (forced-colors: active) { .page--app .tree-node__start { forced-color-adjust: auto; background: none; color: CanvasText; } }
 .page--app .session .chip { display: inline; border: 0; border-radius: 0; padding: 0; background: none; font-weight: 400; min-height: 0; }
-.page--app .session .chip + .chip::before { content: ' \00b7 '; content: ' \00b7 ' / ''; color: var(--ink-3); }
+.page--app .session .chip + .chip::before { content: '\00b7\00a0'; content: '\00b7\00a0' / ''; color: var(--ink-3); }
 @media (forced-colors: active) { .page--app .session .chip { border: 0; } }
 .page--app #lines .row .row-del { opacity: 0; transition: opacity var(--dur-quick) var(--ease-out); }
 .page--app #lines .row:is(:hover, :focus-within) .row-del { opacity: 1; }
@@ -28981,6 +28981,7 @@ StepCheckBoot.add("session.js", (function () {
     var out = { target: tgt, hasAttempts: !!o.hasAttempts, reviewDue: o.reviewDue, example: o.example, learnLines: o.learnLines, practiceProblems: practice, relatedDone: rel,
       solved: o.solved, seen: o.seen, seed: o.seed };
     if (typeof o.usesTarget === 'function') out.usesTarget = o.usesTarget;
+    if (typeof o.learnClear === 'function') out.learnClear = o.learnClear;
     if (own(o, 'exitProblem')) out.exitProblem = o.exitProblem;
     return out;
   }
@@ -29076,6 +29077,8 @@ StepCheckBoot.add("session.js", (function () {
     var mixed = [], wantMixed = count(R.interleave, 0), rel = isArr(o.relatedDone) ? o.relatedDone : [], hadSkill = false;
     var uses = typeof o.usesTarget === 'function' ? o.usesTarget : function () { return false; };
     var fit = function (c) { return !isSeen(c) && !(plainFirst && c.story); };
+    var plain = { exit: exit ? exit.key : null, practice: practice.map(function (x) { return x.key; }) };
+    var clear = typeof o.learnClear === 'function' ? function (c) { return !!o.learnClear(c.key, plain); } : null, short1 = count(L.mixed, 1);
     var pools = [];
     for (i = 0; i < rel.length; i++) {
       var sk = rel[i] && idOf(rel[i].skill ? rel[i].skill : rel[i]);
@@ -29090,8 +29093,15 @@ StepCheckBoot.add("session.js", (function () {
         pools.forEach(function (pool) {
           if (pool.done !== done || mixed.length >= wantMixed || pool.took > round) return;
           while (pool[kind].length) {
-            var m = take(pool[kind], best(pool[kind], count(L.mixed, 1), fit));
+            var m = take(pool[kind], best(pool[kind], short1, fit));
             if (used[m.key] || uses(m.key)) continue;
+            if (clear && fit(m) && !clear(m)) {
+              var better = pool[kind].filter(function (c) { return fit(c) && c.main === m.main && c.level <= short1 + 1 && !used[c.key]; });
+              while (better.length) {
+                var b = take(better, best(better, short1, fit));
+                if (clear(b) && !uses(b.key)) { take(pool[kind], pool[kind].indexOf(b)); pool[kind].push(m); m = b; break; }
+              }
+            }
             used[m.key] = true; pool.took = (pool.took || 0) + 1;
             mixed.push({ key: m.key, skill: pool.skill, level: m.level, done: pool.done });
             break;
@@ -41806,8 +41816,9 @@ StepCheckBoot.add("app.js", (function () {
     var over = function (e) { return lo > top && !!(e.compareDocumentPosition(qbar) & 4); }, rowAt = null;
     if (lo > top) {
       rowAt = qbar.getBoundingClientRect().top;
-      var before = qbar.previousElementSibling;
-      if (rowAt < top + 1 && before && before.getClientRects().length) rowAt = before.getBoundingClientRect().bottom + (parseFloat(getComputedStyle(before).marginBottom) || 0) + (parseFloat(getComputedStyle(qbar.parentNode).rowGap) || 0);
+      var before = qbar.previousElementSibling, holds = qbar.parentNode;
+      while (holds.parentElement && getComputedStyle(holds).display === 'contents') holds = holds.parentElement;
+      if (rowAt < top + 1 && before && before.getClientRects().length) rowAt = before.getBoundingClientRect().bottom + (parseFloat(getComputedStyle(before).marginBottom) || 0) + (parseFloat(getComputedStyle(holds).rowGap) || 0);
     }
     var edge = function (e) { return over(e) ? top : lo; };
     var all = function (sel) { return hosts.reduce(function (l, e) { return l.concat(Array.prototype.slice.call(e.querySelectorAll(sel))); }, []); };
@@ -41820,7 +41831,7 @@ StepCheckBoot.add("app.js", (function () {
       if (skip(e)) return;
       var r = card && e.matches('.btn--quiet, .find-line') ? words(e) : e.getBoundingClientRect();
       var whole = card && foot && e.matches('.btn--quiet') ? e.getBoundingClientRect() : r;
-      if (near(r) && r.height < 170) boxes.push([r.top, whole.bottom, e.classList.contains('row') || e.tagName === 'DIV' ? 2 : 3, edge(e), over(e), whole.top]);
+      if (near(r) && r.height < 170) boxes.push([r.top, whole.bottom, e.matches('.mode-note') ? 4 : e.classList.contains('row') || e.tagName === 'DIV' ? 2 : 3, edge(e), over(e), whole.top]);
     });
     if (card) all('.mode__title, .mode__name').forEach(function (e) { var r = e.getBoundingClientRect(); if (!skip(e) && near(r)) boxes.push([r.top, r.bottom, 1, edge(e), over(e)]); });
     if (card) Array.prototype.forEach.call(document.querySelectorAll('.masthead, #ss-box button, #ss-box p, #ss-box li, #pick-panel button, #pick-panel summary'), function (e) {
@@ -41839,7 +41850,8 @@ StepCheckBoot.add("app.js", (function () {
       var pt = pl.getBoundingClientRect().top + (parseFloat(getComputedStyle(pl).paddingTop) || 0), w1 = range.getClientRects()[0];
       if (w1 && w1.top - pt > 8 && near({ height: 9, width: 9, top: pt, bottom: w1.top })) boxes.push([pt, w1.top - 2, 1, edge(pl)]);
     }
-    (must || []).forEach(function (e) { if (e && e.getClientRects().length) { var r = e.getBoundingClientRect(); if (r.top >= lo - 1 && r.bottom <= hi + 1) keep.push([r.top, r.bottom]); } });
+    var bare = function (e) { var c = window.getComputedStyle ? getComputedStyle(e) : null; return !!card && !!c && !e.matches('button, input, textarea, .btn') && /^(transparent|rgba\(0, 0, 0, 0\))$/.test(c.backgroundColor) && !(parseFloat(c.borderTopWidth) > 0); };
+    (must || []).forEach(function (e) { if (e && e.getClientRects().length) { var r = e.getBoundingClientRect(); if (r.top >= lo - 1 && r.bottom <= hi + 1) keep.push([bare(e) ? Math.max(r.top, words(e).top + 2) : r.top, r.bottom]); } });
     var cuts = function (dy) {
       var n = 0;
       for (i = 0; i < boxes.length; i++) { var a = boxes[i][0] - dy, b = boxes[i][1] - dy, c = boxes[i][3]; if (((lo || card) && a < c - 1 && b > c + (card ? .25 : 1) && !(boxes[i][4] && rowAt - dy < top + .5)) || ((foot || card) && (boxes[i].length > 5 ? boxes[i][5] - dy : a) < hi - .25 && b > hi + 1)) n += boxes[i][2]; }
@@ -42650,10 +42662,10 @@ StepCheckBoot.add("app.js", (function () {
       try {
         if (V && V.models.indexOf(models[i]) >= 0) {
           var sc = V.scene({ model: models[i], line: lineText, problem: Pr }, { width: width, example: true });
-          if (sc.ok && clear1(sc)) return { svg: V.draw(sc, document, t), model: models[i] };
+          if (sc.ok && clear1(sc)) return { svg: V.draw(sc, document, t), model: models[i], texts: V.leakTexts(sc, t) };
         } else if (P && typeof P[models[i]] === 'function') {
           var T1 = S.terms(lineText), sp = T1 && T1.ok ? P[models[i]](T1, { width: width, lesson: true }) : null;
-          if (sp && sp.ok && words1(say(sp.text))) return { svg: P.draw(sp, document, say), model: models[i] };
+          if (sp && sp.ok && words1(say(sp.text))) return { svg: P.draw(sp, document, say), model: models[i], texts: [say(sp.text)] };
         }
       } catch (e) {  }
     }
@@ -42675,7 +42687,7 @@ StepCheckBoot.add("app.js", (function () {
     var story = ex.story && typeof ex.story === 'object' ? t(ex.story.key, ex.story.params) : (lang === 'es' && ex.storyEs ? ex.storyEs : ex.story);
     if (story) card.appendChild(h('p', { class: 'story' }, h('span', { class: 'ex-tag', text: t('exm-story-tag') }), ' ' + story));
     card.appendChild(h('p', { class: 'ex-problem' }, problemNodes(lang === 'es' && EXM ? EXM.problemIn(ex, 'es') : ex.problem)));
-    var sheetP = sheetProblem(), against = [sheetP].concat(opts.against || []).filter(function (x) { return !!x; }), cardModel = null;
+    var sheetP = sheetProblem(), against = [sheetP].concat(opts.against || []).filter(function (x) { return !!x; }), cardModel = null, picTexts = [];
     var slipAt = opts.where === 'hint' && LOST ? slipStep(ex) : -1, picUnder = -1, picEl = null;
     if (V && !opts.noPicture && (opts.where !== 'hint' || slipAt >= 0)) {
       try {
@@ -42694,21 +42706,22 @@ StepCheckBoot.add("app.js", (function () {
         var steps = ex.steps || [], lastSt = steps[steps.length - 1];
         if (Pq.ok && Pq.kind === 'graph' && lastSt && typeof lastSt === 'object' && lastSt.move === 'plot' && V.plotExample) {
           var scp = V.plotExample({ line: String(lastSt.line), problem: ex.problem }, { width: exPicWidth(opts) });
-          if (scp.ok && safe(scp)) svg = V.draw(scp, document, t);
+          if (scp.ok && safe(scp)) { svg = V.draw(scp, document, t); picTexts = V.leakTexts(scp, t); }
         }
         for (var mi = 0; mi < models.length && !svg; mi++) {
           if (V.models.indexOf(models[mi]) >= 0) {
             var sc = V.scene({ model: models[mi], line: from, problem: Pq.ok ? Pq : null }, { width: exPicWidth(opts), example: true });
-            if (sc.ok && safe(sc)) { svg = V.draw(sc, document, t); cardModel = models[mi]; }
+            if (sc.ok && safe(sc)) { svg = V.draw(sc, document, t); cardModel = models[mi]; picTexts = V.leakTexts(sc, t); }
           } else if (P && typeof P[models[mi]] === 'function') {
             var T2 = S.terms(from), sc1 = T2 && T2.ok ? P[models[mi]](T2, { width: exPicWidth(opts), lesson: opts.where === 'learn' }) : null;
-            if (sc1 && sc1.ok && safeWords(say(sc1.text))) { svg = P.draw(sc1, document, say); cardModel = models[mi]; }
+            if (sc1 && sc1.ok && safeWords(say(sc1.text))) { svg = P.draw(sc1, document, say); cardModel = models[mi]; picTexts = [say(sc1.text)]; }
           }
         }
         if (!svg && opts.where === 'learn') {
           var stepLines = steps.slice(0, -1).map(function (st0) { return typeof st0 === 'string' ? st0 : st0 && st0.line; }).filter(function (x) { return !!x; });
-          for (var si = 0; si < stepLines.length && !svg; si++) { var op = ownPicture(own, stepLines[si], Pq.ok ? Pq : null, against, exPicWidth(opts)); if (op) { svg = op.svg; cardModel = op.model; } }
+          for (var si = 0; si < stepLines.length && !svg; si++) { var op = ownPicture(own, stepLines[si], Pq.ok ? Pq : null, against, exPicWidth(opts)); if (op) { svg = op.svg; cardModel = op.model; picTexts = op.texts; } }
         }
+        if (opts.texts) picTexts.forEach(function (w) { opts.texts.push(w); });
         if (cardModel) card.setAttribute('data-pic', cardModel);
         picEl = svg ? h('div', { class: 'next-pic' }, svg) : null;
         if (picEl && picUnder < 0) card.appendChild(picEl);
@@ -50520,6 +50533,35 @@ StepCheckBoot.add("app.js", (function () {
       return (memo[k] = !!u && !!u.ok && u.skills.some(function (x) { return x.id === target; }));
     };
   }
+  function ssReadKeys(keys) {
+    return keys.map(function (k) {
+      var pr = practice(k), Pk = null;
+      try { Pk = pr ? S.analyzeProblem(pr.target || pr.text) : null; } catch (e) { Pk = null; }
+      return Pk && Pk.ok ? Pk : null;
+    }).filter(function (x) { return !!x; });
+  }
+  function ssLearnClear(target) {
+    var base = null, words = [], memo = {};
+    return function (key, plan) {
+      if (Object.prototype.hasOwnProperty.call(memo, key)) return memo[key];
+      try {
+        if (!base) {
+          var keys = plan.practice.concat(plan.exit ? [plan.exit] : []), L = ssExampleFor(target, practice(plan.exit || keys[0]), keys);
+          base = ssReadKeys(keys);
+          ssIdeaFor(target, keys).forEach(function (pcs) { words.push(pcs.map(function (pc) { return pc.text; }).join('')); });
+          if (words.length) words.push(words.join(' '));
+          if (L) ssLearnCards(L, target, base, words);
+        }
+        var pr = practice(key), Pr = ssReadKeys([key])[0], lk = pr && pr.story ? { model: pr.target } : undefined;
+        memo[key] = !Pr || !words.some(function (w) { return !!S.leakCheck(String(w), Pr, lk); });
+      } catch (e) { memo[key] = false; }
+      return memo[key];
+    };
+  }
+  function ssLearnCards(L, target, against, words) {
+    var named = ssIdeaModel(target);
+    return (L.balanced ? L.items : [L.items[L.at]]).map(function (ex) { return exampleCard(ex, { skill: L.skill, against: against, where: 'learn', named: named, texts: words }); });
+  }
   function ssGather(target, full) {
     var qs = full ? ssReviewQs() : [], asked = {};
     qs.forEach(function (q) { asked[q.id] = true; if (q.alt) asked[q.alt.id] = true; });
@@ -50529,7 +50571,7 @@ StepCheckBoot.add("app.js", (function () {
     return SS.gather({ target: target, cat: tree.cat, problems: D.problems.filter(function (p) { return !reviewShown(p.id) && !asked[p.id]; }), statusOf: nodeStatus,
       solved: ssSolvedKeys(), seen: ssSeenKeys(), guessable: DG && DG.guessable ? function (text) { return DG.guessable(text); } : null, check: full ? S.check : null,
       hasAttempts: full ? SS.hasAttempts(tree.prog.skills[target]) : true, reviewDue: full ? qs.length : 0, example: full ? !!ssExampleFor(target, null, []) : true,
-      learnLines: ssIdeaFor(target, []).length, avoid: isStuckId, usesTarget: full ? ssUsesTarget(target) : null, seed: SSN.seed + '|' + SSN.past.length });
+      learnLines: ssIdeaFor(target, []).length, avoid: isStuckId, usesTarget: full ? ssUsesTarget(target) : null, learnClear: full ? ssLearnClear(target) : null, seed: SSN.seed + '|' + SSN.past.length });
   }
   function ssWay() {
     if (!ssReady()) return { way: null, target: null, full: false };
@@ -51152,12 +51194,9 @@ StepCheckBoot.add("app.js", (function () {
       stage.appendChild(h('div', { class: 'ss-learn__idea' }, ul));
     }
     if (L) {
-      var against = plan.practice.concat(plan.mixed).concat(plan.exit ? [plan.exit] : []).map(function (x) {
-        var pr = practice(x.key), Pk = null;
-        try { Pk = pr ? S.analyzeProblem(pr.target || pr.text) : null; } catch (e) { Pk = null; }
-        return Pk && Pk.ok ? Pk : null;
-      }).filter(function (x) { return !!x; });
-      var named = ssIdeaModel(plan.target), cards = (L.balanced ? L.items : [L.items[L.at]]).map(function (ex) { exSeenNote(ex); return exampleCard(ex, { skill: L.skill, against: against, where: 'learn', named: named }); });
+      var against = ssReadKeys(plan.practice.concat(plan.mixed).concat(plan.exit ? [plan.exit] : []).map(function (x) { return x.key; }));
+      var named = ssIdeaModel(plan.target), cards = ssLearnCards(L, plan.target, against, null);
+      (L.balanced ? L.items : [L.items[L.at]]).forEach(exSeenNote);
       if (named && idea.length && !cards.some(function (c) { return c.getAttribute('data-pic') === named; })) add($('ss-idea').parentNode, ssIdeaPicture(plan.target, named, against));
       stage.appendChild(h('h4', { class: 'eyebrow ss-learn__label', id: 'ss-example-label', text: t(L.balanced && L.items.length > 1 ? 'ss-learn-examples' : 'ss-learn-example') }));
       cards.forEach(function (c) { stage.appendChild(c); });
@@ -52838,7 +52877,7 @@ StepCheckBoot.add("app.js", (function () {
     if (Math.abs(off) > 1) window.scrollBy(0, Math.round(off));
     if (go) go.focus({ preventScroll: true });
     var q = $('rg-question'), fb = $('rg-fb'), again = !res.right && !rgDay(), head = stuck('#regents .rg-bar') ? null : $('rg-title');
-    modeLandFit(again ? [head, q] : [head, q, fb, $('rg-choices')], again ? [$('rg-nav'), $('rg-choices'), fb] : [$('rg-nav')], { clean: true });
+    modeLandFit(again ? [head, q] : [head, q, fb, $('rg-choices'), document.querySelector('#rg-choices [data-choice="' + pos + '"]'), $('rg-next')], again ? [$('rg-nav'), $('rg-choices'), fb] : [$('rg-nav')], { clean: true });
     rgSay(rgPickWords(item, P).join(' '));
   }
 

@@ -1946,7 +1946,8 @@ this one describes the layout at more length, file by file. If they disagree, th
   `session.levels.mixed` 1: two short problems of two other skills (`related()`: done skills first, else skills that are
   open, `session.related.open`, the target's own region first; `mixable()`: level 1, never a warm-up item, never a
   problem that lists or uses the target, `usesTarget`, never a stuck skill, `avoid`; a pick-one question only when nothing
-  else is left) come right before "One more on your
+  else is left; of a skill's short problems first the one beside which the Learn step keeps its lines and its picture,
+  `learnClear`, since the leak guard holds back a picture whose words could give a later problem away) come right before "One more on your
   own", which is then the spaced solve; it is also the varied one (`exitMixed()`: every mixed problem was finished right
   before it, so `src/app.js` `msSolvedEvent` sends the solve with `mixed: true`). A Finish problem counts as help and is
   never among the solves. Naming a step is asked once, after the last question (`explainLeft`). The closing screen says

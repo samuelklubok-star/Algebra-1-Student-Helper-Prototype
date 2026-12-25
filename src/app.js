@@ -2433,8 +2433,11 @@
     var over = function (e) { return lo > top && !!(e.compareDocumentPosition(qbar) & 4); }, rowAt = null;
     if (lo > top) {
       rowAt = qbar.getBoundingClientRect().top;
-      var before = qbar.previousElementSibling;
-      if (rowAt < top + 1 && before && before.getClientRects().length) rowAt = before.getBoundingClientRect().bottom + (parseFloat(getComputedStyle(before).marginBottom) || 0) + (parseFloat(getComputedStyle(qbar.parentNode).rowGap) || 0);
+      // (the row's own head is display: contents, so the gap over the row is the card's: with the head's it came out 8 px
+      // too high, and half the label over the question stayed at the window's top)
+      var before = qbar.previousElementSibling, holds = qbar.parentNode;
+      while (holds.parentElement && getComputedStyle(holds).display === 'contents') holds = holds.parentElement;
+      if (rowAt < top + 1 && before && before.getClientRects().length) rowAt = before.getBoundingClientRect().bottom + (parseFloat(getComputedStyle(before).marginBottom) || 0) + (parseFloat(getComputedStyle(holds).rowGap) || 0);
     }
     var edge = function (e) { return over(e) ? top : lo; };
     var all = function (sel) { return hosts.reduce(function (l, e) { return l.concat(Array.prototype.slice.call(e.querySelectorAll(sel))); }, []); };
@@ -2449,7 +2452,7 @@
       // (over a pinned Check a quiet button's whole place counts, its empty edge over the words too: half of it under the
       // strip is half a place to press. The sixth number is where that place starts)
       var whole = card && foot && e.matches('.btn--quiet') ? e.getBoundingClientRect() : r;
-      if (near(r) && r.height < 170) boxes.push([r.top, whole.bottom, e.classList.contains('row') || e.tagName === 'DIV' ? 2 : 3, edge(e), over(e), whole.top]);
+      if (near(r) && r.height < 170) boxes.push([r.top, whole.bottom, e.matches('.mode-note') ? 4 : e.classList.contains('row') || e.tagName === 'DIV' ? 2 : 3, edge(e), over(e), whole.top]);   // (what is said about a pick weighs more than a control)
     });
     if (card) all('.mode__title, .mode__name').forEach(function (e) { var r = e.getBoundingClientRect(); if (!skip(e) && near(r)) boxes.push([r.top, r.bottom, 1, edge(e), over(e)]); });   // (a title, or its label, of two lines is one thing)
     // what stands over the card: the top bar, the session's strip (as wide as the page), the picker on a phone
@@ -2471,7 +2474,10 @@
       var pt = pl.getBoundingClientRect().top + (parseFloat(getComputedStyle(pl).paddingTop) || 0), w1 = range.getClientRects()[0];
       if (w1 && w1.top - pt > 8 && near({ height: 9, width: 9, top: pt, bottom: w1.top })) boxes.push([pt, w1.top - 2, 1, edge(pl)]);
     }
-    (must || []).forEach(function (e) { if (e && e.getClientRects().length) { var r = e.getBoundingClientRect(); if (r.top >= lo - 1 && r.bottom <= hi + 1) keep.push([r.top, r.bottom]); } });
+    // (what has no frame of its own, a question's words, starts where its first letters do: measured by its box, a Regents
+    // question had no clean place by 5 px and half the session's button was left at the window's top)
+    var bare = function (e) { var c = window.getComputedStyle ? getComputedStyle(e) : null; return !!card && !!c && !e.matches('button, input, textarea, .btn') && /^(transparent|rgba\(0, 0, 0, 0\))$/.test(c.backgroundColor) && !(parseFloat(c.borderTopWidth) > 0); };
+    (must || []).forEach(function (e) { if (e && e.getClientRects().length) { var r = e.getBoundingClientRect(); if (r.top >= lo - 1 && r.bottom <= hi + 1) keep.push([bare(e) ? Math.max(r.top, words(e).top + 2) : r.top, r.bottom]); } });
     var cuts = function (dy) {
       var n = 0;
       for (i = 0; i < boxes.length; i++) { var a = boxes[i][0] - dy, b = boxes[i][1] - dy, c = boxes[i][3]; if (((lo || card) && a < c - 1 && b > c + (card ? .25 : 1) && !(boxes[i][4] && rowAt - dy < top + .5)) || ((foot || card) && (boxes[i].length > 5 ? boxes[i][5] - dy : a) < hi - .25 && b > hi + 1)) n += boxes[i][2]; }   // (a button's top edge alone, one pixel over the bar, is a cut too)
@@ -3526,10 +3532,10 @@
       try {
         if (V && V.models.indexOf(models[i]) >= 0) {
           var sc = V.scene({ model: models[i], line: lineText, problem: Pr }, { width: width, example: true });
-          if (sc.ok && clear1(sc)) return { svg: V.draw(sc, document, t), model: models[i] };
+          if (sc.ok && clear1(sc)) return { svg: V.draw(sc, document, t), model: models[i], texts: V.leakTexts(sc, t) };
         } else if (P && typeof P[models[i]] === 'function') {
           var T1 = S.terms(lineText), sp = T1 && T1.ok ? P[models[i]](T1, { width: width, lesson: true }) : null;
-          if (sp && sp.ok && words1(say(sp.text))) return { svg: P.draw(sp, document, say), model: models[i] };
+          if (sp && sp.ok && words1(say(sp.text))) return { svg: P.draw(sp, document, say), model: models[i], texts: [say(sp.text)] };
         }
       } catch (e) { /* the next model */ }
     }
@@ -3559,7 +3565,7 @@
     // session's problems for its Learn step)
     // (the one on the sheet also before its first Check: sheetProblem reads it from its text, so the door's example rung
     // on an empty sheet is checked against it too)
-    var sheetP = sheetProblem(), against = [sheetP].concat(opts.against || []).filter(function (x) { return !!x; }), cardModel = null;
+    var sheetP = sheetProblem(), against = [sheetP].concat(opts.against || []).filter(function (x) { return !!x; }), cardModel = null, picTexts = [];
     var slipAt = opts.where === 'hint' && LOST ? slipStep(ex) : -1, picUnder = -1, picEl = null;   // hint 3: the step to look at (Step Q7)
     if (V && !opts.noPicture && (opts.where !== 'hint' || slipAt >= 0)) {
       try {
@@ -3583,25 +3589,26 @@
         var steps = ex.steps || [], lastSt = steps[steps.length - 1];
         if (Pq.ok && Pq.kind === 'graph' && lastSt && typeof lastSt === 'object' && lastSt.move === 'plot' && V.plotExample) {
           var scp = V.plotExample({ line: String(lastSt.line), problem: ex.problem }, { width: exPicWidth(opts) });
-          if (scp.ok && safe(scp)) svg = V.draw(scp, document, t);
+          if (scp.ok && safe(scp)) { svg = V.draw(scp, document, t); picTexts = V.leakTexts(scp, t); }
         }
         // the first of those pictures that draws the example's problem: a section-3 visual, or a V1 picture (tiles, term
         // groups, number line) through StepCheck.terms; both through the leak guard against the student's problems
         for (var mi = 0; mi < models.length && !svg; mi++) {
           if (V.models.indexOf(models[mi]) >= 0) {
             var sc = V.scene({ model: models[mi], line: from, problem: Pq.ok ? Pq : null }, { width: exPicWidth(opts), example: true });   // the example's own data: it shows its answer by design
-            if (sc.ok && safe(sc)) { svg = V.draw(sc, document, t); cardModel = models[mi]; }
+            if (sc.ok && safe(sc)) { svg = V.draw(sc, document, t); cardModel = models[mi]; picTexts = V.leakTexts(sc, t); }
           } else if (P && typeof P[models[mi]] === 'function') {
             var T2 = S.terms(from), sc1 = T2 && T2.ok ? P[models[mi]](T2, { width: exPicWidth(opts), lesson: opts.where === 'learn' }) : null;
-            if (sc1 && sc1.ok && safeWords(say(sc1.text))) { svg = P.draw(sc1, document, say); cardModel = models[mi]; }
+            if (sc1 && sc1.ok && safeWords(say(sc1.text))) { svg = P.draw(sc1, document, say); cardModel = models[mi]; picTexts = [say(sc1.text)]; }
           }
         }
         // step R6 (the lesson): when the problem's own line cannot be drawn (5 − (−2): its parentheses are still closed),
         // the first of its steps that can is (5 + 2), never the last line (the answer by itself)
         if (!svg && opts.where === 'learn') {
           var stepLines = steps.slice(0, -1).map(function (st0) { return typeof st0 === 'string' ? st0 : st0 && st0.line; }).filter(function (x) { return !!x; });
-          for (var si = 0; si < stepLines.length && !svg; si++) { var op = ownPicture(own, stepLines[si], Pq.ok ? Pq : null, against, exPicWidth(opts)); if (op) { svg = op.svg; cardModel = op.model; } }
+          for (var si = 0; si < stepLines.length && !svg; si++) { var op = ownPicture(own, stepLines[si], Pq.ok ? Pq : null, against, exPicWidth(opts)); if (op) { svg = op.svg; cardModel = op.model; picTexts = op.texts; } }
         }
+        if (opts.texts) picTexts.forEach(function (w) { opts.texts.push(w); });   // the picture's words, for a caller that asks what they could give away (ssLearnClear)
         if (cardModel) card.setAttribute('data-pic', cardModel);
         picEl = svg ? h('div', { class: 'next-pic' }, svg) : null;
         if (picEl && picUnder < 0) card.appendChild(picEl);
@@ -13291,6 +13298,41 @@
       return (memo[k] = !!u && !!u.ok && u.skills.some(function (x) { return x.id === target; }));
     };
   }
+  // the problems of a session as the engine reads them, for the guard of its Learn step
+  function ssReadKeys(keys) {
+    return keys.map(function (k) {
+      var pr = practice(k), Pk = null;
+      try { Pk = pr ? S.analyzeProblem(pr.target || pr.text) : null; } catch (e) { Pk = null; }
+      return Pk && Pk.ok ? Pk : null;
+    }).filter(function (x) { return !!x; });
+  }
+  // step C2: a session mixes in two problems of other skills, and the Learn step's lines and picture are held back beside
+  // a problem they could give away ("−5 + 7", whose answer 2 is in the picture's "Go right 2"). true when the Learn step
+  // of this skill keeps them next to one more problem: the plan (src/session.js) mixes such a problem in first. The words
+  // are the ones the step would show, read once, beside the practice problems and the last question already picked.
+  function ssLearnClear(target) {
+    var base = null, words = [], memo = {};
+    return function (key, plan) {
+      if (Object.prototype.hasOwnProperty.call(memo, key)) return memo[key];
+      try {
+        if (!base) {
+          var keys = plan.practice.concat(plan.exit ? [plan.exit] : []), L = ssExampleFor(target, practice(plan.exit || keys[0]), keys);
+          base = ssReadKeys(keys);
+          ssIdeaFor(target, keys).forEach(function (pcs) { words.push(pcs.map(function (pc) { return pc.text; }).join('')); });
+          if (words.length) words.push(words.join(' '));
+          if (L) ssLearnCards(L, target, base, words);
+        }
+        var pr = practice(key), Pr = ssReadKeys([key])[0], lk = pr && pr.story ? { model: pr.target } : undefined;
+        memo[key] = !Pr || !words.some(function (w) { return !!S.leakCheck(String(w), Pr, lk); });
+      } catch (e) { memo[key] = false; }   // not sure: another one is looked at first
+      return memo[key];
+    };
+  }
+  // the Learn step's example cards, their pictures checked against the session's problems; words: gets the pictures' words
+  function ssLearnCards(L, target, against, words) {
+    var named = ssIdeaModel(target);
+    return (L.balanced ? L.items : [L.items[L.at]]).map(function (ex) { return exampleCard(ex, { skill: L.skill, against: against, where: 'learn', named: named, texts: words }); });
+  }
   // what the plan is made from (ids, levels and true / false only). full: with the engine's word on "line 1 done", the
   // review due now and a worked example that fits; without it, the cheap look that only says whether a session can be offered
   function ssGather(target, full) {
@@ -13304,7 +13346,7 @@
     return SS.gather({ target: target, cat: tree.cat, problems: D.problems.filter(function (p) { return !reviewShown(p.id) && !asked[p.id]; }), statusOf: nodeStatus,
       solved: ssSolvedKeys(), seen: ssSeenKeys(), guessable: DG && DG.guessable ? function (text) { return DG.guessable(text); } : null, check: full ? S.check : null,
       hasAttempts: full ? SS.hasAttempts(tree.prog.skills[target]) : true, reviewDue: full ? qs.length : 0, example: full ? !!ssExampleFor(target, null, []) : true,
-      learnLines: ssIdeaFor(target, []).length, avoid: isStuckId, usesTarget: full ? ssUsesTarget(target) : null, seed: SSN.seed + '|' + SSN.past.length });
+      learnLines: ssIdeaFor(target, []).length, avoid: isStuckId, usesTarget: full ? ssUsesTarget(target) : null, learnClear: full ? ssLearnClear(target) : null, seed: SSN.seed + '|' + SSN.past.length });
   }
   // the ONE primary start button of each tab: { way: 'session' | null, target, full } (the check-up is never the way in)
   function ssWay() {
@@ -14077,12 +14119,9 @@
     }
     if (L) {
       // the example's picture is checked against every problem of the session (feel review 2.4), not only the sheet's
-      var against = plan.practice.concat(plan.mixed).concat(plan.exit ? [plan.exit] : []).map(function (x) {
-        var pr = practice(x.key), Pk = null;
-        try { Pk = pr ? S.analyzeProblem(pr.target || pr.text) : null; } catch (e) { Pk = null; }
-        return Pk && Pk.ok ? Pk : null;
-      }).filter(function (x) { return !!x; });
-      var named = ssIdeaModel(plan.target), cards = (L.balanced ? L.items : [L.items[L.at]]).map(function (ex) { exSeenNote(ex); return exampleCard(ex, { skill: L.skill, against: against, where: 'learn', named: named }); });
+      var against = ssReadKeys(plan.practice.concat(plan.mixed).concat(plan.exit ? [plan.exit] : []).map(function (x) { return x.key; }));
+      var named = ssIdeaModel(plan.target), cards = ssLearnCards(L, plan.target, against, null);
+      (L.balanced ? L.items : [L.items[L.at]]).forEach(exSeenNote);
       // the idea talks about a picture ("moves right on the number line") and the example's own line cannot be drawn next
       // to these problems: the picture comes with the idea, of another line of the skill's worked examples
       if (named && idea.length && !cards.some(function (c) { return c.getAttribute('data-pic') === named; })) add($('ss-idea').parentNode, ssIdeaPicture(plan.target, named, against));
@@ -16105,7 +16144,9 @@
     // after a pick to look at again the question leads (it is what to look at), after the right one the way on ends it. The
     // question's row over it is always in the window while it is stuck there
     var q = $('rg-question'), fb = $('rg-fb'), again = !res.right && !rgDay(), head = stuck('#regents .rg-bar') ? null : $('rg-title');
-    modeLandFit(again ? [head, q] : [head, q, fb, $('rg-choices')], again ? [$('rg-nav'), $('rg-choices'), fb] : [$('rg-nav')], { clean: true });
+    // (four long choices and the way on can be taller than a small phone: then the page starts at the picked choice, or at
+    // the filled button itself, so "Next question" is never under the window's end)
+    modeLandFit(again ? [head, q] : [head, q, fb, $('rg-choices'), document.querySelector('#rg-choices [data-choice="' + pos + '"]'), $('rg-next')], again ? [$('rg-nav'), $('rg-choices'), fb] : [$('rg-nav')], { clean: true });
     rgSay(rgPickWords(item, P).join(' '));
   }
 

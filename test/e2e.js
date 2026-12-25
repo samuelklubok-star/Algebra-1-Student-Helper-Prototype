@@ -26837,9 +26837,10 @@ let browser;
     await page.fill('#line-1', '10x');
     await page.click('#btn-check');
     v = await pmv(page);
-    ok('pm: a second try that doesn’t work opens the warm-up (section 1d): three questions, then back', v.text.includes('Let’s warm up on this move.') && v.text.includes('Question 1 of 3'), v.text.slice(0, 200));
+    // (changed in step D3: two questions, not three: none is harder than the open problem)
+    ok('pm: a second try that doesn’t work opens the warm-up (section 1d): two questions, then back', v.text.includes('Let’s warm up on this move.') && v.text.includes('Question 1 of 2'), v.text.slice(0, 200));
     const skipped = await warmThrough(page);
-    ok('pm: a skipped warm-up question shows the item’s own answer to compare with ("Answer" tag), then the way on', skipped.length === 3 && skipped.every((s) => /^Here is how it comes out\. Compare it with your answer\.\|Answer \S/.test(s)), JSON.stringify(skipped));
+    ok('pm: a skipped warm-up question shows the item’s own answer to compare with ("Answer" tag), then the way on', skipped.length === 2 && skipped.every((s) => /^Here is how it comes out\. Compare it with your answer\.\|Answer \S/.test(s)), JSON.stringify(skipped));
     v = await pmv(page);
     // K05 (version 1): the same slip on the same line keeps the ladder's place: the card, and hints 1 to 3 kept (folded)
     ok('pm: back from the warm-up, the same slip on the same line keeps its card and the hints already given (K05)', v.card && v.card.pic === 'termGroups' && v.hints.join() === 'Hint 1,Hint 2,Hint 3', JSON.stringify(v.hints));
@@ -27666,7 +27667,7 @@ let browser;
   // ------------------------------------------------ 4k. Small steps, section 1: show where, then what, then practice (by keyboard)
   // The first check only marks the line (the part under a wavy line, "look again", the screen-reader words); a later line
   // that doesn't follow the one before it is marked too; the first try that doesn't work names the slip; the second opens
-  // the warm-up (three questions, then back with the work untouched); the mistake's home skill on the tree; the tutor log.
+  // the warm-up (questions no harder than the problem, step D3, then back with the work untouched); the mistake's home skill on the tree; the tutor log.
   {
     const { page, ctx, errors } = await newPage(browser, {});
     await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state !== 'pending');
@@ -27701,7 +27702,9 @@ let browser;
     await page.fill('#line-0', '2x + 4 = 14');
     await checkKey();
     v = await look();
-    ok('s1: the second try that doesn’t work opens the warm-up, worded as a warm-up, with question 1 of 3 (the easiest)', v.fb.includes('Let’s warm up on this move.') && v.fb.includes('Question 1 of 3') && v.fb.includes('3(x + 2)') && !/punish|wrong/i.test(v.fb), v.fb.slice(0, 300));
+    // (changed in step D3: 2(x + 3) = 14 is an easy problem, so it gets two questions, never the harder two of the set. The
+    // set's three questions, with "Show me how", are walked on a harder problem under this one)
+    ok('s1: the second try that doesn’t work opens the warm-up, worded as a warm-up, with question 1 of 2 (the easiest)', v.fb.includes('Let’s warm up on this move.') && v.fb.includes('Two quick questions, then back to your problem.') && v.fb.includes('Question 1 of 2') && v.fb.includes('3(x + 2)') && !/punish|wrong/i.test(v.fb), v.fb.slice(0, 300));
     ok('s1: Tab from Check reaches the warm-up answer box', await tabUntil(page, () => document.activeElement.id === 'warm-input'));
     // the warm-up box: its message, the hint after a miss, the answer when shown, the buttons, whether typing is still open
     const warm = () => page.evaluate(() => {
@@ -27725,30 +27728,18 @@ let browser;
     ok('s1: Tab reaches the next button', await tabUntil(page, () => document.activeElement.getAttribute('data-fk') === 'warm-next'));
     await page.keyboard.press('Enter');
     v = await look();
-    ok('s1: question 2 of 3, focus in its answer box', v.fb.includes('Question 2 of 3') && v.fb.includes('4(2x − 5)') && v.focus === 'warm-input', JSON.stringify(v));
-    // question 2: the same slip as the student's own, then a second miss: the item's answer to compare with, then on (no third try)
-    await page.keyboard.type('8x − 5');
+    ok('s1: question 2 of 2, no harder than the problem, focus in its answer box', v.fb.includes('Question 2 of 2') && v.fb.includes('5(x + 2) = 35') && v.focus === 'warm-input', JSON.stringify(v));
+    // question 2: the same slip as the student's own, then a second miss: the item's answer to compare with, then back (no third try)
+    await page.keyboard.type('5x + 2 = 35');
     await page.keyboard.press('Enter');
     w = await warm();
     ok('s1 warm-up, the same slip: "That’s the same slip. Here is the help once more." with the step-c question, and one more try', w.msg === 'That’s the same slip. Here is the help once more.' &&
       w.hint.includes('Which terms inside does it multiply?') && w.buttons.join() === 'Check again,Show me how' && w.open && w.shown === '', JSON.stringify(w));
-    await page.fill('#warm-input', '8x − 9');
+    await page.fill('#warm-input', '5x + 7 = 35');
     await page.press('#warm-input', 'Enter');
     w = await warm();
-    ok('s1 warm-up, a second miss: "Here is how it comes out. Compare it with your answer." with the item’s answer under an "Answer" tag, typing closed, only the way on',
-      w.msg === 'Here is how it comes out. Compare it with your answer.' && /^Answer\s*8x [−-] 20$/.test(w.shown.trim()) && !w.open && w.buttons.join() === 'On to the next one.' && w.focus === 'warm-msg', JSON.stringify(w));
-    await page.focus('[data-fk="warm-next"]');
-    await page.keyboard.press('Enter');
-    // question 3: a miss, then "Show me how": the answer, then "Back to your problem"
-    await page.keyboard.type('6x − 4');
-    await page.keyboard.press('Enter');
-    w = await warm();
-    ok('s1 warm-up, question 3, a miss: the hint and "Show me how"', w.msg === 'Not yet. Read the hint, then try this one once more.' && w.buttons.join() === 'Check again,Show me how' && w.fb.includes('Question 3 of 3'), JSON.stringify(w));
-    await page.focus('[data-fk="warm-show"]');
-    await page.keyboard.press('Enter');
-    w = await warm();
-    ok('s1 warm-up, "Show me how": the item’s answer under its tag, then "Back to your problem" (no loop)', w.msg === 'Here is how it comes out. Compare it with your answer.' && /^Answer\s*6x [−-] 3$/.test(w.shown.trim()) &&
-      !w.open && w.buttons.join() === 'Back to your problem' && w.focus === 'warm-msg', JSON.stringify(w));
+    ok('s1 warm-up, a second miss: "Here is how it comes out. Compare it with your answer." with the item’s answer under an "Answer" tag, typing closed, then "Back to your problem" (no loop)',
+      w.msg === 'Here is how it comes out. Compare it with your answer.' && /^Answer\s*x = 5$/.test(w.shown.trim()) && !w.open && w.buttons.join() === 'Back to your problem' && w.focus === 'warm-msg', JSON.stringify(w));
     await page.focus('[data-fk="warm-back"]');
     await page.keyboard.press('Enter');
     v = await look();
@@ -27779,6 +27770,57 @@ let browser;
     await teacherSwitch(page, '#tree-tutor', false);
     ok('s1: nothing stored but the teacher toggle', await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0));
     ok('s1: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // a harder problem gets all three questions of the set, easiest first (step D3: questions 2 and 3, and "Show me how", were
+  // walked on 2(x + 3) = 14 before)
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state !== 'pending');
+    // the warm-up box: its message, the hint after a miss, the answer when shown, the buttons, whether typing is still open
+    const warm = () => page.evaluate(() => {
+      const q = (s) => document.querySelector(s), inp = q('#warm-input');
+      return { msg: (q('[data-fk="warm-msg"]') || {}).textContent || '', hint: (q('.warm-q .hint') || {}).textContent || '', shown: (q('.warm-shown') || {}).textContent || '',
+        buttons: Array.from(document.querySelectorAll('.warm-q .coach-actions button')).map((b) => b.textContent), open: !!inp && !inp.disabled, value: inp ? inp.value : null,
+        focus: document.activeElement ? (document.activeElement.getAttribute('data-fk') || document.activeElement.id) : null, fb: document.getElementById('feedback-body').textContent };
+    });
+    await customProblem(page, 'Solve 3(2x + 1) − 4 = 17');
+    for (const line of ['6x + 1 − 4 = 17', '6x + 2 − 4 = 17', '6x + 5 − 4 = 17']) { await page.fill('#line-0', line); await page.focus('#btn-check'); await page.keyboard.press('Enter'); }
+    let w = await warm();
+    ok('s1 warm-up on a harder problem: three questions, the easiest first', w.fb.includes('Three quick questions, then back to your problem.') && w.fb.includes('Question 1 of 3') && w.fb.includes('3(x + 2)'), w.fb.slice(0, 300));
+    await page.fill('#warm-input', '3x + 6');
+    await page.press('#warm-input', 'Enter');
+    await page.focus('[data-fk="warm-next"]');
+    await page.keyboard.press('Enter');
+    w = await warm();
+    ok('s1 warm-up on a harder problem: question 2 of 3 is the middle one, focus in its answer box', w.fb.includes('Question 2 of 3') && w.fb.includes('4(2x − 5)') && w.focus === 'warm-input', JSON.stringify(w));
+    // question 2: the same slip as the student's own, then a second miss: the item's answer to compare with, then on (no third try)
+    await page.keyboard.type('8x − 5');
+    await page.keyboard.press('Enter');
+    w = await warm();
+    ok('s1 warm-up, the same slip: "That’s the same slip. Here is the help once more." with the step-c question, and one more try', w.msg === 'That’s the same slip. Here is the help once more.' &&
+      w.hint.includes('Which terms inside does it multiply?') && w.buttons.join() === 'Check again,Show me how' && w.open && w.shown === '', JSON.stringify(w));
+    await page.fill('#warm-input', '8x − 9');
+    await page.press('#warm-input', 'Enter');
+    w = await warm();
+    ok('s1 warm-up, a second miss: "Here is how it comes out. Compare it with your answer." with the item’s answer under an "Answer" tag, typing closed, only the way on',
+      w.msg === 'Here is how it comes out. Compare it with your answer.' && /^Answer\s*8x [−-] 20$/.test(w.shown.trim()) && !w.open && w.buttons.join() === 'On to the next one.' && w.focus === 'warm-msg', JSON.stringify(w));
+    await page.focus('[data-fk="warm-next"]');
+    await page.keyboard.press('Enter');
+    // question 3: a miss, then "Show me how": the answer, then "Back to your problem"
+    await page.keyboard.type('6x − 4');
+    await page.keyboard.press('Enter');
+    w = await warm();
+    ok('s1 warm-up, question 3, a miss: the hint and "Show me how"', w.msg === 'Not yet. Read the hint, then try this one once more.' && w.buttons.join() === 'Check again,Show me how' && w.fb.includes('Question 3 of 3'), JSON.stringify(w));
+    await page.focus('[data-fk="warm-show"]');
+    await page.keyboard.press('Enter');
+    w = await warm();
+    ok('s1 warm-up, "Show me how": the item’s answer under its tag, then "Back to your problem" (no loop)', w.msg === 'Here is how it comes out. Compare it with your answer.' && /^Answer\s*6x [−-] 3$/.test(w.shown.trim()) &&
+      !w.open && w.buttons.join() === 'Back to your problem' && w.focus === 'warm-msg', JSON.stringify(w));
+    await page.focus('[data-fk="warm-back"]');
+    await page.keyboard.press('Enter');
+    ok('s1 warm-up on a harder problem: back on the marked line, the work as it was', (await page.inputValue('#line-0')) === '6x + 5 − 4 = 17' && (await page.evaluate(() => document.activeElement.id)) === 'line-0');
+    ok('s1 warm-up on a harder problem: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
   // a done skill stays done and glows "ready for a refresh" after a slip of its kind; the Spanish words; the photo lines
@@ -30669,6 +30711,7 @@ let browser;
     await customProblem(page, 'Solve x + 4x + 5 = 25');
     await page.fill('#line-0', '3x + 5 = 25');
     await page.click('#btn-check');
+    await pastEarlyWarm(page);   // (changed in step D3: the third problem in a row with this slip opens its warm-up first)
     v = await ct();
     ok('contrast: the third waits behind "Show me the balance": the figure holds the button and no frame, the slip is still named',
       v.fig && v.kind === 'wait' && v.button && v.buttonText === 'Show me the balance' && v.frames.length === 0 && v.text.includes('Look at: combining terms on one side.'), JSON.stringify({ kind: v.kind, button: v.buttonText, frames: v.frames.length }));
@@ -31520,9 +31563,13 @@ let browser;
     const gSol = await toSolution(page);
     ok('es answers: the full solution of a point on a number line reads "punto en −6", never English', gSol.length === 1 && gSol[0].includes('punto en −6') && gSol.every((l) => !EN_WORDS.test(l)), JSON.stringify(gSol));
     // the warm-up answers of a data slip (the median of a list not put in order) and a graph slip (a solid line for >)
-    const dWarm = await warmShown(page, 'Find the median of 9, 2, 8, 4, 5.', ['median = 8', 'mediana = 8', 'la mediana = 8']);
-    ok('es answers: the warm-up answers of a data slip are in Spanish ("mediana = …"), never English', dWarm.length >= 2 && dWarm.every((a) => /^mediana = \d+$/.test(a)), JSON.stringify(dWarm));
-    const gWarm = await warmShown(page, 'Graph y > x + 1.', ['solid line y = x + 1, shaded above', 'línea continua y = x + 1, sombreado arriba', 'solid line y = x + 1, shaded above ']);
+    // (changed in step D3: a typed list has no level, so it gets the easy question only, one answer and not three; and its
+    // median is 6, not 5, because the easy question's own answer is 5 and the guard never asks a question whose answer is
+    // the open problem's)
+    const dWarm = await warmShown(page, 'Find the median of 9, 2, 8, 4, 6.', ['median = 8', 'mediana = 8', 'la mediana = 8']);
+    ok('es answers: the warm-up answers of a data slip are in Spanish ("mediana = …"), never English', dWarm.length === 1 && dWarm.every((a) => /^mediana = \d+$/.test(a)), JSON.stringify(dWarm));
+    // (changed in step D3: 3x + 1, not x + 1: the question beside it, y ≤ 3x − 1, is asked only of a problem its own size)
+    const gWarm = await warmShown(page, 'Graph y > 3x + 1.', ['solid line y = 3x + 1, shaded above', 'línea continua y = 3x + 1, sombreado arriba', 'solid line y = 3x + 1, shaded above ']);
     ok('es answers: the warm-up answers of a graph slip are in Spanish ("línea discontinua …, sombreado …"), never English', gWarm.length >= 1 && gWarm.every((a) => /^línea (?:discontinua|continua) .*, sombreado/.test(a) && !EN_WORDS.test(a)), JSON.stringify(gWarm));
     ok('es answers: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
@@ -33870,6 +33917,34 @@ async function frameChecks(browser) {
   }
 
   // ---- one press answers one step: the end of a double press falls on nothing (it answered the question it had opened,
+  // every pick of the Regents questions on the page, the right one last: what a landing cut in two. The set is another one
+  // each time, so the rule has to hold for all 370 questions of this kind (walked one by one when it was written, on two
+  // phones and a laptop). On the smallest phone a few are so tall that no place is free of a cut: then the one thing that
+  // gives way is the button of the session's strip over the card, never a choice, the note or the question. `room`: where
+  // the page could stand with the question's words under its row and the note over the window's end; a place counts when
+  // nothing is cut there or 5 px to either side
+  const rgPicks = async (page) => {
+    const bad = []; let picks = 0, gave = 0;
+    for (let q = 1; q <= 9 && (await page.getAttribute('#regents', 'data-phase')) === 'mc'; q++) {
+      for (let k = 0; k < 4 && !(await page.$('#rg-choices .choice.is-right')); k++) {
+        await tap(page, '#rg-choices .choice[data-choice="' + k + '"]'); await page.waitForSelector('#rg-choices .choice[data-choice="' + k + '"]:is(.is-tried, .is-right)'); await settle(page); await settle(page);
+        const a = await look(page); picks++;
+        if (!a.sliced.length && a.filled.every((b) => b.inWin)) continue;
+        if (a.sliced.length === 1 && /^ss-start /.test(a.sliced[0]) && a.filled.every((b) => b.inWin) && !(await page.$('#rg-choices .choice.is-right'))) {
+          const at = await page.evaluate(() => { const R = (q) => document.querySelector(q).getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(document.getElementById('rg-question')); return { y: scrollY, from: Math.ceil(R('#rg-fb').bottom - innerHeight), to: Math.floor(Math.min.apply(null, Array.from(g.getClientRects()).map((x) => x.top)) + 2 - R('#regents .rg-bar').height) }; });
+          const free = []; let run = 0;
+          for (let d = at.from - 5; d <= at.to + 5; d++) { await page.evaluate((y) => scrollTo(0, y), at.y + d); run = (await look(page)).sliced.length ? 0 : run + 1; if (run >= 11 && d - 5 >= at.from && d - 5 <= at.to) free.push(d - 5); }
+          await page.evaluate((y) => scrollTo(0, y), at.y);
+          if (!free.length) { gave++; continue; }
+          a.sliced.push('free ' + free[0] + ' to ' + free[free.length - 1]);
+        }
+        bad.push(['question ' + q, 'pick ' + (k + 1), a.sliced, a.filled]);
+      }
+      if (!(await page.$('#rg-next'))) break;
+      await tap(page, '#rg-next'); await settle(page);
+    }
+    return { bad, picks, gave };
+  };
   // ---- problems whose lines and choices are long (two and three rows each on a phone), played to the end: wherever a
   // step lands, nothing is cut in two and the step's button is in the window
   for (const r of [{ vp: { width: 390, height: 844 }, lang: 'en', touch: true }, { vp: { width: 390, height: 844 }, lang: 'es', touch: true }, { vp: { width: 320, height: 720 }, lang: 'es', touch: true }, { vp: { width: 1366, height: 768 }, lang: 'es' }]) {
@@ -33907,15 +33982,25 @@ async function frameChecks(browser) {
     ok('frame (long lines and choices, ' + r.lang + ', ' + r.vp.width + ' px): "What should line n have done?" is asked with line n in the window whenever there is room down to the last button (' + (r.vp.width > 320 ? 'most of the ' + IDS.length : 'if any') + ')', (r.vp.width <= 320 || fitted > IDS.length / 2) && unseen.length === 0, fitted + ' fit ' + JSON.stringify(unseen));
     // ... and a whole set of Regents questions: every choice that does not fit, then the right one
     await tap(page, '#view-tab-tree'); await tap(page, '#rg-start'); await page.waitForSelector('#rg-choices .choice');
-    const cutQ = []; let picks = 0;
-    for (let q = 1; q <= 9 && (await page.getAttribute('#regents', 'data-phase')) === 'mc'; q++) {
-      for (let k = 0; k < 4 && !(await page.$('#rg-choices .choice.is-right')); k++) {
-        await tap(page, '#rg-choices .choice[data-choice="' + k + '"]'); await page.waitForSelector('#rg-choices .choice[data-choice="' + k + '"]:is(.is-tried, .is-right)'); await settle(page); await settle(page);
-        const a = await look(page); picks++; if (a.sliced.length || a.filled.some((b) => !b.inWin)) cutQ.push(['question ' + q, 'pick ' + (k + 1), a.sliced, a.filled]);
-      }
-      await tap(page, '#rg-next'); await settle(page);
-    }
-    ok('frame (long lines and choices, ' + r.lang + ', ' + r.vp.width + ' px): ... and after every pick of a Regents set, the strip and the label over the question too', picks >= 6 && cutQ.length === 0 && errors.length === 0, picks + ' picks ' + JSON.stringify(cutQ) + errors.join('|'));
+    const w = await rgPicks(page);
+    ok('frame (long lines and choices, ' + r.lang + ', ' + r.vp.width + ' px): ... and after every pick of a Regents set, the strip and the label over the question too', w.picks >= 6 && w.bad.length === 0 && errors.length === 0, w.picks + ' picks ' + JSON.stringify(w.bad) + errors.join('|'));
+    await ctx.close();
+  }
+  // ... and the questions that were cut, by name, with the choices in the order that did it (regents.seed): a question's
+  // words measured by their box (5 px too tall for the only clean place; GitHub's draw), the note after the right pick left
+  // half under the question's row, "Next question" under the window's end after four long choices, and the row thought 8 px
+  // higher than it is, so half its label stayed at the window's top. (How many picks have no clean place at all is not the
+  // page's to say: a letter half a pixel wider wraps a line more. Each of them is proved by a walk over the places)
+  const S320 = { width: 320, height: 720 }, S390 = { width: 390, height: 844 };
+  const LONG = ['rg-1-system-create-2', 'rg-1-interpret-expression-3', 'rg-1-piecewise-dots-1', 'rg-1-domain-context-1', 'rg-1-compare-distributions-2'];
+  for (const r of [{ vp: S320, seed: 7, ids: LONG }, { vp: S320, seed: 11, ids: LONG }, { vp: S320, seed: 14, ids: LONG }, { vp: S390, seed: 12, ids: ['rg-1-domain-context-3', 'rg-1-scatter-association-1'] }]) {
+    const init = SHIPPED.init + ';(() => { const ids = ' + JSON.stringify(r.ids) + '; let c, cfg; Object.defineProperty(window, "StepCheckRegents", { configurable: true, get() { return c; }, set(v) { const real = v.set; v.set = function (o) { const s = real.call(v, o); s.items = ids.map((id) => window.StepCheckRegentsItems.items.find((i) => i.id === id)); return s; }; c = v; } }); '
+      + 'const was = Object.getOwnPropertyDescriptor(window, "StepCheckTreeConfig"); Object.defineProperty(window, "StepCheckTreeConfig", { configurable: true, get() { return was && was.get ? was.get() : cfg; }, set(v) { v.regents.seed = ' + r.seed + '; if (was && was.set) was.set(v); else cfg = v; } }); })();';
+    const { page, ctx, errors } = await newPage(browser, Object.assign({}, SHIPPED, { viewport: r.vp, touch: true, query: '?lang=es', init }));
+    await page.waitForSelector('#qc-can'); await tap(page, '#qc-open-code'); await page.fill('#qc-open-input', CODE); await page.press('#qc-open-input', 'Enter');
+    await page.waitForSelector('#rg-start'); await tap(page, '#rg-start'); await page.waitForSelector('#rg-choices .choice');
+    const w = await rgPicks(page);
+    ok('frame (Regents questions that were cut, es, ' + r.vp.width + ' px, ' + r.ids.length + ' questions, draw ' + r.seed + '): after every pick nothing is cut in two, or no place on the page is free of a cut and only the button of the strip over the card gives way', w.picks >= r.ids.length && w.bad.length === 0 && errors.length === 0, JSON.stringify(w) + errors.join('|'));
     await ctx.close();
   }
 
