@@ -33667,6 +33667,34 @@ async function frameChecks(browser) {
   }
 
   // ---- one press answers one step: the end of a double press falls on nothing (it answered the question it had opened,
+  // every pick of the Regents questions on the page, the right one last: what a landing cut in two. The set is another one
+  // each time, so the rule has to hold for all 370 questions of this kind (walked one by one when it was written, on two
+  // phones and a laptop). On the smallest phone a few are so tall that no place is free of a cut: then the one thing that
+  // gives way is the button of the session's strip over the card, never a choice, the note or the question. `room`: where
+  // the page could stand with the question's words under its row and the note over the window's end; a place counts when
+  // nothing is cut there or 5 px to either side
+  const rgPicks = async (page) => {
+    const bad = []; let picks = 0, gave = 0;
+    for (let q = 1; q <= 9 && (await page.getAttribute('#regents', 'data-phase')) === 'mc'; q++) {
+      for (let k = 0; k < 4 && !(await page.$('#rg-choices .choice.is-right')); k++) {
+        await tap(page, '#rg-choices .choice[data-choice="' + k + '"]'); await page.waitForSelector('#rg-choices .choice[data-choice="' + k + '"]:is(.is-tried, .is-right)'); await settle(page); await settle(page);
+        const a = await look(page); picks++;
+        if (!a.sliced.length && a.filled.every((b) => b.inWin)) continue;
+        if (a.sliced.length === 1 && /^ss-start /.test(a.sliced[0]) && a.filled.every((b) => b.inWin) && !(await page.$('#rg-choices .choice.is-right'))) {
+          const at = await page.evaluate(() => { const R = (q) => document.querySelector(q).getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(document.getElementById('rg-question')); return { y: scrollY, from: Math.ceil(R('#rg-fb').bottom - innerHeight), to: Math.floor(Math.min.apply(null, Array.from(g.getClientRects()).map((x) => x.top)) + 2 - R('#regents .rg-bar').height) }; });
+          const free = []; let run = 0;
+          for (let d = at.from - 5; d <= at.to + 5; d++) { await page.evaluate((y) => scrollTo(0, y), at.y + d); run = (await look(page)).sliced.length ? 0 : run + 1; if (run >= 11 && d - 5 >= at.from && d - 5 <= at.to) free.push(d - 5); }
+          await page.evaluate((y) => scrollTo(0, y), at.y);
+          if (!free.length) { gave++; continue; }
+          a.sliced.push('free ' + free[0] + ' to ' + free[free.length - 1]);
+        }
+        bad.push(['question ' + q, 'pick ' + (k + 1), a.sliced, a.filled]);
+      }
+      if (!(await page.$('#rg-next'))) break;
+      await tap(page, '#rg-next'); await settle(page);
+    }
+    return { bad, picks, gave };
+  };
   // ---- problems whose lines and choices are long (two and three rows each on a phone), played to the end: wherever a
   // step lands, nothing is cut in two and the step's button is in the window
   for (const r of [{ vp: { width: 390, height: 844 }, lang: 'en', touch: true }, { vp: { width: 390, height: 844 }, lang: 'es', touch: true }, { vp: { width: 320, height: 720 }, lang: 'es', touch: true }, { vp: { width: 1366, height: 768 }, lang: 'es' }]) {
@@ -33704,15 +33732,24 @@ async function frameChecks(browser) {
     ok('frame (long lines and choices, ' + r.lang + ', ' + r.vp.width + ' px): "What should line n have done?" is asked with line n in the window whenever there is room down to the last button (' + (r.vp.width > 320 ? 'most of the ' + IDS.length : 'if any') + ')', (r.vp.width <= 320 || fitted > IDS.length / 2) && unseen.length === 0, fitted + ' fit ' + JSON.stringify(unseen));
     // ... and a whole set of Regents questions: every choice that does not fit, then the right one
     await tap(page, '#view-tab-tree'); await tap(page, '#rg-start'); await page.waitForSelector('#rg-choices .choice');
-    const cutQ = []; let picks = 0;
-    for (let q = 1; q <= 9 && (await page.getAttribute('#regents', 'data-phase')) === 'mc'; q++) {
-      for (let k = 0; k < 4 && !(await page.$('#rg-choices .choice.is-right')); k++) {
-        await tap(page, '#rg-choices .choice[data-choice="' + k + '"]'); await page.waitForSelector('#rg-choices .choice[data-choice="' + k + '"]:is(.is-tried, .is-right)'); await settle(page); await settle(page);
-        const a = await look(page); picks++; if (a.sliced.length || a.filled.some((b) => !b.inWin)) cutQ.push(['question ' + q, 'pick ' + (k + 1), a.sliced, a.filled]);
-      }
-      await tap(page, '#rg-next'); await settle(page);
-    }
-    ok('frame (long lines and choices, ' + r.lang + ', ' + r.vp.width + ' px): ... and after every pick of a Regents set, the strip and the label over the question too', picks >= 6 && cutQ.length === 0 && errors.length === 0, picks + ' picks ' + JSON.stringify(cutQ) + errors.join('|'));
+    const w = await rgPicks(page);
+    ok('frame (long lines and choices, ' + r.lang + ', ' + r.vp.width + ' px): ... and after every pick of a Regents set, the strip and the label over the question too', w.picks >= 6 && w.bad.length === 0 && errors.length === 0, w.picks + ' picks ' + JSON.stringify(w.bad) + errors.join('|'));
+    await ctx.close();
+  }
+  // ... and the questions that were cut, by name, with the choices in the order that did it (regents.seed): a question's
+  // words measured by their box (5 px too tall for the only clean place; GitHub's draw), the note after the right pick left
+  // half under the question's row, "Next question" under the window's end after four long choices, and the row thought 8 px
+  // higher than it is, so half its label stayed at the window's top
+  const S320 = { width: 320, height: 720 }, S390 = { width: 390, height: 844 };
+  const LONG = ['rg-1-system-create-2', 'rg-1-interpret-expression-3', 'rg-1-piecewise-dots-1', 'rg-1-domain-context-1', 'rg-1-compare-distributions-2'];
+  for (const r of [{ vp: S320, seed: 7, gave: 1, ids: LONG }, { vp: S320, seed: 11, gave: 0, ids: LONG }, { vp: S320, seed: 14, gave: 0, ids: LONG }, { vp: S390, seed: 12, gave: 0, ids: ['rg-1-domain-context-3', 'rg-1-scatter-association-1'] }]) {
+    const init = SHIPPED.init + ';(() => { const ids = ' + JSON.stringify(r.ids) + '; let c, cfg; Object.defineProperty(window, "StepCheckRegents", { configurable: true, get() { return c; }, set(v) { const real = v.set; v.set = function (o) { const s = real.call(v, o); s.items = ids.map((id) => window.StepCheckRegentsItems.items.find((i) => i.id === id)); return s; }; c = v; } }); '
+      + 'const was = Object.getOwnPropertyDescriptor(window, "StepCheckTreeConfig"); Object.defineProperty(window, "StepCheckTreeConfig", { configurable: true, get() { return was && was.get ? was.get() : cfg; }, set(v) { v.regents.seed = ' + r.seed + '; if (was && was.set) was.set(v); else cfg = v; } }); })();';
+    const { page, ctx, errors } = await newPage(browser, Object.assign({}, SHIPPED, { viewport: r.vp, touch: true, query: '?lang=es', init }));
+    await page.waitForSelector('#qc-can'); await tap(page, '#qc-open-code'); await page.fill('#qc-open-input', CODE); await page.press('#qc-open-input', 'Enter');
+    await page.waitForSelector('#rg-start'); await tap(page, '#rg-start'); await page.waitForSelector('#rg-choices .choice');
+    const w = await rgPicks(page);
+    ok('frame (Regents questions that were cut, es, ' + r.vp.width + ' px, ' + r.ids.length + ' questions, draw ' + r.seed + '): after every pick nothing is cut in two' + (r.gave ? ' (one pick has no such place: only the button of the strip over the card gives way)' : ''), w.picks >= r.ids.length && w.bad.length === 0 && w.gave === r.gave && errors.length === 0, JSON.stringify(w) + errors.join('|'));
     await ctx.close();
   }
 
