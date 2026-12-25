@@ -1921,6 +1921,7 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .dp__close { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 44px; min-width: 44px; }
 .dp__close-icon svg { width: 1.1rem; height: 1.1rem; }
 #code-pop-load { align-self: flex-start; margin-inline-start: calc(-1 * var(--space-3) - 2px); }   /* step Q14: at the panel's one left edge, not in the middle */
+.code-pop .dp__title { flex: 1 1 9rem; }   /* step Q14: a longer title takes two lines, and Close stays at the right (Spanish on a phone) */
 .dp__note { margin: 0; color: var(--ink-2); font-size: var(--t-xs); }
 .dp-group { margin: 0; padding: 0; border: 0; min-width: 0; }
 .dp-group__legend { padding: 0; margin-bottom: var(--space-2); font-weight: 700; color: var(--ink); }
@@ -2417,7 +2418,7 @@ body:has(> .page--app) { background: var(--desk); }
 @media (max-width: 39.99rem) {
   .page--app .ss { padding-block: var(--space-2); }
   .page--app .ss-opt { margin-top: calc(-1 * var(--space-4)); }
-  .page--app .ss-opt .ss-acts { flex-direction: row; flex-wrap: wrap; column-gap: var(--space-4); row-gap: 0; }
+  .page--app .ss-opt .ss-acts { flex-direction: row; flex-wrap: wrap; column-gap: var(--space-2); row-gap: 0; }   /* (step Q14: "Take the quick check-up" and "Paste work from paper" in one row at 390 px) */
   .page--app .ss-opt__note { display: none; }
   .page--app .ss-opt .btn { font-size: var(--t-xs); }
   .page--app .pick-fold__note { display: none; }

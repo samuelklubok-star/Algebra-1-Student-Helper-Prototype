@@ -35366,7 +35366,8 @@ async function oneNameChecks(browser) {
     if (phone && !xl) { const c = await at(page, '#btn-sample-clear'), l = await at(page, '#example-note'); ok(N + ': "Clear" on the sample\'s note starts at the note\'s left edge', !!c && !!l && near(c.ink, l.left, 2), JSON.stringify([c, l])); }
     await clearSample(page);
     await whole('#ss-checkup', lang === 'en' ? 'Take the quick check-up' : 'Hacer el chequeo rápido');
-    await whole('#cw-open', lang === 'en' ? 'Paste work from paper' : 'Pegar trabajo que hice en papel');
+    const cu = await at(page, '#ss-checkup'), cw = await whole('#cw-open', lang === 'en' ? 'Paste work from paper' : 'Pegar trabajo que hice en papel');
+    if (!phone || (lang === 'en' && vp === PHONE)) ok(N + ': the check-up\'s button and "' + cw.words + '" stand in one row', near(cu.top + cu.h / 2, cw.top + cw.h / 2, 3), JSON.stringify([cu.top, cw.top]));
     const T3 = [await at(page, '#btn-add'), await at(page, '#keys-show'), await at(page, '#sheet-more-sum')];
     const rowOf = (a) => T3.filter((x) => x && a && Math.abs(x.inkTop - a.inkTop) < 12);
     ok(N + ': "' + W['add-line'] + '" and its row stand on one line (their words\' tops at most 1 px apart)', T3.every(Boolean) && T3.every((a) => rowOf(a).every((x) => near(x.inkTop, a.inkTop, 1.01))), JSON.stringify(T3.map((x) => x && [x.words, x.inkTop])));
@@ -35389,10 +35390,12 @@ async function oneNameChecks(browser) {
     await page.click('#code-toggle'); await page.waitForSelector('#code-pop-code');
     const load = await at(page, '#code-pop-load'), kode = await at(page, '#code-pop-title');
     ok(N + ': "' + (load ? load.words : '?') + '" starts where the panel\'s other words start', !!load && near(load.ink, kode.ink, 2) && !load.cut && load.h >= 43.9, JSON.stringify([load, kode]));
+    if (!(phone && xl)) { const shut = await at(page, '#code-panel .dp__close'); ok(N + ': Close stands beside the panel\'s title, not under it', !!shut && shut.top < kode.bottom && shut.left > kode.ink + 60, JSON.stringify([kode, shut])); }
     await page.keyboard.press('Escape');
     // ---- the tree: the check-up's button, the first region, a locked skill's questions, the skill's own block
     await page.click('#view-tab-tree'); await page.waitForSelector('#qc-start');
-    await whole('#qc-start', lang === 'en' ? 'Take the quick check-up' : 'Hacer el chequeo rápido');
+    const qs = await whole('#qc-start', lang === 'en' ? 'Take the quick check-up' : 'Hacer el chequeo rápido');
+    if (!phone) { const go = await at(page, '#ss-start-tree'); ok(N + ': "' + (go ? go.words : '?') + '" and the check-up\'s button stand side by side in the strip', !!go && near(go.top, qs.top, 2) && qs.left > go.right, JSON.stringify([go, qs])); }
     const reg = await page.evaluate(() => (document.querySelector('#tree-explorer [data-unit="foundations"]') || {}).textContent || '');
     ok(N + ': the first region is "' + W['branch-foundations'] + '", with no grade band', reg.includes(lang === 'en' ? 'Ground work' : 'Bases') && !/6–8|grades|grados/.test(await page.evaluate(() => document.getElementById('view-tree').innerText)), reg);
     await treeOpen(page, 'lin-distribute');
