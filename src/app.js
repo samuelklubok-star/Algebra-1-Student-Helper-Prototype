@@ -2433,8 +2433,11 @@
     var over = function (e) { return lo > top && !!(e.compareDocumentPosition(qbar) & 4); }, rowAt = null;
     if (lo > top) {
       rowAt = qbar.getBoundingClientRect().top;
-      var before = qbar.previousElementSibling;
-      if (rowAt < top + 1 && before && before.getClientRects().length) rowAt = before.getBoundingClientRect().bottom + (parseFloat(getComputedStyle(before).marginBottom) || 0) + (parseFloat(getComputedStyle(qbar.parentNode).rowGap) || 0);
+      // (the row's own head is display: contents, so the gap over the row is the card's: with the head's it came out 8 px
+      // too high, and half the label over the question stayed at the window's top)
+      var before = qbar.previousElementSibling, holds = qbar.parentNode;
+      while (holds.parentElement && getComputedStyle(holds).display === 'contents') holds = holds.parentElement;
+      if (rowAt < top + 1 && before && before.getClientRects().length) rowAt = before.getBoundingClientRect().bottom + (parseFloat(getComputedStyle(before).marginBottom) || 0) + (parseFloat(getComputedStyle(holds).rowGap) || 0);
     }
     var edge = function (e) { return over(e) ? top : lo; };
     var all = function (sel) { return hosts.reduce(function (l, e) { return l.concat(Array.prototype.slice.call(e.querySelectorAll(sel))); }, []); };
@@ -2449,7 +2452,7 @@
       // (over a pinned Check a quiet button's whole place counts, its empty edge over the words too: half of it under the
       // strip is half a place to press. The sixth number is where that place starts)
       var whole = card && foot && e.matches('.btn--quiet') ? e.getBoundingClientRect() : r;
-      if (near(r) && r.height < 170) boxes.push([r.top, whole.bottom, e.classList.contains('row') || e.tagName === 'DIV' ? 2 : 3, edge(e), over(e), whole.top]);
+      if (near(r) && r.height < 170) boxes.push([r.top, whole.bottom, e.classList.contains('row') || (e.tagName === 'DIV' && !e.matches('.mode-note')) ? 2 : 3, edge(e), over(e), whole.top]);   // (what is said about a pick weighs as much as a control)
     });
     if (card) all('.mode__title, .mode__name').forEach(function (e) { var r = e.getBoundingClientRect(); if (!skip(e) && near(r)) boxes.push([r.top, r.bottom, 1, edge(e), over(e)]); });   // (a title, or its label, of two lines is one thing)
     // what stands over the card: the top bar, the session's strip (as wide as the page), the picker on a phone
@@ -2471,7 +2474,10 @@
       var pt = pl.getBoundingClientRect().top + (parseFloat(getComputedStyle(pl).paddingTop) || 0), w1 = range.getClientRects()[0];
       if (w1 && w1.top - pt > 8 && near({ height: 9, width: 9, top: pt, bottom: w1.top })) boxes.push([pt, w1.top - 2, 1, edge(pl)]);
     }
-    (must || []).forEach(function (e) { if (e && e.getClientRects().length) { var r = e.getBoundingClientRect(); if (r.top >= lo - 1 && r.bottom <= hi + 1) keep.push([r.top, r.bottom]); } });
+    // (what has no frame of its own, a question's words, starts where its first letters do: measured by its box, a Regents
+    // question had no clean place by 5 px and half the session's button was left at the window's top)
+    var bare = function (e) { var c = window.getComputedStyle ? getComputedStyle(e) : null; return !!card && !!c && !e.matches('button, input, textarea, .btn') && /^(transparent|rgba\(0, 0, 0, 0\))$/.test(c.backgroundColor) && !(parseFloat(c.borderTopWidth) > 0); };
+    (must || []).forEach(function (e) { if (e && e.getClientRects().length) { var r = e.getBoundingClientRect(); if (r.top >= lo - 1 && r.bottom <= hi + 1) keep.push([bare(e) ? Math.max(r.top, words(e).top + 2) : r.top, r.bottom]); } });
     var cuts = function (dy) {
       var n = 0;
       for (i = 0; i < boxes.length; i++) { var a = boxes[i][0] - dy, b = boxes[i][1] - dy, c = boxes[i][3]; if (((lo || card) && a < c - 1 && b > c + (card ? .25 : 1) && !(boxes[i][4] && rowAt - dy < top + .5)) || ((foot || card) && (boxes[i].length > 5 ? boxes[i][5] - dy : a) < hi - .25 && b > hi + 1)) n += boxes[i][2]; }   // (a button's top edge alone, one pixel over the bar, is a cut too)
@@ -16103,7 +16109,9 @@
     // after a pick to look at again the question leads (it is what to look at), after the right one the way on ends it. The
     // question's row over it is always in the window while it is stuck there
     var q = $('rg-question'), fb = $('rg-fb'), again = !res.right && !rgDay(), head = stuck('#regents .rg-bar') ? null : $('rg-title');
-    modeLandFit(again ? [head, q] : [head, q, fb, $('rg-choices')], again ? [$('rg-nav'), $('rg-choices'), fb] : [$('rg-nav')], { clean: true });
+    // (four long choices and the way on can be taller than a small phone: then the page starts at the picked choice, or at
+    // the filled button itself, so "Next question" is never under the window's end)
+    modeLandFit(again ? [head, q] : [head, q, fb, $('rg-choices'), document.querySelector('#rg-choices [data-choice="' + pos + '"]'), $('rg-next')], again ? [$('rg-nav'), $('rg-choices'), fb] : [$('rg-nav')], { clean: true });
     rgSay(rgPickWords(item, P).join(' '));
   }
 

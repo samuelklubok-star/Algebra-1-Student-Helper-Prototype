@@ -41792,8 +41792,9 @@ StepCheckBoot.add("app.js", (function () {
     var over = function (e) { return lo > top && !!(e.compareDocumentPosition(qbar) & 4); }, rowAt = null;
     if (lo > top) {
       rowAt = qbar.getBoundingClientRect().top;
-      var before = qbar.previousElementSibling;
-      if (rowAt < top + 1 && before && before.getClientRects().length) rowAt = before.getBoundingClientRect().bottom + (parseFloat(getComputedStyle(before).marginBottom) || 0) + (parseFloat(getComputedStyle(qbar.parentNode).rowGap) || 0);
+      var before = qbar.previousElementSibling, holds = qbar.parentNode;
+      while (holds.parentElement && getComputedStyle(holds).display === 'contents') holds = holds.parentElement;
+      if (rowAt < top + 1 && before && before.getClientRects().length) rowAt = before.getBoundingClientRect().bottom + (parseFloat(getComputedStyle(before).marginBottom) || 0) + (parseFloat(getComputedStyle(holds).rowGap) || 0);
     }
     var edge = function (e) { return over(e) ? top : lo; };
     var all = function (sel) { return hosts.reduce(function (l, e) { return l.concat(Array.prototype.slice.call(e.querySelectorAll(sel))); }, []); };
@@ -41806,7 +41807,7 @@ StepCheckBoot.add("app.js", (function () {
       if (skip(e)) return;
       var r = card && e.matches('.btn--quiet, .find-line') ? words(e) : e.getBoundingClientRect();
       var whole = card && foot && e.matches('.btn--quiet') ? e.getBoundingClientRect() : r;
-      if (near(r) && r.height < 170) boxes.push([r.top, whole.bottom, e.classList.contains('row') || e.tagName === 'DIV' ? 2 : 3, edge(e), over(e), whole.top]);
+      if (near(r) && r.height < 170) boxes.push([r.top, whole.bottom, e.classList.contains('row') || (e.tagName === 'DIV' && !e.matches('.mode-note')) ? 2 : 3, edge(e), over(e), whole.top]);
     });
     if (card) all('.mode__title, .mode__name').forEach(function (e) { var r = e.getBoundingClientRect(); if (!skip(e) && near(r)) boxes.push([r.top, r.bottom, 1, edge(e), over(e)]); });
     if (card) Array.prototype.forEach.call(document.querySelectorAll('.masthead, #ss-box button, #ss-box p, #ss-box li, #pick-panel button, #pick-panel summary'), function (e) {
@@ -41825,7 +41826,8 @@ StepCheckBoot.add("app.js", (function () {
       var pt = pl.getBoundingClientRect().top + (parseFloat(getComputedStyle(pl).paddingTop) || 0), w1 = range.getClientRects()[0];
       if (w1 && w1.top - pt > 8 && near({ height: 9, width: 9, top: pt, bottom: w1.top })) boxes.push([pt, w1.top - 2, 1, edge(pl)]);
     }
-    (must || []).forEach(function (e) { if (e && e.getClientRects().length) { var r = e.getBoundingClientRect(); if (r.top >= lo - 1 && r.bottom <= hi + 1) keep.push([r.top, r.bottom]); } });
+    var bare = function (e) { var c = window.getComputedStyle ? getComputedStyle(e) : null; return !!card && !!c && !e.matches('button, input, textarea, .btn') && /^(transparent|rgba\(0, 0, 0, 0\))$/.test(c.backgroundColor) && !(parseFloat(c.borderTopWidth) > 0); };
+    (must || []).forEach(function (e) { if (e && e.getClientRects().length) { var r = e.getBoundingClientRect(); if (r.top >= lo - 1 && r.bottom <= hi + 1) keep.push([bare(e) ? Math.max(r.top, words(e).top + 2) : r.top, r.bottom]); } });
     var cuts = function (dy) {
       var n = 0;
       for (i = 0; i < boxes.length; i++) { var a = boxes[i][0] - dy, b = boxes[i][1] - dy, c = boxes[i][3]; if (((lo || card) && a < c - 1 && b > c + (card ? .25 : 1) && !(boxes[i][4] && rowAt - dy < top + .5)) || ((foot || card) && (boxes[i].length > 5 ? boxes[i][5] - dy : a) < hi - .25 && b > hi + 1)) n += boxes[i][2]; }
@@ -52822,7 +52824,7 @@ StepCheckBoot.add("app.js", (function () {
     if (Math.abs(off) > 1) window.scrollBy(0, Math.round(off));
     if (go) go.focus({ preventScroll: true });
     var q = $('rg-question'), fb = $('rg-fb'), again = !res.right && !rgDay(), head = stuck('#regents .rg-bar') ? null : $('rg-title');
-    modeLandFit(again ? [head, q] : [head, q, fb, $('rg-choices')], again ? [$('rg-nav'), $('rg-choices'), fb] : [$('rg-nav')], { clean: true });
+    modeLandFit(again ? [head, q] : [head, q, fb, $('rg-choices'), document.querySelector('#rg-choices [data-choice="' + pos + '"]'), $('rg-next')], again ? [$('rg-nav'), $('rg-choices'), fb] : [$('rg-nav')], { clean: true });
     rgSay(rgPickWords(item, P).join(' '));
   }
 
