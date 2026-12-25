@@ -14557,6 +14557,14 @@ async function lookSizesChecks(browser) {
       await page.waitForSelector('#rg-title');
       v = await fits(page);
       ok(tag + 'Regents practice, a question open: no sideways scroll', noSide(v), JSON.stringify(v));
+      // the question is a random one: the longest answer choice of all of them, in a wider font than this machine's, fits too
+      const long = await page.evaluate((words) => {
+        const w = document.querySelector('#rg-choices .choice__words'), box = w.closest('.choice');
+        w.textContent = ''; const run = w.appendChild(document.createElement('span')); run.className = 'math-run'; run.textContent = words; run.style.letterSpacing = '.12em';
+        const cs = getComputedStyle(box); return { words, over: Math.round(run.getBoundingClientRect().right - (box.getBoundingClientRect().right - parseFloat(cs.paddingRight))) };
+      }, 'x = (−14 ± √(196 + 60))/6');
+      v = await fits(page);
+      ok(tag + 'Regents practice, the longest answer choice in a wide font: inside its button, no sideways scroll', long.over <= 0 && noSide(v), JSON.stringify([long, v]));
       ok(tag + 'no page errors', errors.length === 0, errors.join(' | '));
       await ctx.close();
     }

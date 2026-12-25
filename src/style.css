@@ -245,6 +245,9 @@ button, input, textarea, select { font: inherit; color: inherit; }
 /* with the large or extra-large text on a phone, a run can be wider than its line: then it wraps like any words, so the
    page never scrolls sideways (CI's fonts made x = (11 ± √169)/6 overflow a 320 px screen at xl) */
 @media (max-width: 30rem) { :root[data-text="large"] .math-run, :root[data-text="xl"] .math-run { display: inline-block; max-width: 100%; white-space: normal; } }   /* (whole on the next line when it fits there; only one longer than the line wraps) */
+/* (an answer choice starts after its number, so its line is short at every text size: x = (−14 ± √(196 + 60))/6 in a wide
+   font went past a 320 px screen) */
+@media (max-width: 30rem) { .choice .math-run { display: inline-block; max-width: 100%; white-space: normal; } }
 /* (and at extra large text a help box's tag may wrap, "Un ejemplo resuelto", and the two main tabs take a little less room:
    "Árbol de habilidades" was wider than its tab on a 320 px phone) */
 @media (max-width: 30rem) { :root[data-text="xl"] .hint-tag, :root[data-text="xl"] .ex-tag { white-space: normal; } :root[data-text="xl"] .view-tab { padding-inline: var(--space-3); } :root[data-text="xl"] .view-tab__icon { display: none; } :root[data-text="xl"] .view-tab > span { min-width: 0; hyphens: auto; overflow-wrap: anywhere; } }
