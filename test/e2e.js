@@ -16283,6 +16283,43 @@ async function smallChecks(browser) {
     ok('small (' + c.lang + '): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // ---- C. projector view ends with the Practice tab too. Back, or a tree link in the address, opened the tree tab with
+  // html.is-projector still on, and its rule hid the bar, the tabs and the tree: an empty page
+  for (const way of ['Back', 'a tree link in the address']) {
+    const { page, ctx, errors } = await newPage(browser, {}), T = 'small (projector view, then ' + way + '): ';
+    await page.click('#view-tab-tree');
+    await page.waitForSelector('#tree-explorer button');
+    await page.click('#view-tab-practice');
+    await page.click('#tab-linear'); await moreClick(page, '#btn-clear');
+    for (let i = 0; i < LIN1.solution.length; i++) { if (i > 0) await page.click('#btn-add'); await page.fill('#line-' + i, LIN1.solution[i]); }
+    await page.click('#btn-check');
+    await page.waitForFunction(() => !document.querySelector('.row.is-wrong'));
+    await page.click('#tab-find');
+    await page.waitForSelector('#find[data-phase="list"][data-ready="true"]');
+    await page.click('.find-skill[data-skill="lin-distribute"]');
+    await page.waitForSelector('#find[data-phase="spot"]');
+    // the round is past its first step, so one started again would show
+    for (let i = 1; i < 9 && (await page.getAttribute('#find', 'data-phase')) === 'spot'; i++) if (await page.$('button#find-line-' + i)) await page.click('#find-line-' + i);
+    await teacherSwitch(page, '#teacher-toggle', true);
+    await page.click('#find-proj');
+    await page.waitForFunction(() => document.documentElement.classList.contains('is-projector'));
+    const see = () => page.evaluate(() => {
+      const vis = (sel) => Array.from(document.querySelectorAll(sel)).some((e) => e.checkVisibility() && e.getClientRects().length > 0), f = document.getElementById('find'), b = document.getElementById('find-proj');
+      return { proj: document.documentElement.classList.contains('is-projector'), bar: vis('.masthead'), tabs: vis('#view-tab-practice') && vis('#view-tab-tree'), foot: vis('.foot'), tree: vis('#tree-explorer button'), find: vis('#find'),
+        round: f && [f.dataset.item, f.dataset.phase, document.getElementById('find-lines').textContent].join(' '), btn: b && [b.getAttribute('aria-pressed'), b.textContent].join(' ') };
+    });
+    const v0 = await see();
+    if (way === 'Back') await page.goBack(); else await page.evaluate(() => { location.hash = '#branch-quadratics'; });
+    await page.waitForFunction(() => !document.getElementById('view-tree').hidden);
+    const v1 = await see();
+    ok(T + 'the skill tree is on the page, with the top bar, the tabs and the footer, and projector view is over', v0.proj && !v0.bar && !v0.tree && v0.find && !v1.proj && v1.bar && v1.tabs && v1.foot && v1.tree && !v1.find, JSON.stringify([v0, v1]));
+    if (way === 'Back') await page.goForward(); else await page.$eval('#view-tab-practice', (b) => b.click());
+    await page.waitForFunction(() => !document.getElementById('view-practice').hidden);
+    const v2 = await see();
+    ok(T + 'back on Practice the same round is there at the same step, not in projector view, with "' + STR.en['find-proj-on'] + '" to press again', !v2.proj && v2.bar && v2.tabs && v2.find && !v2.tree && / label /.test(v2.round) && v2.round === v0.round && v2.btn === 'false ' + STR.en['find-proj-on'], JSON.stringify(v2));
+    ok(T + 'no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 async function briefChecks(browser) {

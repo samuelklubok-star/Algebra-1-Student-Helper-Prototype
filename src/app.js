@@ -12442,7 +12442,8 @@
   }
   // Projector view (build step 10): with the teacher view on, a round can be shown to a class on a projector: the round
   // alone in big text, the header, tabs, session box, sheet and footer away (src/style.css, html.is-projector). Memory
-  // only; it ends with "Leave projector view", Escape, the teacher view turned off, or leaving "Find the mistake".
+  // only; it ends with "Leave projector view", Escape, the teacher view turned off, or leaving "Find the mistake" or the
+  // Practice tab (Back, a tree link: showView).
   function fmProjectorOn() { return !!(FMS.projector && state.teacher && state.topic === 'find' && !fmPaceOn() && featureOn('projector')); }
   function fmProjectorApply(round) {
     var on = round && fmProjectorOn();
@@ -16631,6 +16632,12 @@
     if (was === 'tree' && name !== 'tree' && tree.x) tree.x.close({ quiet: true });
     raCancel();   // "Read aloud" stops when the tab switches
     glClose(false);   // a math word's open card closes too
+    // the projector view of "Find the mistake" ends with the Practice tab, however it is left (Back, a tree link in the
+    // address): its class hides the bar, the tabs and the tree too. The round is drawn again, for the way back
+    if (name !== 'practice' && FMS.projector) {
+      FMS.projector = false;
+      if (document.documentElement.classList.contains('is-projector')) renderTopicBody();
+    }
     if (name !== was) backDone();   // "Welcome back" is for the moment after the code (step Q4)
     if (name === 'practice' && was !== 'practice') saveLineSync();   // the save code's line follows the tree tab's changes (ideas step 7)
     tree.view = name;

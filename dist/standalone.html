@@ -53442,6 +53442,10 @@ StepCheckBoot.add("app.js", (function () {
     if (was === 'tree' && name !== 'tree' && tree.x) tree.x.close({ quiet: true });
     raCancel();
     glClose(false);
+    if (name !== 'practice' && FMS.projector) {
+      FMS.projector = false;
+      if (document.documentElement.classList.contains('is-projector')) renderTopicBody();
+    }
     if (name !== was) backDone();
     if (name === 'practice' && was !== 'practice') saveLineSync();
     tree.view = name;

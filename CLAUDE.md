@@ -1388,8 +1388,9 @@ this one describes the layout at more length, file by file. If they disagree, th
   "Leave projector view", `aria-pressed`, `find-proj-` keys); on, `html.is-projector` (`fmProjectorApply`) hides
   everything but the round and sets it in big text over the whole width (`src/style.css`; step Q13). `FMS.projector`
   is memory only; Escape, the button, the teacher view turned off or leaving the topic ends it (`renderTopicBody` takes
-  the class off first). The Spanish "My own problem" placeholder lost its "Como:" so it fits 320 px. Tested by
-  `test/e2e.js` (`E2E_ONLY=small`).
+  the class off first), and so does leaving the Practice tab in any way (the browser's Back, a tree link in the address:
+  `showView`), since the class hides the bar, the tabs and the tree. The Spanish "My own problem" placeholder lost its
+  "Como:" so it fits 320 px. Tested by `test/e2e.js` (`E2E_ONLY=small`).
 - Core mode (the Simplify review's version 1, `proto/v1`, merged with main; `docs/review-2026-12-simplify.md` parts 3.8
   and 10): one switch, `core` in `src/look-config.js` (off since December 18, 2026, the owner's choice: `dist/standalone.html` and the artifact are the full app with every
   update of the last two weeks; `on: true` brings version 1 back, and `test/core.js` and `E2E_CORE=1` turn it on to check it;
