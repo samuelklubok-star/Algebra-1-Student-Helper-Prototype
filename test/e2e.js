@@ -15315,6 +15315,10 @@ async function cardCodeChecks(browser) {
     const v = await longView(page, '#ho-card');
     ok('12-17 with the longest code (' + longest.replace(/-/g, '').length + ' characters): at 320 px the closed card, from its top to Close, still fits the 568 px screen; the code wraps between groups; no sideways scroll', v.code === longest && v.whole && v.lines <= 3 && v.span !== null && v.span <= v.win &&
       v.lineRight <= v.cardRight && v.pageW <= v.winW, JSON.stringify({ span: v.span, win: v.win, lines: v.lines, whole: v.whole, lineRight: v.lineRight, cardRight: v.cardRight, pageW: v.pageW, items: v.items.length }));
+    // another device's font: words a little wider, so the items take one line more (GitHub's machine draws them so)
+    await page.addStyleTag({ content: '.ho-short { word-spacing: .12em; }' });
+    const w = await longView(page, '#ho-card');
+    ok('12-17 with the longest code, the items one line longer (another font): the closed card still fits the 568 px screen', w.span > v.span + 10 && w.span <= w.win && w.pageW <= w.winW, JSON.stringify({ span: v.span, wide: w.span, win: w.win }));
     ok('12-17 with the longest code: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
