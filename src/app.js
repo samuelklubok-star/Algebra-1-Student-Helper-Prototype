@@ -13769,8 +13769,8 @@
   }
   // The optional check-up on the Practice tab (the owner's choice, November 2026; since December 20 the page opens on the
   // check-up first, and this button is the way to run it again): one outlined button right under the
-  // session's box, "Check what I already know (optional)" with "A few quick cards. Skip it if you like." under it;
-  // "Run the quick check-up again" only once the check-up was taken this visit (a skill done by practice or a save code
+  // session's box, "Take the quick check-up" with "A few cards to find your starting skill." beside it;
+  // "Take the quick check-up again" only once the check-up was taken this visit (a skill done by practice or a save code
   // is not that: she still sees the first offer); "Back to the quick check-up" while
   // one is open or stopped for now. Never filled (it is outside #ss-box, so checkLook never fills it), and away while a
   // session has the tab.
@@ -13803,7 +13803,7 @@
     var words = O.back ? t(O.full ? 'diag-optional-back' : 'qc-optional-back') : O.any ? t(O.full ? 'diag-again' : 'qc-again') : t(O.full ? 'diag-start' : 'qc-start');
     var b = ssBtn('ss-checkup', 'btn--ghost', words, ssGoCheckup);
     // each button with its own words: the check-up's note right under the check-up's button (the presentation review: on a
-    // phone the note sat under "Check work I already did" and read as its note)
+    // phone the note sat under "Paste work from paper" and read as its note)
     var item = h('div', { class: 'ss-opt__item' }, b);
     acts.appendChild(item);
     if (cwb) acts.appendChild(h('div', { class: 'ss-opt__item' }, cwb));
@@ -15196,7 +15196,7 @@
     var work = h('textarea', { id: 'own-work', class: 'mode__box mode__box--math', rows: '4', autocomplete: 'off', spellcheck: 'false', 'aria-describedby': 'own-work-note' });
     work.value = O.work || '';
     work.addEventListener('input', function () { O.work = work.value; });
-    // (open when the student came with "Check work I already did", or asks for it: the sheet under the form is a place to
+    // (open when the student came with "Paste work from paper", or asks for it: the sheet under the form is a place to
     // type steps too, and three boxes at once are two too many)
     var steps = !featureOn('check-work') ? null : O.workOpen || O.work ? h('div', { class: 'own-work-box' }, h('label', { class: 'mode__q', for: 'own-work', text: t('cw-label') }), work,
       h('p', { class: 'field-note', id: 'own-work-note', text: O.workNote || t('cw-note') }))

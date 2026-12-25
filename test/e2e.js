@@ -28449,7 +28449,7 @@ let browser;
       await treeOpen(page, 'quad-factor-solve');
       await page.click('#unl-offer');
       await page.click('#unl-stop');
-      ok('unlock check: "Stop for now" never opens the skill', (await text(page, '#tree-unlock-check')).includes('You stopped the check.') && (await statusOf(page, 'quad-factor-solve')) === 'locked' && !!(await page.$('#unl-again')));
+      ok('unlock check: "Stop for now" never opens the skill (step Q14, on purpose: "the questions", one name)', (await text(page, '#tree-unlock-check')).includes('You stopped the questions.') && (await statusOf(page, 'quad-factor-solve')) === 'locked' && !!(await page.$('#unl-again')));
       await page.click('#unl-close');
       ok('unlock check: "Back to the skill" puts the offer back with focus', await page.evaluate(() => document.activeElement.id === 'unl-offer'));
       ok('unlock check (fail): no page errors', errors.length === 0, errors.join(' | '));

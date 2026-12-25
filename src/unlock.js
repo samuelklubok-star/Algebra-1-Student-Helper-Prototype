@@ -1,6 +1,6 @@
 /*
  * Algebra Step Checker: the unlock check for a locked skill (small steps, part 2, section 6).
- * "Unlock with a quick check": an adaptive test of a few typed questions over the locked skill and the skills under it
+ * "Unlock with a few questions": an adaptive test of a few typed questions over the locked skill and the skills under it
  * that are not done yet. It starts with the target skill and steps down to a prerequisite after a miss.
  *  - plan(cat, state, id, opts): the chain (the target, then its prerequisites that are not done, nearest first), one
  *    pool of questions per skill (check-up items from opts.items, skipping the keys in opts.used so a retake gets new
