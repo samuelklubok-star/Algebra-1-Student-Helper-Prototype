@@ -220,6 +220,17 @@ const ids = (plan) => plan.steps.map((s) => s.id);
     ok(same(m4.map((x) => x.key), ['r1-b']), 'plan: a problem that uses the target skill in a step is not mixed in');
     const m5 = SS.plan(Object.assign({}, FULL, { relatedDone: [{ skill: 'r1', problems: [K('r1-s', 'r1', { story: true }), K('r1-g', 'r1', { guess: true }), K('r1-p', 'r1', { level: 2 })] }] }), { config: { interleave: 1 } }).mixed;
     ok(same(m5.map((x) => x.key), ['r1-p']), 'plan: a plain problem that takes work before a story or one a guess can answer');
+    // the Learn step's lines and picture are held back beside a problem they could give away: a problem that leaves them on
+    // the page is mixed in first, of the same skill, short and plain; with none, the best one as before
+    const three = (more) => ({ skill: 'r1', done: true, problems: [K('r1-a', 'r1'), K('r1-b', 'r1', { level: 2 }), K('r1-c', 'r1', more)] }), one = { config: { interleave: 1 } }, asked = [];
+    const mix1 = (rel, clear) => SS.plan(Object.assign({}, FULL, { relatedDone: [rel], learnClear: clear }), one).mixed.map((x) => x.key);
+    ok(same(mix1(three({ level: 3 }), () => true), ['r1-a']), 'plan, learnClear: every problem leaves the Learn step whole: the short one, as before');
+    ok(same(mix1(three({ level: 3 }), (key, plan) => { asked.push(plan); return key !== 'r1-a'; }), ['r1-b']), 'plan, learnClear: a short problem that would hold the Learn picture back gives way to the next one of its skill');
+    ok(asked.length > 0 && asked.every((x) => typeof x.exit === 'string' && Array.isArray(x.practice) && x.practice.length > 0 && x.practice.every((k) => typeof k === 'string')), 'plan, learnClear is told the practice problems and the last question (keys only)', asked[0]);
+    ok(same(mix1(three({ level: 3 }), (key) => key === 'r1-c'), ['r1-a']) && same(mix1(three({ story: true }), (key) => key === 'r1-c'), ['r1-a']), 'plan, learnClear: never for a hard problem or a story: the short one stays');
+    ok(same(mix1(three({ level: 3 }), () => false), ['r1-a']), 'plan, learnClear: none leaves it whole: the short one stays (the page then holds the picture back)');
+    const both = SS.plan(Object.assign({}, FULL, { relatedDone: [three({})], learnClear: (key) => key === 'r1-b' })).mixed.map((x) => x.key);
+    ok(both.length === 2 && both[0] === 'r1-b' && new Set(both).size === 2, 'plan, learnClear: a problem passed over is still there for the second place, never the same one twice', both);
     const picksOnly = { skill: 'r1', done: true, problems: [K('r1-g', 'r1', { guess: true }), K('r1-h', 'r1', { guess: true })] };
     const m6 = SS.plan(Object.assign({}, FULL, { relatedDone: [picksOnly, openB, openC] })).mixed;
     ok(same(m6.map((x) => x.key), ['o1-a', 'o2-a']), 'plan: a pick-one question (no steps to write) is not mixed in while a problem with steps is left, not even from a done skill');

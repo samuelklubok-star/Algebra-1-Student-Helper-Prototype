@@ -3532,10 +3532,10 @@
       try {
         if (V && V.models.indexOf(models[i]) >= 0) {
           var sc = V.scene({ model: models[i], line: lineText, problem: Pr }, { width: width, example: true });
-          if (sc.ok && clear1(sc)) return { svg: V.draw(sc, document, t), model: models[i] };
+          if (sc.ok && clear1(sc)) return { svg: V.draw(sc, document, t), model: models[i], texts: V.leakTexts(sc, t) };
         } else if (P && typeof P[models[i]] === 'function') {
           var T1 = S.terms(lineText), sp = T1 && T1.ok ? P[models[i]](T1, { width: width, lesson: true }) : null;
-          if (sp && sp.ok && words1(say(sp.text))) return { svg: P.draw(sp, document, say), model: models[i] };
+          if (sp && sp.ok && words1(say(sp.text))) return { svg: P.draw(sp, document, say), model: models[i], texts: [say(sp.text)] };
         }
       } catch (e) { /* the next model */ }
     }
@@ -3565,7 +3565,7 @@
     // session's problems for its Learn step)
     // (the one on the sheet also before its first Check: sheetProblem reads it from its text, so the door's example rung
     // on an empty sheet is checked against it too)
-    var sheetP = sheetProblem(), against = [sheetP].concat(opts.against || []).filter(function (x) { return !!x; }), cardModel = null;
+    var sheetP = sheetProblem(), against = [sheetP].concat(opts.against || []).filter(function (x) { return !!x; }), cardModel = null, picTexts = [];
     var slipAt = opts.where === 'hint' && LOST ? slipStep(ex) : -1, picUnder = -1, picEl = null;   // hint 3: the step to look at (Step Q7)
     if (V && !opts.noPicture && (opts.where !== 'hint' || slipAt >= 0)) {
       try {
@@ -3589,25 +3589,26 @@
         var steps = ex.steps || [], lastSt = steps[steps.length - 1];
         if (Pq.ok && Pq.kind === 'graph' && lastSt && typeof lastSt === 'object' && lastSt.move === 'plot' && V.plotExample) {
           var scp = V.plotExample({ line: String(lastSt.line), problem: ex.problem }, { width: exPicWidth(opts) });
-          if (scp.ok && safe(scp)) svg = V.draw(scp, document, t);
+          if (scp.ok && safe(scp)) { svg = V.draw(scp, document, t); picTexts = V.leakTexts(scp, t); }
         }
         // the first of those pictures that draws the example's problem: a section-3 visual, or a V1 picture (tiles, term
         // groups, number line) through StepCheck.terms; both through the leak guard against the student's problems
         for (var mi = 0; mi < models.length && !svg; mi++) {
           if (V.models.indexOf(models[mi]) >= 0) {
             var sc = V.scene({ model: models[mi], line: from, problem: Pq.ok ? Pq : null }, { width: exPicWidth(opts), example: true });   // the example's own data: it shows its answer by design
-            if (sc.ok && safe(sc)) { svg = V.draw(sc, document, t); cardModel = models[mi]; }
+            if (sc.ok && safe(sc)) { svg = V.draw(sc, document, t); cardModel = models[mi]; picTexts = V.leakTexts(sc, t); }
           } else if (P && typeof P[models[mi]] === 'function') {
             var T2 = S.terms(from), sc1 = T2 && T2.ok ? P[models[mi]](T2, { width: exPicWidth(opts), lesson: opts.where === 'learn' }) : null;
-            if (sc1 && sc1.ok && safeWords(say(sc1.text))) { svg = P.draw(sc1, document, say); cardModel = models[mi]; }
+            if (sc1 && sc1.ok && safeWords(say(sc1.text))) { svg = P.draw(sc1, document, say); cardModel = models[mi]; picTexts = [say(sc1.text)]; }
           }
         }
         // step R6 (the lesson): when the problem's own line cannot be drawn (5 − (−2): its parentheses are still closed),
         // the first of its steps that can is (5 + 2), never the last line (the answer by itself)
         if (!svg && opts.where === 'learn') {
           var stepLines = steps.slice(0, -1).map(function (st0) { return typeof st0 === 'string' ? st0 : st0 && st0.line; }).filter(function (x) { return !!x; });
-          for (var si = 0; si < stepLines.length && !svg; si++) { var op = ownPicture(own, stepLines[si], Pq.ok ? Pq : null, against, exPicWidth(opts)); if (op) { svg = op.svg; cardModel = op.model; } }
+          for (var si = 0; si < stepLines.length && !svg; si++) { var op = ownPicture(own, stepLines[si], Pq.ok ? Pq : null, against, exPicWidth(opts)); if (op) { svg = op.svg; cardModel = op.model; picTexts = op.texts; } }
         }
+        if (opts.texts) picTexts.forEach(function (w) { opts.texts.push(w); });   // the picture's words, for a caller that asks what they could give away (ssLearnClear)
         if (cardModel) card.setAttribute('data-pic', cardModel);
         picEl = svg ? h('div', { class: 'next-pic' }, svg) : null;
         if (picEl && picUnder < 0) card.appendChild(picEl);
@@ -13295,6 +13296,41 @@
       return (memo[k] = !!u && !!u.ok && u.skills.some(function (x) { return x.id === target; }));
     };
   }
+  // the problems of a session as the engine reads them, for the guard of its Learn step
+  function ssReadKeys(keys) {
+    return keys.map(function (k) {
+      var pr = practice(k), Pk = null;
+      try { Pk = pr ? S.analyzeProblem(pr.target || pr.text) : null; } catch (e) { Pk = null; }
+      return Pk && Pk.ok ? Pk : null;
+    }).filter(function (x) { return !!x; });
+  }
+  // step C2: a session mixes in two problems of other skills, and the Learn step's lines and picture are held back beside
+  // a problem they could give away ("−5 + 7", whose answer 2 is in the picture's "Go right 2"). true when the Learn step
+  // of this skill keeps them next to one more problem: the plan (src/session.js) mixes such a problem in first. The words
+  // are the ones the step would show, read once, beside the practice problems and the last question already picked.
+  function ssLearnClear(target) {
+    var base = null, words = [], memo = {};
+    return function (key, plan) {
+      if (Object.prototype.hasOwnProperty.call(memo, key)) return memo[key];
+      try {
+        if (!base) {
+          var keys = plan.practice.concat(plan.exit ? [plan.exit] : []), L = ssExampleFor(target, practice(plan.exit || keys[0]), keys);
+          base = ssReadKeys(keys);
+          ssIdeaFor(target, keys).forEach(function (pcs) { words.push(pcs.map(function (pc) { return pc.text; }).join('')); });
+          if (words.length) words.push(words.join(' '));
+          if (L) ssLearnCards(L, target, base, words);
+        }
+        var pr = practice(key), Pr = ssReadKeys([key])[0], lk = pr && pr.story ? { model: pr.target } : undefined;
+        memo[key] = !Pr || !words.some(function (w) { return !!S.leakCheck(String(w), Pr, lk); });
+      } catch (e) { memo[key] = false; }   // not sure: another one is looked at first
+      return memo[key];
+    };
+  }
+  // the Learn step's example cards, their pictures checked against the session's problems; words: gets the pictures' words
+  function ssLearnCards(L, target, against, words) {
+    var named = ssIdeaModel(target);
+    return (L.balanced ? L.items : [L.items[L.at]]).map(function (ex) { return exampleCard(ex, { skill: L.skill, against: against, where: 'learn', named: named, texts: words }); });
+  }
   // what the plan is made from (ids, levels and true / false only). full: with the engine's word on "line 1 done", the
   // review due now and a worked example that fits; without it, the cheap look that only says whether a session can be offered
   function ssGather(target, full) {
@@ -13308,7 +13344,7 @@
     return SS.gather({ target: target, cat: tree.cat, problems: D.problems.filter(function (p) { return !reviewShown(p.id) && !asked[p.id]; }), statusOf: nodeStatus,
       solved: ssSolvedKeys(), seen: ssSeenKeys(), guessable: DG && DG.guessable ? function (text) { return DG.guessable(text); } : null, check: full ? S.check : null,
       hasAttempts: full ? SS.hasAttempts(tree.prog.skills[target]) : true, reviewDue: full ? qs.length : 0, example: full ? !!ssExampleFor(target, null, []) : true,
-      learnLines: ssIdeaFor(target, []).length, avoid: isStuckId, usesTarget: full ? ssUsesTarget(target) : null, seed: SSN.seed + '|' + SSN.past.length });
+      learnLines: ssIdeaFor(target, []).length, avoid: isStuckId, usesTarget: full ? ssUsesTarget(target) : null, learnClear: full ? ssLearnClear(target) : null, seed: SSN.seed + '|' + SSN.past.length });
   }
   // the ONE primary start button of each tab: { way: 'session' | null, target, full } (the check-up is never the way in)
   function ssWay() {
@@ -14081,12 +14117,9 @@
     }
     if (L) {
       // the example's picture is checked against every problem of the session (feel review 2.4), not only the sheet's
-      var against = plan.practice.concat(plan.mixed).concat(plan.exit ? [plan.exit] : []).map(function (x) {
-        var pr = practice(x.key), Pk = null;
-        try { Pk = pr ? S.analyzeProblem(pr.target || pr.text) : null; } catch (e) { Pk = null; }
-        return Pk && Pk.ok ? Pk : null;
-      }).filter(function (x) { return !!x; });
-      var named = ssIdeaModel(plan.target), cards = (L.balanced ? L.items : [L.items[L.at]]).map(function (ex) { exSeenNote(ex); return exampleCard(ex, { skill: L.skill, against: against, where: 'learn', named: named }); });
+      var against = ssReadKeys(plan.practice.concat(plan.mixed).concat(plan.exit ? [plan.exit] : []).map(function (x) { return x.key; }));
+      var named = ssIdeaModel(plan.target), cards = ssLearnCards(L, plan.target, against, null);
+      (L.balanced ? L.items : [L.items[L.at]]).forEach(exSeenNote);
       // the idea talks about a picture ("moves right on the number line") and the example's own line cannot be drawn next
       // to these problems: the picture comes with the idea, of another line of the skill's worked examples
       if (named && idea.length && !cards.some(function (c) { return c.getAttribute('data-pic') === named; })) add($('ss-idea').parentNode, ssIdeaPicture(plan.target, named, against));
