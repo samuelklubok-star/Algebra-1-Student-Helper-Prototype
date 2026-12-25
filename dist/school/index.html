@@ -877,7 +877,6 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .diag-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .diag-actions button { min-height: 44px; }
 .qc-open-load { border-top: 1px dashed var(--rule); padding-top: var(--space-3); }
-.qc-open-loaded { font-weight: 700; }
 .page.is-opening #view-tabs { display: none; }
 .qc-choices, .qc-foot, .qc-done-acts, .qc-offer__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .qc .qc-btn, .qc-btn { min-height: 44px; display: inline-flex; align-items: center; gap: var(--space-2); text-align: left; }
@@ -928,7 +927,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .save-load label { font-weight: 700; font-size: var(--t-xs); }
 .save-input { flex: 1 1 14rem; min-width: 0; border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); background: var(--sheet); color: var(--ink); font-family: var(--font-math); font-variant-numeric: tabular-nums slashed-zero; font-size: var(--t-sm); letter-spacing: .06em; text-transform: uppercase; min-height: 44px; }
 .save button { min-height: 44px; }
-.save-note--bad { color: var(--warn); font-weight: 700; }
+.save-note--bad { color: var(--warn); font-weight: 700; scroll-margin-block: var(--space-3); }
 .save-note:focus { outline: none; }
 .hud { border: 1px solid var(--rule); border-radius: var(--radius); padding: var(--space-4) var(--space-5); background: var(--sheet); box-shadow: var(--shadow-1); }
 .hud-stats { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-2); font-size: var(--t-xs); color: var(--ink-2); }
@@ -1082,10 +1081,14 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .ho-details .ho-copy, .ho-details p { overflow-wrap: anywhere; }
 #ho-close { align-self: flex-start; }
 .ho-code { color: var(--ink-2); line-height: 1.35; }
+.ho-code .ho-code__code { font-size: var(--t-lg); }
+.ho-card { scroll-margin-top: var(--space-3); }
+@media (max-width: 30rem) { .ho-code .ho-code__code { font-size: var(--t-md); letter-spacing: .05em; } }
+@media (max-width: 30rem) { .ho-card--short { line-height: 1.4; } .ho-card--short .ho-code { line-height: 1.25; } }
 .ho-code__code, .cc-input, .save-line__code { font-family: var(--font-math); font-variant-numeric: tabular-nums slashed-zero; letter-spacing: .08em; }
 .ho-code__code, .save-line__code { font-weight: 700; color: var(--ink); }
 .ho-code__g, .save-line__g { white-space: nowrap; }
-.ho-code .sr-only, .save-line .sr-only { -webkit-user-select: none; user-select: none; }
+.ho-code .sr-only, .save-line .sr-only, .save-row .sr-only { -webkit-user-select: none; user-select: none; }
 .cc-reader { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
 .cc-field { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 .cc-field label { font-weight: 700; color: var(--ink); }
@@ -1137,6 +1140,15 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .pr-save { margin: .5rem 0; }
 .pr-save__sum { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--ink); }
 .pr-save .save-load { margin-top: .5rem; }
+.pr-back { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4) var(--space-5); border: 1px solid var(--edge); border-radius: var(--radius-lg); background: var(--sheet); box-shadow: var(--shadow-1); }
+.pr-back > * { margin: 0; }
+.pr-back__title { font-family: var(--font-heading); font-size: var(--t-lg); font-weight: 700; line-height: 1.2; }
+.pr-back .save-note { font-size: var(--t-sm); color: var(--ink-2); }
+.pr-back__chips { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); padding: 0; list-style: none; font-size: var(--t-xs); }
+.pr-back__chip { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 2rem; padding: var(--space-1) var(--space-3) var(--space-1) var(--space-2); border: 1px solid var(--edge); border-radius: var(--radius-pill); background: var(--sheet-2); font-weight: 700; line-height: 1.2; }
+.pr-back__icon { display: inline-grid; flex: none; color: var(--go-ink); }
+.pr-back__icon svg { width: 1rem; height: 1rem; }
+.pr-back__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .is-projector :is(.masthead, .foot), .is-projector #main > :not(#view-practice), .is-projector #view-practice > :not(#topic-body) { display: none !important; }
 .is-projector #find { --pj: max(2rem, min(2.6vw, 4.6vh)); --t-xs: calc(var(--pj) * .65); --t-sm: calc(var(--pj) * .7); --t-md: var(--pj); --t-lg: calc(var(--pj) * 1.1); --t-problem: calc(var(--pj) * 1.25);
   --gutter: calc(var(--pj) * 2.4); --row: calc(var(--pj) * 1.75); font-size: var(--t-md); }
@@ -2036,6 +2048,7 @@ body:has(> .page--app) { background: var(--desk); }
 .page--app .pr-save__sum { display: inline-flex; gap: var(--space-2); font-size: var(--t-xs); font-weight: 600; color: var(--ink-2); list-style: none; }
 .page--app .pr-save__sum::-webkit-details-marker { display: none; }
 .page--app .pr-save__sum:hover { color: var(--ink); text-decoration: underline; text-underline-offset: .2em; }
+.page--app .pr-save__box > .save-note--bad { margin-top: var(--space-2); }
 .page--app .pr-save__box[open] { padding-bottom: var(--space-3); border-bottom: 1px solid var(--rule); }
 .page--app .pr-save__sum::before { content: ''; flex: none; align-self: center; }
 .page--app .exm-card, .page--app .next .example { border-left: 0; padding-left: 0; }
@@ -2811,7 +2824,12 @@ a { color: var(--go-ink); }
   .page--app .ss-stage > .ss-acts:has(#ss-learn-go) { margin: 0 -16px calc(-1 * var(--space-4)); padding: var(--space-3) 16px; border-radius: 0; }
   .page--app .ss-stage > .ss-acts:has(#ss-learn-go) #ss-learn-go { flex: 1 1 auto; justify-content: center; }
 }
-.page--app .ss-stage > .ss-code { max-width: none; }
+.page--app .ss-stage .ss-code { max-width: none; }
+@media (max-width: 30rem) {
+  .page--app .ss-stage .ss-code { margin: 0; padding-block: var(--space-2) var(--space-3); }
+  .page--app .ss-stage .ss-code .ss-close__line { margin-bottom: 0; font-size: var(--t-sm); }
+  .page--app .ss-stage .ss-code .save-code { font-size: var(--t-sm); letter-spacing: .05em; }
+}
 .page--app .ss-stage .ss-practiced { column-gap: var(--space-6); }
 .page--app .ss-stage .ss-practiced .tree-strip__pic { flex: 0 0 auto; }
 .page--app .rv { width: 100%; max-width: 46rem; margin-inline: auto; padding: var(--space-5) var(--space-6); border: 1px solid var(--edge); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); }
@@ -3715,6 +3733,16 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 .you__next-go { font-weight: 700; color: var(--go-ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
 .you__next:hover .you__next-go { text-decoration-thickness: 2px; }
 .you__next:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-sm); }
+.you__back { grid-column: 1 / -1; min-width: 0; padding-inline-start: var(--space-1); }
+.you__back-title { margin: 0; font-family: var(--font-heading); font-size: var(--t-xl); font-weight: 700; line-height: 1.2; letter-spacing: -.01em; }
+.you__back-line { margin: var(--space-1) 0 0; font-size: var(--t-sm); color: var(--ink-2); }
+.you.is-back :is(.hud-chip--quest, .you__goals, .you__path) { display: none; }
+.you.is-back { scroll-margin-top: var(--space-3); }
+.you__see { display: flex; min-width: 0; }
+.page--app .you__see > .btn { flex: 1 1 auto; min-height: 3rem; }
+.page--app .you__checkup.is-quiet .btn { flex: 0 1 auto; align-self: flex-start; min-height: 44px; margin-inline-start: calc(-1 * var(--space-3) - 2px); font-size: var(--t-xs); }
+.page--app #rv-slot-tree { margin: 0; }
+.page--app #rv-slot-tree > .rv { max-width: none; }
 @container app (max-width: 24rem) {
   .page--app .you .hud { grid-template-columns: auto minmax(0, 1fr); }
   .you__where { display: contents; }
@@ -3734,6 +3762,8 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
   .page--app .you :is(.ss--tree, .you__act, .you__checkup) { align-items: flex-start; }
   .page--app .you :is(#ss-start-tree, #hud-practice) { width: auto; }
   .page--app .you__checkup .btn { min-height: 3rem; }
+  .page--app .you__checkup.is-quiet .btn { min-height: 44px; }
+  .you__go > .you__checkup.is-quiet { flex: 1 1 100%; }
 }
 .rocket__moon { fill: var(--hill-3); }
 .rocket__crater { fill: var(--sky); }
@@ -4263,14 +4293,17 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
       <p class="tree-scroll-note" data-i18n="tree-scroll">Pick a skill to see what it needs first and what it opens up.</p>
       <section class="diag" id="tree-diag" aria-label="Check-up" data-i18n-aria="diag-aria" hidden></section>
       <div class="you" id="tree-you" hidden>
+        <div class="you__back" id="tree-back" hidden></div>
         <section class="hud" id="tree-hud" aria-label="Your rocket and score" data-i18n-aria="hud-aria" hidden></section>
         <div class="you__go">
           <section class="ss ss--tree" id="ss-tree" aria-label="Today's session" data-i18n-aria="ss-aria" hidden></section>
+          <div class="you__see" id="tree-you-see" hidden></div>
           <div class="you__act" id="tree-you-act" hidden></div>
           <div class="you__checkup qc" id="tree-you-checkup" role="group" aria-label="Quick check-up" data-i18n-aria="qc-aria" hidden></div>
           <div class="you__path hud-next" id="tree-you-path" hidden></div>
         </div>
       </div>
+      <div class="rv-slot" id="rv-slot-tree" hidden></div>
       <div class="tree-tutor-summary" id="tree-tutor-summary" lang="en" hidden></div>
       <section class="nm-bar" id="tree-name" aria-labelledby="nm-bar-title" hidden></section>
       <div class="te-student" id="tree-explorer"></div>
@@ -4283,7 +4316,6 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
         </div>
       </details>
       <section class="save" id="tree-save" aria-labelledby="save-title" hidden></section>
-      <div class="rv-slot" id="rv-slot-tree" hidden></div>
     </section>
   </div>
   </main>
@@ -18173,18 +18205,19 @@ StepCheckBoot.add("strings.js", (function () {
     'save-title': 'Your save code',
     'save-text': 'Write this code down or take a photo of it. Next time, type it below to get your tree back.',
     'save-code-aria': 'Save code: {code}', 'save-copy': 'Copy code', 'save-copied': 'Copied.',
-    'save-line': 'Write it down. Next time, type it on the Skill tree tab.',
+    'save-line': 'Write it down. Next time, press “I have a save code”.',
     'save-copy-failed': 'This browser can’t copy it. Write it down instead.',
     'save-load-label': 'Have a save code? Type it here.',
     'prs-sum': 'Have a save code?', 'save-placeholder': 'Like 0H58-04W8-0S00', 'save-load': 'Load my tree',
     'save-empty': 'Type your save code first.',
     'save-typo': 'That code doesn’t match. Check each letter and number, then try again.',
-    'save-is-card': 'That is the card code for your teacher. Your save code is the one under “Save my progress”.',
+    'save-is-card': 'That is the card code for your teacher. Your save code is the one under “Your save code”.',
     'save-newer': 'This code is from a newer version of the app. Ask your teacher.',
-    'save-loaded': 'Welcome back. Your tree is loaded with {n} done skills.',
-    'save-loaded-kept': 'Welcome back. Your tree is loaded with {n} done skills, and the XP you earned today still counts.',
-    'save-loaded-one': 'Welcome back. Your tree is loaded with 1 done skill.',
-    'save-loaded-none': 'Welcome back. Your XP and streak are loaded.',
+    'back-title': 'Welcome back',
+    'save-loaded': 'Your tree is loaded with {n} done skills.',
+    'save-loaded-kept': 'Your tree is loaded with {n} done skills, and the XP you earned today still counts.',
+    'save-loaded-one': 'Your tree is loaded with 1 done skill.',
+    'save-loaded-none': 'Your XP and streak are loaded.',
     'hud-aria': 'Your rocket and score',
     'hud-xp': 'XP',
     'hud-streak': 'day streak',
@@ -18258,7 +18291,6 @@ StepCheckBoot.add("strings.js", (function () {
     'band-own': '{n} of {need} for this skill', 'band-why-given': 'Line 1 was done for you, so this one is practice. The next ones can count.',
     'band-why-help': 'You used help, so this one is practice. The next ones can count.', 'band-why-guess': 'You got it on a later try, so this one is practice. The next ones can count.',
     'band-why-warm': 'Good warm-up. This one does not count for the skill yet.',
-    'ss-save-title': 'Save your progress',
     'game-ability': 'New tool for your toolbox: {name}.',
     'game-quest': 'Today’s quest is done.',
     'game-quest-session': 'Today’s quest is done. Your session keeps going.',
@@ -19184,6 +19216,7 @@ StepCheckBoot.add("strings.js", (function () {
     'rv-practice': 'Practice this skill',
     'rv-practice-named': 'Practice this skill: {skill}',
     'rv-redo-added': 'You will get one more like it at the end.',
+    'rv-redo-title': 'One more try on this skill',
     'rv-redo-intro': 'One more like the one from before. Give it a fresh try.',
     'rv-redo-right': 'You got this one. That is a good way to end.',
     'rv-redo-not-yet': 'Not yet. Here is how this one comes out.',
@@ -19251,8 +19284,7 @@ StepCheckBoot.add("strings.js", (function () {
     'ss-close-notyet': 'Today’s last problem is a good place to start next time.',
     'ss-close-unsure': 'You weren’t sure, and you still solved it on your own.',
     'ss-close-btn': 'Done for today',
-    'ss-save-btn': 'Save my progress',
-    'ss-close-code': 'Write this code down or copy it. Next time, type it on the Skill tree tab to get your progress back.',
+    'ss-close-code': 'Write this code down or copy it. Next time, press “I have a save code” to get your progress back.',
     'vz-contrast': 'A balance scale, before and after.',
     'vz-contrast-before': 'Before.',
     'vz-contrast-after': 'After.',
@@ -19876,18 +19908,19 @@ StepCheckBoot.add("strings.js", (function () {
     'save-title': 'Tu código para guardar',
     'save-text': 'Anota este código o tómale una foto. La próxima vez, escríbelo abajo para recuperar tu árbol.',
     'save-code-aria': 'Código: {code}', 'save-copy': 'Copiar código', 'save-copied': 'Copiado.',
-    'save-line': 'Anótalo. La próxima vez, escríbelo en la pestaña Árbol de habilidades.',
+    'save-line': 'Anótalo. La próxima vez, presiona «Ya tengo un código».',
     'save-copy-failed': 'Este navegador no puede copiarlo. Anótalo en papel.',
     'save-load-label': '¿Tienes un código? Escríbelo aquí.',
     'prs-sum': '¿Tienes un código para guardar?', 'save-placeholder': 'Como 0H58-04W8-0S00', 'save-load': 'Cargar mi árbol',
     'save-empty': 'Primero escribe tu código.',
     'save-typo': 'Ese código no coincide. Revisa cada letra y número, e intenta otra vez.',
-    'save-is-card': 'Ese es el código de la tarjeta para tu maestra o maestro. Tu código para guardar es el que está bajo «Guardar mi progreso».',
+    'save-is-card': 'Ese es el código de la tarjeta para tu maestra o maestro. El tuyo es el que está bajo «Tu código para guardar».',
     'save-newer': 'Este código es de una versión más nueva de la app. Pregúntale a tu maestra o maestro.',
-    'save-loaded': 'Hola de nuevo. Tu árbol está cargado con {n} habilidades hechas.',
-    'save-loaded-one': 'Hola de nuevo. Tu árbol está cargado con 1 habilidad hecha.',
-    'save-loaded-none': 'Hola de nuevo. Tu XP y tu racha están cargadas.',
-    'save-loaded-kept': 'Hola de nuevo. Tu árbol está cargado con {n} habilidades hechas, y la XP que ganaste hoy sigue contando.',
+    'back-title': 'Hola de nuevo',
+    'save-loaded': 'Tu árbol está cargado con {n} habilidades hechas.',
+    'save-loaded-one': 'Tu árbol está cargado con 1 habilidad hecha.',
+    'save-loaded-none': 'Tu XP y tu racha están cargadas.',
+    'save-loaded-kept': 'Tu árbol está cargado con {n} habilidades hechas, y la XP que ganaste hoy sigue contando.',
     'hud-aria': 'Tu cohete y tus puntos',
     'hud-xp': 'XP',
     'hud-streak': 'días seguidos',
@@ -19961,7 +19994,6 @@ StepCheckBoot.add("strings.js", (function () {
     'band-own': '{n} de {need} para esta habilidad', 'band-why-given': 'La línea 1 ya estaba hecha, así que este es de práctica. Los siguientes pueden contar.',
     'band-why-help': 'Usaste ayuda, así que este es de práctica. Los siguientes pueden contar.', 'band-why-guess': 'Lo lograste en otro intento, así que este es de práctica. Los siguientes pueden contar.',
     'band-why-warm': 'Buen calentamiento. Este todavía no cuenta para la habilidad.',
-    'ss-save-title': 'Guarda tu progreso',
     'game-ability': 'Nueva herramienta en tu caja: {name}.',
     'game-quest': 'El reto de hoy está terminado.',
     'game-quest-session': 'El reto de hoy está terminado. Tu sesión sigue.',
@@ -21030,6 +21062,7 @@ StepCheckBoot.add("strings.js", (function () {
     'rv-practice': 'Practicar esta habilidad',
     'rv-practice-named': 'Practicar esta habilidad: {skill}',
     'rv-redo-added': 'Al final tendrás una más como esta.',
+    'rv-redo-title': 'Un intento más con esta habilidad',
     'rv-redo-intro': 'Una más como la de antes. Inténtala de nuevo.',
     'rv-redo-right': 'Esta te salió. Es una buena manera de terminar.',
     'rv-redo-not-yet': 'Todavía no. Así es como sale esta.',
@@ -21097,8 +21130,7 @@ StepCheckBoot.add("strings.js", (function () {
     'ss-close-notyet': 'El último problema de hoy es un buen lugar para empezar la próxima vez.',
     'ss-close-unsure': 'No tenías mucha confianza, y aun así lo resolviste por tu cuenta.',
     'ss-close-btn': 'Terminar por hoy',
-    'ss-save-btn': 'Guardar mi progreso',
-    'ss-close-code': 'Anota este código o cópialo. La próxima vez, escríbelo en la pestaña Árbol de habilidades para recuperar tu progreso.',
+    'ss-close-code': 'Anota este código o cópialo. La próxima vez, presiona «Ya tengo un código» para recuperar tu progreso.',
     'game-xp-alone': 'Resuelto por tu cuenta: +{n} XP.',
     'game-xp-help': 'Resuelto con ayuda: +{n} XP. Usar ayuda nunca te quita XP.',
     'game-xp-answer': 'Solo la respuesta: +{n} XP. Muestra tus pasos para ganar más.',
@@ -38068,7 +38100,7 @@ StepCheckBoot.add("review.js", (function () {
   function init(questions, opts) {
     var R = rules(opts), qs = copy(questions || []).filter(function (q) { return q && q.skill && q.id; });
     return { phase: qs.length ? 'offer' : 'none', questions: qs, at: 0, tries: 0, results: [], redone: {}, last: null,
-      started: false, notToday: 0, reoffered: false, stopped: false, xp: 0,
+      started: false, total: 0, notToday: 0, reoffered: false, stopped: false, xp: 0,
       cfg: { xp: R.xp, redo: R.redo !== false, retries: R.retries } };
   }
   function ask(st) { var q = st.questions[st.at]; return { type: 'question', index: st.at, skill: q.skill, id: q.id, key: q.key, redo: !!q.redo }; }
@@ -38077,6 +38109,8 @@ StepCheckBoot.add("review.js", (function () {
     if (!ev || !ev.type) return { state: st, effects: fx };
     if (ev.type === 'start' && st.phase === 'offer') {
       st.phase = 'question'; st.started = true; st.at = 0; st.tries = 0;
+      st.total = st.questions.length;
+      st.questions.forEach(function (x, k) { x.number = k + 1; });
       fx.push(ask(st));
     } else if (ev.type === 'not-today' && st.phase === 'offer') {
       st.notToday++;
@@ -38108,7 +38142,7 @@ StepCheckBoot.add("review.js", (function () {
           fx.push({ type: 'practice', skill: q.skill });
           if (st.cfg.redo && q.alt && !st.redone[q.skill]) {
             var redo = copy(q.alt);
-            redo.redo = true; redo.alt = null;
+            redo.redo = true; redo.alt = null; redo.number = null;
             st.questions.push(redo);
             st.redone[q.skill] = true;
             added = true;
@@ -38130,7 +38164,7 @@ StepCheckBoot.add("review.js", (function () {
         if (i < from || w.key !== ev.key) continue;
         if (w.alt) {
           var sw = copy(w.alt);
-          sw.redo = !!w.redo; sw.laterDay = !!w.laterDay; sw.alt = null;
+          sw.redo = !!w.redo; sw.laterDay = !!w.laterDay; sw.alt = null; sw.number = w.number || null;
           st.questions[i] = sw;
           fx.push({ type: 'replaced', index: i, skill: w.skill, id: sw.id });
         } else {
@@ -38165,10 +38199,10 @@ StepCheckBoot.add("review.js", (function () {
   }
   function view(state) {
     var st = state || init([]), q = st.questions[st.at] || null, asking = st.phase === 'question' || st.phase === 'feedback';
-    var v = { phase: st.phase, offer: null, index: null, number: null, total: st.questions.length, question: null, feedback: null, done: null,
+    var v = { phase: st.phase, offer: null, index: null, number: null, total: st.started ? st.total : st.questions.length, question: null, feedback: null, done: null,
       canStop: asking, xp: st.xp };
     if (st.phase === 'offer') v.offer = { count: st.questions.length, second: !!st.reoffered };
-    if (asking && q) { v.index = st.at; v.number = st.at + 1; v.question = showQ(q, st); }
+    if (asking && q) { v.index = st.at; v.number = q.redo ? null : q.number; v.question = showQ(q, st); }
     if (st.phase === 'feedback' && q && st.last) {
       v.feedback = { ok: st.last.ok, skill: q.skill, redo: !!q.redo, worked: st.last.ok ? null : copy(q.worked || []), practice: !st.last.ok,
         redoAdded: !!st.last.redoAdded, xp: st.last.xp, last: st.at >= st.questions.length - 1,
@@ -39928,7 +39962,7 @@ StepCheckBoot.add("app.js", (function () {
         if (code && !put) { out.push('class=' + code); put = true; }
       });
       if (code && !put) out.push('class=' + code);
-      window.history.replaceState(null, '', loc.pathname + (out.length ? '?' + out.join('&') : '') + loc.hash);
+      window.history.replaceState(window.history.state, '', loc.pathname + (out.length ? '?' + out.join('&') : '') + loc.hash);
     } catch (e) {  }
   }
   function joinClass(text, fromLink) {
@@ -39947,9 +39981,11 @@ StepCheckBoot.add("app.js", (function () {
       } else {
         Classes.form = true; Classes.error = outcome;
       }
+      var bar = $('class-bar'), land = !!Classes.code && !fromLink;
+      if (land) bar.setAttribute('aria-live', 'off');
       renderClassBar(); renderTeacher();
       if (!Classes.code) focusClassInput();
-      else if (!fromLink && $('class-leave')) $('class-leave').focus();
+      else if (land && $('class-text')) { $('class-text').focus(); setTimeout(function () { bar.setAttribute('aria-live', 'polite'); }, LIVE_QUIET_MS); }
     });
   }
   function leaveClass() {
@@ -39969,7 +40005,7 @@ StepCheckBoot.add("app.js", (function () {
     bar.hidden = !Classes.available || !(Classes.code || Classes.form || Classes.note);
     if (bar.hidden) { coreBarRender(); return; }
     if (Classes.code) {
-      bar.appendChild(h('p', { class: 'class-bar__text' }, h('strong', { text: t('class-in', { c: Classes.code }) }), ' ' + t('class-note')));
+      bar.appendChild(h('p', { class: 'class-bar__text', id: 'class-text', tabindex: '-1' }, h('strong', { text: t('class-in', { c: Classes.code }) }), ' ' + t('class-note')));
       bar.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', id: 'class-leave', onclick: leaveClass }, t('class-leave')));
     } else if (Classes.form) {
       var input = h('input', {
@@ -46860,7 +46896,7 @@ StepCheckBoot.add("app.js", (function () {
     var Q = qcPlan(region);
     tree.qc = { Q: Q, st: QK.init(Q, { done: qcDoneMap(), used: tree.diagUsed }), region: region || null, note: '', typed: '', again: false, finished: false, stopped: false, marked: 0, teacher: false, otherOpen: false,
       opening: !region && !!(opts && opts.opening) };
-    OPEN.loaded = null;
+    backDone();
     if (tree.qc.st.screen.kind === 'done') { qcFinish(); return; }
     renderTree();
     renderQuick(true);
@@ -46872,10 +46908,45 @@ StepCheckBoot.add("app.js", (function () {
     Gq.st = QK.act(Gq.Q, Gq.st, action);
     Gq.note = ''; Gq.typed = ''; Gq.again = false; Gq.endNote = false;
     Gq.said = action.type === 'answer' ? 'answer' : action.type === 'rate' || action.type === 'anyway' ? 'rate' : '';
-    if (action.type === 'back') while (Gq.st.screen.kind === 'end' && Gq.st.hist && Gq.st.hist.length) Gq.st = QK.act(Gq.Q, Gq.st, { type: 'back' });
+    if (action.type === 'back') while ((Gq.st.screen.kind === 'end' || Gq.st.hist.length > (action.to == null ? Infinity : action.to)) && Gq.st.hist && Gq.st.hist.length) Gq.st = QK.act(Gq.Q, Gq.st, { type: 'back' });
     else qcSkipEnds(Gq);
     if (Gq.st.screen.kind === 'done') { qcFinish(); return; }
     renderQuick(true);
+  }
+  var QH = { id: null, of: null, marks: [], count: 0, going: false };
+  function qhEntry() { var s = null; try { s = window.history.state; } catch (e) { s = null; } return s && s.qc ? s : null; }
+  function qhPut(n, r, push) { try { window.history[push ? 'pushState' : 'replaceState']({ qc: QH.id, n: n, r: r }, ''); } catch (e) {  } }
+  function qhGo(k) { if (QH.going) return; QH.going = true; try { window.history.go(-k); } catch (e) { QH.going = false; } }
+  function qhRun() { return qcRunning() && qcMode() !== 'full' ? tree.qc : null; }
+  function qhState() { return qhRun() && QH.id ? { qc: QH.id, n: QH.marks.length - 1, r: 0 } : null; }
+  function qhSync() {
+    var Gq = qhRun(), s = qhEntry(), M = QH.marks, len, top;
+    if (!Gq) {
+      if (QH.id && s && s.qc === QH.id && s.r) qhGo(s.r);
+      QH.id = QH.of = null; QH.marks = [];
+      return;
+    }
+    if (tree.view !== 'tree') return;
+    len = Gq.st.hist.length;
+    if (QH.of !== Gq) {
+      QH.id = Date.now() + '.' + (++QH.count); QH.of = Gq; QH.marks = [len];
+      if (s && s.r) qhGo(s.r); else qhPut(0, 0);
+      return;
+    }
+    top = M.length - 1;
+    if (!s && (Gq.opening || treeHash(window.location.hash))) { qhPut(top, 0); s = qhEntry(); }
+    if (len > M[top]) { M.push(len); qhPut(top + 1, s && s.qc === QH.id && s.n === top ? s.r + 1 : 0, true); return; }
+    while (top && M[top] > len) { M.pop(); top--; }
+    M[top] = len;
+    if (s && s.qc === QH.id && s.n > top) { if (s.r >= s.n - top) qhGo(s.n - top); else qhPut(top, 0); }
+  }
+  function qhPop(e) {
+    var s = e.state && e.state.qc ? e.state : null, Gq = qhRun();
+    QH.going = false;
+    if (!s) return;
+    if (!Gq || s.qc !== QH.id) { if (s.r) qhGo(s.r); else if (Gq && tree.view === 'tree') qhPut(QH.marks.length - 1, 0); return; }
+    if (tree.view !== 'tree') showView('tree', false, false, true);
+    if (s.n < QH.marks.length - 1) qcAct({ type: 'back', to: QH.marks[s.n] }); else qhSync();
   }
   function qcSkipEnds(Gq) {
     var ended = false;
@@ -47141,6 +47212,7 @@ StepCheckBoot.add("app.js", (function () {
     qcFocusSet();
     el.hidden = !qcReady();
     if (el.hidden) return;
+    qhSync();
     el.setAttribute('aria-label', t('qc-aria'));
     el.classList.add('qc');
     el.classList.remove('qc--run');
@@ -47149,7 +47221,6 @@ StepCheckBoot.add("app.js", (function () {
     if (!Gq || (Gq.finished && Gq.closed)) {
       qcGuard(el, null);
       var any = !!tree.qcTaken;
-      if (OPEN.state === 'code' && OPEN.loaded) el.appendChild(h('p', { class: 'field-note save-note qc-open-loaded', id: 'qc-open-loaded', role: 'status', tabindex: '-1', text: t(OPEN.loaded.key, { n: OPEN.loaded.n }) }));
       el = youCheckupSlot(el) || el;
       el.appendChild(h('h3', { text: any ? t('qc-again-title') : t('qc-title') }));
       if (any) el.appendChild(h('p', { text: t('qc-again-text') }));
@@ -47157,7 +47228,8 @@ StepCheckBoot.add("app.js", (function () {
       if (paused) el.appendChild(h('p', { text: t('qc-stopped') }));
       var row0 = h('div', { class: 'qc-done-acts' });
       if (paused) row0.appendChild(qcBtn('qc-resume', 'btn--ghost', 'next', t('qc-keep-going'), function () { qcResume(paused); }));
-      row0.appendChild(h('button', { type: 'button', class: 'btn btn--ghost qc-btn', id: 'qc-start', 'aria-describedby': any ? null : 'qc-start-note', onclick: function () { tree.qcPaused = qcResumable(); qcStart(null); } }, any ? t('qc-again') : t('qc-start')));
+      el.classList.toggle('is-quiet', !!tree.codeLoaded);
+      row0.appendChild(h('button', { type: 'button', class: 'btn ' + (tree.codeLoaded ? 'btn--quiet' : 'btn--ghost') + ' qc-btn', id: 'qc-start', 'aria-describedby': any ? null : 'qc-start-note', onclick: function () { tree.qcPaused = qcResumable(); qcStart(null); } }, any ? t('qc-again') : t('qc-start')));
       el.appendChild(row0);
       if (!any) el.appendChild(h('p', { class: 'field-note qc-optional-note', id: 'qc-start-note', text: t('qc-optional-note', { minutes: QK.minutesFor(null) }) }));
       return;
@@ -47358,7 +47430,7 @@ StepCheckBoot.add("app.js", (function () {
     }
     var row = h('div', { class: 'qc-foot' });
     if (hoReady()) row.appendChild(h('button', { type: 'button', class: 'btn btn--ghost ho-show qc-btn', id: 'qc-teacher', 'aria-expanded': Gq.teacher ? 'true' : 'false', 'aria-controls': Gq.teacher ? 'ho-card-qc' : null,
-      onclick: function () { Gq.teacher = !Gq.teacher; hoDetailsOpen['ho-card-qc'] = false; renderQuick(false); var tg = Gq.teacher ? $('ho-card-qc') && $('ho-card-qc').querySelector('.ho-card__title') : $('qc-teacher'); if (tg) tg.focus(); } }, t('ho-show')));
+      onclick: function () { Gq.teacher = !Gq.teacher; hoDetailsOpen['ho-card-qc'] = false; renderQuick(false); if (Gq.teacher) hoLand($('ho-card-qc')); else if ($('qc-teacher')) $('qc-teacher').focus(); } }, t('ho-show')));
     row.appendChild(h('button', { type: 'button', class: 'btn btn--quiet qc-btn', id: 'qc-close', onclick: function () {
       Gq.closed = true; renderQuick(false);
       var at = qcShownIds()[0] || first;
@@ -47405,7 +47477,7 @@ StepCheckBoot.add("app.js", (function () {
         } }, t('qc-region-not-now'))));
   }
 
-  var OPEN = { state: null, code: false, typed: '', note: null, loaded: null };
+  var OPEN = { state: null, code: false, typed: '', note: null };
   function qcOpenCfg() { var c = window.StepCheckTreeConfig; return (c && c.diagnostic) || {}; }
   function qcOpenLink() {
     var q = String(window.location.search || ''), keys = qcOpenCfg().openSkip || [];
@@ -47569,19 +47641,27 @@ StepCheckBoot.add("app.js", (function () {
     (tree.codesMade || (tree.codesMade = {}))[code] = visitEarned();
     return code;
   }
+  function saveAgain(id) {
+    var el = $(id), note = el && $(el.getAttribute('aria-describedby'));
+    if (!el) return;
+    el.focus();
+    try { el.select(); } catch (e) {  }
+    if (note && note.scrollIntoView) note.scrollIntoView({ block: 'nearest' });
+  }
   function loadCode(text, place) {
-    var res = SC.decode(text), opening = place === 'open';
+    var res = SC.decode(text), opening = place === 'open', onPractice = place === 'practice';
     if (!res.ok) {
       var isCard = res.reason !== 'empty' && res.reason !== 'newer' && CC && CC.decode(text).ok;
       var bad = { key: res.reason === 'empty' ? 'save-empty' : res.reason === 'newer' ? 'save-newer' : isCard ? 'save-is-card' : 'save-typo', bad: true };
       if (opening) {
         OPEN.note = bad;
         renderQuick(false);
-        if ($('qc-open-note')) $('qc-open-note').focus();
+        saveAgain('qc-open-input');
         return;
       }
       tree.saveNote = bad;
-      renderSave(true);
+      renderSave(false);
+      if (!onPractice) saveAgain('save-input');
       return;
     }
     var sn = res.snapshot;
@@ -47600,7 +47680,8 @@ StepCheckBoot.add("app.js", (function () {
     if (gameReady()) gameAbilities();
     var loaded = { key: V.xp > 0 ? 'save-loaded-kept' : sn.done.length === 1 ? 'save-loaded-one' : sn.done.length ? 'save-loaded' : 'save-loaded-none', n: sn.done.length };
     tree.saveNote = opening ? null : loaded;
-    if (opening) { qcOpenEnd('code'); OPEN.loaded = loaded; } else OPEN.loaded = null;
+    if (opening) qcOpenEnd('code');
+    tree.back = { key: loaded.key, n: loaded.n, at: onPractice ? 'practice' : 'tree' };
     tree.startHere = []; tree.qcMissed = []; tree.worked = []; tree.youOld = { key: problemKey(), found: qcFoundCount() }; tree.codeLoaded = true; if (SSN && !(canon && tree.codesMade && tree.codesMade[canon])) SSN.doneDay = null;
     saveSeen();
     tree.saveTyped = '';
@@ -47609,13 +47690,62 @@ StepCheckBoot.add("app.js", (function () {
     else tree.codeDay = sn && sn.day ? sn.day : tree.codeDay || null;
     renderTree();
     renderSession();
-    renderSave(!opening);
-    if (opening) { renderQuick(false); if ($('qc-open-loaded')) $('qc-open-loaded').focus(); }
+    renderSave(false);
+    if (opening) renderQuick(false);
+    if (!onPractice) { backRender(); backLand(); }
+  }
+  function backLine(cls, id) { var N = tree.back; return h('p', { class: cls, id: id, text: t(N.key, { n: N.n }) }); }
+  function backRender() {
+    var el = $('tree-back'), see = $('tree-you-see'), on = !!(tree.back && tree.back.at === 'tree');
+    if (!el || !see) return;
+    var a = document.activeElement, keep = a && a.id && (el.contains(a) || see.contains(a)) ? a.id : null;
+    clear(el); clear(see);
+    el.hidden = see.hidden = !on;
+    if ($('tree-you')) $('tree-you').classList.toggle('is-back', on);
+    if (on) {
+      el.appendChild(h('h3', { class: 'you__back-title', id: 'tree-back-title', tabindex: '-1', 'aria-describedby': 'tree-back-line', text: t('back-title') }));
+      el.appendChild(backLine('you__back-line', 'tree-back-line'));
+      see.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'tree-back-see', onclick: backSee }, t('diag-close')));
+    }
+    youSync();
+    if (keep && $(keep) && document.activeElement !== $(keep)) $(keep).focus({ preventScroll: true });
+  }
+  function backLand() {
+    var y = $('tree-you'), tl = $('tree-back-title');
+    if (!tl) return;
+    if (y && y.scrollIntoView) y.scrollIntoView({ block: 'nearest' });
+    tl.focus({ preventScroll: true });
+  }
+  function backDone() {
+    var at = tree.back && tree.back.at;
+    if (!at) return;
+    tree.back = null;
+    if (at === 'practice') prSaveRender(false); else backRender();
+  }
+  function backSee() {
+    backDone();
+    if (tree.view !== 'tree') showView('tree');
+    if (tree.x && !$('te-map-title')) tree.x.show('#map');
+    var tl = $('te-map-title');
+    if (!tl) return;
+    tl.setAttribute('tabindex', '-1');
+    if (tl.scrollIntoView) tl.scrollIntoView({ block: 'start' });
+    tl.focus({ preventScroll: true });
   }
   function doneCount() { try { return PG.snapshot(tree.cat, tree.prog).done.length; } catch (e) { return 0; } }
-  function saveSeen() { if (saveReady()) tree.seenDone = doneCount(); }
-  function saveUnseen() { return !!(saveReady() && featureOn('savecode') && doneCount() > (tree.seenDone || 0)); }
-  function prSaveRender(focusNote) {
+  function saveSeen() { if (saveReady()) tree.seen = { done: doneCount(), xp: tree.meta.xp || 0, solved: tree.meta.solved || 0 }; }
+  function saveUnseen() {
+    var S = tree.seen || { done: 0, xp: 0, solved: 0 }, m = tree.meta || {};
+    return !!(saveReady() && featureOn('savecode') && (doneCount() > S.done || (m.xp || 0) > S.xp || (m.solved || 0) > S.solved));
+  }
+  function checkupLoses() {
+    var Gq = tree.qc, F = tree.diag;
+    return !!((Gq && !Gq.stopped && !(Gq.finished && Gq.closed) && (Gq.st.hist.length || Gq.typed)) || (F && !F.finished && F.current && (F.typed || F.state.asked.length)));
+  }
+  function sessionLoses() { var v = ssView(); return !!v && v.phase === 'running' && !v.paused; }
+  function linesLose() { return !state.sampleShown && !solvedNow() && state.lines.some(function (l, i) { return !state.prefilled[i] && !!String(l == null ? '' : l).trim(); }); }
+  function leaveLoses() { return saveUnseen() || checkupLoses() || sessionLoses() || linesLose(); }
+  function prSaveRender(land) {
     var el = $('pr-save');
     if (!el) return;
     var show = saveReady() && featureOn('savecode') && !ssHasTab() && !rgOn();
@@ -47626,27 +47756,36 @@ StepCheckBoot.add("app.js", (function () {
     clear(el);
     var box = h('details', { class: 'pr-save__box', id: 'pr-save-box' }, h('summary', { class: 'pr-save__sum', id: 'pr-save-sum' }, t('prs-sum')));
     if (open || N) box.open = true;
-    if (!N || N.bad) {
-      var bad = !!(N && N.bad);
-      var input = h('input', { type: 'text', enterkeyhint: 'go', id: 'pr-save-input', class: 'save-input', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false',
-        placeholder: t('save-placeholder'), 'aria-invalid': bad ? 'true' : null, 'aria-describedby': bad ? 'pr-save-note' : null });
-      input.value = tree.prSaveTyped || '';
-      input.addEventListener('input', function () { tree.prSaveTyped = input.value; });
-      var go = function () { prSaveLoad(input.value); };
-      input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); go(); } });
-      box.appendChild(h('div', { class: 'save-load' }, h('label', { for: 'pr-save-input', text: t('save-load-label') }),
-        h('div', { class: 'save-row' }, input, h('button', { type: 'button', class: 'btn btn--ghost', id: 'pr-save-go', onclick: go }, t('save-load')))));
-    }
-    if (N) {
-      var note = h('p', { class: 'field-note save-note' + (N.bad ? ' save-note--bad' : ''), id: 'pr-save-note', role: 'status', tabindex: '-1', text: t(N.key, { n: N.n }) });
-      box.appendChild(note);
-    }
+    if (N && !N.bad) { prBackRender(el, N, land, had); return; }
+    var bad = !!N;
+    var input = h('input', { type: 'text', enterkeyhint: 'go', id: 'pr-save-input', class: 'save-input', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false',
+      placeholder: t('save-placeholder'), 'aria-invalid': bad ? 'true' : null, 'aria-describedby': bad ? 'pr-save-note' : null });
+    input.value = tree.prSaveTyped || '';
+    input.addEventListener('input', function () { tree.prSaveTyped = input.value; });
+    var go = function () { prSaveLoad(input.value); };
+    input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+    box.appendChild(h('div', { class: 'save-load' }, h('label', { for: 'pr-save-input', text: t('save-load-label') }),
+      h('div', { class: 'save-row' }, input, h('button', { type: 'button', class: 'btn btn--ghost', id: 'pr-save-go', onclick: go }, t('save-load')))));
+    if (N) box.appendChild(h('p', { class: 'field-note save-note save-note--bad', id: 'pr-save-note', role: 'status', text: t(N.key, { n: N.n }) }));
     el.appendChild(box);
-    if (focusNote && N) $('pr-save-note').focus();
+    if (land && N) saveAgain('pr-save-input');
+    else if (had && $(had)) $(had).focus();
+  }
+  function prBackRender(el, N, land, had) {
+    var on = !!(tree.back && tree.back.at === 'practice'), line = h('p', { class: 'field-note save-note', id: 'pr-save-note', text: t(N.key, { n: N.n }) });
+    if (!on) { el.appendChild(line); return; }
+    var W = ssWay(), v = ssView(), xp = tree.meta.xp, streak = GM.streakNow(tree.meta, today());
+    var chip = function (icon0, n, words) { return h('li', { class: 'pr-back__chip' }, iconAs(icon0, 'pr-back__icon'), h('strong', { text: String(n) }), ' ' + words); };
+    el.appendChild(h('div', { class: 'pr-back', id: 'pr-back', role: 'group', 'aria-labelledby': 'pr-back-title' },
+      h('h3', { class: 'pr-back__title', id: 'pr-back-title', tabindex: '-1', 'aria-describedby': 'pr-save-note', text: t('back-title') }), line,
+      gameReady() && (xp || streak) ? h('ul', { class: 'pr-back__chips' }, xp ? chip('star', xp, t('hud-xp')) : null, streak ? chip('flame', streak, t(streak === 1 ? 'hud-streak-one' : 'hud-streak')) : null) : null,
+      h('div', { class: 'pr-back__acts' }, W.way === 'session' ? h('button', { type: 'button', class: 'btn btn--ghost', id: 'pr-back-start', onclick: ssGo }, t(v ? 'ss-keep-going' : ssDoneToday() ? 'ss-more' : 'ss-start')) : null,
+        treeReady() ? h('button', { type: 'button', class: 'btn btn--ghost', id: 'pr-back-see', onclick: backSee }, t('diag-close')) : null)));
+    if (land) $('pr-back-title').focus();
     else if (had && $(had)) $(had).focus();
   }
   function prSaveLoad(text) {
-    loadCode(text);
+    loadCode(text, 'practice');
     var N = tree.saveNote;
     tree.prSaveNote = N ? { key: N.key, n: N.n, bad: !!N.bad } : null;
     if (N && !N.bad) tree.prSaveTyped = '';
@@ -47655,7 +47794,8 @@ StepCheckBoot.add("app.js", (function () {
 
   function saveCodeRow(code, ids, done) {
     return h('div', { class: 'save-row' },
-      h('code', { class: 'save-code', id: ids.code, 'aria-label': t('save-code-aria', { code: spellCode(code) }) }, codeGroups(code)),
+      h('code', { class: 'save-code', id: ids.code, 'aria-hidden': 'true' }, codeGroups(code)),
+      h('span', { class: 'sr-only', text: t('save-code-aria', { code: spellCode(code) }) + '.' }),
       h('button', { type: 'button', class: 'btn btn--ghost', id: ids.copy, onclick: function () {
         saveSeen();
         try { navigator.clipboard.writeText(code).then(function () { done(true); }, function () { done(false); }); } catch (e) { done(false); }
@@ -47686,7 +47826,7 @@ StepCheckBoot.add("app.js", (function () {
     var b = $('code-toggle'), panel = $('code-panel');
     if (!b || !panel) return;
     CODE.open = !!open && codeAvailable();
-    if (CODE.open) codeRender();
+    if (CODE.open) { codeRender(); saveSeen(); }
     else CODE.note = null;
     panel.hidden = !CODE.open;
     b.setAttribute('aria-expanded', CODE.open ? 'true' : 'false');
@@ -47698,7 +47838,7 @@ StepCheckBoot.add("app.js", (function () {
     panel.appendChild(h('div', { class: 'dp__head' },
       h('h2', { class: 'dp__title', id: 'code-pop-title', text: t('save-title') }),
       h('button', { type: 'button', class: 'btn btn--quiet dp__close', id: 'code-pop-close', onclick: function () { codeShow(false, true); } }, iconAs('close', 'dp__close-icon'), t('dp-close'))));
-    panel.appendChild(h('p', { class: 'dp__note', text: t('save-text') }));
+    panel.appendChild(h('p', { class: 'dp__note', text: t('ss-close-code') }));
     panel.appendChild(saveCodeRow(saveCode(), { code: 'code-pop-code', copy: 'code-pop-copy' }, function (ok) { CODE.note = ok ? 'code-pop-copied' : 'save-copy-failed'; codeRender(); var c = $('code-pop-copy'); if (c) c.focus(); }));
     if (CODE.note) panel.appendChild(h('p', { class: 'field-note', role: 'status', text: t(CODE.note) }));
     panel.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', id: 'code-pop-load', onclick: function () {
@@ -47732,7 +47872,7 @@ StepCheckBoot.add("app.js", (function () {
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); o.onLoad(input.value); } });
     var box = h('div', { class: 'save-load' + (o.cls ? ' ' + o.cls : ''), id: ids.box || null }, h('label', { for: ids.input, text: t('save-load-label') }),
       h('div', { class: 'save-row' }, input, h('button', { type: 'button', class: 'btn btn--ghost', id: ids.load, onclick: function () { o.onLoad(input.value); } }, t('save-load'))));
-    var note = N ? h('p', { class: 'field-note save-note' + (N.bad ? ' save-note--bad' : ''), id: ids.note, role: 'status', tabindex: '-1', text: t(N.key, { n: N.n }) }) : null;
+    var note = N ? h('p', { class: 'field-note save-note' + (N.bad ? ' save-note--bad' : ''), id: ids.note, role: 'status', tabindex: N.bad ? null : '-1', text: t(N.key, { n: N.n }) }) : null;
     return { box: box, note: note };
   }
 
@@ -47967,7 +48107,7 @@ StepCheckBoot.add("app.js", (function () {
   }
   function youSync() {
     var y = $('tree-you');
-    if (y) y.hidden = !['tree-hud', 'ss-tree', 'tree-you-act', 'tree-you-checkup', 'tree-you-path'].some(function (id) { var e = $(id); return !!e && !e.hidden; });
+    if (y) y.hidden = !['tree-back', 'tree-hud', 'ss-tree', 'tree-you-act', 'tree-you-checkup', 'tree-you-path'].some(function (id) { var e = $(id); return !!e && !e.hidden; });
   }
   function youNow() {
     var out = { id: null, from: null, open: false, sure: false }, T0 = window.StepCheckSession, run = SSN.st && SSN.st.plan ? SSN.st.plan.target : null;
@@ -48345,8 +48485,8 @@ StepCheckBoot.add("app.js", (function () {
       if (cu) card.appendChild(cu);
     } else {
       var closed = hoCardOf(d);
-      card.appendChild(hoShortList(closed));
       if (featureOn('cardcode')) card.appendChild(hoCodeLine(closed, pre));
+      card.appendChild(hoShortList(closed));
       var det = h('details', { class: 'ho-details', id: pre + 'details', open: !!hoDetailsOpen[cid], ontoggle: function () { hoDetailsOpen[cid] = det.open; } },
         h('summary', { class: 'ho-details__summary', text: 'Details' }), h('h4', { text: 'Each skill worked on' }), rowsEl);
       if (d.short.recheckMore) det.appendChild(h('p', { class: 'ho-recheck', text: hoRecheckWords(d.recheck, d) }));
@@ -48394,9 +48534,15 @@ StepCheckBoot.add("app.js", (function () {
     hoDetailsOpen['ho-card'] = false;
     renderSession();
     hpFootSync();
-    var target = open ? ($('ho-card') && $('ho-card').querySelector('.ho-card__title')) : (from === 'foot' ? $('ho-foot') : $('ho-show'));
-    if (open && target && target.scrollIntoView) target.scrollIntoView({ block: 'start' });
+    if (open) { hoLand($('ho-card')); return; }
+    var target = from === 'foot' ? $('ho-foot') : $('ho-show');
     if (target) target.focus({ preventScroll: true });
+  }
+  function hoLand(card) {
+    var tl = card && card.querySelector('.ho-card__title');
+    if (!tl) return;
+    if (card.scrollIntoView) card.scrollIntoView({ block: 'start' });
+    tl.focus({ preventScroll: true });
   }
 
   function modePlace() {
@@ -49544,7 +49690,7 @@ StepCheckBoot.add("app.js", (function () {
     reviewRender(false);
     var first = v && v.done ? v.done.refresh[0] || v.done.stillGotIt[0] : null, pt = $('pick-title');
     if (place === 'tree' && first) focusSkill(first);
-    else if (place === 'tree' && $('save-title')) { $('save-title').setAttribute('tabindex', '-1'); $('save-title').focus(); }
+    else if (place === 'tree') backSee();
     else if (pt) { pt.setAttribute('tabindex', '-1'); pt.focus(); }
   }
   function rvKeys() {
@@ -49594,7 +49740,7 @@ StepCheckBoot.add("app.js", (function () {
   }
   function rvDrawQuestion(box, run, v) {
     var q = v.question, p = practice(q.id), story = q.story ? problemWords(p || q).story : null, data = glData(q.check, [q.skill]);
-    var head = h('h3', { class: 'rv-title', id: 'rv-title', tabindex: '-1', 'data-skill': q.skill, 'data-key': q.key, 'data-kind': q.redo ? 'redo' : 'question', text: t('rv-progress', { n: v.number, total: v.total }) });
+    var head = h('h3', { class: 'rv-title', id: 'rv-title', tabindex: '-1', 'data-skill': q.skill, 'data-key': q.key, 'data-kind': q.redo ? 'redo' : 'question', text: q.redo ? t('rv-redo-title') : t('rv-progress', { n: v.number, total: v.total }) });
     box.appendChild(head);
     if (q.redo) box.appendChild(h('p', { class: 'rv-redo', id: 'rv-redo', text: t('rv-redo-intro') }));
     if (story) box.appendChild(glMark(h('p', { class: 'rv-problem story', id: 'rv-problem', text: story }), data));
@@ -49743,7 +49889,7 @@ StepCheckBoot.add("app.js", (function () {
   }
 
   var SS = featureOn('session') ? window.StepCheckSession : null, SSC = NXC.session || null;
-  var SSN = { st: null, past: [], seed: 0, declined: false, opening: false, given: {}, keep: null, note: null, verdict: null, learn: null, rv: null, rvQs: null, rvDone: null, drawn: '', questDone: false, teacher: false, saveShown: false, photoHid: false, unread: 1, engine: null,
+  var SSN = { st: null, past: [], seed: 0, declined: false, opening: false, given: {}, keep: null, note: null, verdict: null, learn: null, rv: null, rvQs: null, rvDone: null, drawn: '', questDone: false, teacher: false, photoHid: false, unread: 1, engine: null,
     pace: null, slips: {}, paceKeep: null, paceFind: {}, doneDay: null };
   function ssReady() { return !!(SS && SSC && progReady() && GM); }
   function ssView() { return SSN.st && SS ? SS.view(SSN.st) : null; }
@@ -49847,12 +49993,13 @@ StepCheckBoot.add("app.js", (function () {
     if (SSN.st) { ssGo(); return; }
     var tg = ssTarget();
     if (!tg) return;
+    backDone();
     if (!SSN.seed) SSN.seed = Math.floor(Math.random() * 2147483646) + 1;
     SSN.rvQs = null; SSN.rvDone = null;
     var plan = SS.plan(ssGather(tg, true));
     if (!plan.ok) { SSN.rvQs = null; ssRender(); return; }
     SSN.st = SS.init(plan);
-    SSN.given = {}; SSN.keep = null; SSN.note = null; SSN.verdict = null; SSN.learn = null; SSN.rv = null; SSN.questDone = false; SSN.teacher = false; SSN.saveShown = false;
+    SSN.given = {}; SSN.keep = null; SSN.note = null; SSN.verdict = null; SSN.learn = null; SSN.rv = null; SSN.questDone = false; SSN.teacher = false;
     SSN.pace = null; SSN.slips = {}; SSN.paceKeep = null; SSN.paceFind = {};
     questNow();
     if (tree.view !== 'practice') showView('practice');
@@ -50014,7 +50161,7 @@ StepCheckBoot.add("app.js", (function () {
     } else if (e.type === 'closing') {
       var q = SS.questCounts(SSN.st), Q = gameQuest();
       if (!Q.done && q.finished && q.problems > 0) { Q.done = true; gameXp('quest'); tree.meta.quests = (tree.meta.quests || 0) + 1; SSN.questDone = true; }
-      SSN.teacher = false; SSN.saveShown = false; hoDetailsOpen['ho-card-ss'] = false;
+      SSN.teacher = false; hoDetailsOpen['ho-card-ss'] = false;
       A.all = true; A.focus = 'ss-close-title';
     } else if (e.type === 'closed') { A.closed = true; A.all = true; A.focus = 'ss-note'; }
   }
@@ -50420,7 +50567,7 @@ StepCheckBoot.add("app.js", (function () {
       iconAs('next', 'ss-btn__icon'), h('span', { text: t('ss-next') }))));
   }
   function ssStage(stage, v, on, redraw) {
-    var sig = !on ? '' : v.phase === 'done' ? 'done|' + lang + '|' + (SSN.teacher ? 1 : 0) + (SSN.saveShown ? 1 : 0) : v.step === 'review' ? 'review' : v.step === 'learn' ? 'learn|' + lang : '';
+    var sig = !on ? '' : v.phase === 'done' ? 'done|' + lang + '|' + (SSN.teacher ? 1 : 0) : v.step === 'review' ? 'review' : v.step === 'learn' ? 'learn|' + lang : '';
     if (sig === 'review') { if (SSN.drawn !== 'review') clear(stage); SSN.drawn = sig; stage.hidden = false; return; }
     if (sig === SSN.drawn && !redraw) { stage.hidden = !sig; return; }
     SSN.drawn = sig;
@@ -50494,38 +50641,37 @@ StepCheckBoot.add("app.js", (function () {
       if (SSN.questDone) stage.appendChild(h('p', { class: 'ss-close__line', id: 'ss-close-quest' }, iconAs('target', 'ss-close__icon'), t('game-quest')));
     };
     if (bandOn()) ssLines();
-    if (c.practiced.length) {
-      var wrap = h('div', { class: 'ss-practiced', id: 'ss-practiced' }, h('p', { class: 'eyebrow ss-practiced__title', text: t('tx-practiced') })), mm = null;
-      var ssRole = bandOn() ? (isDoneId(c.practiced[0]) ? 'done' : 'here') : null;
-      try { mm = practicedMap(c.practiced[0], [], c.practiced, null, ssRole); } catch (e) { mm = null; }
-      if (mm) {
-        wrap.setAttribute('style', mm.style);
-        wrap.appendChild(h('div', { class: 'tree-strip__pic' }, mm.svg, h('p', { class: 'tree-strip__where' }, h('span', { class: 'tree-strip__icon', 'aria-hidden': 'true' }, icon('tree')), h('span', { text: branchName(mm.unit) }))));
+    var ssPractice = function () {
+      if (c.practiced.length) {
+        var wrap = h('div', { class: 'ss-practiced', id: 'ss-practiced' }, h('p', { class: 'eyebrow ss-practiced__title', text: t('tx-practiced') })), mm = null;
+        var ssRole = bandOn() ? (isDoneId(c.practiced[0]) ? 'done' : 'here') : null;
+        try { mm = practicedMap(c.practiced[0], [], c.practiced, null, ssRole); } catch (e) { mm = null; }
+        if (mm) {
+          wrap.setAttribute('style', mm.style);
+          wrap.appendChild(h('div', { class: 'tree-strip__pic' }, mm.svg, h('p', { class: 'tree-strip__where' }, h('span', { class: 'tree-strip__icon', 'aria-hidden': 'true' }, icon('tree')), h('span', { text: branchName(mm.unit) }))));
+        }
+        var ul = h('ul', { class: 'ss-practiced__list' });
+        c.practiced.forEach(function (id, i) {
+          var pp = bandOn() && id === ssTarget && !ssPipsIn ? ownPips(id, 'ss-close__pips') : null;
+          if (pp) { ssPipsIn = true; pp = h('div', { class: 'ss-close__progress', id: 'ss-close-progress' }, pp); }
+          ul.appendChild(h('li', null, h('button', { type: 'button', class: (bandOn() ? 'btn btn--ghost ss-skill' : 'us-skill ss-skill') + (i ? '' : ' us-skill--main'), 'data-id': id, 'aria-label': t('strip-go-aria', { skill: skillName(id) }), onclick: function () { selectSkill(id, true); } },
+            iconAs(i ? 'tree' : 'star', 'us-skill__icon'), h('span', { text: skillName(id) })), pp));
+        });
+        wrap.appendChild(ul);
+        stage.appendChild(wrap);
       }
-      var ul = h('ul', { class: 'ss-practiced__list' });
-      c.practiced.forEach(function (id, i) {
-        var pp = bandOn() && id === ssTarget && !ssPipsIn ? ownPips(id, 'ss-close__pips') : null;
-        if (pp) { ssPipsIn = true; pp = h('div', { class: 'ss-close__progress', id: 'ss-close-progress' }, pp); }
-        ul.appendChild(h('li', null, h('button', { type: 'button', class: (bandOn() ? 'btn btn--ghost ss-skill' : 'us-skill ss-skill') + (i ? '' : ' us-skill--main'), 'data-id': id, 'aria-label': t('strip-go-aria', { skill: skillName(id) }), onclick: function () { selectSkill(id, true); } },
-          iconAs(i ? 'tree' : 'star', 'us-skill__icon'), h('span', { text: skillName(id) })), pp));
-      });
-      wrap.appendChild(ul);
-      stage.appendChild(wrap);
-    }
-    var ssProg = bandOn() && ssTarget && !ssPipsIn ? ownPips(ssTarget, 'ss-close__pips') : null;
-    if (ssProg) stage.appendChild(h('div', { class: 'ss-close__progress ss-close__progress--row', id: 'ss-close-progress' }, h('p', { class: 'ss-close__skill', text: skillName(ssTarget) }), ssProg));
-    if (!bandOn()) ssLines();
+      var ssProg = bandOn() && ssTarget && !ssPipsIn ? ownPips(ssTarget, 'ss-close__pips') : null;
+      if (ssProg) stage.appendChild(h('div', { class: 'ss-close__progress ss-close__progress--row', id: 'ss-close-progress' }, h('p', { class: 'ss-close__skill', text: skillName(ssTarget) }), ssProg));
+    };
+    if (!bandOn()) { ssPractice(); ssLines(); }
     if (saveReady()) {
-      var codeBox = h('div', { class: 'ss-code', id: 'ss-code' });
-      if (bandOn()) codeBox.appendChild(h('p', { class: 'eyebrow ss-code__title', text: t(SSN.saveShown ? 'save-title' : 'ss-save-title') }));
-      if (!SSN.saveShown) codeBox.appendChild(ssBtn('ss-save', 'btn--ghost', t('ss-save-btn'), ssSaveShow));
-      else {
-        var code = saveCode(), cnote = h('p', { class: 'field-note', id: 'ss-code-note', role: 'status' });
-        codeBox.appendChild(h('p', { class: 'ss-close__line', id: 'ss-code-line', tabindex: '-1', 'aria-describedby': 'ss-code-text', text: t('ss-close-code') }));
-        codeBox.appendChild(saveCodeRow(code, { code: 'ss-code-text', copy: 'ss-code-copy' }, function (ok) { cnote.textContent = t(ok ? 'save-copied' : 'save-copy-failed'); }));
-        codeBox.appendChild(cnote);
-      }
+      var codeBox = h('div', { class: 'ss-code', id: 'ss-code' }), code = saveCode(), cnote = h('p', { class: 'field-note', id: 'ss-code-note', role: 'status' });
+      if (bandOn()) codeBox.appendChild(h('p', { class: 'eyebrow ss-code__title', text: t('save-title') }));
+      codeBox.appendChild(h('p', { class: 'ss-close__line', id: 'ss-code-line', text: t('ss-close-code') }));
+      codeBox.appendChild(saveCodeRow(code, { code: 'ss-code-text', copy: 'ss-code-copy' }, function (ok) { cnote.textContent = t(ok ? 'save-copied' : 'save-copy-failed'); }));
+      codeBox.appendChild(cnote);
       stage.appendChild(codeBox);
+      if (tree.view === 'practice') saveSeen();
     }
     var acts = h('div', { class: 'ss-acts' });
     if (bandOn()) acts.appendChild(ssBtn('ss-close', 'btn--primary', t('ss-close-btn'), ssClose));
@@ -50534,19 +50680,13 @@ StepCheckBoot.add("app.js", (function () {
     if (!bandOn()) acts.appendChild(ssBtn('ss-close', 'btn--primary', t('ss-close-btn'), ssClose));
     stage.appendChild(acts);
     if (SSN.teacher) { var hc = teacherCard({ id: 'ho-card-ss' }); if (hc) stage.appendChild(hc); }
-  }
-  function ssSaveShow() {
-    SSN.saveShown = true; saveSeen();
-    ssRender();
-    var el = $('ss-code-line');
-    if (el) el.focus();
+    if (bandOn()) ssPractice();
   }
   function ssTeacherToggle(open) {
     SSN.teacher = open;
     hoDetailsOpen['ho-card-ss'] = false;
     ssRender();
-    var tg = open ? $('ho-card-ss') && $('ho-card-ss').querySelector('.ho-card__title') : $('ss-teacher');
-    if (tg) tg.focus();
+    if (!open) { if ($('ss-teacher')) $('ss-teacher').focus(); } else hoLand($('ho-card-ss'));
   }
   function ssRenderTree() {
     var el = $('ss-tree');
@@ -52428,6 +52568,7 @@ StepCheckBoot.add("app.js", (function () {
     if (was === 'tree' && name !== 'tree' && tree.x) tree.x.close({ quiet: true });
     raCancel();
     glClose(false);
+    if (name !== was) backDone();
     if (name === 'practice' && was !== 'practice') saveLineSync();
     tree.view = name;
     ['practice', 'tree'].forEach(function (v) {
@@ -52437,7 +52578,7 @@ StepCheckBoot.add("app.js", (function () {
       $('view-' + v).hidden = !on;
     });
     document.querySelector('.page').classList.toggle('is-wide', name === 'tree');
-    if (name === 'practice' && was === 'tree' && treeHash(window.location.hash)) {
+    if (name === 'practice' && was === 'tree' && (treeHash(window.location.hash) || (qhRun() && qhEntry()))) {
       try { window.history.pushState(null, '', window.location.pathname + window.location.search); } catch (e) {  }
     }
     if (focusTab) $('view-tab-' + name).focus();
@@ -52452,7 +52593,7 @@ StepCheckBoot.add("app.js", (function () {
       renderTree();
       if (tree.x && tree.start) { var ask = tree.start; tree.start = null; tree.x.show(ask, { push: false }); }
       var sh = tree.x ? tree.x.shown() : null;
-      if (sh && !noHistory && window.location.hash !== sh) { try { window.history.pushState(null, '', sh); } catch (e) {  } }
+      if (sh && !noHistory && window.location.hash !== sh) { try { window.history.pushState(qhState(), '', sh); } catch (e) {  } }
     }
   }
   function treeHash(hash) {
@@ -52486,6 +52627,7 @@ StepCheckBoot.add("app.js", (function () {
       var hd = tree.tutor && $('tree-tutor-title');
       if (hd) { hd.focus({ preventScroll: true }); hd.scrollIntoView({ block: 'start' }); }
     });
+    window.addEventListener('popstate', qhPop);
     window.addEventListener('hashchange', function () {
       var hh = window.location.hash;
       if (!treeHash(hh)) { if (tree.view === 'tree' && !/^#(map$|branch-|skill-)/.test(hh)) showView('practice'); return; }
@@ -52630,6 +52772,7 @@ StepCheckBoot.add("app.js", (function () {
     renderTreeLegend();
     renderNameBar();
     renderGame();
+    backRender();
     ssRenderTree();
     if (qcMode() === 'full' || !QK) youCheckupSlot(null);
     var typingCode = !!(document.activeElement && document.activeElement.id === 'qc-open-input');
@@ -54795,7 +54938,7 @@ StepCheckBoot.add("app.js", (function () {
     initSpeak();
     initGloss();
     window.addEventListener('beforeunload', function (e) {
-      if (!saveUnseen()) return;
+      if (!leaveLoses()) return;
       e.preventDefault();
       e.returnValue = '';
     });

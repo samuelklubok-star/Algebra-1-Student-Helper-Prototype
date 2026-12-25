@@ -116,7 +116,8 @@ Switches: `asking` in `src/steps-config.js`.
 the Skill tree tab, the focus on one heading, **Quick check-up: Welcome! Let’s find where you
 start.** There is no skip: the tabs come back at its done screen, and **Not sure** and **New to me** end it quickly. A
 returning student presses **I have a save code** on the first card (the tree's save box; a code that loads ends the
-check-up and shows the world map). A teacher's link that chooses problems (`?set=`, `?skill=`, `?standard=`, `?p=`:
+check-up and shows **Welcome back**: the skills, XP and streak the code brought, **Start today's session** and **See my
+tree**, over the world map). The browser's Back button shows the card before, and leaves the page from the first card. A teacher's link that chooses problems (`?set=`, `?skill=`, `?standard=`, `?p=`:
 `diagnostic.openSkip` in `src/tree-config.js`) opens them with no check-up; `?unit=`, `?class=`, `?lang=` and
 `?teacher=1` do not skip it. The check-up shows no count and no minutes (a pin walks a trail toward a flag; one quiet line for a screen
 reader), asks "Try this one" with a box named "Your answer", and has no own-words box, pick or written-step proof.
@@ -140,7 +141,7 @@ and one line to copy onto a group sheet. A region check (a quiet offer in a regi
 a skill's panel) runs the same cards on one region. The 17-question check-up above stays in the tutor view as "Full
 check-up". In Spanish it is a "revisión rápida".
 
-**The save code (T4).** Nothing is saved anywhere, so the Skill tree tab shows a short **save code** the student writes down or photographs, like `0H60-00CG-0000-042M-V153-4J0J-W2MB-GKN`. Typing it in next time brings the tree back. It holds only which skills are done, how fresh each one is, the day it was made, XP, the streak, freeze days, abilities and mission launches, and two counts (problems solved, quests finished): no name and no work (`docs/privacy/privacy-review.md`). A typo is caught, and a lost code can be rebuilt with the check-up. When the student's work finishes a skill, the code also shows once under the feedback's "You finished …!": "Your save code: 0H74-…. Write it down. Next time, type it on the Skill tree tab." (the same code as the tree tab's, read letter by letter by a screen reader, a pause between the groups; the page scrolls just enough to show it; no pop-up and nothing stored). A right first pick in Regents practice that finishes a skill says "You finished …!" in its own panel with no code line: the code is on the Skill tree tab and comes with the next "You finished …!" in the feedback.
+**The save code (T4).** Nothing is saved anywhere, so the Skill tree tab shows a short **save code** the student writes down or photographs, like `0H60-00CG-0000-042M-V153-4J0J-W2MB-GKN`. Typing it in next time brings the tree back. It holds only which skills are done, how fresh each one is, the day it was made, XP, the streak, freeze days, abilities and mission launches, and two counts (problems solved, quests finished): no name and no work (`docs/privacy/privacy-review.md`). A typo is caught, and a lost code can be rebuilt with the check-up. When the student's work finishes a skill, the code also shows once under the feedback's "You finished …!": "Your save code: 0H74-…. Write it down. Next time, press “I have a save code”." (the same code as the tree tab's, read letter by letter by a screen reader, a pause between the groups; the page scrolls just enough to show it; no pop-up and nothing stored). A right first pick in Regents practice that finishes a skill says "You finished …!" in its own panel with no code line: the code is on the Skill tree tab and comes with the next "You finished …!" in the feedback.
 
 **The game layer (T5).** Under the tree (the check-up and the tree come first on the tab; the rocket bar, the quest,
 the missions, the save code and the toolbox follow, in that order by keyboard too): XP, a day streak with freeze days,
@@ -213,12 +214,12 @@ help (for a skill never tried, line 1 of the first one is done for the student),
 related skill that is already done, and then **One more on your own**: a new problem with "How sure are you about this
 answer?" beside Check (picking is up to the student) and no hints, examples, pictures, coach or Find the mistake until
 its first Check, which decides and stays as first checked. **I'd like hints** brings the help back; with lines typed it
-is that first Check. The closing screen shows what was practiced and one sentence about the last problem, never a
-count. After **Done for today** the card says the session is done and to come back tomorrow, over a clean sheet, with a
+is that first Check. The closing screen shows what was practiced, one sentence about the last problem, never a
+count, and the save code with **Copy code**. After **Done for today** the card says the session is done and to come back tomorrow, over a clean sheet, with a
 quiet **Do one more session**. **Stop for now** keeps the place for the visit. Session problems count toward progress,
 XP and class totals exactly like the same problems outside a session. The **Quick review** asks a few typed final answers on
 skills finished before (in practice after a save code from an earlier day is loaded: as the session's first step, or
-as a card beside the code): "Still got it." makes the skill fresh today and earns 2 XP; a miss shows the worked lines
+as a card over the map, under **Welcome back**): "Still got it." makes the skill fresh today and earns 2 XP; a miss shows the worked lines
 with their move names, marks the skill "ready for a refresh" and brings one more problem of it back at the end. Done
 never goes back, and "Not today" is always there. For the teacher, the short card's second item is the exit question's
 result as first checked, the session's skill is on the recheck list, and one private line ("very sure, but the exit

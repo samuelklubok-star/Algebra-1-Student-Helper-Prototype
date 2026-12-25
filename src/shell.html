@@ -215,14 +215,21 @@
            screen is open), "Practice this skill" when there is no session to offer, the check-up's outlined button at
            rest, and "Next on your path" as a button -->
       <div class="you" id="tree-you" hidden>
+        <!-- after a save code loads (step Q4): "Welcome back" and what came back, with the focus on it; the strip under it
+             has the XP, the streak and the buttons -->
+        <div class="you__back" id="tree-back" hidden></div>
         <section class="hud" id="tree-hud" aria-label="Your rocket and score" data-i18n-aria="hud-aria" hidden></section>
         <div class="you__go">
           <section class="ss ss--tree" id="ss-tree" aria-label="Today's session" data-i18n-aria="ss-aria" hidden></section>
+          <div class="you__see" id="tree-you-see" hidden></div>
           <div class="you__act" id="tree-you-act" hidden></div>
           <div class="you__checkup qc" id="tree-you-checkup" role="group" aria-label="Quick check-up" data-i18n-aria="qc-aria" hidden></div>
           <div class="you__path hud-next" id="tree-you-path" hidden></div>
         </div>
       </div>
+      <!-- the "Quick review" card's place after a save code loads: right under the strip, over the map (step Q4; it was under
+           the save code, far below the map); empty until a loaded code has skills old enough -->
+      <div class="rv-slot" id="rv-slot-tree" hidden></div>
       <div class="tree-tutor-summary" id="tree-tutor-summary" lang="en" hidden></div>
       <!-- naming the skills (Part B): the bar over the tree while the student picks the skill of each step -->
       <section class="nm-bar" id="tree-name" aria-labelledby="nm-bar-title" hidden></section>
@@ -241,8 +248,6 @@
         </div>
       </details>
       <section class="save" id="tree-save" aria-labelledby="save-title" hidden></section>
-      <!-- the "Quick review" card's place beside a just-loaded save code: empty until a loaded code has skills old enough -->
-      <div class="rv-slot" id="rv-slot-tree" hidden></div>
     </section>
   </div>
   </main>

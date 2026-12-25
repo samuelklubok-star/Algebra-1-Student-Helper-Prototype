@@ -249,13 +249,11 @@ and nothing knows whether they did. "I'd like hints" over typed lines is now the
 the same class message that Check sends. The class's unit on the check-up's last screen and on the lesson comes from the
 link the teacher shared, as before; nothing about it is sent or kept.
 
-The closing screen has a **Save my progress** button (the owner's choice, December 2026, the feel review's open item
-6; before it, since review 2-11, the code was shown there at once). Pressing it shows the visit's save code right there
-(the same code the "Skill tree" tab shows, made the same way), one line saying to write it down or copy it and type
-it on the "Skill tree" tab next time, and a **Copy code** button. It stores and sends nothing new: the code is drawn on
-the screen only after that press and copied to the clipboard only when **Copy code** is pressed. The page remembers
-only that the button was pressed, in its memory, for that closing screen. The save-code box itself stays on the "Skill
-tree" tab, under "Missions and tools" (once "My rocket and tools").
+The closing screen shows the visit's save code (step Q4, December 2026; before it the code waited behind a **Save my
+progress** button there): the same code the "Skill tree" tab shows, made the same way, one line saying to write it down
+or copy it and what to press next time, and a **Copy code** button. It stores and sends nothing new: the code is copied
+to the clipboard only when **Copy code** is pressed. The save-code box itself stays on the "Skill tree" tab, under
+"Missions and tools" (once "My rocket and tools").
 
 **What it shows the teacher:** on the hand-off card, the last problem's result as first checked ("Exit question on …:
 solved on the first check." or "not yet on the first check.") and the session's skill under "Recheck on paper another
@@ -529,6 +527,23 @@ own loader: what is typed stays in the page's memory until it is loaded or the p
 browser's own "Leave this page?" question; the page decides to ask from the number of done skills it already holds in
 memory, and from whether the student copied or saved a code, which it keeps in memory too. Nothing is stored or sent.
 
+## Leaving, going back and coming back (step Q4, December 2026)
+
+The browser's own "Leave this page?" question now also comes for XP or a solved problem since the save code was last
+shown, for a check-up or a session under way, and for lines the student typed. The page decides this from what it holds
+in memory already: three counts (skills done, XP, problems solved) as they were when the code was last shown or loaded,
+and whether a check-up, a session or a line is open. The page never stops anyone from leaving.
+
+In the check-up the browser's own Back button now shows the card before. For that each card after the first is an entry
+in the tab's history. The entry holds which check-up it belongs to (the moment that check-up began, so an old one is
+never mistaken for the one on screen), how many cards deep it is and how many of its entries are under it. It holds no
+skill, no answer and nothing about who the student is. The address does not change, so the browser's history list shows
+the page's name and nothing more. The entries go when the tab is closed.
+
+"Welcome back", after a save code loads, shows what the code brought: how many skills are done, the XP and the streak.
+The code holds nothing new and its format is the same. What is remembered (that "Welcome back" is showing) is in memory
+and is gone with the next thing the student does. Nothing is stored or sent, and the class totals hear nothing.
+
 ## Hosting: the page's ETag and the slip cap (trial step 7, December 2026)
 
 The server now sends each page with an ETag: a hash of the page itself, the same for every student and every visit
@@ -692,14 +707,14 @@ teacher; like the card, it says nothing about who the student is. No AI is calle
 
 When a skill becomes done through the student's own work (a solve, the step explained after it, or the skills named after
 it), the "You finished …!" line in the feedback now has one more line under it: "Your save code: 0H74-…. Write it down.
-Next time, type it on the Skill tree tab." (Regents practice's multiple-choice panel says "You finished …!" in its own
+Next time, press “I have a save code”." (Regents practice's multiple-choice panel says "You finished …!" in its own
 words with no code line.) The code is the same save code the Skill tree tab's box shows, worked out in the page's memory
 from the visit's progress when the line is drawn (and again when the student comes back to the Practice tab or a "Quick
 review" answer changes the progress), so it holds exactly what the save code holds (the section on the skill tree's save
 code above) and nothing more; the save code's format is unchanged. The page scrolls just enough to show the line; the
 focus does not move. It shows once per finished skill per visit and goes with the next check. Nothing is stored in the
-browser (no storage, no cookie), nothing is sent, the class totals have no new field, there is no pop-up and the page sets
-no leave prompt (`beforeunload`). The code is on the student's screen, as it already was on the tree tab and on the
+browser (no storage, no cookie), nothing is sent, the class totals have no new field, and there is no pop-up (the browser's own
+question on leaving is under "Leaving, going back and coming back"). The code is on the student's screen, as it already was on the tree tab and on the
 closing screen of "Today's session"; it says nothing about who the student is. No AI is called.
 
 ## The Learn lines of "Today's session" (ideas step 8, December 2026)
