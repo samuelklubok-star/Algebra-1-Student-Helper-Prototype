@@ -23,6 +23,10 @@
     // it, and everything for teachers keeps the long name. false: the long names everywhere, as before.
     tree: { shortNames: true },
 
+    // The grade band of a region (step Q14): a student never reads it (the class is an Algebra 1 class); the teacher's lists
+    // do (the teacher view's link maker and the skill's panel there, the Teacher app, the skill tree explorer, the docs).
+    branchBands: { foundations: { en: 'grades 6–8', es: 'grados 6–8' } },
+
     // K08 / K21: a walk across skills (the Word problems list) never enters these skills; they open only when picked
     next: { neverEnter: ['lin-special-cases', 'sys-number-of-solutions'] },
 
@@ -398,7 +402,7 @@
       // the formula sheet is a button under the question and its work. It starts closed at every width (step Q12: open, it
       // made a question 2,400 px long); "Like the real day" starts with it open. true: open from the start in every set
       sheetStartsOpen: false,
-      // class totals (Reviewer 5): a Regents item is sent as this problem id, with the usual five fields and nothing else
+      // class totals (Reviewer 5): a Regents item is sent as this problem id, with the usual fields (server/classes.js EVENT_FIELDS) and nothing else
       classProblem: 'custom',
       // The set: `mc` multiple-choice items (Part I format, 2 credits each), `two` two-credit and `four` four-credit
       // constructed-response items; every `sixEvery`-th set swaps the four-credit item for a six-credit Part IV item

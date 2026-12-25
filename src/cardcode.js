@@ -389,11 +389,11 @@
   //   reader(doc, { id: prefix for the ids, level: the card's heading level, name, label, intro }) -> the box's element
   // What is typed stays in the box; nothing is stored or sent. A code that does not read gets one kind line.
   var READ_NOTES = {
-    empty: 'Type the code from under “Show your teacher” on the student’s screen.',
+    empty: 'Type the code from under “Card for your teacher” on the student’s screen.',
     short: 'That code is too short. A card code has at least 4 letters and numbers; check it with the student.',
     letters: 'A card code has only letters, numbers and dashes. Check it with the student, then try again.',
     typo: 'That code doesn’t read. Ask the student to read it again, one letter at a time.',
-    savecode: 'That is a save code, which keeps the student’s progress. The card code is the one under “Show your teacher”.',
+    savecode: 'That is a save code, which keeps the student’s progress. The card code is the one under “Card for your teacher”.',
     newer: 'That code is from a newer version of the app. Reload this page and try again.'
   };
   function reader(doc, opts) {

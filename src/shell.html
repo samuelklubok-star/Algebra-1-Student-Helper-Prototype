@@ -44,7 +44,7 @@
   </header>
   <main id="main">
   <!-- school mode (build step 4): the one line that says the coach is off; shown only when the host turned school mode on -->
-  <p class="school-note" id="school-note" data-i18n="school-note" hidden>Your school turned off the AI coach. The checker and its own hints still work.</p>
+  <p class="school-note" id="school-note" data-i18n="school-note" hidden>Your school turned off the AI coach. The checker and the built-in hints still work.</p>
   <div class="class-bar" id="class-bar" aria-live="polite" hidden></div>
 
   <div class="view" id="view-practice" role="tabpanel" aria-labelledby="view-tab-practice">
@@ -194,7 +194,7 @@
   <div class="rv-slot" id="rv-slot-after" hidden></div>
 
   <!-- after the sheet (second pass of the redesign: "Today" is one line, and nothing else stands before line 1): the
-       optional quick check-up and "Check work I already did" (ssOptRender; away while a session has the tab), then
+       optional quick check-up and "Paste work from paper" (ssOptRender; away while a session has the tab), then
        "Have a save code?" (trial step 4, prSaveRender: a closed box) -->
   <div class="ss-opt" id="ss-opt" hidden></div>
   <div class="pr-save" id="pr-save" hidden></div>
@@ -207,8 +207,9 @@
       <h2 class="step-title" id="tree-title"><span data-i18n="tree-title">Your skill tree</span></h2>
       <p class="tree-intro" data-i18n="tree-intro">Each region on the map is one part of Algebra 1. Open a region to work through it one skill at a time, from the top down.</p>
       <p class="tree-scroll-note" data-i18n="tree-scroll">Pick a skill to see what it needs first and what it opens up.</p>
-      <!-- the check-up: its cards and its done screen while one runs (at rest its outlined button is in the strip below) -->
-      <section class="diag" id="tree-diag" aria-label="Check-up" data-i18n-aria="diag-aria" hidden></section>
+      <!-- the check-up: its cards and its done screen while one runs (at rest its outlined button is in the strip below).
+           Its name is set by the check-up that is open, the quick one or the full one (src/app.js) -->
+      <section class="diag" id="tree-diag" aria-label="Check-up" hidden></section>
       <!-- "You are here": the one strip over the map ("Trail", step R7). The rocket with its near goal, the skill the
            student is on, XP, the streak, the rocket's parts and today's quest as chips (#tree-hud, src/app.js
            renderGame); then the tab's one filled button, "Start today's session" (#ss-tree; hidden while a check-up
@@ -259,9 +260,9 @@
       <p><strong data-i18n="how-2a">AI only helps with words and pictures.</strong> <span data-i18n="how-2b">When the AI coach is on, Claude reads photos of handwritten work and writes the hint questions. Every hint is checked before you see it, and a hint that gives away the answer is blocked. AI-written examples are checked step by step by the math checker.</span></p>
       <p id="how-keys" data-i18n="how-keys">On a keyboard, Enter makes a new line and Ctrl+Enter checks your work. To take a line away, clear it, then press Backspace.</p>
       <p id="how-speak" data-i18n="how-speak">The Read aloud button shows only when this device has its own voice for your language. That way the words stay on this device.</p>
-      <p id="how-ai" data-i18n="how-ai-off" hidden>The AI coach is off right now, so the hints come from the checker&rsquo;s own list.</p>
+      <p id="how-ai" data-i18n="how-ai-off" hidden>The AI coach is off right now, so you get the built-in hints.</p>
       <p id="how-xp" hidden></p>
-      <p id="how-grades" data-i18n="how-grades">There are no grades here: the check-up and the hints only find where to start and what to try next.</p>
+      <p id="how-grades" data-i18n="how-grades">There are no grades here: the quick check-up and the hints only find where to start and what to try next.</p>
       <p id="gl-help" data-i18n="gl-help">Tap a word with dots under it to see what it means.</p>
       <p><strong data-i18n="how-3a">This is a prototype.</strong> <span data-i18n="how-3b">It covers Algebra 1: equations and inequalities, simplifying and factoring, quadratics, systems, exponentials, functions, data and statistics, sequences, graphing, word problems and Regents practice. Use practice work only, never real student names or records.</span></p>
     </details>

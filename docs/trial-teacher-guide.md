@@ -6,7 +6,7 @@ For one Algebra 1 class, with the AI coach off and nothing sent anywhere. Longer
 ## What you get
 
 - **The class's page.** One web address the owner hosts. Students open it from a link you post in Google Classroom.
-  It checks each line of their work and gives its own hints. It shows no answers and has no AI. It keeps nothing and
+  It checks each line of their work and gives built-in hints. It shows no answers and has no AI. It keeps nothing and
   sends nothing.
 - **Your own copy.** One file, `school-teacher.html`, that you keep on your own computer and open from there. It works
   with no internet. Its "For teachers" box at the bottom of the page has the teacher view, which **shows answers**:
@@ -40,7 +40,7 @@ has "Copy a link to this problem", "Copy a link to this skill" and, when the ski
 2. **Work:** one step per line, then **Check my work**. The page marks the first line to look at and offers a hint.
 3. **End:** students write down their **save code** (on paper or in a private comment on the assignment). The page
    keeps nothing, so a closed tab starts over, and the browser asks before leaving when there is something to lose.
-4. **What they did:** a student presses **Show your teacher**. The card says what was finished alone and with help, the
+4. **What they did:** a student presses **Card for your teacher**. The card says what was finished alone and with help, the
    mistake that came up most and what to recheck. To read it later, the student pastes the card code into a private
    comment; you type it into "Read a card code" on your copy.
 

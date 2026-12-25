@@ -535,7 +535,7 @@ practice problem of the skill; a person still reads them for sense, tone and the
 **Solve a linear inequality that requires reversing the sign** (`lin-ineq-flip`)
 
 - Multiplying or dividing by a negative number flips the inequality sign.
-  <br>*Multiplicar o dividir por un número negativo invierte el signo de desigualdad.*
+  <br>*Multiplicar por un negativo o dividir entre un negativo voltea la desigualdad.*
 - For example, `2 < 5`, but `−2 > −5`.
   <br>*Por ejemplo, `2 < 5`, pero `−2 > −5`.*
 - Adding or subtracting a number does not flip the sign.

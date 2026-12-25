@@ -1,7 +1,7 @@
 # Design system: "Trail"
 
 The reference for every color, size and component on the student pages (`dist/standalone.html`, the Claude Artifact
-`dist/algebra-step-checker.html`, and the skill tree drawn by `src/tree-explorer*.js` in student mode). The teacher page
+`dist/algebra-step-checker.html`, and the skill tree drawn by `src/tree-explorer*.js` in student mode). The Teacher app
 uses the same tokens and stays English only ("The Teacher app", below). The direction, and why it replaced "Marked Work", is
 `docs/design-direction.md`; the mockup it builds to is `docs/design-mockups/c/`.
 
@@ -400,7 +400,7 @@ Dark shadows: `--shadow-1` `0 1px 0 rgba(0, 0, 0, .3), 0 10px 28px -12px rgba(0,
 ### Faces
 
 Two families come through the one Google Fonts `<link>` in `src/shell.html` (`display=swap`, only the weights used);
-the teacher page, the skill tree explorer and the pictures dev page get a copy of that line from `build.js`, and the
+the Teacher app, the skill tree explorer and the pictures dev page get a copy of that line from `build.js`, and the
 school build (`scripts/self-host.js`) carries the same faces as files from the two `@fontsource` packages. When Google
 Fonts can't be reached, each falls back to a device face sized to match (`size-adjust` in the `@font-face` rules of
 `src/style.css`), so a line keeps its length when the web face arrives or never does. The browser tests measure those
@@ -579,7 +579,7 @@ every control on the main screens and fails on one that does not, and holds the 
   under it look cut in two; the edge says "this is pinned", as at the foot of the lesson.)
 - **Skill tree**: the tab's start button ("Start today's session", or "Practice this skill" under the path when there
   is no session to offer), in the "You are here" strip over the map, is the filled one; the check-up's button beside
-  it is outlined. While the drawer shows a filled button ("Practice this skill", "Unlock with a quick check") the
+  it is outlined. While the drawer shows a filled button ("Practice this skill", "Unlock with a few questions") the
   tab's other filled buttons are outlined until the drawer closes (`treeLook`). "Try the launch" (missions) and
   "Regents practice" are always outlined.
 - **The first screen is the quick check-up** (the owner's decision of December 20, 2026): its first card on the Skill
@@ -625,7 +625,7 @@ While the sample is untouched, these wait until the student's first Check or fir
 - "More" (the sample's own "Clear" stays on its note);
 - "What's next?" ("See an example" stays in the check row, and the hint door stays);
 - "line n" in the verdict's heading is words, not a button, on the page's own check of the sample.
-- under the sheet: the optional check-up's link, "Check work I already did" and "Have a save code?" (the check-up's
+- under the sheet: the optional check-up's link, "Paste work from paper" and "Have a save code?" (the check-up's
   first card and the tree tab offer the save code from the start).
 
 Everything is back at the first Check, the first key in a line, Clear or a new problem. It is not a `featureOn`
@@ -792,7 +792,7 @@ Rules of the coach's ladder:
   there has the filled one).
 - **A code that does not read** leaves the focus in its box with the typed code selected and the kind line under it in
   the window, in all three boxes.
-- **The teacher's card** opens at the top of the window, its code first and at the lead size, so a teacher copies it
+- **The card for the teacher** opens at the top of the window, its code first and at the lead size, so a teacher copies it
   without scrolling.
 - **Heard as seen**: the band's XP sentence is one sentence with the chip inside it; the stamp and the tick are
   decoration (`aria-hidden`); the ledger is a description list named "XP from this problem"; `test/aria/1-solved.yml`
@@ -1093,13 +1093,13 @@ app`, in rem), so larger text gets fewer columns.
   The other ways to practice, the check-up's card, a session step with no sheet, the Quick review and the skill tree's
   chart are sheets too.
 - **Asides** inside a sheet (the worked example, "How sure are you?", the lost-line panel, the drawer's state, the
-  unlock check, a picture card's frame): no fill, a 1 to 3 px rule on the left (`--rule-strong`, the go violet, the
+  unlock questions, a picture card's frame): no fill, a 1 to 3 px rule on the left (`--rule-strong`, the go violet, the
   amber of "look again", the green or the pink, by meaning).
 - **Strips** for "Today" (the session, the check-up's link, the review): a divider above and below, one line.
 - **Tags** are quiet words in the body face, never chips; hint numbers hang as numerals in green.
 - **The save code** is the code in the math face (with `slashed-zero`) inside a 1 px edge; "Your code" in the top bar
   opens it with Copy, once there is something to keep (XP earned or a skill done).
-- **The hand-off card** ("Card for your teacher") sits on the teacher's tint, `--teacher-soft`, as does the teacher view.
+- **The card for the teacher** ("Card for your teacher") sits on the teacher's tint, `--teacher-soft`, as does the teacher view.
 
 ### The Teacher app (step R9)
 
@@ -1223,7 +1223,7 @@ width from 40rem up).
 ### Celebrations and sound
 
 **"Marked Work" (December 2026):** one mark only. A solve's kind line keeps its small tick in the teacher's green (no
-badge, no passing sparkle); a finished skill gets a stamped "Done" ("Hecho") in the teacher's green, drawn by CSS in
+badge, no passing sparkle); a finished skill gets a stamped "Done" ("Hecha": "la habilidad") in the teacher's green, drawn by CSS in
 place of the burst, once per skill per visit. The words below are unchanged.
 
 Small and warm, never in the way. Every number and switch below lives in `src/look-config.js`
@@ -1252,7 +1252,7 @@ the rocket is on screen after it, the rocket's new part grows in (`.rocket__part
 (1400 ms, `--dur-skill`, never over 1.5 s). The kind line of the solve stays under the verdict. "What you just practiced"
 says the skill is "done." with a full stop, so the screen has one exclamation mark.
 
-**Never**: a flagged line or any mistake (no shake, no buzzer, no red flash), the check-up and the unlock check, the
+**Never**: a flagged line or any mistake (no shake, no buzzer, no red flash), the check-up and the unlock questions, the
 "Quick review" and the session's review questions, "Find the mistake", Regents multiple-choice picks, the warm-up,
 "Watch" on the path, a line the pictures wrote, the page's own check of the opening sample when it loads.
 
@@ -1271,7 +1271,7 @@ so it never says right or wrong). There is no cue for a flagged line or any mist
   or while the page is hidden.
 - **Sound is a choice in the Display panel** (the header's own sound button is gone since the feel review, 4.5): "On" /
   "Off", for the visit (memory only). A visit starts with it off (`sound.on`, step Q10).
-- **The teacher's switch** in the tutor view (English only): "Sounds off for everyone on this device", for the visit,
+- **The teacher's switch** in the teacher notes (English only): "Sounds off for everyone on this device", for the visit,
   memory only. While it is on, the panel's Sound group shows Off, is disabled and says so in words. A teacher's link with
   `sound=off` does the same with its own sentence (`dp-sound-link`); the teacher's switch goes over it.
 - Nothing is stored or sent: no storage, no network.
@@ -1320,8 +1320,8 @@ nothing picked everyone gets the same default look (the indigo pen, the device's
 - **Closing**: Close and Escape close the panel and put focus back on the Display button; a press outside it, or Tab
   out of it, closes it and leaves focus where it went (nothing it covers can take focus behind it).
 - **Memory only.** The choices are a plain object in the page's memory (`LOOK.display` in `src/app.js`) for the visit:
-  nothing is stored or sent (the only thing stored in the browser stays the teacher-view toggle), and the hand-off card
-  ("Show your teacher"), the tutor view and the class totals never mention them. A new visit starts from the default look.
+  nothing is stored or sent, and the card for the
+  teacher ("Card for your teacher"), the teacher notes and the class totals never mention them. A new visit starts from the default look.
 - **Fits.** Everything is in rem, so the panel grows with the text; its pills wrap, and a long word wraps inside its pill.
   It fits at 320 px with extra large text. (A topic pill now wraps its name too, so a long Spanish name at large text no
   longer pushes the page sideways.)
@@ -1338,7 +1338,7 @@ nothing picked everyone gets the same default look (the indigo pen, the device's
 Sound on / off has no key of its own: it starts as `sound.on` says. `test/look-pieces.js` checks that every
 choice has its rules in `src/style.css` and its words in both languages; the browser checks are the `look-display` group
 of `test/e2e.js` (`E2E_ONLY=look-display`): each choice applies (the attribute and a computed color or size), keyboard
-only, Close and Escape, a press outside, nothing stored or sent, the hand-off card and the class totals unchanged,
+only, Close and Escape, a press outside, nothing stored or sent, the card for the teacher and the class totals unchanged,
 Spanish, all ten accent x theme combinations give the filled button 4.5:1 or more in the page, no sideways scroll with
 the panel open, and a picture on screen drawn bigger after a switch to extra large.
 

@@ -3003,7 +3003,7 @@
     input.addEventListener('input', function () { Wm.answer = input.value; });
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); warmCheck(false); } });
     q.appendChild(input);
-    var row = h('div', { class: 'coach-actions' });
+    var row = h('div', { class: 'coach-actions warm-acts' });
     // the message, the hint after a miss, and the answer when it is shown ("Answer" tag)
     if (Wm.msg) {
       // after a miss, a kept try's own note replaces "Not yet …", so the box never says both at once
@@ -4097,9 +4097,9 @@
   }
   // K12: how many sentences a hint text has (a period, question or exclamation mark followed by a space and a capital, a
   // digit or an opening sign)
-  function sentenceCount(text) { return String(text || '').split(/[.?!]\s+(?=[A-ZÁÉÍÓÚÑ¿¡“"(0-9])/).filter(function (x) { return /\S/.test(x); }).length; }
+  function sentenceCount(text) { return String(text || '').split(/[.?!]\s+(?=[A-ZÁÉÍÓÚÑ¿¡“«"(0-9])/).filter(function (x) { return /\S/.test(x); }).length; }
   function lastSentence(text) {
-    var t0 = String(text || ''), re = /[.?!]\s+(?=[A-ZÁÉÍÓÚÑ¿¡“"(0-9])/g, m, at = 0;
+    var t0 = String(text || ''), re = /[.?!]\s+(?=[A-ZÁÉÍÓÚÑ¿¡“«"(0-9])/g, m, at = 0;
     while ((m = re.exec(t0))) at = m.index + m[0].length;
     return t0.slice(at);
   }
@@ -5725,7 +5725,7 @@
         exploreFeedbackButton(body);
         break;
       case 'complete': {
-        var msg = r.problem.kind === 'classify' ? t('done-classify') : r.problem.kind === 'interpret' ? t('done-interpret') : r.problem.kind === 'system' ? (r.problem.sys.type === 'one' ? t('done-sys-one', { a: r.problem.variables[0], b: r.problem.variables[1] }) : t('done-sys-special')) :
+        var msg = r.problem.kind === 'classify' ? t(clWaits(r) || !(r.reasons && r.reasons.length) ? 'done-classify' : 'done-classify-why') : r.problem.kind === 'interpret' ? t(inWaits(r) ? 'done-interpret' : 'done-interpret-words') : r.problem.kind === 'system' ? (r.problem.sys.type === 'one' ? t('done-sys-one', { a: r.problem.variables[0], b: r.problem.variables[1] }) : t('done-sys-special')) :
           // function notation (Algebra 1 plan, Part 3, item 12): a value, a new rule or a graph phrase has its own words
           r.problem.kind === 'func' && r.problem.doneKey ? t(r.problem.doneKey) :
           r.problem.kind === 'graph' ? t('done-graph') :   // graphs (Part 4, item 15a; extension 6): typed on the sheet
@@ -7461,7 +7461,7 @@
   // StepCheckClicked (src/clicked.js) is told what happens on a like-terms Simplify problem (the attempt, each kind of
   // help, each check, the finish, the why question, a quick check) and answers with the teacher view's rows. It keeps
   // the practice problem's id or "custom" / "path", never what the student typed. In memory only; nothing is stored
-  // or sent, and the class totals keep their five fields.
+  // or sent, and the class totals keep their six fields.
   function ckReady() { return !!(CK && state.clicked); }
   function ckSend(ev) { if (ckReady()) state.clicked = CK.step(state.clicked, ev).state; }
   function ckId() { var A = state.attempt; return A && A.key === problemKey() ? A.id : null; }
@@ -8131,6 +8131,8 @@
   // K16: the help and progress records run on the skill map alone (no tree tab), so the teacher's card works in core
   function recReady() { return !!(MAP && MAP.length && PG && tree.cat); }
   function branchName(unit) { var k = 'branch-' + unit, w = t(k); return w === k ? unit : w; }
+  // the same with its grade band, for a teacher's list only (branchBands in src/tree-config.js, step Q14)
+  function branchNameT(unit) { var b = ((window.StepCheckTreeConfig || {}).branchBands || {})[unit]; return branchName(unit) + (b ? ' (' + (b[lang] || b.en) + ')' : ''); }
   // Each skill as the panel reads it: its plain name (the map marks the two enrichment skills "[enrichment]"; the tree
   // calls them bonus), its region, what it needs and what it opens
   var BONUS_TAG = /\s*\[enrichment\]\s*$/;
@@ -9110,7 +9112,9 @@
     return ex ? { ph: t('diag-placeholder', { e: ex }), un: t('diag-unreadable', { e: ex }) } : { ph: t('diag-placeholder-any'), un: t('diag-unreadable-any') };
   }
   function isIneq(text) { var k = null; try { k = NX && NX.answerKind ? NX.answerKind(text) : null; } catch (e) { k = null; } return k === 'ineq' || k === 'compound'; }
-  function likeNote(note, like) { return note && note.text ? note.text : note === 'diag-unreadable' ? like.un : t(note); }
+  // the note's words, made at every drawing, so a note follows the page's language: its key, or a sentence made for this
+  // question (say: a function that gives it)
+  function likeNote(note, like) { return note && note.say ? note.say() : note === 'diag-unreadable' ? like.un : t(note); }
   // the expression alone on a "solve for x" question (state no-steps, review 4b-3): say to start with the letter
   function noStepsNote(text) { var P = null; try { P = S.analyzeProblem(text); } catch (e) { P = null; } return t('diag-no-letter', { v: (P && P.variable) || 'x' }); }
   function diagAnswer(skip) {
@@ -9123,7 +9127,7 @@
       var r = S.check(p.text, [text]);
       if (!r.ok || r.state === 'unreadable') { G.typed = text; G.note = 'diag-unreadable'; renderDiag(true); return; }
       // a step on the way, or a "solve for x" answer typed as the expression alone (no "x ="), gets one more try
-      if ((r.state === 'incomplete' || r.state === 'no-steps') && !G.again) { G.typed = text; G.note = r.state === 'no-steps' ? { text: noStepsNote(p.text) } : 'diag-incomplete'; G.again = true; renderDiag(true); return; }
+      if ((r.state === 'incomplete' || r.state === 'no-steps') && !G.again) { G.typed = text; G.note = r.state === 'no-steps' ? { say: function () { return noStepsNote(p.text); } } : 'diag-incomplete'; G.again = true; renderDiag(true); return; }
       knows = r.state === 'complete';
     }
     G.again = false;
@@ -9137,6 +9141,8 @@
     qcFocusSet();   // the full check-up (the tutor view's) keeps the whole tab
     el.hidden = !diagReady();
     if (el.hidden) return;
+    tree.diagLang = lang;   // (renderTreeRest)
+    el.setAttribute('aria-label', t('diag-aria'));   // the box is the quick check-up's too: each one gives it its name
     var G = tree.diag, plan = tree.diagPlan || diagPlanNow();
     if (!G || (G.finished && G.closed)) {
       var any = tree.cat.ids.some(isDoneId);
@@ -9582,7 +9588,7 @@
     });
   }
   // the notes that mean "this can't be read as an answer yet" (a step on the way is no such thing: its note stays quiet)
-  function qcBadNote(note) { return !!note && (note === 'diag-empty' || note === 'diag-unreadable' || (typeof note === 'object' && !!note.text)); }
+  function qcBadNote(note) { return !!note && (note === 'diag-empty' || note === 'diag-unreadable' || !!note.say); }
   function qcAnswer(notSure) {
     var Gq = tree.qc, s = Gq && Gq.st.screen, input = $('qc-answer'), AQ = ASK.qc && s && ASK.qc.key === s.key ? ASK.qc : null;
     if (!s || s.kind !== 'question') return;
@@ -9596,7 +9602,7 @@
     // an answer the checker can't read, or a step on the way, gets one more try (as in the full check-up)
     if (!r.ok || r.state === 'unreadable') { Gq.typed = raw; Gq.note = 'diag-unreadable'; renderQuick(false); if ($('qc-answer')) $('qc-answer').focus(); return; }
     // (the expression alone for a "solve for x" question, with no "x =", is state no-steps: "write it like x = 5")
-    if ((r.state === 'incomplete' || r.state === 'no-steps') && !Gq.again) { Gq.typed = raw; Gq.note = r.state === 'no-steps' ? { text: noStepsNote(s.text) } : 'diag-incomplete'; Gq.again = true; renderQuick(false); if ($('qc-answer')) $('qc-answer').focus(); return; }
+    if ((r.state === 'incomplete' || r.state === 'no-steps') && !Gq.again) { Gq.typed = raw; Gq.note = r.state === 'no-steps' ? { say: function () { return noStepsNote(s.text); } } : 'diag-incomplete'; Gq.again = true; renderQuick(false); if ($('qc-answer')) $('qc-answer').focus(); return; }
     var right = r.state === 'complete', proof = null;
     // the check-up proves it (step-asking): a right answer counts with a step of the student's own before it; with none,
     // the student is asked once for one, and a second answer alone is a miss ("not yet confirmed": a second question)
@@ -9820,6 +9826,7 @@
     el.hidden = !qcReady();
     if (el.hidden) return;
     qhSync();   // the browser's Back follows the check-up's cards (step Q4)
+    tree.diagLang = lang;   // (renderTreeRest)
     el.setAttribute('aria-label', t('qc-aria'));
     el.classList.add('qc');
     el.classList.remove('qc--run');
@@ -9861,7 +9868,7 @@
     // as its description), or "Take your time."
     var endNote = null, noteIds = null;
     if (!(open1 && s.kind === 'card')) {
-      var lineKey = qcLine(Gq), topic = lineKey === 'qc-end' && !Gq.region && s.branch ? paceName(s.branch) : null;
+      var lineKey = qcLine(Gq), topic = lineKey === 'qc-end' && !Gq.region && s.branch ? branchName(s.branch) : null;
       endNote = lineKey ? h('p', { class: 'qc-open__why qc-end-note', id: 'qc-end-note', 'data-line': lineKey, text: t(lineKey) }) : null;
       noteIds = endNote ? (topic ? 'qc-topic ' : '') + 'qc-end-note' : null;
       el.appendChild(h('div', { class: 'qc-open qc-open--on' },
@@ -10059,7 +10066,7 @@
     var sp0 = qcStartHere().filter(function (s0) { return s0.id === (ssGoal || first); })[0], isUp0 = !!sp0 && sp0.reason === 'above';
     var up0 = sp0 && !isUp0 && sp0.from && sp0.from !== sp0.id && tree.cat.byId[sp0.from] && !qcIsDone(sp0.from) ? sp0.from : null;
     var why = (ssGoal || first) ? h('p', { class: 'field-note qc-why', id: 'qc-why', 'data-from': up0 || (isUp0 ? sp0.from : null), 'data-why': up0 ? 'under' : isUp0 ? 'above' : sp0 ? 'answers' : 'path',
-      text: up0 ? t('qc-why-under', { region: paceName(unitOf(up0)) }) : t(isUp0 ? 'qc-why-above' : sp0 ? 'qc-why-answers' : 'qc-why-path') }) : null;
+      text: up0 ? t('qc-why-under', { region: branchName(unitOf(up0)) }) : t(isUp0 ? 'qc-why-above' : sp0 ? 'qc-why-answers' : 'qc-why-path') }) : null;
     // the gaps found under Ground work, at most two (step Q9), beside the starting point
     var gapIds = qcGapNamed().filter(function (id) { return id !== (ssGoal || first); });
     var also = gapIds.length ? h('p', { class: 'field-note qc-also', id: 'qc-also', 'data-skills': gapIds.join(' '),
@@ -10271,8 +10278,7 @@
   // the unlock check's note on a first unfinished answer: the engine's own finish sentence (Simplify review K15, part 2);
   // the two check-ups keep their own note, since the check-up never shows a verdict (owner decision 7)
   function finishNote(r) {
-    var e = r && r.messageKey ? engineText(r) : '';
-    return e ? { text: e } : 'diag-incomplete';
+    return r && r.messageKey && engineText(r) ? { say: function () { return engineText(r); } } : 'diag-incomplete';
   }
   function unlockAnswer() {
     var U = tree.unlock, input = $('unl-answer');
@@ -10281,7 +10287,7 @@
     if (!text) { U.note = 'unl-empty'; renderTreeDetails(); if ($('unl-answer')) $('unl-answer').focus(); return; }
     var r = S.check(q.text, [text]);
     if (!r.ok || r.state === 'unreadable') { U.typed = text; U.note = 'diag-unreadable'; renderTreeDetails(); if ($('unl-answer')) $('unl-answer').focus(); return; }
-    if ((r.state === 'incomplete' || r.state === 'no-steps') && !U.again) { U.typed = text; U.note = r.state === 'no-steps' ? { text: noStepsNote(q.text) } : finishNote(r); U.again = true; renderTreeDetails(); if ($('unl-answer')) $('unl-answer').focus(); return; }
+    if ((r.state === 'incomplete' || r.state === 'no-steps') && !U.again) { U.typed = text; U.note = r.state === 'no-steps' ? { say: function () { return noStepsNote(q.text); } } : finishNote(r); U.again = true; renderTreeDetails(); if ($('unl-answer')) $('unl-answer').focus(); return; }
     U.state = UNL.answer(U.plan, U.state, U.current, r.state === 'complete');
     unlockNext();
   }
@@ -10658,16 +10664,13 @@
     if (P.from !== 'unit' && P.from !== 'route') return list;
     return list.filter(function (x) { return P.ids.indexOf(typeof x === 'string' ? x : x && x.id) >= 0; });
   }
-  // the unit's name in these sentences: the region's name without its grade band ("Ground work", never "Ground work
-  // (grades 6–8)": the class is an Algebra 1 class)
-  function paceName(u) { return branchName(u).replace(/\s*\([^)]*\)\s*$/, ''); }
   // one line when the unit can't be the pick now: its skills need others first ('route': the skill named just above is
   // one of them), or nothing is left in it ('none')
   function paceWords() {
     var u = paceUnit();
     if (!u || !gameReady() || !GM.pace) return null;
     var from = gamePace().from;
-    return from === 'route' ? t('pace-route', { unit: paceName(u) }) : from === 'none' ? t('pace-none', { unit: paceName(u) }) : null;
+    return from === 'route' ? t('pace-route', { unit: branchName(u) }) : from === 'none' ? t('pace-none', { unit: branchName(u) }) : null;
   }
   function paceLine(id) { var w = paceWords(); return w ? h('p', { class: 'field-note unit-pace', id: id, text: w }) : null; }
   // "Your class is on {unit}." in the header of another region's climb (never a lock): not while the unit has nothing
@@ -10679,7 +10682,7 @@
     var P = gamePace();
     if (P.from !== 'unit' && P.from !== 'route') return null;
     if (Object.keys(P.under).some(function (x) { return unitOf(x) === u; })) return null;
-    return h('p', { class: 'field-note te-pace', id: 'pace-region', 'data-unit': u }, iconAs('map', 'te-pace__icon'), h('span', { text: t('pace-region', { unit: paceName(id) }) }));
+    return h('p', { class: 'field-note te-pace', id: 'pace-region', 'data-unit': u }, iconAs('map', 'te-pace__icon'), h('span', { text: t('pace-region', { unit: branchName(id) }) }));
   }
   // the tree tab's first view (treeMount): the unit's region when the student has a skill there to practice now and
   // "You are here" is in it; else the world map, as with no unit (a region of locked skills is no place to land)
@@ -11365,12 +11368,15 @@
   // page's (core off) is main's closed card with its card code (hoCard, ideas step 6), so a card read from its code on the
   // teacher page says what the student's says. Which one the page uses is the next step's decision.
   function teacherCard(opts) { return coreOn() ? hpCard(opts) : hoCard(opts); }
+  // the card's name, the same as its button's in English (ho-show, step Q14); the card itself is English, for the teacher
+  var HO_TITLE = T.en['ho-show'];
   function hoCard(opts) {
     var d = hoData();
     if (!d) return null;
     var full = !!(opts && opts.full), cid = (opts && opts.id) || 'ho-card', pre = opts && opts.id ? opts.id + '-' : '';
-    var card = h('section', { class: 'ho-card' + (full ? '' : ' ho-card--short'), lang: 'en', role: 'region', 'aria-label': 'For your teacher', id: opts && opts.id });
-    card.appendChild(h('h3', { class: 'ho-card__title', tabindex: '-1', text: 'For your teacher' }));
+    var card = h('section', { class: 'ho-card' + (full ? '' : ' ho-card--short'), lang: 'en', role: 'region', 'aria-label': HO_TITLE, id: opts && opts.id });
+    card.appendChild(h('h3', { class: 'ho-card__title', tabindex: '-1', text: HO_TITLE }));
+    if (!full && hpLangNote()) card.appendChild(h('p', { class: 'field-note hp-lang', lang: lang, text: hpLangNote() }));   // step Q14: on a Spanish page the card starts with one Spanish line
     // one row per skill touched this visit
     var rowsEl;
     if (d.rows.length) {
@@ -13818,8 +13824,8 @@
   }
   // The optional check-up on the Practice tab (the owner's choice, November 2026; since December 20 the page opens on the
   // check-up first, and this button is the way to run it again): one outlined button right under the
-  // session's box, "Check what I already know (optional)" with "A few quick cards. Skip it if you like." under it;
-  // "Run the quick check-up again" only once the check-up was taken this visit (a skill done by practice or a save code
+  // session's box, "Take the quick check-up" with "A few cards to find your starting skill." beside it;
+  // "Take the quick check-up again" only once the check-up was taken this visit (a skill done by practice or a save code
   // is not that: she still sees the first offer); "Back to the quick check-up" while
   // one is open or stopped for now. Never filled (it is outside #ss-box, so checkLook never fills it), and away while a
   // session has the tab.
@@ -13829,7 +13835,7 @@
     var open = full ? !!(tree.diag && !(tree.diag.finished && tree.diag.closed)) : !!(tree.qc && !(tree.qc.finished && tree.qc.closed));
     var back = open || (!full && !!qcResumable());
     var any = full ? tree.cat.ids.some(isDoneId) : !!tree.qcTaken;
-    var minutes = full ? Math.round(DG.config.maxQuestions * DG.config.secondsEach / 60) : QK.minutesFor(null);
+    var minutes = full ? null : QK.minutesFor(null);   // (the note under the button is the quick one's)
     return { full: full, back: back, any: any, minutes: minutes };
   }
   // "Check my work" is offered beside the session's start (build step 3), never while the student is on "My own problem";
@@ -13852,11 +13858,12 @@
     var words = O.back ? t(O.full ? 'diag-optional-back' : 'qc-optional-back') : O.any ? t(O.full ? 'diag-again' : 'qc-again') : t(O.full ? 'diag-start' : 'qc-start');
     var b = ssBtn('ss-checkup', 'btn--ghost', words, ssGoCheckup);
     // each button with its own words: the check-up's note right under the check-up's button (the presentation review: on a
-    // phone the note sat under "Check work I already did" and read as its note)
+    // phone the note sat under "Paste work from paper" and read as its note)
     var item = h('div', { class: 'ss-opt__item' }, b);
     acts.appendChild(item);
     if (cwb) acts.appendChild(h('div', { class: 'ss-opt__item' }, cwb));
-    if (!O.back && !O.any) {
+    // (its note is the quick check-up's, a few cards: the full one has none)
+    if (!O.back && !O.any && !O.full) {
       b.setAttribute('aria-describedby', 'ss-checkup-note');
       item.appendChild(h('p', { class: 'field-note ss-opt__note', id: 'ss-checkup-note', text: t('qc-optional-note', { minutes: O.minutes }) }));
     }
@@ -15242,7 +15249,7 @@
     var work = h('textarea', { id: 'own-work', class: 'mode__box mode__box--math', rows: '4', autocomplete: 'off', spellcheck: 'false', 'aria-describedby': 'own-work-note' });
     work.value = O.work || '';
     work.addEventListener('input', function () { O.work = work.value; });
-    // (open when the student came with "Check work I already did", or asks for it: the sheet under the form is a place to
+    // (open when the student came with "Paste work from paper", or asks for it: the sheet under the form is a place to
     // type steps too, and three boxes at once are two too many)
     var steps = !featureOn('check-work') ? null : O.workOpen || O.work ? h('div', { class: 'own-work-box' }, h('label', { class: 'mode__q', for: 'own-work', text: t('cw-label') }), work,
       h('p', { class: 'field-note', id: 'own-work-note', text: O.workNote || t('cw-note') }))
@@ -15863,7 +15870,7 @@
   // work keeps the most credits a check showed. Nothing is ever taken away, nothing is timed, and no number on a scale
   // is ever shown. The set, its record (ids, counts and true / false), the lines typed for a question left for later
   // and the set counter live in this page's memory only (RGS): never stored, and the class totals hear "custom" with
-  // their usual five fields. Teacher text (English only): one clause under the hand-off card's Details and the rows
+  // their usual fields. Teacher text (English only): one clause under the hand-off card's Details and the rows
   // in the tutor view.
   var RG = featureOn('regents') ? window.StepCheckRegents : null, RGI = (window.StepCheckRegentsItems && window.StepCheckRegentsItems.items) || [], RGREF = window.StepCheckRegentsReference || null;
   var RGS = { n: 0, seed: 0, mix: false, day: false, daySets: {}, handed: {}, set: null, flow: null, prob: null, sheetId: null, lines: {}, best: {}, pick: {}, msg: null, sheetOpen: null, toolOpen: false, hist: [], preview: null, flip: false };
@@ -16115,7 +16122,7 @@
     RGS.flow = out.state;
     P.tried[pos] = true;
     P.last = { pos: pos, right: res.right, first: res.firstTry, mistake: res.mistake, plain: !!item.choices[orig].plain };
-    // the class totals: the question counts once it is tried, finished once the right choice is picked (five fields)
+    // the class totals: the question counts once it is tried, finished once the right choice is picked (the usual fields, no `path`)
     var A = state.attempt, skills = (item.skills || []).slice();
     if (A && A.key === problemKey()) {
       A.counted = true;
@@ -16581,7 +16588,7 @@
     // the tree asked (Back, Forward or a typed link): the explorer draws its view next, in the page's language, and
     // the rest of the tab (the rocket bar, the quest, the missions, the save code, ...) is drawn fresh here
     if (name === 'tree' && fromTree && was !== 'tree') {
-      if (tree.x && tree.xLang !== lang) { tree.xLang = lang; tree.x.setModel(treeModel(), lang); }
+      if (tree.x && tree.xLang !== lang) treeTurn();
       renderTreeRest();
     }
     if (name === 'tree' && !fromTree) {
@@ -16785,11 +16792,20 @@
     tree.xLang = lang;
     return tree.x;
   }
+  // the tree in the page's new language; an answer being typed in the drawer (the unlock check) is kept, its box in focus
+  // again when it had it
+  function treeTurn() {
+    var box = $('unl-answer'), had = !!box && document.activeElement === box, at = had ? box.selectionStart : 0;
+    if (box && tree.unlock) tree.unlock.typed = box.value;
+    tree.xLang = lang;
+    tree.x.setModel(treeModel(), lang);
+    if (had && $('unl-answer')) { $('unl-answer').focus({ preventScroll: true }); $('unl-answer').setSelectionRange(at, at); }
+  }
   function renderTree() {
     if (!treeReady()) return;
     if (tree.view !== 'tree') return;   // drawn again when the tab opens
     if (!tree.x) treeMount();
-    else if (tree.xLang !== lang) { tree.xLang = lang; tree.x.setModel(treeModel(), lang); }
+    else if (tree.xLang !== lang) treeTurn();
     else {
       // a question being typed in the drawer (the unlock check) keeps its input as it is
       var a = document.activeElement, typing = a && a.id === 'unl-answer';
@@ -16805,12 +16821,25 @@
     renderGame();
     backRender();   // "Welcome back" after a save code (step Q4)
     ssRenderTree();   // "Today's session": the one start button of the world map
-    // a question in progress keeps its input as it is
-    // (and a code being typed in the opening check-up's save box stays as it is)
+    // a question in progress keeps its input as it is, and so does a code being typed in the opening check-up's save box;
+    // only the page's other language draws them again (checkupTurn)
     if (qcMode() === 'full' || !QK) youCheckupSlot(null);   // the full check-up keeps its own card (its start is not the strip's)
     var typingCode = !!(document.activeElement && document.activeElement.id === 'qc-open-input');
-    if (qcMode() === 'full' || !QK ? !tree.diag || tree.diag.finished : !(qcRunning() && tree.qc.st.screen.kind === 'question') && !typingCode) renderDiag();
+    var full = qcMode() === 'full' || !QK, asking = full ? !!(tree.diag && !tree.diag.finished) : qcRunning() && tree.qc.st.screen.kind === 'question';
+    if ((asking || (!full && typingCode)) && tree.diagLang !== lang) checkupTurn(full);
+    else if (!asking && (full || !typingCode)) renderDiag();
     if (!document.activeElement || !$('tree-save').contains(document.activeElement)) renderSave();   // typing a code: left as it is
+  }
+  // the language button pressed while a check-up question is on screen (on this tab, or on Practice before coming back):
+  // the same question in the new language, what is typed kept (a save code being typed: OPEN.typed has it). No answer is
+  // checked and no card is counted; the focus stays where it was, in the box too when the press did not take it (Safari)
+  function checkupTurn(full) {
+    var box = $(full ? 'diag-answer' : 'qc-answer'), a = document.activeElement, keep = a && a.id && $('tree-diag').contains(a) ? a.id : null, at = keep ? a.selectionStart : null;
+    if (box) (full ? tree.diag : tree.qc).typed = box.value;
+    renderDiag(false);
+    if (!keep || !$(keep)) return;
+    $(keep).focus({ preventScroll: true });
+    if (typeof at === 'number') $(keep).setSelectionRange(at, at);
   }
   // the marks' key: one closed fold, "What the marks mean" (review 4.9), made here once and put in the top row of the
   // tree's sheet by the explorer (opts.tools, "Trail", step R7), before the search
@@ -16858,7 +16887,7 @@
   // the tutor's buttons call it again to redraw the open panel)
   // o.close (src/tree-explorer.js): the drawer's Close button. The panel then starts with its own title bar (review
   // 4.10, December 2026): the skill's name, its status in words and the ONE filled button ("Practice this skill" or
-  // "Unlock with a quick check"), sticky at the drawer's top. A redraw from the page (the unlock check) keeps that button.
+  // "Unlock with a few questions"), sticky at the drawer's top. A redraw from the page (the unlock check) keeps that button.
   function renderTreeDetails(target, id, o) {   // id: the skill src/tree-explorer.js names (tree.selected is the same one)
     var el = target || $('tree-details');
     if (!el) return;
@@ -17045,7 +17074,7 @@
     }
     if (!v.canFinish) row('Practice', 'coming soon: fewer than ' + PG.config.canFinish.problems + ' practice problems so far, so it never blocks the skills after it');
     var ulog = (tree.unlockLog || []).filter(function (x) { return x.id === n.id; });
-    if (ulog.length) row('Unlock check', ulog.map(function (x) { return (x.stopped ? 'stopped' : x.passed ? 'passed' : 'not yet') + ' (' + x.asked + ' questions, ' + x.misses + ' missed' + (x.gap && !x.passed ? ', gap: ' + skillNameEn(x.gap) : '') + ')'; }).join('; '));
+    if (ulog.length) row('Questions to unlock', ulog.map(function (x) { return (x.stopped ? 'stopped' : x.passed ? 'passed' : 'not yet') + ' (' + x.asked + ' questions, ' + x.misses + ' missed' + (x.gap && !x.passed ? ', gap: ' + skillNameEn(x.gap) : '') + ')'; }).join('; '));
     var hr = hoRow(n.id);   // the hand-off card's flags and move for this node (Part 2, item 1)
     if (hr) { row('Flags', hr.flags.length ? hoFlagWords(hr).join(', ') : 'none'); row('Try', hoMoveWords(hr.suggest)); }
     var box = h('div', { class: 'tree-review tree-tutor-box', lang: 'en' }, h('h4', { text: 'Teacher notes' }), dl);
@@ -17208,7 +17237,7 @@
   // terms, a session step with no sheet, a Regents multiple-choice question) and while the work is solved: then that
   // step's button, or "Next problem" in Check's place, is the filled one. The start button of "Today's session" leads
   // only when neither Check nor another filled button is on the tab.
-  // Skill tree: while the drawer shows a filled button ("Practice this skill", "Unlock with a quick check"), the tab's
+  // Skill tree: while the drawer shows a filled button ("Practice this skill", "Unlock with a few questions"), the tab's
   // other filled buttons (the start button, "Practice this skill" under the path) are outlined until the drawer closes.
   var lookBusy = false, LOOK_START = ['ss-start', 'ss-keep-going'];   // (the optional check-up's button is never filled)
   function outline(b, on) {   // on: drawn outlined for now (marked, so the same button is filled again later)
@@ -17453,7 +17482,7 @@
   // the card as plain text, for Copy (the same strings, never the page's DOM text), its problem list uncapped
   function hpText() {
     var L = hpLines(), F = hpFace(L), out = [];
-    out.push('For your teacher' + (L.skill ? ' · ' + skillNameEn(L.skill) : ''));
+    out.push(HO_TITLE + (L.skill ? ' · ' + skillNameEn(L.skill) : ''));
     out.push(hpTopWords(L, F));
     if (hpLangNote()) out.push(hpLangNote());
     L.lines.forEach(function (l) { out.push(hpLineWords(l)); });
@@ -17497,8 +17526,8 @@
   function hpCard(opts) {
     opts = opts || {};
     var L = hpLines(), F = hpFace(L), cid = opts.id || 'ho-card', hl = opts.level || 3;
-    var card = h('section', { class: 'ho-card ho-card--short hp-card', lang: 'en', role: 'region', 'aria-label': 'For your teacher', id: cid });
-    card.appendChild(h('h' + hl, { class: 'ho-card__title', id: opts.titleId || null, tabindex: '-1', text: 'For your teacher' + (L.skill ? ' · ' + skillNameEn(L.skill) : '') }));
+    var card = h('section', { class: 'ho-card ho-card--short hp-card', lang: 'en', role: 'region', 'aria-label': HO_TITLE, id: cid });
+    card.appendChild(h('h' + hl, { class: 'ho-card__title', id: opts.titleId || null, tabindex: '-1', text: HO_TITLE + (L.skill ? ' · ' + skillNameEn(L.skill) : '') }));
     // the top line in the page's language, right after the heading (a screen reader that lands on the heading hears it next)
     card.appendChild(h('p', { class: 'hp-top', lang: lang, text: hpTopWords(L, F) }));
     if (hpLangNote()) card.appendChild(h('p', { class: 'field-note hp-lang', lang: lang, text: hpLangNote() }));
@@ -18096,7 +18125,7 @@
       });
       return h('div', { class: 'mk-row mk-row--col' }, h('p', { class: 'mk-label', text: label }), ul);
     };
-    panel.appendChild(pickList('mk-unit', t('mk-region'), mkUnits().map(function (u) { return { id: u, name: branchName(u) }; }), MK.unit, function (u) {
+    panel.appendChild(pickList('mk-unit', t('mk-region'), mkUnits().map(function (u) { return { id: u, name: branchNameT(u) }; }), MK.unit, function (u) {
       MK.unit = MK.unit === u ? '' : u; MK.skill = ''; MK.ticks = {}; MK.link = ''; mkRender();
       var b = document.querySelector('#mk-skill .mk-pick') || document.querySelector('#mk-unit [data-id="' + u + '"]'); if (b) b.focus();
     }));

@@ -819,10 +819,10 @@
   // its action. That sentence must make sense alone: never one that leans on the sentence it follows ("Or …", "Then
   // …", "Count them all …", "Calcula otra vez su signo …"). nudgeLeans(s) says whether a sentence leans;
   // nudgeAction(text) gives the nudge's last sentence that does not lean (its action), else its first sentence.
-  var LEAN_START = /^[¿¡"“(\s]*(?:or|then|so|also|not|it|its|they|them|this|that|these|those|which ones|which part|is it|if it|if both|does it|did you undo it|does the other|was every one|was each one|outside|o|luego|después|así|por eso|no al revés|tienen|debe|si la|si ambos|cuáles lo|lo|también|el otro|afuera|uno solo|se dividió cada uno|se multiplicó cada uno|se suma)(?=[\s,;:.?!]|$)/i;
+  var LEAN_START = /^[¿¡"“«(\s]*(?:or|then|so|also|not|it|its|they|them|this|that|these|those|which ones|which part|is it|if it|if both|does it|did you undo it|does the other|was every one|was each one|outside|o|luego|después|así|por eso|no al revés|tienen|debe|si la|si ambos|cuáles lo|lo|también|el otro|afuera|uno solo|se dividió cada uno|se multiplicó cada uno|se suma)(?=[\s,;:.?!]|$)/i;
   var LEAN_ANY = /(?:^|[\s,;:])(?:that part|them|out its|esa parte|cuéntalas|otra vez su)(?=[\s,;:.?!]|$)/i;
   function nudgeSentences(text) {
-    var t0 = String(text || ''), re = /[.?!]\s+(?=[A-ZÁÉÍÓÚÑ¿¡“"({0-9])/g, m, at = 0, out = [];
+    var t0 = String(text || ''), re = /[.?!]\s+(?=[A-ZÁÉÍÓÚÑ¿¡“«"({0-9])/g, m, at = 0, out = [];
     while ((m = re.exec(t0))) { out.push(t0.slice(at, m.index + 1)); at = m.index + m[0].length; }
     out.push(t0.slice(at));
     return out.filter(function (x) { return /\S/.test(x); });

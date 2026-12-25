@@ -3070,6 +3070,17 @@ module.exports = {
     { id: 'DCL5', problem: 'Solve x + 1000 = 3000', note: 'a thousands comma', text: 'So x = 2,000.', leak: true },
     { id: 'DCL6', problem: 'Solve 2x = 5', note: 'a question with a decimal comma, as one with a point', text: 'Is x = 2,5?', leak: true },
     { id: 'DCL7', problem: 'Solve 2x = 5', note: 'guard: the problem\'s own numbers', text: 'What can you do to both sides of 2x = 5?', leak: false },
+    // Q14-5 (the last look at step Q14): Spanish quotes its math in « » (and ‹ › inside them); the guard cuts the text there
+    // as it does at “ ” and ", so an answer written inside them is seen: a Factor or Simplify answer, a solved letter, an
+    // expression written from words. What the problem itself says, or a step with no answer, stays free
+    { id: 'QG1', problem: 'Factor 5x + 20', text: '¿Qué pasa si escribes «5(x + 4)» en la línea 1?', leak: true },
+    { id: 'QG2', problem: 'Factor 5x + 20', text: '¿Qué pasa si escribes ‹5(x + 4)› en la línea 1?', leak: true },
+    { id: 'QG3', problem: 'Simplify 8 - (x - 7)', text: '¿Qué pasa si escribes «15 − x» en la línea 2?', leak: true },
+    { id: 'QG4', problem: 'Solve for x: 3x + y = 12', text: '¿Qué pasa si escribes «(24 − 2y)/6» en la línea 2?', leak: true },
+    { id: 'QG5', problem: 'Escribe una expresión para ocho menos que tres veces un número', text: 'Mira la línea 1: «−8 + n·3» dice lo mismo.', leak: true },
+    { id: 'QG6', problem: 'Simplify 8 - (x - 7)', text: '¿Qué le hace el signo menos de «−(x − 7)» a cada término en la línea 1?', leak: false },
+    { id: 'QG7', problem: 'Solve for x: 3x + y = 12', text: '¿Qué harías primero para dejar «3x» solo en la línea 1?', leak: false },
+    { id: 'QG8', problem: 'Escribe una expresión para ocho menos que tres veces un número', text: '¿Qué te dice «ocho menos que» sobre el orden en la línea 1?', leak: false },
   ],
 
   // An answer line in the other language's words (Part 4 review): fn is 'dataPhrase' or 'graphPhrase', lang the

@@ -74,9 +74,7 @@ on December 25 (step C2). The file and the line are given, so a reader can look.
 
 - **The page stores nothing in the browser.** No code in `src/` writes to the browser's storage or sets a cookie.
   Rule 4 says so in `CLAUDE.md` (lines 26 to 31) and in `.github/copilot-instructions.md` (line 10): "Nothing
-  is stored in the browser (the teacher-view toggle neither, since K10)." Two older lines still say the teacher-view
-  switch is stored (`README.md` line 790 and `docs/for-teachers.md` line 160). They are out of date, and this step
-  does not touch them.
+  is stored in the browser (the teacher-view toggle neither, since K10)."
 - **Progress lives in the open page and is gone when the tab closes.** The **save code** carries it to the next
   visit. The student copies it at the end and types it at the start. It is 8 characters for a new student, about 15
   after a first session, and 25 to 28 with 10 skills done. It changes as the student works, so the newest one is the
@@ -148,7 +146,7 @@ must never become an account.
 | What exists | What it gives the teacher | What it cannot do |
 | --- | --- | --- |
 | Class totals, with how each problem was finished, and their CSV (trial step 6) | counts for the whole class, by day | say which student; follow one student |
-| The card code under "Show your teacher" | one student's card for one visit, read in the teacher's browser | anything over time, unless the teacher keeps notes |
+| The card code under "Card for your teacher" | one student's card for one visit, read in the teacher's browser | anything over time, unless the teacher keeps notes |
 | The save code | nothing: it is the student's own | show the teacher anything |
 | Paper slips with "a number in place of a name" ([`docs/tryout-guide.md`](../tryout-guide.md), lines 135 and 136) | the teacher's own notes by slip number | anything without the teacher copying it by hand |
 
@@ -184,7 +182,7 @@ is in a class and has typed a number.
 | `outcome`, `path` | finished or not, and how (clean, alone, help, shown, answer): the words class totals already use | finished, alone | the share of slips fixed alone |
 | `answerOnly` | yes or no: the page asked for "one step first" on this problem | no | "guessing bare answers" |
 
-The first eight fields are the plan's own list (Step F). The last three rows are added here, because Step G's views
+The first eight fields are the ones the plan lists (Step F). The last three rows are added here, because Step G's views
 cannot be built without them. The server adds the day, in the school's time zone. It never adds the time of day.
 Rows are kept in the order they arrive.
 
@@ -245,7 +243,7 @@ one must be reworded.
 | `server/classes.js` | 10 (header), 20 (`RETENTION_DAYS`), 143 to 148 (the deletion) |
 | `server/index.js` | 82 (comment), 327 and 419 (`retentionDays` in two replies), 475 (the start line: "deleted after 30 days") |
 | `test/server.js` | 379, 387, 395, 461, 464 |
-| `test/e2e.js` | 14680 (checks that the teacher page says "30 days") |
+| `test/e2e.js` | 14680 (checks that the Teacher app says "30 days") |
 | `src/teacher.html`, and the built `dist/teacher.html` | 35 |
 | `src/teacher.js` | 1000, 1228 |
 | `README.md` | 293, 723, 802 |

@@ -40,8 +40,8 @@ A problem a student typed in themselves is counted as `custom`. Its text is neve
 - No IP addresses in the data file or the logs. IP addresses stay in memory only for the rate limits, and are dropped when the window ends.
 - The browser stores nothing new. The class code lives only in the page address (`?class=K7M2QX`). While the page is open, the address bar and the browser's Back history also hold which part of the skill tree is shown (`#map`, `#branch-…` or a skill's id in `#skill-…`), never anything about the student's work, and the app itself stores nothing.
 - "Explore with pictures" (V2) adds nothing to this list. Its record (taps, guesses, quick checks, the why question) lives only in the open page and shows only in the in-page teacher view; it is never stored or sent. A problem finished with the pictures is counted as finished, with the same fields as any finished problem. The optional "say it in your own words" box goes to the AI coach like the existing explain-a-step box, and its answer isn't kept.
-- "Like terms practice" and the "did it click" record (V4) add nothing either. The practice problems are made in the open page from a seed picked for that visit; which level and stage the student reached, the kinds of help each problem had, the why question and the quick checks live only in the open page's teacher view (the record keeps a practice problem's id or the words "custom" / "path" and a number made from a typed problem, never the problem text or any line of work), and nothing is stored or sent. Watch problems are never counted; Finish and On your own problems are counted as "custom" with the same fields as any other problem. There is no later-day check in the app (it would need the app to remember students between visits): the teacher rechecks on paper another day from the hand-off card's "Recheck on paper another day" list, which lives in the open page only (memory only, nothing stored or sent).
-- The display choices (the accent color, light or dark, the text size, sound on or off, and the tutor view's "Sounds off for everyone on this device") live only in the open page's memory for the visit: never stored or sent, never on the hand-off card or in the class totals, and gone when the page closes.
+- "Like terms practice" and the "did it click" record (V4) add nothing either. The practice problems are made in the open page from a seed picked for that visit; which level and stage the student reached, the kinds of help each problem had, the why question and the quick checks live only in the open page's teacher view (the record keeps a practice problem's id or the words "custom" / "path" and a number made from a typed problem, never the problem text or any line of work), and nothing is stored or sent. Watch problems are never counted; Finish and On your own problems are counted as "custom" with the same fields as any other problem. There is no later-day check in the app (it would need the app to remember students between visits): the teacher rechecks on paper another day from the "Recheck on paper another day" list on the card for the teacher, which lives in the open page only (memory only, nothing stored or sent).
+- The display choices (the accent color, light or dark, the text size, sound on or off, and the teacher notes' "Sounds off for everyone on this device") live only in the open page's memory for the visit: never stored or sent, never on the card for the teacher or in the class totals, and gone when the page closes.
 - The picture cards for mistakes (V3) add nothing either: which picture showed, whether the flip or a hint was pressed and whether the line was fixed live only in the open page's teacher view (never stored or sent), the class totals get no new field, and the only request a card leads to is the hint the student asks the AI coach for, which carries the card's caption and no new student text.
 
 The server refuses any message with a field other than the six allowed ones (`code`, `problem`, `outcome`, `was`, `mistakes`, and since trial step 6 `path` on a finished problem). It also checks every problem id and mistake id against fixed lists. So even a bug in the page can't send student work into the file.
@@ -73,8 +73,8 @@ The two counts (part 2) are totals only: not which problems, not when, not wheth
 
 **What it never holds:** no name, no student number, no school or class, no problem text, no work, no answers, no explanations, no hints, no times of day, nothing about the device. The same progress makes the same code for any student, so a code can't identify who it belongs to. Someone who sees a code learns only which skills are done, which missions were launched and those numbers.
 
-**If a code is lost,** the quick check-up (about 5 minutes) and a region check or two rebuild most of the tree; the tutor
-view's full check-up (17 questions, about 10 minutes) is still there.
+**If a code is lost,** the quick check-up (about 5 minutes) and a region check or two rebuild most of the tree; the full
+check-up in the teacher notes (17 questions, about 10 minutes) is still there.
 
 ## The quick check-up (step N, November 2026)
 
@@ -83,7 +83,7 @@ The skill tree's check-up is now short by default: at most 6 typed questions and
 ("I can do this", "Not sure", "New to me"); "I can do this" opens one question, answered on paper with only the final
 answer typed and checked by the math engine in the page. A region check (a quiet offer in a region's header, or "Check
 this region" in a skill's panel) runs the same cards along one region, at most 4 questions. The 17-question check-up is
-kept behind "Full check-up" in the tutor view.
+kept behind "Full check-up" in the teacher notes.
 
 **What it keeps, and where:** only in the open page's memory, for the visit: skill ids, true or false for each answer,
 the self-rating tapped on each card, the item keys asked (so a question answered is never asked again), and the "Start
@@ -92,13 +92,13 @@ Nothing is stored in the browser and nothing is sent. The save code is unchanged
 the self-ratings or the answers (after a code is loaded, the Start here list is empty). The class totals are unchanged:
 the check-up sends nothing, and practice afterwards sends the same fields as before.
 
-**What it shows the teacher:** the hand-off card ("Show your teacher", also on the check-up's done screen before any
+**What it shows the teacher:** the card for the teacher ("Card for your teacher", also on the check-up's done screen before any
 problem is finished) gets a check-up row (since the short card of Part 1: under "Details", with the first Start here
 skill among the card's five items when no other skill is flagged), kept neutral because the student is the one showing it: the skills checked
 and answered right, the skills credited from a right answer, and where to start, each with its reason and one suggested
 teacher move, ending with one line the teacher can copy onto a group sheet. No score and no count of misses is shown
 anywhere. Which skills the student rated "I can do this" and then started at, and which they rated "New to me", show only
-in the tutor view on the student's own device, never on the card. Every skill the check-up marks done is listed under
+in the teacher notes on the student's own device, never on the card. Every skill the check-up marks done is listed under
 "Recheck on paper another day" (checked once). The card is in the open page only; it is never stored or sent.
 
 ## Who can see the class totals
@@ -128,8 +128,8 @@ the round ends, and then dropped: it is never in the record and never shown to t
 the student solves afterwards sends the same fields as any other problem. The AI coach is not used: the hint is
 the built-in question for that mistake. The save code is unchanged apart from the XP total it already carries.
 
-**What it shows the teacher:** one clause under "Details" on the hand-off card ("Find the mistake: spotted n of m; fixed
-k") and, in the tutor view on the student's own device, one row per round (the skill, the mistake by its label, spotted
+**What it shows the teacher:** one clause under "Details" on the card for the teacher ("Find the mistake: spotted n of m; fixed
+k") and, in the teacher notes on the student's own device, one row per round (the skill, the mistake by its label, spotted
 or marked for them, fixed or shown, how many words). In the open page only; never stored or sent.
 
 ## "Read aloud" (six improvements, Part 1, November 2026)
@@ -169,13 +169,13 @@ page (46 words, English and Spanish): the same for every student, written ahead 
 or kept anywhere, and nothing is stored in the browser.
 
 **What is sent:** nothing. Opening a card makes no request, adds nothing to the class totals and does not use the AI
-coach (the coach's own hints get dotted words too, but the page finds them itself in the text it already has).
+coach (the AI coach's hints get dotted words too, but the page finds them itself in the text it already has).
 
 **What it shows the teacher:** nothing.
 
-## The short hand-off card (six improvements, Part 1, November 2026)
+## The short card for the teacher (six improvements, Part 1, November 2026)
 
-The card a student opens with "Show your teacher" is shorter. Closed, it shows at most five items: problems finished
+The card a student opens with "Card for your teacher" is shorter. Closed, it shows at most five items: problems finished
 alone and with help; the exit question's result (filled by "Today's session" since Part 2, below); the one skill that most
 needs the teacher, with why and one move to try; mistakes that came up twice or more; and the first skills to recheck
 on paper another day. Everything the card showed before (one row per skill, the check-up row, the line to copy onto a
@@ -190,7 +190,7 @@ record each time the card is opened (skill ids, mistake ids, counts, yes or no),
 
 **What it shows the teacher:** skill names, mistake labels, counts and one suggested move from a fixed table. No name,
 no problem text, no work, no typed words, no score and no times. A new feature may add one clause under "Details"
-("Find the mistake: spotted 2 of 3; fixed 1."); its full rows show only in the tutor view on the student's own device.
+("Find the mistake: spotted 2 of 3; fixed 1."); its full rows show only in the teacher notes on the student's own device.
 
 **"Started, not finished: n" (step Q15, December 2026).** When the student checked a problem and has not finished it, the
 card says so first, with the mistake that came up in most of these problems ("Started, not finished: 1. Came up: Sign
@@ -219,8 +219,8 @@ class server and sees no request), and the AI coach is not used.
 **What is stored:** nothing. The save code already carried how fresh each done skill is, by week; after a review it
 carries the new week for the skills answered right. It holds nothing new: no answers, no questions, no review results.
 
-**What it shows the teacher:** one clause under "Details" on the hand-off card ("Quick review: still got it: …. Needs a
-refresh: …." or "Quick review: review declined."), and in the tutor view a row per skill reviewed. Skill names and yes /
+**What it shows the teacher:** one clause under "Details" on the card for the teacher ("Quick review: still got it: …. Needs a
+refresh: …." or "Quick review: review declined."), and in the teacher notes a row per skill reviewed. Skill names and yes /
 no only, on the student's own screen, for this visit.
 
 ## "Today's session" (six improvements, Part 2, November 2026)
@@ -232,14 +232,14 @@ practice problems, and one last problem "on your own" with the question "How sur
 each one whether it was finished alone or with help (and whether line 1 was done by the app), its review's results
 (skill ids and yes / no), the last problem's result as first checked (yes / no) and whether it was fixed afterwards,
 which of the three "how sure" buttons was pressed (one of three words), and whether the session was stopped. The same
-is kept for a session that was closed earlier in the visit, for the tutor view. No problem text, no work, no words the
+is kept for a session that was closed earlier in the visit, for the teacher notes. No problem text, no work, no words the
 student wrote. The one exception is short-lived: the lines typed on the last problem are kept while the session is
 stopped ("Stop for now", or another problem opened), so "Keep going" can put them back, and then dropped (also when
 the last problem is left out at "Keep going"; a browser check reads the page's memory to see it).
 
 **What is sent:** nothing new. A session problem sends the same class message it would send outside a
 session (a browser check solves the same problems both ways on the class server and compares the messages one by
-one). The session's own steps (the review, the example, the "how sure" pick, the closing screen, the teacher's card)
+one). The session's own steps (the review, the example, the "how sure" pick, the closing screen, the card for the teacher)
 send nothing. On the practice problems the AI coach works as it does outside a session. While the last problem waits
 for its first check, the AI coach is not called at all, and the photo reader, which uses it, is off.
 
@@ -258,16 +258,16 @@ or copy it and what to press next time, and a **Copy code** button. It stores an
 to the clipboard only when **Copy code** is pressed. The save-code box itself stays on the "Skill tree" tab, under
 "Missions and tools" (once "My rocket and tools").
 
-**What it shows the teacher:** on the hand-off card, the last problem's result as first checked ("Exit question on …:
+**What it shows the teacher:** on the card for the teacher, the last problem's result as first checked ("Exit question on …:
 solved on the first check." or "not yet on the first check.") and the session's skill under "Recheck on paper another
 day"; one clause under "Details" (the skill, "first seen in the app today", the review, practice alone and with help,
 how sure the student felt). "First seen in the app today" only means that the page has no try on record this visit, so
 it is left out whenever a save code was loaded (a code carries finished skills, never tries, and the page cannot know
-about earlier days). In the tutor view, the full rows and one private line when the student felt very sure and
-the last problem was not right. That line is only in the tutor view: it is never on the card the student shows and the
+about earlier days). In the teacher notes, the full rows and one private line when the student felt very sure and
+the last problem was not right. That line is only in the teacher notes: it is never on the card the student shows and the
 student never sees it. The two facts behind it are on the card, though: the result is item 2 and "felt very sure" is
 in the clause under "Details", so a teacher reading the card can put them together. Only the sentence that does so is
-kept to the tutor view (the "how sure" words can move to the tutor view too, if the owner prefers). Skill names,
+kept to the teacher notes (the "how sure" words can move to the teacher notes too, if the owner prefers). Skill names,
 counts and yes / no only, on the student's own screen, for this visit.
 
 ## "Regents practice" (six improvements, Part 3, November 2026)
@@ -283,7 +283,7 @@ four choices were tried (so a tried one stays off), and the catalog ids of the m
 yes / no); the lines typed for a question the student left ("Stop for now", "Next question", or another problem
 opened), so they are there when she comes back to it this visit; how many sets were started, the number the visit's
 sets are drawn from, and whether "Mix in every topic" and the formula sheet are on. The same record is kept for
-earlier sets of the visit, for the tutor view. No question text and no choice text is in any record: the questions
+earlier sets of the visit, for the teacher notes. No question text and no choice text is in any record: the questions
 are data inside the page. Closing or reloading the page clears all of it.
 
 **What is sent:** only what any problem sends, and only when the student has joined a class: the usual class
@@ -303,9 +303,9 @@ to the AI coach only as part of a hint request the student makes (as the laws se
 **What is stored:** nothing. The save code is unchanged: it carries done skills, and a right first pick or a solved
 question counts toward a skill the same way a practice problem does.
 
-**What it shows the teacher:** nothing new on the short hand-off card; one clause under "Details" (questions tried by
+**What it shows the teacher:** nothing new on the short card for the teacher; one clause under "Details" (questions tried by
 part, credits, the set's share next to about 35% labeled "rough guide from one short set", the skills behind the missed
-credits); in the tutor view a row per question. Skill names, catalog labels and counts only, on the student's own
+credits); in the teacher notes a row per question. Skill names, catalog labels and counts only, on the student's own
 screen, for this visit. No scale score is ever worked out or shown: the page has no conversion chart in it, only the
 six published numbers of raw credits that converted to 65 (the pass line). The percent on the card counts only the
 questions the student tried, and is labeled a rough guide.
@@ -399,7 +399,7 @@ the lines on screen, the order of the number cards, a session's change of pace (
 checks in a row, the lines of a problem left in the middle), the one finished step a celebration names, and whether
 each new fold ("Or pick a problem myself", "More", "Math keys", "Earlier help", "For teachers", "Missions and tools" (once "My rocket and tools"),
 "What the marks mean", "More for this problem") is open. Nothing new is stored in the browser (the teacher-view
-toggle is still the only thing kept), nothing new is sent, and the class totals have no new field. Moving the teacher
+toggle was still kept then; since K10 nothing is), nothing new is sent, and the class totals have no new field. Moving the teacher
 switches into a closed "For teachers" box folds them away; it does not lock the teacher view.
 
 **The teacher's link (December 2026, the owner's decision on the feel review's first open question).** The teacher view
@@ -416,7 +416,7 @@ page's code), and the page has no way to tell who opened it.
 A worked example as help (the owner's decision on the feel review's item 3): a worked example that "See an example" or
 "What's next?" level 4 shows on the problem now counts as help, as the hint ladder's example already did. The page
 records it as one more help kind (`example`, `next-4`) in the same visit-only progress record (ids, keys and counts, in
-memory); the teacher card and tutor view count that solve as "with help". Nothing new is stored or sent, and the class
+memory); the card for the teacher and the teacher notes count that solve as "with help". Nothing new is stored or sent, and the class
 totals have no new field.
 
 ## Classroom-ready version 1, the teacher's side (prototype, December 2026)
@@ -434,7 +434,7 @@ no new field is sent; what changes is listed here.
   page's memory and is gone when the tab closes. A link with `set`, `skill` or `p` never turns the teacher view on, so
   a teacher's own address with `teacher=1` passed on by mistake shows no answers. The page asks the browser to send no
   referrer (`<meta name="referrer" content="no-referrer">`). `class=` is read only from the address, as before.
-- **The per-problem card (K17).** "Show your teacher" shows one line per problem the student checked this visit: its
+- **The per-problem card (K17).** "Card for your teacher" shows one line per problem the student checked this visit: its
   number, its words (a bank problem's words, a story's title, a meaning question without its key, the teacher's own
   link problem; a problem the student typed is "their own problem", never its text), and a status from the checker
   and the help record. Never a student's line, explanation, naming pick or meaning words. Print prints that one card;
@@ -452,9 +452,9 @@ no new field is sent; what changes is listed here.
   in the student page's today). The answer list prints from an address with no key. `dist/teacher.html` no longer
   carries `src/problems.js`: only names, levels and the checker's own answers.
 - **The dashboard (K25, K26).** It refreshes itself every 45 seconds while its tab is visible ("Pause updates" stops
-  it). The page sends "not finished" at a problem's first counted Check (the same five fields, sent earlier, not
+  it). The page sends "not finished" at a problem's first counted Check (the same fields, sent earlier, not
   differently); a message the server did not take is sent again later. The server now keeps, per class code and per
-  day, how many problems of each id each mistake type came up in (`slips`, made from the same five fields; `CLASS_SLIPS=off`
+  day, how many problems of each id each mistake type came up in (`slips`, made from the same fields; `CLASS_SLIPS=off`
   turns it off; deleted with the day after 30 days and by "Delete all class data"). A problem's top slip is shown only
   after 3 tries in the period (`CLASS_SLIP_MIN`), so a cell never names one student's slip; the class-wide mistakes table
   is unchanged. Days are the school's days (`CLASS_TZ`), still the date only, never a time. "Yesterday" is the last day
@@ -466,9 +466,9 @@ no new field is sent; what changes is listed here.
 
 The engine's fixes for the Simplify review (the story line the grey text asks for, more common slips named, side lines,
 comma chains, swapped sides and the "look again" mark, and the side paths judging like the engine: the warm-up, the
-unlock check, the check-ups and the Quick review) store and send nothing new. Mistake ids stay catalog ids (the one new
+questions that unlock a skill, the check-ups and the Quick review) store and send nothing new. Mistake ids stay catalog ids (the one new
 mistake, `divided-other-order`, is a catalog id), which `server/classes.js` checks before it counts a message, and the
-class totals have no new field. The warm-up's note on an unfinished answer and the unlock check's record live in the
+class totals have no new field. The warm-up's note on an unfinished answer and the record of the questions that unlock a skill live in the
 page's memory for the visit, as before.
 
 ## Reading messy work (build step 1, December 2026)
@@ -482,7 +482,7 @@ counts as nothing. `test/messy.js` and `docs/messy-work.md` use only the bank's 
 ## "Answer only" and answers tried without work (build step 2, December 2026)
 
 When a bank problem is finished with only the answer line, the page's visit-only progress record keeps that problem's key
-(a practice id) on the skill, so the teacher card can say "1 with the answer only". When different answers are tried on
+(a practice id) on the skill, so the card for the teacher can say "1 with the answer only". When different answers are tried on
 one problem with no work, the page keeps the engine's reading of each answer for that problem while the tab is open, so it
 can show one kind line asking for a step, and it counts, per skill, how many problems reached that line, for the card's
 flag. All of it is in the page's memory and gone when the tab closes. Nothing new is stored in the browser or put in the
@@ -590,10 +590,10 @@ and never sent. A problem with a web or mail address in it is left out, so a lin
 student. A typed problem counts in class totals as "custom", exactly as a problem a student types: the same
 fields, no problem text. The page writes nothing new to the address or the browser's storage.
 
-"Make a link to a standard, a worksheet or a unit" on the teacher page builds the link in the teacher's browser. What the teacher types (the
+"Make a link to a standard, a worksheet or a unit" in the Teacher app builds the link in the teacher's browser. What the teacher types (the
 worksheet, the ids, the class code) stays in that page's memory: it is read by the engine there, never sent to the class
 server or anywhere else, and gone when the page closes. The link is copied with the browser's clipboard, or selected for
-the teacher to copy; nothing is stored. To read the worksheet, the teacher page loads math.js from the same CDN
+the teacher to copy; nothing is stored. To read the worksheet, the Teacher app loads math.js from the same CDN
 (jsDelivr) the student page loads it from; that request carries no class code and no typed words. It loads it only when
 the teacher picks "My own worksheet", so the dashboard (whose address holds the class's key) runs no code from the CDN
 otherwise, and its totals never wait for that download; the script carries the file's SRI hash (`integrity`, worked out
@@ -605,11 +605,11 @@ writes the class code into its address, it changes only the `class=` piece; the 
 A printed sheet holds bank problems and, from the teacher view only, their answers: no name, no student work, no
 result. The page builds it in its own memory and hands it to the browser's print dialog; nothing is stored or sent. To
 print fresh problems the page remembers which problems were opened in this visit (memory only, gone when the page
-closes). Which skills a recheck sheet covers comes from the hand-off card the student is already showing.
+closes). Which skills a recheck sheet covers comes from the card for the teacher the student is already showing.
 
 ## Exit ticket and "Find the mistake" worksheet (ideas step 3, December 2026)
 
-Two more sheets of the same kind. The exit ticket holds fresh bank problems on the skills of the hand-off card (the
+Two more sheets of the same kind. The exit ticket holds fresh bank problems on the skills of the card for the teacher (the
 skills worked on in this visit, ids the page already keeps in memory), twice on one page; the worksheet holds planted
 sample work from the bank ("a student's work" is the bank's made-up sample, never the student's own lines) with three
 choices from the built-in catalog. Neither holds a name, the student's work or a result. Each copy of the exit ticket has
@@ -624,7 +624,7 @@ another set (ids and a count, memory only, gone when the page closes). Since ste
 each kind for the visit (its problem ids, its skill ids and which of its problems had been seen by then), so the answer
 key and a second copy are for that same sheet; that too is memory only. The answer keys print only from the teacher view;
 a key names the skills the sheet covers. Everything is built in the page's memory and handed to the browser's print
-dialog; nothing is stored or sent, and no AI is called. The teacher page's link maker only says in words how to reach
+dialog; nothing is stored or sent, and no AI is called. The Teacher app's link maker only says in words how to reach
 these sheets; it adds nothing to a link.
 
 ## "What to reteach tomorrow" (ideas step 4, December 2026)
@@ -632,7 +632,7 @@ these sheets; it adds nothing to a link.
 The teacher dashboard's new box shows only counts the dashboard already showed: the 7-day number of problems in which
 each mistake type came up, the same numbers as the "Mistakes that came up most" table. It picks the three biggest in the
 teacher's browser and puts beside each the built-in catalog's name and guiding question and three warm-up problems from
-the app's own list, with their answers worked out when the page was built. The server is unchanged: no new field in the
+the problems in the app, with their answers worked out when the page was built. The server is unchanged: no new field in the
 totals, no new route, nothing new kept in the data file. "Print for the board" builds the sheet in the page's memory and
 hands it to the browser's print dialog; the sheet holds the mistake names, the questions, the warm-ups and their answers,
 and no class code, name, date or count. Most browsers add a header and footer to a printout by default: the date, the
@@ -682,12 +682,12 @@ address and keeps it in memory for the visit; it changes which skills "Next on y
 session" pick, which region the skill tree tab opens on, and adds the words "Your class is on …" to other regions.
 Which skills it picks is worked out in the page from the visit's own progress record, as before; nothing is stored in the
 browser, nothing new is written to the address (the teacher view's "Copy a link" keeps the unit, as it keeps the class
-code), and nothing is sent: the class totals have no new field, and no AI is called. The teacher page's "Unit" picker
+code), and nothing is sent: the class totals have no new field, and no AI is called. The Teacher app's "Unit" picker
 only adds `unit=` to the link it builds in the teacher's browser; nothing is sent to the class server for it.
 
 ## Card codes: reading a student's card from a distance (ideas step 6, December 2026)
 
-The closed hand-off card behind "Show your teacher" now ends with one line, "Card code: 5D5S-02GG-80ZB-D". The code is
+The closed card behind "Card for your teacher" now ends with one line, "Card code: 5D5S-02GG-80ZB-D". The code is
 worked out in the page's memory from the card already on the screen and holds only what that card shows, as ids and
 counts: problems finished alone, with help and with the answer only; the exit question's skill and whether it was solved
 on the first check; the one skill that most needs the teacher (its id, its flags as codes, the suggested move as a code,
@@ -699,7 +699,7 @@ three skills to recheck on paper (ids, and whether the check-up credited each on
 mistakes or skills sit under Details. It never holds a name, problem text, work, an answer, a date, a class code or the
 rows under Details (`src/cardcode.js`; `test/cardcode.js` checks this with names, problem text, work, dates and class
 codes added to 3,000 cards). The student shows the code or reads it out; nothing is stored in the browser or sent, and
-the class totals have no new field. The teacher types it into "Read a card code" on the teacher page (`/teacher`, any
+the class totals have no new field. The teacher types it into "Read a card code" in the Teacher app (`/teacher`, any
 screen but the one that shows a new class code) or in the student page's teacher view; it is read there, in the
 teacher's browser, and drawn as the same card. Nothing typed into the box is stored or sent (no request is made), and the
 card goes when the page closes. A card code typed into the student's own save box by mistake is read the same way, in the
@@ -729,7 +729,7 @@ them. The page only picks the lines of the session's skill in the page's languag
 could give away a problem of the session (the leak guard, worked out in the page's memory). The student types nothing
 there and nothing about her is used to choose them. "Read aloud" reads them with the device's own voice, as it reads the
 example, and the math words in them open the same glossary card as elsewhere. Nothing is stored in the browser (no
-storage, no cookie), nothing is sent, the class totals and the teacher's card have no new field, and no AI is called.
+storage, no cookie), nothing is sent, the class totals and the card for the teacher have no new field, and no AI is called.
 
 ## The hand-over docs (ideas step 9, December 2026)
 
@@ -757,7 +757,7 @@ teacher's link through main's `src/links.js` (the same keys, plus `standard=`, w
 it reads stays in the page's memory, and `src/link.js` is gone. The card code (ideas step 6) is now format 2 (format 3 for a card with a problem left unfinished, step Q15, above): besides
 format 1's ids and counts it carries one more flag bit (slips the checker could not name came up again and again) and
 one bit for a focus skill that was cleared by the end of the visit; still no name, problem text, work, answer, date or
-class code, and a format-1 code still reads. The teacher page carries both link makers (version 1's, with "Show
+class code, and a format-1 code still reads. The Teacher app carries both link makers (version 1's, with "Show
 answers" only on the private dashboard link, and main's, whose worksheet is read in the browser and never sent), the
 reteach box, the card code reader and version 1's warm-up link; it still carries no copy of `src/problems.js`, only the
 names, levels and engine answers of `scripts/teacher-data.js`, and main's warm-up answers on the reteach sheet's key.
@@ -779,7 +779,7 @@ checks read the page's memory to confirm it). The pick and the step proof are wo
 `src/asking.js` and the engine. For the teacher, the page keeps, for the visit only, one row per problem or check-up
 question: where it was (word problem or check-up), the skill id, the kind of goal, whether words were typed or skipped,
 how the pick went and, in the check-up, whether a step was shown; never the words, the choices picked or the lines
-typed. The hand-off card shows one clause ("Read the question: n of m right first time") and the tutor view the rows,
+typed. The card for the teacher shows one clause ("Read the question: n of m right first time") and the teacher notes the rows,
 in English. Nothing new is stored or sent, and the class totals have no new field. Since December 20,
 2026 the quick check-up has none of these steps (word problems keep them), so a check-up question records no words,
 pick or step.
@@ -794,9 +794,8 @@ before (its answers are checked in the browser by the engine; ids and true / fal
 marks skills done for the visit as before. A save code typed on the first card goes through the same code as the tree's
 save box (`saveLoadBox`, `loadCode`): read in the browser, never stored or sent, and the typed text is dropped when the
 box closes. Which problems the picker lists is worked out in the browser from the tree's record for the visit; nothing
-about it is kept. A teacher's link is read from the address as before. Nothing new is stored or sent (in the browser,
-at most the teacher-view toggle described above; sessionStorage holds nothing), and the class totals have no new
-field. The browser checks
+about it is kept. A teacher's link is read from the address as before. Nothing is stored in the browser, nothing new is
+sent, and the class totals have no new field. The browser checks
 (`E2E_ONLY=open-checkup`, `E2E_ONLY=open-only`) confirm that nothing is stored or sent.
 
 ## The Teacher app: class code sign-in (December 2026)
@@ -837,8 +836,8 @@ page's memory and is never shown. Nothing the student types is involved, and not
 **What is sent:** nothing. Pressing a line is not a problem attempt and not help: the class totals hear nothing, the
 progress record and the save code are unchanged, and the AI coach is not used.
 
-**What it shows the teacher:** one clause under "Details" on the hand-off card ("Got lost in a worked example at:
-Distribute (2); “That helps” 1, “I’m still lost” 1.") and, in the tutor view on the student's own device, one row per
+**What it shows the teacher:** one clause under "Details" on the card for the teacher ("Got lost in a worked example at:
+Distribute (2); “That helps” 1, “I’m still lost” 1.") and, in the teacher notes on the student's own device, one row per
 move (lines pressed, the two answers, where). Move names and counts only; in the open page only, never stored or sent.
 
 ## The solved band, a finished skill's block and the closing screen (step R5, December 2026)
@@ -871,7 +870,7 @@ marks mean" is open is the page's own state and is gone with the visit. Nothing 
 **What is sent:** nothing new. The tab still sends nothing by itself; the save code is shown and copied only when
 the student asks, as before.
 
-**What it shows the teacher:** nothing new. The tutor view and the map review are as they were, in English.
+**What it shows the teacher:** nothing new. The teacher notes and the map review are as they were, in English.
 
 ## The Teacher app's new layout (step R9, December 2026)
 
@@ -912,7 +911,7 @@ The checker names one more kind of slip (the plain numbers of one side put toget
 "Look at: …" where it said "The slip: …", some pictures and hints changed, and the AI coach's hints get one more check.
 
 **What stays in memory, for the visit only:** nothing new. The new name is one more id in the list of mistake types the
-page already keeps for the visit (the teacher view, the teacher's card). The check of an AI hint runs in the page: the
+page already keeps for the visit (the teacher view, the card for the teacher). The check of an AI hint runs in the page: the
 hint's text is given to the math checker next to the student's own lines, and nothing of it is kept beyond the guard
 log the teacher view already had.
 
@@ -1029,7 +1028,7 @@ A save code that is loaded empties it. No answer and no words the student typed 
 **What is sent or stored:** nothing. The save code, the class totals and the card's code are as before.
 
 **What it shows:** the student sees at most two of them by name on the check-up's last screen ("Also worth practicing:
-…") and a mark, "Worth practicing", on the skill tree. The teacher's card, on the student's own screen, lists them in the
+…") and a mark, "Worth practicing", on the skill tree. The card for the teacher, on the student's own screen, lists them in the
 check-up's row ("Asked and missed: …") and in the line to copy onto a group sheet. There is still no score and no count.
 
 ## The way on after a solved problem (step Q2, December 2026)
@@ -1042,9 +1041,9 @@ by itself because explaining a step was the last thing a skill needed. Both are 
 writes in it is kept as before: on the page, until the next problem or the tab closes.
 
 **What is sent:** nothing new. Opening or closing the box sends nothing and counts as nothing: not as help, not as a try, and
-it gives or takes no XP. The class totals have the same five fields.
+it gives or takes no XP. The class totals have the same six fields.
 
-**What it shows the teacher:** nothing new. The teacher's card and the tutor view say the same whether the box was opened or not.
+**What it shows the teacher:** nothing new. The card for the teacher and the teacher notes say the same whether the box was opened or not.
 
 ## The picker folded to one line, and Regents practice's row and sheet (step Q12, December 2026)
 
@@ -1054,7 +1053,7 @@ question" and the formula sheet stand under the work.
 **What stays in memory, for the visit only:** whether the two folds are open, which way or round folded them last, and
 whether the formula sheet is open in this set. None of it holds an answer or what the student typed.
 
-**What is sent or stored:** nothing. The class totals, the save code and the teacher's card are as before.
+**What is sent or stored:** nothing. The class totals, the save code and the card for the teacher are as before.
 
 ## "Find the mistake" from a link, and a short list (step Q13, December 2026)
 
@@ -1063,8 +1062,8 @@ ones.
 
 **What stays in memory, for the visit only:** which skills were practiced this visit and in what order (the skill tree
 already kept that), whether "More skills" is open, and what is typed in the search box over the list. The words a student
-writes about a line are kept as before, on that round only; now the student may skip them, and the round's row in the tutor
-view then says "skipped" under "Own words".
+writes about a line are kept as before, on that round only; now the student may skip them, and the
+round's row in the teacher notes then says "skipped" under "Own words".
 
 **What is sent or stored:** nothing new. The link holds skill ids only, never anything about a student, and nothing about
 who opened it is kept. A round still sends nothing to the class totals. A photo of a whole page under "My own problem" goes
@@ -1088,8 +1087,8 @@ it.
 that are done, the XP, the streak. So a student who comes back with a code starts these questions fresh, and a miss from
 another day is known to nobody. The class totals get the same counts per problem as before.
 
-**What a teacher sees:** the card a student shows still says "Finished alone: 3 (1 with the answer only)", and the tutor view
-says how the skill counts. Both are gone when the page closes.
+**What a teacher sees:** the card a student shows still says "Finished alone: 3 (1 with the answer only)", and the teacher
+notes say how the skill counts. Both are gone when the page closes.
 
 ## Help that comes earlier (step D3, December 2026)
 
@@ -1103,7 +1102,7 @@ kinds it was named as. A reload clears both.
 **What is sent or stored:** nothing new. The warm-up's questions come from the page's own files, its answers are checked
 on the page, and the class totals hear nothing about it, as before.
 
-**What it shows the teacher:** the tutor view's row for the slip says that a warm-up opened, as it did at the third try.
+**What it shows the teacher:** the slip's row in the teacher notes says that a warm-up opened, as it did at the third try.
 
 ## "Done today" and a later day (step C2, December 2026)
 
@@ -1129,7 +1128,7 @@ carries it, on paper or as a photo.
 | **Fake counts.** Someone who has the code can make the totals wrong. | Codes come from 887 million possibilities, which makes guessing slow. Each network address may send 300 messages per 5 minutes and make 5 classes per hour. Counts can be added, but not read. | A student who knows the code can still add made-up counts. The dashboard says to treat totals as a guide, not a grade. |
 | **Too many classes fill the server.** | At most 500 classes (`CLASS_MAX`), and at most 5 new classes per hour from one address. | – |
 | **The data file is stolen.** | It holds only codes, key hashes, dates and counts. | Real use needs HTTPS and an encrypted disk (see the checklist). |
-| **Another site tricks a teacher into pressing Delete.** | Other sites can't put the teacher page inside a frame. | – |
+| **Another site tricks a teacher into pressing Delete.** | Other sites can't put the Teacher app inside a frame. | – |
 | **A whole school shares one internet address.** | The class message limit (300 per 5 minutes) fits a full class. | The AI coach limit counts each class apart (30 requests per 5 minutes per class at an address, and five times that for the whole address), so one class can't use up another's; it may still be low for a whole class. Raise `COACH_RATE_LIMIT` ([`docs/hosting.md`](../hosting.md)), and set `COACH_TRUST_PROXY=1` behind a proxy you run. |
 
 ## The laws, in plain words

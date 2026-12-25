@@ -9,7 +9,7 @@
     - heading "Start here" [level=4]
     - list:
       - listitem:
-        - button "Ground work (grades 6–8). 0 of 21 done. Start here today. Today’s quest. Open this region. Everything starts here.": Ground work (grades 6–8) 0 of 21 done Start here today
+        - button "Ground work. 0 of 21 done. Start here today. Today’s quest. Open this region. Everything starts here.": Ground work 0 of 21 done Start here today
     - paragraph: Everything starts here.
   - region "First level":
     - heading "First level" [level=4]

@@ -870,12 +870,12 @@ const PNG = Buffer.from('89504e470d0a1a0a', 'hex').toString('base64');
       server.classes.flush();
       ok('K26: with slips off, no per-problem slips are kept or given', T.slips === false && !T.periods.today.top && !JSON.stringify(JSON.parse(fs.readFileSync(server.classes ? tempDirs.map((d) => path.join(d, 'classes.json')).filter((f) => fs.existsSync(f)).pop() : '', 'utf8'))).includes('slips'), T.periods.today);
     });
-    // the same five fields: set, homework, at and time are refused
+    // the same six fields: set, homework, at and time are refused
     await withServer({ client: mockClient() }, async (base) => {
       const made = (await call(base, 'POST', '/api/class')).body;
       for (const f of ['set', 'homework', 'at', 'time', 'position']) {
         const r = await call(base, 'POST', '/api/class/event', { code: made.code, problem: 'lin-1', outcome: 'finished', [f]: 1 });
-        ok('K25/K26: a sixth field (' + f + ') is refused', r.status === 400 && r.body.error === 'unknown_field', r);
+        ok('K25/K26: any other field (' + f + ') is refused', r.status === 400 && r.body.error === 'unknown_field', r);
       }
     });
     // K25: the dashboard's own budget; one class's students never use up another's; a flood guard per address

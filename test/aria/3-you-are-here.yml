@@ -17,6 +17,6 @@
   - paragraph: "Today’s skill: Add and subtract integers. First an example, then some practice, then one more on your own."
   - button "Start today’s session"
 - group "Quick check-up":
-  - button "Find where I start"
-  - paragraph: A few quick cards.
+  - button "Take the quick check-up"
+  - paragraph: A few cards to find your starting skill.
 - 'button "Next on your path: Multiply and divide integers"'

@@ -13,7 +13,7 @@ to keep, you write down on paper while the page is open, or the student writes d
 - **Open the page once yourself.** It has two tabs at the top: **Practice** (one problem at a time, one step per line)
   and **Skill tree** (every Algebra I skill on a map, with the student's progress).
 - **Spanish.** The **Español / English** button at the top switches the student's words. Everything meant for you
-  (the card for the teacher, the tutor view) stays in English.
+  (the card for the teacher, the teacher notes) stays in English.
 - **Class totals (optional): the Teacher app.** If the page runs on the class server, open the Teacher app at
   `/teacher` (or the last link in the closed **For teachers** box at the bottom of the student page) and press **Make a
   class code** under **Make a new class**. Save the class code and the teacher key it shows (**Copy the code and key**
@@ -88,12 +88,12 @@ which the Teacher app does not carry (anyone can open it).
   its first card instead. A link of yours that picks problems (one skill, a standard, problems from the app, your own
   worksheet) opens those problems with no check-up; a link that only names the unit does not skip it.
 - After it, practice follows the tree, level by level: "Pick a problem" lists only problems of skills that are open on
-  the student's tree, and **Start today's session** (on both tabs) begins at the starting point. **Run the quick
-  check-up again** (under the session on Practice and on the Skill tree tab) only adds done skills.
+  the student's tree, and **Start today's session** (on both tabs) begins at the starting point. **Take
+  the quick check-up again** (under the session on Practice and on the Skill tree tab) only adds done skills.
 - At the end of the check-up the student sees "Your starting point: …" and a big **Start today's session** button. A
   basic skill they were asked and missed can be named there too ("Also worth practicing: …"); the tree marks it "Worth
   practicing".
-- Ask the student to press **Show your teacher** on that screen before they start (see "The card for you" below).
+- Ask the student to press **Card for your teacher** on that screen before they start (see "The card for you" below).
 
 ## During class
 
@@ -109,9 +109,9 @@ which the Teacher app does not carry (anyone can open it).
   numbers, pictures, and at the very end a full worked solution. Help never gives the answer before the last step of
   the ladder, and a problem solved with help does not count toward finishing a skill.
 
-## The card for you: "Show your teacher"
+## The card for you: "Card for your teacher"
 
-The student presses **Show your teacher** (in the summary under the problem once they have checked their own work,
+The student presses **Card for your teacher** (in the summary under the problem once they have checked their own work,
 and on the check-up's last screen). The card is short and shows only what there is to say:
 
 - **Started, not finished** (only when there are some): problems the student checked and has not finished, with the
@@ -129,7 +129,7 @@ and on the check-up's last screen). The card is short and shows only what there 
 "Try:"), the check-up's results ("Answered right", "Asked and missed" and "Credited from a right answer"), and one line to copy
 onto a group sheet.
 
-**Two names for each skill.** Your card and the tutor view use a skill's full name ("Solve a linear equation with variables
+**Two names for each skill.** Your card and the teacher notes use a skill's full name ("Solve a linear equation with variables
 on both sides"). Your students read a short one ("Equations with x on both sides"). When a student opens a skill on the
 tree, both names are there, so you can tell that you are talking about the same skill. The whole list, in English and
 Spanish, is the first table of `docs/skill-map-review.md`. The short names are drafts, and we would like you to correct them.
@@ -147,17 +147,19 @@ selected, so you just type the new one. The code holds only what those lines sho
 and mistake ids and counts: no name, problem, work, answer or date), so it carries no rows from Details. It is read in
 your browser and kept nowhere.
 
-## The tutor view
+## The teacher notes
 
-At the very bottom of the **Skill tree** tab is a switch, **Tutor view**. Ticking it shows "Tutor view: this visit":
-the gaps, the help each skill needed, the same card with every row open, and a way to unlock a skill for this visit.
+Open the page with your own link (`?teacher=1`, see below) or type the teacher word. The closed "For teachers" box at the
+very bottom then has a switch, **Teacher notes**. Ticking it opens the **Skill tree** tab with "Teacher notes: this
+visit": the gaps, the help each skill needed, the same card with every row open, and a way to unlock a skill for this
+visit.
 It is meant for you, not for the student. Untick it before handing the device back.
 
-The **Teacher view (shows answers)** switch is different: it shows the answer and the mistake the checker found for
-the problem on screen. It is only in the page when you open it with your own link: add `?teacher=1` to the page's
-address (`…/?teacher=1`, or `&teacher=1` after another setting, as in `…/?lang=es&teacher=1`). The switch is then in
-"For teachers" at the very bottom of the page. Without that link the switch is not in the page and the teacher view
-stays off. When the address can't be changed (for example, the page shared as a Claude Artifact inside claude.ai),
+The **Teacher view (shows answers)** switch is in the same box and needs the same link or word. It shows the answer and
+the mistake the checker found for the problem on screen. To use your own link, add `?teacher=1` to the page's
+address (`…/?teacher=1`, or `&teacher=1` after another setting, as in `…/?lang=es&teacher=1`). Both switches are then in
+"For teachers" at the very bottom of the page. Without the link or the word neither switch is in the page and the teacher
+view stays off. When the address can't be changed (for example, the page shared as a Claude Artifact inside claude.ai),
 open "For teachers" and type the teacher word in the "Teacher word" box, then press **Show the teacher tools**. The
 word is set in `src/look-config.js` (`teachers.word`), and these docs do not print it; ask the person who runs your
 copy. The tools (the teacher view, Teacher notes, Map review and "Make a link for my class") appear for this visit
@@ -223,13 +225,13 @@ that they saw. A skill the check-up marked done needs no second day.
 
 ## What is kept, and where
 
-- **In the open page only (gone when it is closed):** the work on screen, the progress on the tree, the card for you,
-  the tutor view, and in the Teacher app the worksheet you typed into its link maker, a student's card
+- **In the open page only (gone when it is closed):** the work on screen, the progress on the tree, the
+  card for you, the teacher notes, and in the Teacher app the worksheet you typed into its link maker, a student's card
   read from a card code (until you press **Clear card**), and the class code and teacher key you signed in with
   (**Sign out** forgets the card, the code and the key; closing the tab does too).
 - **In a link you share:** the problems (skill or standard codes, problem ids, or your typed problems) and the class
   code if you add it. Nothing about a student.
-- **In the browser:** only whether the Teacher view switch is on.
+- **In the browser:** nothing.
 - **On the class server (only with a class code):** counts per class code per day, no names, no work, nothing that
   tells students apart. Days older than 30 are deleted, and a class with no practice for 30 days is deleted with its
   code.
