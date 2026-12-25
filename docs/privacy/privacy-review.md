@@ -1064,7 +1064,7 @@ neither.
 **What stays in memory, for the visit only:** which look was picked and whether the snow is on, beside the pen color and
 the text size. It is gone when the page is closed.
 
-**What is stored or sent:** nothing. The look is not in the save code, the class totals, the hand-off card or a request to
+**What is stored or sent:** nothing. The look is not in the save code, the class totals, the "Card for your teacher" or a request to
 the AI coach. No link and no teacher's switch can set it, so it says nothing about the student to anyone. The pictures are
 drawn by the page itself; none is loaded from another site.
 
