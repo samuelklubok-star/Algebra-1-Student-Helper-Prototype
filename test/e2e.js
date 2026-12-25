@@ -35351,6 +35351,13 @@ async function oneNameChecks(browser) {
     }
     return { ink, inkTop: top, left: r.left, right: r.right, top: r.top + scrollY, bottom: r.bottom + scrollY, w: r.width, h: r.height, words: e.textContent.replace(/\s+/g, ' ').trim(), cut: e.scrollWidth > e.clientWidth + 1 || r.left < 0 || r.right > innerWidth + 0.5 };
   }, sel);
+  const offRow = (page, sel) => page.evaluate((s) => {   // a quiet button's words against its row's own left edge; null when something stands before it in the row
+    const e = document.querySelector(s); if (!e || !e.checkVisibility()) return 'not there';
+    const row = e.parentElement, cs = getComputedStyle(row), r = e.getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(e);
+    if (Array.from(row.children).some((c) => { const q = c.getBoundingClientRect(); return c !== e && q.width && q.left < r.left && q.bottom > r.top + 6 && q.top < r.bottom - 6; })) return null;
+    return Math.round(10 * (g.getClientRects()[0].left - row.getBoundingClientRect().left - parseFloat(cs.paddingLeft) - parseFloat(cs.borderLeftWidth))) / 10;
+  }, sel);
+  const atEdge = (v) => v === null || (typeof v === 'number' && Math.abs(v) <= 1.5);
   const big = (page) => page.evaluate(() => document.documentElement.setAttribute('data-text', 'xl'));
   const near = (a, b, d) => a !== null && b !== null && Math.abs(a - b) <= (d || 1.5);
   const stored = (page) => page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0 && document.cookie === '');
@@ -35400,6 +35407,10 @@ async function oneNameChecks(browser) {
     ok(N + ': the first region is "' + W['branch-foundations'] + '", with no grade band', reg.includes(lang === 'en' ? 'Ground work' : 'Bases') && !/6–8|grades|grados/.test(await page.evaluate(() => document.getElementById('view-tree').innerText)), reg);
     await treeOpen(page, 'lin-distribute');
     await whole('#unl-offer', lang === 'en' ? 'Unlock with a few questions' : 'Desbloquear con unas preguntas');
+    await page.click('#unl-offer'); await page.waitForSelector('#unl-stop'); const stop = await offRow(page, '#unl-stop');
+    await page.click('#unl-stop'); await page.waitForSelector('#unl-close'); const back = await offRow(page, '#unl-close');
+    ok(N + ': "' + W['unl-stop'] + '" and "' + W['unl-close'] + '" start at the row\'s left edge when they start one', atEdge(stop) && atEdge(back), JSON.stringify([stop, back]));
+    await page.click('#unl-close');
     for (const id of ['lin-distribute', 'found-integer-add-sub']) {
       await page.keyboard.press('Escape'); await page.waitForFunction(() => !document.getElementById('tree-details') || !document.getElementById('tree-details').checkVisibility());
       await treeOpen(page, id);
@@ -35408,6 +35419,20 @@ async function oneNameChecks(browser) {
       ok(N + ': in a skill\'s panel (' + id + ') the block on finishing it starts at the panel\'s own left edge, like the words over it and the headings under it (a box with its own border aside)', near(d.block, d.left, 1.5) && d.next.every((x) => near(x, d.block, 1.5)), JSON.stringify(d));
     }
     ok(N + ': no sideways scroll, no page errors, nothing stored', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth) && errors.length === 0 && await stored(page), errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- a new student on a phone: "See my tree" on the done screen and "Not today" on the session's card
+  for (const [lang, vp] of [['en', PHONE], ['es', PHONE], ['en', SMALL], ['es', SMALL]]) {
+    const N = 'one name, a new student (' + lang + ', ' + vp.width + ' px)', { page, ctx, errors } = await newPage(browser, { viewport: vp, touch: true, query: lang === 'es' ? '?lang=es' : '', mode: 'quick' });
+    await page.click('#view-tab-tree'); await page.click('#qc-start');
+    for (let i = 0; i < 40 && !(await page.$('#qc-done')); i++) {
+      const id = await page.evaluate(() => ['qc-new', 'qc-skip', 'qc-notsure-yet', 'qc-next'].find((x) => { const e = document.getElementById(x); return e && e.checkVisibility(); }));
+      if (id) await page.click('#' + id, { timeout: 2000 }).catch(() => {}); await page.waitForTimeout(300);
+    }
+    const see = await offRow(page, '#qc-close'); await page.click('#view-tab-practice'); const no = await offRow(page, '#ss-not-today');
+    ok(N + ': "' + STR[lang]['diag-close'] + '" and "' + STR[lang]['ss-not-today'] + '" start at the row\'s left edge when they start one', atEdge(see) && atEdge(no) && (see !== null || no !== null), JSON.stringify([see, no]));
+    ok(N + ': no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
 
