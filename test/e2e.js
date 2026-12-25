@@ -12716,7 +12716,9 @@ async function fixes2026Students(browser) {
       // (step Q4, on purpose: the spelled code is words beside the code; the label it was is not read on a <code>)
       label: document.querySelector('#ss-code-text[aria-hidden="true"] + .sr-only') ? document.querySelector('#ss-code-text + .sr-only').textContent : null, copy: (document.getElementById('ss-code-copy') || {}).textContent || null,
       copyH: document.getElementById('ss-code-copy') ? document.getElementById('ss-code-copy').getBoundingClientRect().height : 0 }));
-    ok('fix 2-11: the session\'s closing screen shows the save code with what to do with it next time, and a Copy button', c.line === STR.en['ss-close-code'] && /^[0-9A-Z]{4}(-[0-9A-Z]{2,4})+$/.test(c.code || '') &&
+    // (step C2, on purpose: a version 2 code has another length, so its last group can be one character, as a version 1 code's
+    // could; and the code on the screen must read back)
+    ok('fix 2-11: the session\'s closing screen shows the save code with what to do with it next time, and a Copy button', c.line === STR.en['ss-close-code'] && /^[0-9A-Z]{4}(-[0-9A-Z]{1,4})+$/.test(c.code || '') && SCODE.decode(c.code).ok &&
       c.label === 'Save code: ' + spellSave(c.code) + '.' && c.copy === 'Copy code' && c.copyH >= 44, JSON.stringify(c));
     // review S-4: the Quick review covers done skills only, so the line never promises a review of today's skill
     ok('fix S-4: the save code line says why to bring it back without promising a review (English and Spanish)',
@@ -23854,7 +23856,9 @@ async function dec6Checks(browser) {
     const dbs = window.indexedDB && indexedDB.databases ? await indexedDB.databases() : [];
     return Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0 && document.cookie === '' && dbs.length === 0;
   });
-  const CODE_RE = /^[0-9A-Z]{4}(-[0-9A-Z]{2,4})+$/;
+  // (step C2, on purpose: a version 2 code has another length, so its last group can be one character, as a version 1 code's
+  // could; and the code on the screen must read back)
+  const CODE_RE = { test: (c) => /^[0-9A-Z]{4}(-[0-9A-Z]{1,4})+$/.test(c) && SCODE.decode(c).ok };
   const loadCode = async (page, code) => {
     if (await page.evaluate(() => document.getElementById('view-tree').hidden)) await page.click('#view-tab-tree');
     await page.fill('#save-input', code); await page.press('#save-input', 'Enter'); await page.waitForSelector('#save-note');
