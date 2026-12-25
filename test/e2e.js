@@ -35423,6 +35423,17 @@ async function oneNameChecks(browser) {
     await ctx.close();
   }
 
+  // ---- the strip over the map keeps its height when a skill's panel opens (its filled button turns outlined): else the map jumps
+  for (const [lang, vp, size] of [['en', { width: 1280, height: 720 }, 'xl'], ['es', { width: 1280, height: 720 }, 'xl'], ['es', LAP, ''], ['es', PHONE, 'large']]) {
+    const N = 'one name, the strip (' + lang + ', ' + vp.width + ' px' + (size ? ', ' + size : '') + ')', { page, ctx, errors } = await newPage(browser, { viewport: vp, touch: vp.width < 600, query: lang === 'es' ? '?lang=es' : '', mode: 'quick' });
+    if (size) await page.evaluate((x) => document.documentElement.setAttribute('data-text', x), size);
+    await page.click('#view-tab-tree'); await page.waitForSelector('#ss-start-tree'); const tall = () => page.evaluate(() => [document.querySelector('.you').getBoundingClientRect().height, document.getElementById('ss-start-tree').getBoundingClientRect().width, document.getElementById('ss-start-tree').className]);
+    const shut = await tall(); await treeOpen(page, 'found-integer-add-sub'); const open = await tall();
+    ok(N + ': as tall with a skill picked as without, and its start button as wide', near(shut[0], open[0], 1) && near(shut[1], open[1], 1), JSON.stringify([shut, open]));
+    ok(N + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
   // ---- a new student on a phone: "See my tree" on the done screen and "Not today" on the session's card
   for (const [lang, vp] of [['en', PHONE], ['es', PHONE], ['en', SMALL], ['es', SMALL]]) {
     const N = 'one name, a new student (' + lang + ', ' + vp.width + ' px)', { page, ctx, errors } = await newPage(browser, { viewport: vp, touch: true, query: lang === 'es' ? '?lang=es' : '', mode: 'quick', openCheckup: true, calm: true, teacher: false });

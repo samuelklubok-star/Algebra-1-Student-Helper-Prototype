@@ -393,7 +393,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
    height as the outlined one beside it) */
 .page--app .you .ss--tree .ss-note, .you .unit-pace { order: 2; margin: 0; text-wrap: pretty; font-size: var(--t-xs); color: var(--ink-2); }
 .page--app .you .ss--tree .ss-note--done { margin-bottom: var(--space-2); }   /* step Q6: finished for today: the news comes before the button */
-.page--app .you :is(#ss-start-tree, #hud-practice) { width: 100%; min-height: 3rem; }
+.page--app .you :is(#ss-start-tree, #hud-practice) { width: 100%; min-height: 3rem; padding-inline: var(--space-5); }   /* (step Q14: as wide outlined, while a skill's panel is open, as filled; else the row beside it changes and the map under it jumps) */
 .you__act { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 .you__checkup { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 .you__checkup > h3 { display: none; }   /* the group's name says it ("Quick check-up") */
