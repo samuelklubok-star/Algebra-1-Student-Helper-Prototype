@@ -34586,8 +34586,12 @@ async function repeatWarmChecks(browser) {
   });
 
   // ---- 6. "Today's session" of a new student: the early warm-up in its practice, never on "One more on your own"
+  // (changed on purpose in step C2: two short problems of other skills now stand between the practice and the last question
+  // (session.interleave), and a problem without the slip ends the row. This walk sets them to 0, so the two slips are still
+  // the two problems right before the last question and the rule under test is the last question's own)
+  const NO_MIXED = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckStepsConfig"); let c; Object.defineProperty(window, "StepCheckStepsConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { v.session.interleave = 0; if (prev && prev.set) prev.set(v); else c = v; } }); })();';
   await part('session', async (open) => {
-    const { page, ctx, errors } = await newPage(browser, Object.assign({}, SHIPPED, { viewport: LAPTOP }));
+    const { page, ctx, errors } = await newPage(browser, Object.assign({}, SHIPPED, { viewport: LAPTOP, init: NO_MIXED }));
     open.push(ctx);
     const N = 'repeat-warm (session): ', S = STR.en;
     await page.waitForSelector('#qc-new');
