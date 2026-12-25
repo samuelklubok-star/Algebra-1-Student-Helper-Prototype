@@ -89,10 +89,11 @@
         spaced: { need: 1, others: 2 },
         // A later day (step C2, item 5). true (the default): a skill that meets the rule in one visit is "Done today.
         // Check again another day.": it opens the skills after it, its XP is paid, and it never goes back; one more
-        // solve with no help (or a right answer in the "Quick review") on a later day finishes it for good, and from
-        // that day on the tree says it is ready for a refresh until then. The save code carries which skills still need
-        // that solve. A skill the check-up, the unlock check or the tutor marked done, or an older save code brought
-        // back, needs no later day. false is the rule before step C2: done at once, for good.
+        // solve with no help and a step shown (or a right answer in the "Quick review") on a later day finishes it for
+        // good, and from that day on the tree says it is ready for a refresh until then. The save code carries which
+        // skills still need that solve. A skill marked done by the check-up or by the unlock check's questions on easier
+        // skills, or brought back by an older save code, needs no later day; one the tutor or that check only opens is
+        // finished by practice, and does. false is the rule before step C2: done at once, for good.
         laterDay: true
       },
       // The wheel-spinning guard (item 4a): a skill not done yet is `stuck` after `attempts` problems tried (checked at

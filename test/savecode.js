@@ -219,6 +219,10 @@ ok(P.view(cat, merged, 'found-distribute', DAY).source === 'diagnostic' && merge
   ok(P.status(cat, s, K, DAY) === 'today' && day0.again.join() === K && day0.fresh[K] === DAY, 'a skill done today goes into the code as still to be solved on a later day, the check-up\'s skills do not');
   const c0 = codeOf(s, DAY);
   ok(P.status(cat, load(c0, DAY), K, DAY) === 'today' && P.status(cat, load(c0, NEXT), K, NEXT) === 'refresh' && P.view(cat, load(c0, NEXT), K, NEXT).againNow === true, 'loaded the same day it is done today; loaded the next day it is ready for its last solve');
+  // two codes of one finish typed in one visit, in both orders: neither is "solved again on a later day"
+  const older = c0, newer = codeOf(load(c0, minus(-3)), minus(-3));
+  const two = (x, y) => { let s = load(x, minus(-4)); y.done.forEach((id) => { s = P.step(cat, s, { type: 'restore', id, doneOn: y.fresh[id] || y.day, freshOn: y.fresh[id] || y.day, again: y.again.indexOf(id) >= 0, today: minus(-4) }); }); return P.status(cat, s, K, minus(-4)); };
+  ok(newer.again.join() === K && two(older, newer) === 'refresh' && two(newer, older) === 'refresh', 'two of her codes typed in one visit, the older or the newer first: the skill still waits for its later day');
   // saved again two days later without that solve: the day it was done is not lost (never "done today" again)
   const later2 = codeOf(load(c0, minus(-2)), minus(-2)), again2 = load(later2, minus(-2));
   ok(later2.again.join() === K && later2.fresh[K] === minus(-1) && P.status(cat, again2, K, minus(-2)) === 'refresh', 'saved again two days later it is still from an earlier day, never "done today" again');

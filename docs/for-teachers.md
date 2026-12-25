@@ -120,8 +120,9 @@ and on the check-up's last screen). The card is short and shows only what there 
 - **Exit question**: how the last problem of today's session went on its first check.
 - **Needs you most**: the one skill to look at, why, and one move to try with the student.
 - **Came up twice or more**: mistakes that kept coming back.
-- **Recheck on paper another day**: the skills finished today. The app can't check them on a later day, so a short
-  paper question next week is yours to give. A skill marked "(credited, not asked)" was given by the check-up from a
+- **Recheck on paper another day**: the skills finished today. The app can check them on a later day only when the
+  student types their save code in, and it does not tell you the result, so a short paper question next week is yours
+  to give. A skill marked "(credited, not asked)" was given by the check-up from a
   right answer on a harder skill; the student was not asked it.
 
 **Details** (closed at first) has one block per skill touched, in short lines ("Solved:", "Came up:", "Help used:",
@@ -179,7 +180,7 @@ is caught. A lost code is not a disaster: the check-up rebuilds most of it.
 
 **"Done today" and another day.** A skill finished in one visit says "Done today. Check again another day." The skills
 over it open right away. When the student comes back on a later day with their code, one more problem solved on their
-own, or a right answer in the Quick review, finishes it for good. A student who never types a code in loses nothing
+own with a step shown, or a right answer in the Quick review, finishes it for good. A student who never types a code in loses nothing
 that they saw. A skill the check-up marked done needs no second day.
 
 ## After class

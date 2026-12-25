@@ -15676,7 +15676,7 @@ async function guessChecks(browser) {
       await page.press('#line-0', 'Control+Enter');
       await page.waitForFunction(() => document.getElementById('feedback-body').textContent.trim().length > 0);
       await page.waitForTimeout(300);
-      return page.evaluate(() => ({ why: (document.querySelector('.band-pips--why') || {}).textContent || '', card: (document.querySelector('#tree-strip .tree-strip__line') || {}).textContent || '', band: (document.querySelector('#feedback-body > .solved-band') || {}).innerText || '',
+      return page.evaluate(() => ({ why: (document.querySelector('.band-pips--why') || {}).textContent || '', card: (document.querySelector('#tree-strip .tree-strip__line') || {}).textContent || '', band: (document.querySelector('#feedback-body > .solved-band') || {}).innerText || '', pips: ((p) => (p ? p.querySelectorAll('.pips__pip').length : null))(document.querySelector('.band-pips')),
         need: !document.getElementById('more-need') || document.getElementById('more-need').hidden ? '' : document.getElementById('more-need').textContent, open: !!(document.getElementById('more-fold') || {}).open }));
     };
     const tree = async (page) => {
@@ -15724,6 +15724,42 @@ async function guessChecks(browser) {
         await openIt(page);
         const a = await typeCheck(page, [last]), x = await tree(page);
         ok(tag + ': with progress.answerOnlyCounts true the answer alone counts as before the step (1 of 3), and no line says otherwise', a.why === '' && x.box.includes(solved(1)) && !has(x.box, 'tree-do-answer') && a.band.includes(T['cele-answer-only']) && errors.length === 0, JSON.stringify([a, x]) + errors.join(' | '));
+        await ctx.close();
+      }
+      // step C2: the same skill, done on an earlier day (`again`: one more solve finishes it; without it, done weeks ago and
+      // ready for a refresh). The answer alone leaves it so, and the page says what is missing, never "0 of 3" of a skill
+      // that is done; a step written into the same problem is what finishes it
+      const SC = require('../src/savecode.js'), MAP = Object.fromEntries(require('../data/skills.json').map((x) => [x.id, x])), under = (id, seen) => { (MAP[id].prerequisites || []).forEach((q) => { if (!seen.has(q)) { seen.add(q); under(q, seen); } }); return seen; };
+      const ago = (n) => new Date(Date.now() - n * 86400000).toLocaleDateString('en-CA'), codeFrom = (n, id, again) => { const done = [...under(id, new Set()), id]; return SC.encode({ day: ago(n), done, again: again || [], fresh: Object.fromEntries(done.map((x) => [x, ago(n)])), xp: 40, streak: 1, solved: 3 }); };
+      const typeCode = async (page, code) => { await page.click('#view-tab-tree'); await page.fill('#save-input', code); await page.press('#save-input', 'Enter'); await page.waitForSelector('#save-note'); };
+      const line = (key) => say(lang, key, { skill: lang === 'es' ? ES_SKILLS[SK].name : SKILL_NAME[SK] });
+      for (const [days, again, key, note] of [[1, [SK], 'strip-answer-again', 'tree-note-again'], [20, [], 'strip-answer-fresh', 'tree-note-refresh']]) {
+        const { page, ctx, errors } = await newPage(browser, { viewport: vp, query: q }), when = again.length ? 'done yesterday' : 'done 20 days ago';
+        await typeCode(page, codeFrom(days, SK, again));
+        await treeShow(page, SK);
+        const s0 = await treeStatus(page, SK);
+        await page.click('#view-tab-practice'); await page.click('#tab-linear'); await page.click('.problem-btn[data-id="lin-2"]');
+        const a = await typeCheck(page, [last]), x1 = await tree(page);
+        ok(tag + ', ' + when + ': the skill is ready for a refresh, and after the answer alone the card says "' + a.card + '", with no count', s0 === 'refresh' && a.card.includes(line(key)) && a.why === T['band-why-answer'] && a.pips === 0, JSON.stringify([s0, a, line(key)]));
+        ok(tag + ', ' + when + ': ... and the panel says "' + T[note] + '" and that a step is what makes a solve count', x1.box.includes(T[note]) && x1.box.includes(T['tree-do-answer']) && !x1.box.includes(solved(0)), x1.box);
+        const b = await typeCheck(page, steps), x2 = await tree(page);
+        await treeShow(page, SK);
+        ok(tag + ', ' + when + ': a step written into the same problem: the skill is done, and nothing says otherwise', (await treeStatus(page, SK)) === 'done' && b.card.includes(line('strip-done')) && b.pips === null && x2.box.includes(T['tree-note-done']) && !x2.box.includes(T['tree-do-answer']) && !x2.box.includes(T[note]) && errors.length === 0, JSON.stringify([b, x2]) + errors.join(' | '));
+        await ctx.close();
+      }
+      // a slip on the day a skill was finished: it glows, and no word says "another day" (one more solve today brings
+      // back "done today")
+      {
+        const { page, ctx, errors } = await newPage(browser, { viewport: vp, query: q }), F = 'found-one-step-equation';
+        await typeCode(page, codeFrom(0, F, [F]));
+        await treeShow(page, F);
+        const s0 = await treeStatus(page, F);
+        await page.click('#view-tab-practice');
+        await customProblem(page, 'Solve 2x + 3 = 11');
+        await typeCheck(page, ['2x = 14']);
+        await treeOpen(page, F);
+        const box = await page.evaluate(() => (document.querySelector('#tree-details .tree-status') || {}).textContent || '');
+        ok(tag + ': a slip on the day a skill was finished: "' + T['tree-st-refresh'] + '. ' + T['tree-note-refresh'] + '", and nothing about another day', s0 === 'today' && (await treeStatus(page, F)) === 'refresh' && box.includes(T['tree-note-refresh']) && !box.includes(T['tree-note-again']) && errors.length === 0, JSON.stringify([s0, box]) + errors.join(' | '));
         await ctx.close();
       }
     }

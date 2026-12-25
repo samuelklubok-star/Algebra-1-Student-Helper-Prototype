@@ -18065,6 +18065,8 @@ StepCheckBoot.add("strings.js", (function () {
     'strip-warm': '{skill}: a good warm-up. This one does not count for the skill yet.',
     'strip-guess': '{skill}: right on a later try, and that’s good practice. Only a right first try counts toward done here.',
     'strip-answer': '{skill}: the answer alone, and that’s practice. Show one step to count it toward done.',
+    'strip-answer-again': '{skill}: the answer alone, and that’s practice. Show one step, and it is fully done.',
+    'strip-answer-fresh': '{skill}: the answer alone, and that’s practice. Show one step to keep it fresh.',
     'strip-row': '{skill}: {n} of {need} right on the first try.',
     'strip-done': '{skill}: done.', 'strip-soon': '{skill}: solved on your own.',
     'strip-go': 'Open it on your tree', 'strip-go-aria': 'Open “{skill}” on your tree',
@@ -19792,6 +19794,8 @@ StepCheckBoot.add("strings.js", (function () {
     'strip-warm': '{skill}: un buen calentamiento. Este todavía no cuenta para la habilidad.',
     'strip-guess': '{skill}: bien en otro intento, y eso es buena práctica. Aquí solo cuenta para «hecha» si sale bien al primer intento.',
     'strip-answer': '{skill}: solo la respuesta, y eso es práctica. Muestra un paso para que cuente para «hecha».',
+    'strip-answer-again': '{skill}: solo la respuesta, y eso es práctica. Muestra un paso y queda hecha del todo.',
+    'strip-answer-fresh': '{skill}: solo la respuesta, y eso es práctica. Muestra un paso para mantenerla fresca.',
     'strip-row': '{skill}: {n} de {need} bien al primer intento.',
     'strip-done': '{skill}: hecha.', 'strip-soon': '{skill}: resuelto por tu cuenta.',
     'strip-go': 'Ábrela en tu árbol', 'strip-go-aria': 'Abrir «{skill}» en tu árbol',
@@ -22452,7 +22456,9 @@ StepCheckBoot.add("progress.js", (function () {
         if (still) { rr.again = true; solvedAgain(rr, rr.solvedOn); if (rr.again !== true && rr.solvedOn > rr.freshOn) rr.freshOn = rr.solvedOn; }
       } else {
         if (ev.freshOn && (!rr.freshOn || ev.freshOn > rr.freshOn)) rr.freshOn = ev.freshOn;
-        if (rr.again === true && (!still || (fromDay && rr.doneOn && days(fromDay, rr.doneOn) > 0))) delete rr.again;
+        var earlier = !!fromDay && !!rr.doneOn && days(fromDay, rr.doneOn) > 0;
+        if (rr.again === true && (!still || (earlier && rr.source !== 'code'))) delete rr.again;
+        else if (rr.again === true && earlier) rr.doneOn = fromDay;
       }
     } else if (ev.type === 'mark-done' && cat.byId[ev.id]) {
       var m = rec(next, ev.id);
@@ -46800,6 +46806,7 @@ StepCheckBoot.add("app.js", (function () {
     if (!Sp.clean) return Sp.given ? t('strip-progress', { skill: name, n: Math.min(v.clean, v.need), need: v.need }) : t('strip-help', { skill: name });
     if (Sp.guess) return t('strip-guess', { skill: name });
     if (Sp.answer && !PG.isDone(v.status) && v.status !== 'soon') return t('strip-answer', { skill: name });
+    if (Sp.answer && v.status === 'refresh') return t(v.againNow ? 'strip-answer-again' : 'strip-answer-fresh', { skill: name });
     if (v.status === 'done') return t('strip-done', { skill: name });
     if (v.status === 'today') return t('strip-today', { skill: name });
     if (v.status === 'soon') return t('strip-soon', { skill: name });
@@ -46990,6 +46997,11 @@ StepCheckBoot.add("app.js", (function () {
     if (!p) return null;
     var words = p.querySelector('.pips__words'), n = Number(p.getAttribute('data-n')), need = Number(p.getAttribute('data-need'));
     var full = n >= need || (N.view && PG.isDone(N.view.status));
+    if (full && n < need) {
+      if (!N.whyNot || N.view.status !== 'refresh') return null;
+      Array.prototype.slice.call(p.querySelectorAll('.pips__pip')).forEach(function (x) { p.removeChild(x); });
+      full = false;
+    }
     if (N.whyNot && !full) { p.setAttribute('data-why', N.whyNot); p.classList.add('band-pips--why'); words.textContent = t('band-why-' + N.whyNot); }
     else words.textContent = t('band-own', { n: n, need: need });
     return p;
@@ -51243,7 +51255,7 @@ StepCheckBoot.add("app.js", (function () {
     var v = id && progReady() ? PG.view(tree.cat, tree.prog, id, today()) : null, icons = (TE && TE.config && TE.config.states) || {};
     if (!v || v.status === 'soon') return null;
     var box = h('div', { class: 'ss-close__state', id: 'ss-close-state', tabindex: '-1', 'data-skill': id, 'data-status': v.status }), words, name = false;
-    if (PG.isDone(v.status)) words = t(v.status === 'today' ? 'today-line' : v.again ? 'tree-note-again' : 'ss-close-done');
+    if (PG.isDone(v.status)) words = t(v.againNow ? 'tree-note-again' : v.again ? 'today-line' : 'ss-close-done');
     else {
       var full = {}, k, left, own = v.clean < v.need;
       for (k in v) full[k] = v[k];
@@ -53538,7 +53550,7 @@ StepCheckBoot.add("app.js", (function () {
       var todo = v.status === 'open' || v.status === 'working' || v.status === 'locked' && v.unlocked;
       var stBox = h('div', { class: 'tree-status tree-status--' + v.status },
         h('p', { class: 'tree-status__title' }, head ? null : h('strong', { text: t(ST_ICON[v.status]) + '. ' }),
-          t(todo ? 'tree-todo' : v.status === 'locked' && TE.startedOn && TE.startedOn(v) ? 'tree-note-locked-started' : v.status === 'refresh' && v.again ? 'tree-note-again' : 'tree-note-' + v.status)));
+          t(todo ? 'tree-todo' : v.status === 'locked' && TE.startedOn && TE.startedOn(v) ? 'tree-note-locked-started' : v.status === 'refresh' && v.againNow ? 'tree-note-again' : 'tree-note-' + v.status)));
       if (v.unlocked && !PG.isDone(v.status)) stBox.appendChild(h('p', { text: t(v.unlockedBy === 'check' ? 'tree-unlocked-check' : 'tree-unlocked-note') }));
       if (todo) {
         var todoList = h('ul', { class: 'tree-status__progress tree-checks', 'data-interpret': v.interpret ? 'true' : null });
@@ -53564,7 +53576,7 @@ StepCheckBoot.add("app.js", (function () {
         if (v.clean >= v.need && (v.varied || 0) < (v.needVaried || 0)) stBox.appendChild(h('p', { class: 'tree-status__note', 'data-need': 'varied', text: t(mixedHere ? 'tree-need-varied' : 'tree-need-varied-move') }));
         if (v.clean >= v.need && (v.spaced || 0) < (v.needSpaced || 0)) stBox.appendChild(h('p', { class: 'tree-status__note', 'data-need': 'spaced', text: t('tree-need-spaced', { others: (PG.config.done.spaced || {}).others || 0 }) }));
         msStuckBox(stBox, n.id);
-      }
+      } else if (v.status === 'refresh' && v.answerOnly > 0 && aoPractice()) stBox.appendChild(h('p', { class: 'tree-status__note', 'data-rule': 'answer', text: t('tree-do-answer') }));
       if (v.status === 'locked' && !v.unlocked) stBox.appendChild(goList(v.missing));
       if (unlockReady() && ((v.status === 'locked' && !v.unlocked && unlockOffered(n.id)) || (tree.unlock && tree.unlock.id === n.id && tree.unlock.finished))) stBox.appendChild(renderUnlockCheck(n, v, !!head));
       var unlPassed = !!(tree.unlock && tree.unlock.id === n.id && tree.unlock.finished && tree.unlock.result && tree.unlock.result.passed);

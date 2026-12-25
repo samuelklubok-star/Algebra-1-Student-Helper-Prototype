@@ -8600,6 +8600,8 @@
     if (!Sp.clean) return Sp.given ? t('strip-progress', { skill: name, n: Math.min(v.clean, v.need), need: v.need }) : t('strip-help', { skill: name });
     if (Sp.guess) return t('strip-guess', { skill: name });   // a guessable problem right on a later try (Part 4 review)
     if (Sp.answer && !PG.isDone(v.status) && v.status !== 'soon') return t('strip-answer', { skill: name });   // the answer alone (step C1)
+    // a skill that is done and ready for a refresh: the answer alone leaves it so, and one step shown is what it needs (step C2)
+    if (Sp.answer && v.status === 'refresh') return t(v.againNow ? 'strip-answer-again' : 'strip-answer-fresh', { skill: name });
     if (v.status === 'done') return t('strip-done', { skill: name });
     if (v.status === 'today') return t('strip-today', { skill: name });   // done on one day so far (step C2)
     if (v.status === 'soon') return t('strip-soon', { skill: name });
@@ -8848,12 +8850,19 @@
   // The skill's pips in the band, with a caption that never leaves the count bare. A solve that counted: "1 of 3 for
   // this skill". A solve that did not count toward done (the done rule's help, src/tree-config.js progress.done.help:
   // solveHelp; line 1 done for you; a problem a guess can answer, right on a later try; a warm-up): the reason in one kind
-  // sentence, and that the next ones can count.
+  // sentence, and that the next ones can count. A skill that is done with fewer solves than that this visit (a save code or
+  // the check-up says so) has no count, which would read "1 of 3" of a finished skill (step C2): only the reason, and only
+  // while the skill is ready for a refresh, when a solve can still count.
   function bandPips(N) {
     var p = ownPips(N.skill, 'band-pips');
     if (!p) return null;
     var words = p.querySelector('.pips__words'), n = Number(p.getAttribute('data-n')), need = Number(p.getAttribute('data-need'));
     var full = n >= need || (N.view && PG.isDone(N.view.status));
+    if (full && n < need) {
+      if (!N.whyNot || N.view.status !== 'refresh') return null;
+      Array.prototype.slice.call(p.querySelectorAll('.pips__pip')).forEach(function (x) { p.removeChild(x); });
+      full = false;
+    }
     if (N.whyNot && !full) { p.setAttribute('data-why', N.whyNot); p.classList.add('band-pips--why'); words.textContent = t('band-why-' + N.whyNot); }
     else words.textContent = t('band-own', { n: n, need: need });
     return p;
@@ -14174,7 +14183,7 @@
     var v = id && progReady() ? PG.view(tree.cat, tree.prog, id, today()) : null, icons = (TE && TE.config && TE.config.states) || {};
     if (!v || v.status === 'soon') return null;
     var box = h('div', { class: 'ss-close__state', id: 'ss-close-state', tabindex: '-1', 'data-skill': id, 'data-status': v.status }), words, name = false;
-    if (PG.isDone(v.status)) words = t(v.status === 'today' ? 'today-line' : v.again ? 'tree-note-again' : 'ss-close-done');
+    if (PG.isDone(v.status)) words = t(v.againNow ? 'tree-note-again' : v.again ? 'today-line' : 'ss-close-done');   // (a slip the same day leaves it done today)
     else {
       // one thing left: that thing, by name (naming a step only where its button can stand under it: the last problem
       // offers the naming). Else one more session, which has everything in it, and no list to read at the end of the work
@@ -16922,7 +16931,7 @@
       var stBox = h('div', { class: 'tree-status tree-status--' + v.status },
         h('p', { class: 'tree-status__title' }, head ? null : h('strong', { text: t(ST_ICON[v.status]) + '. ' }),
           // a locked skill the student has worked on says the work is kept (review of December 2026, proposal 1.1)
-          t(todo ? 'tree-todo' : v.status === 'locked' && TE.startedOn && TE.startedOn(v) ? 'tree-note-locked-started' : v.status === 'refresh' && v.again ? 'tree-note-again' : 'tree-note-' + v.status)));
+          t(todo ? 'tree-todo' : v.status === 'locked' && TE.startedOn && TE.startedOn(v) ? 'tree-note-locked-started' : v.status === 'refresh' && v.againNow ? 'tree-note-again' : 'tree-note-' + v.status)));
       if (v.unlocked && !PG.isDone(v.status)) stBox.appendChild(h('p', { text: t(v.unlockedBy === 'check' ? 'tree-unlocked-check' : 'tree-unlocked-note') }));
       if (todo) {
         // the done rule (src/progress.js, item 4a) as things to do, each with a tick once it is met: solves on your own,
@@ -16953,7 +16962,7 @@
         if (v.clean >= v.need && (v.varied || 0) < (v.needVaried || 0)) stBox.appendChild(h('p', { class: 'tree-status__note', 'data-need': 'varied', text: t(mixedHere ? 'tree-need-varied' : 'tree-need-varied-move') }));
         if (v.clean >= v.need && (v.spaced || 0) < (v.needSpaced || 0)) stBox.appendChild(h('p', { class: 'tree-status__note', 'data-need': 'spaced', text: t('tree-need-spaced', { others: (PG.config.done.spaced || {}).others || 0 }) }));
         msStuckBox(stBox, n.id);   // the wheel-spinning guard's smaller step (item 4a)
-      }
+      } else if (v.status === 'refresh' && v.answerOnly > 0 && aoPractice()) stBox.appendChild(h('p', { class: 'tree-status__note', 'data-rule': 'answer', text: t('tree-do-answer') }));   // why the answer alone left it so (step C2)
       if (v.status === 'locked' && !v.unlocked) stBox.appendChild(goList(v.missing));
       // a locked skill (not opened by the tutor): the unlock check (part 2, section 6), or its result just after it ran
       // (a skill whose every question is a guess, like a two-word classification, has no unlock check: Part 3 review)

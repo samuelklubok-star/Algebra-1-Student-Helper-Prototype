@@ -13,8 +13,8 @@ record about one student. It also answers two questions the owner asked on Decem
 > checked against its source, it says **to be confirmed in legal review**. Part 6 lists what was read and what was
 > not.
 
-What the app does today was checked in the code on `main` on December 22 and 23, 2026. The file and the line are
-given, so a reader can look.
+What the app does today was checked in the code on `main` on December 22 and 23, 2026, and what a save code holds again
+on December 25 (step C2). The file and the line are given, so a reader can look.
 
 ## Summary
 
@@ -76,16 +76,18 @@ given, so a reader can look.
   Rule 4 says so in `CLAUDE.md` (lines 26 to 31) and in `.github/copilot-instructions.md` (line 10): "Nothing
   is stored in the browser (the teacher-view toggle neither, since K10)."
 - **Progress lives in the open page and is gone when the tab closes.** The **save code** carries it to the next
-  visit. The student copies it at the end and types it at the start. It is 20 characters for a new student, about 25
-  to 40 for most, and longer as the tree fills. It changes as the student works, so the newest one is the one to
-  keep.
-- **What a save code holds** (`src/savecode.js`, lines 1 to 24; `src/progress.js` `snapshot()`, line 617): the
-  format's version, the day it was made, XP, the streak, freeze days, the abilities and launches earned, which
-  skills are done, how fresh each done skill is (by week), and two counts (problems solved, quests finished). No
-  name, no class, no work, no answers, no time of day.
+  visit. The student copies it at the end and types it at the start. It is 8 characters for a new student, about 15
+  after a first session, and 25 to 28 with 10 skills done. It changes as the student works, so the newest one is the
+  one to keep.
+- **What a save code holds** (the top of `src/savecode.js`; `snapshot()` in `src/progress.js`; the full list is
+  "Exactly what the code holds" in `docs/privacy/privacy-review.md`): the format's version, the day it was made, XP,
+  the streak, freeze days, the abilities and launches earned, which skills are done, how fresh each done skill is (by
+  week) and, for a skill finished on one day only, that it is still to be solved once on a later day (step C2,
+  December 2026), and two counts (problems solved, quests finished). No name, no class, no work, no answers, no time
+  of day.
 - **The server keeps one thing: class totals** (`server/classes.js`). They are counts per class code per day, in one
-  file, deleted after 30 days (`RETENTION_DAYS`, line 20). A student's page sends small messages about each problem,
-  with six allowed fields (`EVENT_FIELDS`, line 26). The server refuses any other field (`validateEvent`, line 58).
+  file, deleted after 30 days (`RETENTION_DAYS`). A student's page sends small messages about each problem,
+  with six allowed fields (`EVENT_FIELDS`). The server refuses any other field (`validateEvent`).
 - **Nothing tells students apart.** There is no number, device ID, cookie or session.
 
 ## Part 1. The design in Steps F and G: a class number on paper
