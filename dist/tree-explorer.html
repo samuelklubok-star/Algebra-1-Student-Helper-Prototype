@@ -3175,8 +3175,8 @@ a { color: var(--go-ink); }
 .season-strip--foot .season-bank { bottom: calc(-.7 * var(--season-unit)); }
 .season-strip--foot .season-bank--back { bottom: 0; }
 .season-strip--foot .season-tree { bottom: calc(.5 * var(--season-unit)); }
-.season-strip--foot :is(.season-tree--l, .season-tree--r) { display: var(--season-ends, block); }
-@media (max-width: 39.99rem) { .season-tree--m { display: none; } }
+.season-strip--foot :is(.season-tree, .season-bank--back) { display: var(--season-ends, block); }
+@media (max-width: 39.99rem) { .season-strip .season-tree--m { display: none; } }
 @media (prefers-color-scheme: dark) { :root[data-season]:not([data-theme="light"]) body { --season-front: 36%; --season-back: .17; --season-white: 9%; } }
 :root[data-season][data-theme="dark"] body { --season-front: 36%; --season-back: .17; --season-white: 9%; }
 .season-layer { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }

@@ -4071,7 +4071,7 @@ a { color: var(--go-ink); }
 :root[data-season] body:has(> .page--app) { --season-show: block; --season-wait: none; --season-unit: .85rem; --season-col: 46rem; --season-page: calc(100dvh - 5.5 * var(--season-unit)); --season-ends: block; }
 @media (min-width: 40rem) { :root[data-season] body:has(> .page--app) { --season-unit: 1rem; --season-land: linear-gradient(to top, color-mix(in srgb, var(--season-snow) var(--season-white), transparent), transparent min(44rem, 70%)); --season-white: 46%; } }
 @media (min-width: 64rem) { :root[data-season] body:has(> .page--app) { --season-col: 82.5rem; } :root[data-season] body:has(> .page--app.is-session > #main > #view-practice:not([hidden])) { --season-col: 46rem; --season-ends: none; } }
-/* where trees stand in the empty desk (6rem or more on each side), the strip under the footer keeps its own ends clear */
+/* where trees stand in the empty desk (6rem or more on each side), the strip under the footer is snow alone */
 @media (min-width: 58rem) and (max-width: 63.99rem), (min-width: 94.5rem) { :root[data-season] body:has(> .page--app) { --season-ends: none; } }
 /* where it does not: the projector, a Regents day and any open Regents set, the check-up (the opening one, the quick one,
    the full one), the last question of Today's session. The panel then says when the look will show */
@@ -4103,8 +4103,8 @@ a { color: var(--go-ink); }
 .season-strip--foot .season-bank { bottom: calc(-.7 * var(--season-unit)); }
 .season-strip--foot .season-bank--back { bottom: 0; }
 .season-strip--foot .season-tree { bottom: calc(.5 * var(--season-unit)); }
-.season-strip--foot :is(.season-tree--l, .season-tree--r) { display: var(--season-ends, block); }
-@media (max-width: 39.99rem) { .season-tree--m { display: none; } }
+.season-strip--foot :is(.season-tree, .season-bank--back) { display: var(--season-ends, block); }   /* (its thin far bank would lie over the feet of the trees beside the page like fog) */
+@media (max-width: 39.99rem) { .season-strip .season-tree--m { display: none; } }
 /* night snow is dim: the near bank takes some of the desk's own color (it still hides what stands behind it), the far one is thinner */
 @media (prefers-color-scheme: dark) { :root[data-season]:not([data-theme="light"]) body { --season-front: 36%; --season-back: .17; --season-white: 9%; } }
 :root[data-season][data-theme="dark"] body { --season-front: 36%; --season-back: .17; --season-white: 9%; }
