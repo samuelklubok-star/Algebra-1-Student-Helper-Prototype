@@ -37008,6 +37008,25 @@ async function langQuestionChecks(browser) {
     await ctx.close();
   }
 
+  // the opening card's box for a save code, half a code typed, pressed with the focus left in the box (Safari)
+  {
+    const N = 'language while a save code is typed (opening check-up)';
+    const { page, ctx, errors } = await newPage(browser, { openCheckup: true, mode: 'quick', teacher: false });
+    await page.waitForSelector('#qc-open-code');
+    await page.click('#qc-open-code');
+    await page.fill('#qc-open-input', '11CS-0');
+    await page.focus('#qc-open-input'); await page.keyboard.press('End');
+    const see = () => page.evaluate(() => { const i = document.getElementById('qc-open-input'), g = document.getElementById('qc-open-go'); return { lang: document.documentElement.lang, go: g && g.textContent.trim(), value: i && i.value, focus: document.activeElement ? document.activeElement.id : null }; });
+    const a = await see();
+    await page.evaluate(() => document.getElementById('lang-toggle').click());
+    const b = await see();
+    await page.keyboard.type('4');
+    const c = await see();
+    ok(N + ': the box is drawn in Spanish, what was typed stays and typing goes on', a.lang === 'en' && b.lang === 'es' && !!b.go && b.go !== a.go && b.value === '11CS-0' && b.focus === 'qc-open-input' && c.value === '11CS-04', JSON.stringify([a, b, c]));
+    ok(N + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
   // ---- 2. region checks: "In your own words" first, then its box of a few lines; a question asked in words; the switch
   // pressed on the Practice tab, then back
   {

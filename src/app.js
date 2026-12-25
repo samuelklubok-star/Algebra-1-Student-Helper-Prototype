@@ -16822,8 +16822,8 @@
     if (!document.activeElement || !$('tree-save').contains(document.activeElement)) renderSave();   // typing a code: left as it is
   }
   // the language button pressed while a check-up question is on screen (on this tab, or on Practice before coming back):
-  // the same question in the new language, what is typed kept (a save code being typed: OPEN.typed has it). No answer is checked and no card is counted; the focus stays
-  // where it was, in the box too when the press did not take it (Safari)
+  // the same question in the new language, what is typed kept (a save code being typed: OPEN.typed has it). No answer is
+  // checked and no card is counted; the focus stays where it was, in the box too when the press did not take it (Safari)
   function checkupTurn(full) {
     var box = $(full ? 'diag-answer' : 'qc-answer'), a = document.activeElement, keep = a && a.id && $('tree-diag').contains(a) ? a.id : null, at = keep ? a.selectionStart : null;
     if (box) (full ? tree.diag : tree.qc).typed = box.value;
