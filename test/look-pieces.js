@@ -86,21 +86,25 @@ ok(I.svg('look').paths.some((p) => p.fill === 'currentColor'), 'roles: the "look
 ['compass', 'keys', 'list'].forEach((n) => ok(iconNames.indexOf(n) >= 0, 'icon ' + n + ' exists'));
 
 // ------------------------------------------------------------------ 2. art
-const WANT_ART = ['stars', 'plane', 'notebook', 'burst', 'sparkle'];
+// (step B adds the four winter pieces, on purpose: they take their colors from the season tokens only, checked below)
+const WANT_WINTER = ['tree', 'pine', 'flake', 'drift'];
+const WANT_ART = ['stars', 'plane', 'notebook', 'burst', 'sparkle'].concat(WANT_WINTER);
 const artNames = A.names();
 ok(JSON.stringify(artNames.slice().sort()) === JSON.stringify(WANT_ART.slice().sort()), 'art pieces: ' + WANT_ART.join(', '));
 const COLORS = ['var(--celebrate)', 'var(--sun)', 'var(--go)', 'var(--ink-3)', 'var(--sheet)'];
+const WINTER_COLORS = ['var(--season-a)', 'var(--season-b)', 'var(--season-c)', 'var(--season-snow)'];
 const ALLOWED_TAGS = ['path', 'circle', 'rect', 'ellipse', 'line', 'polygon', 'polyline', 'g'];
 artNames.forEach((n) => {
   const sc = A.scene(n);
   ok(sc && typeof sc.viewBox === 'string' && sc.width > 0 && sc.height > 0 && Array.isArray(sc.shapes) && sc.shapes.length > 0, n + ': scene data');
   if (!sc) return;
+  const winter = WANT_WINTER.indexOf(n) >= 0, colors = winter ? WINTER_COLORS : COLORS, classes = winter ? /^art-(season-a|season-b|season-c|snow)$/ : /^art-(celebrate|mark|pen|ink|sheet)$/;
   sc.shapes.forEach((s, i) => {
     ok(ALLOWED_TAGS.indexOf(s.tag) >= 0, n + ' shape ' + i + ': a plain shape (' + s.tag + '), never text');
-    ok(/^art-(celebrate|mark|pen|ink|sheet)$/.test(s.attrs.class || ''), n + ' shape ' + i + ': has a color class');
+    ok(classes.test(s.attrs.class || ''), n + ' shape ' + i + ': has a color class' + (winter ? ' of the winter looks' : ''));
     ['fill', 'stroke'].forEach((k) => {
       const v = s.attrs[k];
-      ok(v === undefined || v === 'none' || COLORS.indexOf(v) >= 0, n + ' shape ' + i + ': ' + k + ' is a page color (' + v + ')');
+      ok(v === undefined || v === 'none' || colors.indexOf(v) >= 0, n + ' shape ' + i + ': ' + k + ' is ' + (winter ? 'a season color, never a status color, the sun or the pen' : 'a page color') + ' (' + v + ')');
     });
     Object.keys(s.attrs).forEach((k) => {
       ok(!/^on|^style$|^href$|^xlink/.test(k), n + ' shape ' + i + ': no ' + k + ' attribute');
@@ -346,7 +350,7 @@ function measure(cue, config, volume) {
   ok(LC.boot && LC.boot.mathWaitMs >= 10000 && LC.boot.mathWaitMs <= 20000, 'look-config: the start waits about 15 seconds for math.js before it says so (' + (LC.boot && LC.boot.mathWaitMs) + ')');
   ok(LC.celebrate.solveMs === token('dur-solve') && LC.celebrate.solveMs > 0 && LC.celebrate.solveMs <= 600, 'look-config: solveMs is the --dur-solve token and at most 600 ms (' + LC.celebrate.solveMs + ' / ' + token('dur-solve') + ')');
   ok(LC.celebrate.skillMs === token('dur-skill') && LC.celebrate.skillMs > 0 && LC.celebrate.skillMs <= 1500, 'look-config: skillMs is the --dur-skill token and at most 1500 ms (' + LC.celebrate.skillMs + ' / ' + token('dur-skill') + ')');
-  ok(/prefers-reduced-motion: reduce\)\s*\{\s*:root \{ --dur-quick: 0ms; --dur-solve: 0ms; --dur-skill: 0ms; \}/.test(css), 'style.css: every duration is 0 under reduced motion');
+  ok(/prefers-reduced-motion: reduce\)\s*\{\s*:root \{ --dur-quick: 0ms; --dur-solve: 0ms; --dur-skill: 0ms; --dur-snow: 0ms; \}/.test(css), 'style.css: every duration is 0 under reduced motion');
   ok(JSON.stringify(Object.keys(LC.sound.cues).sort()) === JSON.stringify(SND.CUES.slice().sort()), 'look-config: the three cues, no other (none for a mistake)');
   [['solve', 300], ['skill', 900], ['tick', 80]].forEach(([cue, limit]) => {
     const ms = SND.duration(cue, LC.sound);
@@ -369,8 +373,9 @@ function measure(cue, config, volume) {
 {
   const LC = require('../src/look-config.js'), STRS = require('../src/strings.js');
   const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'style.css'), 'utf8'), app = fs.readFileSync(path.join(__dirname, '..', 'src', 'app.js'), 'utf8');
-  const D = LC.display || {}, ATTR = { accent: 'data-accent', theme: 'data-theme', text: 'data-text' };
-  ok(JSON.stringify(Object.keys(D).sort()) === '["accent","text","theme"]', 'display: the three groups (sound is the sound button\'s own state)');
+  const D = LC.display || {}, ATTR = { accent: 'data-accent', theme: 'data-theme', text: 'data-text', season: 'data-season' };
+  // step B: the winter looks are the fourth group, on purpose ("Let it snow" and sound are states of their own)
+  ok(JSON.stringify(Object.keys(D).sort()) === '["accent","season","text","theme"]', 'display: the four groups (sound is the sound button\'s own state)');
   ok(JSON.stringify(D.accent.choices) === '["teal","coral","violet","blue","green"]' && JSON.stringify(D.theme.choices) === '["device","light","dark"]' && JSON.stringify(D.text.choices) === '["default","large","xl"]',
     'display: five accents, device / light / dark, three text sizes');
   ok(D.accent.start === 'teal' && D.theme.start === 'device' && D.text.start === 'default', 'display: with nothing picked everyone gets teal, the device\'s light or dark and the default size');
@@ -381,12 +386,26 @@ function measure(cue, config, volume) {
     G.choices.filter((c) => c !== G.plain).forEach((c) => ok(new RegExp('\\[' + ATTR[g] + '="' + c + '"\\]').test(css), 'display: src/style.css has rules for ' + ATTR[g] + '="' + c + '"'));
     ['en', 'es'].forEach((l) => ok(!!STRS[l]['dp-' + g] && G.choices.every((c) => !!STRS[l]['dp-' + g + '-' + c]), 'display: the ' + g + ' group\'s legend and every choice have words in ' + l));
   });
+  // the winter looks (step B): none at the start, for everyone; no link, address key or teacher switch knows the group
+  ok(JSON.stringify(D.season.choices) === '["none","holiday","winter"]' && D.season.start === 'none' && D.season.plain === 'none', 'display: the winter look starts at none');
+  const srcOf = (f) => fs.readFileSync(path.join(__dirname, '..', 'src', f), 'utf8');
+  ok(!/season/i.test(srcOf('links.js')) && !/season|holiday|snow/i.test(srcOf('boot.js') + srcOf('shell.html')), 'display: no link and no page start knows the winter looks');
+  ['en', 'es'].forEach((l) => ok(['dp-season-wait', 'dp-snow', 'dp-snow-on', 'dp-snow-off', 'dp-snow-note'].every((k) => !!STRS[l][k]), 'display: "Let it snow" and the two notes have words in ' + l));
+  // what stands where: known pieces, sizes that fit a strip of at most 3rem, at most 12 flakes, no fall quicker than the token
+  const W = LC.season || {}, css2 = css;
+  ok(D.season.choices.every((c) => c === D.season.plain || (WANT_WINTER.indexOf((W.piece || {})[c]) >= 0 && /^(tree|pine)$/.test(W.piece[c]))) && W.piece.holiday === 'tree' && W.piece.winter === 'pine', 'winter looks: each draws its own tree');
+  [['top', 2.5], ['foot', 3]].forEach(([k, high]) => ok((W[k] || []).length > 0 && W[k].length <= 24 && W[k].every((x) => /^[lrm]$/.test(x[0]) && x[1] >= 0 && (x[0] === 'm' ? x[1] < 97 : x[1] < 10) && x[2] > 0 && x[2] + 0.5 <= high && (x[3] === 0 || x[3] === 1)), 'winter looks: every tree of the ' + k + ' strip fits inside it'));
+  ['top', 'foot'].forEach((k) => { const m = (W[k] || []).filter((x) => x[0] === 'm'); ok(m.every((x) => m.some((y) => y !== x && Math.abs(y[1] - x[1]) <= 2)), 'winter looks: no tree stands alone in the middle of the ' + k + ' strip (only its tip showed there, like a speck of dirt)'); });
+  ok(/\.season-strip \{[^}]*height: calc\(2\.5 \* var\(--season-unit\)\)/.test(css2) && /\.season-strip--foot \{ height: calc\(3 \* var\(--season-unit\)\)/.test(css2) && (css2.match(/--season-unit: ([\d.]+)rem/g) || []).every((x) => parseFloat(/([\d.]+)rem/.exec(x)[1]) <= 1), 'winter looks: the strips are 2.5 and 3 units high, a unit at most 1rem: never taller than 3rem');
+  ok((W.side || []).every((x) => /^[lr]$/.test(x[0]) && x[1] >= 0 && x[2] > 0 && x[2] <= 9 && (x[4] === 6 || x[4] === 12) && x[1] + x[2] * 60 / 84 <= x[4]), 'winter looks: a tree beside the page asks for 6rem of empty desk or more, and stands in it whole');
+  ok((W.flakes || []).length > 0 && W.flakes.length <= 12 && W.flakes.every((f) => /^[lr]$/.test(f[0]) && f[1] >= 0 && f[1] <= 1 && f[2] > 0 && f[2] <= 1.2 && f[3] >= 1 && f[4] >= 0 && f[4] < 1), 'winter looks: at most 12 flakes, inside their side, none quicker than --dur-snow (' + (W.flakes || []).length + ')');
   D.accent.choices.forEach((c) => ok(new RegExp('--swatch-' + c + ':\\s*#[0-9a-f]{6}').test(css) && new RegExp('\\.dp-dot--' + c + '\\s*\\{\\s*background:\\s*var\\(--swatch-' + c + '\\)').test(css), 'display: ' + c + ' has its dot token and rule'));
   ['en', 'es'].forEach((l) => ok(['dp-btn', 'dp-title', 'dp-note', 'dp-close', 'dp-sound', 'dp-sound-on', 'dp-sound-off', 'dp-sound-teacher'].every((k) => !!STRS[l][k]), 'display: the button, the panel and the Sound group have words in ' + l));
   // memory only: the panel's code stores and sends nothing, and app.js holds none of the config's choices itself
   const dpSrc = app.slice(app.indexOf('// ---- the Display panel (friendly look, step 5)'), app.indexOf('function picRelayout()'));
   ok(dpSrc.length > 500 && !/localStorage|sessionStorage|indexedDB|document\.cookie|fetch\(|XMLHttpRequest|sendBeacon/.test(dpSrc), 'display: the panel\'s code in src/app.js stores nothing and sends nothing');
   ok(!/'coral'|'violet'|'xl'|'large'/.test(dpSrc), 'display: src/app.js names no accent or size itself (they come from src/look-config.js)');
+  ok(/function seasonDraw\(\)/.test(dpSrc) && !/holiday|'winter'|'pine'|'tree'/i.test(dpSrc.replace(/\/\/.*$/gm, '')), 'display: src/app.js names no winter look or its tree itself');
 }
 
 // ------------------------------------------------------------------ 6b. one way in on Practice (src/look-config.js, practice; review 2026-12, 4.1)

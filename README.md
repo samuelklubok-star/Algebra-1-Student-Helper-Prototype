@@ -732,7 +732,8 @@ grade 6 on average (rule 5). Today every kind averages grade 3 or below.
 
 **Projector view.** With the teacher view on, a "Find the mistake" round has a "Show on a projector" button: the
 round alone across the whole screen, its problem, lines, question and choices at 32 px or more, for a class to read and
-talk through together. Escape or "Leave projector view" ends it.
+talk through together. Escape or "Leave projector view" ends it, and so does the browser's Back button when it goes to
+the skill tree.
 
 **The first hint on its own** is a switch that stays off (`hints.autoFirst` in `src/steps-config.js`): the first
 hint waits behind "I'd like a hint", so the student tries first.

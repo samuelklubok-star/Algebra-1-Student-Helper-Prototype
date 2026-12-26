@@ -1055,6 +1055,21 @@ whether the formula sheet is open in this set. None of it holds an answer or wha
 
 **What is sent or stored:** nothing. The class totals, the save code and the card for the teacher are as before.
 
+## The winter looks (step B, December 2026)
+
+A student can pick a winter look, Holiday or Winter, in the Display panel, and turn on "Let it snow". Everyone starts with
+neither.
+
+**What stays in memory, for the visit only:** which look was picked and whether the snow is on, beside the pen color and
+the text size. It is gone when the page is closed.
+
+**What is stored or sent:** nothing. The look is not in the save code, the class totals, the "Card for your teacher" or a request to
+the AI coach. No link and no teacher's switch can set it, so it says nothing about the student to anyone. The pictures are
+drawn by the page itself; none is loaded from another site.
+
+**Why it asks and is not on by itself:** not every student keeps the same holidays. "Holiday" is a choice a student makes
+for their own screen, "Winter" has no holiday in it, and the check-up, Regents practice and print never show either.
+
 ## "Find the mistake" from a link, and a short list (step Q13, December 2026)
 
 A teacher's link can open "Find the mistake" on a skill (`?find=<skill>`), and the list of skills starts with a few good

@@ -623,6 +623,8 @@ the "This visit" chips (K17); the separate log blocks of Teacher notes (their ro
     `hints.autoFirst`, false by default on both pages.
   - `note-words` (added after the proof): **kept**. The mark of a line that is a note about the step is a line's status
     in words and an icon (rule 6), as the marks are.
+  - `season` (added by step B, id 50): **off**. The winter looks and their group in the Display panel, as with `accents`:
+    version 1 has no choice of colors or pictures.
   - `reteach` (added after the proof): **on**, on the teacher page only (`core.teacherPage`). `dist/teacher.html` has no
     core switch; nothing of "What to reteach tomorrow" is on the student page. The teacher page's own link maker and
     "Read a card code" are on there too.

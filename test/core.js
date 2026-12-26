@@ -4,7 +4,7 @@
  * test/calm-budget.json's controls in the first window (10 since the "Marked Work" redesign brought line 1, Check and the hint door into it; 8 since the tree, the check-up and Today's session came back; 5 before), and Check in it unless the budget's checkInView is false and at most 60 words above line 1, at 390 and 1366 px, English and Spanish, on the
  * opening problem, a picked story problem and a teacher's set), the review's flows, the door's last rung on the panel's
  * cases (V1-05), main's features added after the proof on both pages, and the switch matrix (core off, core on as
- * shipped, all off, each of the 49 ids kept with its needs, each id off alone, a few bundles: the page's featureOn is the
+ * shipped, all off, each of the 50 ids kept with its needs, each id off alone, a few bundles: the page's featureOn is the
  * switch's rule, every keep row turns its id on, 0 page errors, Check works, the door or the coach's hint works). The
  * static part also checks each new id's core choice and that CLAUDE.md and the review's 3.8 list name it. The browser
  * part is left out, with a line saying so, when dist/standalone.html or Chromium is missing, or with CORE_NO_BROWSER=1;
@@ -96,10 +96,11 @@ const LC = require('../src/look-config.js');
 const ids = new Set();
 (app.match(/featureOn\('([a-z0-9-]+)'\)/g) || []).forEach((m) => ids.add(m.slice(11, -2)));
 const coreIds = JSON.parse((app.match(/var CORE_IDS = (\[[^\]]+\])/) || [0, '[]'])[1].replace(/'/g, '"').replace(/\s+/g, ' '));
-// 31 of resolved K16 and K20's solve-kind, then 17 of main's features added after the proof (the step after the merge)
+// 31 of resolved K16 and K20's solve-kind, then 17 of main's features added after the proof (the step after the merge) and
+// step B's winter looks
 const NEW_IDS = ['cardcode', 'save-line', 'learn', 'pacing', 'print-recheck', 'print-skill', 'print-exit', 'print-find', 'link-maker', 'answer-only',
-  'check-work', 'school', 'brief', 'regents-day', 'projector', 'auto-first', 'note-words'];
-ok(coreIds.length === 32 + NEW_IDS.length, 'the 32 feature ids of version 1 and the 17 added after the proof', coreIds.length);
+  'check-work', 'school', 'brief', 'regents-day', 'projector', 'auto-first', 'note-words', 'season'];
+ok(coreIds.length === 32 + NEW_IDS.length, 'the 32 feature ids of version 1 and the 18 added after the proof', coreIds.length);
 ok(NEW_IDS.every((id) => coreIds.indexOf(id) >= 0), 'every feature added after the proof has its id', NEW_IDS.filter((id) => coreIds.indexOf(id) < 0));
 ok([...ids].every((id) => coreIds.indexOf(id) >= 0), 'every id the page reads is one of CORE_IDS', [...ids].filter((id) => coreIds.indexOf(id) < 0));
 // read by featureOn directly, or through helpOff (HELP_IDS: see-example, idle-offers)

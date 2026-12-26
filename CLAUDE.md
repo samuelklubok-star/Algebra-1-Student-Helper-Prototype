@@ -1039,6 +1039,8 @@ this one describes the layout at more length, file by file. If they disagree, th
 - `src/look-art.js` – the small decorative pictures (`window.StepCheckArt`: stars, plane, notebook, burst, sparkle) as
   plain data and `draw()`: no faces, no digits or words, colors from the page's tokens, `aria-hidden`, at most one per
   screen (`docs/design-system.md`). UMD, plain ES5. Tested by `test/look-pieces.js`.
+  Step B adds `tree`, `pine`, `flake` and `drift` for the winter looks: colors from the `--season-*` tokens only, never a
+  status color, the sun or the pen, and never in an `.art-slot`, the sheet or the top bar.
 - `src/sound.js` – soft sounds made with Web Audio oscillators (`window.StepCheckSound.create()`: cues `solve`, `skill`,
   `tick`, never one for a mistake; nothing before the first press, muted, class-off, while Read aloud speaks or the page
   is hidden). Played by `src/app.js`'s celebrations and sound section (`sndInit`, `sndPlay`). UMD, plain ES5, no
@@ -1072,6 +1074,17 @@ this one describes the layout at more length, file by file. If they disagree, th
   (`E2E_ONLY=save-line`); the help notion is `solveHelp()`, the tree's own; a clean solve after a warm-up answer on screen says `cele-example`,
   feel review 1.3; an example from "See an example" or "What's next?" level 4 is help since owner decision 3) and the tutor view's "Sounds off for everyone on this device" switch (memory only) are in `src/app.js`. UMD, plain ES5.
   Tested by `test/look-pieces.js` and `test/e2e.js` (`E2E_ONLY=look-celebrate`, Web Audio replaced by a recorder).
+- The winter looks (step B, `docs/design-system.md` "Winter looks"): Holiday and Winter, picked by the student in the Display
+  panel for the visit (`display.season` in `src/look-config.js`, `data-season` on `<html>`), with "Let it snow"
+  (`LOOK.snow`, `html.is-snowing`) under it while one is picked. Off for everyone; memory only; `dpInit` takes a
+  `data-season` already on the page off, and no link, address key or teacher switch may ever set it. `seasonDraw` in
+  `src/app.js` puts the pieces beside `.page--app`, never in it: `.season-strip--top`, `.season-strip--foot` and
+  `.season-layer` (z-index -1); what stands where is the `season` section of `src/look-config.js`. The last block of
+  `src/style.css` says where they show: ONE rule sets `--season-show: none` for the check-up, a Regents set, a session's last
+  question and the projector (a new screen that must stay plain goes in that rule); print and forced colors have none;
+  `--season-col` is the page's own column, so flakes (3rem of empty desk) and trees (6rem) never stand beside less.
+  A season changes no token but the four `--season-*`. Feature id `season` (off in core mode). Words: `dp-season*`,
+  `dp-snow*`. Tested by `test/tokens.js`, `test/look-pieces.js` and `test/e2e.js` (`E2E_ONLY=look-season`).
 - `server/index.js` – AI coach server: serves `dist/standalone.html` and `POST /api/coach`
   (Anthropic SDK; key from `ANTHROPIC_API_KEY`). Logs no student text. `test/server.js`
   tests it with the API mocked. Also serves `/teacher` (the Teacher app; `/teacher/` and `/teachers` answer 302 to it)
@@ -1381,14 +1394,15 @@ this one describes the layout at more length, file by file. If they disagree, th
   "Leave projector view", `aria-pressed`, `find-proj-` keys); on, `html.is-projector` (`fmProjectorApply`) hides
   everything but the round and sets it in big text over the whole width (`src/style.css`; step Q13). `FMS.projector`
   is memory only; Escape, the button, the teacher view turned off or leaving the topic ends it (`renderTopicBody` takes
-  the class off first). The Spanish "My own problem" placeholder lost its "Como:" so it fits 320 px. Tested by
-  `test/e2e.js` (`E2E_ONLY=small`).
+  the class off first), and so does leaving the Practice tab in any way (the browser's Back, a tree link in the address:
+  `showView`), since the class hides the bar, the tabs and the tree. The Spanish "My own problem" placeholder lost its
+  "Como:" so it fits 320 px. Tested by `test/e2e.js` (`E2E_ONLY=small`).
 - Core mode (the Simplify review's version 1, `proto/v1`, merged with main; `docs/review-2026-12-simplify.md` parts 3.8
   and 10): one switch, `core` in `src/look-config.js` (off since December 18, 2026, the owner's choice: `dist/standalone.html` and the artifact are the full app with every
   update of the last two weeks; `on: true` brings version 1 back, and `test/core.js` and `E2E_CORE=1` turn it on to check it;
   always off for
   `dist/full.html`, which `build.js` writes one line apart), read through `featureOn(id)` in `src/app.js`; `test/core.js`
-  checks it. Main's features added after the proof each have an id (49 in `CORE_IDS`: version 1's 32 and these 17) and a
+  checks it. Main's features added after the proof each have an id (50 in `CORE_IDS`: version 1's 32, these 17 and step B's `season`) and a
   core choice by the review's rule (core = one sheet, one help button, the teacher link and the short card; the teacher's
   things stay on the teacher's side, the teacher view behind the teacher link or word; everything else off); the full
   page shows every one as main does. Kept on the core page (`core.keep`):
@@ -1428,6 +1442,7 @@ this one describes the layout at more length, file by file. If they disagree, th
   - `projector` – the projector view of "Find the mistake" (needs `find`): off with Find the mistake.
   - `auto-first` – hint 1 on its own on a new slip: nothing opens by itself but the rung-0 picture (it also needs
     `hints.autoFirst`, false by default on both pages).
+  - `season` – the winter looks and their group in the Display panel (step B), as with `accents`.
   On the teacher page only (`core.teacherPage`; `dist/teacher.html` has no core switch, so on for every host): `reteach`,
   "What to reteach tomorrow" (nothing of it is on the student page). The teacher page knows what the student page at /
   does: `build.js` writes `window.StepCheckStudentPage` (`{ core, cardcode, pacing }`, by `featureOn`'s rule from
@@ -2677,7 +2692,7 @@ E2E_ONLY=find node test/e2e.js                 # one browser section alone, afte
                      # asking, cardcode, comeback, counting (step C1: what counts toward done), es-lines, classes, explorer, find, frame, frame-press, pick-else, lang-question, lost, gloss, handoff, inview, natural, own, pacing, phone, q2, quick, regents, repeat-warm, review, school, links, links-plus, dead-ends, access, print, print-more, reteach, brief, regents-day, save-line, learn, small, selfhost, guess, keep, regents-link, measure, session, shipped, size, speak, teacher-app, teacher-look, trail, used, win,
                      # usedcredit, tree-trail, tree-review, fixes and fixes-…, look-…, feel-1-1 to feel-1-5, feel-2-1 to feel-2-5, feel-3-1
                      # to feel-3-4, feel-4-1 to feel-4-15, dec-1, dec-3, dec-6, dec-7, dec-9 (the E2E_ONLY === lines near the end of
-                     # test/e2e.js are the list)
+                     # test/e2e.js are the list; look-season is the winter looks)
 E2E_ONLY=aria node test/e2e.js                 # the screen-reader snapshots alone (test/aria/)
 ARIA_UPDATE=1 E2E_ONLY=aria node test/e2e.js   # re-record them after a change made on purpose; say so in the commit
 node scripts/size-report.js                    # what dist/standalone.html is made of, raw and gzipped

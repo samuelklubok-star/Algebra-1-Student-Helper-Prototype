@@ -92,6 +92,7 @@
   --dur-quick: 160ms;
   --dur-solve: 600ms;
   --dur-skill: 1400ms;
+  --dur-snow: 16000ms;
   --ease-out: cubic-bezier(.22, 1, .36, 1);
   --row: 3.5rem;
   --gutter: 5.25rem;
@@ -151,6 +152,14 @@
 :root[data-theme="dark"][data-accent="violet"] { --pen: #e3b5ff; --pen-ink: #14123a; --pen-soft: #35265c; }
 :root[data-theme="dark"][data-accent="blue"] { --pen: #8fc0ff; --pen-ink: #14123a; --pen-soft: #1f2d5c; }
 :root[data-theme="dark"][data-accent="green"] { --pen: #7fd0d4; --pen-ink: #14123a; --pen-soft: #1c3350; }
+:root[data-season="holiday"] { --season-a: #2a4c32; --season-b: #14361d; --season-c: #a75eac; --season-snow: #ffffff; }
+:root[data-season="winter"] { --season-a: #4d7ca4; --season-b: #173852; --season-c: #2d86ab; --season-snow: #ffffff; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"])[data-season="holiday"] { --season-a: #4b916e; --season-b: #376a50; --season-c: #ad6fb2; --season-snow: #bccaf4; }
+  :root:not([data-theme="light"])[data-season="winter"] { --season-a: #5a81a4; --season-b: #426a8c; --season-c: #a5defa; --season-snow: #bccaf4; }
+}
+:root[data-theme="dark"][data-season="holiday"] { --season-a: #4b916e; --season-b: #376a50; --season-c: #ad6fb2; --season-snow: #bccaf4; }
+:root[data-theme="dark"][data-season="winter"] { --season-a: #5a81a4; --season-b: #426a8c; --season-c: #a5defa; --season-snow: #bccaf4; }
 @media (prefers-contrast: more) {
   :root { --rule: #766fae; --ink-2: #3a3766; --ink-3: #423f6c; }
   :root[data-theme="dark"] { --rule: #8f8bc6; --ink-2: #e2e0f6; --ink-3: #d6d3f0; }
@@ -159,7 +168,7 @@
   :root:not([data-theme="light"]) { --rule: #8f8bc6; --ink-2: #e2e0f6; --ink-3: #d6d3f0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  :root { --dur-quick: 0ms; --dur-solve: 0ms; --dur-skill: 0ms; }
+  :root { --dur-quick: 0ms; --dur-solve: 0ms; --dur-skill: 0ms; --dur-snow: 0ms; }
 }
 @font-face { font-family: 'Bricolage Fallback'; src: local('Arial'), local('Helvetica'), local('Liberation Sans'), local('DejaVu Sans'); size-adjust: 97%; ascent-override: 96%; descent-override: 26%; line-gap-override: 0%; }
 @font-face { font-family: 'Atkinson Fallback'; src: local('Arial'), local('Helvetica'), local('Liberation Sans'), local('DejaVu Sans'); size-adjust: 101%; ascent-override: 94%; descent-override: 24%; line-gap-override: 0%; }
@@ -3137,6 +3146,71 @@ a { color: var(--go-ink); }
   #view-practice[data-way] > #work > .check-row > .check-hint { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
   :root:has(.page--app #view-practice[data-way]:not([hidden]) > #work:not([hidden])) { scroll-padding-bottom: max(5.5rem, var(--pin-foot, 0px)); }
 }
+.season-layer, .season-strip, .dp-season-wait { display: none; }
+:root[data-season] body:has(> .page--app) { --season-show: block; --season-wait: none; --season-unit: .85rem; --season-col: 46rem; --season-page: calc(100dvh - 5.5 * var(--season-unit)); --season-ends: block; }
+@media (min-width: 40rem) { :root[data-season] body:has(> .page--app) { --season-unit: 1rem; --season-land: linear-gradient(to top, color-mix(in srgb, var(--season-snow) var(--season-white), transparent), transparent min(44rem, 70%)); --season-white: 46%; } }
+@media (min-width: 64rem) { :root[data-season] body:has(> .page--app) { --season-col: 82.5rem; } :root[data-season] body:has(> .page--app.is-session > #main > #view-practice:not([hidden])) { --season-col: 46rem; --season-ends: none; } }
+@media (min-width: 58rem) and (max-width: 63.99rem), (min-width: 94.5rem) { :root[data-season] body:has(> .page--app) { --season-ends: none; } }
+:root[data-season]:is(.is-projector, .is-rg-day, :has(.page.is-opening), :has(#view-tree:not([hidden]) :is(.tree-panel.is-qc-focus, #diag-problem)), :has(#view-practice:not([hidden]) :is(#regents:not([hidden]), .ss-bar[data-step="exit"]))) body:has(> .page--app) {
+  --season-show: none; --season-wait: block; --season-page: 0; --season-land: none;
+}
+@media screen and (forced-colors: none) {
+  :root[data-season] :is(.season-layer, .season-strip) { display: var(--season-show, none); }
+  :root[data-season] .dp-season-wait { display: var(--season-wait, none); }
+  :root[data-season] .page--app { min-height: var(--season-page, 0); }
+  :root[data-season]:not(.is-printing) body:has(> .page--app) { background-image: var(--season-land, none); background-repeat: no-repeat; }
+  :root[data-season].is-strip .season-strip--foot { display: none; }
+}
+.season-strip { position: relative; height: calc(2.5 * var(--season-unit)); overflow: hidden; pointer-events: none; }
+.season-strip--foot { height: calc(3 * var(--season-unit)); }
+.season-tree { position: absolute; bottom: calc(.35 * var(--season-unit)); width: auto; height: calc(var(--tall) * var(--season-unit)); }
+.season-tree--l { left: calc(var(--at) * var(--season-unit)); }
+.season-tree--r { right: calc(var(--at) * var(--season-unit)); }
+.season-tree--m { left: calc(var(--at) * 1%); }
+.season-tree.is-far { opacity: .32; }
+.season-bank { position: absolute; left: 0; bottom: calc(-1 * var(--season-unit)); width: 100%; height: calc(2.5 * var(--season-unit)); }
+.season-bank:not(.season-bank--back) .art-snow { fill: color-mix(in srgb, var(--season-snow) var(--season-front, 100%), var(--desk)); }
+.season-bank--back { bottom: calc(-.35 * var(--season-unit)); opacity: var(--season-back, .5); transform: scaleX(-1); }
+:root[data-season="winter"] .season-bank--back { --season-back: .16; }
+:root[data-season="winter"] .season-bank--back .art-snow { fill: var(--season-c); }
+.season-strip--foot .season-bank { bottom: calc(-.7 * var(--season-unit)); }
+.season-strip--foot .season-bank--back { bottom: 0; }
+.season-strip--foot .season-tree { bottom: calc(.5 * var(--season-unit)); }
+.season-strip--foot :is(.season-tree, .season-bank--back) { display: var(--season-ends, block); }
+@media (max-width: 39.99rem) { .season-strip .season-tree--m { display: none; } }
+@media (prefers-color-scheme: dark) { :root[data-season]:not([data-theme="light"]) body { --season-front: 36%; --season-back: .17; --season-white: 9%; } }
+:root[data-season][data-theme="dark"] body { --season-front: 36%; --season-back: .17; --season-white: 9%; }
+.season-layer { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.season-side { position: absolute; top: 0; bottom: 0; width: max(0px, calc((100% - var(--season-col)) / 2)); overflow: hidden; container: season-side / inline-size; }
+.season-side--l { left: 0; }
+.season-side--r { right: 0; }
+.season-ground, .season-flake { display: none; position: absolute; }
+.season-ground { left: 0; right: 0; bottom: 0; height: 10rem; --season-unit: 1rem; -webkit-mask-image: linear-gradient(to right, black 40%, color-mix(in srgb, black 72%, transparent) 68%, transparent); mask-image: linear-gradient(to right, black 40%, color-mix(in srgb, black 72%, transparent) 68%, transparent); }
+.season-ground .season-bank { bottom: calc(-.45 * var(--season-unit)); }
+.season-ground .season-bank--back { bottom: calc(.35 * var(--season-unit)); }
+.season-ground .season-tree { bottom: .5rem; }
+.season-side--r .season-ground { -webkit-mask-image: linear-gradient(to left, black 40%, color-mix(in srgb, black 72%, transparent) 68%, transparent); mask-image: linear-gradient(to left, black 40%, color-mix(in srgb, black 72%, transparent) 68%, transparent); }
+.season-ground .is-wide { display: none; }
+@media (max-width: 39.99rem) { :root[data-season] .season-layer { display: none; } }
+@container season-side (min-width: 6rem) { .season-ground { display: block; } }
+@container season-side (min-width: 12rem) { .season-ground .is-wide { display: block; } }
+.season-flake { top: 0; width: calc(var(--size) * 1rem); height: calc(var(--size) * 1rem); }
+.season-flake__sway, .season-flake svg { display: block; width: 100%; height: 100%; }
+.season-side--l .season-flake { left: calc(var(--x) * (100% - var(--size) * 1rem - 1.25rem)); }
+.season-side--r .season-flake { right: calc(var(--x) * (100% - var(--size) * 1rem - 1.25rem)); }
+@media (prefers-reduced-motion: no-preference) {
+  @container season-side (min-width: 3rem) {
+    :root.is-snowing .season-flake { display: block; animation: season-fall calc(var(--dur-snow) * var(--slow)) linear calc(var(--dur-snow) * var(--slow) * var(--start) * -1) infinite; }
+    :root.is-snowing .season-flake__sway { animation: season-sway calc(var(--dur-snow) * .3) ease-in-out calc(var(--dur-snow) * var(--start) * -1) infinite alternate; }
+  }
+}
+.season-side--r .season-flake { --sway: -.5rem; }
+@keyframes season-fall { from { transform: translateY(-2rem); } to { transform: translateY(calc(100vh + 1rem)); } }
+@keyframes season-sway { from { transform: translateX(0); } to { transform: translateX(var(--sway, .5rem)); } }
+.dp-group .dp-season-wait, .dp-group .dp-snow-note { margin-top: var(--space-2); }
+@media (max-width: 51.99rem) { .dp-group--snow { display: none; } }
+@media (prefers-reduced-motion: reduce) { .dp-group--snow { display: none; } }
+@media (forced-colors: active) { .dp-group--season, .dp-group--snow { display: none; } }
 
 :root {
   --tile-x2: #edf0fe; --tile-x2-edge: #335cbb;
@@ -17881,6 +17955,10 @@ html { scrollbar-gutter: stable; }
     'dp-theme': 'Light or dark', 'dp-theme-device': 'Same as my device', 'dp-theme-light': 'Light', 'dp-theme-dark': 'Dark',
     'dp-text': 'Text size', 'dp-text-default': 'Default', 'dp-text-large': 'Large', 'dp-text-xl': 'Extra large',
     'dp-sound': 'Sound', 'dp-sound-on': 'On', 'dp-sound-off': 'Off', 'dp-sound-teacher': 'Your teacher turned sound off on this device.', 'dp-sound-link': 'Your teacher’s link keeps sound off.',
+    // step B: the winter looks
+    'dp-season': 'Winter look', 'dp-season-none': 'None', 'dp-season-holiday': 'Holiday', 'dp-season-winter': 'Winter',
+    'dp-season-wait': 'You will see this look when you are done here.',
+    'dp-snow': 'Let it snow', 'dp-snow-on': 'On', 'dp-snow-off': 'Off', 'dp-snow-note': 'Snow falls beside your work when there is room, like in “Today’s session”.',
     // the one kind line under a solve (friendly look, step 4): on your own, on your own after a look at an example
     // (proposal 1.3), with help, with line 1 done for you
     'cele-alone': 'You did every step on your own.',
@@ -19775,6 +19853,10 @@ html { scrollbar-gutter: stable; }
     'dp-theme': 'Claro u oscuro', 'dp-theme-device': 'Como mi dispositivo', 'dp-theme-light': 'Claro', 'dp-theme-dark': 'Oscuro',
     'dp-text': 'Tamaño del texto', 'dp-text-default': 'Normal', 'dp-text-large': 'Grande', 'dp-text-xl': 'Muy grande',
     'dp-sound': 'Sonido', 'dp-sound-on': 'Activado', 'dp-sound-off': 'Desactivado', 'dp-sound-teacher': 'Tu maestra o maestro apagó el sonido en este dispositivo.', 'dp-sound-link': 'El enlace de tu maestra o maestro deja el sonido apagado.',
+    // step B: the winter looks
+    'dp-season': 'Estilo de invierno', 'dp-season-none': 'Ninguno', 'dp-season-holiday': 'Fiestas', 'dp-season-winter': 'Invierno',
+    'dp-season-wait': 'Verás este estilo cuando termines aquí.',
+    'dp-snow': 'Que nieve', 'dp-snow-on': 'Sí', 'dp-snow-off': 'No', 'dp-snow-note': 'La nieve cae al lado de tu trabajo cuando hay espacio, como en la sesión de hoy.',
     'cele-alone': 'Hiciste cada paso por tu cuenta.',
     'cele-example': 'Hiciste cada paso tú, después de mirar un ejemplo.',
     'cele-help': 'Llegaste con un poco de ayuda, y eso también cuenta como práctica.',

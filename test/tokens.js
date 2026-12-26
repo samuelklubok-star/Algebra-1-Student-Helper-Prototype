@@ -4,10 +4,14 @@
  * and dark, prefers-contrast: more, prefers-reduced-motion) through scripts/design-tokens.js and checks, with WCAG
  * relative-luminance math:
  *  - every text pair the doc lists at 4.5:1 and every border / icon pair at 3:1, in all ten accent x theme combinations;
- *    under prefers-contrast: more the softer inks at 7:1 and the hairline at 3:1;
+ *    under prefers-contrast: more the softer inks at 7:1 and the hairline at 3:1 (the winter looks, step B, add no
+ *    combination of their own: they change none of these tokens);
  *  - an accent block changes only --pen, --pen-ink, --pen-soft (and --focus); the dark media and dark attribute blocks
  *    are the same, file by file and accent by accent;
  *  - "look again" (--warn) is at least 30 degrees of hue from the coral (--celebrate), in HSL and in OKLCH, light and dark;
+ *  - a winter look (data-season) sets its four --season-* picture colors and nothing else: 3:1 on the desk, 30 degrees of
+ *    hue from "look again" and "you are here", apart from the status colors in every simulated vision, and the words on
+ *    the desk keep 4.5:1 where its snow whitens it;
  *  - region colors (strong) and tile kinds (faces and edges) stay apart (CIEDE2000) with typical color vision and simulated
  *    protanopia, deuteranopia and tritanopia (Machado 2009, severity 1); region and tile contrast;
  *  - no hex / rgb / hsl color literal in the three stylesheets outside a custom property declaration;
@@ -38,6 +42,7 @@ ok(Math.round(K.hslHue('#ff0000')) === 0 && Math.round(K.hslHue('#00ff00')) === 
 const T = K.load();
 const need = ['light', 'darkMedia', 'darkAttr', 'more-light', 'more-darkMedia', 'more-darkAttr', 'reduce'];
 K.ACCENTS.filter((a) => a !== 'teal').forEach((a) => ['light', 'darkMedia', 'darkAttr'].forEach((m) => need.push('accent-' + a + '-' + m)));
+K.SEASONS.forEach((s) => ['light', 'darkMedia', 'darkAttr'].forEach((m) => need.push('season-' + s + '-' + m)));
 need.forEach((k) => ok(!!T.merged[k], 'blocks: the ' + k + ' token block is there'));
 ok(!Object.keys(T.merged).some((k) => /^accent-teal/.test(k)), 'blocks: teal is the default, with no block of its own');
 K.darkPairs(T).forEach((d) => ok(d.same, 'blocks: ' + d.file + ' ' + d.block + ': the dark media block and the [data-theme="dark"] block hold the same values in the same order'));
@@ -76,6 +81,34 @@ K.hues(T).forEach((h) => {
   console.log('Hue, ' + h.mode + ': --warn ' + h.warn + ' vs --celebrate ' + h.celebrate + ': ' + h.hsl.toFixed(1) + '° apart in HSL, ' + h.oklch.toFixed(1) + '° in OKLCH');
   ok(h.hsl >= 30 && h.oklch >= 30, 'hue, ' + h.mode + ': "look again" is at least 30° from the coral (' + h.hsl.toFixed(1) + '° HSL, ' + h.oklch.toFixed(1) + '° OKLCH)');
 });
+
+// ------------------------------------------------------------------ the winter looks (step B)
+{
+  const css = T.files['src/style.css'];
+  const keys = Object.keys(T.merged).filter((k) => /^season-/.test(k));
+  ok(keys.length === K.SEASONS.length * 3, 'winter looks: a light, a dark media and a dark attribute block each, and no other (' + keys.join(', ') + ')');
+  keys.forEach((k) => ok(JSON.stringify(T.merged[k].order) === JSON.stringify(K.SEASON_TOKENS), 'winter looks: ' + k + ' sets the four --season-* colors and nothing else (' + T.merged[k].order.join(', ') + ')'));
+  // no block is dropped unread: every declaration of a season color in the stylesheets is in one of the blocks above
+  ok((css.match(/--season-(?:a|b|c|snow)\s*:/g) || []).length === keys.length * 4 && ['src/pictures.css', 'src/tree-explorer.css'].every((f) => !/--season-/.test(T.files[f])), 'winter looks: every --season-* color in the stylesheets was read here');
+  // no token of the page changes with a winter look, in any accent and theme
+  const base = Object.keys(K.theme(T, 'light', 'teal'));
+  ok(K.SEASONS.every((s) => K.ACCENTS.every((a) => ['light', 'dark'].every((m) => { const t = K.theme(T, m, a, { season: s }), b = K.theme(T, m, a); return base.every((n) => t[n] === b[n]); }))), 'winter looks: not one of the ' + base.length + ' tokens of the page changes, the pen included');
+  console.log('Winter looks: contrast, nearest warned hue, nearest status color (CIEDE2000):');
+  K.seasonRows(T).forEach((r) => {
+    const at = r.season + ', ' + r.mode + ': --' + r.token + ' ' + r.color;
+    console.log('  ' + at.padEnd(46) + f2(r.ratio) + ' on ' + r.on.join('/') + (r.on[0] === 'desk' ? '' : ' (' + f2(r.onDesk) + ' on the desk)') + ', ' + (isFinite(r.hue) ? r.hue.toFixed(0) + '°' : 'no hue') + ', ' + r.apart.de.toFixed(1) + ' (' + r.apart.token + ', ' + r.apart.vision + ')');
+    ok(K.isHex(r.color) && r.ratio >= 3, 'winter looks, ' + at + ' clears 3:1 on ' + r.on.join(', ') + ' (' + f2(r.ratio) + ')');
+    ok(r.hue >= 30, 'winter looks, ' + at + ' is at least 30° of hue from --warn, --mark and --here (' + r.hue.toFixed(1) + '°)');
+    ok(r.apart.de >= K.MIN_DE.regions, 'winter looks, ' + at + ' stays apart from every status color in every vision (' + r.apart.de.toFixed(1) + ' from --' + r.apart.token + ', ' + r.apart.vision + ', needs ' + K.MIN_DE.regions + ')');
+  });
+  // the snow on the desk (a wash of --season-snow, --season-white percent at its strongest): the words that sit on the desk keep 4.5:1
+  const wash = (css.match(/--season-white:\s*(\d+)%/g) || []).map((x) => parseInt(/(\d+)%/.exec(x)[1], 10));
+  ok(wash.length === 3 && wash[1] === wash[2], 'winter looks: the desk\'s snow has a light strength and one dark strength, the same in both dark rules (' + wash.join(', ') + ')');
+  K.SEASONS.forEach((s) => ['light', 'dark'].forEach((m) => {
+    const t = K.theme(T, m, 'teal', { season: s }), desk = K.mix(t['season-snow'], m === 'light' ? wash[0] : wash[1], t.desk);
+    ['ink', 'ink-2', 'ink-3', 'go-ink'].forEach((n) => ok(K.contrast(t[n], desk) >= 4.5, 'winter looks, ' + s + ', ' + m + ': --' + n + ' clears 4.5:1 on the whitest desk ' + desk + ' (' + f2(K.contrast(t[n], desk)) + ')'));
+  }));
+}
 
 // ------------------------------------------------------------------ regions and tiles
 K.regionRows(T).forEach((r) => r.cells.forEach((c) => {
@@ -160,6 +193,7 @@ const pxFont = (f, allow) => (T.files[f] || fs.readFileSync(path.join(__dirname,
 const pxLeft = pxFont('src/style.css').concat(pxFont('src/teacher.css'), pxFont('src/tree-explorer.css', /^\s*\.te-mini__/));
 ok(pxLeft.length === 0, 'type: no font size in px outside the SVG pictures (src/style.css, src/teacher.css, src/tree-explorer.css)', pxLeft.slice(0, 3).join(' | '));
 ok(ms(L['dur-quick']) > 0 && ms(L['dur-solve']) > 0 && ms(L['dur-solve']) <= 600 && ms(L['dur-skill']) > 0 && ms(L['dur-skill']) <= 1500 && /cubic-bezier|ease/.test(L['ease-out'] || ''), 'motion: --dur-solve at most 600 ms, --dur-skill at most 1500 ms, an --ease-out curve');
+ok(ms(L['dur-snow']) >= 12000, 'motion: --dur-snow, the quickest fall of a snowflake, is 12 s or longer (' + L['dur-snow'] + ')');
 const reduce = T.merged.reduce ? T.merged.reduce.map : {};
 const durs = Object.keys(T.merged.light.map).filter((n) => /^dur-/.test(n));
 ok(durs.length >= 3 && durs.every((n) => ms(reduce[n]) === 0), 'motion: prefers-reduced-motion: reduce sets every duration to 0 (' + durs.join(', ') + ')');

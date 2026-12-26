@@ -47,7 +47,8 @@
     'which', 'path', 'explore', 'whats-next', 'see-example', 'sample-on-load', 'warmup', 'rungs-4-5', 'found', 'skill-moment', 'balance-auto',
     'idle-offers', 'sound', 'accents', 'ai', 'photo', 'other-ways', 'topic-pills', 'copy-line', 'solve-kind',
     'cardcode', 'save-line', 'learn', 'pacing', 'print-recheck', 'print-skill', 'print-exit', 'print-find', 'link-maker', 'answer-only',
-    'check-work', 'school', 'brief', 'regents-day', 'projector', 'auto-first', 'note-words'];
+    'check-work', 'school', 'brief', 'regents-day', 'projector', 'auto-first', 'note-words',
+    'season'];   // (step B: the winter looks)
   // an older on/off key that already turns a feature off says off here too, on every page
   function coreOldKeyOff(id) {
     var L = window.StepCheckLookConfig || {}, PCc = window.StepCheckPicturesConfig || {}, NC = window.StepCheckStepsConfig || {};
@@ -4509,7 +4510,7 @@
   // hidden; the Display panel's Sound group mutes it and the tutor view's switch turns it off for everyone on this device, both for
   // the visit only. Nothing is stored or sent.
   var LKC = window.StepCheckLookConfig || {}, SNDM = window.StepCheckSound;
-  var LOOK = { seen: {}, skills: {}, cele: null, found: null, burst: null, saveLine: null, rocketFrom: null, rocketAt: null, watch: null, player: null, muted: false, classOff: false, linkSound: false, display: {}, dpOpen: false };
+  var LOOK = { seen: {}, skills: {}, cele: null, found: null, burst: null, saveLine: null, rocketFrom: null, rocketAt: null, watch: null, player: null, muted: false, classOff: false, linkSound: false, display: {}, dpOpen: false, snow: false };
   function celeCfg() { return LKC.celebrate || {}; }
   function celeOn() { return celeCfg().on !== false; }
   function sndPlay(cue) { if (LOOK.player) LOOK.player.play(cue); }
@@ -4866,24 +4867,26 @@
   }
 
   // ---- the Display panel (friendly look, step 5). The header's Display button (on every tab, beside the language button)
-  // opens a small panel under the header: four groups of native radio buttons (the arrow keys move between them), the
-  // accent, light or dark, the text size and sound. Each choice applies at once as an attribute on <html> (data-accent,
-  // data-theme, data-text: src/style.css) and lasts for the visit only: LOOK.display, memory only, never stored or sent,
+  // opens a small panel under the header: five groups of native radio buttons (the arrow keys move between them), the
+  // accent, light or dark, the text size, a winter look and sound, and a sixth, "Let it snow", while a winter look is
+  // picked. Each choice applies at once as an attribute on <html> (data-accent, data-theme, data-text, data-season:
+  // src/style.css; the snow is the class is-snowing) and lasts for the visit only: LOOK.display, memory only, never stored or sent,
   // never on the hand-off card or in the class totals. With nothing picked everyone gets the config's start look
   // (src/look-config.js, display). Sound on / off is the Sound group's (LOOK.muted; LOOK.classOff, the
   // teacher's switch, forces Off and says why): the two always agree. A radio says its choice as it is picked, so nothing
   // else is announced. Close and Escape put focus back on the Display button; a press or focus outside closes the panel
   // and leaves focus where it went. A disclosure, not a dialog: nothing else on the page is blocked.
-  var DPC = LKC.display || null, DP_GROUPS = ['accent', 'theme', 'text'], DP_ATTR = { accent: 'data-accent', theme: 'data-theme', text: 'data-text' };
+  var DPC = LKC.display || null, DP_GROUPS = ['accent', 'theme', 'text', 'season'], DP_ATTR = { accent: 'data-accent', theme: 'data-theme', text: 'data-text', season: 'data-season' };
   var picScaleNow = 1;
   function dpInit() {
     var b = $('display-toggle'), panel = $('display-panel');
     if (!b || !panel) return;
     if (!DPC) { b.hidden = true; return; }
     // a choice already on <html> when the page starts (set by whatever opened the page) is kept and shown as picked;
-    // otherwise the config's start look
+    // otherwise the config's start look. The winter look is the student's own pick only (step B): it always starts at none,
+    // and one already on <html> is taken off
     DP_GROUPS.forEach(function (g) {
-      var c = DPC[g] || {}, was = document.documentElement.getAttribute(DP_ATTR[g]);
+      var c = DPC[g] || {}, was = g === 'season' ? null : document.documentElement.getAttribute(DP_ATTR[g]);
       LOOK.display[g] = was && (c.choices || []).indexOf(was) >= 0 ? was : c.start || (c.choices || [])[0] || null;
     });
     dpApply(null, true);
@@ -4933,9 +4936,10 @@
     panel.appendChild(h('p', { class: 'dp__note', text: t('dp-note') }));
     // core (K19): the zoom sentence by device at the top, then Text size, then light or dark; no accent group
     if (coreOn()) panel.appendChild(h('p', { class: 'dp__note dp__zoom', text: t(coarse() ? 'zoom-note-touch' : 'zoom-note') }));
-    (coreOn() ? ['text', 'theme'].concat(featureOn('accents') ? ['accent'] : []) : DP_GROUPS).forEach(function (g) {
-      panel.appendChild(dpGroup(g, (DPC[g] || {}).choices || [], LOOK.display[g]));
+    (coreOn() ? ['text', 'theme'].concat(featureOn('accents') ? ['accent'] : [], ['season']) : DP_GROUPS).forEach(function (g) {
+      if (DPC[g] && (g !== 'season' || featureOn('season'))) panel.appendChild(dpGroup(g, DPC[g].choices || [], LOOK.display[g]));
     });
+    dpSeasonSync();
     if (LOOK.player) panel.appendChild(dpGroup('sound', ['on', 'off'], dpSoundNow()));
     dpSync();
   }
@@ -4965,8 +4969,10 @@
       sndRender();   // the group says the choice (dpSync)
       return;
     }
+    if (g === 'snow') { LOOK.snow = c === 'on'; seasonDraw(); return; }
     LOOK.display[g] = c;
     dpApply(g, false);
+    if (g === 'season') dpSeasonSync();
   }
   // the choices onto <html>: the stylesheet's own look (plain) has no attribute
   function dpApply(only, quiet) {
@@ -4976,7 +4982,80 @@
       var v = LOOK.display[g], plain = (DPC[g] || {}).plain;
       if (!v || v === plain) root.removeAttribute(DP_ATTR[g]); else root.setAttribute(DP_ATTR[g], v);
     });
+    if (!only || only === 'season') seasonDraw();
     if (!quiet && (!only || only === 'text')) picRelayout();
+  }
+  // ---- a winter look (step B; src/look-config.js, season). While one is picked, pieces of src/look-art.js stand outside
+  // the page or behind it: a strip above the top bar, a strip under the footer, and a layer behind the page whose trees
+  // and falling snow show only in the empty desk on either side (src/style.css measures it). All of it is aria-hidden and
+  // takes no press; which screens it stays away from (a check-up, a Regents set, the last question of a session, the
+  // projector, print, forced colors) is one rule in src/style.css. Picking none takes every piece off the page again.
+  function seasonNow() {
+    var c = DPC && DPC.season, v = LOOK.display.season;
+    return c && v && v !== c.plain && featureOn('season') ? v : null;
+  }
+  function seasonPiece(name, cls, vars) {
+    var svg = window.StepCheckArt ? window.StepCheckArt.draw(name, document, { className: cls }) : null, k;
+    if (svg) for (k in vars || {}) svg.style.setProperty('--' + k, String(vars[k]));
+    return svg;
+  }
+  // a flake is two HTML boxes round its picture (src/style.css: the outer one falls, the inner one sways): a moving <svg>
+  // would have the whole page's styles worked out again for every frame
+  function seasonFlake(f) {
+    var el = h('span', { class: 'season-flake' }, h('span', { class: 'season-flake__sway' }, seasonPiece('flake', '')));
+    [['x', f[1]], ['size', f[2]], ['slow', Math.max(1, f[3])], ['start', f[4]]].forEach(function (v) { el.style.setProperty('--' + v[0], String(v[1])); });
+    return el;
+  }
+  function seasonStrip(where, tree, list) {
+    var box = h('div', { class: 'season-strip season-strip--' + where, 'aria-hidden': 'true' });
+    add(box, seasonPiece('drift', 'season-bank season-bank--back'));
+    list.forEach(function (x) { add(box, seasonPiece(tree, 'season-tree season-tree--' + x[0] + (x[3] ? ' is-far' : ''), { at: x[1], tall: x[2] })); });
+    add(box, seasonPiece('drift', 'season-bank'));
+    return box;
+  }
+  function seasonDraw() {
+    var S = LKC.season || {}, now = seasonNow(), tree = now && (S.piece || {})[now], page = document.querySelector('.page--app');
+    document.documentElement.classList.toggle('is-snowing', !!tree && LOOK.snow);
+    if (!tree) LOOK.snow = false;   // (picked again, a look starts still)
+    if (!page || LOOK.seasonOn === (tree || null)) return;
+    LOOK.seasonOn = tree || null;
+    Array.prototype.forEach.call(document.querySelectorAll('.season-layer, .season-strip'), function (el) { el.parentNode.removeChild(el); });
+    if (!tree) return;
+    var layer = h('div', { class: 'season-layer', 'aria-hidden': 'true' });
+    ['l', 'r'].forEach(function (side) {
+      var box = h('div', { class: 'season-side season-side--' + side }), ground = h('div', { class: 'season-ground' });
+      (S.flakes || []).slice(0, 12).forEach(function (f) {
+        if (f[0] === side) box.appendChild(seasonFlake(f));
+      });
+      add(ground, seasonPiece('drift', 'season-bank season-bank--back'));
+      (S.side || []).forEach(function (x) { if (x[0] === side) add(ground, seasonPiece(tree, 'season-tree season-tree--' + side + (x[3] ? ' is-far' : '') + (x[4] > 6 ? ' is-wide' : ''), { at: x[1], tall: x[2] })); });
+      add(ground, seasonPiece('drift', 'season-bank'));
+      box.appendChild(ground);
+      layer.appendChild(box);
+    });
+    page.parentNode.insertBefore(layer, page);
+    page.parentNode.insertBefore(seasonStrip('top', tree, S.top || []), page);
+    page.parentNode.insertBefore(seasonStrip('foot', tree, S.foot || []), page.nextSibling);
+  }
+  // the panel in step with the look: "Let it snow" right after the winter look's group while one is picked, gone with it
+  // (the focus stays on the radio that was picked; if it was in the group that goes, it moves to the look's own radio)
+  function dpSeasonSync() {
+    var fs = document.querySelector('#display-panel fieldset[data-group="season"]'), snow = document.querySelector('#display-panel fieldset[data-group="snow"]');
+    if (!fs) return;
+    // each note belongs to its group for a screen reader too: "You will see this look when you are done here." only while
+    // it is on the page (src/style.css), and it is said when a pick brings it
+    if (!fs.querySelector('.dp-season-wait')) fs.appendChild(h('p', { class: 'dp__note dp-season-wait', id: 'dp-season-wait', role: 'status', text: t('dp-season-wait') }));
+    if (window.getComputedStyle($('dp-season-wait')).display !== 'none') fs.setAttribute('aria-describedby', 'dp-season-wait'); else fs.removeAttribute('aria-describedby');
+    if (seasonNow() && !snow) {
+      snow = dpGroup('snow', ['on', 'off'], LOOK.snow ? 'on' : 'off');
+      snow.appendChild(h('p', { class: 'dp__note dp-snow-note', id: 'dp-snow-note', text: t('dp-snow-note') }));
+      snow.setAttribute('aria-describedby', 'dp-snow-note');
+      fs.parentNode.insertBefore(snow, fs.nextSibling);
+    } else if (!seasonNow() && snow) {
+      var had = snow.contains(document.activeElement);
+      snow.parentNode.removeChild(snow);
+      if (had && fs.querySelector('input:checked')) fs.querySelector('input:checked').focus();
+    }
   }
   // the Sound group in step with LOOK: Off and no choice while the teacher's switch is on, with why
   function dpSync() {
@@ -12376,7 +12455,8 @@
   }
   // Projector view (build step 10): with the teacher view on, a round can be shown to a class on a projector: the round
   // alone in big text, the header, tabs, session box, sheet and footer away (src/style.css, html.is-projector). Memory
-  // only; it ends with "Leave projector view", Escape, the teacher view turned off, or leaving "Find the mistake".
+  // only; it ends with "Leave projector view", Escape, the teacher view turned off, or leaving "Find the mistake" or the
+  // Practice tab (Back, a tree link: showView).
   function fmProjectorOn() { return !!(FMS.projector && state.teacher && state.topic === 'find' && !fmPaceOn() && featureOn('projector')); }
   function fmProjectorApply(round) {
     var on = round && fmProjectorOn();
@@ -16566,6 +16646,12 @@
     if (was === 'tree' && name !== 'tree' && tree.x) tree.x.close({ quiet: true });
     raCancel();   // "Read aloud" stops when the tab switches
     glClose(false);   // a math word's open card closes too
+    // the projector view of "Find the mistake" ends with the Practice tab, however it is left (Back, a tree link in the
+    // address): its class hides the bar, the tabs and the tree too. The round is drawn again, for the way back
+    if (name !== 'practice' && FMS.projector) {
+      FMS.projector = false;
+      if (document.documentElement.classList.contains('is-projector')) renderTopicBody();
+    }
     if (name !== was) backDone();   // "Welcome back" is for the moment after the code (step Q4)
     if (name === 'practice' && was !== 'practice') saveLineSync();   // the save code's line follows the tree tab's changes (ideas step 7)
     tree.view = name;
