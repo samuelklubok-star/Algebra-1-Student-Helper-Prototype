@@ -239,7 +239,8 @@
   }
   // The skill for the class, with the code of the sentence that says why:
   //  'next' (most are ready, most have not finished), 'most-ready' (none reaches the share: the one most are ready for),
-  //  'unit-done' (most have every skill of the unit: the next unit's first), 'no-data', 'teacher'
+  //  'unit-done' (most have every skill of the unit: the next unit's first), 'all-done' (the same, with no unit after it:
+  //  its last skill), 'no-data', 'teacher'
   function classSkill(m, unit, not) {
     var u = unit || unitOf(m), P = m.config.pick, list = unitSkills(m, u).filter(function (s) { return !s.extra && !has(not || [], s.id); }), n = active(m).length, best = null, pick = null;
     if (!list.length) return null;
@@ -253,7 +254,7 @@
     if (pick || best) return pick || best;
     var at = m.units.indexOf(u) + 1;
     if (at < m.units.length && !not) { var after = classSkill(m, m.units[at], []); if (after) { after.why = 'unit-done'; return after; } }
-    return { unit: u, skill: list[list.length - 1].id, why: 'most-ready', counts: tally(m, list[list.length - 1].id) };
+    return { unit: u, skill: list[list.length - 1].id, why: 'all-done', counts: tally(m, list[list.length - 1].id) };
   }
 
   // Each student's place for a class skill. earlier: why + the skill to start at; more: why 'got'; track: why 'ready',

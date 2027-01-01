@@ -133,7 +133,7 @@ const st = (m, n, s, d) => TP.state(m, n, s, d).state;
   m = make(4, [].concat(all('b1', 1), all('a1', 3, 2)), [], { unit: 'B' });
   eq(TP.classSkill(m).skill, 'b1', 'one of four has it: the class stays on it');
   m = make(4, [].concat(all('b1', 4), all('b2', 4), all('b3', 4)), [], { unit: 'B' });
-  eq(TP.classSkill(m).why, 'most-ready', 'the last unit done: it still gives a skill');
+  eq(TP.classSkill(m).why, 'all-done', 'the last unit done: it still gives a skill, and says so');
   ok(TP.classSkill(m).skill !== 'b4', 'an optional skill is never picked by the app');
   m = make(4, [].concat(all('a1', 4), all('a2', 4), all('a3', 4)), [], { unit: 'A' });
   eq([TP.classSkill(m).skill, TP.classSkill(m).why], ['b1', 'unit-done'], 'a unit done: the next unit\'s first skill');

@@ -216,12 +216,19 @@ const coreFeature = (id, seen) => {
 };
 const studentPage = '(function (root) { root.StepCheckStudentPage = ' + JSON.stringify({ core: !!corePage.on, cardcode: coreFeature('cardcode'), pacing: coreFeature('pacing'), find: coreFeature('find') }) +
   '; }(typeof self !== \'undefined\' ? self : this));';
+// the class plan (step T2): the made-up sample class (scripts/sample-class.js, the same on every build), the two rules of
+// the student page's teacher card it shares (src/tree-config.js: stuck, the same mistake) and the questions it prints
+const treeCfg = require('./src/tree-config.js'), handoffCfg = treeCfg.handoff || treeCfg.progress.handoff;
+const sampleClass = '(function (root) { root.StepCheckSampleClass = ' + JSON.stringify(require('./scripts/sample-class.js').build()) +
+  '; root.StepCheckTeacherRules = ' + JSON.stringify({ stuck: treeCfg.progress.stuck, sameMistake: handoffCfg.sameMistake, answerGuessing: handoffCfg.answerGuessing }) +
+  '; root.StepCheckCheckinData = ' + JSON.stringify(require('./scripts/checkin-data.js').build()) + '; }(typeof self !== \'undefined\' ? self : this));';
 const teacherTemplate = withFonts('teacher.html');
 const teacher = fill(teacherTemplate, { '/*@@CSS@@*/': css('style.css'), '/*@@TEACHER_CSS@@*/': css('teacher.css'), '/*@@MATHJS_REF@@*/': mathjsRef,
   '/*@@STEPS_CONFIG@@*/': strippedOf['steps-config.js'], '/*@@ENGINE@@*/': teacherEngine, '/*@@TEACHER_DATA@@*/': teacherData, '/*@@WARMUP@@*/': src('warmup.js'),
   '/*@@LINKS@@*/': strippedOf['links.js'], '/*@@LINK_DATA@@*/': linkMakerData, '/*@@RETEACH@@*/': src('reteach.js'), '/*@@RETEACH_DATA@@*/': reteachData,
   '/*@@SAVECODE@@*/': strippedOf['savecode.js'], '/*@@CARDCODE@@*/': strippedOf['cardcode.js'], '/*@@SKILL_NAMES@@*/': teacherSkillNames,
-  '/*@@STUDENT_PAGE@@*/': studentPage, '/*@@TEACHER@@*/': src('teacher.js') });
+  '/*@@STUDENT_PAGE@@*/': studentPage, '/*@@TEACHER@@*/': src('teacher.js'),
+  '/*@@PROGRESS_CONFIG@@*/': src('teacher-progress-config.js'), '/*@@PROGRESS@@*/': src('teacher-progress.js'), '/*@@SAMPLE_CLASS@@*/': sampleClass, '/*@@TEACHER_PLAN@@*/': src('teacher-plan.js') });
 
 // The dev page: the math.js line from shell.html, then the same engine and strings as the student page plus the pictures.
 const devTemplate = withFonts('pictures-dev.html');
