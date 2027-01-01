@@ -8,6 +8,12 @@ record about one student. It also answers two questions the owner asked on Decem
 > and the school's data privacy contact approve in writing. If the answer is no, nothing changes and the save code
 > stays.
 
+> **Changed on January 1, 2027, by the owner: building is allowed, turning on is not.** The owner asked for the
+> teacher's plan and progress views to be built and shown with a made-up class (`scripts/sample-class.js`), which holds
+> no real student. The record for real students may be built too, switched off. Turning it on for any class still needs
+> both signatures at the end of this page, a signed data privacy agreement and a host. Where this page says nothing is
+> "started" or "built" before approval, read "turned on". Rule 4 of the project is unchanged.
+
 > **Not legal advice.** The project's coding assistant wrote this, not a lawyer. A school attorney or the district's
 > Data Protection Officer must review it before anyone acts on it. Where a statement about the law could not be
 > checked against its source, it says **to be confirmed in legal review**. Part 6 lists what was read and what was

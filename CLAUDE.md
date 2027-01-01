@@ -1610,6 +1610,21 @@ this one describes the layout at more length, file by file. If they disagree, th
   Letter, a stats week's pages, the key's inequality words, the 30-day view with no box, Refresh, 320 px dark, forced
   colors, the four one-line cases, nothing stored, only the totals asked for; and `classTotalsChecks`, `E2E_ONLY=classes`,
   with a too-few line and a phone box).
+- `src/teacher-progress.js`, `src/teacher-progress-config.js`, `scripts/sample-class.js` – the class plan, the groups and
+  each student's progress for the Teacher app (the owner's plan of January 1, 2027, steps T1 to T5). Step T1 is the rules
+  and a made-up class; no page shows them yet. Rule 4 stands: nothing here reads, stores or sends a real student's data.
+  A record is `{ today, unit?, students: [{ num 1-40, name? }], rows, checkins }`: one row per check and one per check-in
+  question, with ids, counts, days and yes / no only (`FIELDS`; `check()` refuses any other field). `model()` reads it
+  once; `state()` gives one student's state on a skill ("got" is 3 solved alone on 2 days or 2 check-ins passed;
+  "recheck", "help", "working", "little", "none"); `gaps()` the earlier skills that hold a student back (a skill with no
+  data is `unknown`, never a gap); `classSkill()` the first skill of the unit most are ready for and most have not
+  finished; `plan(m, edits)` the week, its three groups (`earlier`, `track`, `more`) and the skills after it, worked out
+  again from the teacher's list of edits, so undo is taking the last one off; `grid()`, `weeks()`, `trend()`, `student()`,
+  `nextFor()`; `compare()` ("Did it work?": check-ins before and after, "too early" until three after, never a cause).
+  Every suggestion carries a reason code, and none comes from the AI. The stuck / same-mistake / answers-only thresholds
+  are src/tree-config.js's, passed in as `rules`; every other number is in the config. `scripts/sample-class.js` builds
+  the made-up class (24 first names, ten weeks) from a fixed seed (`node scripts/sample-class.js` prints it). Tested by
+  `test/teacher-progress.js` (in `npm test`: hand-made classes, every edit undone, 250 random classes, the sample).
 - Class pacing (ideas step 5): `?unit=<region>` in the student page's address names the skill tree's region (the
   `unit` of `data/skills.json`) the class is on; `src/links.js` `unit(search, units, config)` reads it (`{ raw, id }`; an
   empty `unit=` is none; the first `unit=` of the address; a value that does not decode is `{ raw: '', id: '' }`, an
@@ -2670,7 +2685,7 @@ this one describes the layout at more length, file by file. If they disagree, th
   to the `commonMistakes` of the skills it belongs to, drop any matching
   `proposedMistakes` entry, and run `node scripts/skill-map-review.js`.
 - `src/engine.js`, `src/problems.js`, `src/pictures*.js`, `src/explore.js`, `src/fading.js`, `src/clicked.js`,
-  `src/tree*.js`, `src/progress.js`, `src/diagnostic.js`, `src/savecode.js`, `src/cardcode.js`, `src/game.js`, `src/steps*.js`, `src/asking.js`, `src/visuals.js`, `src/examples.js`, `src/find.js`, `src/lost.js`, `src/speak.js`, `src/glossary.js`, `src/review.js`, `src/session.js`, `src/links.js`, `src/printpack.js`, `src/brief.js`, `src/reteach.js`, `src/regents.js`, `src/look-config.js`, `src/look-icons.js`, `src/look-art.js`, `src/sound.js` and `src/boot.js` stay plain ES5 (`var`, `function`).
+  `src/tree*.js`, `src/progress.js`, `src/diagnostic.js`, `src/savecode.js`, `src/cardcode.js`, `src/game.js`, `src/steps*.js`, `src/asking.js`, `src/visuals.js`, `src/examples.js`, `src/find.js`, `src/lost.js`, `src/speak.js`, `src/glossary.js`, `src/review.js`, `src/session.js`, `src/links.js`, `src/printpack.js`, `src/brief.js`, `src/reteach.js`, `src/teacher-progress.js`, `src/teacher-progress-config.js`, `src/regents.js`, `src/look-config.js`, `src/look-icons.js`, `src/look-art.js`, `src/sound.js` and `src/boot.js` stay plain ES5 (`var`, `function`).
 - math.js is pinned to 15.2.0 in `package.json`, `src/shell.html`, and
   `test/e2e.js`. Change all three together.
 - Don't add dependencies unless they remove real work, and ask the user first.
