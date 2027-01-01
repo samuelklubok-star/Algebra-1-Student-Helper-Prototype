@@ -53,6 +53,39 @@ P.groups.forEach((g) => g.sets.forEach((s) => s.students.forEach((x) => {
 [['skill', { do: 'skill', skill: P.skill }], ['unit', { do: 'unit', unit: P.unit }], ['move', { do: 'move', num: 1, to: 'more' }], ['swap', { do: 'swap', a: 'mon', b: 'tue' }], ['remove', { do: 'remove', day: 'wed', part: 'warm' }], ['put', { do: 'put', day: 'wed', part: 'main' }]].forEach(([k, e]) => clean(W.editWords(e, N), 'change: ' + k));
 ok(/left out$/.test(W.editWords({ do: 'remove', day: 'wed', part: 'warm' }, N)) && /put back$/.test(W.editWords({ do: 'put', day: 'wed', part: 'warm' }, N)), 'left out and put back are told apart');
 
+// ---- the skills table and one student (step T3): src/teacher-views.js
+const V = require('../src/teacher-views.js').words, CH = require('../src/teacher-charts.js');
+Object.keys(V.STATE).forEach((k) => { clean(V.STATE[k].word, 'state ' + k); clean(V.means(k), 'what ' + k + ' means'); });
+eq(Object.keys(V.STATE).sort(), ['got', 'help', 'little', 'none', 'recheck', 'working'], 'every state of the rules has a word and an icon');
+ok(new Set(Object.values(V.STATE).map((s) => s.word)).size === 6 && new Set(Object.values(V.STATE).map((s) => s.icon)).size === 6, 'no two states share a word or an icon');
+Object.keys(V.NEXT).forEach((k) => clean(V.NEXT[k], 'next: ' + k));
+rec.students.forEach((s) => {
+  m.skills.forEach((k) => {
+    const f = V.facts(m, s.num, k.id, N), st = TP.state(m, s.num, k.id), P0 = (m.tries[s.num][k.id] || []), D0 = (m.tests[s.num][k.id] || []);
+    f.forEach((t) => clean(t, s.name + ' on ' + k.id));
+    // the counts are the record's own: every try once, every check-in question once
+    const p = f.filter((t) => /^Practice/.test(t))[0], c = f.filter((t) => /^Check-ins/.test(t))[0];
+    if (P0.length) { const n = p.match(/\d+/g).map(Number); ok(n[0] === P0.length && n.slice(1).reduce((a, b) => a + b, 0) === n[0], s.name + ' on ' + k.id + ': the parts add up to the problems (' + p + ')'); } else ok(!p, s.name + ' on ' + k.id + ': no practice, no count');
+    if (D0.length) { const n = c.match(/\d+/g).map(Number); eq(n, [D0.reduce((a, d) => a + d.right, 0), D0.reduce((a, d) => a + d.of, 0), D0.length], s.name + ' on ' + k.id + ': check-ins'); }
+    ok(st.state !== 'none' || f.length === 1, s.name + ' on ' + k.id + ': not started says only that');
+  });
+  const x = TP.student(m, s.num);
+  [V.trendWords(x.trend, x.weeks), V.gotWords(x.weeks), V.aloneWords(x.weeks)].forEach((t) => clean(t, s.name + ' over the weeks'));
+  x.next.forEach((n) => ok(!!V.NEXT[n.why], s.name + ': "' + n.why + '" has a sentence'));
+  eq(x.weeks.reduce((a, w) => a + w.practice.tried, 0), Object.values(m.tries[s.num]).reduce((a, l) => a + l.length, 0), s.name + ': every try is in one week');
+  x.weeks.forEach((w) => ok(w.practice.alone + w.practice.helped + w.practice.open === w.practice.tried, s.name + ', week ' + w.n + ': alone, with help and not finished add up'));
+});
+const wk = (r, of, got, tried, alone) => ({ n: 1, week: '2026-09-28', checkin: { right: r, of }, practice: { tried: tried || 0, alone: alone || 0, helped: 0, open: 0 }, got: got || 0 });
+eq(V.trendWords({ way: 'too-early', weeks: 1, need: 4 }, [wk(2, 5)]), 'Too early to tell: 1 week of check-ins, and it takes 4. The last one: 2 of 5 right.', 'trend: too early');
+eq(V.trendWords({ way: 'too-early', weeks: 0, need: 4 }, [wk(0, 0)]), 'No check-ins yet.', 'trend: none');
+eq(V.gotWords([5, 4, 4, 4, 3].map((n) => wk(0, 0, n))), '3 skills so far, 2 fewer than 4 weeks ago, after a check-in asked again.', 'skills: fewer');
+eq(V.gotWords([wk(0, 0, 1)]), '1 skill so far.', 'skills: the first week');
+eq(V.aloneWords([wk(0, 0)]), 'No practice in the last week.', 'practice: none');
+// the charts' numbers
+ok([0, 1, 4, 5, 7, 13, 99, 196, 231, 1001].every((v) => CH.top(v) >= v && CH.top(v) % 2 === 0), 'the axis ends at or over the most, and its half is a whole number');
+eq(CH.runs([[1], [2], [null], [3], [null]]), [[0, 1], [3]], 'a week with no check-in is a gap in the line');
+eq([CH.pct(0, 4), CH.pct(2, 4), CH.pct(9, 4), CH.pct(1, 0)], [0, 50, 100, 0], 'a share of the axis never leaves it');
+
 // ---- the printed questions: each answer is the engine's own, none in two parts, none a practice problem
 const Q = CK.build(), ids = Object.keys(Q), bank = new Set(require('../src/problems.js').problems.map((p) => (p.story || p.text).replace(/\s+/g, '')));
 ok(ids.length >= 110, 'most skills have printed questions (' + ids.length + ')');

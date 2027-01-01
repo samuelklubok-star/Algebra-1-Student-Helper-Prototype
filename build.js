@@ -228,7 +228,8 @@ const teacher = fill(teacherTemplate, { '/*@@CSS@@*/': css('style.css'), '/*@@TE
   '/*@@LINKS@@*/': strippedOf['links.js'], '/*@@LINK_DATA@@*/': linkMakerData, '/*@@RETEACH@@*/': src('reteach.js'), '/*@@RETEACH_DATA@@*/': reteachData,
   '/*@@SAVECODE@@*/': strippedOf['savecode.js'], '/*@@CARDCODE@@*/': strippedOf['cardcode.js'], '/*@@SKILL_NAMES@@*/': teacherSkillNames,
   '/*@@STUDENT_PAGE@@*/': studentPage, '/*@@TEACHER@@*/': src('teacher.js'),
-  '/*@@PROGRESS_CONFIG@@*/': src('teacher-progress-config.js'), '/*@@PROGRESS@@*/': src('teacher-progress.js'), '/*@@SAMPLE_CLASS@@*/': sampleClass, '/*@@TEACHER_PLAN@@*/': src('teacher-plan.js') });
+  '/*@@PROGRESS_CONFIG@@*/': src('teacher-progress-config.js'), '/*@@PROGRESS@@*/': src('teacher-progress.js'), '/*@@SAMPLE_CLASS@@*/': sampleClass, '/*@@TEACHER_PLAN@@*/': src('teacher-plan.js'),
+  '/*@@TEACHER_CHARTS@@*/': src('teacher-charts.js'), '/*@@TEACHER_VIEWS@@*/': src('teacher-views.js') });
 
 // The dev page: the math.js line from shell.html, then the same engine and strings as the student page plus the pictures.
 const devTemplate = withFonts('pictures-dev.html');

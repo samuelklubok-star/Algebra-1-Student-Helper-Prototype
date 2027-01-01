@@ -3589,6 +3589,107 @@ a { color: var(--go-ink); }
   .tp-sheet-week :is(th, td) { border: 1px solid GrayText; padding: 4pt; text-align: left; vertical-align: top; }
   .tp-sheet-week tr { break-inside: avoid; }
 }
+.tp-tabs { display: flex; flex-wrap: wrap; gap: var(--space-1); border-bottom: 1px solid var(--edge); }
+.tp-tab { min-height: 48px; padding: var(--space-2) var(--space-4); border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; background: none; color: var(--ink-2); font: inherit; font-size: var(--t-md); font-weight: 600; cursor: pointer; }
+.tp-tab:hover { color: var(--ink); background: var(--go-soft); border-radius: var(--radius-sm) var(--radius-sm) 0 0; }
+.tp-tab[aria-current] { color: var(--ink); border-bottom-color: var(--go); font-weight: 700; }
+@media (max-width: 40rem) { .page--teacher :is(#tp-leave, #ts-every, .tu-steps) { margin-left: calc(-1 * var(--space-4)); } }
+@media (max-width: 30rem) { .tp-tab { padding-inline: var(--space-3); font-size: var(--t-sm); } }
+.ts-state { display: inline-flex; align-items: center; gap: var(--space-1); padding: 0 var(--space-2) 0 var(--space-1); border-radius: var(--radius-pill); font-size: var(--t-xs); font-weight: 600; white-space: nowrap; }
+.ts-icon { width: 1.25rem; height: 1.25rem; flex: none; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.ts-got { background: var(--ok-soft); color: var(--ok); }
+.ts-help { background: var(--mark-soft); color: var(--warn); }
+.ts-recheck { background: var(--warn-soft); color: var(--warn); }
+.ts-working { background: var(--neutral-soft); color: var(--ink-2); }
+.ts-little, .ts-none { background: none; color: var(--ink-2); }
+.ts-state.ts-none .ts-icon { display: none; }
+.ts-state.ts-none { padding-left: 0; }
+.ts-picks, .tu-pick { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-5); align-items: flex-end; }
+.ts-pick .t-select { flex: none; width: auto; }
+.ts-more { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-2); font-size: var(--t-sm); }
+.ts-box { overflow-x: auto; position: relative; container: tsbox / inline-size; border: 1px solid var(--rule); border-radius: var(--radius-sm); }
+.ts-table { border-collapse: separate; border-spacing: 0; }
+.t-main .ts-table :is(th, td) { padding: 2px; border-bottom: 1px solid var(--rule); }
+.t-main .ts-table thead th { padding: var(--space-2); vertical-align: bottom; min-width: 6.5rem; }
+.t-main .ts-table tbody tr:last-child > * { border-bottom: 0; }
+.ts-table tbody tr:hover { background: none; }
+.ts-table :is(thead th:first-child, .ts-name) { position: sticky; left: 0; z-index: 1; background: var(--sheet); min-width: 5.5rem; border-right: 1px solid var(--rule); }
+.ts-skill { display: block; color: var(--ink); line-height: 1.25; }
+.ts-count { display: block; font-weight: 600; white-space: nowrap; }
+.ts-now { display: inline-block; margin-top: 2px; padding: 0 var(--space-2); border-radius: var(--radius-pill); background: var(--go); color: var(--on-go); }
+.ts-who, .ts-cell { min-height: 44px; width: 100%; border: 0; border-radius: var(--radius-sm); font: inherit; font-size: var(--t-xs); font-weight: 600; cursor: pointer; }
+.ts-who { background: none; color: var(--go-ink); text-align: left; font-size: var(--t-sm); padding: 0 var(--space-2); text-decoration: underline; text-underline-offset: .18em; }
+.ts-who:hover { background: var(--go-soft); }
+.ts-cell { display: flex; align-items: center; gap: var(--space-1); padding: 0 var(--space-2); text-align: left; line-height: 1.15; }
+.ts-cell .ts-icon { width: 1.1rem; height: 1.1rem; }
+.ts-cell.ts-none .ts-icon { display: none; }
+.ts-cell.ts-none { font-weight: 400; }
+.ts-cell:hover { box-shadow: inset 0 0 0 1px var(--rule-strong); }
+.ts-cell[aria-expanded="true"] { box-shadow: inset 0 0 0 2px var(--go); }
+.ts-table :is(.ts-who, .ts-cell):focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+.t-main .ts-table .ts-why-row td { padding: var(--space-2); }
+.ts-why { position: sticky; left: var(--space-2); width: min(44rem, 100cqw - 1rem); box-sizing: border-box; font-size: var(--t-sm); }
+.ts-key { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(21rem, 100%), 1fr)); gap: var(--space-2) var(--space-5); font-size: var(--t-xs); }
+.ts-key > div { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: var(--space-2); align-items: start; }
+.ts-key dd { margin: 0; color: var(--ink-2); }
+.tu-pick { justify-content: space-between; border-bottom: 1px solid var(--rule); padding-bottom: var(--space-3); }
+.tu-steps { display: flex; flex-wrap: wrap; }
+.page--teacher .tu-head .step-title { font-size: var(--t-xl); }
+.tu-change { padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); background: var(--mark-soft); color: var(--warn); }
+.tu-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr)); gap: var(--gap-3); align-items: start; }
+.tu-list { margin: 0; padding-left: var(--space-5); display: flex; flex-direction: column; gap: var(--space-4); }
+.tu-list li { display: list-item; } .tu-list li > * + * { margin-top: var(--space-2); }
+.tu-list p { font-size: var(--t-sm); }
+.tu-units { columns: 24rem auto; column-gap: var(--space-6); }
+.tu-unit { break-inside: avoid; padding-bottom: var(--space-4); }
+.page--teacher .tu-unit .step-title { font-size: var(--t-sm); }
+.tu-skills { list-style: none; margin: 0; padding: 0; }
+.tu-skills li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-1) 0; border-bottom: 1px solid var(--rule); font-size: var(--t-sm); }
+.tc-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr)); gap: var(--gap-3) var(--space-6); align-items: start; }
+.tc { margin: 0; min-width: 0; display: flex; flex-direction: column; gap: var(--space-1); }
+.tc-sub, .tc-axis, .tc-read { font-size: var(--t-xs); color: var(--ink-2); }
+.tc-says { font-size: var(--t-sm); font-weight: 600; }
+@media (min-width: 45rem) and (max-width: 61.99rem) { .tc:last-child { grid-column: 1 / -1; } }
+@media (min-width: 62rem) { .tc { display: grid; grid-template-rows: subgrid; grid-row: span 8; } .tc-row { grid-auto-rows: auto; row-gap: var(--space-1); } .tc > .tc-key { grid-row: 4; } .tc > .tc-plot { grid-row: 5; } .tc > .tc-axis { grid-row: 6; } .tc > .tc-read { grid-row: 7; } .tc > .tc-table { grid-row: 8; } }
+.tc-plot { position: relative; height: 11rem; margin: var(--space-3) 0 1.5rem 2.9rem; }
+.tc-grid { position: absolute; left: 0; right: 0; border-top: 1px solid var(--rule); }
+.tc-base { border-top-color: var(--rule-strong); }
+.tc-tick { position: absolute; right: calc(100% + var(--space-2)); transform: translateY(-50%); font-size: var(--t-xs); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.tc-goal { position: absolute; left: 0; right: 0; border-top: 2px dashed var(--ink-3); }
+.tc-goal-name { position: absolute; left: 0; bottom: 2px; padding-right: var(--space-1); background: var(--sheet); font-size: var(--t-xs); font-weight: 600; color: var(--ink-2); line-height: 1.1; }
+.tc-line { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.tc-line polyline { fill: none; stroke: var(--go); stroke-width: 2.5px; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.tc-cols { position: absolute; inset: 0; display: flex; }
+.tc-col { flex: 1 1 0; min-width: 0; position: relative; display: flex; justify-content: center; align-items: flex-end; }
+.tc-col.is-on { background: color-mix(in srgb, var(--go-soft) 60%, transparent); }
+.tc-week { position: absolute; top: calc(100% + 2px); font-size: var(--t-xs); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.tc-dot { position: absolute; left: 50%; width: 10px; height: 10px; margin: 0 0 -5px -5px; border-radius: 50%; background: var(--go); border: 2px solid var(--sheet); }
+.tc-stack { width: 62%; max-width: 1.75rem; height: 100%; display: flex; flex-direction: column-reverse; gap: 2px; }
+.tc-bar { flex: none; box-sizing: border-box; min-height: 3px; }
+.tc-bar:last-child { border-radius: 4px 4px 0 0; }
+.tc-solid { background: var(--go); }
+.tc-striped { background: repeating-linear-gradient(135deg, var(--go) 0 2px, var(--sheet) 2px 5px); border: 1.5px solid var(--go); }
+.tc-empty { background: var(--sheet); border: 1.5px solid var(--go); }
+.tc-key { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 var(--space-4); font-size: var(--t-xs); color: var(--ink); }
+.tc-key li { display: inline-flex; align-items: center; gap: var(--space-1); }
+.tc-swatch { width: 14px; height: 14px; box-sizing: border-box; border-radius: 3px; flex: none; }
+.tc-axis { margin-left: 2.9rem; text-align: center; }
+.tc-read { min-height: 1.4em; color: var(--ink); }
+.page--teacher .tc-table > summary { font-size: var(--t-xs); }
+.t-main .tc-table .t-table :is(th, td) { padding-block: var(--space-1); font-size: var(--t-xs); }
+@media (forced-colors: active) {
+  .ts-state, .ts-cell { border: 1px solid CanvasText; }
+  .tp-tab[aria-current] { border-bottom-color: Highlight; }
+  .tc-line polyline { stroke: CanvasText; }
+  .tc-dot, .tc-solid { forced-color-adjust: none; background: CanvasText; border-color: Canvas; }
+  .tc-striped { forced-color-adjust: none; background: repeating-linear-gradient(135deg, CanvasText 0 2px, Canvas 2px 5px); border-color: CanvasText; }
+  .tc-empty { border-color: CanvasText; }
+}
+@media print {
+  .tp-tabs, .ts-picks, .ts-more, .tu-pick, .tc-read, .tc-table:not([open]) { display: none; }
+  .tc-solid, .tc-striped, .ts-cell, .ts-state, .tc-dot { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .tc { break-inside: avoid; }
+}
 .t-board { margin: 0; font-size: var(--t-xs); color: var(--ink-2); }
 .page--teacher .t-foot > #t-foot-line[hidden] { display: none; }
 .page--teacher .foot { gap: var(--space-1); border-top: 1px solid var(--edge); padding-top: var(--space-3); font-size: var(--t-xs); color: var(--ink-2); }
@@ -17383,7 +17484,7 @@ a { color: var(--go-ink); }
 </script>
 <!-- the class plan (the owner's plan of January 1, 2027): its numbers and rules (src/teacher-progress*.js), the made-up
      sample class (scripts/sample-class.js: no real student), the printed questions (scripts/checkin-data.js) and the
-     screen (src/teacher-plan.js) -->
+     screens (src/teacher-plan.js, src/teacher-views.js, src/teacher-charts.js) -->
 <script>
 /*
  * Algebra Step Checker: the one config file for the class plan and each student's progress on the Teacher app
@@ -17932,6 +18033,311 @@ a { color: var(--go-ink); }
 </script>
 <script>
 /*
+ * The Teacher app's small charts (the owner's plan of January 1, 2027, step T3): one measure by week, drawn with plain HTML
+ * and one SVG line, no library. Each has a title, one sentence that says what it shows, the chart, and the same numbers as
+ * a table under it ("See the numbers").
+ *   StepCheckTeacherCharts.make(h, o) -> a <figure>
+ *     o: { id, title, sub, says, kind: 'line' | 'bars' | 'stack', weeks: [{ n, name }], series: [{ key, name }],
+ *          values: [[number | null for each series] for each week], max, ticks: [{ at, name }], goal?: { at, name },
+ *          read(i) -> the week in words, table: { head: [...], rows: [[...]] }, open?, ontoggle? }
+ * One axis, one color: a chart of several parts ("stack") tells them apart by their fill (solid, striped, an empty box),
+ * so it reads in print, in forced colors and with any color vision. A pointer over a week puts that week in words on the
+ * line under the chart; the table holds the same for the keyboard and a screen reader. The chart itself is one image with
+ * its sentence as the label. Plain ES5; no clock, storage or network. The styles are in src/teacher.css ("the charts").
+ */
+(function (root) {
+  'use strict';
+  function pct(v, max) { return Math.round(10000 * Math.max(0, Math.min(1, max ? v / max : 0))) / 100; }
+  // a round top for the axis: 5, 10, 15, 20, 25, 30, 40, 50, 60, 80, 100, then hundreds
+  function top(v) { var S = [4, 6, 8, 10, 12, 16, 20, 24, 30, 40, 50, 60, 80, 100, 120, 160, 200, 240, 300, 400, 500, 600, 800, 1000], i; for (i = 0; i < S.length; i++) if (S[i] >= v) return S[i]; return Math.ceil(v / 500) * 500; }
+  // the line's pieces: a week with no number leaves a gap, never a guess
+  function runs(values) {
+    var out = [], run = [];
+    values.forEach(function (v, i) { if (v[0] === null) { if (run.length) out.push(run); run = []; } else run.push(i); });
+    if (run.length) out.push(run);
+    return out;
+  }
+  function make(h, o) {
+    var n = o.weeks.length, read = h('p', { class: 'tc-read', 'aria-hidden': 'true', text: o.read(n - 1) }), plot = h('div', { class: 'tc-plot', role: 'img', 'aria-labelledby': o.id + '-t ' + o.id + '-s' });
+    o.ticks.forEach(function (t) { plot.appendChild(h('span', { class: 'tc-grid' + (t.at === 0 ? ' tc-base' : ''), style: 'bottom:' + pct(t.at, o.max) + '%' }, h('span', { class: 'tc-tick', text: t.name }))); });
+    if (o.goal) plot.appendChild(h('span', { class: 'tc-goal', style: 'bottom:' + pct(o.goal.at, o.max) + '%' }, h('span', { class: 'tc-goal-name', text: o.goal.name })));
+    if (o.kind === 'line') {
+      var NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
+      svg.setAttribute('class', 'tc-line'); svg.setAttribute('viewBox', '0 0 100 100'); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('aria-hidden', 'true');
+      runs(o.values).forEach(function (run) {
+        var l = document.createElementNS(NS, 'polyline');
+        l.setAttribute('points', run.map(function (i) { return (100 * (i + 0.5) / n).toFixed(3) + ',' + (100 - pct(o.values[i][0], o.max)).toFixed(3); }).join(' '));
+        svg.appendChild(l);
+      });
+      plot.appendChild(svg);
+    }
+    var cols = h('div', { class: 'tc-cols' });
+    o.weeks.forEach(function (w, i) {
+      var col = h('div', { class: 'tc-col', 'data-week': w.n }), v = o.values[i];
+      if (o.kind === 'line') { if (v[0] !== null) col.appendChild(h('span', { class: 'tc-dot', style: 'bottom:' + pct(v[0], o.max) + '%' })); }
+      else {
+        var stack = h('span', { class: 'tc-stack' });
+        v.forEach(function (x, k) { if (x) stack.appendChild(h('span', { class: 'tc-bar tc-' + o.series[k].key, style: 'height:' + pct(x, o.max) + '%' })); });
+        col.appendChild(stack);
+      }
+      col.appendChild(h('span', { class: 'tc-week', text: String(w.n) }));
+      function on() { read.textContent = o.read(i); Array.prototype.forEach.call(cols.children, function (c) { c.classList.toggle('is-on', c === col); }); }
+      col.addEventListener('pointerenter', on); col.addEventListener('pointerdown', on);
+      cols.appendChild(col);
+    });
+    cols.addEventListener('pointerleave', function () { read.textContent = o.read(n - 1); Array.prototype.forEach.call(cols.children, function (c) { c.classList.remove('is-on'); }); });
+    plot.appendChild(cols);
+    return h('figure', { class: 'tc', id: o.id, 'aria-labelledby': o.id + '-t' },
+      h('h3', { class: 'step-title tc-title', id: o.id + '-t', text: o.title }), o.sub ? h('p', { class: 'tc-sub', text: o.sub }) : null,
+      h('p', { class: 'tc-says', id: o.id + '-s', text: o.says }),
+      o.series.length > 1 ? h('ul', { class: 'tc-key', 'aria-label': 'What the fills mean' }, o.series.map(function (s) { return h('li', null, h('span', { class: 'tc-swatch tc-' + s.key, 'aria-hidden': 'true' }), s.name); })) : null,
+      plot, h('p', { class: 'tc-axis', 'aria-hidden': 'true', text: 'Week' }), read,
+      h('details', { class: 'tc-table' }, h('summary', { 'aria-label': 'See the numbers: ' + o.title }, 'See the numbers'),
+        h('table', { class: 't-table' }, h('thead', null, h('tr', null, o.table.head.map(function (t) { return h('th', { scope: 'col', text: t }); }))),
+          h('tbody', null, o.table.rows.map(function (r) { return h('tr', null, r.map(function (c, k) { return h(k ? 'td' : 'th', k ? { text: String(c) } : { scope: 'row', text: String(c) }); })); })))));
+  }
+  root.StepCheckTeacherCharts = { make: make, pct: pct, top: top, runs: runs };
+  if (typeof module === 'object' && module.exports) module.exports = root.StepCheckTeacherCharts;
+}(typeof self !== 'undefined' ? self : (typeof globalThis !== 'undefined' ? globalThis : this)));
+
+/*
+ * The Teacher app's two other class plan screens (the owner's plan of January 1, 2027, step T3): "Skills", every student on
+ * every skill of a unit, and "One student", how one student is doing and what comes next. Drawn from the rules of
+ * src/teacher-progress.js, opened from src/teacher-plan.js (which holds the class, its names and the way between screens).
+ *   StepCheckTeacherViews.create(kit, S, N, go, names) -> { skills(main), student(main) }
+ *     kit: src/teacher.js's helpers; S: the plan screen's state ({ m, unit, sort, every, cell, num, sample }); N: names of skills,
+ *     mistakes, units and students; go(view, num): to another screen; why(x): the plan's "why this student is here"
+ * A box of the table has an icon and a word, never color alone; pressing it says what was counted. Practice is called
+ * practice; only check-ins (no hints) are called results. Nothing here guesses at a cause. English, like the page. Vanilla
+ * JS. The sentences are in `words` (tested by test/teacher-plan.js); the screens by test/e2e.js (E2E_ONLY=teacher-student).
+ */
+(function (root) {
+  'use strict';
+  var node = typeof module === 'object' && module.exports;
+  var TP = node ? require('./teacher-progress.js') : root.StepCheckTeacherProgress, CFG = node ? require('./teacher-progress-config.js') : root.StepCheckTeacherProgressConfig;
+  var CH = node ? require('./teacher-charts.js') : root.StepCheckTeacherCharts;
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  function date(day) { var p = day.split('-'); return MONTHS[+p[1] - 1] + ' ' + (+p[2]); }
+  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+  function lower(s) { return /^[A-Z][a-z]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s; }
+  function share(a, b) { return b ? a / b : 0; }
+
+  // a student's state on a skill: its word, and the sentence that says what the word means
+  var STATE = {
+    got: { word: 'Has it', icon: 'M5 12.5l4.5 4.5L19 7.5' },
+    recheck: { word: 'Check again', icon: 'M18.5 9.5A7 7 0 1 0 19 13M19 5v5h-5' },
+    help: { word: 'Needs help', icon: 'M12 5v9M12 18.2v.3' },
+    working: { word: 'Working on it', icon: 'M6.5 12h.01M12 12h.01M17.5 12h.01' },
+    little: { word: 'Not enough yet', icon: 'M8 12h8' },
+    none: { word: 'Not started', icon: '' }
+  };
+  function means(k) {
+    var C = CFG.state;
+    return { got: C.got.alone + ' different problems solved alone on ' + C.got.days + ' or more days, or ' + C.got.checkins + ' check-ins passed in a row.',
+      recheck: 'Had it, then missed it on the last check-in.', help: 'The same mistake again and again, ' + C.checkinMisses + ' check-ins missed in a row, or many problems with none solved alone.',
+      working: 'Some work so far, and nothing that needs you yet.', little: 'Fewer than ' + C.minSeen + ' problems or questions, so the app does not say.', none: 'No work on it in the app.' }[k];
+  }
+  // what was counted for one student on one skill, a sentence each
+  function facts(m, num, skill, N) {
+    var st = TP.state(m, num, skill), out = [], right = 0, D = (m.tests[num] || {})[skill] || [];
+    if (!st.tried && !D.length) return ['No work on it in the app yet.'];
+    D.forEach(function (d) { right += d.right; });
+    if (st.tried) {
+      var parts = [], alone = st.tried - st.helped - st.open;
+      if (alone) parts.push(alone + ' alone'); if (st.helped) parts.push(st.helped + ' with help'); if (st.open) parts.push(st.open + ' not finished');
+      out.push('Practice: ' + plural(st.tried, 'problem', 'problems') + ', ' + parts.join(', ') + '.');
+    } else out.push('No practice on it in the app.');
+    if (D.length) out.push('Check-ins: ' + right + ' of ' + plural(st.questions, 'question', 'questions') + ' right, on ' + plural(D.length, 'day', 'days') + '.');
+    if (st.mistake) out.push('The same mistake in ' + st.mistake.n + ' problems: ' + lower(N.mistake(st.mistake.id)) + '.');
+    if (st.missedRun >= CFG.state.checkinMisses) out.push('Missed it on the last ' + st.missedRun + ' check-ins.');
+    if (st.state === 'little') out.push('That is too little to say more.');
+    out.push('Last seen ' + date(st.last) + '.');
+    return out;
+  }
+  // why a skill is one of a student's next ones
+  var NEXT = {
+    'gap-help': 'The class’s skill builds on it, and it needs help now.', 'gap-recheck': 'The class’s skill builds on it, and the last check-in missed it.', 'gap-missed': 'The class’s skill builds on it. Most of the class has it, and this student has little or no work on it.',
+    help: 'It needs help, apart from the class’s skill.', recheck: 'Had it, then missed it on the last check-in.', 'class': 'It is the class’s skill this week.', next: 'Every skill it builds on is done, or not seen yet.'
+  };
+  // which way the check-ins go, for a student or the class. W: the weeks
+  function trendWords(t, W) {
+    var with_ = W.filter(function (w) { return w.checkin.of > 0; }), last = with_[with_.length - 1];
+    if (!with_.length) return 'No check-ins yet.';
+    var now = 'The last one: ' + last.checkin.right + ' of ' + last.checkin.of + ' right.';
+    if (t.way === 'too-early') return 'Too early to tell: ' + plural(t.weeks, 'week', 'weeks') + ' of check-ins, and it takes ' + t.need + '. ' + now;
+    return { up: 'Going up over ', down: 'Going down over ', level: 'About the same over ' }[t.way] + t.weeks + ' weeks. ' + now;
+  }
+  function gotWords(W) {
+    var a = W[W.length - 1].got, b = W.length > 4 ? W[W.length - 5].got : null;
+    if (b === null) return plural(a, 'skill', 'skills') + ' so far.';
+    return plural(a, 'skill', 'skills') + ' so far, ' + (a > b ? (a - b) + ' more than 4 weeks ago.' : a === b ? 'the same as 4 weeks ago.' : (b - a) + ' fewer than 4 weeks ago, after a check-in asked again.');
+  }
+  function aloneWords(W) {
+    var t = 0, a = 0, last = W.slice(-4);
+    last.forEach(function (w) { t += w.practice.tried; a += w.practice.alone; });
+    var span = last.length === 1 ? 'week' : last.length + ' weeks';
+    if (!t) return 'No practice in the last ' + span + '.';
+    return 'In the last ' + span + ', ' + a + ' of ' + plural(t, 'problem was', 'problems were') + ' solved alone.';
+  }
+
+  function create(kit, S, N, go, why) {
+    var h = kit.h;
+    function icon(k) {
+      var NS = 'http://www.w3.org/2000/svg', s = document.createElementNS(NS, 'svg'), p = document.createElementNS(NS, 'path');
+      s.setAttribute('class', 'ts-icon'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); s.setAttribute('focusable', 'false');
+      p.setAttribute('d', STATE[k].icon || 'M0 0'); s.appendChild(p);
+      return s;
+    }
+    function badge(k) { return h('span', { class: 'ts-state ts-' + k }, icon(k), h('span', { text: STATE[k].word })); }
+    function select(id, label, options, value, change) {
+      var sel = h('select', { id: id, class: 't-select', onchange: function () { change(sel.value); } }, options.map(function (o) { return h('option', { value: o[0], selected: String(o[0]) === String(value) }, o[1]); }));
+      return h('div', { class: 't-field ts-pick' }, h('label', { for: id, text: label }), sel);
+    }
+
+    // ---------------------------------------------------------------- every student on every skill of a unit
+    // where the table was moved to, read right before the page is drawn again
+    function keep() { var b = document.getElementById('ts-box'); S.left = b ? b.scrollLeft : 0; }
+    function skills(main) {
+      var m = S.m, unit = S.unit || TP.unitOf(m), sort = S.sort || 'need', G = TP.grid(m, unit, sort);
+      var used = G.skills.map(function (k, i) { return i; }).filter(function (i) { return G.rows.some(function (r) { return r.cells[i].state !== 'none'; }); });
+      var show = S.every || !used.length ? G.skills.map(function (k, i) { return i; }) : used, left = G.skills.length - used.length, now = TP.classSkill(m).skill;
+      var sec = h('section', { class: 'panel ts-skills', 'aria-labelledby': 'ts-title' },
+        h('h2', { class: 'step-title', id: 'ts-title', tabindex: '-1' }, 'Skills: ' + N.unit(unit)),
+        h('p', { class: 't-sub', text: 'Press a box to see what was counted. Press a name to see that student.' }),
+        h('div', { class: 'ts-picks' },
+          select('ts-unit', 'Unit', m.units.map(function (u) { return [u, N.unit(u)]; }), unit, function (v) { S.unit = v; S.cell = null; S.left = 0; S.at = null; kit.render(); kit.focus('ts-unit'); }),
+          select('ts-sort', 'Order of the students', [['need', 'Needs help first'], ['got', 'Most skills first'], ['num', 'Class list']], sort, function (v) { keep(); S.sort = v; kit.render(); kit.focus('ts-sort'); })));
+      if (used.length && left > 0) sec.appendChild(h('div', { class: 'ts-more' }, h('p', { text: S.every ? 'Every skill of the unit is shown.' : plural(left, 'skill of this unit has', 'skills of this unit have') + ' no work from anyone yet, so ' + (left === 1 ? 'it is' : 'they are') + ' left out.' }),
+        h('button', { type: 'button', class: 'btn btn--quiet', id: 'ts-every', onclick: function () { S.every = !S.every; S.cell = null; S.left = 0; kit.render(); kit.focus('ts-every'); } }, S.every ? 'Show only skills with work' : 'Show every skill')));
+      if (!used.length) sec.appendChild(h('p', { class: 't-empty', text: 'No one has worked on this unit yet.' }));
+      // one Tab stop for the table; the arrow keys go from box to box (the ARIA grid pattern), Enter opens one
+      var body = h('tbody', { role: 'rowgroup' }), at = S.at || { r: 0, c: -1 };
+      if (at.r >= G.rows.length || at.c >= show.length) at = { r: 0, c: -1 };
+      G.rows.forEach(function (r, ri) {
+        var open = S.cell && S.cell.num === r.num && show.some(function (i) { return G.skills[i] === S.cell.skill; });
+        function stop(ci) { return at.r === ri && at.c === ci ? '0' : '-1'; }
+        body.appendChild(h('tr', { role: 'row' }, h('th', { scope: 'row', role: 'rowheader', class: 'ts-name' }, h('button', { type: 'button', class: 'ts-who', id: 'ts-n-' + r.num, tabindex: stop(-1), 'data-r': ri, 'data-c': -1, onclick: function () { keep(); S.at = { r: ri, c: -1 }; go('student', r.num); } }, N.who(r.num))),
+          show.map(function (i, ci) {
+            var k = G.skills[i], st = r.cells[i].state, on = open && S.cell.skill === k;
+            return h('td', { role: 'gridcell' }, h('button', { type: 'button', class: 'ts-cell ts-' + st, id: 'ts-' + r.num + '-' + k, tabindex: stop(ci), 'data-r': ri, 'data-c': ci, 'aria-expanded': String(!!on), 'aria-controls': on ? 'ts-why' : null,
+              'aria-label': N.who(r.num) + ', ' + N.skill(k) + ': ' + STATE[st].word, onclick: function () { keep(); S.at = { r: ri, c: ci }; S.cell = on ? null : { num: r.num, skill: k }; kit.render(); kit.focus('ts-' + r.num + '-' + k); if (!on) kit.announce(facts(m, r.num, k, N).join(' ')); } }, icon(st), h('span', { class: 'ts-word', text: STATE[st].word })));
+          })));
+        if (open) body.appendChild(h('tr', { role: 'row', class: 'ts-why-row' }, h('td', { role: 'gridcell', colspan: String(show.length + 1) }, cellWhy(r.num, S.cell.skill))));
+      });
+      var table = h('table', { class: 't-table ts-table', role: 'grid', 'aria-labelledby': 'ts-title', onkeydown: move }, h('thead', { role: 'rowgroup' }, h('tr', { role: 'row' }, h('th', { scope: 'col', role: 'columnheader', text: 'Student' }), show.map(function (i) {
+        var k = G.skills[i], c = G.counts[i];
+        return h('th', { scope: 'col', role: 'columnheader', class: k === now ? 'is-now' : '' }, h('span', { class: 'ts-skill', text: N.skill(k) }), h('span', { class: 'ts-count', text: c.got + ' of ' + c.of + ' have it' }), k === now ? h('span', { class: 'ts-now', text: 'This week' }) : null);
+      }))), body);
+      var box = show.length ? h('div', { class: 'ts-box', id: 'ts-box' }, table) : null, left = S.left;
+      if (box) sec.appendChild(box);
+      sec.appendChild(h('dl', { class: 'ts-key' }, ['help', 'recheck', 'working', 'got', 'little', 'none'].map(function (k) { return h('div', null, h('dt', null, badge(k)), h('dd', { text: means(k) })); })));
+      main.appendChild(sec);
+      // drawn again, the table stays where it was moved to
+      if (box && left) box.scrollLeft = left;
+      // the class over the weeks
+      var W = TP.weeks(m), big = Math.max.apply(null, W.map(function (w) { return w.practice.tried; }));
+      main.appendChild(h('section', { class: 'panel', 'aria-labelledby': 'ts-time' }, h('h2', { class: 'step-title', id: 'ts-time' }, 'The class over time'), h('div', { class: 'tc-row' },
+        checkins('tc-class', W, TP.trend(m, W), 'Everyone together, no hints.'), gotten('tc-class-got', W, 'Skills that students have, added up over the class.'), practice('tc-class-practice', W, big))));
+    }
+    function move(e) {
+      var b = e.target.closest ? e.target.closest('[data-r]') : null, D = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key], r, c, to;
+      if (!b) return;
+      r = +b.getAttribute('data-r'); c = +b.getAttribute('data-c');
+      if (D) { r += D[0]; c += D[1]; } else if (e.key === 'Home') c = -1; else if (e.key === 'End') c = b.closest('tr').querySelectorAll('[data-c]').length - 2; else return;
+      to = b.closest('table').querySelector('[data-r="' + r + '"][data-c="' + c + '"]');
+      e.preventDefault();
+      if (!to) return;
+      b.setAttribute('tabindex', '-1'); to.setAttribute('tabindex', '0'); S.at = { r: r, c: c }; to.focus();
+    }
+    function cellWhy(num, skill) {
+      var st = TP.state(S.m, num, skill).state;
+      return h('div', { class: 't-box ts-why', id: 'ts-why', role: 'group', 'aria-label': N.who(num) + ', ' + N.skill(skill) },
+        h('p', null, h('strong', { text: N.who(num) + ', ' + lower(N.skill(skill)) + ': ' }), badge(st)),
+        h('ul', { class: 't-facts' }, facts(S.m, num, skill, N).map(function (t) { return h('li', { text: t }); })),
+        h('div', { class: 'check-row' }, h('button', { type: 'button', class: 'btn btn--ghost', id: 'ts-see', onclick: function () { go('student', num); } }, 'See ' + N.who(num)),
+          copy('ts-link', skill)), h('p', { class: 'tp-url', id: 'ts-link-link', text: kit.linkUrl({ kind: 'skill', values: [skill] }) }), kit.copyOff('ts-link'));
+    }
+    function copy(id, skill, words) { var url = kit.linkUrl({ kind: 'skill', values: [skill] }); return kit.copyBtn(id, words || 'Copy practice link', false, function () { return url; }, function () { kit.selectWords(document.getElementById(id + '-link')); }); }
+
+    // ---------------------------------------------------------------- the three charts, for a student or the class
+    function wk(W) { return W.map(function (w) { return { n: w.n, name: date(w.week) }; }); }
+    function lead(w) { return 'Week ' + w.n + ' (' + date(w.week) + '): '; }
+    function checkins(id, W, t, sub) {
+      return CH.make(h, { id: id, title: 'Check-ins', sub: sub, says: trendWords(t, W), kind: 'line', weeks: wk(W), series: [{ key: 'line', name: 'Right' }], max: 1,
+        values: W.map(function (w) { return [w.checkin.of ? w.checkin.right / w.checkin.of : null]; }), ticks: [{ at: 0, name: '0%' }, { at: 0.5, name: '50%' }, { at: 1, name: '100%' }], goal: { at: CFG.student.aim, name: 'Goal ' + Math.round(100 * CFG.student.aim) + '%' },
+        read: function (i) { var c = W[i].checkin; return lead(W[i]) + (c.of ? c.right + ' of ' + c.of + ' right.' : 'no check-in.'); },
+        table: { head: ['Week of', 'Right', 'Questions', 'Share'], rows: W.map(function (w) { var c = w.checkin; return [date(w.week), c.of ? c.right : '–', c.of || '–', c.of ? Math.round(100 * share(c.right, c.of)) + '%' : '–']; }) } });
+    }
+    function gotten(id, W, sub) {
+      var max = CH.top(Math.max.apply(null, W.map(function (w) { return w.got; })));
+      return CH.make(h, { id: id, title: 'Skills so far', sub: sub, says: gotWords(W), kind: 'bars', weeks: wk(W), series: [{ key: 'solid', name: 'Skills' }], max: max, values: W.map(function (w) { return [w.got]; }),
+        ticks: [{ at: 0, name: '0' }, { at: max / 2, name: String(max / 2) }, { at: max, name: String(max) }], read: function (i) { return lead(W[i]) + plural(W[i].got, 'skill', 'skills') + '.'; },
+        table: { head: ['Week of', 'Skills so far'], rows: W.map(function (w) { return [date(w.week), w.got]; }) } });
+    }
+    function practice(id, W, big) {
+      var max = CH.top(big);
+      return CH.make(h, { id: id, title: 'Practice', sub: 'Problems each week. Hints are allowed here, so this is practice, not a result.', says: aloneWords(W), kind: 'stack', weeks: wk(W), series: [{ key: 'solid', name: 'Solved alone' }, { key: 'striped', name: 'Solved with help' }, { key: 'empty', name: 'Not finished' }], max: max,
+        values: W.map(function (w) { return [w.practice.alone, w.practice.helped, w.practice.open]; }), ticks: [{ at: 0, name: '0' }, { at: max / 2, name: String(max / 2) }, { at: max, name: String(max) }],
+        read: function (i) { var p = W[i].practice; return lead(W[i]) + (p.tried ? p.alone + ' alone, ' + p.helped + ' with help, ' + p.open + ' not finished.' : 'no practice.'); },
+        table: { head: ['Week of', 'Alone', 'With help', 'Not finished'], rows: W.map(function (w) { var p = w.practice; return [date(w.week), p.alone, p.helped, p.open]; }) } });
+    }
+
+    // ---------------------------------------------------------------- one student
+    function student(main) {
+      var m = S.m, num = S.num, x = TP.student(m, num), at = m.students.map(function (s) { return s.num; }).indexOf(num), name = N.who(num);
+      function other(d) { var s = m.students[(at + d + m.students.length) % m.students.length]; return h('button', { type: 'button', class: 'btn btn--quiet', id: d < 0 ? 'tu-prev' : 'tu-next', onclick: function () { go('student', s.num, d < 0 ? 'tu-prev' : 'tu-next'); } }, (d < 0 ? 'Before: ' : 'Next: ') + N.who(s.num)); }
+      var place = null;
+      TP.plan(m, S.edits).groups.forEach(function (g) { g.sets.forEach(function (s) { s.students.forEach(function (y) { if (y.num === num) place = { g: g, x: y }; }); }); });
+      main.appendChild(h('section', { class: 'panel tu-head', 'aria-labelledby': 'tu-title' },
+        h('div', { class: 'tu-pick' }, select('tu-who', 'Student', m.students.map(function (s) { return [s.num, N.who(s.num)]; }), num, function (v) { go('student', +v, 'tu-who'); }), h('div', { class: 'tu-steps' }, other(-1), other(1))),
+        h('h2', { class: 'step-title', id: 'tu-title', tabindex: '-1' }, name),
+        place ? h('p', null, h('strong', { text: 'This week: ' + why.GROUP[place.g.id] + '. ' }), why.say(place.x)) : h('p', { text: 'No work from this student yet.' }),
+        x.change ? h('p', { class: 'tu-change' }, h('strong', { text: 'Time to try something different. ' }), 'The last ' + x.under + ' check-ins are all under the goal of ' + Math.round(100 * x.aim) + '%.') : null));
+      if (!x.seen) return;
+      var big = Math.max.apply(null, x.weeks.map(function (w) { return w.practice.tried; }));
+      main.appendChild(h('section', { class: 'panel', 'aria-labelledby': 'tu-time' }, h('h2', { class: 'step-title', id: 'tu-time' }, 'Week by week'), h('div', { class: 'tc-row' },
+        checkins('tc-checkins', x.weeks, x.trend, 'A few questions each week, no hints.'), gotten('tc-got', x.weeks, 'How many skills this student has.'), practice('tc-practice', x.weeks, big))));
+      main.appendChild(h('div', { class: 'tu-two' }, next(x), slips(x)));
+      main.appendChild(every(x));
+    }
+    function next(x) {
+      var sec = h('section', { class: 'panel', 'aria-labelledby': 'tu-next-title' }, h('h2', { class: 'step-title', id: 'tu-next-title' }, 'Next ' + plural(x.next.length, 'skill', 'skills')), x.next.length ? null : h('p', { class: 't-empty', text: 'Every skill here is done.' }));
+      sec.appendChild(h('ol', { class: 'tu-list' }, x.next.map(function (s, i) {
+        var id = 'tu-l-' + i, url = kit.linkUrl({ kind: 'skill', values: [s.skill] });
+        return h('li', null, h('p', null, h('strong', { text: N.skill(s.skill) + '. ' }), NEXT[s.why]), h('div', { class: 'tp-link' }, h('p', { class: 'tp-url', id: id + '-link', text: url }), copy(id, s.skill, 'Copy link for ' + lower(N.skill(s.skill))), kit.copyOff(id)));
+      })));
+      return sec;
+    }
+    function slips(x) {
+      var sec = h('section', { class: 'panel', 'aria-labelledby': 'tu-slips' }, h('h2', { class: 'step-title', id: 'tu-slips' }, 'Mistakes that repeat'));
+      if (!x.mistakes.length) { sec.appendChild(h('p', { class: 't-empty', text: 'No mistake came up twice.' })); return sec; }
+      sec.appendChild(h('ol', { class: 'tu-list' }, x.mistakes.map(function (s) {
+        var d = kit.reteach[s.id];
+        return h('li', null, h('p', null, h('strong', { text: N.mistake(s.id) + '. ' }), 'In ' + plural(s.n, 'problem', 'problems') + (s.alone ? ', fixed alone in ' + s.alone + '.' : '.')), d ? h('p', null, h('strong', { text: 'Ask: ' }), d.ask) : null);
+      })));
+      sec.appendChild(h('div', { class: 'check-row' }, h('button', { type: 'button', class: 'btn btn--ghost', id: 'tu-print', onclick: function () { kit.printReteach(x.mistakes.filter(function (s) { return kit.reteach[s.id]; })); } }, 'Print warm-ups for ' + (x.mistakes.length === 1 ? 'it' : 'these'))));
+      return sec;
+    }
+    // every skill with any work, by unit
+    function every(x) {
+      var m = S.m, sec = h('section', { class: 'panel', 'aria-labelledby': 'tu-every' }, h('h2', { class: 'step-title', id: 'tu-every' }, 'Every skill so far')), box = h('div', { class: 'tu-units' });
+      m.units.forEach(function (u) {
+        var list = m.skills.filter(function (s) { return s.unit === u && TP.state(m, x.num, s.id).state !== 'none'; });
+        if (list.length) box.appendChild(h('div', { class: 'tu-unit' }, h('h3', { class: 'step-title', text: N.unit(u) }), h('ul', { class: 'tu-skills' }, list.map(function (s) { return h('li', null, h('span', { text: N.skill(s.id) }), badge(TP.state(m, x.num, s.id).state)); }))));
+      });
+      sec.appendChild(box);
+      return sec;
+    }
+    return { skills: skills, student: student };
+  }
+
+  root.StepCheckTeacherViews = { create: create, words: { STATE: STATE, means: means, facts: facts, NEXT: NEXT, trendWords: trendWords, gotWords: gotWords, aloneWords: aloneWords } };
+  if (node) module.exports = root.StepCheckTeacherViews;
+}(typeof self !== 'undefined' ? self : (typeof globalThis !== 'undefined' ? globalThis : this)));
+
+</script>
+<script>
+/*
  * The Teacher app's class plan (the owner's plan of January 1, 2027, step T2): "This week's plan" for one class, drawn from
  * the rules of src/teacher-progress.js. Today it opens for the made-up sample class only ("See a sample class" on the
  * first screen, or teacher.html#sample): no sign-in, no server, nothing stored or sent, and every screen and printed
@@ -17939,6 +18345,8 @@ a { color: var(--go-ink); }
  *   StepCheckTeacherPlan.create(kit) -> { open(record, map, opts), close(), render(main), title(), isOpen() }
  *     kit: the page's own helpers (src/teacher.js: h, clear, panel, focus, announce, linkUrl, copyBtn, copyOff, selectWords,
  *     mathText, printSheet, reteach (the board sheet's data), TD) so a link, a copy or a print works as it does elsewhere
+ * Three screens, each with its own address (#sample, #sample-skills, #sample-student-6): this one, and "Skills" and "One
+ * student" (src/teacher-views.js).
  * The screen: what the class works on and why; three groups with their students, one thing to watch for, a practice link
  * and something to print; Monday to Friday; the skills after this week and the whole unit. The teacher can pick another
  * skill, move a student, trade two days or leave a piece out. Every change goes on one list (`edits`), so Undo takes the
@@ -18033,7 +18441,8 @@ a { color: var(--go-ink); }
   }
 
   function create(kit) {
-    var h = kit.h, TD = kit.TD, S = { m: null, sample: false, edits: [], open: null, day: null, pick: false };
+    var h = kit.h, TD = kit.TD, S = { view: 'plan' }, V;
+    function reset() { S = { m: null, sample: false, edits: [], open: null, day: null, pick: false, view: 'plan', num: null, unit: '', sort: '', every: false, cell: null, at: null, left: 0 }; V = null; }
     var unitOf = {};
     TD.units.forEach(function (u) { unitOf[u[0]] = u; });
     var N = {
@@ -18045,10 +18454,26 @@ a { color: var(--go-ink); }
     };
 
     function open(record, map, opts) {
-      S.sample = !!(opts && opts.sample); S.edits = []; S.open = null; S.day = null; S.pick = false;
+      reset();
+      S.sample = !!(opts && opts.sample);
       S.m = TP.model(record, map, { rules: opts && opts.rules });
+      V = root.StepCheckTeacherViews.create(kit, S, N, go, { GROUP: GROUP, say: function (x) { return whyStudent(S.m, x, N); } });
     }
-    function close() { S.m = null; S.edits = []; S.open = null; S.day = null; S.pick = false; }
+    function close() { reset(); }
+    // the three screens, each with an address of its own: '' (the plan), '-skills', '-student-6'. show() reads one
+    function hash() { return S.view === 'skills' ? '-skills' : S.view === 'student' ? '-student-' + S.num : ''; }
+    function show(part) {
+      var k = /^-student-(\d+)$/.exec(part || ''), has = k && S.m.students.some(function (s) { return s.num === +k[1]; });
+      S.view = has ? 'student' : part === '-skills' ? 'skills' : 'plan';
+      if (has) S.num = +k[1];
+    }
+    // (focusId: where the focus goes, else the screen's title)
+    function go(view, num, focusId) {
+      S.view = view; if (view === 'student') S.num = num || S.num || S.m.students[0].num;
+      kit.address(hash()); kit.render();
+      if (!focusId) window.scrollTo(0, 0);
+      kit.focus(focusId || { plan: 'tp-title', skills: 'ts-title', student: 'tu-title' }[S.view]);
+    }
     function edit(e, id, words) { S.edits = S.edits.concat([e]); kit.render(); if (id) kit.focus(id); kit.announce(words || editWords(e, N) + '.'); }
 
     // ---- links and sheets
@@ -18115,9 +18540,15 @@ a { color: var(--go-ink); }
     // ---- the screen
     function render(main) {
       var p = TP.plan(S.m, S.edits);
+      if (!S.num) S.num = (p.groups[0].size ? p.groups[0].sets[0].students[0] : S.m.students[0]).num;
       if (S.sample) main.appendChild(h('div', { class: 'tp-sample', id: 'tp-sample' },
         h('p', null, h('strong', { text: SAMPLE + '.' }), ' Ten weeks of invented work, to show what this page does with a class. No real student is in it.'),
         h('button', { type: 'button', class: 'btn btn--quiet', id: 'tp-leave', onclick: kit.leave }, 'Leave the sample')));
+      main.appendChild(h('nav', { class: 'tp-tabs', 'aria-label': 'The class' }, [['plan', 'This week'], ['skills', 'Skills'], ['student', 'One student']].map(function (t) {
+        return h('button', { type: 'button', class: 'tp-tab', id: 'tp-tab-' + t[0], 'aria-current': S.view === t[0] ? 'page' : null, onclick: function () { go(t[0]); } }, t[1]);
+      })));
+      if (S.view === 'skills') { V.skills(main); return; }
+      if (S.view === 'student') { V.student(main); return; }
       main.appendChild(head(p));
       main.appendChild(groups(p));
       main.appendChild(week(p));
@@ -18194,7 +18625,7 @@ a { color: var(--go-ink); }
         h('p', null, h('strong', { text: N.who(x.num) + '. ' }), whyStudent(S.m, x, N)),
         h('div', { class: 'check-row' }, TP.GROUPS.filter(function (k) { return k !== g.id; }).map(function (k) {
           return h('button', { type: 'button', class: 'btn btn--ghost', id: 'tp-to-' + k, onclick: function () { S.open = null; edit({ do: 'move', num: x.num, to: k }, 'tp-s-' + x.num); } }, 'Move to “' + GROUP[k] + '”');
-        })));
+        }), h('button', { type: 'button', class: 'btn btn--quiet', id: 'tp-see', onclick: function () { go('student', x.num); } }, 'See ' + N.who(x.num) + '’s progress')));
     }
 
     function week(p) {
@@ -18252,7 +18683,8 @@ a { color: var(--go-ink); }
         h('li', { text: 'It counts what students did in the app. You know more than that, so change anything that looks off.' })));
     }
 
-    return { open: open, close: close, render: render, isOpen: function () { return !!S.m; }, title: function () { return S.sample ? 'Sample class' : 'Class plan'; }, names: N };
+    reset();
+    return { open: open, close: close, show: show, render: render, isOpen: function () { return !!S.m; }, title: function () { return S.sample ? 'Sample class' : 'Class plan'; }, names: N };
   }
 
   root.StepCheckTeacherPlan = { create: create, words: { whyClass: whyClass, whyStudent: whyStudent, warmWords: warmWords, mainWords: mainWords, taskWords: taskWords, editWords: editWords, GROUP: GROUP, DAYS: DAYS, SAMPLE: SAMPLE, TASK: TASK } };
@@ -19493,12 +19925,14 @@ a { color: var(--go-ink); }
   var SAMPLE = window.StepCheckSampleClass || null, SAMPLE_HASH = '#sample';
   var CP = SAMPLE && window.StepCheckTeacherPlan && window.StepCheckTeacherProgress ? window.StepCheckTeacherPlan.create({
     h: h, clear: clear, panel: panel, focus: focus, announce: announce, render: function () { render(); }, linkUrl: linkUrl, copyBtn: copyBtn, copyOff: copyOff, selectWords: selectWords,
+    address: function (part) { var to = String(window.location.href).split('#')[0] + SAMPLE_HASH + part; if (String(window.location.href) !== to) { try { window.history.pushState(null, '', to); } catch (e) { /* stays */ } } },
     mathText: mathText, printSheet: printSheet, printReteach: function (rows) { var sheet = rtSheet(rows); sheet.insertBefore(h('p', { class: 'tp-sheet-note', text: window.StepCheckTeacherPlan.words.SAMPLE }), sheet.children[1]); printSheet(sheet, RT_SHEET); }, reteach: RTD, skillList: skillList, TD: TD, leave: leaveSample
   }) : null;
   function openSample(pressed) {
     gen++;
     state.view = 'sample'; state.loading = false; state.error = '';
     CP.open(window.StepCheckTeacherProgress.unpack(SAMPLE.packed), SAMPLE.map, { sample: true, rules: window.StepCheckTeacherRules });
+    if (!pressed) CP.show(String(window.location.hash).slice(SAMPLE_HASH.length));
     if (pressed) rtAddress(String(window.location.href).split('#')[0] + SAMPLE_HASH);
     render();
     if (pressed) { window.scrollTo(0, 0); focus('tp-title'); announce('The sample class is open.'); }
@@ -20078,8 +20512,8 @@ a { color: var(--go-ink); }
       }
       if (CP) CP.close();
       render(); load(false);
-    } else if (CP && window.location.hash === SAMPLE_HASH) {
-      if (state.view !== 'sample') openSample(false);
+    } else if (CP && /^#sample(-|$)/.test(window.location.hash)) {
+      if (state.view !== 'sample') openSample(false); else { CP.show(window.location.hash.slice(SAMPLE_HASH.length)); render(); }
     } else if (state.view === 'sample') {   // (Back, or the # part taken out of the address by hand)
       CP.close(); state.view = 'signin'; render();
     } else if (state.view === 'dashboard' && state.via === 'link') {
