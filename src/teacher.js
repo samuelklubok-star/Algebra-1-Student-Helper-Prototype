@@ -455,13 +455,17 @@
   }
   function csvSave(sums) {
     var name = 'class-totals-' + String(state.period).replace(/[^a-z0-9]+/gi, '-') + '.csv';
+    announce(saveFile(name, 'text/csv', csvOf(sums)) ? 'Saved ' + name + '.' : 'Your browser did not save the file.');
+  }
+  // a file made here and saved on the teacher's own computer; nothing is sent
+  function saveFile(name, type, text) {
     try {
-      var url = URL.createObjectURL(new Blob([csvOf(sums)], { type: 'text/csv;charset=utf-8' }));
+      var url = URL.createObjectURL(new Blob([text], { type: type + ';charset=utf-8' }));
       var a = h('a', { href: url, download: name });
       document.body.appendChild(a); a.click(); a.parentNode.removeChild(a);
       setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-      announce('Saved ' + name + '.');
-    } catch (e) { announce('Your browser did not save the file.'); }
+      return true;
+    } catch (e) { return false; }
   }
   function mistakesTable(sums, attempts) {
     var rows = Object.keys(sums.mistakes).filter(function (id) { return sums.mistakes[id] > 0; })
@@ -1231,12 +1235,12 @@
   var CP = SAMPLE && window.StepCheckTeacherPlan && window.StepCheckTeacherProgress ? window.StepCheckTeacherPlan.create({
     h: h, clear: clear, panel: panel, focus: focus, announce: announce, render: function () { render(); }, linkUrl: linkUrl, copyBtn: copyBtn, copyOff: copyOff, selectWords: selectWords,
     address: function (part) { var to = String(window.location.href).split('#')[0] + SAMPLE_HASH + part; if (String(window.location.href) !== to) { try { window.history.pushState(null, '', to); } catch (e) { /* stays */ } } },
-    mathText: mathText, printSheet: printSheet, printReteach: function (rows) { var sheet = rtSheet(rows); sheet.insertBefore(h('p', { class: 'tp-sheet-note', text: window.StepCheckTeacherPlan.words.SAMPLE }), sheet.children[1]); printSheet(sheet, RT_SHEET); }, reteach: RTD, skillList: skillList, TD: TD, leave: leaveSample
+    saveFile: saveFile, mathText: mathText, printSheet: printSheet, printReteach: function (rows) { var sheet = rtSheet(rows); sheet.insertBefore(h('p', { class: 'tp-sheet-note', text: window.StepCheckTeacherPlan.words.SAMPLE }), sheet.children[1]); printSheet(sheet, RT_SHEET); }, reteach: RTD, skillList: skillList, TD: TD, leave: leaveSample
   }) : null;
   function openSample(pressed) {
     gen++;
     state.view = 'sample'; state.loading = false; state.error = '';
-    CP.open(window.StepCheckTeacherProgress.unpack(SAMPLE.packed), SAMPLE.map, { sample: true, rules: window.StepCheckTeacherRules });
+    CP.open(window.StepCheckTeacherProgress.unpack(SAMPLE.packed), SAMPLE.map, { sample: true, rules: window.StepCheckTeacherRules, lessons: SAMPLE.actions });
     if (!pressed) CP.show(String(window.location.hash).slice(SAMPLE_HASH.length));
     if (pressed) rtAddress(String(window.location.href).split('#')[0] + SAMPLE_HASH);
     render();

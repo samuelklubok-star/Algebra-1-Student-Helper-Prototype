@@ -3583,6 +3583,10 @@ a { color: var(--go-ink); }
   .tp-sheet .tp-sheet-part { font-size: 14pt; }
   .tp-plan-sheet { font-size: 11pt; }
   .tp-sheet-group { break-inside: avoid; }
+  .tu-sheet .tc-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 14pt; }
+  .tu-sheet .tc { display: flex; break-inside: avoid; } .tu-sheet :is(.tc-sub, .tc-says, .tc-key, .tc-tick, .tc-week, .tc-goal-name) { font-size: 8pt; } .tu-sheet .tc-title { font-size: 11pt; } .tu-sheet .tc-plot { height: 100pt; } .tu-sheet .tc-table { display: none; }
+  .tu-sheet .tc:last-child { grid-column: auto; } .tu-sheet .tc-axis { display: none; }
+  .tu-sheet-skills { columns: 2; margin: 0; padding-left: 14pt; } .tu-sheet li { margin: 0 0 3pt; break-inside: avoid; }
   .tp-sheet-group h3 { font-size: 11pt; margin: 6pt 0 2pt; }
   .tp-sheet-group p { margin: 0 0 2pt; }
   .tp-sheet-week { border-collapse: collapse; width: 100%; font-size: 9.5pt; }
@@ -3677,7 +3681,28 @@ a { color: var(--go-ink); }
 .tc-read { min-height: 1.4em; color: var(--ink); }
 .page--teacher .tc-table > summary { font-size: var(--t-xs); }
 .t-main .tc-table .t-table :is(th, td) { padding-block: var(--space-1); font-size: var(--t-xs); }
+.tc-cut { position: absolute; top: -1.35rem; bottom: 0; border-left: 2px solid var(--ink); pointer-events: none; }
+.tc-cut-name { position: absolute; top: 0; left: .35rem; font-size: var(--t-xs); font-weight: 700; color: var(--ink); white-space: nowrap; line-height: 1.2; }
+.tc-cut--left .tc-cut-name { left: auto; right: .35rem; }
+.tw-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); gap: var(--space-3); align-items: end; }
+.tw-form .t-select { flex: none; width: 100%; box-sizing: border-box; }
+.tw-form .btn { justify-self: start; }
+#tw-note:empty, .tk-said:empty { display: none; }
+.tw-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr)); gap: var(--gap-3); align-items: start; }
+.tw-card .tc { display: flex; }
+.page--teacher .tw-card .tc-title { font-size: var(--t-sm); }
+.tw-card .tc-says { font-weight: 400; color: var(--ink-2); }
+.tw-card .tc-plot { margin-top: 2rem; }
+.page--teacher .tw-card .btn--quiet { margin-left: calc(-1 * var(--space-4)); }
+.tw-verdict { padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); background: var(--neutral-soft); color: var(--ink); font-size: var(--t-sm); }
+.tw-higher { background: var(--ok-soft); color: var(--ok); }
+.tw-lower { background: var(--mark-soft); color: var(--warn); }
+.tw-sides { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr)); gap: var(--space-2) var(--space-4); font-size: var(--t-sm); }
+.tw-sides dt { font-weight: 700; } .tw-sides dd { margin: 0; color: var(--ink-2); }
+.tk-names { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; font-size: var(--t-sm); }
+.tk-names input { width: 1.25rem; height: 1.25rem; accent-color: var(--go); }
 @media (forced-colors: active) {
+  .tc-cut { border-left-color: CanvasText; } .tw-verdict { border: 1px solid CanvasText; }
   .ts-state, .ts-cell { border: 1px solid CanvasText; }
   .tp-tab[aria-current] { border-bottom-color: Highlight; }
   .tc-line polyline { stroke: CanvasText; }
@@ -17534,9 +17559,9 @@ a { color: var(--go-ink); }
     // up" or "going down"; how many check-ins in a row under the aim say "change the plan"; how many next skills and
     // repeated mistakes are listed, and how often a mistake must come up to be listed.
     student: { aim: 0.8, trendWeeks: 4, trendStep: 0.02, underAim: 3, next: 3, mistakes: 3, mistakeTimes: 2 },
-    // "Did it work?": check-in days before and after that are compared, how many are needed after, and how many points
-    // apart is more than "about the same"
-    compare: { before: 3, after: 3, apart: 0.1 }
+    // "Did it work?": check-in days before and after that are compared, how many are needed after, how many points apart
+    // is more than "about the same", and how many questions each side needs before the two are compared at all
+    compare: { before: 3, after: 3, apart: 0.1, questions: 6 }
   };
 }));
 
@@ -17576,6 +17601,7 @@ a { color: var(--go-ink); }
   var STATES = ['none', 'little', 'working', 'help', 'recheck', 'got'];
   var PATHS = ['clean', 'alone', 'help', 'shown', 'answer'];
   var GROUPS = ['earlier', 'track', 'more'];
+  var LESSONS = ['small-group', 'reteach', 'warm-up', 'one-on-one', 'practice', 'other'];
   var ROW = ['day', 'num', 'problem', 'skill', 'firstCheckRight', 'attempt', 'hintTop', 'assisted', 'mistakes', 'outcome', 'path', 'answerOnly'];
   var CHECKIN = ['day', 'num', 'skill', 'right'];
   var DAY_MS = 86400000;
@@ -18009,8 +18035,14 @@ a { color: var(--go-ink); }
   // ---- "Did it work?"
 
   // action: { skill, nums: [..], day, what? }. Check-in days with this skill before the day and from the day after it on.
-  // verdict: 'no-before', 'too-early' (and how many are still to come), 'higher', 'same', 'lower'. It compares; it never
+  // verdict: 'no-before', 'too-early' (and how many are still to come), 'too-few' (not enough questions on a side), 'higher',
+  // 'same', 'lower'. It compares; it never
   // says the lesson was the reason.
+  // A lesson the teacher wrote down is ids, numbers and a day only: what was done is one of LESSONS, never typed words
+  function lessonOk(m, x) {
+    return !!x && typeof x === 'object' && Object.keys(x).sort().join() === 'day,nums,skill,what' && has(LESSONS, x.what) && own(m.byId, x.skill) && /^\d{4}-\d\d-\d\d$/.test(x.day) && x.day <= m.today &&
+      Array.isArray(x.nums) && x.nums.length > 0 && uniq(x.nums).length === x.nums.length && x.nums.every(function (n) { return own(m.tries, n); });
+  }
   function compare(m, action) {
     var C = m.config.compare, by = {};
     action.nums.forEach(function (num) { testsOf(m, num, action.skill).forEach(function (d) { var x = by[d.day] = by[d.day] || { day: d.day, right: 0, of: 0, students: 0 }; x.right += d.right; x.of += d.of; x.students++; }); });
@@ -18018,13 +18050,13 @@ a { color: var(--go-ink); }
     var before = days.filter(function (d) { return d.day <= action.day; }).slice(-C.before), after = days.filter(function (d) { return d.day > action.day; });
     function sum(list) { var s = { right: 0, of: 0 }; list.forEach(function (d) { s.right += d.right; s.of += d.of; }); s.share = share(s.right, s.of); return s; }
     var b = sum(before), a = sum(after), out = { days: days, before: b, after: a, beforeDays: before.length, afterDays: after.length, need: C.after, more: Math.max(0, C.after - after.length) };
-    out.verdict = after.length < C.after ? 'too-early' : !before.length ? 'no-before' : a.share - b.share >= C.apart - 1e-9 ? 'higher' : b.share - a.share >= C.apart - 1e-9 ? 'lower' : 'same';
+    out.verdict = after.length < C.after ? 'too-early' : !before.length ? 'no-before' : Math.min(b.of, a.of) < (C.questions || 0) ? 'too-few' : a.share - b.share >= C.apart - 1e-9 ? 'higher' : b.share - a.share >= C.apart - 1e-9 ? 'lower' : 'same';
     return out;
   }
 
   return { STATES: STATES, GROUPS: GROUPS, PATHS: PATHS, FIELDS: { row: ROW, checkin: CHECKIN }, check: check, unpack: unpack, model: model, state: state, gaps: gaps, ready: ready, seen: seen,
     unitOf: unitOf, classSkill: classSkill, roadmap: roadmap, tally: tally, place: place, mistakes: mistakes, topMistakes: topMistakes, plan: plan, grid: grid, weeks: weeks, trend: trend,
-    student: student, nextFor: nextFor, compare: compare, addDays: addDays, monday: monday };
+    student: student, nextFor: nextFor, compare: compare, LESSONS: LESSONS, lessonOk: lessonOk, addDays: addDays, monday: monday };
 }));
 
 </script>
@@ -18039,7 +18071,9 @@ a { color: var(--go-ink); }
  *   StepCheckTeacherCharts.make(h, o) -> a <figure>
  *     o: { id, title, sub, says, kind: 'line' | 'bars' | 'stack', weeks: [{ n, name }], series: [{ key, name }],
  *          values: [[number | null for each series] for each week], max, ticks: [{ at, name }], goal?: { at, name },
- *          read(i) -> the week in words, table: { head: [...], rows: [[...]] }, open?, ontoggle? }
+ *          read(i) -> the week in words, table: { head: [...], rows: [[...]] },
+ *          axis?: what the columns are ("Week"), level?: the title's heading level (3), cut?: { at, name }: a line before column
+ *          `at`, with its name: what came before it and what came after. A week's `label` is what stands under its column }
  * One axis, one color: a chart of several parts ("stack") tells them apart by their fill (solid, striped, an empty box),
  * so it reads in print, in forced colors and with any color vision. A pointer over a week puts that week in words on the
  * line under the chart; the table holds the same for the keyboard and a screen reader. The chart itself is one image with
@@ -18080,18 +18114,19 @@ a { color: var(--go-ink); }
         v.forEach(function (x, k) { if (x) stack.appendChild(h('span', { class: 'tc-bar tc-' + o.series[k].key, style: 'height:' + pct(x, o.max) + '%' })); });
         col.appendChild(stack);
       }
-      col.appendChild(h('span', { class: 'tc-week', text: String(w.n) }));
+      col.appendChild(h('span', { class: 'tc-week', text: w.label || String(w.n) }));
       function on() { read.textContent = o.read(i); Array.prototype.forEach.call(cols.children, function (c) { c.classList.toggle('is-on', c === col); }); }
       col.addEventListener('pointerenter', on); col.addEventListener('pointerdown', on);
       cols.appendChild(col);
     });
     cols.addEventListener('pointerleave', function () { read.textContent = o.read(n - 1); Array.prototype.forEach.call(cols.children, function (c) { c.classList.remove('is-on'); }); });
     plot.appendChild(cols);
+    if (o.cut) plot.appendChild(h('span', { class: 'tc-cut' + (o.cut.at > n / 2 ? ' tc-cut--left' : ''), style: 'left:' + pct(o.cut.at, n) + '%' }, h('span', { class: 'tc-cut-name', text: o.cut.name })));
     return h('figure', { class: 'tc', id: o.id, 'aria-labelledby': o.id + '-t' },
-      h('h3', { class: 'step-title tc-title', id: o.id + '-t', text: o.title }), o.sub ? h('p', { class: 'tc-sub', text: o.sub }) : null,
+      h('h' + (o.level || 3), { class: 'step-title tc-title', id: o.id + '-t', text: o.title }), o.sub ? h('p', { class: 'tc-sub', text: o.sub }) : null,
       h('p', { class: 'tc-says', id: o.id + '-s', text: o.says }),
       o.series.length > 1 ? h('ul', { class: 'tc-key', 'aria-label': 'What the fills mean' }, o.series.map(function (s) { return h('li', null, h('span', { class: 'tc-swatch tc-' + s.key, 'aria-hidden': 'true' }), s.name); })) : null,
-      plot, h('p', { class: 'tc-axis', 'aria-hidden': 'true', text: 'Week' }), read,
+      plot, h('p', { class: 'tc-axis', 'aria-hidden': 'true', text: o.axis || 'Week' }), read,
       h('details', { class: 'tc-table' }, h('summary', { 'aria-label': 'See the numbers: ' + o.title }, 'See the numbers'),
         h('table', { class: 't-table' }, h('thead', null, h('tr', null, o.table.head.map(function (t) { return h('th', { scope: 'col', text: t }); }))),
           h('tbody', null, o.table.rows.map(function (r) { return h('tr', null, r.map(function (c, k) { return h(k ? 'td' : 'th', k ? { text: String(c) } : { scope: 'row', text: String(c) }); })); })))));
@@ -18101,10 +18136,11 @@ a { color: var(--go-ink); }
 }(typeof self !== 'undefined' ? self : (typeof globalThis !== 'undefined' ? globalThis : this)));
 
 /*
- * The Teacher app's two other class plan screens (the owner's plan of January 1, 2027, step T3): "Skills", every student on
+ * The Teacher app's three other class plan screens (the owner's plan of January 1, 2027, steps T3 and T4): "Skills", every student on
  * every skill of a unit, and "One student", how one student is doing and what comes next. Drawn from the rules of
  * src/teacher-progress.js, opened from src/teacher-plan.js (which holds the class, its names and the way between screens).
- *   StepCheckTeacherViews.create(kit, S, N, go, names) -> { skills(main), student(main) }
+ * and "Did it work?" (step T4): check-ins before and after a lesson the teacher wrote down, and the files a teacher keeps.
+ *   StepCheckTeacherViews.create(kit, S, N, go, names) -> { skills(main), student(main), worked(main), keep() -> a panel }
  *     kit: src/teacher.js's helpers; S: the plan screen's state ({ m, unit, sort, every, cell, num, sample }); N: names of skills,
  *     mistakes, units and students; go(view, num): to another screen; why(x): the plan's "why this student is here"
  * A box of the table has an icon and a word, never color alone; pressing it says what was counted. Practice is called
@@ -18178,6 +18214,49 @@ a { color: var(--go-ink); }
     var span = last.length === 1 ? 'week' : last.length + ' weeks';
     if (!t) return 'No practice in the last ' + span + '.';
     return 'In the last ' + span + ', ' + a + ' of ' + plural(t, 'problem was', 'problems were') + ' solved alone.';
+  }
+
+
+  // ---- "Did it work?": what was done, and what the check-ins say, in counts. It compares two times; it never says why
+  var DONE = { 'small-group': 'Small group', reteach: 'Taught it again', 'warm-up': 'Warm-ups', 'one-on-one': 'One-on-one help', practice: 'Practice in the app', other: 'Something else' };
+  var VERDICT = { 'too-early': 'Too early to tell.', 'no-before': 'Nothing to compare with.', 'too-few': 'Too few questions to compare.', higher: 'Higher after.', same: 'About the same.', lower: 'Lower after.' };
+  var CAREFUL = 'This compares two times. It can’t show that the lesson was the reason: practice, other lessons and time count too.';
+  function side(s, n) { return s.right + ' of ' + s.of + ' right (' + Math.round(100 * share(s.right, s.of)) + '%), ' + plural(n, 'check-in', 'check-ins'); }
+  function verdictWords(c) {
+    var C = CFG.compare;
+    if (c.verdict === 'too-early') return (c.afterDays ? plural(c.afterDays, 'check-in', 'check-ins') + ' on this skill since then. ' : 'No check-in on this skill since then. ') + 'It takes ' + c.need + ', so ' + c.more + ' more.';
+    if (c.verdict === 'no-before') return 'No check-in asked this skill before that day.';
+    if (c.verdict === 'too-few') return c.before.of + ' before and ' + c.after.of + ' after. It takes ' + C.questions + ' on each side.';
+    return { higher: 'A later check-in shows if it lasts.', same: 'A different way may help: a picture, smaller steps, or the skill before it.', lower: 'Look at the work with them, and try a different way.' }[c.verdict];
+  }
+  // (words that start like a formula get a ' in front, so a spreadsheet shows them and runs nothing)
+  function csv(rows) {
+    return rows.map(function (r) { return r.map(function (c) { var s = String(c === null || c === undefined ? '' : c); if (typeof c === 'string' && /^[=+\-@\t]/.test(s)) s = '\'' + s; return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(','); }).join('\r\n') + '\r\n';
+  }
+  // the class's numbers as rows: class numbers only, unless the teacher asks for the names too
+  function skillRows(m, N, names) {
+    var out = [['class number'].concat(names ? ['name'] : [], ['unit', 'skill', 'state', 'practice problems', 'solved alone', 'solved with help', 'not finished', 'check-in right', 'check-in questions', 'last day'])];
+    m.students.forEach(function (s) { m.skills.forEach(function (k) {
+      var st = TP.state(m, s.num, k.id), right = 0;
+      if (st.state === 'none') return;
+      (m.tests[s.num][k.id] || []).forEach(function (d) { right += d.right; });
+      out.push([s.num].concat(names ? [N.who(s.num)] : [], [N.unit(k.unit), N.skill(k.id), STATE[st.state].word, st.tried, st.tried - st.helped - st.open, st.helped, st.open, right, st.questions, st.last]));
+    }); });
+    return out;
+  }
+  function weekRows(m, N, names) {
+    var out = [['class number'].concat(names ? ['name'] : [], ['week of', 'check-in right', 'check-in questions', 'skills so far', 'solved alone', 'solved with help', 'not finished'])];
+    m.students.forEach(function (s) { TP.weeks(m, s.num).forEach(function (w) { out.push([s.num].concat(names ? [N.who(s.num)] : [], [w.week, w.checkin.right, w.checkin.of, w.got, w.practice.alone, w.practice.helped, w.practice.open])); }); });
+    return out;
+  }
+  // a saved plan: the changes and the lessons, by class number; nothing else. Read back, anything that is not one is left out
+  function packPlan(m, edits, lessons) { return JSON.stringify({ kind: 'stepcheck-class-plan', v: 1, week: TP.plan(m, edits).start, edits: edits, lessons: lessons }, null, 1); }
+  function readPlan(m, text) {
+    var x = null;
+    try { x = JSON.parse(text); } catch (e) { return null; }
+    if (!x || x.kind !== 'stepcheck-class-plan' || x.v !== 1 || !Array.isArray(x.edits) || !Array.isArray(x.lessons) || x.edits.length > 200 || x.lessons.length > 200) return null;
+    var edits = TP.plan(m, x.edits.filter(function (e) { return !!e && typeof e === 'object'; })).edits, lessons = x.lessons.filter(function (l) { return TP.lessonOk(m, l); });
+    return { edits: edits, lessons: lessons, left: x.edits.length - edits.length + x.lessons.length - lessons.length };
   }
 
   function create(kit, S, N, go, why) {
@@ -18292,7 +18371,8 @@ a { color: var(--go-ink); }
         h('div', { class: 'tu-pick' }, select('tu-who', 'Student', m.students.map(function (s) { return [s.num, N.who(s.num)]; }), num, function (v) { go('student', +v, 'tu-who'); }), h('div', { class: 'tu-steps' }, other(-1), other(1))),
         h('h2', { class: 'step-title', id: 'tu-title', tabindex: '-1' }, name),
         place ? h('p', null, h('strong', { text: 'This week: ' + why.GROUP[place.g.id] + '. ' }), why.say(place.x)) : h('p', { text: 'No work from this student yet.' }),
-        x.change ? h('p', { class: 'tu-change' }, h('strong', { text: 'Time to try something different. ' }), 'The last ' + x.under + ' check-ins are all under the goal of ' + Math.round(100 * x.aim) + '%.') : null));
+        x.change ? h('p', { class: 'tu-change' }, h('strong', { text: 'Time to try something different. ' }), 'The last ' + x.under + ' check-ins are all under the goal of ' + Math.round(100 * x.aim) + '%.') : null,
+        x.seen ? h('div', { class: 'check-row' }, h('button', { type: 'button', class: 'btn btn--ghost', id: 'tu-sheet', onclick: function () { kit.printSheet(studentSheet(x, place), 'One student'); } }, 'Print this page')) : null));
       if (!x.seen) return;
       var big = Math.max.apply(null, x.weeks.map(function (w) { return w.practice.tried; }));
       main.appendChild(h('section', { class: 'panel', 'aria-labelledby': 'tu-time' }, h('h2', { class: 'step-title', id: 'tu-time' }, 'Week by week'), h('div', { class: 'tc-row' },
@@ -18328,10 +18408,101 @@ a { color: var(--go-ink); }
       sec.appendChild(box);
       return sec;
     }
-    return { skills: skills, student: student };
+
+    // ---------------------------------------------------------------- did it work?
+    function asked() { var m = S.m; return m.skills.filter(function (s) { return m.students.some(function (x) { return (m.tests[x.num][s.id] || []).length > 0; }); }); }
+    function whom(nums) {
+      var m = S.m, g = nums.length === m.students.length;
+      return g ? 'The whole class' : nums.map(N.who).join(', ');
+    }
+    function worked(main) {
+      var m = S.m, skills = asked();
+      var sec = h('section', { class: 'panel', 'aria-labelledby': 'tw-title' }, h('h2', { class: 'step-title', id: 'tw-title', tabindex: '-1' }, 'Did it work?'),
+        h('p', { text: 'Write down what you did, for whom and when. The page puts the check-ins before it beside the ones after.' }), h('p', { class: 't-sub', id: 'tw-careful', text: CAREFUL }));
+      if (!skills.length) { sec.appendChild(h('p', { class: 't-empty', text: 'No check-ins yet, so there is nothing to compare.' })); main.appendChild(sec); return; }
+      var P = TP.plan(m, S.edits), all = m.students.map(function (s) { return s.num; }), D = S.draft || (S.draft = { what: 'small-group', skill: skills[skills.length - 1].id, who: 'earlier', day: m.today });
+      var groups = {}; P.groups.forEach(function (g) { groups[g.id] = [].concat.apply([], g.sets.map(function (s) { return s.students.map(function (x) { return x.num; }); })); });
+      function field(id, label, el) { return h('div', { class: 't-field' }, h('label', { for: id, text: label }), el); }
+      function opt(v, text, now) { return h('option', { value: v, selected: String(v) === String(now) }, text); }
+      var what = h('select', { id: 'tw-what', class: 't-select', onchange: function () { D.what = what.value; } }, TP.LESSONS.map(function (k) { return opt(k, DONE[k], D.what); }));
+      var skill = h('select', { id: 'tw-skill', class: 't-select', onchange: function () { D.skill = skill.value; } }, skills.map(function (s) { return opt(s.id, N.skill(s.id), D.skill); }));
+      var who = h('select', { id: 'tw-who', class: 't-select', onchange: function () { D.who = who.value; } }, opt('all', 'The whole class', D.who),
+        h('optgroup', { label: 'A group this week' }, TP.GROUPS.filter(function (g) { return groups[g].length; }).map(function (g) { return opt(g, why.GROUP[g] + ' (' + groups[g].length + ')', D.who); })),
+        h('optgroup', { label: 'One student' }, all.map(function (n) { return opt(n, N.who(n), D.who); })));
+      var day = h('input', { type: 'date', id: 'tw-day', class: 't-select', value: D.day, max: m.today, onchange: function () { D.day = day.value; } });
+      sec.appendChild(h('div', { class: 'tw-form', role: 'group', 'aria-label': 'What you did' }, field('tw-what', 'What you did', what), field('tw-skill', 'Skill', skill), field('tw-who', 'For whom', who), field('tw-day', 'Day', day),
+        h('button', { type: 'button', class: 'btn btn--primary', id: 'tw-add', onclick: function () {
+          var x = { what: what.value, skill: skill.value, nums: who.value === 'all' ? all : groups[who.value] || [+who.value], day: day.value };
+          if (!TP.lessonOk(m, x)) { note.textContent = 'Pick a day up to ' + date(m.today) + '.'; day.setAttribute('aria-invalid', 'true'); kit.focus('tw-day'); return; }
+          S.lessons = [x].concat(S.lessons); kit.render(); kit.focus('tw-c-0'); kit.announce('Added. ' + VERDICT[TP.compare(m, x).verdict]);
+        } }, 'Add and compare')));
+      var note = h('p', { class: 'field-note', role: 'alert', id: 'tw-note' });
+      sec.appendChild(note);
+      main.appendChild(sec);
+      if (!S.lessons.length) { main.appendChild(h('p', { class: 't-empty', text: 'Nothing written down yet.' })); return; }
+      main.appendChild(h('div', { class: 'tw-cards' }, S.lessons.map(lesson)));
+    }
+    function lesson(x, i) {
+      var c = TP.compare(S.m, x), id = 'tw-' + i, at = c.days.filter(function (d) { return d.day <= x.day; }).length;
+      var box = h('section', { class: 'panel tw-card', 'aria-labelledby': 'tw-c-' + i },
+        h('h3', { class: 'step-title', id: 'tw-c-' + i, tabindex: '-1' }, DONE[x.what] + ', ' + date(x.day)),
+        h('p', null, h('strong', { text: N.skill(x.skill) + '. ' }), whom(x.nums) + '.'),
+        h('p', { class: 'tw-verdict tw-' + c.verdict }, h('strong', { text: VERDICT[c.verdict] + ' ' }), verdictWords(c)));
+      if (c.days.length) box.appendChild(h('dl', { class: 'tw-sides' }, h('div', null, h('dt', { text: 'Before' + (at > c.beforeDays ? ' (the last ' + c.beforeDays + ')' : '') }), h('dd', null, c.before.of ? side(c.before, c.beforeDays) : 'None')), h('div', null, h('dt', { text: 'After' }), h('dd', null, c.after.of ? side(c.after, c.afterDays) : 'None yet'))));
+      if (c.days.length) box.appendChild(CH.make(h, { id: id + '-chart', level: 4, title: 'Check-ins on this skill', says: 'These students’ share right, each time this skill was asked.', kind: 'line', axis: 'Check-in', max: 1,
+        weeks: c.days.map(function (d) { return { n: d.day, name: date(d.day), label: c.days.length > 6 ? (+d.day.slice(5, 7)) + '/' + (+d.day.slice(8)) : date(d.day).replace(/^([A-Z][a-z]{2})[a-z]*/, '$1') }; }), series: [{ key: 'line', name: 'Right' }],
+        values: c.days.map(function (d) { return [d.of ? d.right / d.of : null]; }), ticks: [{ at: 0, name: '0%' }, { at: 0.5, name: '50%' }, { at: 1, name: '100%' }], cut: { at: at, name: date(x.day) },
+        read: function (k) { var d = c.days[k]; return date(d.day) + ': ' + d.right + ' of ' + d.of + ' right, ' + plural(d.students, 'student', 'students') + '.'; },
+        table: { head: ['Day', 'When', 'Right', 'Students'], rows: c.days.map(function (d) { return [date(d.day), d.day <= x.day ? 'Before' : 'After', d.right + ' of ' + d.of, d.students]; }) } }));
+      box.appendChild(h('div', { class: 'check-row' }, h('button', { type: 'button', class: 'btn btn--quiet', id: id + '-off', 'aria-label': 'Take off: ' + DONE[x.what] + ', ' + date(x.day), onclick: function () {
+        S.lessons = S.lessons.filter(function (y, k) { return k !== i; }); kit.render(); kit.focus(S.lessons.length ? 'tw-c-' + Math.min(i, S.lessons.length - 1) : 'tw-title'); kit.announce('Taken off.');
+      } }, 'Take it off')));
+      return box;
+    }
+
+    // ---------------------------------------------------------------- what the teacher keeps: the page forgets, files don't
+    function keepBox() {
+      var m = S.m, file = h('input', { type: 'file', id: 'tk-file', accept: '.json,application/json', class: 'sr-only', tabindex: '-1', 'aria-hidden': 'true', onchange: function () {
+        var f = file.files && file.files[0], r;
+        if (!f) return;
+        if (f.size > 200000) { said('That file is not a saved plan.'); return; }
+        r = new FileReader();
+        r.onload = function () {
+          var x = readPlan(m, String(r.result));
+          if (!x) { said('That file is not a saved plan.'); return; }
+          S.edits = x.edits; S.lessons = x.lessons; S.open = null; S.day = null; S.pick = false;
+          kit.render(); kit.focus('tk-title'); said('The saved plan is open.' + (x.left ? ' ' + plural(x.left, 'part', 'parts') + ' did not fit this class and ' + (x.left === 1 ? 'was' : 'were') + ' left out.' : ''));
+        };
+        r.onerror = function () { said('The file could not be read.'); };
+        r.readAsText(f);
+      } });
+      function said(t) { var el = document.getElementById('tk-said'); if (el) el.textContent = t; kit.announce(t); }
+      function save(name, type, text) { said(kit.saveFile(name, type, text) ? 'Saved ' + name + '.' : 'Your browser did not save the file.'); }
+      var names = h('input', { type: 'checkbox', id: 'tk-names', checked: S.names, onchange: function () { S.names = names.checked; } });
+      return h('section', { class: 'panel tk', 'aria-labelledby': 'tk-title' }, h('h2', { class: 'step-title', id: 'tk-title', tabindex: '-1' }, 'Keep it'),
+        h('p', { text: 'This page forgets your changes when you close it. Save them as a file on your computer, and open it here next time.' }),
+        h('div', { class: 'check-row' }, h('button', { type: 'button', class: 'btn btn--ghost', id: 'tk-save', onclick: function () { save('class-plan-' + TP.plan(m, S.edits).start + '.json', 'application/json', packPlan(m, S.edits, S.lessons)); } }, 'Save my plan'),
+          h('button', { type: 'button', class: 'btn btn--ghost', id: 'tk-open', onclick: function () { file.value = ''; file.click(); } }, 'Open a saved plan'), file),
+        h('p', { text: 'The class’s numbers, for a spreadsheet:' }),
+        h('div', { class: 'check-row' }, h('button', { type: 'button', class: 'btn btn--ghost', id: 'tk-skills', onclick: function () { save('class-skills-' + m.today + '.csv', 'text/csv', csv(skillRows(m, N, S.names))); } }, 'Save skills (CSV)'),
+          h('button', { type: 'button', class: 'btn btn--ghost', id: 'tk-weeks', onclick: function () { save('class-weeks-' + m.today + '.csv', 'text/csv', csv(weekRows(m, N, S.names))); } }, 'Save weeks (CSV)'),
+          h('label', { class: 'tk-names' }, names, ' Include names')),
+        h('p', { class: 'field-note', text: 'The files hold class numbers. Names go in the spreadsheets only when you tick the box.' }), h('p', { class: 'field-note tk-said', id: 'tk-said' }));
+    }
+    // one student on paper: the words, the three graphs, the numbers by week
+    function studentSheet(x, place) {
+      var name = N.who(x.num), big = Math.max.apply(null, x.weeks.map(function (w) { return w.practice.tried; }));
+      return h('div', { class: 'print-sheet tp-sheet tu-sheet', 'data-kind': 'student' }, h('h1', { text: name }), S.sample ? h('p', { class: 'tp-sheet-note', text: why.SAMPLE }) : null,
+        h('p', { text: 'Up to ' + date(S.m.today) + '. ' + (place ? 'This week: ' + why.GROUP[place.g.id] + '. ' + why.say(place.x) : '') }),
+        h('div', { class: 'tc-row' }, checkins('tcp-a', x.weeks, x.trend, 'A few questions each week, no hints.'), gotten('tcp-b', x.weeks, 'How many skills this student has.'), practice('tcp-c', x.weeks, big)),
+        h('h2', { text: 'Next skills' }), h('ol', null, x.next.map(function (s) { return h('li', null, h('strong', { text: N.skill(s.skill) + '. ' }), NEXT[s.why]); })),
+        x.mistakes.length ? h('h2', { text: 'Mistakes that repeat' }) : null, x.mistakes.length ? h('ol', null, x.mistakes.map(function (s) { return h('li', { text: N.mistake(s.id) + ': in ' + plural(s.n, 'problem', 'problems') + (s.alone ? ', fixed alone in ' + s.alone : '') + '.' }); })) : null,
+        h('h2', { text: 'Every skill so far' }), h('ul', { class: 'tu-sheet-skills' }, S.m.skills.filter(function (s) { return TP.state(S.m, x.num, s.id).state !== 'none'; }).map(function (s) { return h('li', null, N.skill(s.id) + ': ', h('strong', { text: STATE[TP.state(S.m, x.num, s.id).state].word })); })));
+    }
+    return { skills: skills, student: student, worked: worked, keep: keepBox };
   }
 
-  root.StepCheckTeacherViews = { create: create, words: { STATE: STATE, means: means, facts: facts, NEXT: NEXT, trendWords: trendWords, gotWords: gotWords, aloneWords: aloneWords } };
+  root.StepCheckTeacherViews = { create: create, words: { STATE: STATE, means: means, facts: facts, NEXT: NEXT, trendWords: trendWords, gotWords: gotWords, aloneWords: aloneWords, DONE: DONE, VERDICT: VERDICT, CAREFUL: CAREFUL, verdictWords: verdictWords, csv: csv, skillRows: skillRows, weekRows: weekRows, packPlan: packPlan, readPlan: readPlan } };
   if (node) module.exports = root.StepCheckTeacherViews;
 }(typeof self !== 'undefined' ? self : (typeof globalThis !== 'undefined' ? globalThis : this)));
 
@@ -18345,8 +18516,8 @@ a { color: var(--go-ink); }
  *   StepCheckTeacherPlan.create(kit) -> { open(record, map, opts), close(), render(main), title(), isOpen() }
  *     kit: the page's own helpers (src/teacher.js: h, clear, panel, focus, announce, linkUrl, copyBtn, copyOff, selectWords,
  *     mathText, printSheet, reteach (the board sheet's data), TD) so a link, a copy or a print works as it does elsewhere
- * Three screens, each with its own address (#sample, #sample-skills, #sample-student-6): this one, and "Skills" and "One
- * student" (src/teacher-views.js).
+ * Four screens, each with its own address (#sample, #sample-skills, #sample-student-6, #sample-worked): this one, and "Skills",
+ * "One student" and "Did it work?" (src/teacher-views.js).
  * The screen: what the class works on and why; three groups with their students, one thing to watch for, a practice link
  * and something to print; Monday to Friday; the skills after this week and the whole unit. The teacher can pick another
  * skill, move a student, trade two days or leave a piece out. Every change goes on one list (`edits`), so Undo takes the
@@ -18442,7 +18613,7 @@ a { color: var(--go-ink); }
 
   function create(kit) {
     var h = kit.h, TD = kit.TD, S = { view: 'plan' }, V;
-    function reset() { S = { m: null, sample: false, edits: [], open: null, day: null, pick: false, view: 'plan', num: null, unit: '', sort: '', every: false, cell: null, at: null, left: 0 }; V = null; }
+    function reset() { S = { m: null, sample: false, edits: [], open: null, day: null, pick: false, view: 'plan', num: null, unit: '', sort: '', every: false, cell: null, at: null, left: 0, lessons: [], draft: null, names: false }; V = null; }
     var unitOf = {};
     TD.units.forEach(function (u) { unitOf[u[0]] = u; });
     var N = {
@@ -18457,14 +18628,15 @@ a { color: var(--go-ink); }
       reset();
       S.sample = !!(opts && opts.sample);
       S.m = TP.model(record, map, { rules: opts && opts.rules });
-      V = root.StepCheckTeacherViews.create(kit, S, N, go, { GROUP: GROUP, say: function (x) { return whyStudent(S.m, x, N); } });
+      S.lessons = (opts && opts.lessons || []).filter(function (x) { return TP.lessonOk(S.m, x); });
+      V = root.StepCheckTeacherViews.create(kit, S, N, go, { GROUP: GROUP, SAMPLE: SAMPLE, say: function (x) { return whyStudent(S.m, x, N); } });
     }
     function close() { reset(); }
-    // the three screens, each with an address of its own: '' (the plan), '-skills', '-student-6'. show() reads one
-    function hash() { return S.view === 'skills' ? '-skills' : S.view === 'student' ? '-student-' + S.num : ''; }
+    // the screens, each with an address of its own: '' (the plan), '-skills', '-student-6', '-worked'. show() reads one
+    function hash() { return S.view === 'skills' ? '-skills' : S.view === 'worked' ? '-worked' : S.view === 'student' ? '-student-' + S.num : ''; }
     function show(part) {
       var k = /^-student-(\d+)$/.exec(part || ''), has = k && S.m.students.some(function (s) { return s.num === +k[1]; });
-      S.view = has ? 'student' : part === '-skills' ? 'skills' : 'plan';
+      S.view = has ? 'student' : part === '-skills' ? 'skills' : part === '-worked' ? 'worked' : 'plan';
       if (has) S.num = +k[1];
     }
     // (focusId: where the focus goes, else the screen's title)
@@ -18472,7 +18644,7 @@ a { color: var(--go-ink); }
       S.view = view; if (view === 'student') S.num = num || S.num || S.m.students[0].num;
       kit.address(hash()); kit.render();
       if (!focusId) window.scrollTo(0, 0);
-      kit.focus(focusId || { plan: 'tp-title', skills: 'ts-title', student: 'tu-title' }[S.view]);
+      kit.focus(focusId || { plan: 'tp-title', skills: 'ts-title', student: 'tu-title', worked: 'tw-title' }[S.view]);
     }
     function edit(e, id, words) { S.edits = S.edits.concat([e]); kit.render(); if (id) kit.focus(id); kit.announce(words || editWords(e, N) + '.'); }
 
@@ -18544,15 +18716,17 @@ a { color: var(--go-ink); }
       if (S.sample) main.appendChild(h('div', { class: 'tp-sample', id: 'tp-sample' },
         h('p', null, h('strong', { text: SAMPLE + '.' }), ' Ten weeks of invented work, to show what this page does with a class. No real student is in it.'),
         h('button', { type: 'button', class: 'btn btn--quiet', id: 'tp-leave', onclick: kit.leave }, 'Leave the sample')));
-      main.appendChild(h('nav', { class: 'tp-tabs', 'aria-label': 'The class' }, [['plan', 'This week'], ['skills', 'Skills'], ['student', 'One student']].map(function (t) {
+      main.appendChild(h('nav', { class: 'tp-tabs', 'aria-label': 'The class' }, [['plan', 'This week'], ['skills', 'Skills'], ['student', 'One student'], ['worked', 'Did it work?']].map(function (t) {
         return h('button', { type: 'button', class: 'tp-tab', id: 'tp-tab-' + t[0], 'aria-current': S.view === t[0] ? 'page' : null, onclick: function () { go(t[0]); } }, t[1]);
       })));
       if (S.view === 'skills') { V.skills(main); return; }
       if (S.view === 'student') { V.student(main); return; }
+      if (S.view === 'worked') { V.worked(main); return; }
       main.appendChild(head(p));
       main.appendChild(groups(p));
       main.appendChild(week(p));
       main.appendChild(after(p));
+      main.appendChild(V.keep());
       main.appendChild(how());
     }
 
@@ -19150,13 +19324,17 @@ a { color: var(--go-ink); }
   }
   function csvSave(sums) {
     var name = 'class-totals-' + String(state.period).replace(/[^a-z0-9]+/gi, '-') + '.csv';
+    announce(saveFile(name, 'text/csv', csvOf(sums)) ? 'Saved ' + name + '.' : 'Your browser did not save the file.');
+  }
+  // a file made here and saved on the teacher's own computer; nothing is sent
+  function saveFile(name, type, text) {
     try {
-      var url = URL.createObjectURL(new Blob([csvOf(sums)], { type: 'text/csv;charset=utf-8' }));
+      var url = URL.createObjectURL(new Blob([text], { type: type + ';charset=utf-8' }));
       var a = h('a', { href: url, download: name });
       document.body.appendChild(a); a.click(); a.parentNode.removeChild(a);
       setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-      announce('Saved ' + name + '.');
-    } catch (e) { announce('Your browser did not save the file.'); }
+      return true;
+    } catch (e) { return false; }
   }
   function mistakesTable(sums, attempts) {
     var rows = Object.keys(sums.mistakes).filter(function (id) { return sums.mistakes[id] > 0; })
@@ -19926,12 +20104,12 @@ a { color: var(--go-ink); }
   var CP = SAMPLE && window.StepCheckTeacherPlan && window.StepCheckTeacherProgress ? window.StepCheckTeacherPlan.create({
     h: h, clear: clear, panel: panel, focus: focus, announce: announce, render: function () { render(); }, linkUrl: linkUrl, copyBtn: copyBtn, copyOff: copyOff, selectWords: selectWords,
     address: function (part) { var to = String(window.location.href).split('#')[0] + SAMPLE_HASH + part; if (String(window.location.href) !== to) { try { window.history.pushState(null, '', to); } catch (e) { /* stays */ } } },
-    mathText: mathText, printSheet: printSheet, printReteach: function (rows) { var sheet = rtSheet(rows); sheet.insertBefore(h('p', { class: 'tp-sheet-note', text: window.StepCheckTeacherPlan.words.SAMPLE }), sheet.children[1]); printSheet(sheet, RT_SHEET); }, reteach: RTD, skillList: skillList, TD: TD, leave: leaveSample
+    saveFile: saveFile, mathText: mathText, printSheet: printSheet, printReteach: function (rows) { var sheet = rtSheet(rows); sheet.insertBefore(h('p', { class: 'tp-sheet-note', text: window.StepCheckTeacherPlan.words.SAMPLE }), sheet.children[1]); printSheet(sheet, RT_SHEET); }, reteach: RTD, skillList: skillList, TD: TD, leave: leaveSample
   }) : null;
   function openSample(pressed) {
     gen++;
     state.view = 'sample'; state.loading = false; state.error = '';
-    CP.open(window.StepCheckTeacherProgress.unpack(SAMPLE.packed), SAMPLE.map, { sample: true, rules: window.StepCheckTeacherRules });
+    CP.open(window.StepCheckTeacherProgress.unpack(SAMPLE.packed), SAMPLE.map, { sample: true, rules: window.StepCheckTeacherRules, lessons: SAMPLE.actions });
     if (!pressed) CP.show(String(window.location.hash).slice(SAMPLE_HASH.length));
     if (pressed) rtAddress(String(window.location.href).split('#')[0] + SAMPLE_HASH);
     render();

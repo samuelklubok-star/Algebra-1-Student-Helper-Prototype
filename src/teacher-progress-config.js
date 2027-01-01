@@ -46,8 +46,8 @@
     // up" or "going down"; how many check-ins in a row under the aim say "change the plan"; how many next skills and
     // repeated mistakes are listed, and how often a mistake must come up to be listed.
     student: { aim: 0.8, trendWeeks: 4, trendStep: 0.02, underAim: 3, next: 3, mistakes: 3, mistakeTimes: 2 },
-    // "Did it work?": check-in days before and after that are compared, how many are needed after, and how many points
-    // apart is more than "about the same"
-    compare: { before: 3, after: 3, apart: 0.1 }
+    // "Did it work?": check-in days before and after that are compared, how many are needed after, how many points apart
+    // is more than "about the same", and how many questions each side needs before the two are compared at all
+    compare: { before: 3, after: 3, apart: 0.1, questions: 6 }
   };
 }));

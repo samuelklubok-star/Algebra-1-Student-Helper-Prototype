@@ -234,6 +234,7 @@ const st = (m, n, s, d) => TP.state(m, n, s, d).state;
   eq(TP.compare(at(before.concat(later(3))), act).verdict, 'higher', 'higher after');
   eq(TP.compare(at(before.concat(later(1))), act).verdict, 'same', 'about the same');
   eq(TP.compare(at(before.concat(later(0))), act).verdict, 'lower', 'lower after');
+  eq(TP.compare(at([['2026-10-30', 1, 2], ['2026-11-06', 1, 2]].concat(later(3))), act).verdict, 'too-few', '4 questions before: too few to compare');
   eq(TP.compare(at(later(3)), act).verdict, 'no-before', 'nothing before: it can\'t compare');
   eq(TP.compare(at([['2026-11-11', 0, 3]].concat(later(3))), act).beforeDays, 1, 'the day of the lesson is before');
   eq(TP.compare(at([['2026-10-09', 3, 3], ['2026-10-16', 0, 3], ['2026-10-23', 0, 3], ['2026-10-30', 0, 3]].concat(later(1))), act).before.of, 9, 'the last three before, no further back');

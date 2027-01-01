@@ -223,6 +223,34 @@ that they saw. A skill the check-up marked done needs no second day.
   problem. Until at least 5 mistakes of the other kinds came up in the last 7 days, the box says so in one line instead.
   It uses the same counts as the table: nothing new is collected.
 
+## Planning a week for the whole class: the sample class
+
+On the Teacher app's first screen, **See a sample class** opens a class of 24 **made-up** students with ten weeks of
+invented work. It shows what the app can do with a class's record. **Your own class can't be opened this way yet.** That
+needs a record of each student, and the school has to agree to it first
+([the decision page](privacy/student-progress-decision.md)). Until then, use it to see if this kind of plan would help you.
+
+- **This week.** One skill for the class, with the reason in numbers, and three groups: **Needs an earlier skill first**,
+  **On track** and **Ready for more**. Below is Monday to Friday. Press a name to see why the student is there. You can
+  move a student, trade two days, leave a piece out or pick another skill. **Undo the last change** takes it back.
+- **Skills.** Every student on every skill of a unit. Press a box to see what was counted. "Not enough yet" means the app
+  has too little to say.
+- **One student.** Check-ins, skills and practice by week, each with its numbers under **See the numbers**. Then the next
+  3 skills, each with a reason, and the mistakes that repeat. **Print this page** fits on one sheet.
+- **Did it work?** Write down what you did, for whom and when. The page puts the check-ins before it beside the ones after.
+  It says "Too early to tell" until the skill has come up on 3 check-ins after. It can't show that your lesson was the
+  reason.
+
+**Practice and check-ins are not the same.** Hints are allowed in practice, so it does not show what a student can do
+alone. Only check-ins (a few questions, no hints) are treated as results.
+
+**Keep it.** The page forgets your changes when you close it. At the bottom of **This week**, **Save my plan** makes a file
+on your computer and **Open a saved plan** reads it back. **Save skills (CSV)** and **Save weeks (CSV)** open in a
+spreadsheet. The files hold class numbers; names go in only if you tick **Include names**.
+
+The app suggests by fixed rules, never by AI, and you can change all of it. The numbers in the rules are starting choices.
+[The research page](research/individualized-instruction.md) lists them and says what each part rests on.
+
 ## What is kept, and where
 
 - **In the open page only (gone when it is closed):** the work on screen, the progress on the tree, the

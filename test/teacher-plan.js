@@ -86,6 +86,37 @@ ok([0, 1, 4, 5, 7, 13, 99, 196, 231, 1001].every((v) => CH.top(v) >= v && CH.top
 eq(CH.runs([[1], [2], [null], [3], [null]]), [[0, 1], [3]], 'a week with no check-in is a gap in the line');
 eq([CH.pct(0, 4), CH.pct(2, 4), CH.pct(9, 4), CH.pct(1, 0)], [0, 50, 100, 0], 'a share of the axis never leaves it');
 
+// ---- "Did it work?" and the files a teacher keeps (step T4)
+Object.keys(V.DONE).forEach((k) => clean(V.DONE[k], 'done: ' + k));
+eq(Object.keys(V.DONE).sort(), TP.LESSONS.slice().sort(), 'every kind of lesson has its words');
+eq(Object.keys(V.VERDICT).sort(), ['higher', 'lower', 'no-before', 'same', 'too-early', 'too-few'], 'every verdict has its words');
+clean(V.CAREFUL, 'the line on what a comparison can\'t show');
+ok(/can’t show that the lesson was the reason/.test(V.CAREFUL), 'it says so in so many words');
+Object.keys(V.VERDICT).forEach((k) => { const c = { verdict: k, before: { right: 2, of: 4 }, after: { right: 3, of: 6 }, beforeDays: 1, afterDays: 1, need: 3, more: 2 }; clean(V.VERDICT[k] + ' ' + V.verdictWords(c), 'verdict ' + k); ok(!/because|caused|thanks to|worked|helped/i.test(V.VERDICT[k] + V.verdictWords(c)), 'verdict ' + k + ' names no cause'); });
+eq(V.verdictWords({ verdict: 'too-early', afterDays: 0, need: 3, more: 3 }), 'No check-in on this skill since then. It takes 3, so 3 more.', 'too early, none yet');
+const L1 = sample.actions[0];
+ok(sample.actions.every((x) => TP.lessonOk(m, x)), 'the sample\'s own lessons are lessons');
+[null, 'x', Object.assign({}, L1, { note: 'Elena cried' }), Object.assign({}, L1, { what: 'Elena cried' }), Object.assign({}, L1, { skill: 'nope' }), Object.assign({}, L1, { nums: [] }), Object.assign({}, L1, { nums: [5, 5] }), Object.assign({}, L1, { nums: [99] }), Object.assign({}, L1, { nums: ['Elena'] }), Object.assign({}, L1, { day: '2026-12-05' }), Object.assign({}, L1, { day: 'soon' })]
+  .forEach((x, i) => ok(!TP.lessonOk(m, x), 'not a lesson (' + i + '): typed words, an unknown skill or student, or a day to come'));
+// the spreadsheets: names only when asked for; every count is the record's
+const names = rec.students.map((s) => s.name), hasName = (t) => names.some((n) => new RegExp('\\b' + n + '\\b').test(t));
+['skillRows', 'weekRows'].forEach((f) => {
+  const plain = V.csv(V[f](m, N, false)), full = V.csv(V[f](m, N, true));
+  ok(!hasName(plain), f + ': no name unless the box is ticked'); ok(names.every((n) => full.indexOf(',' + n + ',') > 0), f + ': every name when it is');
+  const R0 = V[f](m, N, false); ok(R0.every((r) => r.length === R0[0].length), f + ': every row has every column'); ok(R0.every((r) => r.every((c) => c !== undefined && c !== null && !Number.isNaN(c))), f + ': no gap');
+});
+const sum = (rows, i) => rows.slice(1).reduce((a, r) => a + r[i], 0), SR = V.skillRows(m, N, false), WR = V.weekRows(m, N, false), tries = Object.values(m.tries).reduce((a, s) => a + Object.values(s).reduce((b, l) => b + l.length, 0), 0), qs = Object.values(m.tests).reduce((a, s) => a + Object.values(s).reduce((b, l) => b + l.reduce((c, d) => c + d.of, 0), 0), 0);
+eq([sum(SR, 4), sum(SR, 5) + sum(SR, 6) + sum(SR, 7), sum(SR, 9), sum(WR, 3), sum(WR, 5) + sum(WR, 6) + sum(WR, 7)], [tries, tries, qs, qs, tries], 'both spreadsheets add up to the record');
+eq(V.csv([['a,b', 'say "x"', null, 0]]), '"a,b","say ""x""",,0\r\n', 'csv: commas and quotes');
+eq(V.csv([['=1+1', '@x', -3]]), '\'=1+1,\'@x,-3\r\n', 'csv: a name that looks like a formula stays words');
+// a saved plan comes back the same, holds no name, and takes nothing it does not know
+const E = [{ do: 'move', num: P.groups[1].sets[0].students[0].num, to: 'more' }, { do: 'swap', a: 'mon', b: 'thu' }, { do: 'remove', day: 'tue', part: 'warm' }], text = V.packPlan(m, E, sample.actions);
+eq(V.readPlan(m, text), { edits: E, lessons: sample.actions, left: 0 }, 'a saved plan opens as it was');
+ok(!hasName(text), 'a saved plan names no student');
+['', '{', '[]', 'null', '{"kind":"other"}', JSON.stringify({ kind: 'stepcheck-class-plan', v: 2, edits: [], lessons: [] }), JSON.stringify({ kind: 'stepcheck-class-plan', v: 1, edits: {}, lessons: [] })].forEach((x) => ok(V.readPlan(m, x) === null, 'not a saved plan: ' + x.slice(0, 30)));
+const bad = JSON.parse(text); bad.edits.push({ do: 'move', num: 77, to: 'more' }, null, 'x', { do: 'paint' }); bad.lessons.push({ what: 'Elena cried' });
+const got = V.readPlan(m, JSON.stringify(bad)); eq([got.edits.length, got.lessons.length, got.left], [3, 3, 5], 'what a saved plan holds that does not fit the class is left out and counted');
+
 // ---- the printed questions: each answer is the engine's own, none in two parts, none a practice problem
 const Q = CK.build(), ids = Object.keys(Q), bank = new Set(require('../src/problems.js').problems.map((p) => (p.story || p.text).replace(/\s+/g, '')));
 ok(ids.length >= 110, 'most skills have printed questions (' + ids.length + ')');
