@@ -1230,12 +1230,14 @@
   var SAMPLE = window.StepCheckSampleClass || null, SAMPLE_HASH = '#sample';
   var CP = SAMPLE && window.StepCheckTeacherPlan && window.StepCheckTeacherProgress ? window.StepCheckTeacherPlan.create({
     h: h, clear: clear, panel: panel, focus: focus, announce: announce, render: function () { render(); }, linkUrl: linkUrl, copyBtn: copyBtn, copyOff: copyOff, selectWords: selectWords,
+    address: function (part) { var to = String(window.location.href).split('#')[0] + SAMPLE_HASH + part; if (String(window.location.href) !== to) { try { window.history.pushState(null, '', to); } catch (e) { /* stays */ } } },
     mathText: mathText, printSheet: printSheet, printReteach: function (rows) { var sheet = rtSheet(rows); sheet.insertBefore(h('p', { class: 'tp-sheet-note', text: window.StepCheckTeacherPlan.words.SAMPLE }), sheet.children[1]); printSheet(sheet, RT_SHEET); }, reteach: RTD, skillList: skillList, TD: TD, leave: leaveSample
   }) : null;
   function openSample(pressed) {
     gen++;
     state.view = 'sample'; state.loading = false; state.error = '';
     CP.open(window.StepCheckTeacherProgress.unpack(SAMPLE.packed), SAMPLE.map, { sample: true, rules: window.StepCheckTeacherRules });
+    if (!pressed) CP.show(String(window.location.hash).slice(SAMPLE_HASH.length));
     if (pressed) rtAddress(String(window.location.href).split('#')[0] + SAMPLE_HASH);
     render();
     if (pressed) { window.scrollTo(0, 0); focus('tp-title'); announce('The sample class is open.'); }
@@ -1815,8 +1817,8 @@
       }
       if (CP) CP.close();
       render(); load(false);
-    } else if (CP && window.location.hash === SAMPLE_HASH) {
-      if (state.view !== 'sample') openSample(false);
+    } else if (CP && /^#sample(-|$)/.test(window.location.hash)) {
+      if (state.view !== 'sample') openSample(false); else { CP.show(window.location.hash.slice(SAMPLE_HASH.length)); render(); }
     } else if (state.view === 'sample') {   // (Back, or the # part taken out of the address by hand)
       CP.close(); state.view = 'signin'; render();
     } else if (state.view === 'dashboard' && state.via === 'link') {

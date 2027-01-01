@@ -18403,7 +18403,7 @@ async function teacherPlanChecks(browser) {
     await page.addInitScript(() => { window.printed = []; window.print = () => { const s = document.querySelector('.print-sheet'); window.printed.push({ title: document.title, url: location.href, kind: s && s.getAttribute('data-kind'), text: s && s.textContent, on: document.documentElement.classList.contains('is-printing') }); window.dispatchEvent(new Event('afterprint')); }; });
     if (o.noCopy) await page.addInitScript(() => { Object.defineProperty(navigator, 'clipboard', { value: undefined }); });
     await page.goto(base + '/teacher' + (hash || ''), { waitUntil: 'domcontentloaded' });
-    await page.waitForSelector(hash === '#sample' ? '#tp-title' : '#t-main section');
+    await page.waitForSelector(/^#sample/.test(hash || '') ? '#tp-sample' : '#t-main section');
     return { page, ctx };
   };
   // the plan as the page shows it: each group's sets (skill, names), each day's words, the road
@@ -18418,6 +18418,17 @@ async function teacherPlanChecks(browser) {
   });
   const same = (v, p) => p.groups.every((g, i) => v.groups[i].head.indexOf('· ' + g.size + (g.size === 1 ? ' student' : ' students')) > 0 && v.groups[i].sets.length === g.sets.length &&
     g.sets.every((s, k) => v.groups[i].sets[k].skill === skill(s.skill) && v.groups[i].sets[k].names.join() === s.students.map((x) => name(x.num) + (x.moved ? ' (moved)' : '')).join()));
+
+  // words with too little contrast against what is behind them
+  const LOW = () => {
+      const rgb = (c) => { const k = /rgba?\(([^)]+)\)/.exec(c); const q = k ? k[1].split(/[\s,/]+/).map(Number) : [0, 0, 0, 0]; return { c: q.slice(0, 3), a: q[3] === undefined ? 1 : q[3] }; };
+      const lum = (c) => c.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+      return Array.from(document.querySelectorAll('#t-main *')).filter((e) => e.getClientRects().length && Array.from(e.childNodes).some((n) => n.nodeType === 3 && n.nodeValue.trim())).map((e) => {
+        let n = e, bg = null; while (n && !bg) { const b = rgb(getComputedStyle(n).backgroundColor); if (b.a > 0.5) bg = b.c; n = n.parentElement; }
+        const a = lum(rgb(getComputedStyle(e).color).c), b = lum(bg || [255, 255, 255]); return { t: e.textContent.slice(0, 30), c: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) };
+      }).filter((x) => x.c < 4.5);
+  };
+  const N2 = { skill, mistake: (id) => TD.mistakes[id] };
 
   try {
     // ---- A. the way in, and the plan against the rules
@@ -18542,14 +18553,7 @@ async function teacherPlanChecks(browser) {
       ok('class plan: at ' + w + ' px' + (o.dark ? ', dark' : o.forced ? ', forced colors' : '') + ' nothing leaves the window and every control is 44 px tall', !r.wide && !r.out.length && !r.small.length, JSON.stringify(r));
       ok('class plan: at ' + w + ' px the days are ' + (w < 1000 ? 'lines, each with its column\'s name' : 'a table'), w < 1000 ? r.labels > 15 : r.labels === 0, String(r.labels));
       if (!o.forced) {
-        const low = await p.evaluate(() => {
-          const rgb = (c) => { const k = /rgba?\(([^)]+)\)/.exec(c); const q = k ? k[1].split(/[\s,/]+/).map(Number) : [0, 0, 0, 0]; return { c: q.slice(0, 3), a: q[3] === undefined ? 1 : q[3] }; };
-          const lum = (c) => c.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
-          return Array.from(document.querySelectorAll('#t-main *')).filter((e) => e.getClientRects().length && Array.from(e.childNodes).some((n) => n.nodeType === 3 && n.nodeValue.trim())).map((e) => {
-            let n = e, bg = null; while (n && !bg) { const b = rgb(getComputedStyle(n).backgroundColor); if (b.a > 0.5) bg = b.c; n = n.parentElement; }
-            const a = lum(rgb(getComputedStyle(e).color).c), b = lum(bg || [255, 255, 255]); return { t: e.textContent.slice(0, 30), c: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) };
-          }).filter((x) => x.c < 4.5);
-        });
+        const low = await p.evaluate(LOW);
         ok('class plan: at ' + w + ' px' + (o.dark ? ', dark,' : '') + ' every word has a contrast of 4.5 to 1 or more', !low.length, JSON.stringify(low.slice(0, 4)));
       }
       await T.ctx.close();
@@ -18560,6 +18564,130 @@ async function teacherPlanChecks(browser) {
       await p.click('#tp-g-track-0-copy');
       const r = await p.evaluate(() => ({ h: document.getElementById('tp-g-track-0-link').getBoundingClientRect().height, sel: String(getSelection()), url: document.getElementById('tp-g-track-0-link').textContent }));
       ok('class plan: where the browser does not copy, the link shows and is selected', r.h > 10 && r.sel.trim() === r.url, JSON.stringify(r));
+      await T.ctx.close();
+    }
+    // ---- G. the skills table (step T3): each box against the rules, its order, why, the arrow keys
+    const V = require('../src/teacher-views.js').words, unit = TP.unitOf(m), who = (n) => '#ts-n-' + n;
+    const grid = (page) => page.evaluate(() => ({ head: Array.from(document.querySelectorAll('.ts-table thead th')).slice(1).map((x) => [x.querySelector('.ts-skill').textContent, x.querySelector('.ts-count').textContent, x.classList.contains('is-now')]),
+      rows: Array.from(document.querySelectorAll('.ts-table tbody tr:not(.ts-why-row)')).map((r) => [r.querySelector('.ts-who').textContent].concat(Array.from(r.querySelectorAll('.ts-cell')).map((c) => c.textContent))), labels: Array.from(document.querySelectorAll('.ts-cell')).map((c) => c.getAttribute('aria-label')),
+      icons: Array.from(document.querySelectorAll('.ts-cell')).every((c) => /Not started/.test(c.textContent) || c.querySelector('svg path').getAttribute('d').length > 4) }));
+    {
+      const T = await open('#sample'), p = T.page, before = asked.length;
+      await p.click('#tp-tab-skills');
+      ok('skills table: its tab opens it, with an address of its own and the focus on its title', p.url() === base + '/teacher#sample-skills' && (await p.evaluate(() => document.activeElement.id)) === 'ts-title' && (await p.getAttribute('#tp-tab-skills', 'aria-current')) === 'page');
+      const G = TP.grid(m, unit, 'need'), used = G.skills.map((k, i) => i).filter((i) => G.rows.some((r) => r.cells[i].state !== 'none'));
+      const want = (g, cols) => g.rows.map((r) => [name(r.num)].concat(cols.map((i) => V.STATE[r.cells[i].state].word)));
+      let v = await grid(p);
+      ok('skills table: every student on every skill with work, each box the rules\' own word, who needs help first', JSON.stringify(v.rows) === JSON.stringify(want(G, used)) && v.rows.length === 24, JSON.stringify(v.rows.slice(0, 3)));
+      ok('skills table: each skill says how many have it, and this week\'s is marked', used.every((i, k) => v.head[k][0] === skill(G.skills[i]) && v.head[k][1] === G.counts[i].got + ' of ' + G.counts[i].of + ' have it' && v.head[k][2] === (G.skills[i] === P.skill)), JSON.stringify(v.head));
+      ok('skills table: a box\'s state is an icon and a word, and its name says the student, the skill and the state', v.icons && v.labels[0] === name(G.rows[0].num) + ', ' + skill(G.skills[used[0]]) + ': ' + V.STATE[G.rows[0].cells[used[0]].state].word, v.labels[0]);
+      await p.click('#ts-every');
+      v = await grid(p);
+      ok('skills table: "Show every skill" shows the unit\'s every skill', v.head.length === G.skills.length && JSON.stringify(v.rows) === JSON.stringify(want(G, G.skills.map((k, i) => i))));
+      await p.click('#ts-every');
+      await p.selectOption('#ts-sort', 'num');
+      ok('skills table: the class list\'s order', (await grid(p)).rows.map((r) => r[0]).join() === rec.students.map((s) => s.name).join());
+      await p.selectOption('#ts-sort', 'got');
+      ok('skills table: most skills first', (await grid(p)).rows.map((r) => r[0]).join() === TP.grid(m, unit, 'got').rows.map((r) => name(r.num)).join());
+      await p.selectOption('#ts-sort', 'need');
+      // why, for a box of each state
+      const done = {}; let whyOk = true, bad = '';
+      for (const r of G.rows) for (const i of used) { const st = r.cells[i].state, k = G.skills[i]; if (done[st]) continue; done[st] = 1;
+        await p.click('#ts-' + r.num + '-' + k);
+        const w = await p.evaluate(() => ({ t: document.getElementById('ts-why').textContent, li: Array.from(document.querySelectorAll('#ts-why li')).map((x) => x.textContent), exp: document.activeElement.getAttribute('aria-expanded'), n: document.querySelectorAll('.ts-why').length }));
+        if (JSON.stringify(w.li) !== JSON.stringify(V.facts(m, r.num, k, N2)) || w.exp !== 'true' || w.n !== 1 || w.t.indexOf(V.STATE[st].word) < 0) { whyOk = false; bad = JSON.stringify(w); } }
+      ok('skills table: pressing a box says what was counted, one box at a time (' + Object.keys(done).join(', ') + ')', whyOk && Object.keys(done).length >= 4, bad);
+      // the arrow keys: one Tab stop, and a skill at a time
+      await p.click('.ts-cell[aria-expanded="true"]');
+      const first = G.rows[0].num;
+      await p.evaluate((id) => document.querySelector(id).focus(), who(first));
+      await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowDown'); await p.keyboard.press('End');
+      const at = await p.evaluate(() => ({ id: document.activeElement.id, stops: document.querySelectorAll('.ts-table [tabindex="0"]').length }));
+      await p.keyboard.press('Enter');
+      const opened = await p.evaluate(() => ({ id: document.activeElement.id, w: document.getElementById('ts-why').getAttribute('aria-label') }));
+      const last = G.skills[used[used.length - 1]];
+      ok('skills table: the arrow keys go from box to box, the table is one Tab stop, and Enter opens a box', at.id === 'ts-' + G.rows[1].num + '-' + last && at.stops === 1 && opened.id === at.id && opened.w === name(G.rows[1].num) + ', ' + skill(last), JSON.stringify([at, opened]));
+      await p.keyboard.press('Enter');
+      ok('skills table: pressing it again closes it', !(await p.$('#ts-why')));
+      await p.selectOption('#ts-unit', m.units[m.units.length - 1]);
+      ok('skills table: a unit nobody has started says so', /No one has worked on this unit yet\./.test(await p.textContent('.ts-skills')));
+      await p.selectOption('#ts-unit', unit);
+      await p.click(who(first));
+      ok('skills table: a name opens that student', p.url() === base + '/teacher#sample-student-' + first && (await p.textContent('#tu-title')) === name(first));
+      await p.goBack(); await p.waitForSelector('#ts-title');
+      ok('skills table: Back returns to the table', p.url() === base + '/teacher#sample-skills');
+      ok('skills table: nothing was asked of the server', asked.length === before, asked.slice(before).join(' '));
+      await T.ctx.close();
+    }
+    // ---- H. one student: each graph against its table and the rules, what comes next, the mistakes
+    const chart = (page, id) => page.evaluate((id) => {
+      const f = document.getElementById(id), plot = f.querySelector('.tc-plot').getBoundingClientRect(), d = f.querySelector('details'); d.open = true;
+      const up = (e) => (plot.bottom - e.getBoundingClientRect().top) / plot.height, tall = (e) => e.getBoundingClientRect().height / plot.height;
+      const o = { says: f.querySelector('.tc-says').textContent, label: f.querySelector('.tc-plot').getAttribute('role') + ' ' + f.querySelector('.tc-plot').getAttribute('aria-labelledby').split(' ').map((x) => !!document.getElementById(x)).join(),
+        ticks: Array.from(f.querySelectorAll('.tc-tick')).map((x) => x.textContent), rows: Array.from(f.querySelectorAll('tbody tr')).map((r) => Array.from(r.children).map((c) => c.textContent)), top: parseFloat(Array.from(f.querySelectorAll('.tc-tick')).pop().textContent),
+        cols: Array.from(f.querySelectorAll('.tc-col')).map((c) => ({ dot: c.querySelector('.tc-dot') ? (plot.bottom - (c.querySelector('.tc-dot').getBoundingClientRect().top + 5)) / plot.height : null, bars: Array.from(c.querySelectorAll('.tc-bar')).map(tall), end: c.querySelector('.tc-bar:last-child') ? up(c.querySelector('.tc-bar:last-child')) : 0 })), lines: Array.from(f.querySelectorAll('polyline')).map((l) => l.getAttribute('points').split(' ').length) };
+      d.open = false; return o;
+    }, id);
+    {
+      const T = await open('#sample-student-14'), p = T.page;
+      ok('one student: the address opens that student', (await p.textContent('#tu-title')) === name(14) && (await p.getAttribute('#tp-tab-student', 'aria-current')) === 'page');
+      let graphs = true, bad = '';
+      for (const n of [14, 5, 7]) {
+        await p.selectOption('#tu-who', String(n));
+        const x = TP.student(m, n), near = (a, b) => Math.abs(a - b) < 0.02;
+        const c = await chart(p, 'tc-checkins'), g = await chart(p, 'tc-got'), pr = await chart(p, 'tc-practice');
+        const fine = [c.cols.every((k, i) => { const w = x.weeks[i].checkin; return w.of ? near(k.dot, w.right / w.of) : k.dot === null; }), c.rows.every((r, i) => { const w = x.weeks[i].checkin; return w.of ? r[1] === String(w.right) && r[2] === String(w.of) : r[1] === '–'; }),
+          c.lines.reduce((a, b) => a + b, 0) === x.weeks.filter((w) => w.checkin.of).length, c.says === V.trendWords(x.trend, x.weeks),
+          g.cols.every((k, i) => near(k.bars[0] || 0, x.weeks[i].got / g.top)), g.rows.every((r, i) => r[1] === String(x.weeks[i].got)),
+          pr.cols.every((k, i) => { const w = x.weeks[i].practice, v = [w.alone, w.helped, w.open].filter((y) => y); return k.bars.length === v.length && v.every((y, j) => near(k.bars[j], y / pr.top)); }), pr.rows.every((r, i) => { const w = x.weeks[i].practice; return r.slice(1).join() === [w.alone, w.helped, w.open].join(); }),
+          [c, g, pr].every((q) => q.label === 'img true,true' && q.rows.length === x.weeks.length)];
+        if (fine.some((y) => !y)) { graphs = false; bad = name(n) + JSON.stringify(fine); }
+      }
+      ok('one student: every dot and bar is at its number, and each graph\'s table holds the same numbers (3 students)', graphs, bad);
+      await p.selectOption('#tu-who', '14');
+      const x = TP.student(m, 14), page = await p.evaluate(() => ({ next: Array.from(document.querySelectorAll('[aria-labelledby="tu-next-title"] li')).map((l) => [l.querySelector('p').textContent, l.querySelector('.tp-url').textContent]), slips: Array.from(document.querySelectorAll('[aria-labelledby="tu-slips"] li')).map((l) => l.querySelector('p').textContent), change: (document.querySelector('.tu-change') || {}).textContent, all: Array.from(document.querySelectorAll('.tu-skills li')).map((l) => Array.from(l.children).map((c) => c.textContent)), filled: Array.from(document.querySelectorAll('.btn--primary')).filter((e) => e.getClientRects().length).length }));
+      ok('one student: the next 3 skills, each with its reason and its practice link', page.next.length === x.next.length && x.next.every((s, i) => page.next[i][0] === skill(s.skill) + '. ' + V.NEXT[s.why] && page.next[i][1] === base + '/?skill=' + s.skill), JSON.stringify(page.next));
+      ok('one student: the mistakes that repeat, with how many were fixed alone', page.slips.length === x.mistakes.length && x.mistakes.every((s, i) => page.slips[i].indexOf(TD.mistakes[s.id] + '. In ' + s.n + ' problems') === 0 && (!s.alone || page.slips[i].indexOf('fixed alone in ' + s.alone) > 0)), JSON.stringify(page.slips));
+      ok('one student: three or more check-ins under the goal in a row: "Time to try something different", with the count', x.change && page.change === 'Time to try something different. The last ' + x.under + ' check-ins are all under the goal of 80%.', page.change);
+      const some = m.skills.filter((s) => TP.state(m, 14, s.id).state !== 'none');
+      ok('one student: every skill with work and its state', page.all.length === some.length && some.every((s) => page.all.some((r) => r[0] === skill(s.id) && r[1] === V.STATE[TP.state(m, 14, s.id).state].word)), JSON.stringify(page.all));
+      await p.hover('#tc-checkins .tc-col[data-week="4"]');
+      const w4 = x.weeks[3].checkin;
+      ok('one student: a pointer over a week says its numbers under the graph', (await p.textContent('#tc-checkins .tc-read')) === 'Week 4 (October 19): ' + w4.right + ' of ' + w4.of + ' right.', await p.textContent('#tc-checkins .tc-read'));
+      await p.click('#tu-print');
+      const sheet = await p.evaluate(() => window.printed[0]);
+      ok('one student: warm-ups for the mistakes print, with no student\'s name on them', sheet.kind === 'reteach' && !rec.students.some((s) => new RegExp('\\b' + s.name + '\\b').test(sheet.text)), sheet.kind);
+      await p.click('#tu-next');
+      ok('one student: "Next" goes to the next one and keeps the focus there', (await p.textContent('#tu-title')) === name(15) && (await p.evaluate(() => document.activeElement.id)) === 'tu-next' && p.url() === base + '/teacher#sample-student-15');
+      // a student moved on the plan is told so here too, and the plan's box leads here
+      await p.click('#tp-tab-plan');
+      const mv = P.groups[1].sets[0].students[0].num;
+      await p.click('#tp-s-' + mv); await p.click('#tp-to-more'); await p.click('#tp-s-' + mv); await p.click('#tp-see');
+      ok('one student: a move on the plan shows on the student\'s page', /^This week: Ready for more\./.test(await p.textContent('.tu-head > p')) && (await p.textContent('#tu-title')) === name(mv), await p.textContent('.tu-head'));
+      await T.ctx.close();
+    }
+    // an address of a student the class does not have shows the plan
+    {
+      const T = await open('#sample-student-99'), p = T.page;
+      ok('one student: a number the class does not have opens the plan', !!(await p.$('#tp-title')) && !(await p.$('#tu-title')));
+      await T.ctx.close();
+    }
+    // ---- I. both screens: sizes, both themes, forced colors
+    for (const [w, o] of [[320, { dark: true }], [390, {}], [800, {}], [1366, { dark: true }], [1366, { forced: true }]]) for (const scr of ['skills', 'student-5']) {
+      const T = await open('#sample-' + scr, Object.assign({ viewport: { width: w, height: 800 } }, o)), p = T.page;
+      if (scr === 'skills') await p.click('#ts-5-' + P.skill);
+      const at = (scr === 'skills' ? 'skills table' : 'one student') + ': at ' + w + ' px' + (o.dark ? ', dark' : o.forced ? ', forced colors' : '');
+      const r = await p.evaluate(() => {
+        const vis = (e) => e.getClientRects().length > 0, box = document.getElementById('ts-box'), B = box && box.getBoundingClientRect();
+        const small = Array.from(document.querySelectorAll('#t-main button, #t-main select, #t-main summary')).filter(vis).filter((e) => e.getBoundingClientRect().height < 43.5).map((e) => e.id || e.textContent);
+        const out = Array.from(document.querySelectorAll('#t-main *')).filter((e) => vis(e) && !e.closest('.sr-only, .ts-table') && e.getBoundingClientRect().right > innerWidth + 0.5).map((e) => e.className || e.tagName);
+        const why = document.getElementById('ts-why'), W = why && why.getBoundingClientRect(), cell = document.querySelector('.ts-cell[aria-expanded="true"]'), C = cell && cell.getBoundingClientRect();
+        return { small, out: out.slice(0, 5), wide: document.documentElement.scrollWidth > innerWidth, why: !why || (W.left >= B.left - 1 && W.right <= B.right + 1), cell: !cell || (C.right > B.left + 90 && C.left < B.right) };
+      });
+      ok(at + ' nothing leaves the window, every control is 44 px tall', !r.wide && !r.out.length && !r.small.length, JSON.stringify(r));
+      if (scr === 'skills') ok(at + ' the box that was pressed stays in view with its reasons', r.why && r.cell, JSON.stringify(r));
+      if (!o.forced) { const low = await p.evaluate(LOW); ok(at + ' every word has a contrast of 4.5 to 1 or more', !low.length, JSON.stringify(low.slice(0, 4))); }
+      else if (scr !== 'skills') ok(at + ' the bars and dots still show', await p.evaluate(() => { const c = (s) => getComputedStyle(document.querySelector(s)).backgroundColor, bg = getComputedStyle(document.body).backgroundColor; return c('.tc-bar.tc-solid') !== bg && c('.tc-dot') !== bg; }));
       await T.ctx.close();
     }
     ok('class plan: no page errors', errors.length === 0, errors.join(' | '));

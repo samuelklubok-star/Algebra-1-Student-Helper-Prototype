@@ -1148,7 +1148,7 @@ carries it, on paper or as a photo.
 
 ## The class plan and its sample class (January 2027)
 
-"See a sample class" in the Teacher app shows a week's plan for 24 made-up students. The names and the work are invented by a script (`scripts/sample-class.js`) and are part of the page. Opening it needs no sign-in and asks the server for nothing. The changes a teacher makes stay in that tab's memory and are gone when it closes; nothing is stored or sent. What is printed is the teacher's own paper: the plan names the made-up students, and the sheets for students name no one. No real class can open a plan. That would need a record of each student, which is a separate decision ([`student-progress-decision.md`](student-progress-decision.md)).
+"See a sample class" in the Teacher app shows a week's plan for 24 made-up students. The names and the work are invented by a script (`scripts/sample-class.js`) and are part of the page. Opening it needs no sign-in and asks the server for nothing. Its other two screens, the skills table and one student's page with graphs by week (step T3), are drawn from the same made-up class; the address of a student's page holds only a made-up class number. The changes a teacher makes stay in that tab's memory and are gone when it closes; nothing is stored or sent. What is printed is the teacher's own paper: the plan names the made-up students, and the sheets for students name no one. No real class can open a plan. That would need a record of each student, which is a separate decision ([`student-progress-decision.md`](student-progress-decision.md)).
 
 ## The laws, in plain words
 

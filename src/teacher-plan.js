@@ -6,6 +6,8 @@
  *   StepCheckTeacherPlan.create(kit) -> { open(record, map, opts), close(), render(main), title(), isOpen() }
  *     kit: the page's own helpers (src/teacher.js: h, clear, panel, focus, announce, linkUrl, copyBtn, copyOff, selectWords,
  *     mathText, printSheet, reteach (the board sheet's data), TD) so a link, a copy or a print works as it does elsewhere
+ * Three screens, each with its own address (#sample, #sample-skills, #sample-student-6): this one, and "Skills" and "One
+ * student" (src/teacher-views.js).
  * The screen: what the class works on and why; three groups with their students, one thing to watch for, a practice link
  * and something to print; Monday to Friday; the skills after this week and the whole unit. The teacher can pick another
  * skill, move a student, trade two days or leave a piece out. Every change goes on one list (`edits`), so Undo takes the
@@ -100,7 +102,8 @@
   }
 
   function create(kit) {
-    var h = kit.h, TD = kit.TD, S = { m: null, sample: false, edits: [], open: null, day: null, pick: false };
+    var h = kit.h, TD = kit.TD, S = { view: 'plan' }, V;
+    function reset() { S = { m: null, sample: false, edits: [], open: null, day: null, pick: false, view: 'plan', num: null, unit: '', sort: '', every: false, cell: null, at: null, left: 0 }; V = null; }
     var unitOf = {};
     TD.units.forEach(function (u) { unitOf[u[0]] = u; });
     var N = {
@@ -112,10 +115,26 @@
     };
 
     function open(record, map, opts) {
-      S.sample = !!(opts && opts.sample); S.edits = []; S.open = null; S.day = null; S.pick = false;
+      reset();
+      S.sample = !!(opts && opts.sample);
       S.m = TP.model(record, map, { rules: opts && opts.rules });
+      V = root.StepCheckTeacherViews.create(kit, S, N, go, { GROUP: GROUP, say: function (x) { return whyStudent(S.m, x, N); } });
     }
-    function close() { S.m = null; S.edits = []; S.open = null; S.day = null; S.pick = false; }
+    function close() { reset(); }
+    // the three screens, each with an address of its own: '' (the plan), '-skills', '-student-6'. show() reads one
+    function hash() { return S.view === 'skills' ? '-skills' : S.view === 'student' ? '-student-' + S.num : ''; }
+    function show(part) {
+      var k = /^-student-(\d+)$/.exec(part || ''), has = k && S.m.students.some(function (s) { return s.num === +k[1]; });
+      S.view = has ? 'student' : part === '-skills' ? 'skills' : 'plan';
+      if (has) S.num = +k[1];
+    }
+    // (focusId: where the focus goes, else the screen's title)
+    function go(view, num, focusId) {
+      S.view = view; if (view === 'student') S.num = num || S.num || S.m.students[0].num;
+      kit.address(hash()); kit.render();
+      if (!focusId) window.scrollTo(0, 0);
+      kit.focus(focusId || { plan: 'tp-title', skills: 'ts-title', student: 'tu-title' }[S.view]);
+    }
     function edit(e, id, words) { S.edits = S.edits.concat([e]); kit.render(); if (id) kit.focus(id); kit.announce(words || editWords(e, N) + '.'); }
 
     // ---- links and sheets
@@ -182,9 +201,15 @@
     // ---- the screen
     function render(main) {
       var p = TP.plan(S.m, S.edits);
+      if (!S.num) S.num = (p.groups[0].size ? p.groups[0].sets[0].students[0] : S.m.students[0]).num;
       if (S.sample) main.appendChild(h('div', { class: 'tp-sample', id: 'tp-sample' },
         h('p', null, h('strong', { text: SAMPLE + '.' }), ' Ten weeks of invented work, to show what this page does with a class. No real student is in it.'),
         h('button', { type: 'button', class: 'btn btn--quiet', id: 'tp-leave', onclick: kit.leave }, 'Leave the sample')));
+      main.appendChild(h('nav', { class: 'tp-tabs', 'aria-label': 'The class' }, [['plan', 'This week'], ['skills', 'Skills'], ['student', 'One student']].map(function (t) {
+        return h('button', { type: 'button', class: 'tp-tab', id: 'tp-tab-' + t[0], 'aria-current': S.view === t[0] ? 'page' : null, onclick: function () { go(t[0]); } }, t[1]);
+      })));
+      if (S.view === 'skills') { V.skills(main); return; }
+      if (S.view === 'student') { V.student(main); return; }
       main.appendChild(head(p));
       main.appendChild(groups(p));
       main.appendChild(week(p));
@@ -261,7 +286,7 @@
         h('p', null, h('strong', { text: N.who(x.num) + '. ' }), whyStudent(S.m, x, N)),
         h('div', { class: 'check-row' }, TP.GROUPS.filter(function (k) { return k !== g.id; }).map(function (k) {
           return h('button', { type: 'button', class: 'btn btn--ghost', id: 'tp-to-' + k, onclick: function () { S.open = null; edit({ do: 'move', num: x.num, to: k }, 'tp-s-' + x.num); } }, 'Move to “' + GROUP[k] + '”');
-        })));
+        }), h('button', { type: 'button', class: 'btn btn--quiet', id: 'tp-see', onclick: function () { go('student', x.num); } }, 'See ' + N.who(x.num) + '’s progress')));
     }
 
     function week(p) {
@@ -319,7 +344,8 @@
         h('li', { text: 'It counts what students did in the app. You know more than that, so change anything that looks off.' })));
     }
 
-    return { open: open, close: close, render: render, isOpen: function () { return !!S.m; }, title: function () { return S.sample ? 'Sample class' : 'Class plan'; }, names: N };
+    reset();
+    return { open: open, close: close, show: show, render: render, isOpen: function () { return !!S.m; }, title: function () { return S.sample ? 'Sample class' : 'Class plan'; }, names: N };
   }
 
   root.StepCheckTeacherPlan = { create: create, words: { whyClass: whyClass, whyStudent: whyStudent, warmWords: warmWords, mainWords: mainWords, taskWords: taskWords, editWords: editWords, GROUP: GROUP, DAYS: DAYS, SAMPLE: SAMPLE, TASK: TASK } };

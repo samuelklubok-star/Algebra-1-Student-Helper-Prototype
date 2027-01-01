@@ -481,6 +481,113 @@
   .tp-sheet-week tr { break-inside: avoid; }
 }
 
+/* the three screens of the class plan (step T3) */
+.tp-tabs { display: flex; flex-wrap: wrap; gap: var(--space-1); border-bottom: 1px solid var(--edge); }
+.tp-tab { min-height: 48px; padding: var(--space-2) var(--space-4); border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; background: none; color: var(--ink-2); font: inherit; font-size: var(--t-md); font-weight: 600; cursor: pointer; }
+.tp-tab:hover { color: var(--ink); background: var(--go-soft); border-radius: var(--radius-sm) var(--radius-sm) 0 0; }
+.tp-tab[aria-current] { color: var(--ink); border-bottom-color: var(--go); font-weight: 700; }
+@media (max-width: 40rem) { .page--teacher :is(#tp-leave, #ts-every, .tu-steps) { margin-left: calc(-1 * var(--space-4)); } }
+@media (max-width: 30rem) { .tp-tab { padding-inline: var(--space-3); font-size: var(--t-sm); } }
+/* a skill's state: an icon and a word. Two ask for the teacher: amber, as "look again" is on the student's side */
+.ts-state { display: inline-flex; align-items: center; gap: var(--space-1); padding: 0 var(--space-2) 0 var(--space-1); border-radius: var(--radius-pill); font-size: var(--t-xs); font-weight: 600; white-space: nowrap; }
+.ts-icon { width: 1.25rem; height: 1.25rem; flex: none; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.ts-got { background: var(--ok-soft); color: var(--ok); }
+.ts-help { background: var(--mark-soft); color: var(--warn); }
+.ts-recheck { background: var(--warn-soft); color: var(--warn); }
+.ts-working { background: var(--neutral-soft); color: var(--ink-2); }
+.ts-little, .ts-none { background: none; color: var(--ink-2); }
+.ts-state.ts-none .ts-icon { display: none; }
+.ts-state.ts-none { padding-left: 0; }
+.ts-picks, .tu-pick { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-5); align-items: flex-end; }
+.ts-pick .t-select { flex: none; width: auto; }
+.ts-more { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-2); font-size: var(--t-sm); }
+/* the table: the names stay while the skills move sideways in the table's own box */
+.ts-box { overflow-x: auto; position: relative; container: tsbox / inline-size; border: 1px solid var(--rule); border-radius: var(--radius-sm); }
+.ts-table { border-collapse: separate; border-spacing: 0; }
+.t-main .ts-table :is(th, td) { padding: 2px; border-bottom: 1px solid var(--rule); }
+.t-main .ts-table thead th { padding: var(--space-2); vertical-align: bottom; min-width: 6.5rem; }
+.t-main .ts-table tbody tr:last-child > * { border-bottom: 0; }
+.ts-table tbody tr:hover { background: none; }
+.ts-table :is(thead th:first-child, .ts-name) { position: sticky; left: 0; z-index: 1; background: var(--sheet); min-width: 5.5rem; border-right: 1px solid var(--rule); }
+.ts-skill { display: block; color: var(--ink); line-height: 1.25; }
+.ts-count { display: block; font-weight: 600; white-space: nowrap; }
+.ts-now { display: inline-block; margin-top: 2px; padding: 0 var(--space-2); border-radius: var(--radius-pill); background: var(--go); color: var(--on-go); }
+.ts-who, .ts-cell { min-height: 44px; width: 100%; border: 0; border-radius: var(--radius-sm); font: inherit; font-size: var(--t-xs); font-weight: 600; cursor: pointer; }
+.ts-who { background: none; color: var(--go-ink); text-align: left; font-size: var(--t-sm); padding: 0 var(--space-2); text-decoration: underline; text-underline-offset: .18em; }
+.ts-who:hover { background: var(--go-soft); }
+.ts-cell { display: flex; align-items: center; gap: var(--space-1); padding: 0 var(--space-2); text-align: left; line-height: 1.15; }
+.ts-cell .ts-icon { width: 1.1rem; height: 1.1rem; }
+.ts-cell.ts-none .ts-icon { display: none; }
+.ts-cell.ts-none { font-weight: 400; }
+.ts-cell:hover { box-shadow: inset 0 0 0 1px var(--rule-strong); }
+.ts-cell[aria-expanded="true"] { box-shadow: inset 0 0 0 2px var(--go); }
+.ts-table :is(.ts-who, .ts-cell):focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+.t-main .ts-table .ts-why-row td { padding: var(--space-2); }
+.ts-why { position: sticky; left: var(--space-2); width: min(44rem, 100cqw - 1rem); box-sizing: border-box; font-size: var(--t-sm); }
+.ts-key { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(21rem, 100%), 1fr)); gap: var(--space-2) var(--space-5); font-size: var(--t-xs); }
+.ts-key > div { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: var(--space-2); align-items: start; }
+.ts-key dd { margin: 0; color: var(--ink-2); }
+/* one student */
+.tu-pick { justify-content: space-between; border-bottom: 1px solid var(--rule); padding-bottom: var(--space-3); }
+.tu-steps { display: flex; flex-wrap: wrap; }
+.page--teacher .tu-head .step-title { font-size: var(--t-xl); }
+.tu-change { padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); background: var(--mark-soft); color: var(--warn); }
+.tu-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr)); gap: var(--gap-3); align-items: start; }
+.tu-list { margin: 0; padding-left: var(--space-5); display: flex; flex-direction: column; gap: var(--space-4); }
+.tu-list li { display: list-item; } .tu-list li > * + * { margin-top: var(--space-2); }
+.tu-list p { font-size: var(--t-sm); }
+.tu-units { columns: 24rem auto; column-gap: var(--space-6); }
+.tu-unit { break-inside: avoid; padding-bottom: var(--space-4); }
+.page--teacher .tu-unit .step-title { font-size: var(--t-sm); }
+.tu-skills { list-style: none; margin: 0; padding: 0; }
+.tu-skills li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-1) 0; border-bottom: 1px solid var(--rule); font-size: var(--t-sm); }
+/* the charts (src/teacher-charts.js): side by side on the same weeks; one color, told apart by their fill */
+.tc-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr)); gap: var(--gap-3) var(--space-6); align-items: start; }
+.tc { margin: 0; min-width: 0; display: flex; flex-direction: column; gap: var(--space-1); }
+.tc-sub, .tc-axis, .tc-read { font-size: var(--t-xs); color: var(--ink-2); }
+.tc-says { font-size: var(--t-sm); font-weight: 600; }
+@media (min-width: 45rem) and (max-width: 61.99rem) { .tc:last-child { grid-column: 1 / -1; } }
+@media (min-width: 62rem) { .tc { display: grid; grid-template-rows: subgrid; grid-row: span 8; } .tc-row { grid-auto-rows: auto; row-gap: var(--space-1); } .tc > .tc-key { grid-row: 4; } .tc > .tc-plot { grid-row: 5; } .tc > .tc-axis { grid-row: 6; } .tc > .tc-read { grid-row: 7; } .tc > .tc-table { grid-row: 8; } }
+.tc-plot { position: relative; height: 11rem; margin: var(--space-3) 0 1.5rem 2.9rem; }
+.tc-grid { position: absolute; left: 0; right: 0; border-top: 1px solid var(--rule); }
+.tc-base { border-top-color: var(--rule-strong); }
+.tc-tick { position: absolute; right: calc(100% + var(--space-2)); transform: translateY(-50%); font-size: var(--t-xs); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.tc-goal { position: absolute; left: 0; right: 0; border-top: 2px dashed var(--ink-3); }
+.tc-goal-name { position: absolute; left: 0; bottom: 2px; padding-right: var(--space-1); background: var(--sheet); font-size: var(--t-xs); font-weight: 600; color: var(--ink-2); line-height: 1.1; }
+.tc-line { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.tc-line polyline { fill: none; stroke: var(--go); stroke-width: 2.5px; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.tc-cols { position: absolute; inset: 0; display: flex; }
+.tc-col { flex: 1 1 0; min-width: 0; position: relative; display: flex; justify-content: center; align-items: flex-end; }
+.tc-col.is-on { background: color-mix(in srgb, var(--go-soft) 60%, transparent); }
+.tc-week { position: absolute; top: calc(100% + 2px); font-size: var(--t-xs); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.tc-dot { position: absolute; left: 50%; width: 10px; height: 10px; margin: 0 0 -5px -5px; border-radius: 50%; background: var(--go); border: 2px solid var(--sheet); }
+.tc-stack { width: 62%; max-width: 1.75rem; height: 100%; display: flex; flex-direction: column-reverse; gap: 2px; }
+.tc-bar { flex: none; box-sizing: border-box; min-height: 3px; }
+.tc-bar:last-child { border-radius: 4px 4px 0 0; }
+.tc-solid { background: var(--go); }
+.tc-striped { background: repeating-linear-gradient(135deg, var(--go) 0 2px, var(--sheet) 2px 5px); border: 1.5px solid var(--go); }
+.tc-empty { background: var(--sheet); border: 1.5px solid var(--go); }
+.tc-key { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 var(--space-4); font-size: var(--t-xs); color: var(--ink); }
+.tc-key li { display: inline-flex; align-items: center; gap: var(--space-1); }
+.tc-swatch { width: 14px; height: 14px; box-sizing: border-box; border-radius: 3px; flex: none; }
+.tc-axis { margin-left: 2.9rem; text-align: center; }
+.tc-read { min-height: 1.4em; color: var(--ink); }
+.page--teacher .tc-table > summary { font-size: var(--t-xs); }
+.t-main .tc-table .t-table :is(th, td) { padding-block: var(--space-1); font-size: var(--t-xs); }
+@media (forced-colors: active) {
+  .ts-state, .ts-cell { border: 1px solid CanvasText; }
+  .tp-tab[aria-current] { border-bottom-color: Highlight; }
+  .tc-line polyline { stroke: CanvasText; }
+  .tc-dot, .tc-solid { forced-color-adjust: none; background: CanvasText; border-color: Canvas; }
+  .tc-striped { forced-color-adjust: none; background: repeating-linear-gradient(135deg, CanvasText 0 2px, Canvas 2px 5px); border-color: CanvasText; }
+  .tc-empty { border-color: CanvasText; }
+}
+@media print {
+  .tp-tabs, .ts-picks, .ts-more, .tu-pick, .tc-read, .tc-table:not([open]) { display: none; }
+  .tc-solid, .tc-striped, .ts-cell, .ts-state, .tc-dot { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .tc { break-inside: avoid; }
+}
+
 /* ---------------------------------------------------------------- the foot: who this screen is for, then one line */
 .t-board { margin: 0; font-size: var(--t-xs); color: var(--ink-2); }
 .page--teacher .t-foot > #t-foot-line[hidden] { display: none; }

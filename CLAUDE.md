@@ -1622,9 +1622,20 @@ this one describes the layout at more length, file by file. If they disagree, th
   check-in's are never a warm-up's). build.js writes `StepCheckSampleClass`, `StepCheckTeacherRules` (from
   `src/tree-config.js`) and `StepCheckCheckinData` into `dist/teacher.html`. Tested by `test/teacher-plan.js` (in `npm test`) and
   `test/e2e.js` (`E2E_ONLY=teacher-plan`).
+- `src/teacher-views.js`, `src/teacher-charts.js` – the class plan's two other screens (step T3), opened from the tabs "This
+  week", "Skills", "One student" (`go()` and `show()` in `src/teacher-plan.js`; each has its own address: `#sample`,
+  `#sample-skills`, `#sample-student-6`, so Back works). "Skills": every student on every skill of a unit (`TP.grid`), an icon
+  and a word per box, never color alone; one Tab stop and the arrow keys (the ARIA grid pattern); pressing a box says what
+  was counted (`words.facts`); then the class's three charts. "One student": the group and why, "Time to try something
+  different" (`student.underAim` check-ins in a row under `student.aim`), three charts by week, the next 3 skills with a
+  reason each (`words.NEXT`), the mistakes that repeat (their questions from `scripts/reteach-data.js`), every skill so far. `StepCheckTeacherCharts.make(h, o)`
+  draws one measure by week with plain HTML and one SVG line, no library: one axis, one color (parts are told apart by
+  their fill: solid, striped, empty), a sentence that says what it shows, and the same numbers as a table under it. A week
+  with no check-in is a gap. Practice is called practice; only check-ins are called results. `window.StepCheckTeacherViews`
+  / `StepCheckTeacherCharts`, plain ES5. Tested by `test/teacher-plan.js` and `test/e2e.js` (`E2E_ONLY=teacher-plan`, G to I).
 - `src/teacher-progress.js`, `src/teacher-progress-config.js`, `scripts/sample-class.js` – the class plan, the groups and
   each student's progress for the Teacher app (the owner's plan of January 1, 2027, steps T1 to T5). Step T1 is the rules
-  and a made-up class; the screen is `src/teacher-plan.js`. Rule 4 stands: nothing here reads, stores or sends a real student's data.
+  and a made-up class; the screens are `src/teacher-plan.js` and `src/teacher-views.js`. Rule 4 stands: nothing here reads, stores or sends a real student's data.
   A record is `{ today, unit?, students: [{ num 1-40, name? }], rows, checkins }`: one row per check and one per check-in
   question, with ids, counts, days and yes / no only (`FIELDS`; `check()` refuses any other field). `model()` reads it
   once; `state()` gives one student's state on a skill ("got" is 3 solved alone on 2 days or 2 check-ins passed;
@@ -2697,7 +2708,7 @@ this one describes the layout at more length, file by file. If they disagree, th
   to the `commonMistakes` of the skills it belongs to, drop any matching
   `proposedMistakes` entry, and run `node scripts/skill-map-review.js`.
 - `src/engine.js`, `src/problems.js`, `src/pictures*.js`, `src/explore.js`, `src/fading.js`, `src/clicked.js`,
-  `src/tree*.js`, `src/progress.js`, `src/diagnostic.js`, `src/savecode.js`, `src/cardcode.js`, `src/game.js`, `src/steps*.js`, `src/asking.js`, `src/visuals.js`, `src/examples.js`, `src/find.js`, `src/lost.js`, `src/speak.js`, `src/glossary.js`, `src/review.js`, `src/session.js`, `src/links.js`, `src/printpack.js`, `src/brief.js`, `src/reteach.js`, `src/teacher-progress.js`, `src/teacher-progress-config.js`, `src/teacher-plan.js`, `src/regents.js`, `src/look-config.js`, `src/look-icons.js`, `src/look-art.js`, `src/sound.js` and `src/boot.js` stay plain ES5 (`var`, `function`).
+  `src/tree*.js`, `src/progress.js`, `src/diagnostic.js`, `src/savecode.js`, `src/cardcode.js`, `src/game.js`, `src/steps*.js`, `src/asking.js`, `src/visuals.js`, `src/examples.js`, `src/find.js`, `src/lost.js`, `src/speak.js`, `src/glossary.js`, `src/review.js`, `src/session.js`, `src/links.js`, `src/printpack.js`, `src/brief.js`, `src/reteach.js`, `src/teacher-progress.js`, `src/teacher-progress-config.js`, `src/teacher-plan.js`, `src/teacher-views.js`, `src/teacher-charts.js`, `src/regents.js`, `src/look-config.js`, `src/look-icons.js`, `src/look-art.js`, `src/sound.js` and `src/boot.js` stay plain ES5 (`var`, `function`).
 - math.js is pinned to 15.2.0 in `package.json`, `src/shell.html`, and
   `test/e2e.js`. Change all three together.
 - Don't add dependencies unless they remove real work, and ask the user first.
