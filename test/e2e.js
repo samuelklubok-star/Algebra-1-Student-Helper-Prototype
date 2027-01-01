@@ -15354,13 +15354,14 @@ async function cardCodeChecks(browser) {
       const tp = T.page;
       await tp.waitForSelector('#cc-panel');
       const asked = []; tp.on('request', (q) => asked.push(q.method() + ' ' + q.url()));
-      const head = await tp.evaluate(() => ({ h2: document.querySelector('#cc-panel h2').textContent, intro: document.querySelector('#cc-panel .cc-intro').textContent, afterMake: !!document.querySelector('#t-main > section:first-child #btn-make') }));
+      const head = await tp.evaluate(() => ({ h2: document.querySelector('#cc-panel h2').textContent, intro: document.querySelector('#cc-panel .cc-intro').textContent, afterMake: !!document.querySelector('#t-main > #t-gate #btn-make') }));
       const firstOrder = await tp.evaluate(() => Array.from(document.querySelectorAll('#t-main > *')).map((e) => e.id || e.className));
+      // (step T2, on purpose: "See a sample class" comes before the two tasks, so the whole order is checked)
       // (second pass of the redesign: the two tasks first, then under them the links for students and the card code reader)
       const inMore = await tp.evaluate(() => { const m = document.getElementById('t-more'), cc = document.getElementById('cc-panel'), lk = document.getElementById('lk'); return !!m && m.contains(cc) && !!lk && !!(lk.compareDocumentPosition(cc) & Node.DOCUMENT_POSITION_FOLLOWING); });
       // (step Q14, on purpose: the button this line points at says "Card for your teacher")
       ok('teacher page (' + vp.width + ' px): "Read a card code" after the two tasks and the links for students, with a line on where the code is and that it is kept nowhere', head.h2 === 'Read a card code' && /“Card for your teacher”/.test(head.intro) && /kept nowhere/.test(head.intro) && head.afterMake &&
-        firstOrder.indexOf('t-more') === 1 && inMore, JSON.stringify({ head, firstOrder, inMore }));
+        firstOrder.join() === 't-sample,t-gate,t-more' && inMore, JSON.stringify({ head, firstOrder, inMore }));
       // by keyboard: Tab to the box, type, Enter
       await tp.evaluate(() => document.getElementById('cc-title').focus());
       let reached = false;
