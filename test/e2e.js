@@ -15354,13 +15354,14 @@ async function cardCodeChecks(browser) {
       const tp = T.page;
       await tp.waitForSelector('#cc-panel');
       const asked = []; tp.on('request', (q) => asked.push(q.method() + ' ' + q.url()));
-      const head = await tp.evaluate(() => ({ h2: document.querySelector('#cc-panel h2').textContent, intro: document.querySelector('#cc-panel .cc-intro').textContent, afterMake: !!document.querySelector('#t-main > section:first-child #btn-make') }));
+      const head = await tp.evaluate(() => ({ h2: document.querySelector('#cc-panel h2').textContent, intro: document.querySelector('#cc-panel .cc-intro').textContent, afterMake: !!document.querySelector('#t-main > #t-gate #btn-make') }));
       const firstOrder = await tp.evaluate(() => Array.from(document.querySelectorAll('#t-main > *')).map((e) => e.id || e.className));
+      // (step T2, on purpose: "See a sample class" comes before the two tasks, so the whole order is checked)
       // (second pass of the redesign: the two tasks first, then under them the links for students and the card code reader)
       const inMore = await tp.evaluate(() => { const m = document.getElementById('t-more'), cc = document.getElementById('cc-panel'), lk = document.getElementById('lk'); return !!m && m.contains(cc) && !!lk && !!(lk.compareDocumentPosition(cc) & Node.DOCUMENT_POSITION_FOLLOWING); });
       // (step Q14, on purpose: the button this line points at says "Card for your teacher")
       ok('teacher page (' + vp.width + ' px): "Read a card code" after the two tasks and the links for students, with a line on where the code is and that it is kept nowhere', head.h2 === 'Read a card code' && /“Card for your teacher”/.test(head.intro) && /kept nowhere/.test(head.intro) && head.afterMake &&
-        firstOrder.indexOf('t-more') === 1 && inMore, JSON.stringify({ head, firstOrder, inMore }));
+        firstOrder.join() === 't-sample,t-gate,t-more' && inMore, JSON.stringify({ head, firstOrder, inMore }));
       // by keyboard: Tab to the box, type, Enter
       await tp.evaluate(() => document.getElementById('cc-title').focus());
       let reached = false;
@@ -17238,19 +17239,19 @@ async function teacherAppChecks(browser) {
     const v0 = await p.evaluate(() => ({
       url: String(location.href), title: document.title, h1: document.getElementById('t-title').textContent, eyebrow: document.querySelector('.masthead .eyebrow').textContent,
       line: document.getElementById('t-for').textContent, href: document.getElementById('t-student-url').getAttribute('href'), app: document.getElementById('t-student-app').getAttribute('href'),
-      out: document.getElementById('t-signout').hidden, first: document.querySelector('#t-main > *').id, gate: Array.from(document.querySelectorAll('#t-gate h2')).map((e) => e.textContent),
+      out: document.getElementById('t-signout').hidden, gate: Array.from(document.querySelectorAll('#t-gate h2')).map((e) => e.textContent),
       codeLabel: document.querySelector('label[for="si-code"]').textContent, keyLabel: document.querySelector('label[for="si-key"]').textContent, keyType: document.getElementById('si-key').type,
       show: document.getElementById('si-show').textContent, showName: document.getElementById('si-show').getAttribute('aria-label'), go: document.getElementById('si-go').textContent,
       form: { action: document.getElementById('si-form').getAttribute('action'), names: Array.from(document.querySelectorAll('#si-form [name]')).length },
-      make: !!document.querySelector('#t-gate #btn-make'), cc: document.querySelectorAll('#t-main > *')[1].id,
+      make: !!document.querySelector('#t-gate #btn-make'), order: Array.from(document.querySelectorAll('#t-main > *')).map((e) => e.id),
       moreHas: (() => { const m = document.getElementById('t-more'); return m ? ['t-links-group', 'cc-panel'].filter((id) => m.contains(document.getElementById(id))) : []; })()
     }));
     ok('teacher app: /teachers lands on /teacher, the Teacher app: its own title, "Teacher app" as its heading, a header saying it is for teachers and where students go (the student app\'s address), no Sign out before a sign-in',
       v0.url === base + '/teacher' && v0.title === 'Teacher app · Algebra Step Checker' && v0.h1 === 'Teacher app' && /Teacher app/.test(v0.eyebrow) &&
       v0.line === 'For teachers. Students use the student app at ' + base + '/.' && v0.href === base + '/' && v0.app === base + '/' && v0.out, JSON.stringify(v0));
     // (second pass of the redesign: the two tasks, then under them the links for students and the card code reader)
-    ok('teacher app: the first screen is "Sign in to your class" beside "Make a new class", then the other tools (the links for students, the card code reader): a Class code field, a Teacher key field that hides what is typed, with Show, and Sign in; a form that can put nothing in an address',
-      v0.first === 't-gate' && v0.gate.join('|') === 'Sign in to your class|Make a new class' && v0.make && v0.cc === 't-more' && v0.moreHas.join('|') === 't-links-group|cc-panel' && v0.codeLabel === 'Class code' && v0.keyLabel === 'Teacher key' &&
+    ok('teacher app: the first screen is the way to the sample class (step T2), then "Sign in to your class" beside "Make a new class", then the other tools (the links for students, the card code reader): a Class code field, a Teacher key field that hides what is typed, with Show, and Sign in; a form that can put nothing in an address',
+      v0.order.join('|') === 't-sample|t-gate|t-more' && v0.gate.join('|') === 'Sign in to your class|Make a new class' && v0.make && v0.moreHas.join('|') === 't-links-group|cc-panel' && v0.codeLabel === 'Class code' && v0.keyLabel === 'Teacher key' &&
       v0.keyType === 'password' && v0.show === 'Show' && v0.showName === 'Show the key' && v0.go === 'Sign in' && v0.form.action === null && v0.form.names === 0, JSON.stringify(v0));
     ok('teacher app (1366 px): the sign-in screen has no page scroll sideways', await side(p));
     await p.screenshot({ path: path.join(SHOTS, 'teacher-app-signin-1366.png') });
@@ -18364,6 +18365,204 @@ async function teacherLookChecks(browser) {
       await T.ctx.close();
     }
     ok('teacher look: no page errors', errors.length === 0, errors.join(' | '));
+  } finally {
+    await new Promise((r) => server.close(r));
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+// The class plan (step T2, the owner's plan of January 1, 2027): "See a sample class" on the Teacher app's first screen opens
+// this week's plan for the made-up class, with no sign-in. Every group, student, day and count on the page is worked out
+// again here with the same rules (src/teacher-progress.js) and compared. Changes, Undo, "Start over"; why a student is
+// in a group; the two printed things (the plan for the teacher; warm-ups, check-in and the key); keyboard only; 320 px,
+// dark, forced colors; the address, Back and a class's private link; nothing asked of the server, stored or sent.
+// E2E_ONLY=teacher-plan.
+async function teacherPlanChecks(browser) {
+  const os = require('os');
+  const { createServer } = require('../server/index.js');
+  const TP = require('../src/teacher-progress.js'), TREE = require('../src/tree-config.js'), TD = require('../scripts/teacher-data.js').build(), CK = require('../scripts/checkin-data.js');
+  const made = require('../scripts/sample-class.js').build(), rec = TP.unpack(made.packed), H = TREE.handoff || TREE.progress.handoff;
+  const m = TP.model(rec, made.map, { rules: { stuck: TREE.progress.stuck, sameMistake: H.sameMistake, answerGuessing: H.answerGuessing } });
+  const name = (n) => rec.students[n - 1].name, skill = (id) => TD.pickNames[id][0];
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stepcheck-e2e-teacher-plan-'));
+  const asked = [];
+  const server = createServer({ client: null, log: () => {}, page: path.join(ROOT, 'dist', 'standalone.html'), teacherPage: path.join(ROOT, 'dist', 'teacher.html'),
+    classes: { file: path.join(dir, 'classes.json'), max: 50, createLimit: { max: 20, windowMs: 3600000 }, eventLimit: { max: 500, windowMs: 300000 } } });
+  server.on('request', (q) => asked.push(q.method + ' ' + q.url));
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const base = 'http://127.0.0.1:' + server.address().port, errors = [];
+  const open = async (hash, o) => {
+    o = o || {};
+    const ctx = await browser.newContext({ viewport: o.viewport || { width: 1366, height: 768 }, colorScheme: o.dark ? 'dark' : 'light', forcedColors: o.forced ? 'active' : 'none', permissions: o.noCopy ? [] : ['clipboard-read', 'clipboard-write'] });
+    const page = await ctx.newPage();
+    page.setDefaultTimeout(15000);
+    page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
+    page.on('console', (x) => { if (x.type() === 'error') errors.push('console: ' + x.text()); });
+    await page.route('https://fonts.googleapis.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/css', body: fontCss }));
+    await page.route('https://fonts.gstatic.com/local/**', (r) => r.fulfill({ status: 200, contentType: 'font/woff2', body: fs.readFileSync(path.join(FONT_DIR, r.request().url().split('/local/')[1])) }));
+    await page.addInitScript(() => { window.printed = []; window.print = () => { const s = document.querySelector('.print-sheet'); window.printed.push({ title: document.title, url: location.href, kind: s && s.getAttribute('data-kind'), text: s && s.textContent, on: document.documentElement.classList.contains('is-printing') }); window.dispatchEvent(new Event('afterprint')); }; });
+    if (o.noCopy) await page.addInitScript(() => { Object.defineProperty(navigator, 'clipboard', { value: undefined }); });
+    await page.goto(base + '/teacher' + (hash || ''), { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector(hash === '#sample' ? '#tp-title' : '#t-main section');
+    return { page, ctx };
+  };
+  // the plan as the page shows it: each group's sets (skill, names), each day's words, the road
+  const seen = (page) => page.evaluate(() => {
+    const t = (e) => (e ? e.textContent.replace(/\s+/g, ' ').trim() : null), all = (sel, r) => Array.from((r || document).querySelectorAll(sel));
+    const cell = (td) => { const c = td.cloneNode(true); all('.tp-label', c).forEach((x) => x.remove()); return t(c); };
+    return { title: t(document.getElementById('tp-title')), why: t(document.getElementById('tp-why')), edits: t(document.querySelector('#tp-edits p')),
+      groups: ['earlier', 'track', 'more'].map((g) => { const c = document.getElementById('tp-g-' + g); return { head: t(c.querySelector('h3')), sets: all('.tp-set', c).map((s) => ({ skill: s.querySelector('.tp-set-skill').lastChild.textContent, names: all('.tp-name', s).map(t), link: t(s.querySelector('.tp-url')) })) }; }),
+      days: all('#tp-week tbody tr:not(.tp-day-row)').map((r) => ({ day: t(r.querySelector('.tp-day')), date: t(r.querySelector('.tp-date')), cells: all('td', r).map(cell) })),
+      road: all('.tp-step').map((r) => ({ word: t(r.querySelector('.tp-step-word')), name: t(r.querySelector('.tp-step-name')), n: t(r.querySelector('.tp-step-n')) })),
+      wide: document.documentElement.scrollWidth > window.innerWidth, filled: all('.btn--primary').filter((e) => e.getClientRects().length).map((e) => e.id) };
+  });
+  const same = (v, p) => p.groups.every((g, i) => v.groups[i].head.indexOf('· ' + g.size + (g.size === 1 ? ' student' : ' students')) > 0 && v.groups[i].sets.length === g.sets.length &&
+    g.sets.every((s, k) => v.groups[i].sets[k].skill === skill(s.skill) && v.groups[i].sets[k].names.join() === s.students.map((x) => name(x.num) + (x.moved ? ' (moved)' : '')).join()));
+
+  try {
+    // ---- A. the way in, and the plan against the rules
+    const P = TP.plan(m);
+    {
+      const T = await open(''), p = T.page;
+      const way = await p.evaluate(() => { const b = document.getElementById('btn-sample').getBoundingClientRect(); return { y: b.bottom, h: innerHeight, filled: Array.from(document.querySelectorAll('.btn--primary')).filter((e) => e.getClientRects().length).map((e) => e.id).join() }; });
+      ok('class plan: "See a sample class" is on the first screen without scrolling, and "Sign in" stays the one filled button', way.y < way.h && way.filled === 'si-go', JSON.stringify(way));
+      const before = asked.length;
+      await p.click('#btn-sample');
+      await p.waitForSelector('#tp-title');
+      const v = await seen(p);
+      ok('class plan: it opens with no sign-in and the focus on its title; the bar says "Sample class"', (await p.evaluate(() => document.activeElement.id)) === 'tp-title' && (await p.textContent('#t-title')) === 'Sample class');
+      ok('class plan: the first line says the students are made up', /^Sample class: made-up students\./.test((await p.textContent('#tp-sample')).trim()));
+      ok('class plan: the title names the class\'s skill and the reason holds both counts', v.title.toLowerCase() === ('This week: ' + TD.skills[P.skill]).toLowerCase() && v.why.indexOf(P.counts.ready + ' of ' + P.counts.of) === 0 && v.why.indexOf(P.counts.got + ' have finished it') > 0, v.title + ' / ' + v.why);
+      ok('class plan: the three groups, their skills and their students are the rules\' own', same(v, P), JSON.stringify(v.groups));
+      ok('class plan: every student is in one group, once', v.groups.flatMap((g) => g.sets.flatMap((s) => s.names)).sort().join() === rec.students.map((s) => s.name).sort().join());
+      ok('class plan: five days from Monday, each with a lesson; only the check-in day has no warm-up', v.days.map((d) => d.day).join() === 'Monday,Tuesday,Wednesday,Thursday,Friday' && v.days[0].date === 'December 7' && v.days.every((d) => d.cells[1].length > 10) && v.days.filter((d) => d.cells[0] === 'None').map((d) => d.day).join() === 'Friday', JSON.stringify(v.days));
+      const road = TP.roadmap(m, P.unit, P.skill).filter((r) => !r.extra || r.now);
+      ok('class plan: the unit, skill by skill, with how many have each', v.road.length === road.length && v.road.every((r, i) => r.name === skill(road[i].skill) && r.n === road[i].counts.got + ' of ' + road[i].counts.of + ' have it') && v.road.filter((r) => r.word === 'This week').length === 1, JSON.stringify(v.road));
+      ok('class plan: one filled button, "Print this plan"', v.filled.join() === 'tp-print', v.filled.join());
+      // the links: a skill's list, and the harder problems for "Ready for more"
+      const links = v.groups.flatMap((g) => g.sets.map((s) => s.link));
+      ok('class plan: each group has its practice link to the student page', links.length === P.groups.reduce((n, g) => n + g.sets.length, 0) && links.every((l) => l.indexOf(base + '/?') === 0) && v.groups[0].sets[0].link.indexOf('skill=' + P.groups[0].sets[0].skill) > 0, links.join(' '));
+      const hard = decodeURIComponent((/set=([^&]+)/.exec(v.groups[2].sets[0].link) || [])[1] || '').split(',');
+      ok('class plan: "Ready for more" gets the skill\'s harder problems', hard.length >= 3 && hard.every((id) => TD.problems[id] && TD.problems[id][2] === P.skill && TD.problems[id][3] >= P.groups[2].level), hard.join());
+      await p.click('#tp-g-track-0-copy');
+      ok('class plan: "Copy link" copies it', (await p.evaluate(() => navigator.clipboard.readText())) === v.groups[1].sets[0].link);
+
+      // ---- B. why, and a change, its undo
+      const who = P.groups[1].sets[0].students[0];
+      await p.click('#tp-s-' + who.num);
+      const box = await p.evaluate(() => ({ text: document.getElementById('tp-who').textContent, exp: document.activeElement.getAttribute('aria-expanded'), id: document.activeElement.id }));
+      ok('class plan: pressing a name says why the student is there, in counts', box.text.indexOf(name(who.num) + '. ') === 0 && box.text.indexOf('“' + skill(who.skill) + '”') > 0 && box.exp === 'true' && box.id === 'tp-s-' + who.num, JSON.stringify(box));
+      await p.click('#tp-to-more');
+      let e = [{ do: 'move', num: who.num, to: 'more' }], now = await seen(p);
+      ok('class plan: a student moves to the group the teacher picks, and the page says what changed', same(now, TP.plan(m, e)) && now.edits === 'You changed: ' + name(who.num) + ' moved to “Ready for more”.' && (await p.evaluate(() => document.activeElement.id)) === 'tp-s-' + who.num, now.edits);
+      await p.click('#tp-change-mon'); await p.selectOption('#tp-swap', 'thu'); await p.click('#tp-swap-go');
+      const swapped = await seen(p);
+      ok('class plan: two days trade places and keep their own dates', swapped.days[0].cells[1] === v.days[3].cells[1] && swapped.days[3].cells[1] === v.days[0].cells[1] && swapped.days[0].date === 'December 7', JSON.stringify(swapped.days.map((d) => d.cells[1])));
+      await p.click('#tp-change-tue'); await p.click('#tp-warm-off');
+      ok('class plan: a warm-up is left out', (await seen(p)).days[1].cells[0] === 'Left out');
+      await p.click('#tp-change-tue'); await p.click('#tp-warm-off');
+      ok('class plan: and put back', (await seen(p)).days[1].cells[0] === v.days[1].cells[0]);
+      await p.click('#tp-undo'); await p.click('#tp-undo'); await p.click('#tp-undo');
+      const un = await seen(p);
+      ok('class plan: Undo takes the last changes off, one at a time', un.days[0].cells[1] === v.days[0].cells[1] && same(un, TP.plan(m, e)) && /moved to/.test(un.edits), un.edits);
+      // another skill
+      await p.click('#tp-pick');
+      const other = P.next[0].skill;
+      await p.selectOption('#tp-skill', other); await p.click('#tp-use');
+      e = e.concat([{ do: 'skill', skill: other }]);
+      const sk = await seen(p);
+      ok('class plan: the teacher\'s own skill: the groups are worked out again and the reason says who picked it', same(sk, TP.plan(m, e)) && /^You picked this skill\./.test(sk.why) && sk.title.toLowerCase().indexOf(TD.skills[other].toLowerCase()) > 0, sk.why);
+      await p.click('#tp-reset');
+      const back = await seen(p);
+      ok('class plan: "Start over" brings back the app\'s plan', JSON.stringify(back) === JSON.stringify(v) && !(await p.$('#tp-edits')));
+
+      // ---- C. print
+      await p.click('#tp-print'); await p.click('#tp-print-week'); await p.click('#tp-g-earlier-print');
+      const sheet = await p.evaluate(() => window.printed);
+      ok('class plan: three things print, each with its own title and the words "Sample class: made-up students", and no sheet\'s address has a # part', sheet.length === 3 && sheet.every((x) => x.on && x.url.indexOf('#') < 0) && sheet.map((x) => x.kind).join() === 'plan,week,reteach' && sheet[0].title === 'Class plan' && sheet.every((x) => x.text.indexOf('Sample class: made-up students') >= 0), JSON.stringify(sheet.map((x) => [x.title, x.kind, x.url])));
+      await p.click('#tp-print');
+      await p.emulateMedia({ media: 'print' });
+      await p.evaluate(() => document.documentElement.classList.add('is-printing'));
+      const paper = await p.evaluate(() => document.querySelector('.print-sheet').innerText);
+      ok('class plan: the printed plan has every student and every day, and says the class is made up', rec.students.every((s) => paper.indexOf(s.name) >= 0) && ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'].every((d) => paper.indexOf(d) >= 0) && paper.indexOf('Sample class: made-up students') >= 0, paper.slice(0, 200));
+      await p.evaluate(() => document.documentElement.classList.remove('is-printing')); await p.emulateMedia({ media: 'screen' });
+      await p.click('#tp-print-week');
+      await p.emulateMedia({ media: 'print' });
+      await p.evaluate(() => document.documentElement.classList.add('is-printing'));
+      const wk = await p.evaluate(() => ({ board: Array.from(document.querySelectorAll('.print-sheet > .tp-sheet-part')).map((x) => ({ h: x.querySelector('h1').innerText, n: x.querySelectorAll('ol > li').length, t: x.innerText })), key: document.querySelector('.print-key').innerText, keyN: document.querySelectorAll('.print-key ol > li').length, all: document.querySelector('.print-sheet').innerText }));
+      const q = CK.build()[P.skill];
+      ok('class plan: four warm-ups of 3 questions and a check-in of 5, every one with its answer in the key', wk.board.length === 5 && wk.board.map((b) => b.n).join() === '3,3,3,3,5' && wk.board[4].h === 'Friday check-in' && wk.keyN === 17 && wk.key.indexOf(q[0][1]) >= 0, JSON.stringify(wk.board.map((b) => [b.h, b.n])));
+      ok('class plan: the sheets students see name no student, no group and no answer', !rec.students.some((s) => wk.all.indexOf(s.name) >= 0) && !/earlier skill first|On track|Ready for more/.test(wk.all) && wk.board[4].t.indexOf(q[0][1]) < 0);
+      await p.evaluate(() => document.documentElement.classList.remove('is-printing')); await p.emulateMedia({ media: 'screen' });
+
+      // ---- D. nothing asked, stored or sent; the address; leaving
+      const kept = await p.evaluate(() => ({ l: localStorage.length, s: sessionStorage.length, c: document.cookie }));
+      ok('class plan: a whole visit asks the server for nothing and stores nothing', asked.length === before && kept.l === 0 && kept.s === 0 && kept.c === '', asked.slice(before).join(' ') + JSON.stringify(kept));
+      ok('class plan: the address says #sample, so a reload opens it again', p.url() === base + '/teacher#sample', p.url());
+      await p.click('#tp-leave');
+      ok('class plan: "Leave the sample" brings back the first screen, its address and the focus', !!(await p.$('#signin')) && p.url() === base + '/teacher' && (await p.evaluate(() => document.activeElement.id)) === 'btn-sample' && (await p.textContent('#t-title')) === 'Teacher app');
+      await T.ctx.close();
+    }
+    // a class's private link typed over the sample opens the class; the sample in the address opens the sample
+    {
+      const T = await open('#sample'), p = T.page, K = await (await fetch(base + '/api/class', { method: 'POST' })).json();
+      await p.evaluate((h) => { location.hash = h; }, '#c=' + K.code + '&k=' + encodeURIComponent(K.key));
+      await p.waitForSelector('#t-band');
+      ok('class plan: a class\'s private link opens the class, with nothing of the sample left', (await p.textContent('#t-title')) === 'Class ' + K.code && !(await p.$('#tp-sample')));
+      await p.goBack(); await p.waitForSelector('#tp-sample');
+      ok('class plan: Back returns to the sample, with no class code on the page', (await p.textContent('#t-page')).indexOf(K.code) < 0);
+      await T.ctx.close();
+    }
+    // ---- E. the keyboard alone: in, why, move, undo, out
+    {
+      const T = await open(''), p = T.page;
+      const to = async (id, max) => { for (let i = 0; i < (max || 80); i++) { if ((await p.evaluate(() => document.activeElement.id)) === id) return true; await p.keyboard.press('Tab'); } return false; };
+      const n = P.groups[0].sets[0].students[0].num;
+      const steps = [];
+      steps.push(await to('btn-sample')); await p.keyboard.press('Enter'); await p.waitForSelector('#tp-title');
+      steps.push(await to('tp-s-' + n)); await p.keyboard.press('Enter');
+      steps.push(await to('tp-to-track')); await p.keyboard.press('Enter');
+      const moved = same(await seen(p), TP.plan(m, [{ do: 'move', num: n, to: 'track' }]));
+      await p.evaluate(() => document.getElementById('tp-title').focus());
+      steps.push(await to('tp-undo')); await p.keyboard.press('Enter');
+      steps.push(same(await seen(p), P));
+      steps.push((await p.evaluate(() => document.activeElement.id)) === 'tp-title');
+      ok('class plan: by keyboard alone: open it, ask why, move a student, undo', steps.every(Boolean) && moved, JSON.stringify(steps) + moved);
+      await T.ctx.close();
+    }
+    // ---- F. sizes and looks: no page wider than its window, every control 44 px tall, words readable in both themes
+    for (const [w, o] of [[320, {}], [390, { dark: true }], [768, {}], [1024, { dark: true }], [1366, { forced: true }]]) {
+      const T = await open('#sample', Object.assign({ viewport: { width: w, height: 800 } }, o)), p = T.page;
+      await p.click('#tp-s-' + P.groups[1].sets[0].students[0].num); await p.click('#tp-change-wed'); await p.click('#tp-pick');
+      const r = await p.evaluate(() => {
+        const vis = (e) => e.getClientRects().length > 0, small = Array.from(document.querySelectorAll('#t-main button, #t-main select, #t-main summary')).filter(vis).filter((e) => e.getBoundingClientRect().height < 43.5).map((e) => e.id || e.textContent);
+        const out = Array.from(document.querySelectorAll('#t-main *')).filter((e) => vis(e) && !e.closest('.sr-only, thead, .tp-url') && e.getBoundingClientRect().right > innerWidth + 0.5).map((e) => e.className || e.tagName);
+        return { small, out: out.slice(0, 5), wide: document.documentElement.scrollWidth > innerWidth, labels: Array.from(document.querySelectorAll('#tp-week .tp-label')).filter(vis).length };
+      });
+      ok('class plan: at ' + w + ' px' + (o.dark ? ', dark' : o.forced ? ', forced colors' : '') + ' nothing leaves the window and every control is 44 px tall', !r.wide && !r.out.length && !r.small.length, JSON.stringify(r));
+      ok('class plan: at ' + w + ' px the days are ' + (w < 1000 ? 'lines, each with its column\'s name' : 'a table'), w < 1000 ? r.labels > 15 : r.labels === 0, String(r.labels));
+      if (!o.forced) {
+        const low = await p.evaluate(() => {
+          const rgb = (c) => { const k = /rgba?\(([^)]+)\)/.exec(c); const q = k ? k[1].split(/[\s,/]+/).map(Number) : [0, 0, 0, 0]; return { c: q.slice(0, 3), a: q[3] === undefined ? 1 : q[3] }; };
+          const lum = (c) => c.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+          return Array.from(document.querySelectorAll('#t-main *')).filter((e) => e.getClientRects().length && Array.from(e.childNodes).some((n) => n.nodeType === 3 && n.nodeValue.trim())).map((e) => {
+            let n = e, bg = null; while (n && !bg) { const b = rgb(getComputedStyle(n).backgroundColor); if (b.a > 0.5) bg = b.c; n = n.parentElement; }
+            const a = lum(rgb(getComputedStyle(e).color).c), b = lum(bg || [255, 255, 255]); return { t: e.textContent.slice(0, 30), c: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) };
+          }).filter((x) => x.c < 4.5);
+        });
+        ok('class plan: at ' + w + ' px' + (o.dark ? ', dark,' : '') + ' every word has a contrast of 4.5 to 1 or more', !low.length, JSON.stringify(low.slice(0, 4)));
+      }
+      await T.ctx.close();
+    }
+    // a browser that does not copy: the address shows, selected
+    {
+      const T = await open('#sample', { noCopy: true }), p = T.page;
+      await p.click('#tp-g-track-0-copy');
+      const r = await p.evaluate(() => ({ h: document.getElementById('tp-g-track-0-link').getBoundingClientRect().height, sel: String(getSelection()), url: document.getElementById('tp-g-track-0-link').textContent }));
+      ok('class plan: where the browser does not copy, the link shows and is selected', r.h > 10 && r.sel.trim() === r.url, JSON.stringify(r));
+      await T.ctx.close();
+    }
+    ok('class plan: no page errors', errors.length === 0, errors.join(' | '));
   } finally {
     await new Promise((r) => server.close(r));
     fs.rmSync(dir, { recursive: true, force: true });
@@ -25808,6 +26007,7 @@ let browser;
   // E2E_ONLY=teacher-app: the Teacher app (December 2026): sign-in with a class code and key, the new class's screen, Sign out
   if (process.env.E2E_ONLY === 'teacher-app') { await teacherAppChecks(browser); await teacherReviewChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'teacher-look') { await teacherLookChecks(browser); await finish(); return; }
+  if (process.env.E2E_ONLY === 'teacher-plan') { await teacherPlanChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'brief') { await briefChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'small') { await smallChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'measure') { await measureChecks(browser); await finish(); return; }
@@ -32283,6 +32483,7 @@ let browser;
 
   // "Trail", step R9: the Teacher app's look and layout
   await teacherLookChecks(browser);
+  await teacherPlanChecks(browser);
   await saveLineChecks(browser);
   await learnChecks(browser);
   await briefChecks(browser);

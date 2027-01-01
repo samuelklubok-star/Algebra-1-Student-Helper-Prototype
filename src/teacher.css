@@ -397,6 +397,90 @@
   color: var(--ink); background: var(--sheet); border: 2px dashed var(--rule-strong); border-radius: var(--radius-sm); padding: var(--space-1) var(--space-3); overflow-wrap: anywhere; width: fit-content; max-width: 100%; box-sizing: border-box; }
 .t-save { color: var(--ink); }
 
+/* ---------------------------------------------------------------- the class plan (src/teacher-plan.js, step T2) */
+/* its way in, on the first screen: a slim card over the sign-in */
+.t-sample { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3) var(--space-5); padding: var(--space-4) var(--space-5); background: var(--teacher-soft); border: 1px solid var(--edge); border-radius: var(--radius-lg); }
+.t-sample__words { flex: 1 1 20rem; min-width: 0; display: flex; flex-direction: column; gap: var(--space-1); }
+.t-sample p { color: var(--ink); font-size: var(--t-sm); max-width: 46rem; }
+/* "Sample class: made-up students", over everything else on the screen */
+.tp-sample { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-4); padding: var(--space-2) var(--space-4); background: var(--teacher-soft); border: 1px solid var(--edge); border-radius: var(--radius); }
+.tp-sample p { flex: 1 1 18rem; min-width: 0; color: var(--ink); font-size: var(--t-sm); }
+/* what the class works on, why, and the week's buttons */
+.tp-when { font-size: var(--t-sm); font-weight: 600; color: var(--ink-2); }
+.page--teacher .tp-head .step-title { font-size: var(--t-xl); max-width: 44rem; text-wrap: balance; }
+.tp-why { max-width: 44rem; }
+.tp-actions { gap: var(--space-3); }
+.tp-pick-box, .tp-edits { border-top: 1px solid var(--rule); padding-top: var(--space-3); }
+.tp-edits { display: flex; flex-direction: column; gap: var(--space-2); }
+.tp-edits p { font-size: var(--t-sm); }
+.tp-pick-row { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); align-items: center; }
+.t-select { flex: 0 1 26rem; max-width: 100%; min-width: 0; min-height: 44px; border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); background: var(--sheet); color: var(--ink); font: inherit; font-size: var(--t-sm); }
+/* the three groups: side by side where three fit, as wide as what they hold needs */
+.tp-groups { display: flex; flex-direction: column; gap: var(--gap-2); min-width: 0; }
+.tp-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr)); gap: var(--gap-3); align-items: start; }
+.page--teacher .tp-card { --panel-pad: var(--space-4); }
+.tp-size { font-family: var(--font-body); font-size: var(--t-sm); font-weight: 600; color: var(--ink-2); white-space: nowrap; }
+.tp-set { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.tp-set + .tp-set { border-top: 1px solid var(--rule); padding-top: var(--space-3); }
+.tp-set-skill, .tp-look, .tp-watch p { font-size: var(--t-sm); }
+.tp-names { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.page--teacher .tp-name { min-height: 44px; padding: var(--space-1) var(--space-3); cursor: pointer; }
+.page--teacher .tp-name[aria-expanded="true"] { border-color: var(--go); box-shadow: inset 0 0 0 1px var(--go); background: var(--go-soft); font-weight: 700; }
+.tp-moved { font-weight: 400; color: var(--ink-2); }
+.tp-who p { font-size: var(--t-sm); }
+.tp-link { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); }
+/* (the address itself is shown only where the browser did not copy it, so it can be selected) */
+.tp-url { flex: 1 1 100%; font-size: var(--t-xs); overflow-wrap: anywhere; user-select: all; }
+.tp-link:not(:has(.t-copy-off:not(:empty))) .tp-url { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+.tp-link { position: relative; }
+.tp-watch { display: flex; flex-direction: column; gap: var(--space-2); border-top: 1px solid var(--rule); padding-top: var(--space-3); }
+/* Monday to Friday: a table; where its own card is narrow, each day is lines, every line with its column's name */
+.tp-week { container: week / inline-size; }
+.tp-table-box { position: relative; min-width: 0; }
+.t-main .tp-table { table-layout: fixed; }
+.t-main .tp-table :is(th, td) { vertical-align: top; }
+.tp-table thead th:first-child { width: 7.5rem; }
+.tp-table tbody tr:hover { background: none; }
+.tp-day { display: block; font-weight: 700; }
+.tp-date { display: block; font-size: var(--t-xs); color: var(--ink-2); }
+.page--teacher .tp-change { margin-left: calc(-1 * var(--space-3)); font-size: var(--t-xs); min-height: 44px; }
+.tp-quiet { color: var(--ink-2); }
+.tp-label { display: none; }
+.tp-day-box { margin-block: var(--space-2); }
+@container week (max-width: 55.99rem) {
+  .tp-table, .tp-table tbody, .tp-table tr, .t-main .tp-table :is(td, tbody th) { display: block; }
+  .tp-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+  .t-main .tp-table tbody tr { padding-block: var(--space-3); border-bottom: 1px solid var(--rule); }
+  .t-main .tp-table tbody tr:last-child { border-bottom: 0; }
+  .t-main .tp-table :is(td, tbody th) { border: 0; padding: 0 0 var(--space-2); }
+  .t-main .tp-table tbody th { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); }
+  .page--teacher .tp-change { margin-left: auto; margin-right: calc(-1 * var(--space-3)); align-self: center; }
+  .tp-label { display: block; font-size: var(--t-xs); font-weight: 700; color: var(--ink-2); }
+  .tp-none { display: none !important; }
+}
+/* the unit, skill by skill: this week's step is marked by its word and its edge */
+.tp-road { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.tp-step { display: grid; grid-template-columns: 7rem minmax(0, 1fr) 13.5rem; gap: var(--space-1) var(--space-4); align-items: center; padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--rule); font-size: var(--t-sm); }
+.tp-step:last-child { border-bottom: 0; }
+.tp-step-word { font-weight: 600; color: var(--ink-2); }
+.tp-step-n { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tp-step.is-now { background: var(--go-soft); border: 2px solid var(--go); border-radius: var(--radius-sm); }
+.tp-step.is-now .tp-step-word, .tp-step.is-now .tp-step-name { font-weight: 700; color: var(--ink); }
+@media (max-width: 40rem) { .tp-step { grid-template-columns: minmax(0, 1fr) auto; } .tp-step-name { grid-column: 1 / -1; grid-row: 1; } .tp-step .t-meter { width: 3rem; } }
+@media print {
+  .tp-sheet .tp-sheet-part { break-inside: avoid; margin-bottom: 30pt; }
+  .tp-sheet .tp-sheet-part + .tp-sheet-own { break-before: page; }
+  .tp-sheet .tp-sheet-note { font-size: 10pt; margin: 0 0 8pt; }
+  .tp-sheet .tp-sheet-part { font-size: 14pt; }
+  .tp-plan-sheet { font-size: 11pt; }
+  .tp-sheet-group { break-inside: avoid; }
+  .tp-sheet-group h3 { font-size: 11pt; margin: 6pt 0 2pt; }
+  .tp-sheet-group p { margin: 0 0 2pt; }
+  .tp-sheet-week { border-collapse: collapse; width: 100%; font-size: 9.5pt; }
+  .tp-sheet-week :is(th, td) { border: 1px solid GrayText; padding: 4pt; text-align: left; vertical-align: top; }
+  .tp-sheet-week tr { break-inside: avoid; }
+}
+
 /* ---------------------------------------------------------------- the foot: who this screen is for, then one line */
 .t-board { margin: 0; font-size: var(--t-xs); color: var(--ink-2); }
 .page--teacher .t-foot > #t-foot-line[hidden] { display: none; }

@@ -95,7 +95,7 @@
 
   // ---------------------------------------------------------------- state and server calls
   var state = {
-    view: 'signin',        // signin | made | dashboard | deleted
+    view: 'signin',        // signin | made | dashboard | deleted | sample (the class plan on the made-up class)
     via: '',               // how the dashboard opened: 'link' (the private link's # part) or 'memory' (a typed sign-in, "Open my dashboard")
     code: '', key: '',     // the class open in the dashboard (memory only)
     set: [], opts: {},     // the set the dashboard link carries (#…&set=), and its lang / text / example
@@ -745,10 +745,11 @@
   // only it while html.is-printing is on. The title and the address are the sheet's while it prints (the browser's header
   // and footer show them, and the address after # is the class code and the key); all three go back after printing, or
   // on the next press or key in a browser that never says printing is over.
-  function rtPrint(rows) {
+  function rtPrint(rows) { printSheet(rtSheet(rows), RT_SHEET); }
+  function printSheet(sheet, name) {
     var old = document.querySelector('.print-sheet');
     if (old) old.parentNode.removeChild(old);
-    document.body.appendChild(rtSheet(rows));
+    document.body.appendChild(sheet);
     var root = document.documentElement, title = document.title, href = String(window.location.href), finished = false;
     var bare = href.indexOf('#') >= 0 && rtAddress(href.split('#')[0]);
     var done = function () {
@@ -758,10 +759,10 @@
       document.removeEventListener('pointerdown', done, true);
       document.removeEventListener('keydown', done, true);
       root.classList.remove('is-printing');
-      if (document.title === RT_SHEET) document.title = title;
+      if (document.title === name) document.title = title;
       if (bare && String(window.location.href) === href.split('#')[0]) rtAddress(href);
     };
-    document.title = RT_SHEET;
+    document.title = name;
     root.classList.add('is-printing');
     window.addEventListener('afterprint', done);
     window.setTimeout(function () {
@@ -1187,6 +1188,10 @@
   // The Teacher app's first screen (no valid #c=…&k=… in the address): "Sign in to your class" beside "Make a new
   // class", in one section (the card code reader still comes right after it), then the tools that need no sign-in.
   function renderSignin(main) {
+    if (CP) main.appendChild(h('section', { class: 't-sample', id: 't-sample', 'aria-labelledby': 't-sample-title' },
+      h('div', { class: 't-sample__words' }, h('h2', { class: 'step-title', id: 't-sample-title' }, 'Plan a week for the whole class'),
+        h('p', { text: 'One skill for the class, three groups inside it, and something ready to print for each day. Try it with 24 made-up students.' })),
+      h('button', { type: 'button', class: 'btn btn--ghost', id: 'btn-sample', onclick: function () { openSample(true); } }, 'See a sample class')));
     var gate = h('section', { class: 't-gate', id: 't-gate', 'aria-label': 'Sign in or make a new class' });
     siPlace(gate);
     var sec = panel('make-title', 'Make a new class');
@@ -1217,6 +1222,29 @@
       h('li', { text: 'The next day, “Last practice day” shows the class’s last day, and “Make a warm-up link” picks fresh problems of the skills that were hardest.' })));
     how.appendChild(h('p', { class: 'field-note', text: 'Share the student link only with your class, keep the teacher key and any private sign-in link to yourself, and delete the class at the end of a unit or year. The privacy review in the project’s docs says what is kept and where.' }));
     more.appendChild(how);
+  }
+
+  // ---------------------------------------------------------------- the class plan (src/teacher-plan.js, step T2)
+  // "See a sample class" (or teacher.html#sample) opens it on the made-up class that build.js put in the page: no sign-in,
+  // no server call, nothing stored. Leaving it, or a class's private link in the address, closes it.
+  var SAMPLE = window.StepCheckSampleClass || null, SAMPLE_HASH = '#sample';
+  var CP = SAMPLE && window.StepCheckTeacherPlan && window.StepCheckTeacherProgress ? window.StepCheckTeacherPlan.create({
+    h: h, clear: clear, panel: panel, focus: focus, announce: announce, render: function () { render(); }, linkUrl: linkUrl, copyBtn: copyBtn, copyOff: copyOff, selectWords: selectWords,
+    mathText: mathText, printSheet: printSheet, printReteach: function (rows) { var sheet = rtSheet(rows); sheet.insertBefore(h('p', { class: 'tp-sheet-note', text: window.StepCheckTeacherPlan.words.SAMPLE }), sheet.children[1]); printSheet(sheet, RT_SHEET); }, reteach: RTD, skillList: skillList, TD: TD, leave: leaveSample
+  }) : null;
+  function openSample(pressed) {
+    gen++;
+    state.view = 'sample'; state.loading = false; state.error = '';
+    CP.open(window.StepCheckTeacherProgress.unpack(SAMPLE.packed), SAMPLE.map, { sample: true, rules: window.StepCheckTeacherRules });
+    if (pressed) rtAddress(String(window.location.href).split('#')[0] + SAMPLE_HASH);
+    render();
+    if (pressed) { window.scrollTo(0, 0); focus('tp-title'); announce('The sample class is open.'); }
+  }
+  function leaveSample() {
+    CP.close();
+    state.view = 'signin';
+    rtAddress(String(window.location.href).split('#')[0]);
+    render(); window.scrollTo(0, 0); focus('btn-sample'); announce('The sample class is closed.');
   }
 
   // ---------------------------------------------------------------- "Sign in to your class"
@@ -1621,8 +1649,8 @@
   // The Teacher app's header: its name, or on a class's dashboard the class ("Class K7M2QX") with Sign out beside the
   // student app's link; the line under the name says where students go (the student page beside this one)
   function heads() {
-    var dash = state.view === 'dashboard';
-    setText($('t-title'), dash ? 'Class ' + state.code : 'Teacher app');
+    var dash = state.view === 'dashboard', plan = state.view === 'sample';
+    setText($('t-title'), dash ? 'Class ' + state.code : plan ? CP.title() : 'Teacher app');
     setText($('t-lede'), dash ? 'Totals for the whole class. No names, accounts or student work.' :
       state.view === 'made' ? 'Your new class is ready. Save its code and key before you leave this screen.' :
         'Sign in to see how your class is doing. No names or student work are collected.');
@@ -1630,7 +1658,7 @@
     // kept), so the class's band is the first thing under the bar; the bar then says "Teacher app" beside the class
     var page = $('t-page'), intro = $('t-intro');
     if (page) page.classList.toggle('is-dash', dash);
-    if (intro && intro.hidden !== dash) intro.hidden = dash;
+    if (intro && intro.hidden !== (dash || plan)) intro.hidden = dash || plan;
     var out = $('t-signout');
     if (out) out.hidden = !dash;
     var base = studentBase(), url = $('t-student-url'), app = $('t-student-app');
@@ -1647,6 +1675,7 @@
   function build(main) {
     warnSeq = 0;
     if (state.view === 'made') renderMade(main);
+    else if (state.view === 'sample') CP.render(main);
     else if (state.view === 'dashboard') renderDashboard(main);
     else if (state.view === 'deleted') renderDeleted(main);
     else renderSignin(main);
@@ -1784,7 +1813,12 @@
         link.set.forEach(function (id) { if (skillOf(id) === sk) state.pick.ticks[id] = true; });
         TD.units.forEach(function (u) { if (u[2].indexOf(sk) >= 0) state.pick.unit = u[0]; });
       }
+      if (CP) CP.close();
       render(); load(false);
+    } else if (CP && window.location.hash === SAMPLE_HASH) {
+      if (state.view !== 'sample') openSample(false);
+    } else if (state.view === 'sample') {   // (Back, or the # part taken out of the address by hand)
+      CP.close(); state.view = 'signin'; render();
     } else if (state.view === 'dashboard' && state.via === 'link') {
       // the private link left the address: back to the sign-in screen, as Sign out does (a typed sign-in has no link to lose)
       gen++;

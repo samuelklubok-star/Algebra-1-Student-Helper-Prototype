@@ -1146,6 +1146,10 @@ carries it, on paper or as a photo.
 | **Another site tricks a teacher into pressing Delete.** | Other sites can't put the Teacher app inside a frame. | – |
 | **A whole school shares one internet address.** | The class message limit (300 per 5 minutes) fits a full class. | The AI coach limit counts each class apart (30 requests per 5 minutes per class at an address, and five times that for the whole address), so one class can't use up another's; it may still be low for a whole class. Raise `COACH_RATE_LIMIT` ([`docs/hosting.md`](../hosting.md)), and set `COACH_TRUST_PROXY=1` behind a proxy you run. |
 
+## The class plan and its sample class (January 2027)
+
+"See a sample class" in the Teacher app shows a week's plan for 24 made-up students. The names and the work are invented by a script (`scripts/sample-class.js`) and are part of the page. Opening it needs no sign-in and asks the server for nothing. The changes a teacher makes stay in that tab's memory and are gone when it closes; nothing is stored or sent. What is printed is the teacher's own paper: the plan names the made-up students, and the sheets for students name no one. No real class can open a plan. That would need a record of each student, which is a separate decision ([`student-progress-decision.md`](student-progress-decision.md)).
+
 ## The laws, in plain words
 
 - **NY Education Law § 2-d and Part 121 of the Commissioner's regulations.** These protect personally identifiable information (PII) from student records. They require a data-privacy agreement with any outside company that receives that information, and breach notices. The dashboard is designed to keep no PII. A district may still treat class data as covered, or require an agreement anyway. A template is in [`data-privacy-agreement-template.md`](data-privacy-agreement-template.md).

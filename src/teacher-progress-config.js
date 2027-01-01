@@ -37,8 +37,9 @@
       { day: 'fri', warm: null, main: 'checkin' }
     ],
     older: { days: 10, share: 0.5 },
-    // the Friday check-in: questions on the week's skill, then on the older skill
-    checkin: { current: 3, older: 2 },
+    // the Friday check-in: questions on the week's skill, then on the older skill; `warm`: the questions of a printed
+    // warm-up on a skill (never the check-in's own; scripts/checkin-data.js)
+    checkin: { current: 3, older: 2, warm: 3 },
     // the links of a group: how many problems, and the level the "Ready for more" group gets (1 easy to 3 harder)
     links: { problems: 5, harder: 3 },
     // One student over time: the check-in line to aim for; how many weeks a trend needs; how many points a week is "going
