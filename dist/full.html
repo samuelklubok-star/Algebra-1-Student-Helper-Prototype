@@ -1350,6 +1350,11 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
   .tree-node--named { box-shadow: none; outline: 2px solid Highlight; outline-offset: -2px; }
   .te-mini__dot.is-named { fill: Highlight; }
 }
+.class-form input.class-num { flex: 0 1 6rem; letter-spacing: normal; }
+.class-bar__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.wk { margin: var(--space-4) 0; }
+.wk[hidden] { display: none; }
+.wk-on #main > :not(#class-bar):not(#checkin), .wk-on #view-tabs, .wk-on .foot { display: none; }
 .rv-slot { margin: var(--space-3) 0; min-width: 0; }
 .rv { border: 1px solid var(--rule); border-top: 4px solid var(--go); border-radius: var(--radius); padding: var(--space-4) var(--space-5) var(--space-5); display: flex; flex-direction: column; gap: var(--space-3); background: var(--sheet); box-shadow: var(--shadow-1); min-width: 0; }
 .rv p, .rv h3, .rv h4 { margin: 0; }
@@ -4280,6 +4285,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
   <main id="main">
   <p class="school-note" id="school-note" data-i18n="school-note" hidden>Your school turned off the AI coach. The checker and the built-in hints still work.</p>
   <div class="class-bar" id="class-bar" aria-live="polite" hidden></div>
+  <section class="rv wk" id="checkin" aria-labelledby="wk-title" hidden></section>
 
   <div class="view" id="view-practice" role="tabpanel" aria-labelledby="view-tab-practice">
 
@@ -18057,6 +18063,15 @@ StepCheckBoot.add("strings.js", (function () {
     'class-form-note': 'Doing this in class? Type your class code, or press Cancel to practice on your own.', 'class-checking': 'Checking the code…',
     'class-in': 'Class {c}.', 'class-note': 'Your teacher sees totals for the whole class, not your name or your work.',
     'class-leave': 'Leave class', 'class-left': 'You left class {c}. Nothing more is counted.',
+    'num-label': 'Your class number (1 to 40)', 'num-use': 'Use this number', 'num-change': 'Change my number',
+    'num-form-note': 'It is on the paper from your teacher. You can practice without it.', 'num-bad': 'Type a number from 1 to 40.',
+    'num-in': 'Class {c}, number {n}.', 'num-note': 'Is this the number on your paper? Your teacher sees which problems number {n} did and where help was needed, never your name or your work.',
+    'wk-title': 'Check-in: {n} questions', 'wk-title-one': 'Check-in: 1 question', 'wk-body': 'Try each one on your own, with no hints. It helps your teacher plan what to teach next.',
+    'wk-start': 'Start', 'wk-later': 'Not now', 'wk-open': 'Open the check-in', 'wk-count': 'Question {n} of {total}', 'wk-how': 'Work on paper if you like. Type your final answer here.',
+    'wk-answer': 'Your answer', 'wk-next': 'Next question', 'wk-finish': 'Finish', 'wk-skip': 'I don’t know this one yet', 'wk-stop': 'Stop here',
+    'wk-empty': 'Type an answer first. You can also press “I don’t know this one yet”.', 'wk-unreadable': 'I can’t read that yet. Check how it is typed.',
+    'wk-done': 'That’s all. Thank you!', 'wk-done-body': 'Your teacher will see which skills need more time. The answers you typed stay here.', 'wk-already': 'Number {n} already did a check-in this week. Nothing was changed.',
+    'wk-not-sent': 'This didn’t reach your teacher yet. Press “Send again”.', 'wk-over': 'Check-ins are over for this class. Nothing was sent.', 'wk-again': 'Send again', 'wk-going': 'Sending…', 'wk-practice': 'Go to practice',
     'class-bad-format': 'A class code has 6 letters and numbers.',
     'class-not-found': 'We can’t find that class code. Check it with your teacher.',
     'class-offline': 'The class server didn’t answer. Try again.',
@@ -19789,6 +19804,15 @@ StepCheckBoot.add("strings.js", (function () {
     'class-form-note': '¿Lo haces en clase? Escribe el código de tu clase, o presiona Cancelar para practicar por tu cuenta.', 'class-checking': 'Revisando el código…',
     'class-in': 'Clase {c}.', 'class-note': 'Tu maestra o maestro ve los totales de toda la clase, no tu nombre ni tu trabajo.',
     'class-leave': 'Salir de la clase', 'class-left': 'Saliste de la clase {c}. Ya no se cuenta nada más.',
+    'num-label': 'Tu número de la clase (1 a 40)', 'num-use': 'Usar este número', 'num-change': 'Cambiar mi número',
+    'num-form-note': 'Está en el papel de tu maestra o maestro. Puedes practicar sin él.', 'num-bad': 'Escribe un número del 1 al 40.',
+    'num-in': 'Clase {c}, número {n}.', 'num-note': '¿Es este el número de tu papel? Tu maestra o maestro ve qué problemas hizo el número {n} y dónde necesitó ayuda, nunca tu nombre ni tu trabajo.',
+    'wk-title': 'Revisión: {n} preguntas', 'wk-title-one': 'Revisión: 1 pregunta', 'wk-body': 'Intenta cada una por tu cuenta, sin pistas. Así tu maestra o maestro decide qué enseñar después.',
+    'wk-start': 'Empezar', 'wk-later': 'Ahora no', 'wk-open': 'Abrir la revisión', 'wk-count': 'Pregunta {n} de {total}', 'wk-how': 'Puedes trabajar en papel. Escribe aquí tu respuesta final.',
+    'wk-answer': 'Tu respuesta', 'wk-next': 'Siguiente pregunta', 'wk-finish': 'Terminar', 'wk-skip': 'Todavía no sé esta', 'wk-stop': 'Parar aquí',
+    'wk-empty': 'Primero escribe una respuesta. También puedes presionar «Todavía no sé esta».', 'wk-unreadable': 'Todavía no puedo leer eso. Revisa cómo está escrito.',
+    'wk-done': 'Eso es todo. ¡Gracias!', 'wk-done-body': 'Tu maestra o maestro verá qué temas necesitan más tiempo. Las respuestas que escribiste se quedan aquí.', 'wk-already': 'El número {n} ya hizo una revisión esta semana. No se cambió nada.',
+    'wk-not-sent': 'Esto todavía no le llegó a tu maestra o maestro. Presiona «Enviar otra vez».', 'wk-over': 'Las revisiones de esta clase ya terminaron. No se envió nada.', 'wk-again': 'Enviar otra vez', 'wk-going': 'Enviando…', 'wk-practice': 'Ir a practicar',
     'class-bad-format': 'Un código de clase tiene 6 letras y números.',
     'class-not-found': 'No encontramos ese código de clase. Revísalo con tu maestra o maestro.',
     'class-offline': 'El servidor de la clase no respondió. Inténtalo otra vez.',
@@ -38785,6 +38809,95 @@ StepCheckBoot.add("review.js", (function () {
 }));
 </script>
 <script>
+StepCheckBoot.add("study.js", (function () {
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.StepCheckStudy = factory();
+}(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+  var MAX_NUM = 40, MAX_ASKS = 10;
+  var SKIP = ['graph', 'graph-choose', 'graph-compare', 'interpret', 'classify', 'data-association'];
+
+  function numberOf(text) {
+    var s = String(text == null ? '' : text).replace(/\s+/g, ''), n = /^\d{1,2}$/.test(s) ? Number(s) : 0;
+    return n >= 1 && n <= MAX_NUM ? n : 0;
+  }
+  function row(seen, c) {
+    var s = seen ? { who: seen.who, n: seen.n, first: seen.first, done: seen.done } : { who: '', n: 0, first: !c.flagged, done: false }, b, who = c.num ? c.code + ' ' + c.num : '';
+    s.n++;
+    if (!c.skill || s.done || !who) return { seen: s, body: null };
+    s.who = s.who || who;
+    if (s.who !== who) return { seen: s, body: null };
+    b = { code: c.code, num: c.num, problem: c.problem, skill: c.skill, firstCheckRight: s.first, attempt: s.n, hintTop: Math.max(0, Math.min(5, c.hintTop || 0)), assisted: !!c.assisted };
+    if (c.flagged && c.mistake) b.mistakes = [c.mistake];
+    if (c.finished) { s.done = true; b.outcome = 'finished'; if (c.path) b.path = c.path; }
+    if (c.answerOnly) b.answerOnly = true;
+    return { seen: s, body: b };
+  }
+
+  function readLink(search, has) {
+    var m = /[?&]checkin=([^&#]*)/.exec(search || ''), out = [], left = MAX_ASKS, v = '';
+    if (!m) return out;
+    try { v = decodeURIComponent(m[1]); } catch (e) { return out; }
+    v.slice(0, 400).split(',').forEach(function (x) {
+      var p = /^([a-z0-9-]+)\.([1-9])$/.exec(x), n = p ? Math.min(Number(p[2]), left) : 0;
+      if (!n || !has(p[1]) || out.some(function (o) { return o.skill === p[1]; })) return;
+      out.push({ skill: p[1], n: n }); left -= n;
+    });
+    return out;
+  }
+  function writeLink(asks) { return 'checkin=' + asks.map(function (a) { return a.skill + '.' + a.n; }).join(','); }
+
+  function questions(asks, items, opts) {
+    var used = opts.used || {}, out = [];
+    asks.forEach(function (a) {
+      var list = [], picked;
+      items.forEach(function (it, i) {
+        var key = 'item:' + it.skill + ':' + i;
+        if (it.skill !== a.skill || SKIP.indexOf(it.kind) >= 0 || /[[\]|{}]/.test(it.story || it.text) || opts.guess(it.text)) return;
+        list.push({ key: key, skill: it.skill, text: it.text, textEs: it.textEs || null, story: it.story || null, storyEs: it.storyEs || null, level: it.level || 1, at: opts.rand() + (used[key] ? 1 : 0) });
+      });
+      picked = list.sort(function (x, y) { return x.at - y.at; }).slice(0, a.n).sort(function (x, y) { return x.level - y.level; });
+      picked.forEach(function (q) { out.push({ key: q.key, skill: q.skill, text: q.text, textEs: q.textEs, story: q.story, storyEs: q.storyEs }); });
+    });
+    return out;
+  }
+
+  function solved(typed) { return /^\s*[a-z]\s*(?:=|[<>≤≥]=?)\s*[^a-z=<>≤≥]+$/i.test(typed); }
+  function init(qs) { return { phase: qs.length ? 'offer' : 'none', qs: qs, at: 0, tries: 0, note: '', results: [], sent: null }; }
+  function step(st, ev) {
+    var s = {}, fx = [], k, q;
+    for (k in st) s[k] = st[k];
+    s.results = st.results.slice();
+    function next(right) {
+      q = s.qs[s.at];
+      s.results.push({ skill: q.skill, right: right });
+      s.at++; s.tries = 0; s.note = '';
+      if (s.at >= s.qs.length) end();
+    }
+    function end() { s.phase = 'done'; s.note = ''; if (s.results.length) { s.sent = 'going'; fx.push({ type: 'send', questions: s.results.slice() }); } }
+    if (ev.type === 'start' && (s.phase === 'offer' || s.phase === 'away')) s.phase = 'question';
+    else if (ev.type === 'later' && s.phase === 'offer') s.phase = 'away';
+    else if (ev.type === 'open' && s.phase === 'away') s.phase = 'offer';
+    else if (ev.type === 'answer' && s.phase === 'question') {
+      if (ev.reason === 'empty') s.note = 'empty';
+      else if (ev.reason === 'unreadable' && !s.tries) { s.tries = 1; s.note = 'unreadable'; }
+      else next(ev.ok === true);
+    } else if (ev.type === 'skip' && s.phase === 'question') next(false);
+    else if (ev.type === 'stop' && s.phase === 'question') end();
+    else if (ev.type === 'sent' && s.phase === 'done') s.sent = ev.ok === true ? 'yes' : ev.ok === 'already' || ev.ok === 'over' ? ev.ok : 'no';
+    else if (ev.type === 'again' && s.phase === 'done' && s.sent === 'no') { s.sent = 'going'; fx.push({ type: 'send', questions: s.results.slice() }); }
+    return { state: s, effects: fx };
+  }
+  function view(s) {
+    return { phase: s.phase, total: s.qs.length, number: s.phase === 'question' ? s.at + 1 : 0, question: s.phase === 'question' ? s.qs[s.at] : null, last: s.at === s.qs.length - 1, note: s.note, sent: s.sent, answered: s.results.length };
+  }
+  return { numberOf: numberOf, row: row, readLink: readLink, writeLink: writeLink, questions: questions, solved: solved, init: init, step: step, view: view, MAX_NUM: MAX_NUM };
+}));
+
+}));
+</script>
+<script>
 StepCheckBoot.add("regents.js", (function () {
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory(require('./tree-config.js'), require('./engine.js'), require('./problems.js'), require('./game.js'));
@@ -40520,7 +40633,8 @@ StepCheckBoot.add("app.js", (function () {
 
   var CLASS_CODE = /^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{6}$/;
   function classCode(s) { return String(s || '').toUpperCase().replace(/[^0-9A-Z]/g, ''); }
-  var Classes = { available: false, code: null, form: false, typed: '', busy: false, error: '', note: '', noteCode: '' };
+  var SDY = window.StepCheckStudy || null;
+  var Classes = { available: false, code: null, form: false, typed: '', busy: false, error: '', note: '', noteCode: '', study: false, num: 0, numTyped: '', numError: false };
 
   var attemptSeq = 0;
   function startAttempt() {
@@ -40551,6 +40665,21 @@ StepCheckBoot.add("app.js", (function () {
     return Object.keys(A.mistakes).length ? 'alone' : 'clean';
   }
   function countCheck(r) {
+    var was = state.attempt && state.attempt.done;
+    countCheckNow(r);
+    if (!was) studyCheck(r);
+  }
+  function studyCheck(r) {
+    var A = state.attempt;
+    if (!SDY || !A || !A.counted || A.key !== problemKey() || !r.ok || r.state === 'unreadable' || r.state === 'empty') return;
+    var p = bankTopic() ? practice(state.problemId) : null, flagged = r.firstWrong >= 0, x;
+    x = SDY.row(A.study, { code: Classes.code, num: Classes.study && Classes.code ? Classes.num : 0, problem: A.problem, skill: p && p.skills ? p.skills[0] : typedSkills()[0], flagged: flagged,
+      mistake: flagged && !A.sample ? (aoGuess(r) ? 'other' : slipId(r)) : null, hintTop: A.hintTop, assisted: !solveHelp(A).clean, finished: r.state === 'complete', path: A.path, answerOnly: aoNow(r) });
+    A.study = x.seen;
+    if (!x.body) return;
+    try { window.fetch('/api/study/event', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(x.body), keepalive: true }).then(null, function () {}); } catch (e) {  }
+  }
+  function countCheckNow(r) {
     var A = state.attempt;
     if (!A || A.key !== problemKey() || !r.ok) return;
     if (!state.sampleShown) A.counted = true;
@@ -40598,10 +40727,12 @@ StepCheckBoot.add("app.js", (function () {
     if (!CLASS_CODE.test(code)) { Classes.form = true; Classes.error = 'class-bad-format'; renderClassBar(); focusClassInput(); return; }
     Classes.busy = true; Classes.error = ''; renderClassBar();
     window.fetch('/api/class/' + code, { headers: { accept: 'application/json' } }).then(function (res) {
+      if (res.ok && SDY) return res.json().then(function (b) { Classes.study = !!(b && b.study === true); return 'ok'; }, function () { return 'ok'; });
       return res.ok ? 'ok' : res.status === 404 ? 'class-not-found' : 'class-offline';
     }, function () { return 'class-offline'; }).then(function (outcome) {
       Classes.busy = false;
       if (outcome === 'ok') {
+        Classes.num = 0; Classes.numTyped = ''; Classes.numError = false;
         Classes.code = code; Classes.form = false; Classes.typed = ''; Classes.error = ''; Classes.note = '';
         setClassInUrl(code);
       } else {
@@ -40616,7 +40747,7 @@ StepCheckBoot.add("app.js", (function () {
   }
   function leaveClass() {
     Classes.note = 'class-left'; Classes.noteCode = Classes.code;
-    Classes.code = null;
+    Classes.code = null; Classes.study = false; Classes.num = 0; WK.st = null; wkRender();
     setClassInUrl(null);
     renderClassBar(); renderTeacher();
     $('class-toggle').focus();
@@ -40630,7 +40761,8 @@ StepCheckBoot.add("app.js", (function () {
     $('class-toggle').hidden = !Classes.available || !!Classes.code || Classes.form;
     bar.hidden = !Classes.available || !(Classes.code || Classes.form || Classes.note);
     if (bar.hidden) { coreBarRender(); return; }
-    if (Classes.code) {
+    if (Classes.code && Classes.study) numBar(bar);
+    else if (Classes.code) {
       bar.appendChild(h('p', { class: 'class-bar__text', id: 'class-text', tabindex: '-1' }, h('strong', { text: t('class-in', { c: Classes.code }) }), ' ' + t('class-note')));
       bar.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', id: 'class-leave', onclick: leaveClass }, t('class-leave')));
     } else if (Classes.form) {
@@ -40657,6 +40789,100 @@ StepCheckBoot.add("app.js", (function () {
       bar.appendChild(h('p', { class: 'class-bar__text', text: t(Classes.note, { c: Classes.noteCode }) }));
     }
     coreBarRender();
+  }
+
+  function numBar(bar) {
+    var n = Classes.num, leave = h('button', { type: 'button', class: 'btn btn--quiet', id: 'class-leave', onclick: leaveClass }, t('class-leave'));
+    bar.appendChild(h('p', { class: 'class-bar__text', id: 'class-text', tabindex: '-1' }, h('strong', { text: n ? t('num-in', { c: Classes.code, n: n }) : t('class-in', { c: Classes.code }) }), ' ' + (n ? t('num-note', { n: n }) : t('class-note'))));
+    if (n && WK.st && (WK.st.phase === 'question' || WK.st.sent === 'going')) return;
+    if (n) {
+      bar.appendChild(h('div', { class: 'class-bar__acts' },
+        WK.st && WK.st.phase === 'away' ? h('button', { type: 'button', class: 'btn btn--ghost', id: 'wk-open', onclick: function () { wkSend({ type: 'open' }, true); } }, t('wk-open')) : null,
+        h('button', { type: 'button', class: 'btn btn--quiet', id: 'num-change', onclick: function () { Classes.num = 0; Classes.numTyped = ''; WK.st = null; wkRender(); renderClassBar(); $('class-num').focus(); } }, t('num-change')), leave));
+      return;
+    }
+    var input = h('input', { type: 'text', inputmode: 'numeric', enterkeyhint: 'go', id: 'class-num', class: 'class-num', autocomplete: 'off', maxlength: '3', 'aria-describedby': 'num-msg', 'aria-invalid': Classes.numError ? 'true' : null });
+    input.value = Classes.numTyped;
+    input.addEventListener('input', function () { Classes.numTyped = input.value; });
+    input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); numUse(); } });
+    bar.appendChild(h('div', { class: 'class-form' }, h('label', { for: 'class-num', text: t('num-label') }),
+      h('div', { class: 'custom-row' }, input, h('button', { type: 'button', class: 'btn btn--ghost', id: 'num-use', onclick: numUse }, t('num-use')), leave),
+      h('p', { id: 'num-msg', class: Classes.numError ? 'field-error' : 'field-note', role: Classes.numError ? 'alert' : null, text: t(Classes.numError ? 'num-bad' : 'num-form-note') })));
+  }
+  function numUse() {
+    var n = SDY.numberOf(Classes.numTyped), bar = $('class-bar');
+    Classes.numError = !n;
+    if (!n) { renderClassBar(); $('class-num').focus(); return; }
+    Classes.num = n; Classes.numTyped = '';
+    bar.setAttribute('aria-live', 'off');
+    wkMake();
+    renderClassBar();
+    setTimeout(function () { bar.setAttribute('aria-live', 'polite'); }, LIVE_QUIET_MS);
+    if (WK.st && WK.st.phase === 'offer') $('wk-title').focus(); else $('class-text').focus();
+  }
+  var WK = { st: null, typed: '', keys: false };
+  function wkMake() {
+    var ids = {}, asks, kinds = DG && window.StepCheckTreeConfig ? window.StepCheckTreeConfig.diagnostic.guessKinds : [];
+    WK.st = null;
+    (window.StepCheckSkillMap || []).forEach(function (s) { ids[s.id] = true; });
+    asks = SDY.readLink(window.location.search, function (id) { return ids[id] === true; });
+    if (!asks.length || !window.StepCheckReview) { wkRender(); return; }
+    WK.st = SDY.init(SDY.questions(asks, diagItems(), { used: tree.diagUsed || {}, rand: Math.random, guess: function (x) { return !!(DG && DG.guessable && DG.guessable(x, kinds)); } }));
+    wkRender();
+  }
+  function wkSend(ev, focus) {
+    if (ev.type === 'start') WK.st.qs.forEach(function (q) { (tree.diagUsed = tree.diagUsed || {})[q.key] = true; });
+    var out = SDY.step(WK.st, ev);
+    if (out.state.at !== WK.st.at || out.state.phase !== WK.st.phase) WK.typed = '';
+    WK.st = out.state;
+    out.effects.forEach(function (x) { wkPost(x.questions); });
+    wkRender(); renderClassBar();
+    if (focus === true) { var el = $(WK.st.phase === 'away' ? 'wk-open' : 'wk-title'); if (el) el.focus(); }
+  }
+  function wkPost(questions) {
+    var run = WK.st, num = Classes.num;
+    function told(ok) { if (WK.st && WK.st.results.length === run.results.length && WK.st.phase === 'done' && Classes.num === num) { WK.st = SDY.step(WK.st, { type: 'sent', ok: ok }).state; wkRender(); renderClassBar(); } }
+    window.fetch('/api/study/checkin', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: Classes.code, num: num, questions: questions }) })
+      .then(function (res) { return res.status === 409 ? res.json().then(function (b) { told(b && b.error === 'over' ? 'over' : 'already'); }) : told(res.ok); }).then(null, function () { told(false); });
+  }
+  function wkCheck() {
+    var j = window.StepCheckReview.judge({ check: WK.st.qs[WK.st.at].text }, WK.typed), at = WK.st.at;
+    wkSend({ type: 'answer', ok: j.reason === 'unfinished' ? SDY.solved(WK.typed) : j.ok, reason: j.reason }, true);
+    if (WK.st.phase === 'question' && WK.st.at === at) $('wk-input').focus();
+  }
+  function wkRender() {
+    var box = $('checkin'), v = WK.st ? SDY.view(WK.st) : null, on = !!v && v.phase !== 'none' && v.phase !== 'away';
+    if (!box) return;
+    clear(box); box.hidden = !on;
+    document.documentElement.classList.toggle('wk-on', on);
+    if (!on) return;
+    var title = function (text) { box.appendChild(h('h2', { class: 'rv-title', id: 'wk-title', tabindex: '-1', text: text })); };
+    var btn = function (id, cls, words, fn) { return h('button', { type: 'button', class: 'btn rv-btn ' + cls, id: id, onclick: fn }, words); };
+    if (v.phase === 'offer') {
+      title(v.total === 1 ? t('wk-title-one') : t('wk-title', { n: v.total }));
+      box.appendChild(h('p', { text: t('wk-body') }));
+      box.appendChild(h('div', { class: 'rv-acts' }, btn('wk-start', 'btn--primary', t('wk-start'), function () { wkSend({ type: 'start' }, true); }), btn('wk-later', 'btn--ghost', t('wk-later'), function () { wkSend({ type: 'later' }, true); })));
+    } else if (v.phase === 'question') {
+      var q = v.question, story = q.story ? (lang === 'es' && q.storyEs) || q.story : '';
+      title(t('wk-count', { n: v.number, total: v.total }));
+      box.appendChild(h('p', { class: 'rv-problem' + (story ? ' story' : ''), id: 'wk-problem' }, story || problemNodes(q.text, q.textEs)));
+      box.appendChild(h('p', { class: 'field-note', id: 'wk-how', text: t('wk-how') }));
+      add(box, raSlot('checkin', 'speak-question'));
+      var input = h('input', { type: 'text', enterkeyhint: 'done', id: 'wk-input', class: 'rv-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': t('wk-answer'), 'aria-describedby': 'wk-problem wk-how' + (v.note ? ' wk-note' : ''), placeholder: answerLike(q.text).ph });
+      input.value = WK.typed;
+      input.addEventListener('input', function () { WK.typed = input.value; });
+      input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); wkCheck(); } });
+      box.appendChild(input);
+      box.appendChild(mathKeys(h('div', { class: 'keys rv-keys', id: 'wk-keys', role: 'group', 'aria-label': t('aria-keys') }), { more: 'wk-keys-more', open: WK.keys,
+        insert: function (text) { writeAtCaret(input, text); WK.typed = input.value; }, toggle: function () { WK.keys = !WK.keys; wkRender(); $('wk-keys-more').focus(); } }));
+      if (v.note) box.appendChild(h('p', { class: 'field-note rv-note', id: 'wk-note', role: 'status', text: t('wk-' + v.note) }));
+      box.appendChild(h('div', { class: 'rv-acts' }, btn('wk-next', 'btn--primary', t(v.last ? 'wk-finish' : 'wk-next'), wkCheck), btn('wk-skip', 'btn--ghost', t('wk-skip'), function () { wkSend({ type: 'skip' }, true); }), btn('wk-stop', 'btn--quiet', t('wk-stop'), function () { wkSend({ type: 'stop' }, true); })));
+    } else {
+      title(t('wk-done'));
+      box.appendChild(h('p', { id: 'wk-said', role: 'status', text: v.sent === 'already' ? t('wk-already', { n: Classes.num }) : v.sent === 'over' ? t('wk-over') : v.sent === 'no' ? t('wk-not-sent') : v.sent === 'going' ? t('wk-going') : v.sent === 'yes' ? t('wk-done-body') : '' }));
+      box.appendChild(h('div', { class: 'rv-acts' }, v.sent === 'no' ? btn('wk-again', 'btn--primary', t('wk-again'), function () { wkSend({ type: 'again' }, true); }) : null,
+        v.sent === 'going' ? null : btn('wk-practice', v.sent === 'no' ? 'btn--ghost' : 'btn--primary', t('wk-practice'), function () { WK.st = null; wkRender(); renderClassBar(); $('class-text').focus(); window.scrollTo(0, 0); })));
+    }
   }
 
   function teacherAppLink() {
@@ -50598,6 +50824,7 @@ StepCheckBoot.add("app.js", (function () {
     return head;
   }
   RA_TEXT.review = function () { var el = $('rv-box'); return el && rvPhase() === 'question' ? raRead([el], '.rv-title, .rv-acts, .keys, .rv-note') : ''; };
+  RA_TEXT.checkin = function () { var el = $('wk-problem'); return el ? raRead([el], '') : ''; };
   function reviewOnCode(sn) {
     if (!reviewReady()) return;
     tree.codeDay = sn && sn.day ? sn.day : tree.codeDay || null;
@@ -53972,6 +54199,7 @@ StepCheckBoot.add("app.js", (function () {
     }
     renderAll();
     renderTree();
+    wkRender();
     reviewRender(false);
     ssRender(true);
     if (NM && NM.active && NM.phase !== 'done') nmTree(false);

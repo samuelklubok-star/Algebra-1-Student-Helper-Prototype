@@ -103,7 +103,7 @@
 
   function create(kit) {
     var h = kit.h, TD = kit.TD, S = { view: 'plan' }, V;
-    function reset() { S = { m: null, sample: false, edits: [], open: null, day: null, pick: false, view: 'plan', num: null, unit: '', sort: '', every: false, cell: null, at: null, left: 0, lessons: [], draft: null, names: false }; V = null; }
+    function reset() { S = { m: null, sample: false, edits: [], open: null, day: null, pick: false, view: 'plan', num: null, unit: '', sort: '', every: false, cell: null, at: null, left: 0, lessons: [], draft: null, names: false, tools: null, fix: null }; V = null; }
     var unitOf = {};
     TD.units.forEach(function (u) { unitOf[u[0]] = u; });
     var N = {
@@ -117,10 +117,14 @@
     function open(record, map, opts) {
       reset();
       S.sample = !!(opts && opts.sample);
+      // a real class (step T5): the class code for its links, and what the page can do with the record (src/teacher.js)
+      S.tools = opts && opts.tools || null;
       S.m = TP.model(record, map, { rules: opts && opts.rules });
       S.lessons = (opts && opts.lessons || []).filter(function (x) { return TP.lessonOk(S.m, x); });
       V = root.StepCheckTeacherViews.create(kit, S, N, go, { GROUP: GROUP, SAMPLE: SAMPLE, say: function (x) { return whyStudent(S.m, x, N); } });
     }
+    // the record again (a student deleted, names added, Refresh): the screen, the plan's changes and the lessons stay
+    function again(record, map, opts) { var o = S; open(record, map, opts); ['edits', 'view', 'num', 'unit', 'sort', 'every', 'lessons', 'names', 'trOpen'].forEach(function (k) { S[k] = o[k]; }); if (o.fix && S.m.students.length) S.fix = { num: S.m.students.some(function (s) { return s.num === o.fix.num; }) ? o.fix.num : S.m.students[0].num, day: '', to: '', sure: false, on: o.fix.on }; if (!S.m.students.some(function (s) { return s.num === S.num; })) { S.num = null; if (S.view === 'student') S.view = 'plan'; } V = root.StepCheckTeacherViews.create(kit, S, N, go, { GROUP: GROUP, SAMPLE: SAMPLE, say: function (x) { return whyStudent(S.m, x, N); } }); }
     function close() { reset(); }
     // the screens, each with an address of its own: '' (the plan), '-skills', '-student-6', '-worked'. show() reads one
     function hash() { return S.view === 'skills' ? '-skills' : S.view === 'worked' ? '-worked' : S.view === 'student' ? '-student-' + S.num : ''; }
@@ -144,9 +148,9 @@
     function linkOf(g, skill) {
       if (g.id === 'more') {
         var hard = kit.skillList(skill).filter(function (id) { return levelOf(id) >= g.level; }).slice(0, CFG.links.problems);
-        if (hard.length >= 3) return kit.linkUrl({ kind: 'set', values: hard });
+        if (hard.length >= 3) return kit.linkUrl({ kind: 'set', values: hard, cls: S.tools && S.tools.code });
       }
-      return kit.linkUrl({ kind: 'skill', values: [skill] });
+      return kit.linkUrl({ kind: 'skill', values: [skill], cls: S.tools && S.tools.code });
     }
     function questions(skill, part, n) {
       var list = CK[skill] || [], at = CFG.checkin.current + CFG.checkin.older;
@@ -201,11 +205,13 @@
 
     // ---- the screen
     function render(main) {
+      if (S.tools && !S.m.students.length) { main.appendChild(classBar()); main.appendChild(h('section', { class: 'panel', 'aria-labelledby': 'tp-title' }, h('h2', { class: 'step-title', id: 'tp-title', tabindex: '-1' }, 'No student has typed a class number yet'), h('p', { text: 'Give each student a number from 1 to 40 on paper. They type it under the class code, each visit. The plan starts with their first check.' }))); main.appendChild(roster()); return; }
       var p = TP.plan(S.m, S.edits);
       if (!S.num) S.num = (p.groups[0].size ? p.groups[0].sets[0].students[0] : S.m.students[0]).num;
       if (S.sample) main.appendChild(h('div', { class: 'tp-sample', id: 'tp-sample' },
         h('p', null, h('strong', { text: SAMPLE + '.' }), ' Ten weeks of invented work, to show what this page does with a class. No real student is in it.'),
         h('button', { type: 'button', class: 'btn btn--quiet', id: 'tp-leave', onclick: kit.leave }, 'Leave the sample')));
+      if (S.tools) main.appendChild(classBar());
       main.appendChild(h('nav', { class: 'tp-tabs', 'aria-label': 'The class' }, [['plan', 'This week'], ['skills', 'Skills'], ['student', 'One student'], ['worked', 'Did it work?']].map(function (t) {
         return h('button', { type: 'button', class: 'tp-tab', id: 'tp-tab-' + t[0], 'aria-current': S.view === t[0] ? 'page' : null, onclick: function () { go(t[0]); } }, t[1]);
       })));
@@ -216,8 +222,41 @@
       main.appendChild(groups(p));
       main.appendChild(week(p));
       main.appendChild(after(p));
+      if (S.tools) { main.appendChild(roster()); main.appendChild(fixing()); }
       main.appendChild(V.keep());
       main.appendChild(how());
+    }
+
+    // ---- a real class (step T5): what it is and how far it goes, the names, and putting a record right
+    function classBar() {
+      return h('div', { class: 'tp-sample', id: 'tp-class' }, h('p', null, h('strong', { text: 'Class ' + S.tools.code + '.' }), ' By class number, ' + (S.tools.keep.until ? 'kept until ' + dateWords(S.tools.keep.until) : 'the last ' + S.tools.keep.days + ' days') + '. Names stay in this tab.'),
+        h('div', { class: 'check-row' }, h('button', { type: 'button', class: 'btn btn--quiet', id: 'tp-again', onclick: function () { S.tools.reload('tp-again', 'The record is up to date.'); } }, 'Refresh'), h('button', { type: 'button', class: 'btn btn--quiet', id: 'tp-totals', onclick: S.tools.back }, 'Back to the class totals')),
+        S.tools.error() ? h('p', { class: 'field-error', id: 'tp-trouble', text: S.tools.error() }) : null);
+    }
+    function roster() {
+      var area = h('textarea', { id: 'tr-list', class: 'tr-list', rows: '6', spellcheck: 'false', autocomplete: 'off', 'aria-describedby': 'tr-note' });
+      area.value = S.tools.rosterText();
+      area.addEventListener('input', function () { S.tools.typed(area.value); });   // (a redraw keeps what was typed)
+      return h('details', { class: 'panel t-fold', id: 'tr', open: !S.m.students.length || S.trOpen || null, ontoggle: function () { var d = document.getElementById('tr'); if (d) S.trOpen = d.open; } }, h('summary', { text: 'Student names' }),
+        h('div', { class: 't-field' }, h('label', { for: 'tr-list', text: 'One student on each line: the number, then the name' }), area,
+          h('p', { class: 'field-note', id: 'tr-note', text: 'For example: 12, Ana. Names are never sent or saved, so paste the list again next time.' })),
+        h('div', { class: 'check-row' }, h('button', { type: 'button', class: 'btn btn--ghost', id: 'tr-use', onclick: function () { S.tools.names(area.value); } }, 'Use these names')), h('p', { class: 'field-note', id: 'tr-said' }));
+    }
+    // one number's rows moved (a slip caught the same day) or deleted; the server does it at once, so a delete asks first
+    function fixing() {
+      var F = S.fix = S.fix || { num: S.m.students[0].num, day: '', to: '', sure: false, on: false }, days = S.tools.days(F.num), list = days.indexOf(F.day) >= 0 ? F.day : '';
+      function pick(id, label, opts, value, set) { var el = h('select', { id: id, class: 't-select', onchange: function () { set(el.value); F.sure = false; F.on = true; kit.render(); kit.focus(id); } }, opts.map(function (o) { return h('option', { value: o[0], selected: String(o[0]) === String(value) }, o[1]); })); return h('div', { class: 't-field ts-pick' }, h('label', { for: id, text: label }), el); }
+      var who = N.who(F.num), what = list ? who + '’s rows of ' + dateWords(list) : 'everything kept for ' + who;
+      var box = h('details', { class: 'panel t-fold', id: 'tf', open: F.on || null, ontoggle: function () { var d = document.getElementById('tf'); if (d && S.fix) S.fix.on = d.open; } }, h('summary', { text: 'Fix or delete a student’s record' }),
+        h('div', { class: 'ts-picks' }, pick('tf-num', 'Student', S.m.students.map(function (s) { return [s.num, s.name ? s.num + ', ' + s.name : 'Student ' + s.num]; }), F.num, function (v) { F.num = Number(v); F.day = ''; }),
+          pick('tf-day', 'Day', [['', 'Every day']].concat(days.map(function (d) { return [d, dateWords(d)]; })), list, function (v) { F.day = v; }),
+          list ? pick('tf-to', 'Move to number', [['', 'Pick a number']].concat(Array.apply(null, Array(40)).map(function (x, i) { return [i + 1, String(i + 1)]; }).filter(function (o) { return o[0] !== F.num; })), F.to, function (v) { F.to = v; }) : null),
+        F.sure ? h('p', { id: 'tf-ask' }, h('strong', { text: 'Delete ' + what + '? ' }), 'This can’t be undone.') : h('p', { class: 'field-note', text: 'Typed the wrong number? Pick the day, then move it. Deleting takes the rows off the server at once.' }),
+        h('div', { class: 'check-row' }, F.sure ? [h('button', { type: 'button', class: 'btn btn--ghost', id: 'tf-yes', onclick: function () { F.sure = false; S.tools.remove(F.num, list); } }, 'Yes, delete'), h('button', { type: 'button', class: 'btn btn--quiet', id: 'tf-no', onclick: function () { F.sure = false; kit.render(); kit.focus('tf-delete'); } }, 'Keep it')] : [
+          list && F.to ? h('button', { type: 'button', class: 'btn btn--ghost', id: 'tf-move', onclick: function () { S.tools.move(list, F.num, Number(F.to)); } }, 'Move to number ' + F.to) : null,
+          h('button', { type: 'button', class: 'btn btn--ghost', id: 'tf-delete', onclick: function () { F.sure = true; F.on = true; kit.render(); kit.focus('tf-no'); kit.announce('Delete ' + what + '? This can’t be undone.'); } }, list ? 'Delete this day' : 'Delete this student'),
+          h('button', { type: 'button', class: 'btn btn--quiet', id: 'tf-save', onclick: function () { var f = 'number-' + F.num + '-record.csv', done = kit.saveFile(f, 'text/csv', root.StepCheckTeacherViews.words.csv(S.tools.rows(F.num))); kit.announce(done ? 'Saved ' + f + '.' : 'Your browser did not save the file.'); } }, 'Save this record (CSV)')]));
+      return box;
     }
 
     function head(p) {
@@ -309,6 +348,9 @@
       });
       sec.appendChild(h('div', { class: 'tp-table-box' }, h('table', { class: 't-table tp-table', role: 'table', 'aria-labelledby': 'tp-week-title' },
         h('thead', { role: 'rowgroup' }, h('tr', { role: 'row' }, cols.map(function (t) { return h('th', { scope: 'col', role: 'columnheader', text: t }); }))), body)));
+      var quiz = S.tools ? p.days.filter(function (d) { return d.main.kind === 'checkin' && d.off.indexOf('main') < 0; })[0] : null;
+      if (quiz) { var url = S.tools.checkinLink(quiz.main.questions.filter(function (q) { return CFG.checkin.paperOnly.indexOf(q.skill) < 0; })); if (url) sec.appendChild(h('div', { class: 'tp-link tp-quiz' }, h('p', null, h('strong', { text: DAYS[quiz.day] + '’s check-in on devices. ' }), 'Each number can do one a week, with no hints.'), h('p', { class: 'tp-url', id: 'tp-quiz-link', text: url }),
+        kit.copyBtn('tp-quiz', 'Copy the check-in link', false, function () { return url; }, function () { kit.selectWords(document.getElementById('tp-quiz-link')); }), kit.copyOff('tp-quiz'))); }
       return sec;
     }
     function cell(label, text, quiet) { return h('td', { role: 'cell', class: (quiet ? 'tp-quiet' : '') + (text ? '' : ' tp-none') }, h('span', { class: 'tp-label', 'aria-hidden': 'true', text: label }), text); }
@@ -348,7 +390,7 @@
     }
 
     reset();
-    return { open: open, close: close, show: show, render: render, isOpen: function () { return !!S.m; }, title: function () { return S.sample ? 'Sample class' : 'Class plan'; }, names: N };
+    return { open: open, again: again, close: close, show: show, render: render, isOpen: function () { return !!S.m; }, title: function () { return S.sample ? 'Sample class' : 'Class plan'; }, names: N };
   }
 
   root.StepCheckTeacherPlan = { create: create, words: { whyClass: whyClass, whyStudent: whyStudent, warmWords: warmWords, mainWords: mainWords, taskWords: taskWords, editWords: editWords, GROUP: GROUP, DAYS: DAYS, SAMPLE: SAMPLE, TASK: TASK } };

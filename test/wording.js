@@ -49,7 +49,7 @@ const BANNED_ES = /\b(prueba|examen|nota|calificación|puntaje)\b/i, BANNED_QC =
 // (short name: the 141 short student names of the skills in both languages, step Q16, below)
 // (lost-: "I get lost here", the panel under a worked example's line, December 21, 2026; its second sentence for each move,
 // data/moves.json plain / plainEs, below)
-const NEW_KEYS = /^(en|es):(?:(?:find|speak|gl|rv|ss|rg|cm|pk|tw|set|hp|mk|ao|cw|link|pr|ask|qc-open|qc-dots|lost)-|how-speak$|save-line$|qc-prompt$|qc-answer-aria$|qc-turn$|own-note-|gd-unwritten|incomplete-next$|glossary |regents |learn |short name )/;
+const NEW_KEYS = /^(en|es):(?:(?:find|speak|gl|rv|ss|rg|cm|pk|tw|set|hp|mk|ao|cw|link|pr|ask|qc-open|qc-dots|lost|num|wk)-|how-speak$|save-line$|qc-prompt$|qc-answer-aria$|qc-turn$|own-note-|gd-unwritten|incomplete-next$|glossary |regents |learn |short name )/;
 let newStrings = 0;
 const CONTENT = /^(story|example .* story|warm-up .* story|check-up .* story|meaning question|problem |example pool .* choice|check-up item .* choice)/;
 // "this line" is fine where the words sit on that line (a picture's note, the line's own hint); pointing at another

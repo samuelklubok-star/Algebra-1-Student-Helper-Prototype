@@ -125,10 +125,11 @@
   function dashboardHash(code, key, set) { return '#c=' + code + '&k=' + encodeURIComponent(key) + (set && set.length ? '&set=' + set.join(',') : ''); }
 
   // (retry: the seconds of a 429's Retry-After, for the sign-in's "Wait a minute" line)
-  function api(method, path, key) {
+  function api(method, path, key, send) {
     var headers = { accept: 'application/json' };
     if (key) headers.authorization = 'Bearer ' + key;
-    return window.fetch(path, { method: method, headers: headers, cache: 'no-store' }).then(function (res) {
+    if (send) headers['content-type'] = 'application/json';
+    return window.fetch(path, { method: method, headers: headers, cache: 'no-store', body: send ? JSON.stringify(send) : undefined }).then(function (res) {
       var retry = Number(res.headers && res.headers.get('retry-after')) || 0;
       return res.json().then(null, function () { return {}; }).then(function (body) { return { status: res.status, body: body || {}, retry: retry }; });
     }, function () { return { status: 0, body: {}, retry: 0 }; });
@@ -1234,8 +1235,8 @@
   var SAMPLE = window.StepCheckSampleClass || null, SAMPLE_HASH = '#sample';
   var CP = SAMPLE && window.StepCheckTeacherPlan && window.StepCheckTeacherProgress ? window.StepCheckTeacherPlan.create({
     h: h, clear: clear, panel: panel, focus: focus, announce: announce, render: function () { render(); }, linkUrl: linkUrl, copyBtn: copyBtn, copyOff: copyOff, selectWords: selectWords,
-    address: function (part) { var to = String(window.location.href).split('#')[0] + SAMPLE_HASH + part; if (String(window.location.href) !== to) { try { window.history.pushState(null, '', to); } catch (e) { /* stays */ } } },
-    saveFile: saveFile, mathText: mathText, printSheet: printSheet, printReteach: function (rows) { var sheet = rtSheet(rows); sheet.insertBefore(h('p', { class: 'tp-sheet-note', text: window.StepCheckTeacherPlan.words.SAMPLE }), sheet.children[1]); printSheet(sheet, RT_SHEET); }, reteach: RTD, skillList: skillList, TD: TD, leave: leaveSample
+    address: function (part) { if (state.view !== 'sample') return; var to = String(window.location.href).split('#')[0] + SAMPLE_HASH + part; if (String(window.location.href) !== to) { try { window.history.pushState(null, '', to); } catch (e) { /* stays */ } } },
+    saveFile: saveFile, mathText: mathText, printSheet: printSheet, printReteach: function (rows) { var sheet = rtSheet(rows); if (state.view === 'sample') sheet.insertBefore(h('p', { class: 'tp-sheet-note', text: window.StepCheckTeacherPlan.words.SAMPLE }), sheet.children[1]); printSheet(sheet, RT_SHEET); }, reteach: RTD, skillList: skillList, TD: TD, leave: leaveSample
   }) : null;
   function openSample(pressed) {
     gen++;
@@ -1252,6 +1253,83 @@
     rtAddress(String(window.location.href).split('#')[0]);
     render(); window.scrollTo(0, 0); focus('btn-sample'); announce('The sample class is closed.');
   }
+
+  // ---------------------------------------------------------------- the class plan of a real class (step T5)
+  // Only when the class's server says its record by class number is on (server/study.js). The rows come with the teacher
+  // key in the header and stay in this tab. Names are typed or pasted here each visit and never leave it. The address never
+  // holds a number or a name.
+  var ST = { rec: null, names: {}, text: '', error: '' };
+  function stClear() { ST.rec = null; ST.names = {}; ST.text = ''; ST.error = ''; }
+  function stPlace(main) {
+    if (!CP || !state.data || state.data.study !== true) return;
+    var sec = panel('st-title', 'Your class plan');
+    sec.id = 'st';
+    sec.appendChild(h('p', { text: 'A plan for the week, three groups, and each student’s progress, by class number.' }));
+    sec.appendChild(h('div', { class: 'check-row' }, h('button', { type: 'button', class: 'btn btn--primary', id: 'btn-plan', onclick: function () { stLoad('tp-title', 'The class plan is open.'); } }, 'Open the class plan')));
+    if (ST.error) sec.appendChild(h('p', { class: 'field-error', role: 'alert', id: 'st-error', text: ST.error }));
+    main.appendChild(sec);
+  }
+  function stRecord() {
+    var r = ST.rec, nums = {};
+    r.students.forEach(function (s) { nums[s.num] = true; });
+    Object.keys(ST.names).forEach(function (n) { nums[n] = true; });
+    return { today: r.today, students: Object.keys(nums).map(Number).sort(function (a, b) { return a - b; }).map(function (n) { return ST.names[n] ? { num: n, name: ST.names[n] } : { num: n }; }), rows: r.rows, checkins: r.checkins };
+  }
+  function stOpts() {
+    return { rules: window.StepCheckTeacherRules, tools: { code: state.code, keep: ST.rec.keep || { days: 30 }, rosterText: function () { return ST.text; }, typed: function (text) { ST.text = text; }, error: function () { return ST.error; }, back: stBack, reload: stLoad,
+      checkinLink: function (asks) { return !asks.length ? '' : studentBase() + '?class=' + state.code + '&checkin=' + asks.map(function (a) { return a.skill + '.' + a.n; }).join(','); },
+      days: function (num) { var d = {}; ST.rec.rows.concat(ST.rec.checkins).forEach(function (r) { if (r.num === num) d[r.day] = true; }); return Object.keys(d).sort().reverse(); },
+      // everything kept for one number, for a parent who asks: the decision paper's "one student's rows on request"
+      rows: function (num) {
+        function mine(r) { return r.num === num; }
+        return [['Day', 'Number', 'Kind', 'Problem', 'Skill', 'First check right', 'Check', 'Deepest hint', 'Help used', 'Mistakes', 'Finished', 'Right']].concat(ST.rec.rows.filter(mine).map(function (r) {
+          return [r.day, num, 'practice', r.problem, r.skill, r.firstCheckRight ? 'yes' : 'no', r.attempt, r.hintTop, r.assisted ? 'yes' : 'no', (r.mistakes || []).join(' '), r.outcome ? r.path || 'yes' : 'no', ''];
+        }), ST.rec.checkins.filter(mine).map(function (c) { return [c.day, num, 'check-in', '', c.skill, '', '', '', '', '', '', c.right ? 'yes' : 'no']; }));
+      },
+      names: stNames,
+      remove: function (num, day) { stDo('DELETE', '/' + num + (day ? '/' + day : ''), undefined, 'Deleted.'); },
+      move: function (day, from, to) { stDo('POST', '/move', { day: day, from: from, to: to }, 'Moved to number ' + to + '.'); } } };
+  }
+  function stNames(text) {
+    var out = {}, bad = 0, n = 0;
+    String(text).split(/\r?\n/).forEach(function (line) {
+      if (!line.trim()) return;
+      var m = /^\s*"?(\d{1,2})"?\s*[,;\t .]\s*"?([^"]+?)"?\s*$/.exec(line), k = m ? Number(m[1]) : 0;
+      if (!(k >= 1 && k <= 40) || out[k]) { bad++; return; }
+      out[k] = m[2].trim().slice(0, 40); n++;
+    });
+    ST.names = out; ST.text = String(text);
+    CP.again(stRecord(), SAMPLE.map, stOpts());
+    render();
+    if ($('tr')) $('tr').open = true;
+    var said = plural(n, 'name is', 'names are') + ' in use.' + (bad ? ' ' + plural(bad, 'line', 'lines') + ' did not start with a new number from 1 to 40, so ' + (bad === 1 ? 'it was' : 'they were') + ' left out.' : '');
+    setText($('tr-said'), said); focus('tr-use'); announce(said);
+  }
+  function stLoad(focusId, words) {
+    var g = gen;
+    ST.error = '';
+    api('GET', '/api/study/' + state.code, state.key).then(function (r) {
+      if (g !== gen) return;
+      var ok = r.status === 200 && window.StepCheckTeacherProgress.check({ today: r.body.today, students: r.body.students, rows: r.body.rows, checkins: r.body.checkins }, SAMPLE.map) === '';
+      if (!ok) { stTrouble(r.status === 429 ? 'Too many requests. Wait a minute, then try again.' : 'The record didn’t load. Try again in a moment.'); return; }
+      ST.rec = r.body;
+      if (state.view === 'plan') CP.again(stRecord(), SAMPLE.map, stOpts());
+      else { state.view = 'plan'; CP.open(stRecord(), SAMPLE.map, stOpts()); window.scrollTo(0, 0); }
+      render(); focus($(focusId) ? focusId : 'tp-title'); announce(words);
+    });
+  }
+  function stTrouble(words) {
+    ST.error = words; render(); focus(state.view === 'plan' ? 'tp-again' : 'btn-plan'); announce(words);
+  }
+  function stDo(method, path, body, words) {
+    var g = gen;
+    api(method, '/api/study/' + state.code + path, state.key, body).then(function (r) {
+      if (g !== gen) return;
+      if (r.status === 200) stLoad('tf-num', words); else stTrouble('The server didn’t say that this was done. Press Refresh to see the record as it is now.');
+    });
+  }
+  function stBack() { gen++; ST.error = ''; CP.close();   // (an answer still on its way does not open the plan again)
+    state.view = 'dashboard'; render(); window.scrollTo(0, 0); focus('btn-plan'); load(false); }
 
   // ---------------------------------------------------------------- "Sign in to your class"
   // One panel, built once and moved into place on every render (render() clears #t-main), so what the teacher typed and
@@ -1352,7 +1430,7 @@
   // the dashboard of a class whose key the page holds in memory (a typed sign-in, "Open my dashboard"): the address is
   // left as it is, so the key is never in it; with the totals the sign-in already has, no second request
   function openClass(code, key, via, data) {
-    gen++;
+    gen++; stClear();
     state.view = 'dashboard'; state.via = via; state.code = code; state.key = key; state.set = []; state.opts = {};
     state.made = null; state.error = ''; state.confirm = false; state.deleteError = ''; state.answersOpen = false; state.warm = null;
     state.period = 'today'; state.paused = false; state.fails = 0; state.timedError = false; state.loading = false; state.timed = false;
@@ -1363,7 +1441,7 @@
   // Sign out: the code, the key, the totals and the class's set leave the page's memory, the # part (the private link's
   // code and key) leaves the address without a new history entry, and the sign-in screen comes back
   function signOut() {
-    gen++;
+    gen++; stClear(); if (CP) CP.close();
     state.view = 'signin'; state.via = ''; state.code = ''; state.key = ''; state.set = []; state.opts = {}; state.made = null;
     state.data = null; state.error = ''; state.confirm = false; state.deleteError = ''; state.keyOk = false; state.answersOpen = false;
     state.warm = null; state.period = 'today'; state.paused = false; state.fails = 0; state.updated = null; state.timedError = false;
@@ -1580,6 +1658,7 @@
     if (state.error && !state.timedError) main.appendChild(h('p', { class: 'field-error', role: 'alert', text: state.error === 'busy' ? 'Too many requests. Wait a minute and refresh.' : 'The server didn’t answer, so these totals may be old. Try Refresh.' }));
     if (!state.data) { main.appendChild(h('p', { class: 't-empty', text: 'Loading the totals…' })); ccPlace(main); lkPlace(main); main.appendChild(boardNote()); return; }
 
+    stPlace(main);
     var body = h('div', { class: 't-body' + (state.loading && !state.timed ? ' is-loading' : ''), id: 't-body' });
     body.appendChild(h('div', { class: 't-tiles', id: 't-tiles', role: 'group', 'aria-label': 'Totals, ' + periodName(state.period) },
       tile('Problems finished', done),
@@ -1655,7 +1734,7 @@
   // The Teacher app's header: its name, or on a class's dashboard the class ("Class K7M2QX") with Sign out beside the
   // student app's link; the line under the name says where students go (the student page beside this one)
   function heads() {
-    var dash = state.view === 'dashboard', plan = state.view === 'sample';
+    var dash = state.view === 'dashboard', plan = state.view === 'sample' || state.view === 'plan';
     setText($('t-title'), dash ? 'Class ' + state.code : plan ? CP.title() : 'Teacher app');
     setText($('t-lede'), dash ? 'Totals for the whole class. No names, accounts or student work.' :
       state.view === 'made' ? 'Your new class is ready. Save its code and key before you leave this screen.' :
@@ -1666,7 +1745,7 @@
     if (page) page.classList.toggle('is-dash', dash);
     if (intro && intro.hidden !== (dash || plan)) intro.hidden = dash || plan;
     var out = $('t-signout');
-    if (out) out.hidden = !dash;
+    if (out) out.hidden = !dash && state.view !== 'plan';
     var base = studentBase(), url = $('t-student-url'), app = $('t-student-app');
     if (url && url.getAttribute('href') !== base) { url.setAttribute('href', base); url.textContent = base; }
     if (app && app.getAttribute('href') !== base) app.setAttribute('href', base);
@@ -1681,7 +1760,7 @@
   function build(main) {
     warnSeq = 0;
     if (state.view === 'made') renderMade(main);
-    else if (state.view === 'sample') CP.render(main);
+    else if (state.view === 'sample' || state.view === 'plan') CP.render(main);
     else if (state.view === 'dashboard') renderDashboard(main);
     else if (state.view === 'deleted') renderDeleted(main);
     else renderSignin(main);
@@ -1794,7 +1873,7 @@
     api('DELETE', '/api/class/' + state.code, state.key).then(function (r) {
       if (g !== gen) return;
       if ((r.status === 200 && r.body.deleted) || r.status === 404) {
-        gen++;
+        gen++; stClear();
         state.deleted = state.code;
         state.view = 'deleted'; state.via = ''; state.data = null; state.key = ''; state.code = ''; state.confirm = false; state.keyOk = false;
         if (String(window.location.href).indexOf('#') >= 0) rtAddress(String(window.location.href).split('#')[0]);   // the old link no longer works anyway
@@ -1810,7 +1889,7 @@
     var link = readLink();
     if (link) {
       if (state.view === 'dashboard' && state.code === link.code && state.key === link.key && state.set.join() === link.set.join()) return;   // the same dashboard
-      gen++; state.loading = false; state.timed = false;   // an answer still on its way for another class is dropped
+      gen++; stClear(); state.loading = false; state.timed = false;   // an answer still on its way for another class is dropped
       state.view = 'dashboard'; state.via = 'link'; state.code = link.code; state.key = link.key; state.set = link.set; state.opts = link.opts;
       state.data = null; state.error = ''; state.confirm = false; state.deleteError = ''; state.keyOk = false; state.answersOpen = false; state.warm = null;
       if (link.set.length) {   // the maker starts on the set's skill, ticked
@@ -1825,9 +1904,9 @@
       if (state.view !== 'sample') openSample(false); else { CP.show(window.location.hash.slice(SAMPLE_HASH.length)); render(); }
     } else if (state.view === 'sample') {   // (Back, or the # part taken out of the address by hand)
       CP.close(); state.view = 'signin'; render();
-    } else if (state.view === 'dashboard' && state.via === 'link') {
+    } else if ((state.view === 'dashboard' || state.view === 'plan') && state.via === 'link') {
       // the private link left the address: back to the sign-in screen, as Sign out does (a typed sign-in has no link to lose)
-      gen++;
+      gen++; stClear(); if (CP) CP.close();
       state.view = 'signin'; state.via = ''; state.code = ''; state.key = ''; state.data = null; state.keyOk = false; state.loading = false;
       render();
     } else render();

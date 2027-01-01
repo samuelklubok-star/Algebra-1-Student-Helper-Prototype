@@ -669,7 +669,10 @@
   // apart. The code lives only in the address bar and this page, never in browser storage.
   var CLASS_CODE = /^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{6}$/;
   function classCode(s) { return String(s || '').toUpperCase().replace(/[^0-9A-Z]/g, ''); }
-  var Classes = { available: false, code: null, form: false, typed: '', busy: false, error: '', note: '', noteCode: '' };
+  var SDY = window.StepCheckStudy || null;
+  // study, num, numTyped, numError (step T5): the record by class number, only when the class's server says it is on;
+  // the number is typed again each visit and kept in this page's memory alone
+  var Classes = { available: false, code: null, form: false, typed: '', busy: false, error: '', note: '', noteCode: '', study: false, num: 0, numTyped: '', numError: false };
 
   // One attempt is one problem, from picking it until the next problem or leaving the page. It counts once the
   // student checks work that isn't the untouched sample. Mistake types count only in work the student wrote.
@@ -710,6 +713,23 @@
     return Object.keys(A.mistakes).length ? 'alone' : 'clean';
   }
   function countCheck(r) {
+    var was = state.attempt && state.attempt.done;
+    countCheckNow(r);
+    if (!was) studyCheck(r);
+  }
+  // Step T5: one message per press of Check by a student who typed a class number, in a class whose record is on:
+  // src/study.js row() makes it (ids, counts, yes / no). Best effort: nothing on the page waits for it.
+  function studyCheck(r) {
+    var A = state.attempt;
+    if (!SDY || !A || !A.counted || A.key !== problemKey() || !r.ok || r.state === 'unreadable' || r.state === 'empty') return;
+    var p = bankTopic() ? practice(state.problemId) : null, flagged = r.firstWrong >= 0, x;
+    x = SDY.row(A.study, { code: Classes.code, num: Classes.study && Classes.code ? Classes.num : 0, problem: A.problem, skill: p && p.skills ? p.skills[0] : typedSkills()[0], flagged: flagged,
+      mistake: flagged && !A.sample ? (aoGuess(r) ? 'other' : slipId(r)) : null, hintTop: A.hintTop, assisted: !solveHelp(A).clean, finished: r.state === 'complete', path: A.path, answerOnly: aoNow(r) });
+    A.study = x.seen;
+    if (!x.body) return;
+    try { window.fetch('/api/study/event', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(x.body), keepalive: true }).then(null, function () {}); } catch (e) { /* best effort */ }
+  }
+  function countCheckNow(r) {
     var A = state.attempt;
     if (!A || A.key !== problemKey() || !r.ok) return;
     if (!state.sampleShown) A.counted = true;
@@ -767,10 +787,12 @@
     if (!CLASS_CODE.test(code)) { Classes.form = true; Classes.error = 'class-bad-format'; renderClassBar(); focusClassInput(); return; }
     Classes.busy = true; Classes.error = ''; renderClassBar();
     window.fetch('/api/class/' + code, { headers: { accept: 'application/json' } }).then(function (res) {
+      if (res.ok && SDY) return res.json().then(function (b) { Classes.study = !!(b && b.study === true); return 'ok'; }, function () { return 'ok'; });
       return res.ok ? 'ok' : res.status === 404 ? 'class-not-found' : 'class-offline';
     }, function () { return 'class-offline'; }).then(function (outcome) {
       Classes.busy = false;
       if (outcome === 'ok') {
+        Classes.num = 0; Classes.numTyped = ''; Classes.numError = false;
         Classes.code = code; Classes.form = false; Classes.typed = ''; Classes.error = ''; Classes.note = '';
         setClassInUrl(code);
       } else {
@@ -787,7 +809,7 @@
   }
   function leaveClass() {
     Classes.note = 'class-left'; Classes.noteCode = Classes.code;
-    Classes.code = null;
+    Classes.code = null; Classes.study = false; Classes.num = 0; WK.st = null; wkRender();
     setClassInUrl(null);
     renderClassBar(); renderTeacher();
     $('class-toggle').focus();
@@ -801,7 +823,8 @@
     $('class-toggle').hidden = !Classes.available || !!Classes.code || Classes.form;
     bar.hidden = !Classes.available || !(Classes.code || Classes.form || Classes.note);
     if (bar.hidden) { coreBarRender(); return; }
-    if (Classes.code) {
+    if (Classes.code && Classes.study) numBar(bar);
+    else if (Classes.code) {
       bar.appendChild(h('p', { class: 'class-bar__text', id: 'class-text', tabindex: '-1' }, h('strong', { text: t('class-in', { c: Classes.code }) }), ' ' + t('class-note')));
       bar.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', id: 'class-leave', onclick: leaveClass }, t('class-leave')));
     } else if (Classes.form) {
@@ -828,6 +851,103 @@
       bar.appendChild(h('p', { class: 'class-bar__text', text: t(Classes.note, { c: Classes.noteCode }) }));
     }
     coreBarRender();   // K19 x K25: the class line takes the lede's place once it is filled (the class check is asynchronous)
+  }
+
+  // ---- the class number (step T5), in the class bar: asked each visit, never in the address or the browser's storage
+  function numBar(bar) {
+    var n = Classes.num, leave = h('button', { type: 'button', class: 'btn btn--quiet', id: 'class-leave', onclick: leaveClass }, t('class-leave'));
+    bar.appendChild(h('p', { class: 'class-bar__text', id: 'class-text', tabindex: '-1' }, h('strong', { text: n ? t('num-in', { c: Classes.code, n: n }) : t('class-in', { c: Classes.code }) }), ' ' + (n ? t('num-note', { n: n }) : t('class-note'))));
+    if (n && WK.st && (WK.st.phase === 'question' || WK.st.sent === 'going')) return;   // in a check-in: "Stop here" is the way out, so nothing is lost by a press here
+    if (n) {
+      bar.appendChild(h('div', { class: 'class-bar__acts' },
+        WK.st && WK.st.phase === 'away' ? h('button', { type: 'button', class: 'btn btn--ghost', id: 'wk-open', onclick: function () { wkSend({ type: 'open' }, true); } }, t('wk-open')) : null,
+        h('button', { type: 'button', class: 'btn btn--quiet', id: 'num-change', onclick: function () { Classes.num = 0; Classes.numTyped = ''; WK.st = null; wkRender(); renderClassBar(); $('class-num').focus(); } }, t('num-change')), leave));
+      return;
+    }
+    var input = h('input', { type: 'text', inputmode: 'numeric', enterkeyhint: 'go', id: 'class-num', class: 'class-num', autocomplete: 'off', maxlength: '3', 'aria-describedby': 'num-msg', 'aria-invalid': Classes.numError ? 'true' : null });
+    input.value = Classes.numTyped;
+    input.addEventListener('input', function () { Classes.numTyped = input.value; });
+    input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); numUse(); } });
+    bar.appendChild(h('div', { class: 'class-form' }, h('label', { for: 'class-num', text: t('num-label') }),
+      h('div', { class: 'custom-row' }, input, h('button', { type: 'button', class: 'btn btn--ghost', id: 'num-use', onclick: numUse }, t('num-use')), leave),
+      h('p', { id: 'num-msg', class: Classes.numError ? 'field-error' : 'field-note', role: Classes.numError ? 'alert' : null, text: t(Classes.numError ? 'num-bad' : 'num-form-note') })));
+  }
+  function numUse() {
+    var n = SDY.numberOf(Classes.numTyped), bar = $('class-bar');
+    Classes.numError = !n;
+    if (!n) { renderClassBar(); $('class-num').focus(); return; }
+    Classes.num = n; Classes.numTyped = '';
+    bar.setAttribute('aria-live', 'off');
+    wkMake();
+    renderClassBar();
+    setTimeout(function () { bar.setAttribute('aria-live', 'polite'); }, LIVE_QUIET_MS);
+    if (WK.st && WK.st.phase === 'offer') $('wk-title').focus(); else $('class-text').focus();
+  }
+  // ---- the weekly check-in (step T5), from a teacher's link (?checkin=…): held-out questions, no help of any kind. While
+  // it is open nothing else is on the page. It never says which answers were right: the teacher's page shows the skills.
+  var WK = { st: null, typed: '', keys: false };
+  function wkMake() {
+    var ids = {}, asks, kinds = DG && window.StepCheckTreeConfig ? window.StepCheckTreeConfig.diagnostic.guessKinds : [];
+    WK.st = null;
+    (window.StepCheckSkillMap || []).forEach(function (s) { ids[s.id] = true; });
+    asks = SDY.readLink(window.location.search, function (id) { return ids[id] === true; });
+    if (!asks.length || !window.StepCheckReview) { wkRender(); return; }
+    WK.st = SDY.init(SDY.questions(asks, diagItems(), { used: tree.diagUsed || {}, rand: Math.random, guess: function (x) { return !!(DG && DG.guessable && DG.guessable(x, kinds)); } }));
+    wkRender();
+  }
+  function wkSend(ev, focus) {
+    if (ev.type === 'start') WK.st.qs.forEach(function (q) { (tree.diagUsed = tree.diagUsed || {})[q.key] = true; });
+    var out = SDY.step(WK.st, ev);
+    if (out.state.at !== WK.st.at || out.state.phase !== WK.st.phase) WK.typed = '';
+    WK.st = out.state;
+    out.effects.forEach(function (x) { wkPost(x.questions); });
+    wkRender(); renderClassBar();
+    if (focus === true) { var el = $(WK.st.phase === 'away' ? 'wk-open' : 'wk-title'); if (el) el.focus(); }
+  }
+  function wkPost(questions) {
+    var run = WK.st, num = Classes.num;
+    function told(ok) { if (WK.st && WK.st.results.length === run.results.length && WK.st.phase === 'done' && Classes.num === num) { WK.st = SDY.step(WK.st, { type: 'sent', ok: ok }).state; wkRender(); renderClassBar(); } }
+    window.fetch('/api/study/checkin', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: Classes.code, num: num, questions: questions }) })
+      .then(function (res) { return res.status === 409 ? res.json().then(function (b) { told(b && b.error === 'over' ? 'over' : 'already'); }) : told(res.ok); }).then(null, function () { told(false); });
+  }
+  function wkCheck() {
+    var j = window.StepCheckReview.judge({ check: WK.st.qs[WK.st.at].text }, WK.typed), at = WK.st.at;
+    wkSend({ type: 'answer', ok: j.reason === 'unfinished' ? SDY.solved(WK.typed) : j.ok, reason: j.reason }, true);
+    if (WK.st.phase === 'question' && WK.st.at === at) $('wk-input').focus();
+  }
+  function wkRender() {
+    var box = $('checkin'), v = WK.st ? SDY.view(WK.st) : null, on = !!v && v.phase !== 'none' && v.phase !== 'away';
+    if (!box) return;
+    clear(box); box.hidden = !on;
+    document.documentElement.classList.toggle('wk-on', on);
+    if (!on) return;
+    var title = function (text) { box.appendChild(h('h2', { class: 'rv-title', id: 'wk-title', tabindex: '-1', text: text })); };
+    var btn = function (id, cls, words, fn) { return h('button', { type: 'button', class: 'btn rv-btn ' + cls, id: id, onclick: fn }, words); };
+    if (v.phase === 'offer') {
+      title(v.total === 1 ? t('wk-title-one') : t('wk-title', { n: v.total }));
+      box.appendChild(h('p', { text: t('wk-body') }));
+      box.appendChild(h('div', { class: 'rv-acts' }, btn('wk-start', 'btn--primary', t('wk-start'), function () { wkSend({ type: 'start' }, true); }), btn('wk-later', 'btn--ghost', t('wk-later'), function () { wkSend({ type: 'later' }, true); })));
+    } else if (v.phase === 'question') {
+      var q = v.question, story = q.story ? (lang === 'es' && q.storyEs) || q.story : '';
+      title(t('wk-count', { n: v.number, total: v.total }));
+      box.appendChild(h('p', { class: 'rv-problem' + (story ? ' story' : ''), id: 'wk-problem' }, story || problemNodes(q.text, q.textEs)));
+      box.appendChild(h('p', { class: 'field-note', id: 'wk-how', text: t('wk-how') }));
+      add(box, raSlot('checkin', 'speak-question'));
+      var input = h('input', { type: 'text', enterkeyhint: 'done', id: 'wk-input', class: 'rv-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': t('wk-answer'), 'aria-describedby': 'wk-problem wk-how' + (v.note ? ' wk-note' : ''), placeholder: answerLike(q.text).ph });
+      input.value = WK.typed;
+      input.addEventListener('input', function () { WK.typed = input.value; });
+      input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); wkCheck(); } });
+      box.appendChild(input);
+      box.appendChild(mathKeys(h('div', { class: 'keys rv-keys', id: 'wk-keys', role: 'group', 'aria-label': t('aria-keys') }), { more: 'wk-keys-more', open: WK.keys,
+        insert: function (text) { writeAtCaret(input, text); WK.typed = input.value; }, toggle: function () { WK.keys = !WK.keys; wkRender(); $('wk-keys-more').focus(); } }));
+      if (v.note) box.appendChild(h('p', { class: 'field-note rv-note', id: 'wk-note', role: 'status', text: t('wk-' + v.note) }));
+      box.appendChild(h('div', { class: 'rv-acts' }, btn('wk-next', 'btn--primary', t(v.last ? 'wk-finish' : 'wk-next'), wkCheck), btn('wk-skip', 'btn--ghost', t('wk-skip'), function () { wkSend({ type: 'skip' }, true); }), btn('wk-stop', 'btn--quiet', t('wk-stop'), function () { wkSend({ type: 'stop' }, true); })));
+    } else {
+      title(t('wk-done'));
+      box.appendChild(h('p', { id: 'wk-said', role: 'status', text: v.sent === 'already' ? t('wk-already', { n: Classes.num }) : v.sent === 'over' ? t('wk-over') : v.sent === 'no' ? t('wk-not-sent') : v.sent === 'going' ? t('wk-going') : v.sent === 'yes' ? t('wk-done-body') : '' }));
+      box.appendChild(h('div', { class: 'rv-acts' }, v.sent === 'no' ? btn('wk-again', 'btn--primary', t('wk-again'), function () { wkSend({ type: 'again' }, true); }) : null,
+        v.sent === 'going' ? null : btn('wk-practice', v.sent === 'no' ? 'btn--ghost' : 'btn--primary', t('wk-practice'), function () { WK.st = null; wkRender(); renderClassBar(); $('class-text').focus(); window.scrollTo(0, 0); })));
+    }
   }
 
   // The Teacher app (December 20, 2026, the owner's decision): one quiet link to it, at the end of the closed "For
@@ -13136,6 +13256,7 @@
   }
   // "Read the question aloud": the question as the card shows it (not the count, the answer box, the keys or the buttons)
   RA_TEXT.review = function () { var el = $('rv-box'); return el && rvPhase() === 'question' ? raRead([el], '.rv-title, .rv-acts, .keys, .rv-note') : ''; };
+  RA_TEXT.checkin = function () { var el = $('wk-problem'); return el ? raRead([el], '') : ''; };
   // ---- when the card comes
   // a save code was just loaded (loadCode): when it has done skills old enough, the card shows beside it on the tree tab
   function reviewOnCode(sn) {
@@ -17262,6 +17383,7 @@
     }
     renderAll();
     renderTree();
+    wkRender();
     reviewRender(false);   // the "Quick review" card in the new language (Part 2, item 4)
     ssRender(true);        // "Today's session": its step in the new language (Part 2, item 5)
     if (NM && NM.active && NM.phase !== 'done') nmTree(false);   // the picker's "Used again" in the new language (Part B)

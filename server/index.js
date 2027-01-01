@@ -12,6 +12,14 @@
  *   POST /api/coach           { task: "hint" | "example" | "transcribe" | "explain", prompt, image? }
  *                             -> { result: <the JSON object the prompt asked for> } or { error: code }
  *
+ * The record by class number for the class plan (server/study.js): OFF unless CLASS_STUDY=on, and only after the school's
+ * written yes (docs/privacy/student-progress-decision.md). Off: every address below answers 404, as an unknown one does.
+ *   POST   /api/study/event              one press of Check: a class number, ids, counts, yes / no
+ *   POST   /api/study/checkin            one weekly check-in: { code, num, questions: [{ skill, right }] }
+ *   GET    /api/study/:code              the class's rows (header Authorization: Bearer <key>)
+ *   DELETE /api/study/:code/:num(/:day)  one student's rows, or one day of them (same header)
+ *   POST   /api/study/:code/move         { day, from, to }: a day's rows go to the right number (same header)
+ * CLASS_STUDY_KEEP: 30 (days, the default) or an end date (2027-06-20), at most 180 days ahead.
  * Class totals for the teacher dashboard (server/classes.js; turn off with CLASSES=off):
  *   GET    /teacher                  the Teacher app (dist/teacher.html): sign in with a class code and its teacher key, or
  *                                    make a class; see the totals. /teacher/ and /teachers answer 302 to /teacher.
@@ -40,7 +48,8 @@ const path = require('path');
 const zlib = require('zlib');
 const Anthropic = require('@anthropic-ai/sdk');
 const dotenv = require('dotenv');
-const { createClassStore, validateEvent, RETENTION_DAYS } = require('./classes.js');
+const { createClassStore, validateEvent, RETENTION_DAYS, dayIn } = require('./classes.js');
+const STUDY = require('./study.js');
 
 const PAGE = path.join(__dirname, '..', 'dist', 'standalone.html');
 const TEACHER_PAGE = path.join(__dirname, '..', 'dist', 'teacher.html');
@@ -89,6 +98,8 @@ function settingsFromEnv(env) {
     // own budget per address and code (its refresh never uses up the students'); tz is the school's day for Today and
     // Yesterday; slips (CLASS_SLIPS=off turns it off) keeps each problem's slip counts and slipMin hides a problem's top
     // slip under that many tries in a period.
+    // rows by class number left from a time the record was on are deleted on time even when class totals are off
+    oldStudy: { dir: env.CLASS_STUDY_DIR || path.dirname(env.CLASS_DATA_FILE || CLASS_FILE), keep: env.CLASS_STUDY_KEEP || '' },
     classes: env.CLASSES === 'off' ? false : {
       file: env.CLASS_DATA_FILE || CLASS_FILE,
       max: num(env.CLASS_MAX, 500),
@@ -98,7 +109,13 @@ function settingsFromEnv(env) {
       dashLimit: { max: num(env.CLASS_DASH_LIMIT, 120), windowMs: 5 * 60 * 1000 },
       tz: env.CLASS_TZ !== undefined ? env.CLASS_TZ : 'America/New_York',
       slips: env.CLASS_SLIPS !== 'off',
-      slipMin: num(env.CLASS_SLIP_MIN, 3)
+      slipMin: num(env.CLASS_SLIP_MIN, 3),
+      // step T5: the record by class number. Off by default; "on" is the only word that turns it on, and never in school mode
+      studyDir: env.CLASS_STUDY_DIR || path.dirname(env.CLASS_DATA_FILE || CLASS_FILE), studyKeep: env.CLASS_STUDY_KEEP || '',
+      study: env.CLASS_STUDY === 'on' && !/^(on|1|true)$/i.test(String(env.SCHOOL_MODE || '').trim()) ? {
+        dir: env.CLASS_STUDY_DIR || path.dirname(env.CLASS_DATA_FILE || CLASS_FILE), keep: env.CLASS_STUDY_KEEP || '',
+        limit: { max: num(env.CLASS_STUDY_LIMIT, 3000), windowMs: 5 * 60 * 1000 }
+      } : false
     }
   };
 }
@@ -215,7 +232,24 @@ function createServer(options) {
   const allowAddress = makeRateLimiter(o.rateLimit.addressMax || 5 * o.rateLimit.max, o.rateLimit.windowMs, now);
   const page = o.page || PAGE;
   const teacherPage = o.teacherPage || TEACHER_PAGE;
-  const classes = o.classes ? createClassStore({ file: o.classes.file, now, log, max: o.classes.max, tz: o.classes.tz, slips: o.classes.slips, slipMin: o.classes.slipMin }) : null;
+  // (a class is never deleted for having no totals while its record by class number still has rows: step T5)
+  const studyDir = o.classes ? (o.classes.study && o.classes.study.dir) || o.classes.studyDir || path.dirname(o.classes.file) : o.oldStudy ? o.oldStudy.dir : '';
+  const classes = o.classes ? createClassStore({ file: o.classes.file, holds: (code) => STUDY.hasFile(studyDir, code), now, log, max: o.classes.max, tz: o.classes.tz, slips: o.classes.slips, slipMin: o.classes.slipMin }) : null;
+  // step T5: the record by class number, only when its switch is on and its length of keeping reads (else it stays off)
+  let study = null;
+  const studyOn = classes && o.classes.study;
+  // rows kept while the switch was on are still deleted on time after it is turned off (their file is never left behind)
+  let oldRows = null;
+  const studyTz = classes ? o.classes.tz : undefined, schoolDay = dayIn(studyTz === undefined ? 'America/New_York' : studyTz)(now());
+  const classThere = (code) => !classes || !classes.loaded() || classes.exists(code);
+  if (studyOn) {
+    const keep = STUDY.readKeep(studyOn.keep, schoolDay);
+    if (!keep) log({ study: 'CLASS_STUDY_KEEP is not 30 or an end date at most 180 days ahead; the record stays off' });
+    else study = STUDY.createStudyStore({ dir: studyDir, now, log, tz: o.classes.tz, keep, classExists: classThere });
+  }
+  if (!study && studyDir && STUDY.hasFiles(studyDir)) oldRows = STUDY.createStudyStore({ dir: studyDir, now, log, tz: studyTz, keep: STUDY.keepOld(studyOn ? studyOn.keep : classes ? o.classes.studyKeep : o.oldStudy.keep, schoolDay), classExists: classThere });
+  const allowStudy = study && makeRateLimiter(studyOn.limit.max, studyOn.limit.windowMs, now);
+  const allowStudyFlood = study && makeRateLimiter(studyOn.limit.max * 5, studyOn.limit.windowMs, now);
   const allowCreate = classes && makeRateLimiter(o.classes.createLimit.max, o.classes.createLimit.windowMs, now);
   const allowClass = classes && makeRateLimiter(o.classes.eventLimit.max, o.classes.eventLimit.windowMs, now);
   // K25: the outer per-address flood guard and the dashboard's own budget (defaults when a caller's settings predate them)
@@ -331,20 +365,65 @@ function createServer(options) {
       if (req.method !== 'GET') { send(res, 405, { error: 'method_not_allowed' }); done(405); return; }
       if (!allowDash(ip + '|' + String(m[1]).toUpperCase())) { limited(dash); return; }   // K25: the dashboard's own budget
       const out = classes.totals(m[1], bearer(req));
+      if (study && !out.error) out.study = true;
       const status = out.error ? (out.error === 'forbidden' ? 403 : 404) : 200;
       send(res, status, out); done(status); return;
     }
     if (!allowClass(ip)) { limited(o.classes.eventLimit); return; }   // a code check or a delete: the per-address budget, as before
     if (req.method === 'GET') {                              // GET /api/class/:code: does this class exist?
       const found = classes.exists(m[1]);
-      send(res, found ? 200 : 404, found ? { ok: true, retentionDays: RETENTION_DAYS } : { error: 'unknown_class' }); done(found ? 200 : 404); return;
+      send(res, found ? 200 : 404, found ? Object.assign({ ok: true, retentionDays: RETENTION_DAYS }, study && !study.over() ? { study: true } : {}) : { error: 'unknown_class' }); done(found ? 200 : 404); return;
     }
     if (req.method === 'DELETE') {                           // DELETE /api/class/:code: the teacher's delete-all button
       const out = classes.remove(m[1], bearer(req));
+      if ((study || oldRows) && !out.error) (study || oldRows).removeClass(m[1]);
       const status = out.error ? (out.error === 'forbidden' ? 403 : 404) : 200;
       send(res, status, out); done(status); return;
     }
     send(res, 405, { error: 'method_not_allowed' }); done(405);
+  }
+
+  // The record by class number (server/study.js), reached only while its switch is on.
+  async function studyRoute(req, res, url, done) {
+    const say = (status, body, head) => { send(res, status, body, head); done(status); };
+    const slow = () => say(429, { error: 'rate_limited' }, { 'retry-after': String(Math.ceil(studyOn.limit.windowMs / 1000)) });
+    const read = async () => { try { return JSON.parse(await readBody(req, MAX_EVENT_BYTES)); } catch (e) { return e && e.code === 'too_large' ? 'too_large' : undefined; } };
+    const ip = clientIp(req), m = /^\/api\/study\/([^/]+)(?:\/([^/]+))?(?:\/([^/]+))?$/.exec(url);
+    if (!m) { send(res, 404, { error: 'not_found' }); done(404, null, null, true); return; }
+    if (!allowStudyFlood(ip)) { slow(); return; }
+    if ((m[1] === 'event' || m[1] === 'checkin') && !m[2]) {      // from a student's page
+      if (req.method !== 'POST') { say(405, { error: 'method_not_allowed' }); return; }
+      const body = await read();
+      if (body === 'too_large') { say(413, { error: 'too_large' }); return; }
+      const bad = m[1] === 'event' ? STUDY.validateStudy(body) : STUDY.validateCheckin(body);
+      if (bad) { say(bad === 'unknown_class' ? 404 : 400, { error: bad }); return; }
+      if (!classes.exists(body.code)) { say(404, { error: 'unknown_class' }); return; }
+      if (!allowStudy(ip + '|' + String(body.code).toUpperCase())) { slow(); return; }
+      const out = m[1] === 'event' ? study.record(body) : study.checkin(body);
+      if (out === 'ok') { sendEmpty(res, 204); done(204); return; }
+      say(out === 'full' ? 429 : 409, { error: out }); return;
+    }
+    // the teacher's addresses: the class code in the address and the teacher key in the header
+    if (!allowStudy(ip + '|' + String(m[1]).toUpperCase())) { slow(); return; }
+    const opens = classes.opens(m[1], bearer(req));
+    if (opens === null) { say(404, { error: 'unknown_class' }); return; }
+    if (!opens) { say(403, { error: 'forbidden' }); return; }
+    if (!m[2]) {
+      if (req.method !== 'GET') { say(405, { error: 'method_not_allowed' }); return; }
+      say(200, study.read(m[1])); return;
+    }
+    if (m[2] === 'move' && !m[3]) {
+      if (req.method !== 'POST') { say(405, { error: 'method_not_allowed' }); return; }
+      const b = await read();
+      if (!b || typeof b !== 'object' || Object.keys(b).sort().join() !== 'day,from,to' || !STUDY.isDay(b.day) || !STUDY.isNum(b.from) || !STUDY.isNum(b.to) || b.from === b.to) { say(400, { error: 'bad_request' }); return; }
+      const moved = study.move(m[1], b.day, b.from, b.to);
+      if (moved === null) say(500, { error: 'not_saved' }); else say(200, { moved }); return;
+    }
+    const num = /^\d{1,2}$/.test(m[2]) ? Number(m[2]) : 0;
+    if (!STUDY.isNum(num) || (m[3] !== undefined && !STUDY.isDay(m[3]))) { say(404, { error: 'not_found' }); return; }
+    if (req.method !== 'DELETE') { say(405, { error: 'method_not_allowed' }); return; }
+    const deleted = study.remove(m[1], num, m[3]);
+    if (deleted === null) say(500, { error: 'not_saved' }); else say(200, { deleted });
   }
 
   async function coach(body) {
@@ -385,9 +464,11 @@ function createServer(options) {
     const start = now();
     const url = (req.url || '/').split('?')[0];
     // Log the route, not the class code in it: the log should not become a record of a class's activity.
-    const logPath = /^\/api\/class\/(?!event$)[^/]+/.test(url) ? url.replace(/^\/api\/class\/[^/]+/, '/api/class/:code') : url;
+    const logPath = /^\/api\/class\/(?!event$)[^/]+/.test(url) ? url.replace(/^\/api\/class\/[^/]+/, '/api/class/:code') : study && /^\/api\/study\/(?!(?:event|checkin)$)/.test(url) ? '/api/study/:code' : url;   // (nor a class number)
     // Every answer gets one line. A path the server doesn't know is logged as "(unknown)", never as the client typed it.
-    const done = (status, task, model, unknown) => log({ time: new Date(start).toISOString(), path: unknown ? '(unknown)' : logPath, task: task || null, model: model || null, status, ms: now() - start });
+    // (while the record by class number is on, a student's messages are logged by day, never by the minute: the rows are in
+    // the order they came, so a time here would be a time for one student's check)
+    const done = (status, task, model, unknown) => log({ time: study && /^\/api\/(?:study|class)\/(?:event|checkin)$/.test(url) ? new Date(start).toISOString().slice(0, 10) : new Date(start).toISOString(), path: unknown ? '(unknown)' : logPath, task: task || null, model: model || null, status, ms: now() - start });
 
     // Anything thrown in a route is one 500 and the usual log line (route and status, never the error's message,
     // which could hold a student's words); an unhandled rejection here would end the server for every student.
@@ -439,6 +520,8 @@ function createServer(options) {
       return;
     }
 
+    if (study && url.indexOf('/api/study/') === 0) { await studyRoute(req, res, url, done); return; }
+
     if (url !== '/api/coach') { send(res, 404, { error: 'not_found' }); done(404, null, null, true); return; }
     if (req.method !== 'POST') { send(res, 405, { error: 'method_not_allowed' }); done(405); return; }
     if (o.school) { send(res, 403, { error: 'school_mode' }); done(403); return; }   // school mode: the coach is off for everyone
@@ -460,7 +543,8 @@ function createServer(options) {
     done(out.status, body.task, out.model);
   }
   server.classes = classes;
-  server.on('close', () => { if (classes) classes.close(); });
+  server.study = study;
+  server.on('close', () => { if (study || oldRows) (study || oldRows).close(); if (classes) classes.close(); });
   return server;
 }
 
@@ -490,10 +574,11 @@ if (require.main === module) {
     console.log(`Algebra Step Checker on http://${s.host}:${s.port} (AI coach ${s.apiKey ? 'on' : 'off'}; models ${s.models.quick} / ${s.models.default})`);
     console.log(s.classes ? `Class totals on: Teacher app http://${s.host}:${s.port}/teacher, data in ${s.classes.file} (deleted after ${RETENTION_DAYS} days)` : 'Class totals off (CLASSES=off)');
     // K24: a loopback address is only this computer; students can't open it
+    if (s.classes && s.classes.study) console.log('The record by class number is switched on (CLASS_STUDY=on). It needs the school\'s written yes: docs/privacy/student-progress-decision.md');
     if (/^(127\.|localhost$|::1$|0\.0\.0\.0$)/.test(String(s.host))) console.log('Note: students on other devices can\'t open this address. To use it with a class, set HOST and serve it over HTTPS (README, Settings).');
   });
   // Write any pending counts before the process stops.
-  const stop = () => { if (server.classes) server.classes.close(); process.exit(0); };
+  const stop = () => { if (server.study) server.study.close(); if (server.classes) server.classes.close(); process.exit(0); };
   // The last net: a rejection nothing caught is one line in the log, never the end of the server (no stack, no message:
   // they could hold a student's words).
   process.on('unhandledRejection', (e) => console.error('unhandled error: ' + ((e && e.name) || 'unknown') + ' (the server keeps running)'));

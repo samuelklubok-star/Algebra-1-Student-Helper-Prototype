@@ -1150,6 +1150,16 @@ carries it, on paper or as a photo.
 
 "See a sample class" in the Teacher app shows a week's plan for 24 made-up students. The names and the work are invented by a script (`scripts/sample-class.js`) and are part of the page. Opening it needs no sign-in and asks the server for nothing. Its other screens, the skills table, one student's page with graphs by week (step T3) and "Did it work?" (step T4), are drawn from the same made-up class; the address of a student's page holds only a made-up class number. The changes a teacher makes stay in that tab's memory and are gone when it closes; nothing is stored or sent. A teacher can save the plan and the numbers as files. The page makes them on the teacher's own computer and sends nothing. They hold class numbers; names go into the two spreadsheets only when "Include names" is ticked, and never into the saved plan. A lesson written down for "Did it work?" is picked from lists, so no words about a student can be typed. What is printed is the teacher's own paper: the plan names the made-up students, and the sheets for students name no one. No real class can open a plan. That would need a record of each student, which is a separate decision ([`student-progress-decision.md`](student-progress-decision.md)).
 
+## The record by class number, switched off (step T5, January 2027)
+
+A record by class number is built and **off**. Off means: no number box, no check-in, no new message, and the class totals above are all a server keeps. Turning it on needs the signatures and the steps in [the decision page](student-progress-decision.md), section 1.12. What follows is true only on a server where it is on.
+
+- **In the page's memory, for the visit:** the class number. It is asked each visit and never goes in the address, the history or the browser's storage. A check-in's typed answers stay on the page.
+- **Sent:** one message per press of Check, with the fields of the decision page's section 1.5 and no others; and one message per weekly check-in, with each question's skill and right or not. No name, no work, no answer, no time of day.
+- **Kept:** those rows by number and day, one file per class, for 30 days or until the end date the school chose (at most 180 days ahead).
+- **Who can see it:** the teacher with the class code and key, and the person who runs the server. Names come from a list the teacher pastes into their own tab; they are never sent or stored.
+- **Deleting:** one day, one number, or the whole class, at once.
+
 ## The laws, in plain words
 
 - **NY Education Law § 2-d and Part 121 of the Commissioner's regulations.** These protect personally identifiable information (PII) from student records. They require a data-privacy agreement with any outside company that receives that information, and breach notices. The dashboard is designed to keep no PII. A district may still treat class data as covered, or require an agreement anyway. A template is in [`data-privacy-agreement-template.md`](data-privacy-agreement-template.md).

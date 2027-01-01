@@ -430,6 +430,10 @@
 .tp-who p { font-size: var(--t-sm); }
 .tp-link { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); }
 /* (the address itself is shown only where the browser did not copy it, so it can be selected) */
+.tp-quiz { margin-top: var(--space-4); padding-top: var(--space-3); border-top: 1px solid var(--rule); }
+.tp-quiz > p:first-child { flex: 1 1 18rem; }
+.tr-list { width: 100%; max-width: 30rem; padding: var(--space-2) var(--space-3); border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); background: var(--sheet); color: var(--ink); font: inherit; font-size: var(--t-sm); }
+#tr-said:empty { display: none; }
 .tp-url { flex: 1 1 100%; font-size: var(--t-xs); overflow-wrap: anywhere; user-select: all; }
 .tp-link:not(:has(.t-copy-off:not(:empty))) .tp-url { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
 .tp-link { position: relative; }

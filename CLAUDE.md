@@ -1642,6 +1642,17 @@ this one describes the layout at more length, file by file. If they disagree, th
 - `src/teacher-progress.js`, `src/teacher-progress-config.js`, `scripts/sample-class.js` – the class plan, the groups and
   each student's progress for the Teacher app (the owner's plan of January 1, 2027, steps T1 to T5). Step T1 is the rules
   and a made-up class; the screens are `src/teacher-plan.js` and `src/teacher-views.js`. Rule 4 stands: nothing here reads, stores or sends a real student's data.
+- `server/study.js`, `src/study.js` – the record by class number (step T5, January 2027), OFF unless `CLASS_STUDY=on` (never in school mode).
+  Turning it on needs the school's written yes (`docs/privacy/student-progress-decision.md`, 1.12); rule 4 stands. Off = today's behavior: no
+  number box, no new message, `/api/study` is "not found". The server part: `createStudyStore` (one file per class, rows by number 1 to 40 and
+  day, pruned by `CLASS_STUDY_KEEP`), `validateStudy` / `validateCheckin` (any other field refused), move, delete a day, a number, a class. The
+  page part (pure, ES5, `window.StepCheckStudy`): `numberOf`, `row()` (the one message per press of Check, sent by `studyCheck` in `src/app.js`
+  after `countCheck`), `readLink` / `questions` (`?checkin=<skill>.3,<skill>.2`, held-out check-up items, never one a guess can answer; the
+  skills with none are `checkin.paperOnly` in `src/teacher-progress-config.js`) and the check-in's `init` / `step` / `view` (no hints, never a note on a right step, never
+  says whether an answer was right, one message at the end). `src/app.js`: `numBar`, `wk…`; the number lives in `Classes.num`, memory only,
+  never in the address. `src/teacher.js` (`ST`, `st…`) opens `src/teacher-plan.js` on the real rows (`S.tools` is set only then; `S.sample`
+  only for the sample): names pasted in the tab and never sent, the check-in link, fix or delete, one number's record as a file. Words: `num-`,
+  `wk-`. Tested by `test/study.js`, `test/server.js` and `test/e2e.js` (`E2E_ONLY=checkin`).
   A record is `{ today, unit?, students: [{ num 1-40, name? }], rows, checkins }`: one row per check and one per check-in
   question, with ids, counts, days and yes / no only (`FIELDS`; `check()` refuses any other field). `model()` reads it
   once; `state()` gives one student's state on a skill ("got" is 3 solved alone on 2 days or 2 check-ins passed;
@@ -2714,7 +2725,7 @@ this one describes the layout at more length, file by file. If they disagree, th
   to the `commonMistakes` of the skills it belongs to, drop any matching
   `proposedMistakes` entry, and run `node scripts/skill-map-review.js`.
 - `src/engine.js`, `src/problems.js`, `src/pictures*.js`, `src/explore.js`, `src/fading.js`, `src/clicked.js`,
-  `src/tree*.js`, `src/progress.js`, `src/diagnostic.js`, `src/savecode.js`, `src/cardcode.js`, `src/game.js`, `src/steps*.js`, `src/asking.js`, `src/visuals.js`, `src/examples.js`, `src/find.js`, `src/lost.js`, `src/speak.js`, `src/glossary.js`, `src/review.js`, `src/session.js`, `src/links.js`, `src/printpack.js`, `src/brief.js`, `src/reteach.js`, `src/teacher-progress.js`, `src/teacher-progress-config.js`, `src/teacher-plan.js`, `src/teacher-views.js`, `src/teacher-charts.js`, `src/regents.js`, `src/look-config.js`, `src/look-icons.js`, `src/look-art.js`, `src/sound.js` and `src/boot.js` stay plain ES5 (`var`, `function`).
+  `src/tree*.js`, `src/progress.js`, `src/diagnostic.js`, `src/savecode.js`, `src/cardcode.js`, `src/game.js`, `src/steps*.js`, `src/asking.js`, `src/visuals.js`, `src/examples.js`, `src/find.js`, `src/lost.js`, `src/speak.js`, `src/glossary.js`, `src/review.js`, `src/session.js`, `src/links.js`, `src/printpack.js`, `src/brief.js`, `src/reteach.js`, `src/study.js`, `src/teacher-progress.js`, `src/teacher-progress-config.js`, `src/teacher-plan.js`, `src/teacher-views.js`, `src/teacher-charts.js`, `src/regents.js`, `src/look-config.js`, `src/look-icons.js`, `src/look-art.js`, `src/sound.js` and `src/boot.js` stay plain ES5 (`var`, `function`).
 - math.js is pinned to 15.2.0 in `package.json`, `src/shell.html`, and
   `test/e2e.js`. Change all three together.
 - Don't add dependencies unless they remove real work, and ask the user first.
@@ -2732,7 +2743,7 @@ npm run check        # build + every Node test file + every browser check, in pa
                      # one after another; --out <folder> after `node test/check.js` keeps every part's output)
                      # (first: npx playwright install --with-deps chromium)
 npm run test:e2e                               # build + browser tests only (about 15 minutes)
-E2E_ONLY=find node test/e2e.js                 # one browser section alone, after a build. The names: aria, both, clean,
+E2E_ONLY=find node test/e2e.js                 # one browser section alone, after a build. The names: aria, both, checkin, clean,
                      # asking, cardcode, comeback, counting (step C1: what counts toward done), es-lines, classes, explorer, find, frame, frame-press, pick-else, lang-question, lost, gloss, handoff, inview, natural, own, pacing, phone, q2, quick, regents, repeat-warm, review, school, links, links-plus, dead-ends, access, print, print-more, reteach, brief, regents-day, save-line, learn, small, selfhost, guess, keep, regents-link, measure, session, shipped, size, speak, teacher-app, teacher-look, trail, used, win,
                      # usedcredit, tree-trail, tree-review, fixes and fixes-…, look-…, feel-1-1 to feel-1-5, feel-2-1 to feel-2-5, feel-3-1
                      # to feel-3-4, feel-4-1 to feel-4-15, dec-1, dec-3, dec-6, dec-7, dec-9 (the E2E_ONLY === lines near the end of

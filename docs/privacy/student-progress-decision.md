@@ -473,6 +473,32 @@ device' removes it."
 > **With the switch off** (the default), none of this exists: the route answers "not found" and a message that
 > carries a number is refused.
 
+### 1.12 What was built on January 1, 2027, switched off (step T5)
+
+Everything in 1.1 to 1.6 is in the code and off: `server/study.js`, `server/index.js`, `src/study.js`, the class bar in
+`src/app.js` and the class plan in `src/teacher.js`. The switch is `CLASS_STUDY=on` on the server. It does nothing in the
+school version (`SCHOOL_MODE`), and with it off the new addresses answer "not found" and a message with a number is refused.
+
+Where the code is more exact than the text above:
+
+- **The weekly check-in is one message** with the code, the number and the questions (a skill and right or not for each),
+  sent at the end. The server takes one check-in a week from a number. It opens only from a link the teacher copies.
+- **One file per class** (`study-<code>.json`), beside the class totals, readable only by the program's own user.
+- **How long** is `CLASS_STUDY_KEEP`: 30 days, or an end date at most 180 days ahead. Anything else keeps the record off.
+- **Switched off again,** rows already kept are still deleted on time, as long as `CLASS_STUDY_KEEP` and `CLASS_STUDY_DIR`
+  stay as they were. A length it can't read keeps old rows at most 180 days and takes in no new ones.
+- **The log:** while it is on, the server logs a student's messages by day, with no time. Rows are in the order they came, so
+  a time in the log would be a time for one student's check.
+- **A number typed late** still has the problem's real first check. After a change of number, the open problem is sent no
+  more, so no student is given another's hints.
+- **The teacher can** move or delete one day, delete one number, and save one number's whole record as a file.
+- **Not built:** the two check letters of 1.2, and saved progress on the server (Option 3).
+
+**Before the switch is turned on for a class:** both signatures below, the signed agreement with its study-record part, a
+host, the school's choice of how long, the words in 1.7 that promise "30 days" or "nothing per student", rule 4's new
+wording (1.10), and the school's approval of the two new sentences students read (`num-note` and `wk-done-body` in
+`src/strings.js`, English and Spanish).
+
 ## Part 2. Progress without a save code
 
 This part answers the owner's first question. There are four ways to bring a student's progress back. Only the

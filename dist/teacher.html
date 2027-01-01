@@ -1335,6 +1335,11 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
   .tree-node--named { box-shadow: none; outline: 2px solid Highlight; outline-offset: -2px; }
   .te-mini__dot.is-named { fill: Highlight; }
 }
+.class-form input.class-num { flex: 0 1 6rem; letter-spacing: normal; }
+.class-bar__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.wk { margin: var(--space-4) 0; }
+.wk[hidden] { display: none; }
+.wk-on #main > :not(#class-bar):not(#checkin), .wk-on #view-tabs, .wk-on .foot { display: none; }
 .rv-slot { margin: var(--space-3) 0; min-width: 0; }
 .rv { border: 1px solid var(--rule); border-top: 4px solid var(--go); border-radius: var(--radius); padding: var(--space-4) var(--space-5) var(--space-5); display: flex; flex-direction: column; gap: var(--space-3); background: var(--sheet); box-shadow: var(--shadow-1); min-width: 0; }
 .rv p, .rv h3, .rv h4 { margin: 0; }
@@ -3541,6 +3546,10 @@ a { color: var(--go-ink); }
 .tp-moved { font-weight: 400; color: var(--ink-2); }
 .tp-who p { font-size: var(--t-sm); }
 .tp-link { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); }
+.tp-quiz { margin-top: var(--space-4); padding-top: var(--space-3); border-top: 1px solid var(--rule); }
+.tp-quiz > p:first-child { flex: 1 1 18rem; }
+.tr-list { width: 100%; max-width: 30rem; padding: var(--space-2) var(--space-3); border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); background: var(--sheet); color: var(--ink); font: inherit; font-size: var(--t-sm); }
+#tr-said:empty { display: none; }
 .tp-url { flex: 1 1 100%; font-size: var(--t-xs); overflow-wrap: anywhere; user-select: all; }
 .tp-link:not(:has(.t-copy-off:not(:empty))) .tp-url { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
 .tp-link { position: relative; }
@@ -17552,7 +17561,9 @@ a { color: var(--go-ink); }
     older: { days: 10, share: 0.5 },
     // the Friday check-in: questions on the week's skill, then on the older skill; `warm`: the questions of a printed
     // warm-up on a skill (never the check-in's own; scripts/checkin-data.js)
-    checkin: { current: 3, older: 2, warm: 3 },
+    // (paperOnly, step T5: every question of these skills is one a guess can answer, so their check-in is on paper, never
+    // from a link; test/study.js keeps the list right)
+    checkin: { current: 3, older: 2, warm: 3, paperOnly: ['found-classify-rational', 'num-classify-sum-product', 'exp-linear-or-exp-table', 'exp-linear-or-exp-context', 'stat-shape-center', 'stat-scatter-association'] },
     // the links of a group: how many problems, and the level the "Ready for more" group gets (1 easy to 3 harder)
     links: { problems: 5, harder: 3 },
     // One student over time: the check-in line to aim for; how many weeks a trend needs; how many points a week is "going
@@ -18613,7 +18624,7 @@ a { color: var(--go-ink); }
 
   function create(kit) {
     var h = kit.h, TD = kit.TD, S = { view: 'plan' }, V;
-    function reset() { S = { m: null, sample: false, edits: [], open: null, day: null, pick: false, view: 'plan', num: null, unit: '', sort: '', every: false, cell: null, at: null, left: 0, lessons: [], draft: null, names: false }; V = null; }
+    function reset() { S = { m: null, sample: false, edits: [], open: null, day: null, pick: false, view: 'plan', num: null, unit: '', sort: '', every: false, cell: null, at: null, left: 0, lessons: [], draft: null, names: false, tools: null, fix: null }; V = null; }
     var unitOf = {};
     TD.units.forEach(function (u) { unitOf[u[0]] = u; });
     var N = {
@@ -18627,10 +18638,14 @@ a { color: var(--go-ink); }
     function open(record, map, opts) {
       reset();
       S.sample = !!(opts && opts.sample);
+      // a real class (step T5): the class code for its links, and what the page can do with the record (src/teacher.js)
+      S.tools = opts && opts.tools || null;
       S.m = TP.model(record, map, { rules: opts && opts.rules });
       S.lessons = (opts && opts.lessons || []).filter(function (x) { return TP.lessonOk(S.m, x); });
       V = root.StepCheckTeacherViews.create(kit, S, N, go, { GROUP: GROUP, SAMPLE: SAMPLE, say: function (x) { return whyStudent(S.m, x, N); } });
     }
+    // the record again (a student deleted, names added, Refresh): the screen, the plan's changes and the lessons stay
+    function again(record, map, opts) { var o = S; open(record, map, opts); ['edits', 'view', 'num', 'unit', 'sort', 'every', 'lessons', 'names', 'trOpen'].forEach(function (k) { S[k] = o[k]; }); if (o.fix && S.m.students.length) S.fix = { num: S.m.students.some(function (s) { return s.num === o.fix.num; }) ? o.fix.num : S.m.students[0].num, day: '', to: '', sure: false, on: o.fix.on }; if (!S.m.students.some(function (s) { return s.num === S.num; })) { S.num = null; if (S.view === 'student') S.view = 'plan'; } V = root.StepCheckTeacherViews.create(kit, S, N, go, { GROUP: GROUP, SAMPLE: SAMPLE, say: function (x) { return whyStudent(S.m, x, N); } }); }
     function close() { reset(); }
     // the screens, each with an address of its own: '' (the plan), '-skills', '-student-6', '-worked'. show() reads one
     function hash() { return S.view === 'skills' ? '-skills' : S.view === 'worked' ? '-worked' : S.view === 'student' ? '-student-' + S.num : ''; }
@@ -18654,9 +18669,9 @@ a { color: var(--go-ink); }
     function linkOf(g, skill) {
       if (g.id === 'more') {
         var hard = kit.skillList(skill).filter(function (id) { return levelOf(id) >= g.level; }).slice(0, CFG.links.problems);
-        if (hard.length >= 3) return kit.linkUrl({ kind: 'set', values: hard });
+        if (hard.length >= 3) return kit.linkUrl({ kind: 'set', values: hard, cls: S.tools && S.tools.code });
       }
-      return kit.linkUrl({ kind: 'skill', values: [skill] });
+      return kit.linkUrl({ kind: 'skill', values: [skill], cls: S.tools && S.tools.code });
     }
     function questions(skill, part, n) {
       var list = CK[skill] || [], at = CFG.checkin.current + CFG.checkin.older;
@@ -18711,11 +18726,13 @@ a { color: var(--go-ink); }
 
     // ---- the screen
     function render(main) {
+      if (S.tools && !S.m.students.length) { main.appendChild(classBar()); main.appendChild(h('section', { class: 'panel', 'aria-labelledby': 'tp-title' }, h('h2', { class: 'step-title', id: 'tp-title', tabindex: '-1' }, 'No student has typed a class number yet'), h('p', { text: 'Give each student a number from 1 to 40 on paper. They type it under the class code, each visit. The plan starts with their first check.' }))); main.appendChild(roster()); return; }
       var p = TP.plan(S.m, S.edits);
       if (!S.num) S.num = (p.groups[0].size ? p.groups[0].sets[0].students[0] : S.m.students[0]).num;
       if (S.sample) main.appendChild(h('div', { class: 'tp-sample', id: 'tp-sample' },
         h('p', null, h('strong', { text: SAMPLE + '.' }), ' Ten weeks of invented work, to show what this page does with a class. No real student is in it.'),
         h('button', { type: 'button', class: 'btn btn--quiet', id: 'tp-leave', onclick: kit.leave }, 'Leave the sample')));
+      if (S.tools) main.appendChild(classBar());
       main.appendChild(h('nav', { class: 'tp-tabs', 'aria-label': 'The class' }, [['plan', 'This week'], ['skills', 'Skills'], ['student', 'One student'], ['worked', 'Did it work?']].map(function (t) {
         return h('button', { type: 'button', class: 'tp-tab', id: 'tp-tab-' + t[0], 'aria-current': S.view === t[0] ? 'page' : null, onclick: function () { go(t[0]); } }, t[1]);
       })));
@@ -18726,8 +18743,41 @@ a { color: var(--go-ink); }
       main.appendChild(groups(p));
       main.appendChild(week(p));
       main.appendChild(after(p));
+      if (S.tools) { main.appendChild(roster()); main.appendChild(fixing()); }
       main.appendChild(V.keep());
       main.appendChild(how());
+    }
+
+    // ---- a real class (step T5): what it is and how far it goes, the names, and putting a record right
+    function classBar() {
+      return h('div', { class: 'tp-sample', id: 'tp-class' }, h('p', null, h('strong', { text: 'Class ' + S.tools.code + '.' }), ' By class number, ' + (S.tools.keep.until ? 'kept until ' + dateWords(S.tools.keep.until) : 'the last ' + S.tools.keep.days + ' days') + '. Names stay in this tab.'),
+        h('div', { class: 'check-row' }, h('button', { type: 'button', class: 'btn btn--quiet', id: 'tp-again', onclick: function () { S.tools.reload('tp-again', 'The record is up to date.'); } }, 'Refresh'), h('button', { type: 'button', class: 'btn btn--quiet', id: 'tp-totals', onclick: S.tools.back }, 'Back to the class totals')),
+        S.tools.error() ? h('p', { class: 'field-error', id: 'tp-trouble', text: S.tools.error() }) : null);
+    }
+    function roster() {
+      var area = h('textarea', { id: 'tr-list', class: 'tr-list', rows: '6', spellcheck: 'false', autocomplete: 'off', 'aria-describedby': 'tr-note' });
+      area.value = S.tools.rosterText();
+      area.addEventListener('input', function () { S.tools.typed(area.value); });   // (a redraw keeps what was typed)
+      return h('details', { class: 'panel t-fold', id: 'tr', open: !S.m.students.length || S.trOpen || null, ontoggle: function () { var d = document.getElementById('tr'); if (d) S.trOpen = d.open; } }, h('summary', { text: 'Student names' }),
+        h('div', { class: 't-field' }, h('label', { for: 'tr-list', text: 'One student on each line: the number, then the name' }), area,
+          h('p', { class: 'field-note', id: 'tr-note', text: 'For example: 12, Ana. Names are never sent or saved, so paste the list again next time.' })),
+        h('div', { class: 'check-row' }, h('button', { type: 'button', class: 'btn btn--ghost', id: 'tr-use', onclick: function () { S.tools.names(area.value); } }, 'Use these names')), h('p', { class: 'field-note', id: 'tr-said' }));
+    }
+    // one number's rows moved (a slip caught the same day) or deleted; the server does it at once, so a delete asks first
+    function fixing() {
+      var F = S.fix = S.fix || { num: S.m.students[0].num, day: '', to: '', sure: false, on: false }, days = S.tools.days(F.num), list = days.indexOf(F.day) >= 0 ? F.day : '';
+      function pick(id, label, opts, value, set) { var el = h('select', { id: id, class: 't-select', onchange: function () { set(el.value); F.sure = false; F.on = true; kit.render(); kit.focus(id); } }, opts.map(function (o) { return h('option', { value: o[0], selected: String(o[0]) === String(value) }, o[1]); })); return h('div', { class: 't-field ts-pick' }, h('label', { for: id, text: label }), el); }
+      var who = N.who(F.num), what = list ? who + '’s rows of ' + dateWords(list) : 'everything kept for ' + who;
+      var box = h('details', { class: 'panel t-fold', id: 'tf', open: F.on || null, ontoggle: function () { var d = document.getElementById('tf'); if (d && S.fix) S.fix.on = d.open; } }, h('summary', { text: 'Fix or delete a student’s record' }),
+        h('div', { class: 'ts-picks' }, pick('tf-num', 'Student', S.m.students.map(function (s) { return [s.num, s.name ? s.num + ', ' + s.name : 'Student ' + s.num]; }), F.num, function (v) { F.num = Number(v); F.day = ''; }),
+          pick('tf-day', 'Day', [['', 'Every day']].concat(days.map(function (d) { return [d, dateWords(d)]; })), list, function (v) { F.day = v; }),
+          list ? pick('tf-to', 'Move to number', [['', 'Pick a number']].concat(Array.apply(null, Array(40)).map(function (x, i) { return [i + 1, String(i + 1)]; }).filter(function (o) { return o[0] !== F.num; })), F.to, function (v) { F.to = v; }) : null),
+        F.sure ? h('p', { id: 'tf-ask' }, h('strong', { text: 'Delete ' + what + '? ' }), 'This can’t be undone.') : h('p', { class: 'field-note', text: 'Typed the wrong number? Pick the day, then move it. Deleting takes the rows off the server at once.' }),
+        h('div', { class: 'check-row' }, F.sure ? [h('button', { type: 'button', class: 'btn btn--ghost', id: 'tf-yes', onclick: function () { F.sure = false; S.tools.remove(F.num, list); } }, 'Yes, delete'), h('button', { type: 'button', class: 'btn btn--quiet', id: 'tf-no', onclick: function () { F.sure = false; kit.render(); kit.focus('tf-delete'); } }, 'Keep it')] : [
+          list && F.to ? h('button', { type: 'button', class: 'btn btn--ghost', id: 'tf-move', onclick: function () { S.tools.move(list, F.num, Number(F.to)); } }, 'Move to number ' + F.to) : null,
+          h('button', { type: 'button', class: 'btn btn--ghost', id: 'tf-delete', onclick: function () { F.sure = true; F.on = true; kit.render(); kit.focus('tf-no'); kit.announce('Delete ' + what + '? This can’t be undone.'); } }, list ? 'Delete this day' : 'Delete this student'),
+          h('button', { type: 'button', class: 'btn btn--quiet', id: 'tf-save', onclick: function () { var f = 'number-' + F.num + '-record.csv', done = kit.saveFile(f, 'text/csv', root.StepCheckTeacherViews.words.csv(S.tools.rows(F.num))); kit.announce(done ? 'Saved ' + f + '.' : 'Your browser did not save the file.'); } }, 'Save this record (CSV)')]));
+      return box;
     }
 
     function head(p) {
@@ -18819,6 +18869,9 @@ a { color: var(--go-ink); }
       });
       sec.appendChild(h('div', { class: 'tp-table-box' }, h('table', { class: 't-table tp-table', role: 'table', 'aria-labelledby': 'tp-week-title' },
         h('thead', { role: 'rowgroup' }, h('tr', { role: 'row' }, cols.map(function (t) { return h('th', { scope: 'col', role: 'columnheader', text: t }); }))), body)));
+      var quiz = S.tools ? p.days.filter(function (d) { return d.main.kind === 'checkin' && d.off.indexOf('main') < 0; })[0] : null;
+      if (quiz) { var url = S.tools.checkinLink(quiz.main.questions.filter(function (q) { return CFG.checkin.paperOnly.indexOf(q.skill) < 0; })); if (url) sec.appendChild(h('div', { class: 'tp-link tp-quiz' }, h('p', null, h('strong', { text: DAYS[quiz.day] + '’s check-in on devices. ' }), 'Each number can do one a week, with no hints.'), h('p', { class: 'tp-url', id: 'tp-quiz-link', text: url }),
+        kit.copyBtn('tp-quiz', 'Copy the check-in link', false, function () { return url; }, function () { kit.selectWords(document.getElementById('tp-quiz-link')); }), kit.copyOff('tp-quiz'))); }
       return sec;
     }
     function cell(label, text, quiet) { return h('td', { role: 'cell', class: (quiet ? 'tp-quiet' : '') + (text ? '' : ' tp-none') }, h('span', { class: 'tp-label', 'aria-hidden': 'true', text: label }), text); }
@@ -18858,7 +18911,7 @@ a { color: var(--go-ink); }
     }
 
     reset();
-    return { open: open, close: close, show: show, render: render, isOpen: function () { return !!S.m; }, title: function () { return S.sample ? 'Sample class' : 'Class plan'; }, names: N };
+    return { open: open, again: again, close: close, show: show, render: render, isOpen: function () { return !!S.m; }, title: function () { return S.sample ? 'Sample class' : 'Class plan'; }, names: N };
   }
 
   root.StepCheckTeacherPlan = { create: create, words: { whyClass: whyClass, whyStudent: whyStudent, warmWords: warmWords, mainWords: mainWords, taskWords: taskWords, editWords: editWords, GROUP: GROUP, DAYS: DAYS, SAMPLE: SAMPLE, TASK: TASK } };
@@ -18994,10 +19047,11 @@ a { color: var(--go-ink); }
   function dashboardHash(code, key, set) { return '#c=' + code + '&k=' + encodeURIComponent(key) + (set && set.length ? '&set=' + set.join(',') : ''); }
 
   // (retry: the seconds of a 429's Retry-After, for the sign-in's "Wait a minute" line)
-  function api(method, path, key) {
+  function api(method, path, key, send) {
     var headers = { accept: 'application/json' };
     if (key) headers.authorization = 'Bearer ' + key;
-    return window.fetch(path, { method: method, headers: headers, cache: 'no-store' }).then(function (res) {
+    if (send) headers['content-type'] = 'application/json';
+    return window.fetch(path, { method: method, headers: headers, cache: 'no-store', body: send ? JSON.stringify(send) : undefined }).then(function (res) {
       var retry = Number(res.headers && res.headers.get('retry-after')) || 0;
       return res.json().then(null, function () { return {}; }).then(function (body) { return { status: res.status, body: body || {}, retry: retry }; });
     }, function () { return { status: 0, body: {}, retry: 0 }; });
@@ -20103,8 +20157,8 @@ a { color: var(--go-ink); }
   var SAMPLE = window.StepCheckSampleClass || null, SAMPLE_HASH = '#sample';
   var CP = SAMPLE && window.StepCheckTeacherPlan && window.StepCheckTeacherProgress ? window.StepCheckTeacherPlan.create({
     h: h, clear: clear, panel: panel, focus: focus, announce: announce, render: function () { render(); }, linkUrl: linkUrl, copyBtn: copyBtn, copyOff: copyOff, selectWords: selectWords,
-    address: function (part) { var to = String(window.location.href).split('#')[0] + SAMPLE_HASH + part; if (String(window.location.href) !== to) { try { window.history.pushState(null, '', to); } catch (e) { /* stays */ } } },
-    saveFile: saveFile, mathText: mathText, printSheet: printSheet, printReteach: function (rows) { var sheet = rtSheet(rows); sheet.insertBefore(h('p', { class: 'tp-sheet-note', text: window.StepCheckTeacherPlan.words.SAMPLE }), sheet.children[1]); printSheet(sheet, RT_SHEET); }, reteach: RTD, skillList: skillList, TD: TD, leave: leaveSample
+    address: function (part) { if (state.view !== 'sample') return; var to = String(window.location.href).split('#')[0] + SAMPLE_HASH + part; if (String(window.location.href) !== to) { try { window.history.pushState(null, '', to); } catch (e) { /* stays */ } } },
+    saveFile: saveFile, mathText: mathText, printSheet: printSheet, printReteach: function (rows) { var sheet = rtSheet(rows); if (state.view === 'sample') sheet.insertBefore(h('p', { class: 'tp-sheet-note', text: window.StepCheckTeacherPlan.words.SAMPLE }), sheet.children[1]); printSheet(sheet, RT_SHEET); }, reteach: RTD, skillList: skillList, TD: TD, leave: leaveSample
   }) : null;
   function openSample(pressed) {
     gen++;
@@ -20121,6 +20175,83 @@ a { color: var(--go-ink); }
     rtAddress(String(window.location.href).split('#')[0]);
     render(); window.scrollTo(0, 0); focus('btn-sample'); announce('The sample class is closed.');
   }
+
+  // ---------------------------------------------------------------- the class plan of a real class (step T5)
+  // Only when the class's server says its record by class number is on (server/study.js). The rows come with the teacher
+  // key in the header and stay in this tab. Names are typed or pasted here each visit and never leave it. The address never
+  // holds a number or a name.
+  var ST = { rec: null, names: {}, text: '', error: '' };
+  function stClear() { ST.rec = null; ST.names = {}; ST.text = ''; ST.error = ''; }
+  function stPlace(main) {
+    if (!CP || !state.data || state.data.study !== true) return;
+    var sec = panel('st-title', 'Your class plan');
+    sec.id = 'st';
+    sec.appendChild(h('p', { text: 'A plan for the week, three groups, and each student’s progress, by class number.' }));
+    sec.appendChild(h('div', { class: 'check-row' }, h('button', { type: 'button', class: 'btn btn--primary', id: 'btn-plan', onclick: function () { stLoad('tp-title', 'The class plan is open.'); } }, 'Open the class plan')));
+    if (ST.error) sec.appendChild(h('p', { class: 'field-error', role: 'alert', id: 'st-error', text: ST.error }));
+    main.appendChild(sec);
+  }
+  function stRecord() {
+    var r = ST.rec, nums = {};
+    r.students.forEach(function (s) { nums[s.num] = true; });
+    Object.keys(ST.names).forEach(function (n) { nums[n] = true; });
+    return { today: r.today, students: Object.keys(nums).map(Number).sort(function (a, b) { return a - b; }).map(function (n) { return ST.names[n] ? { num: n, name: ST.names[n] } : { num: n }; }), rows: r.rows, checkins: r.checkins };
+  }
+  function stOpts() {
+    return { rules: window.StepCheckTeacherRules, tools: { code: state.code, keep: ST.rec.keep || { days: 30 }, rosterText: function () { return ST.text; }, typed: function (text) { ST.text = text; }, error: function () { return ST.error; }, back: stBack, reload: stLoad,
+      checkinLink: function (asks) { return !asks.length ? '' : studentBase() + '?class=' + state.code + '&checkin=' + asks.map(function (a) { return a.skill + '.' + a.n; }).join(','); },
+      days: function (num) { var d = {}; ST.rec.rows.concat(ST.rec.checkins).forEach(function (r) { if (r.num === num) d[r.day] = true; }); return Object.keys(d).sort().reverse(); },
+      // everything kept for one number, for a parent who asks: the decision paper's "one student's rows on request"
+      rows: function (num) {
+        function mine(r) { return r.num === num; }
+        return [['Day', 'Number', 'Kind', 'Problem', 'Skill', 'First check right', 'Check', 'Deepest hint', 'Help used', 'Mistakes', 'Finished', 'Right']].concat(ST.rec.rows.filter(mine).map(function (r) {
+          return [r.day, num, 'practice', r.problem, r.skill, r.firstCheckRight ? 'yes' : 'no', r.attempt, r.hintTop, r.assisted ? 'yes' : 'no', (r.mistakes || []).join(' '), r.outcome ? r.path || 'yes' : 'no', ''];
+        }), ST.rec.checkins.filter(mine).map(function (c) { return [c.day, num, 'check-in', '', c.skill, '', '', '', '', '', '', c.right ? 'yes' : 'no']; }));
+      },
+      names: stNames,
+      remove: function (num, day) { stDo('DELETE', '/' + num + (day ? '/' + day : ''), undefined, 'Deleted.'); },
+      move: function (day, from, to) { stDo('POST', '/move', { day: day, from: from, to: to }, 'Moved to number ' + to + '.'); } } };
+  }
+  function stNames(text) {
+    var out = {}, bad = 0, n = 0;
+    String(text).split(/\r?\n/).forEach(function (line) {
+      if (!line.trim()) return;
+      var m = /^\s*"?(\d{1,2})"?\s*[,;\t .]\s*"?([^"]+?)"?\s*$/.exec(line), k = m ? Number(m[1]) : 0;
+      if (!(k >= 1 && k <= 40) || out[k]) { bad++; return; }
+      out[k] = m[2].trim().slice(0, 40); n++;
+    });
+    ST.names = out; ST.text = String(text);
+    CP.again(stRecord(), SAMPLE.map, stOpts());
+    render();
+    if ($('tr')) $('tr').open = true;
+    var said = plural(n, 'name is', 'names are') + ' in use.' + (bad ? ' ' + plural(bad, 'line', 'lines') + ' did not start with a new number from 1 to 40, so ' + (bad === 1 ? 'it was' : 'they were') + ' left out.' : '');
+    setText($('tr-said'), said); focus('tr-use'); announce(said);
+  }
+  function stLoad(focusId, words) {
+    var g = gen;
+    ST.error = '';
+    api('GET', '/api/study/' + state.code, state.key).then(function (r) {
+      if (g !== gen) return;
+      var ok = r.status === 200 && window.StepCheckTeacherProgress.check({ today: r.body.today, students: r.body.students, rows: r.body.rows, checkins: r.body.checkins }, SAMPLE.map) === '';
+      if (!ok) { stTrouble(r.status === 429 ? 'Too many requests. Wait a minute, then try again.' : 'The record didn’t load. Try again in a moment.'); return; }
+      ST.rec = r.body;
+      if (state.view === 'plan') CP.again(stRecord(), SAMPLE.map, stOpts());
+      else { state.view = 'plan'; CP.open(stRecord(), SAMPLE.map, stOpts()); window.scrollTo(0, 0); }
+      render(); focus($(focusId) ? focusId : 'tp-title'); announce(words);
+    });
+  }
+  function stTrouble(words) {
+    ST.error = words; render(); focus(state.view === 'plan' ? 'tp-again' : 'btn-plan'); announce(words);
+  }
+  function stDo(method, path, body, words) {
+    var g = gen;
+    api(method, '/api/study/' + state.code + path, state.key, body).then(function (r) {
+      if (g !== gen) return;
+      if (r.status === 200) stLoad('tf-num', words); else stTrouble('The server didn’t say that this was done. Press Refresh to see the record as it is now.');
+    });
+  }
+  function stBack() { gen++; ST.error = ''; CP.close();   // (an answer still on its way does not open the plan again)
+    state.view = 'dashboard'; render(); window.scrollTo(0, 0); focus('btn-plan'); load(false); }
 
   // ---------------------------------------------------------------- "Sign in to your class"
   // One panel, built once and moved into place on every render (render() clears #t-main), so what the teacher typed and
@@ -20221,7 +20352,7 @@ a { color: var(--go-ink); }
   // the dashboard of a class whose key the page holds in memory (a typed sign-in, "Open my dashboard"): the address is
   // left as it is, so the key is never in it; with the totals the sign-in already has, no second request
   function openClass(code, key, via, data) {
-    gen++;
+    gen++; stClear();
     state.view = 'dashboard'; state.via = via; state.code = code; state.key = key; state.set = []; state.opts = {};
     state.made = null; state.error = ''; state.confirm = false; state.deleteError = ''; state.answersOpen = false; state.warm = null;
     state.period = 'today'; state.paused = false; state.fails = 0; state.timedError = false; state.loading = false; state.timed = false;
@@ -20232,7 +20363,7 @@ a { color: var(--go-ink); }
   // Sign out: the code, the key, the totals and the class's set leave the page's memory, the # part (the private link's
   // code and key) leaves the address without a new history entry, and the sign-in screen comes back
   function signOut() {
-    gen++;
+    gen++; stClear(); if (CP) CP.close();
     state.view = 'signin'; state.via = ''; state.code = ''; state.key = ''; state.set = []; state.opts = {}; state.made = null;
     state.data = null; state.error = ''; state.confirm = false; state.deleteError = ''; state.keyOk = false; state.answersOpen = false;
     state.warm = null; state.period = 'today'; state.paused = false; state.fails = 0; state.updated = null; state.timedError = false;
@@ -20449,6 +20580,7 @@ a { color: var(--go-ink); }
     if (state.error && !state.timedError) main.appendChild(h('p', { class: 'field-error', role: 'alert', text: state.error === 'busy' ? 'Too many requests. Wait a minute and refresh.' : 'The server didn’t answer, so these totals may be old. Try Refresh.' }));
     if (!state.data) { main.appendChild(h('p', { class: 't-empty', text: 'Loading the totals…' })); ccPlace(main); lkPlace(main); main.appendChild(boardNote()); return; }
 
+    stPlace(main);
     var body = h('div', { class: 't-body' + (state.loading && !state.timed ? ' is-loading' : ''), id: 't-body' });
     body.appendChild(h('div', { class: 't-tiles', id: 't-tiles', role: 'group', 'aria-label': 'Totals, ' + periodName(state.period) },
       tile('Problems finished', done),
@@ -20524,7 +20656,7 @@ a { color: var(--go-ink); }
   // The Teacher app's header: its name, or on a class's dashboard the class ("Class K7M2QX") with Sign out beside the
   // student app's link; the line under the name says where students go (the student page beside this one)
   function heads() {
-    var dash = state.view === 'dashboard', plan = state.view === 'sample';
+    var dash = state.view === 'dashboard', plan = state.view === 'sample' || state.view === 'plan';
     setText($('t-title'), dash ? 'Class ' + state.code : plan ? CP.title() : 'Teacher app');
     setText($('t-lede'), dash ? 'Totals for the whole class. No names, accounts or student work.' :
       state.view === 'made' ? 'Your new class is ready. Save its code and key before you leave this screen.' :
@@ -20535,7 +20667,7 @@ a { color: var(--go-ink); }
     if (page) page.classList.toggle('is-dash', dash);
     if (intro && intro.hidden !== (dash || plan)) intro.hidden = dash || plan;
     var out = $('t-signout');
-    if (out) out.hidden = !dash;
+    if (out) out.hidden = !dash && state.view !== 'plan';
     var base = studentBase(), url = $('t-student-url'), app = $('t-student-app');
     if (url && url.getAttribute('href') !== base) { url.setAttribute('href', base); url.textContent = base; }
     if (app && app.getAttribute('href') !== base) app.setAttribute('href', base);
@@ -20550,7 +20682,7 @@ a { color: var(--go-ink); }
   function build(main) {
     warnSeq = 0;
     if (state.view === 'made') renderMade(main);
-    else if (state.view === 'sample') CP.render(main);
+    else if (state.view === 'sample' || state.view === 'plan') CP.render(main);
     else if (state.view === 'dashboard') renderDashboard(main);
     else if (state.view === 'deleted') renderDeleted(main);
     else renderSignin(main);
@@ -20663,7 +20795,7 @@ a { color: var(--go-ink); }
     api('DELETE', '/api/class/' + state.code, state.key).then(function (r) {
       if (g !== gen) return;
       if ((r.status === 200 && r.body.deleted) || r.status === 404) {
-        gen++;
+        gen++; stClear();
         state.deleted = state.code;
         state.view = 'deleted'; state.via = ''; state.data = null; state.key = ''; state.code = ''; state.confirm = false; state.keyOk = false;
         if (String(window.location.href).indexOf('#') >= 0) rtAddress(String(window.location.href).split('#')[0]);   // the old link no longer works anyway
@@ -20679,7 +20811,7 @@ a { color: var(--go-ink); }
     var link = readLink();
     if (link) {
       if (state.view === 'dashboard' && state.code === link.code && state.key === link.key && state.set.join() === link.set.join()) return;   // the same dashboard
-      gen++; state.loading = false; state.timed = false;   // an answer still on its way for another class is dropped
+      gen++; stClear(); state.loading = false; state.timed = false;   // an answer still on its way for another class is dropped
       state.view = 'dashboard'; state.via = 'link'; state.code = link.code; state.key = link.key; state.set = link.set; state.opts = link.opts;
       state.data = null; state.error = ''; state.confirm = false; state.deleteError = ''; state.keyOk = false; state.answersOpen = false; state.warm = null;
       if (link.set.length) {   // the maker starts on the set's skill, ticked
@@ -20694,9 +20826,9 @@ a { color: var(--go-ink); }
       if (state.view !== 'sample') openSample(false); else { CP.show(window.location.hash.slice(SAMPLE_HASH.length)); render(); }
     } else if (state.view === 'sample') {   // (Back, or the # part taken out of the address by hand)
       CP.close(); state.view = 'signin'; render();
-    } else if (state.view === 'dashboard' && state.via === 'link') {
+    } else if ((state.view === 'dashboard' || state.view === 'plan') && state.via === 'link') {
       // the private link left the address: back to the sign-in screen, as Sign out does (a typed sign-in has no link to lose)
-      gen++;
+      gen++; stClear(); if (CP) CP.close();
       state.view = 'signin'; state.via = ''; state.code = ''; state.key = ''; state.data = null; state.keyOk = false; state.loading = false;
       render();
     } else render();
