@@ -18377,6 +18377,195 @@ async function teacherLookChecks(browser) {
 // in a group; the two printed things (the plan for the teacher; warm-ups, check-in and the key); keyboard only; 320 px,
 // dark, forced colors; the address, Back and a class's private link; nothing asked of the server, stored or sent.
 // E2E_ONLY=teacher-plan.
+// ---- Step T5: the record by class number (server/study.js, off unless CLASS_STUDY=on), the weekly check-in on devices,
+// and the class plan of a real class in the Teacher app. E2E_ONLY=checkin.
+async function checkinChecks(browser) {
+  const os = require('os');
+  const { createServer } = require('../server/index.js');
+  const ITEMS = require('../data/diagnostic-items.json').items, STR = require('../src/strings.js'), SDY = require('../src/study.js');
+  const answerOf = (t) => (ITEMS.find((x) => x.text === t || x.story === t || x.storyEs === t) || {}).answer;
+  const start = async (study) => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stepcheck-e2e-study-'));
+    const server = createServer({ client: null, log: () => {}, page: path.join(ROOT, 'dist', 'standalone.html'), teacherPage: path.join(ROOT, 'dist', 'teacher.html'),
+      classes: Object.assign({ file: path.join(dir, 'classes.json'), max: 50, createLimit: { max: 20, windowMs: 3600000 }, eventLimit: { max: 500, windowMs: 300000 } },
+        study ? { study: { dir, keep: '', limit: { max: 3000, windowMs: 300000 } } } : {}) });
+    await new Promise((r) => server.listen(0, '127.0.0.1', r));
+    const base = 'http://127.0.0.1:' + server.address().port, made = await (await fetch(base + '/api/class', { method: 'POST' })).json();
+    return { base, made, server, read: async () => (await fetch(base + '/api/study/' + made.code, { headers: { authorization: 'Bearer ' + made.key } })).json() };
+  };
+  const student = async (A, query, o) => {
+    const P = await serverPage(browser, A.base + '/?class=' + A.made.code + (query || ''), Object.assign({ teacher: false }, o || {})), sent = [];
+    P.page.on('request', (r) => { if (r.method() !== 'GET') sent.push({ what: r.method() + ' ' + new URL(r.url()).pathname, body: r.postData() }); });
+    await P.page.waitForSelector('#class-leave');
+    return Object.assign(P, { sent });
+  };
+  const stored = (page) => page.evaluate(() => localStorage.length + sessionStorage.length + document.cookie.length);
+  const wide = (page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  const focused = (page) => page.evaluate(() => document.activeElement && document.activeElement.id);
+  const ask = '&checkin=lin-vars-both-sides.3,lin-distribute.2';
+  // the same two checks: a slip, then the work put right
+  const work = async (page) => {
+    await page.click('#tab-custom'); await page.fill('#custom-problem', '5x + 3 = 2x + 15'); await useTyped(page);
+    await page.fill('#line-0', '7x + 3 = 15'); await page.click('#btn-check'); await page.waitForTimeout(250);
+    await page.fill('#line-0', '3x + 3 = 15'); await page.press('#line-0', 'Enter'); await page.fill('#line-1', '3x = 12'); await page.press('#line-1', 'Enter'); await page.fill('#line-2', 'x = 4');
+    await page.click('#btn-check'); await page.waitForTimeout(400);
+  };
+
+  // A. off: nothing of this is there, even from a check-in link, and the class hears what it always heard
+  const OFF = await start(false), a = await student(OFF, ask);
+  const offNote = await text(a.page, '#class-text');
+  ok('study off: no number box, no check-in, the class line as before', !(await a.page.$('#class-num')) && !(await a.page.isVisible('#checkin')) && offNote.includes(STR.en['class-note']), offNote);
+  await work(a.page);
+  const offSent = a.sent.slice();
+  ok('study off: only the class totals’ messages, none with a number', offSent.length > 0 && offSent.every((x) => x.what === 'POST /api/class/event' && !('num' in JSON.parse(x.body))), JSON.stringify(offSent));
+  await a.ctx.close();
+  const offT = await serverPage(browser, OFF.base + '/teacher#c=' + OFF.made.code + '&k=' + encodeURIComponent(OFF.made.key), { teacher: false });
+  await offT.page.waitForSelector('#t-body');
+  ok('study off: the Teacher app has no class plan button for the class', !(await offT.page.$('#btn-plan')));
+  await offT.ctx.close(); OFF.server.close();
+
+  // B. on, no number: as before. A number typed only after the first check: that first check stays what it was
+  const ON = await start(true), z = await student(ON);
+  await z.page.click('#tab-custom'); await z.page.fill('#custom-problem', '5x + 3 = 2x + 15'); await useTyped(z.page);
+  await z.page.fill('#line-0', '7x + 3 = 15'); await z.page.click('#btn-check'); await z.page.waitForTimeout(250);
+  await z.page.fill('#class-num', '30'); await z.page.press('#class-num', 'Enter');
+  await z.page.fill('#line-0', '3x + 3 = 15'); await z.page.click('#btn-check'); await z.page.waitForTimeout(250);
+  await z.page.click('#num-change'); await z.page.fill('#class-num', '31'); await z.page.press('#class-num', 'Enter');
+  await z.page.fill('#line-0', '3x = 12'); await z.page.click('#btn-check'); await z.page.waitForTimeout(300);
+  const zr = z.sent.filter((x) => x.what === 'POST /api/study/event').map((x) => JSON.parse(x.body));
+  ok('a number typed late has the real first check; after a change of number the open problem is sent no more', zr.length === 1 && zr[0].num === 30 && zr[0].attempt === 2 && zr[0].firstCheckRight === false, JSON.stringify(zr));
+  await z.ctx.close();
+  await fetch(ON.base + '/api/study/' + ON.made.code + '/30', { method: 'DELETE', headers: { authorization: 'Bearer ' + ON.made.key } });
+  const b0 = await student(ON);
+  await work(b0.page);
+  ok('study on, no number typed: practice works and no message has a number', b0.sent.length > 0 && b0.sent.every((x) => x.what === 'POST /api/class/event') && (await ON.read()).rows.length === 0, JSON.stringify(b0.sent));
+  await b0.ctx.close();
+  const b = await student(ON);
+  await b.page.fill('#class-num', '41'); await b.page.press('#class-num', 'Enter');
+  const bad = await b.page.evaluate(() => ({ msg: document.getElementById('num-msg').textContent, role: document.getElementById('num-msg').getAttribute('role'), inv: document.getElementById('class-num').getAttribute('aria-invalid'), val: document.getElementById('class-num').value }));
+  ok('a number past 40: said kindly, focus in the box, what was typed kept', bad.msg === STR.en['num-bad'] && bad.role === 'alert' && bad.inv === 'true' && bad.val === '41' && (await focused(b.page)) === 'class-num', JSON.stringify(bad));
+  await b.page.fill('#class-num', '12'); await b.page.press('#class-num', 'Enter');
+  ok('a number: the line says it and asks if it is the one on the paper', (await text(b.page, '#class-text')).includes('number 12') && (await text(b.page, '#class-text')).includes('Is this the number on your paper?') && (await focused(b.page)) === 'class-text');
+  b.sent.length = 0;
+  await work(b.page);
+  const rows = b.sent.filter((x) => x.what === 'POST /api/study/event').map((x) => JSON.parse(x.body));
+  ok('study on: the class messages are the same as with it off', JSON.stringify(b.sent.filter((x) => x.what === 'POST /api/class/event').map((x) => Object.assign(JSON.parse(x.body), { code: '' }))) === JSON.stringify(offSent.map((x) => Object.assign(JSON.parse(x.body), { code: '' }))), JSON.stringify(b.sent));
+  ok('study on: one message a check, by number, no work in it', rows.length === 2 && rows.every((x) => x.num === 12 && x.skill === 'lin-vars-both-sides' && x.problem === 'custom') && rows[0].firstCheckRight === false && rows[0].mistakes.length === 1 && rows[1].attempt === 2 && rows[1].outcome === 'finished' && !/5x|3x|15/.test(JSON.stringify(rows).replace(/custom/g, '')), JSON.stringify(rows));
+  ok('study on: the server kept both', (await ON.read()).rows.length === 2);
+  ok('the number is not in the address, the history or the browser’s storage', !/12/.test(new URL(b.page.url()).search.replace(ON.made.code, '')) && (await stored(b.page)) === 0 && !/12/.test(JSON.stringify(await b.page.evaluate(() => history.state)) || ''));
+  await b.page.click('#num-change');
+  ok('"Change my number" opens the box again, empty', (await b.page.inputValue('#class-num')) === '' && (await focused(b.page)) === 'class-num');
+  await b.page.fill('#class-num', '12'); await b.page.click('#num-use'); await b.page.click('#class-leave');
+  ok('leaving the class lets go of the number', !(await b.page.$('#class-num')) && !(await b.page.$('#num-change')));
+  ok('no errors on the student page', a.errors.length === 0 && b.errors.length === 0, a.errors.concat(b.errors).join(' | '));
+  await b.ctx.close();
+
+  // C. the weekly check-in, by keyboard only, on a 320 px phone
+  const c = await student(ON, ask, { viewport: { width: 320, height: 640 } }), cp = c.page;
+  ok('check-in: not open before the number', !(await cp.isVisible('#checkin')));
+  await cp.focus('#class-num'); await cp.keyboard.type('12'); await cp.keyboard.press('Enter');
+  ok('check-in: five questions, the focus on its title, nothing else on the page', (await text(cp, '#wk-title')) === 'Check-in: 5 questions' && (await focused(cp)) === 'wk-title' && !(await cp.isVisible('#topic-tabs')) && !(await cp.isVisible('#view-tabs')) && !(await cp.isVisible('#btn-check')));
+  const tabTo = async (id) => { for (let i = 0; i < 40; i++) { if ((await focused(cp)) === id) return true; await cp.keyboard.press('Tab'); } return false; };
+  await tabTo('wk-start'); await cp.keyboard.press('Enter');
+  const seen = [], verdicts = [];
+  let side = 0, help = false;
+  for (let i = 0; i < 5; i++) {
+    const q = await cp.evaluate(() => ({ title: document.getElementById('wk-title').textContent, p: document.getElementById('wk-problem').textContent }));
+    seen.push(q); side = Math.max(side, await wide(cp));
+    verdicts.push(await text(cp, '#checkin'));
+    help = help || (await cp.evaluate(() => !!document.querySelector('#checkin [data-fk], #checkin .ladder') || /hint|example/i.test(document.getElementById('checkin').textContent)));
+    if (i === 0) ok('check-in: while it is open, no button in the class bar can lose it', !(await cp.$('#num-change')) && !(await cp.$('#class-leave')));
+    await tabTo('wk-input');
+    if (i === 0) { await cp.keyboard.press('Enter'); ok('check-in: an empty box asks for an answer', (await text(cp, '#wk-note')) === STR.en['wk-empty'] && (await focused(cp)) === 'wk-input'); }
+    if (i === 1) { await cp.keyboard.type('((('); await cp.keyboard.press('Enter'); ok('check-in: an answer it can’t read gets one more try', (await text(cp, '#wk-note')) === STR.en['wk-unreadable'] && (await text(cp, '#wk-title')) === q.title); await cp.fill('#wk-input', ''); }
+    if (i === 4) { await tabTo('wk-skip'); await cp.keyboard.press('Enter'); }
+    else { await cp.keyboard.type(i === 2 ? 'x = 9999' : answerOf(q.p) || 'x = 9999'); await cp.keyboard.press('Enter'); }
+  }
+  await cp.waitForFunction((w) => { const e = document.getElementById('wk-said'); return e && e.textContent === w; }, STR.en['wk-done-body']);
+  const one = c.sent.filter((x) => x.what === 'POST /api/study/checkin').map((x) => JSON.parse(x.body));
+  ok('check-in: five different questions, from the two skills', new Set(seen.map((x) => x.p)).size === 5 && seen.every((x) => answerOf(x.p)), JSON.stringify(seen));
+  ok('check-in: one message: skills and yes or no, nothing typed', one.length === 1 && Object.keys(one[0]).sort().join() === 'code,num,questions' && one[0].questions.map((x) => x.right).join() === 'true,true,false,true,false' && one[0].questions.every((x) => Object.keys(x).sort().join() === 'right,skill') && !JSON.stringify(one).includes('9999'), JSON.stringify(one));
+  ok('check-in: no hint or example, and never a word on whether an answer was right', !help && verdicts.concat(await text(cp, '#checkin')).every((x) => !/\b(right|correct|look again|good job|not yet)\b/i.test(x)), JSON.stringify(verdicts));
+  ok('check-in: no sideways scroll at 320 px, nothing stored', side <= 0 && (await stored(cp)) === 0, side);
+  ok('check-in: the server has it by number', (await ON.read()).checkins.length === 5);
+  await cp.click('#wk-practice');
+  ok('check-in: then practice is back', (await cp.isVisible('#btn-check')) && !(await cp.isVisible('#checkin')));
+  await c.ctx.close();
+
+  // D. Spanish: "Not now", opened again, then a second one in the same week
+  const d = await student(ON, ask + '&lang=es'), dp = d.page;
+  await dp.fill('#class-num', '12'); await dp.press('#class-num', 'Enter');
+  ok('check-in in Spanish', (await text(dp, '#wk-title')) === 'Revisión: 5 preguntas' && (await text(dp, '#class-text')).includes('número 12'));
+  await dp.click('#wk-later');
+  ok('"Not now": practice is there, and the check-in can be opened', (await dp.isVisible('#btn-check')) && (await focused(dp)) === 'wk-open');
+  await dp.click('#wk-open'); await dp.click('#wk-start');
+  // a step on the way: no word about it (a note would say that the step is right)
+  const q1 = await text(dp, '#wk-problem'), eqn = (/[^a-zñáéíóú ][^=]*=[^=]*$/i.exec(q1) || [q1.replace(/^\S+\s/, '')])[0];
+  await dp.fill('#wk-input', eqn.trim()); await dp.click('#wk-next');
+  ok('check-in: a line that is right but not the answer gets no word, and the next question', !(await dp.$('#wk-note')) && (await text(dp, '#wk-title')) === 'Pregunta 2 de 5', q1 + ' -> ' + eqn);
+  await dp.click('#wk-stop');
+  await dp.waitForFunction((w) => { const e = document.getElementById('wk-said'); return e && e.textContent === w; }, STR.es['wk-already'].replace('{n}', '12'));
+  ok('a second check-in in one week changes nothing and says so', (await ON.read()).checkins.length === 5);
+  await d.ctx.close();
+
+  // E. the Teacher app: the plan of this class
+  const t = await serverPage(browser, ON.base + '/teacher#c=' + ON.made.code + '&k=' + encodeURIComponent(ON.made.key), { teacher: false, viewport: { width: 1280, height: 900 } }), tp = t.page, tsent = [];
+  tp.on('request', (r) => tsent.push(r.method() + ' ' + new URL(r.url()).pathname + ' ' + (r.postData() || '')));
+  await tp.waitForSelector('#btn-plan'); await tp.click('#btn-plan'); await tp.waitForSelector('#tp-class');
+  const plan = await text(tp, '#t-main');
+  ok('teacher: the class plan opens for the class, by number, and never says "Sample"', plan.includes('Class ' + ON.made.code) && plan.includes('Student 12') && !/sample|made-up/i.test(plan), plan.slice(0, 300));
+  const link = await tp.evaluate(() => { const e = document.getElementById('tp-quiz-link'); return e && e.textContent; });
+  ok('teacher: a check-in link for the day’s skills, with the class code', !!link && link.includes('class=' + ON.made.code) && SDY.readLink(new URL(link).search, () => true).length > 0, link);
+  await tp.evaluate(() => { document.getElementById('tr').open = true; });
+  await tp.fill('#tr-list', '12, half typed'); await tp.click('#tp-again'); await tp.waitForTimeout(300);
+  ok('teacher: a list half typed is still there after Refresh', (await tp.inputValue('#tr-list')) === '12, half typed' && (await tp.isVisible('#tr-list')));
+  tsent.length = 0;
+  await tp.fill('#tr-list', '12, Zelda Quill\n3\tOmar\nno number here'); await tp.click('#tr-use');
+  ok('teacher: names from a pasted list', (await text(tp, '#tr-said')).startsWith('2 names are in use. 1 line') && (await text(tp, '#t-main')).includes('Zelda Quill') && !(await text(tp, '#t-main')).includes('Student 12'), await text(tp, '#tr-said'));
+  ok('teacher: names are never sent, stored or put in the address', tsent.length === 0 && (await stored(tp)) === 0 && !/Zelda|Omar/.test(decodeURIComponent(tp.url())));
+  await tp.click('#tab-skills').catch(async () => { await tp.click('.tp-tabs button:nth-child(2), .tp-tabs a:nth-child(2)'); });
+  ok('teacher: the skills table of the class', (await text(tp, '#t-main')).includes('Zelda Quill') && !!(await tp.$('.ts-table')));
+  await tp.click('.tp-tabs button:nth-child(1), .tp-tabs a:nth-child(1)');
+  const fix = async () => { await tp.evaluate(() => { document.getElementById('tf').open = true; }); };
+  await fix(); await tp.selectOption('#tf-num', '12');
+  const day = (await ON.read()).today;
+  await tp.selectOption('#tf-day', day); await tp.selectOption('#tf-to', '7'); await tp.click('#tf-move');
+  await tp.waitForFunction(() => /Student 7/.test(document.getElementById('t-main').textContent));
+  ok('teacher: after a move the focus is in the same box', (await focused(tp)) === 'tf-num' && (await tp.isVisible('#tf-num')), await focused(tp));
+  const moved = await ON.read();
+  ok('teacher: a day’s rows moved to another number', moved.rows.length === 2 && moved.rows.every((x) => x.num === 7) && moved.checkins.every((x) => x.num === 7), JSON.stringify(moved).slice(0, 300));
+  await fix(); await tp.selectOption('#tf-num', '7');
+  const got = await Promise.all([tp.waitForEvent('download'), tp.click('#tf-save')]), file = fs.readFileSync(await got[0].path(), 'utf8');
+  ok('teacher: one number’s whole record as a file, with no class code', got[0].suggestedFilename() === 'number-7-record.csv' && file.trim().split('\n').length === 8 && !file.includes(ON.made.code), file);
+  const tall = await tp.evaluate(() => document.getElementById('tf-num').getBoundingClientRect().height);
+  ok('teacher: the pickers are one line tall', tall <= 60, tall);
+  await tp.click('#tf-delete');
+  ok('teacher: deleting asks first, with the focus on "Keep it"', (await text(tp, '#tf-ask')).includes('can’t be undone') && (await focused(tp)) === 'tf-no' && (await ON.read()).rows.length === 2);
+  await tp.route('**/api/study/**', (q) => q.abort());
+  await tp.click('#tf-yes'); await tp.waitForSelector('#tp-trouble');
+  ok('teacher: a delete that got no answer is said on the screen', (await text(tp, '#tp-trouble')).includes('Press Refresh') && (await focused(tp)) === 'tp-again' && (await ON.read()).rows.length === 2);
+  await tp.unroute('**/api/study/**'); t.errors.length = 0;
+  await tp.click('#tf-delete'); await tp.click('#tf-yes');
+  await tp.waitForFunction(() => !/Student 7/.test(document.getElementById('t-main').textContent));
+  const gone = await ON.read();
+  ok('teacher: one student’s record deleted', gone.rows.length === 0 && gone.checkins.length === 0);
+  ok('teacher: no errors', t.errors.length === 0, t.errors.join(' | '));
+  for (const w of [320, 768]) { await tp.setViewportSize({ width: w, height: 800 }); ok('teacher: no sideways scroll at ' + w + ' px', (await wide(tp)) <= 0, await wide(tp)); }
+  await tp.route('**/api/study/**', async (q) => { await new Promise((d) => setTimeout(d, 500)); await q.continue(); });
+  await tp.click('#tp-again'); await tp.click('#tp-totals'); await tp.waitForSelector('#t-body'); await tp.waitForTimeout(900);
+  await tp.unroute('**/api/study/**');
+  ok('teacher: back to the class totals', await tp.isVisible('#btn-plan'));
+  await tp.click('#t-signout');
+  ok('teacher: signing out lets go of the record', !/Zelda/.test(await tp.evaluate(() => document.documentElement.innerHTML)));
+  await t.ctx.close();
+  // an empty class says what to do
+  const fresh = await (await fetch(ON.base + '/api/class', { method: 'POST' })).json();
+  const e = await serverPage(browser, ON.base + '/teacher#c=' + fresh.code + '&k=' + encodeURIComponent(fresh.key), { teacher: false });
+  await e.page.waitForSelector('#btn-plan'); await e.page.click('#btn-plan'); await e.page.waitForSelector('#tp-class');
+  ok('teacher: a class with no numbers yet says how to start', (await text(e.page, '#tp-title')) === 'No student has typed a class number yet' && (await e.page.isVisible('#tr-list')) && e.errors.length === 0, e.errors.join(' | '));
+  await e.ctx.close(); ON.server.close();
+}
+
 async function teacherPlanChecks(browser) {
   const os = require('os');
   const { createServer } = require('../server/index.js');
@@ -26189,6 +26378,7 @@ let browser;
   if (process.env.E2E_ONLY === 'teacher-app') { await teacherAppChecks(browser); await teacherReviewChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'teacher-look') { await teacherLookChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'teacher-plan') { await teacherPlanChecks(browser); await finish(); return; }
+  if (process.env.E2E_ONLY === 'checkin') { await checkinChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'brief') { await briefChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'small') { await smallChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'measure') { await measureChecks(browser); await finish(); return; }
@@ -32665,6 +32855,7 @@ let browser;
   // "Trail", step R9: the Teacher app's look and layout
   await teacherLookChecks(browser);
   await teacherPlanChecks(browser);
+  await checkinChecks(browser);
   await saveLineChecks(browser);
   await learnChecks(browser);
   await briefChecks(browser);

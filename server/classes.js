@@ -96,6 +96,7 @@ function createClassStore(opts) {
   const slipMin = typeof opts.slipMin === 'number' && opts.slipMin > 0 ? opts.slipMin : 3;
   let data = { format: 1, classes: {} };
   let timer = null;
+  let loaded = true;
   let lastPrune = -Infinity;
 
   try {
@@ -130,8 +131,9 @@ function createClassStore(opts) {
           data.classes[code] = c;
         }
       }
-    } else log({ classes: 'data file is not in the expected format; starting with no classes' });
+    } else { loaded = false; log({ classes: 'data file is not in the expected format; starting with no classes' }); }
   } catch (e) {
+    loaded = false;
     if (e.code !== 'ENOENT') log({ classes: 'data file could not be read; starting with no classes' });
   }
 
@@ -163,7 +165,7 @@ function createClassStore(opts) {
     for (const code of Object.keys(data.classes)) {
       const c = data.classes[code];
       for (const day of Object.keys(c.days)) if (day < cutoff) { delete c.days[day]; changed = true; }
-      if (!Object.keys(c.days).length && c.made < cutoff) { delete data.classes[code]; changed = true; }
+      if (!Object.keys(c.days).length && c.made < cutoff && !(opts.holds && opts.holds(code))) { delete data.classes[code]; changed = true; }
     }
     if (changed) write();
     return changed;
@@ -235,6 +237,10 @@ function createClassStore(opts) {
     },
 
     exists(code) { return !!find(code); },
+    // was the file of totals read? When it was not, no class is known, and the record by class number is not thrown away for it
+    loaded() { return loaded; },
+    // does this key open this class? (the record by class number asks; null: no such class)
+    opens(code, key) { const c = find(code); return c ? keyMatches(c, key) : null; },
 
     // Count one finished or unfinished problem and the mistake types that came up in it. `was: "unfinished"`
     // means the page already counted this problem as unfinished (the student left the page) and the student

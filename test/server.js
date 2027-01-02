@@ -897,6 +897,177 @@ const PNG = Buffer.from('89504e470d0a1a0a', 'hex').toString('base64');
     ok('K26: the school\'s day across the spring clock change', ny(Date.UTC(2026, 2, 9, 4, 30)) === '2026-03-09' && C.addDays('2026-03-09', -1) === '2026-03-08' && ny(Date.UTC(2026, 2, 9, 3, 30)) === '2026-03-08');
   }
 
+  // ---------------------------------------------------------------- the record by class number (step T5): off by default
+  {
+    const ST = require('../server/study.js'), TP = require('../src/teacher-progress.js'), MAP = require('../scripts/sample-class.js').build().map;
+    const row = (code, over) => Object.assign({ code, num: 12, problem: 'lin-1', skill: 'lin-two-step', firstCheckRight: false, attempt: 1, hintTop: 2, assisted: true, mistakes: ['sign-slip'] }, over);
+    const asks = (code, num, rights) => ({ code, num, questions: rights.map((right, i) => ({ skill: i < 3 ? 'lin-two-step' : 'found-combine-like-terms', right })) });
+    const files = (dir) => fs.readdirSync(dir).filter((f) => f.indexOf('study-') === 0);
+    // the review's fixes: rows are kept as long as was promised and no longer, whatever is switched off, and never lost to a
+    // damaged file of totals; a delete that was not saved is not said to be done; a student's check has no minute in the log
+    {
+      const day = 86400000, T = Date.UTC(2027, 2, 10, 16), old = tempClasses(), dir = path.dirname(old.file);
+      const put = (code, days) => { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(path.join(dir, 'study-' + code + '.json'), JSON.stringify({ format: 1, checkins: [], rows: days.map((d) => ({ day: d, num: 12, problem: 'lin-1', skill: 'lin-two-step', firstCheckRight: true, attempt: 1, hintTop: 0, assisted: false })) })); };
+      const kept = (code) => { try { return JSON.parse(fs.readFileSync(path.join(dir, 'study-' + code + '.json'), 'utf8')).rows.map((r) => r.day); } catch (e) { return []; } };
+      const run = (o) => withServer(Object.assign({ client: mockClient(), now: () => T }, o), async () => {});
+      fs.mkdirSync(dir, { recursive: true });
+      put('K7M2QX', ['2027-01-20', '2027-03-09']);
+      await run({ classes: false, oldStudy: { dir, keep: '' } });
+      ok('study: with class totals off, rows left behind are still deleted on time', JSON.stringify(kept('K7M2QX')) === '["2027-03-09"]', kept('K7M2QX'));
+      put('K7M2QX', ['2027-01-20', '2027-03-09']); fs.writeFileSync(old.file, '{ not json');
+      await run({ classes: Object.assign({}, old, { study: { dir, keep: '2027-06-20', limit: { max: 10, windowMs: 1000 } } }) });
+      ok('study: a damaged file of totals does not delete the records', kept('K7M2QX').length === 2, kept('K7M2QX'));
+      await run({ classes: Object.assign({}, old, { study: { dir, keep: '2027-06-2O', limit: { max: 10, windowMs: 1000 } } }) });
+      ok('study: a typing slip in how long to keep deletes nothing early', kept('K7M2QX').length === 2, kept('K7M2QX'));
+      await run({ classes: Object.assign({}, old, { studyKeep: '2027-03-09' }) });
+      ok('study: switched off, the end date the school chose still holds', kept('K7M2QX').length === 0, kept('K7M2QX'));
+      // a class with no totals for 30 days stays while its record is inside the school's end date
+      const two = tempClasses(); let clock = T, made = null; const dir2 = path.dirname(two.file), study = { dir: dir2, keep: '2027-06-20', limit: { max: 100, windowMs: 1000 } };
+      await withServer({ client: mockClient(), now: () => clock, classes: Object.assign({}, two, { study }) }, async (base, logs, server) => {
+        made = (await call(base, 'POST', '/api/class')).body;
+        await call(base, 'POST', '/api/study/event', row(made.code)); server.study.flush();
+        ok('study: a student’s check is logged by day, with no time', logs.filter((l) => l.path === '/api/study/event').every((l) => /^\d{4}-\d\d-\d\d$/.test(l.time)), logs);
+        clock = T + 45 * day; server.classes.prune ? server.classes.prune(true) : null;
+        const got = await call(base, 'GET', '/api/study/' + made.code, undefined, made.key);
+        ok('study: a class is not deleted after 30 quiet days while its record is kept to an end date', got.status === 200 && got.body.rows.length === 1, got);
+        // the folder can't be written: a delete is not said to be done
+        const f = path.join(dir2, 'study-' + made.code + '.json'); fs.rmSync(f); fs.mkdirSync(path.join(f, 'x'), { recursive: true });
+        const del = await call(base, 'DELETE', '/api/study/' + made.code + '/12', undefined, made.key);
+        ok('study: a delete that was not saved answers "not saved"', del.status === 500 && del.body.error === 'not_saved', del);
+        fs.rmSync(f, { recursive: true });
+      });
+      fs.writeFileSync(path.join(dir2, 'study-' + made.code + '.json.tmp'), '{}');
+      await withServer({ client: mockClient(), now: () => clock, classes: Object.assign({}, two, { study }) }, async () => {});
+      ok('study: a half-written file left by a crash is cleared at the next start', !fs.readdirSync(dir2).some((n) => /\.tmp$/.test(n)), fs.readdirSync(dir2));
+    }
+    // off: every address answers as an unknown one, a class message with a number is refused, the replies say nothing of it
+    const off = tempClasses();
+    await withServer({ client: mockClient(), classes: off }, async (base, logs, server) => {
+      const { code, key } = (await call(base, 'POST', '/api/class')).body, unknown = await call(base, 'POST', '/api/nothing-here', {});
+      const out = [];
+      for (const [m, u, b, k] of [['POST', '/api/study/event', row(code)], ['POST', '/api/study/checkin', asks(code, 12, [true])], ['GET', '/api/study/' + code, undefined, key], ['DELETE', '/api/study/' + code + '/12', undefined, key], ['POST', '/api/study/' + code + '/move', { day: '2026-12-01', from: 1, to: 2 }, key]]) {
+        const r = await call(base, m, u, b, k); out.push(r.status + JSON.stringify(r.body));
+      }
+      ok('study off: every address answers exactly as an unknown one', out.every((x) => x === '404' + JSON.stringify(unknown.body)) && unknown.status === 404, out);
+      ok('study off: logged as an unknown path, without the class code', !JSON.stringify(logs).includes(code) && logs.filter((l) => l.path === '(unknown)').length === 6, logs);
+      const ev = { code, problem: 'lin-1', outcome: 'finished', mistakes: [], path: 'clean' };
+      const withNum = await call(base, 'POST', '/api/class/event', Object.assign({ num: 12 }, ev));
+      ok('study off: a class message with a number is refused', withNum.status === 400 && withNum.body.error === 'unknown_field', withNum);
+      const join = await call(base, 'GET', '/api/class/' + code), tot = await call(base, 'GET', '/api/class/' + code + '/totals', undefined, key);
+      ok('study off: joining and the totals say nothing about it', JSON.stringify(join.body) === '{"ok":true,"retentionDays":30}' && !('study' in tot.body), join.body);
+      ok('study off: no store, no file', server.study === null && !files(path.dirname(off.file)).length);
+    });
+    ok('study: off by default, and on only for the word "on", never in school mode', settingsFromEnv({}).classes.study === false && settingsFromEnv({ CLASS_STUDY: '1' }).classes.study === false && settingsFromEnv({ CLASS_STUDY: 'off' }).classes.study === false &&
+      settingsFromEnv({ CLASS_STUDY: 'on', SCHOOL_MODE: 'on' }).classes.study === false && settingsFromEnv({ CLASS_STUDY: 'on' }).classes.study.limit.max === 3000);
+
+    // on
+    let t = Date.UTC(2026, 11, 7, 15);   // Monday, December 7, 2026, 10 in the morning in New York
+    const cls = tempClasses({ study: { keep: '', limit: { max: 3000, windowMs: 300000 } } }), dir = path.dirname(cls.file), opts = { client: mockClient(), now: () => t, classes: cls };
+    let code, key;
+    await withServer(opts, async (base, logs, server) => {
+      ({ code, key } = (await call(base, 'POST', '/api/class')).body);
+      const join = await call(base, 'GET', '/api/class/' + code), tot = await call(base, 'GET', '/api/class/' + code + '/totals', undefined, key);
+      ok('study on: joining and the totals say so', join.body.study === true && tot.body.study === true);
+      ok('study on: the class message still refuses a number', (await call(base, 'POST', '/api/class/event', { code, num: 12, problem: 'lin-1', outcome: 'finished' })).body.error === 'unknown_field');
+      const sent = [row(code), row(code, { attempt: 2, mistakes: undefined, outcome: 'finished', path: 'help' }), row(code, { num: 3, firstCheckRight: true, hintTop: 0, assisted: false, mistakes: [], outcome: 'finished', path: 'clean', answerOnly: false })];
+      const st = [];
+      for (const b of sent) st.push((await call(base, 'POST', '/api/study/event', b)).status);
+      ok('study on: a row for each check is taken', st.join() === '204,204,204', st);
+      const bad = [[{ name: 'Elena' }, 'unknown_field'], [{ text: '2x = 6' }, 'unknown_field'], [{ day: '2026-12-07' }, 'unknown_field'], [{ secs10: 3 }, 'unknown_field'], [{ num: 0 }, 'bad_number'], [{ num: 41 }, 'bad_number'], [{ num: '12' }, 'bad_number'], [{ num: 1.5 }, 'bad_number'], [{ problem: '2x = 6' }, 'unknown_problem'],
+        [{ skill: 'Elena' }, 'unknown_skill'], [{ mistakes: ['Elena'] }, 'unknown_mistake'], [{ mistakes: 'sign-slip' }, 'unknown_mistake'], [{ path: 'clean' }, 'bad_path'], [{ outcome: 'finished', path: 'Elena' }, 'bad_path'], [{ outcome: 'unfinished' }, 'bad_outcome'], [{ hintTop: 6 }, 'bad_request'], [{ attempt: 0 }, 'bad_request'], [{ assisted: 'yes' }, 'bad_request'], [{ answerOnly: 'x' }, 'bad_request'], [{ code: 'AAAAAA' }, 'unknown_class']];
+      const got = [];
+      for (const [over, want] of bad) { const r = await call(base, 'POST', '/api/study/event', row(code, over)); if (!r.body || r.body.error !== want) got.push([over, r.status, r.body]); }
+      ok('study on: any other field, and any value off its list, is refused', !got.length, got);
+      ok('study on: a message too big is refused', (await call(base, 'POST', '/api/study/event', row(code, { text: 'x'.repeat(3000) }))).status === 413);
+      ok('study on: a check-in is taken, a second one the same week is not', (await call(base, 'POST', '/api/study/checkin', asks(code, 12, [true, false, true, true, false]))).status === 204 &&
+        (await call(base, 'POST', '/api/study/checkin', asks(code, 12, [true, true, true]))).status === 409 && (await call(base, 'POST', '/api/study/checkin', asks(code, 3, [true, true, true]))).status === 204);
+      const badIn = [[{ questions: [] }, 'bad_request'], [{ questions: [{ skill: 'lin-two-step', right: 1 }] }, 'bad_request'], [{ questions: [{ skill: 'x', right: true }] }, 'unknown_skill'], [{ questions: [{ skill: 'lin-two-step', right: true, answer: '3' }] }, 'unknown_field'], [{ name: 'E' }, 'unknown_field'], [{ num: 99 }, 'bad_number'], [{ questions: [null] }, 'bad_request']], g2 = [];
+      for (const [over, want] of badIn) { const r = await call(base, 'POST', '/api/study/checkin', Object.assign(asks(code, 7, [true]), over)); if (!r.body || r.body.error !== want) g2.push([over, r.status, r.body]); }
+      ok('study on: a check-in with anything else in it is refused', !g2.length, g2);
+
+      const rec = (await call(base, 'GET', '/api/study/' + code, undefined, key)).body;
+      const want = Object.assign({ day: '2026-12-07' }, sent[0]); delete want.code;
+      ok('study on: the teacher reads the rows back as they came, with the school\'s day and nothing else', JSON.stringify(rec.students) === '[{"num":3},{"num":12}]' && JSON.stringify(rec.rows[0]) === JSON.stringify(want) && rec.rows.length === 3 && !('mistakes' in rec.rows[2]) && rec.checkins.length === 8 && rec.today === '2026-12-07' && rec.keep.days === 30, rec);
+      ok('study on: the record is one the class plan reads', TP.check(rec, MAP) === '' && TP.plan(TP.model(rec, MAP)).days.length === 5, TP.check(rec, MAP));
+      const no = [];
+      for (const [m, u, b] of [['GET', ''], ['DELETE', '/12'], ['DELETE', '/12/2026-12-07'], ['POST', '/move', { day: '2026-12-07', from: 12, to: 21 }]]) no.push((await call(base, m, '/api/study/' + code + u, b, 'wrong-key-wrong-key-123')).status, (await call(base, m, '/api/study/' + code + u, b)).status);
+      ok('study on: the wrong key or none opens, moves and deletes nothing', no.every((x) => x === 403) && (await call(base, 'GET', '/api/study/' + code, undefined, key)).body.rows.length === 3, no);
+      server.study.flush();
+      const text = fs.readFileSync(path.join(dir, 'study-' + code + '.json'), 'utf8');
+      ok('study on: the file is the owner\'s alone, and the class totals\' file holds no number', (fs.statSync(path.join(dir, 'study-' + code + '.json')).mode & 0o77) === 0 && !/"num"/.test(fs.existsSync(cls.file) ? fs.readFileSync(cls.file, 'utf8') : '') && !/Elena|2x = 6/.test(text));
+      ok('study on: the log holds no class code and no class number', !JSON.stringify(logs).includes(code) && logs.some((l) => l.path === '/api/study/:code') && !logs.some((l) => /\/12/.test(l.path)), logs.slice(-3));
+
+      const mv = await call(base, 'POST', '/api/study/' + code + '/move', { day: '2026-12-07', from: 12, to: 21 }, key), after = (await call(base, 'GET', '/api/study/' + code, undefined, key)).body;
+      ok('study on: one day\'s rows move to the right number', mv.body.moved === 7 && after.students.map((x) => x.num).join() === '3,21', mv.body);
+      const g3 = [];
+      for (const b of [{}, { day: 'x', from: 1, to: 2 }, { day: '2026-12-07', from: 1, to: 1 }, { day: '2026-12-07', from: 1, to: 41 }, { day: '2026-12-07', from: 1, to: 2, name: 'E' }]) g3.push((await call(base, 'POST', '/api/study/' + code + '/move', b, key)).status);
+      ok('study on: a move that does not read is refused', g3.every((x) => x === 400), g3);
+      ok('study on: one day of one student is deleted, and a day with nothing deletes nothing', (await call(base, 'DELETE', '/api/study/' + code + '/21/2026-12-06', undefined, key)).body.deleted === 0 && (await call(base, 'DELETE', '/api/study/' + code + '/21/2026-12-07', undefined, key)).body.deleted === 7);
+      await call(base, 'POST', '/api/study/event', row(code));
+      const del = await call(base, 'DELETE', '/api/study/' + code + '/12', undefined, key), disk = JSON.parse(fs.readFileSync(path.join(dir, 'study-' + code + '.json'), 'utf8'));
+      ok('study on: one student is deleted from memory and from disk, and the others stay', del.body.deleted === 1 && disk.rows.concat(disk.checkins).every((r) => r.num === 3) && disk.rows.length === 1 && disk.checkins.length === 3, disk);
+      ok('study on: numbers and days off the list are not addresses', (await call(base, 'DELETE', '/api/study/' + code + '/41', undefined, key)).status === 404 && (await call(base, 'DELETE', '/api/study/' + code + '/3/soon', undefined, key)).status === 404 && (await call(base, 'GET', '/api/study/' + code + '/3', undefined, key)).status === 405 && (await call(base, 'GET', '/api/study/a/b/c/d', undefined, key)).status === 404);
+      let full = 0;
+      for (let i = 0; i < ST.ROWS_A_DAY + 2; i++) if (server.study.record(row(code, { num: 30 })) === 'full') full++;
+      ok('study on: one number adds only so many rows a day', full === 2, full);
+      await call(base, 'DELETE', '/api/study/' + code + '/30', undefined, key);
+      // names and typed work never reach the store: 300 messages with a strange field or value, and the file is read after
+      let took = 0;
+      const odd = ['Elena', '2x + 3 = 7', 'e@school.org', null, { a: 'Elena' }, ['Elena']];
+      for (let i = 0; i < 300; i++) { const b = row(code), k = i % 2 ? ST.FIELDS[1 + (i % (ST.FIELDS.length - 1))] : 'f' + i; b[k] = odd[i % odd.length]; if (ST.validateStudy(b) === null) took++; }
+      ok('study on: a fuzz of names and typed work is refused every time', took === 0, took);
+    });
+    // kept from one start of the server to the next, 30 days, then gone; gone with its class
+    await withServer(opts, async (base, logs, server) => {
+      const n = async () => (await call(base, 'GET', '/api/study/' + code, undefined, key)).body;
+      ok('study on: the rows are there after a restart', (await n()).rows.length === 1);
+      for (const day of [20, 29]) { t = Date.UTC(2026, 11, 7 + day, 15); await call(base, 'POST', '/api/class/event', { code, problem: 'lin-1', outcome: 'finished' }); }
+      ok('study on: kept on the 30th day', (await n()).rows.length === 1);
+      t = Date.UTC(2026, 11, 7 + 30, 15);
+      const gone = await n();
+      ok('study on: deleted after 30 days, the file too', gone.rows.length === 0 && gone.checkins.length === 0 && !files(dir).length, [gone, files(dir)]);
+      await call(base, 'POST', '/api/study/event', row(code)); server.study.flush();
+      ok('study on: "Delete all class data" takes the rows with it', files(dir).length === 1 && (await call(base, 'DELETE', '/api/class/' + code, undefined, key)).status === 200 && !files(dir).length);
+      const again = (await call(base, 'POST', '/api/class')).body; code = again.code; key = again.key;
+      await call(base, 'POST', '/api/study/event', row(code)); server.study.flush();
+    });
+    // a damaged file, and rows left behind when the switch is turned off: still deleted on time
+    const f = path.join(dir, 'study-' + code + '.json'), kept = JSON.parse(fs.readFileSync(f, 'utf8'));
+    kept.rows.push(Object.assign({}, kept.rows[0], { name: 'Elena' }), null, { day: 'x' }); fs.writeFileSync(f, JSON.stringify(kept));
+    await withServer(opts, async (base, logs) => {
+      const r = (await call(base, 'GET', '/api/study/' + code, undefined, key)).body;
+      ok('study on: damaged rows are dropped and the rest is kept', r.rows.length === 1 && logs.some((l) => /damaged rows/.test(l.study || '')) && !/Elena/.test(fs.readFileSync(f, 'utf8')), r);
+    });
+    await withServer(Object.assign({}, opts, { classes: Object.assign({}, cls, { study: false }) }), async (base, logs, server) => {
+      const r = await call(base, 'GET', '/api/study/' + code, undefined, key);
+      ok('study turned off again: no address answers', r.status === 404 && r.body.error === 'not_found' && server.study === null);
+    });
+    t += 31 * 86400000;
+    await withServer(Object.assign({}, opts, { classes: Object.assign({}, cls, { study: false }) }), async () => { ok('study turned off again: old rows are still deleted on time', !files(dir).length, files(dir)); });
+    // the other choice: an end date
+    const K = (x) => JSON.stringify(ST.readKeep(x, '2026-12-07'));
+    ok('study: 30 days, or an end date at most 180 days ahead; anything else keeps it off', K('') === '{"days":30}' && K('30') === '{"days":30}' && K('2027-06-05') === '{"until":"2027-06-05"}' && K('2027-06-06') === 'null' && K('180') === 'null' && K('forever') === 'null' && K('2027-02-30') === 'null', [K('2027-06-05'), K('2027-06-06')]);
+    t = Date.UTC(2026, 11, 7, 15);
+    const end = tempClasses({ study: { keep: '2027-02-01', limit: { max: 3000, windowMs: 300000 } } });
+    await withServer({ client: mockClient(), now: () => t, classes: end }, async (base) => {
+      const c = (await call(base, 'POST', '/api/class')).body;
+      await call(base, 'POST', '/api/study/event', row(c.code));
+      for (let i = 0; i < 8; i++) { t = Date.UTC(2026, 11, 7 + i * 8, 15); await call(base, 'POST', '/api/class/event', { code: c.code, problem: 'lin-1', outcome: 'finished' }); }
+      const on = (await call(base, 'GET', '/api/study/' + c.code, undefined, c.key)).body;
+      t = Date.UTC(2027, 1, 2, 15); await call(base, 'POST', '/api/class/event', { code: c.code, problem: 'lin-1', outcome: 'finished' });
+      const r = await call(base, 'POST', '/api/study/event', row(c.code)), join = await call(base, 'GET', '/api/class/' + c.code);
+      ok('study: with an end date the rows stay until it, then all go and no more are taken', on.rows.length === 1 && r.status === 409 && !('study' in join.body) && (await call(base, 'GET', '/api/study/' + c.code, undefined, c.key)).body.rows.length === 0, [on.rows.length, r.status, join.body]);
+    });
+    await withServer({ client: mockClient(), classes: tempClasses({ study: { keep: 'forever', limit: { max: 9, windowMs: 1000 } } }) }, async (base, logs, server) => {
+      ok('study: a length of keeping that does not read leaves it off, with a line in the log', server.study === null && logs.some((l) => /stays off/.test(l.study || '')) && (await call(base, 'GET', '/api/study/K7M2QX')).status === 404, logs);
+    });
+    await withServer({ client: mockClient(), classes: tempClasses({ study: { keep: '', limit: { max: 3, windowMs: 300000 } } }) }, async (base) => {
+      const c = (await call(base, 'POST', '/api/class')).body, s = [];
+      for (let i = 0; i < 4; i++) s.push((await call(base, 'POST', '/api/study/event', row(c.code))).status);
+      ok('study: a limit of its own for one address and class', s.join() === '204,204,204,429', s);
+    });
+  }
+
   // ---------------------------------------------------------------- settings
   const s = settingsFromEnv({ ANTHROPIC_API_KEY: 'k', COACH_MODEL_QUICK: 'claude-opus-5-5', COACH_TIMEOUT_MS: '5000', COACH_RATE_LIMIT: '10' });
   ok('settings: models, timeouts and limits come from the environment', s.apiKey === 'k' && s.models.quick === 'claude-opus-5-5' && s.models.default === 'claude-sonnet-5-5' &&

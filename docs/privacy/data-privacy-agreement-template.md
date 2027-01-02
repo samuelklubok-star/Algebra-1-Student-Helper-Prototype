@@ -42,6 +42,15 @@ It keeps no names, student IDs, accounts, student work, device IDs, cookies or I
 
 **3.4 Student data under Education Law § 2-d.** The service is designed to keep no personally identifiable information from student records. If the District decides that any data in this section is "student data" under Education Law § 2-d, the Provider will protect it as Sections 4 to 8 describe. The Provider follows those sections in any case.
 
+### Only if records by class number are switched on
+
+Leave this part out unless the school approved these records in writing ([the decision page](student-progress-decision.md)). They are education records of individual students.
+
+- **What is kept:** for each press of Check, the class code, a class number from 1 to 40, the day, the problem's and skill's codes, whether the first check was right, which check it was, the deepest hint used, whether help was used, the mistake types, and how the problem was finished. For each weekly check-in question: the class code, the number, the day, the skill, and right or not.
+- **What is never kept:** a name, a student ID, any work or answer, a time of day, or a device ID. The list that joins numbers to names stays with the teacher.
+- **How long:** `[30 days / until the end date: ____, at most 180 days ahead]`.
+- **Correcting and deleting:** the teacher can move or delete one day, or delete one number, at once. A parent's request goes through the school, which can hand over that number's rows as a file.
+
 ## 4. Data security and privacy plan
 
 The Provider will:

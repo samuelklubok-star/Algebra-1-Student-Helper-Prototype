@@ -251,6 +251,19 @@ spreadsheet. The files hold class numbers; names go in only if you tick **Includ
 The app suggests by fixed rules, never by AI, and you can change all of it. The numbers in the rules are starting choices.
 [The research page](research/individualized-instruction.md) lists them and says what each part rests on.
 
+## Your own class, by number (only if your school switched it on)
+
+This part is **off** until the school agrees in writing ([the decision page](privacy/student-progress-decision.md)). If your
+class totals don't show **Open the class plan**, it is off, and nothing here applies.
+
+- **Give each student a number** from 1 to 40, on paper. They type it under the class code, each visit.
+- **Open the class plan** shows the four screens above for your class. Paste your list under **Student names** (number, then
+  name). Names stay in that tab, so paste them again next time.
+- **Friday's check-in on devices:** **Copy the check-in link** and share it. Students get five questions with no hints. They
+  are not told which were right; you see it by skill. Each number can do one a week.
+- **Wrong number?** Under **Fix or delete a student's record**, pick the day and move it. You can also delete a day or a
+  student, or save one student's record as a file.
+
 ## What is kept, and where
 
 - **In the open page only (gone when it is closed):** the work on screen, the progress on the tree, the

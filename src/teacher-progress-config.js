@@ -39,7 +39,9 @@
     older: { days: 10, share: 0.5 },
     // the Friday check-in: questions on the week's skill, then on the older skill; `warm`: the questions of a printed
     // warm-up on a skill (never the check-in's own; scripts/checkin-data.js)
-    checkin: { current: 3, older: 2, warm: 3 },
+    // (paperOnly, step T5: every question of these skills is one a guess can answer, so their check-in is on paper, never
+    // from a link; test/study.js keeps the list right)
+    checkin: { current: 3, older: 2, warm: 3, paperOnly: ['found-classify-rational', 'num-classify-sum-product', 'exp-linear-or-exp-table', 'exp-linear-or-exp-context', 'stat-shape-center', 'stat-scatter-association'] },
     // the links of a group: how many problems, and the level the "Ready for more" group gets (1 easy to 3 harder)
     links: { problems: 5, harder: 3 },
     // One student over time: the check-in line to aim for; how many weeks a trend needs; how many points a week is "going
