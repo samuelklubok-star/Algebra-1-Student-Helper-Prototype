@@ -18551,7 +18551,7 @@ a { color: var(--go-ink); }
       earlier: '3 problems on {g} first. Then the example.', track: 'The example, then 3 problems.', more: 'The example, then the harder problems from their link.' },
     practice: { main: 'Practice “{s}” in the app.',
       earlier: 'Their link, sitting near you.', track: 'Their link. They ask for a hint before they ask you.', more: 'Their link, then explain one answer to a partner.' },
-    groups: { main: 'Small groups. Start with “Needs an earlier skill first”.',
+    groups: { main: 'Small groups.', first: ' Start with “{f}”.',
       earlier: 'With you for 10 minutes: each solves one problem aloud.', track: 'In pairs: one solves, one checks each step.', more: 'Write a problem with a mistake in it. A partner finds it.' },
     mixed: { main: 'Mix “{s}” with earlier work.', mixedOlder: 'Mix “{s}” with “{o}”.',
       earlier: '2 problems on {g}, then 2 with the class.', track: 'Mixed problems, no hints for the first try.', more: 'Mixed problems, the harder ones.' },
@@ -18600,13 +18600,15 @@ a { color: var(--go-ink); }
     if (w.kind === 'earlier') return 'Get ready: ' + CFG.checkin.warm + ' questions on “' + N.skill(w.skill) + '”.';
     return 'Keep it fresh: ' + CFG.checkin.warm + ' questions on “' + N.skill(w.skill) + '”, last used ' + w.days + ' days ago.';
   }
-  function mainWords(d, N) {
+  // groups: the plan's three, so the small groups start with the first one that has a student in it
+  function mainWords(d, N, groups) {
     var t = TASK[d.main.kind], o = { s: N.skill(d.main.skill), o: d.main.older ? N.skill(d.main.older) : '' };
     if (d.main.kind === 'checkin') {
       o.n = d.main.questions.reduce(function (n, q) { return n + q.n; }, 0);
       return fill(t.main, o) + ' ' + d.main.questions.map(function (q, i) { return q.n + ' on “' + N.skill(q.skill) + '”'; }).join(' and ') + '.';
     }
-    return fill(d.main.older && t.mixedOlder ? t.mixedOlder : t.main, o);
+    var first = t.first && groups.filter(function (g) { return g.size; })[0];
+    return fill(d.main.older && t.mixedOlder ? t.mixedOlder : t.main, o) + (first ? fill(t.first, { f: GROUP[first.id] }) : '');
   }
   function taskWords(d, g, skill, N) {
     var t = TASK[d.main.kind];
@@ -18718,7 +18720,7 @@ a { color: var(--go-ink); }
       sheet.appendChild(h('table', { class: 'tp-sheet-week' }, h('thead', null, h('tr', null, ['Day', 'Warm-up', 'Lesson'].concat(TP.GROUPS.map(function (g) { return GROUP[g]; })).map(function (t) { return h('th', { scope: 'col', text: t }); }))),
         h('tbody', null, p.days.map(function (d) {
           var off = d.off.indexOf('main') >= 0;
-          return h('tr', null, h('th', { scope: 'row', text: DAYS[d.day] + ' ' + dateWords(d.date) }), h('td', { text: d.off.indexOf('warm') >= 0 ? 'Left out' : warmWords(d.warm, N) || '–' }), h('td', { text: off ? 'Left out' : mainWords(d, N) }),
+          return h('tr', null, h('th', { scope: 'row', text: DAYS[d.day] + ' ' + dateWords(d.date) }), h('td', { text: d.off.indexOf('warm') >= 0 ? 'Left out' : warmWords(d.warm, N) || '–' }), h('td', { text: off ? 'Left out' : mainWords(d, N, p.groups) }),
             p.groups.map(function (g) { return h('td', { text: off ? '' : taskWords(d, g, p.skill, N) || '–' }); }));
         }))));
       return sheet;
@@ -18861,7 +18863,7 @@ a { color: var(--go-ink); }
         var tr = h('tr', { role: 'row', id: 'tp-d-' + d.day }, h('th', { scope: 'row', role: 'rowheader' }, h('span', { class: 'tp-day', text: DAYS[d.day] }), h('span', { class: 'tp-date', text: dateWords(d.date) }),
           h('button', { type: 'button', class: 'btn btn--quiet tp-change', id: 'tp-change-' + d.day, 'aria-expanded': String(on), 'aria-controls': on ? 'tp-day-box' : null, 'aria-label': 'Change ' + DAYS[d.day], onclick: function () { S.day = on ? null : d.day; kit.render(); kit.focus('tp-change-' + d.day); } }, 'Change')));
         tr.appendChild(cell(cols[1], noWarm ? 'Left out' : warmWords(d.warm, N) || 'None', noWarm || !d.warm));
-        tr.appendChild(cell(cols[2], noMain ? 'Left out' : mainWords(d, N), noMain));
+        tr.appendChild(cell(cols[2], noMain ? 'Left out' : mainWords(d, N, p.groups), noMain));
         if (d.main.kind === 'checkin' && !noMain) { var all = cell('Everyone', TASK.checkin.all); all.setAttribute('colspan', '3'); all.classList.add('tp-all'); tr.appendChild(all); }
         else p.groups.forEach(function (g, i) { tr.appendChild(cell(cols[3 + i], noMain ? '' : taskWords(d, g, p.skill, N) || 'No one', noMain || !g.size)); });
         body.appendChild(tr);

@@ -26,7 +26,10 @@ function sentences(p, where) {
   p.groups.forEach((g) => g.sets.forEach((s) => s.students.forEach((x) => { const t = W.whyStudent(m, x, N); clean(t, where + ' ' + N.who(x.num)); ok(x.why === 'no-data' || /“/.test(t) , where + ' ' + N.who(x.num) + ': names the skill'); })));
   p.days.forEach((d) => {
     if (d.warm) clean(W.warmWords(d.warm, N), where + ' ' + d.day + ' warm-up');
-    clean(W.mainWords(d, N), where + ' ' + d.day + ' lesson');
+    const lesson = W.mainWords(d, N, p.groups), first = p.groups.filter((g) => g.size)[0];
+    clean(lesson, where + ' ' + d.day + ' lesson');
+    // the small groups start with a group that has someone in it (step T6)
+    if (d.main.kind === 'groups') eq(lesson, 'Small groups.' + (first ? ' Start with “' + W.GROUP[first.id] + '”.' : ''), where + ' ' + d.day + ': the first group with a student');
     p.groups.forEach((g) => { const t = W.taskWords(d, g, p.skill, N); if (g.size) clean(t, where + ' ' + d.day + ' ' + g.id); else eq(t, '', where + ' ' + d.day + ': an empty group has nothing to do'); });
   });
 }
@@ -34,6 +37,19 @@ const P = TP.plan(m);
 sentences(P, 'the sample');
 m.skills.forEach((s) => sentences(TP.plan(m, [{ do: 'skill', skill: s.id }]), s.id));
 P.groups.forEach((g) => g.sets.forEach((s) => s.students.forEach((x) => TP.GROUPS.forEach((to) => { if (to !== g.id) sentences(TP.plan(m, [{ do: 'move', num: x.num, to }]), N.who(x.num) + ' to ' + to); }))));
+
+// everyone moved out of the first group, out of the first two, and a class with no one in it
+const numsIn = (ids) => P.groups.filter((g) => ids.indexOf(g.id) >= 0).flatMap((g) => g.sets.flatMap((x) => x.students.map((y) => y.num)));
+const starts = (p) => W.mainWords(p.days.filter((d) => d.main.kind === 'groups')[0], N, p.groups);
+ok(numsIn(['earlier']).length > 0, 'the sample has someone in the first group');
+eq(starts(P), 'Small groups. Start with “Needs an earlier skill first”.', 'the sample starts with its first group');
+[[['earlier'], 'track', 'On track'], [['earlier', 'track'], 'more', 'Ready for more']].forEach(([ids, to, name]) => {
+  const p = TP.plan(m, numsIn(ids).map((num) => ({ do: 'move', num, to })));
+  ok(ids.every((id) => p.groups.filter((g) => g.id === id)[0].size === 0), 'no one is left in ' + ids.join(' and '));
+  sentences(p, 'no one in ' + ids.join(' and '));
+  eq(starts(p), 'Small groups. Start with “' + name + '”.', 'no one in ' + ids.join(' and ') + ': starts with ' + name);
+});
+eq(W.mainWords({ main: { kind: 'groups', skill: P.skill } }, N, P.groups.map((g) => ({ id: g.id, size: 0, sets: [] }))), 'Small groups.', 'no students: no group is named');
 
 // ---- the numbers in the sentences are the rows' own
 eq(W.whyClass(P, N), P.counts.ready + ' of ' + P.counts.of + ' students have the earlier skills it needs. ' + P.counts.got + ' have finished it.', 'why: both counts');
