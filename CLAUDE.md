@@ -1622,9 +1622,9 @@ this one describes the layout at more length, file by file. If they disagree, th
   check-in's are never a warm-up's). build.js writes `StepCheckSampleClass`, `StepCheckTeacherRules` (from
   `src/tree-config.js`) and `StepCheckCheckinData` into `dist/teacher.html`. Tested by `test/teacher-plan.js` (in `npm test`) and
   `test/e2e.js` (`E2E_ONLY=teacher-plan`).
-- `src/teacher-views.js`, `src/teacher-charts.js` – the class plan's two other screens (step T3), opened from the tabs "This
-  week", "Skills", "One student" (`go()` and `show()` in `src/teacher-plan.js`; each has its own address: `#sample`,
-  `#sample-skills`, `#sample-student-6`, so Back works). "Skills": every student on every skill of a unit (`TP.grid`), an icon
+- `src/teacher-views.js`, `src/teacher-charts.js` – the class plan's three other screens (steps T3 and T4), opened from the tabs "This
+  week", "Skills", "One student", "Did it work?" (`go()` and `show()` in `src/teacher-plan.js`; each has its own address: `#sample`,
+  `#sample-skills`, `#sample-student-6`, `#sample-worked`, so Back works). "Skills": every student on every skill of a unit (`TP.grid`), an icon
   and a word per box, never color alone; one Tab stop and the arrow keys (the ARIA grid pattern); pressing a box says what
   was counted (`words.facts`); then the class's three charts. "One student": the group and why, "Time to try something
   different" (`student.underAim` check-ins in a row under `student.aim`), three charts by week, the next 3 skills with a
@@ -1632,7 +1632,13 @@ this one describes the layout at more length, file by file. If they disagree, th
   draws one measure by week with plain HTML and one SVG line, no library: one axis, one color (parts are told apart by
   their fill: solid, striped, empty), a sentence that says what it shows, and the same numbers as a table under it. A week
   with no check-in is a gap. Practice is called practice; only check-ins are called results. `window.StepCheckTeacherViews`
-  / `StepCheckTeacherCharts`, plain ES5. Tested by `test/teacher-plan.js` and `test/e2e.js` (`E2E_ONLY=teacher-plan`, G to I).
+  / `StepCheckTeacherCharts`, plain ES5. "Did it work?" (`worked`): a lesson the teacher writes down is a kind from a list
+  (`TP.LESSONS`), a skill, class numbers and a day, never typed words (`TP.lessonOk`); `TP.compare` puts check-ins before and
+  after side by side: "Too early to tell" until `compare.after` check-ins after, "Too few" under `compare.questions` a side,
+  and never a cause (`words.CAREFUL`). "Keep it" (`keep`): the plan as a JSON file and back (`packPlan` / `readPlan`, which
+  leaves out anything it doesn't know), two spreadsheets (`skillRows`, `weekRows`; names only when "Include names" is
+  ticked); files are made in the page, nothing is sent. The research behind it, each source marked with how far it was
+  checked: `docs/research/individualized-instruction.md`. Tested by `test/teacher-plan.js` and `test/e2e.js` (`E2E_ONLY=teacher-plan`, G to K).
 - `src/teacher-progress.js`, `src/teacher-progress-config.js`, `scripts/sample-class.js` – the class plan, the groups and
   each student's progress for the Teacher app (the owner's plan of January 1, 2027, steps T1 to T5). Step T1 is the rules
   and a made-up class; the screens are `src/teacher-plan.js` and `src/teacher-views.js`. Rule 4 stands: nothing here reads, stores or sends a real student's data.

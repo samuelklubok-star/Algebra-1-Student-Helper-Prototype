@@ -34,6 +34,7 @@
   var STATES = ['none', 'little', 'working', 'help', 'recheck', 'got'];
   var PATHS = ['clean', 'alone', 'help', 'shown', 'answer'];
   var GROUPS = ['earlier', 'track', 'more'];
+  var LESSONS = ['small-group', 'reteach', 'warm-up', 'one-on-one', 'practice', 'other'];
   var ROW = ['day', 'num', 'problem', 'skill', 'firstCheckRight', 'attempt', 'hintTop', 'assisted', 'mistakes', 'outcome', 'path', 'answerOnly'];
   var CHECKIN = ['day', 'num', 'skill', 'right'];
   var DAY_MS = 86400000;
@@ -467,8 +468,14 @@
   // ---- "Did it work?"
 
   // action: { skill, nums: [..], day, what? }. Check-in days with this skill before the day and from the day after it on.
-  // verdict: 'no-before', 'too-early' (and how many are still to come), 'higher', 'same', 'lower'. It compares; it never
+  // verdict: 'no-before', 'too-early' (and how many are still to come), 'too-few' (not enough questions on a side), 'higher',
+  // 'same', 'lower'. It compares; it never
   // says the lesson was the reason.
+  // A lesson the teacher wrote down is ids, numbers and a day only: what was done is one of LESSONS, never typed words
+  function lessonOk(m, x) {
+    return !!x && typeof x === 'object' && Object.keys(x).sort().join() === 'day,nums,skill,what' && has(LESSONS, x.what) && own(m.byId, x.skill) && /^\d{4}-\d\d-\d\d$/.test(x.day) && x.day <= m.today &&
+      Array.isArray(x.nums) && x.nums.length > 0 && uniq(x.nums).length === x.nums.length && x.nums.every(function (n) { return own(m.tries, n); });
+  }
   function compare(m, action) {
     var C = m.config.compare, by = {};
     action.nums.forEach(function (num) { testsOf(m, num, action.skill).forEach(function (d) { var x = by[d.day] = by[d.day] || { day: d.day, right: 0, of: 0, students: 0 }; x.right += d.right; x.of += d.of; x.students++; }); });
@@ -476,11 +483,11 @@
     var before = days.filter(function (d) { return d.day <= action.day; }).slice(-C.before), after = days.filter(function (d) { return d.day > action.day; });
     function sum(list) { var s = { right: 0, of: 0 }; list.forEach(function (d) { s.right += d.right; s.of += d.of; }); s.share = share(s.right, s.of); return s; }
     var b = sum(before), a = sum(after), out = { days: days, before: b, after: a, beforeDays: before.length, afterDays: after.length, need: C.after, more: Math.max(0, C.after - after.length) };
-    out.verdict = after.length < C.after ? 'too-early' : !before.length ? 'no-before' : a.share - b.share >= C.apart - 1e-9 ? 'higher' : b.share - a.share >= C.apart - 1e-9 ? 'lower' : 'same';
+    out.verdict = after.length < C.after ? 'too-early' : !before.length ? 'no-before' : Math.min(b.of, a.of) < (C.questions || 0) ? 'too-few' : a.share - b.share >= C.apart - 1e-9 ? 'higher' : b.share - a.share >= C.apart - 1e-9 ? 'lower' : 'same';
     return out;
   }
 
   return { STATES: STATES, GROUPS: GROUPS, PATHS: PATHS, FIELDS: { row: ROW, checkin: CHECKIN }, check: check, unpack: unpack, model: model, state: state, gaps: gaps, ready: ready, seen: seen,
     unitOf: unitOf, classSkill: classSkill, roadmap: roadmap, tally: tally, place: place, mistakes: mistakes, topMistakes: topMistakes, plan: plan, grid: grid, weeks: weeks, trend: trend,
-    student: student, nextFor: nextFor, compare: compare, addDays: addDays, monday: monday };
+    student: student, nextFor: nextFor, compare: compare, LESSONS: LESSONS, lessonOk: lessonOk, addDays: addDays, monday: monday };
 }));

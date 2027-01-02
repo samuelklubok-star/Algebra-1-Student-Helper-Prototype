@@ -474,6 +474,10 @@
   .tp-sheet .tp-sheet-part { font-size: 14pt; }
   .tp-plan-sheet { font-size: 11pt; }
   .tp-sheet-group { break-inside: avoid; }
+  .tu-sheet .tc-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 14pt; }
+  .tu-sheet .tc { display: flex; break-inside: avoid; } .tu-sheet :is(.tc-sub, .tc-says, .tc-key, .tc-tick, .tc-week, .tc-goal-name) { font-size: 8pt; } .tu-sheet .tc-title { font-size: 11pt; } .tu-sheet .tc-plot { height: 100pt; } .tu-sheet .tc-table { display: none; }
+  .tu-sheet .tc:last-child { grid-column: auto; } .tu-sheet .tc-axis { display: none; }
+  .tu-sheet-skills { columns: 2; margin: 0; padding-left: 14pt; } .tu-sheet li { margin: 0 0 3pt; break-inside: avoid; }
   .tp-sheet-group h3 { font-size: 11pt; margin: 6pt 0 2pt; }
   .tp-sheet-group p { margin: 0 0 2pt; }
   .tp-sheet-week { border-collapse: collapse; width: 100%; font-size: 9.5pt; }
@@ -574,7 +578,30 @@
 .tc-read { min-height: 1.4em; color: var(--ink); }
 .page--teacher .tc-table > summary { font-size: var(--t-xs); }
 .t-main .tc-table .t-table :is(th, td) { padding-block: var(--space-1); font-size: var(--t-xs); }
+/* a line between before and after */
+.tc-cut { position: absolute; top: -1.35rem; bottom: 0; border-left: 2px solid var(--ink); pointer-events: none; }
+.tc-cut-name { position: absolute; top: 0; left: .35rem; font-size: var(--t-xs); font-weight: 700; color: var(--ink); white-space: nowrap; line-height: 1.2; }
+.tc-cut--left .tc-cut-name { left: auto; right: .35rem; }
+/* did it work? */
+.tw-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); gap: var(--space-3); align-items: end; }
+.tw-form .t-select { flex: none; width: 100%; box-sizing: border-box; }
+.tw-form .btn { justify-self: start; }
+#tw-note:empty, .tk-said:empty { display: none; }
+.tw-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr)); gap: var(--gap-3); align-items: start; }
+.tw-card .tc { display: flex; }
+.page--teacher .tw-card .tc-title { font-size: var(--t-sm); }
+.tw-card .tc-says { font-weight: 400; color: var(--ink-2); }
+.tw-card .tc-plot { margin-top: 2rem; }
+.page--teacher .tw-card .btn--quiet { margin-left: calc(-1 * var(--space-4)); }
+.tw-verdict { padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); background: var(--neutral-soft); color: var(--ink); font-size: var(--t-sm); }
+.tw-higher { background: var(--ok-soft); color: var(--ok); }
+.tw-lower { background: var(--mark-soft); color: var(--warn); }
+.tw-sides { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr)); gap: var(--space-2) var(--space-4); font-size: var(--t-sm); }
+.tw-sides dt { font-weight: 700; } .tw-sides dd { margin: 0; color: var(--ink-2); }
+.tk-names { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; font-size: var(--t-sm); }
+.tk-names input { width: 1.25rem; height: 1.25rem; accent-color: var(--go); }
 @media (forced-colors: active) {
+  .tc-cut { border-left-color: CanvasText; } .tw-verdict { border: 1px solid CanvasText; }
   .ts-state, .ts-cell { border: 1px solid CanvasText; }
   .tp-tab[aria-current] { border-bottom-color: Highlight; }
   .tc-line polyline { stroke: CanvasText; }

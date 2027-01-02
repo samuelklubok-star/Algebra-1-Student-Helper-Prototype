@@ -5,7 +5,9 @@
  *   StepCheckTeacherCharts.make(h, o) -> a <figure>
  *     o: { id, title, sub, says, kind: 'line' | 'bars' | 'stack', weeks: [{ n, name }], series: [{ key, name }],
  *          values: [[number | null for each series] for each week], max, ticks: [{ at, name }], goal?: { at, name },
- *          read(i) -> the week in words, table: { head: [...], rows: [[...]] }, open?, ontoggle? }
+ *          read(i) -> the week in words, table: { head: [...], rows: [[...]] },
+ *          axis?: what the columns are ("Week"), level?: the title's heading level (3), cut?: { at, name }: a line before column
+ *          `at`, with its name: what came before it and what came after. A week's `label` is what stands under its column }
  * One axis, one color: a chart of several parts ("stack") tells them apart by their fill (solid, striped, an empty box),
  * so it reads in print, in forced colors and with any color vision. A pointer over a week puts that week in words on the
  * line under the chart; the table holds the same for the keyboard and a screen reader. The chart itself is one image with
@@ -46,18 +48,19 @@
         v.forEach(function (x, k) { if (x) stack.appendChild(h('span', { class: 'tc-bar tc-' + o.series[k].key, style: 'height:' + pct(x, o.max) + '%' })); });
         col.appendChild(stack);
       }
-      col.appendChild(h('span', { class: 'tc-week', text: String(w.n) }));
+      col.appendChild(h('span', { class: 'tc-week', text: w.label || String(w.n) }));
       function on() { read.textContent = o.read(i); Array.prototype.forEach.call(cols.children, function (c) { c.classList.toggle('is-on', c === col); }); }
       col.addEventListener('pointerenter', on); col.addEventListener('pointerdown', on);
       cols.appendChild(col);
     });
     cols.addEventListener('pointerleave', function () { read.textContent = o.read(n - 1); Array.prototype.forEach.call(cols.children, function (c) { c.classList.remove('is-on'); }); });
     plot.appendChild(cols);
+    if (o.cut) plot.appendChild(h('span', { class: 'tc-cut' + (o.cut.at > n / 2 ? ' tc-cut--left' : ''), style: 'left:' + pct(o.cut.at, n) + '%' }, h('span', { class: 'tc-cut-name', text: o.cut.name })));
     return h('figure', { class: 'tc', id: o.id, 'aria-labelledby': o.id + '-t' },
-      h('h3', { class: 'step-title tc-title', id: o.id + '-t', text: o.title }), o.sub ? h('p', { class: 'tc-sub', text: o.sub }) : null,
+      h('h' + (o.level || 3), { class: 'step-title tc-title', id: o.id + '-t', text: o.title }), o.sub ? h('p', { class: 'tc-sub', text: o.sub }) : null,
       h('p', { class: 'tc-says', id: o.id + '-s', text: o.says }),
       o.series.length > 1 ? h('ul', { class: 'tc-key', 'aria-label': 'What the fills mean' }, o.series.map(function (s) { return h('li', null, h('span', { class: 'tc-swatch tc-' + s.key, 'aria-hidden': 'true' }), s.name); })) : null,
-      plot, h('p', { class: 'tc-axis', 'aria-hidden': 'true', text: 'Week' }), read,
+      plot, h('p', { class: 'tc-axis', 'aria-hidden': 'true', text: o.axis || 'Week' }), read,
       h('details', { class: 'tc-table' }, h('summary', { 'aria-label': 'See the numbers: ' + o.title }, 'See the numbers'),
         h('table', { class: 't-table' }, h('thead', null, h('tr', null, o.table.head.map(function (t) { return h('th', { scope: 'col', text: t }); }))),
           h('tbody', null, o.table.rows.map(function (r) { return h('tr', null, r.map(function (c, k) { return h(k ? 'td' : 'th', k ? { text: String(c) } : { scope: 'row', text: String(c) }); })); })))));

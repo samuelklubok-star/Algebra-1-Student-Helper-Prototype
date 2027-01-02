@@ -18690,6 +18690,59 @@ async function teacherPlanChecks(browser) {
       else if (scr !== 'skills') ok(at + ' the bars and dots still show', await p.evaluate(() => { const c = (s) => getComputedStyle(document.querySelector(s)).backgroundColor, bg = getComputedStyle(document.body).backgroundColor; return c('.tc-bar.tc-solid') !== bg && c('.tc-dot') !== bg; }));
       await T.ctx.close();
     }
+    // ---- J. "Did it work?" (step T4): each lesson against the rules, a new one, its bounds
+    {
+      const T = await open('#sample'), p = T.page, before = asked.length;
+      await p.click('#tp-tab-worked');
+      ok('did it work: its tab opens it, with an address of its own and the focus on its title', p.url() === base + '/teacher#sample-worked' && (await p.evaluate(() => document.activeElement.id)) === 'tw-title');
+      ok('did it work: the page says what a comparison can\'t show', (await p.textContent('#tw-careful')) === V.CAREFUL);
+      const cards = () => p.evaluate(() => Array.from(document.querySelectorAll('.tw-card')).map((c) => ({ h: c.querySelector('h3').textContent, v: c.querySelector('.tw-verdict').textContent, dd: Array.from(c.querySelectorAll('dd')).map((x) => x.textContent), rows: Array.from(c.querySelectorAll('tbody tr')).map((r) => Array.from(r.children).slice(1).map((x) => x.textContent).join(' ')), cut: c.querySelector('.tc-cut').getBoundingClientRect().left, dots: Array.from(c.querySelectorAll('.tc-dot')).map((d) => d.getBoundingClientRect().left + 5) })));
+      const right = (c, x) => { const k = TP.compare(m, x), at = k.days.filter((d) => d.day <= x.day).length; return c.v === V.VERDICT[k.verdict] + ' ' + V.verdictWords(k) && c.dd[0].indexOf(k.before.right + ' of ' + k.before.of + ' right') === 0 && (k.after.of ? c.dd[1].indexOf(k.after.right + ' of ' + k.after.of + ' right') === 0 : c.dd[1] === 'None yet') &&
+        c.rows.join('|') === k.days.map((d) => (d.day <= x.day ? 'Before ' : 'After ') + d.right + ' of ' + d.of + ' ' + d.students).join('|') && c.dots.every((d, i) => (i < at ? d < c.cut : d > c.cut)); };
+      let c = await cards();
+      ok('did it work: three lessons, each with its verdict, both counts, its table and the line between before and after', c.length === 3 && made.actions.every((x, i) => right(c[i], x)) && new Set(made.actions.map((x) => TP.compare(m, x).verdict)).size === 3, JSON.stringify(c));
+      await p.selectOption('#tw-what', 'reteach'); await p.selectOption('#tw-skill', 'found-combine-like-terms'); await p.selectOption('#tw-who', 'all'); await p.fill('#tw-day', '2026-10-20'); await p.click('#tw-add');
+      c = await cards();
+      const mine = { what: 'reteach', skill: 'found-combine-like-terms', nums: rec.students.map((x) => x.num), day: '2026-10-20' };
+      ok('did it work: a lesson for the whole class is added first, and takes the focus', c.length === 4 && c[0].h === 'Taught it again, October 20' && right(c[0], mine) && (await p.evaluate(() => document.activeElement.id)) === 'tw-c-0', JSON.stringify(c[0]));
+      await p.fill('#tw-day', '2026-12-25'); await p.click('#tw-add');
+      ok('did it work: a day that has not come yet is asked for again, in words', (await p.textContent('#tw-note')) === 'Pick a day up to December 4.' && (await p.evaluate(() => document.activeElement.id)) === 'tw-day' && (await cards()).length === 4);
+      await p.click('#tw-0-off');
+      ok('did it work: "Take it off" takes one off', (await cards()).length === 3 && (await cards()).every((x, i) => right(x, made.actions[i])));
+      ok('did it work: no box takes typed words about a student', (await p.$$('#t-main textarea, #t-main input:not([type="date"])')).length === 0);
+
+      // ---- K. what the teacher keeps: the plan as a file and back, the spreadsheets, names only when asked for
+      await p.click('#tp-tab-plan');
+      const moved = P.groups[1].sets[0].students[0].num;
+      await p.click('#tp-s-' + moved); await p.click('#tp-to-more'); await p.click('#tp-change-mon'); await p.selectOption('#tp-swap', 'thu'); await p.click('#tp-swap-go');
+      const edits = [{ do: 'move', num: moved, to: 'more' }, { do: 'swap', a: 'mon', b: 'thu' }];
+      const take = async (id) => { const [d] = await Promise.all([p.waitForEvent('download'), p.click(id)]); return { name: d.suggestedFilename(), text: fs.readFileSync(await d.path(), 'utf8') }; };
+      const plan = await take('#tk-save'), named = (t) => rec.students.filter((x) => new RegExp('\\b' + x.name + '\\b').test(t)).length;
+      ok('keep it: the plan is saved as a file with the changes and no student\'s name', plan.name === 'class-plan-2026-12-07.json' && plan.text === V.packPlan(m, edits, made.actions) && named(plan.text) === 0, plan.name);
+      const N3 = { skill, unit: (id) => { const u = TD.units.find((x) => x[0] === id); return u[4] || u[1]; }, who: name };
+      const sk = await take('#tk-skills'), wk = await take('#tk-weeks');
+      await p.check('#tk-names');
+      const sk2 = await take('#tk-skills');
+      ok('keep it: two spreadsheets, class numbers only, until "Include names" is ticked', sk.text === V.csv(V.skillRows(m, N3, false)) && wk.text === V.csv(V.weekRows(m, N3, false)) && named(sk.text + wk.text) === 0 && sk2.text === V.csv(V.skillRows(m, N3, true)) && named(sk2.text) === 24, [sk.name, wk.name].join());
+      await p.click('#tp-reset');
+      let nth = 0; const put = async (text) => { const file = path.join(dir, 'plan-' + (++nth) + '.json'); fs.writeFileSync(file, text); await p.setInputFiles('#tk-file', file); await p.waitForFunction(() => document.getElementById('tk-said').textContent !== ''); return p.textContent('#tk-said'); };
+      ok('keep it: a file that is not a plan is told so, and nothing changes', (await put('{"kind":"x"}')) === 'That file is not a saved plan.' && !(await p.$('#tp-edits')));
+      await p.evaluate(() => { document.getElementById('tk-said').textContent = ''; });
+      ok('keep it: a saved plan opens with its changes', (await put(plan.text)) === 'The saved plan is open.' && same(await seen(p), TP.plan(m, edits)) && (await p.$$('#tp-edits')).length === 1);
+      const kept = await p.evaluate(() => localStorage.length + sessionStorage.length + document.cookie.length);
+      ok('keep it: nothing was sent or stored', asked.length === before && kept === 0, asked.slice(before).join(' '));
+      await p.click('#tp-tab-student'); await p.click('#tu-sheet');
+      const sheet = await p.evaluate(() => window.printed.slice(-1)[0]);
+      ok('one student: the page prints, with the line that says the class is made up and no # part in its address', sheet.kind === 'student' && sheet.text.indexOf('Sample class: made-up students') > 0 && sheet.url.indexOf('#') < 0, JSON.stringify(sheet).slice(0, 200));
+      await T.ctx.close();
+    }
+    for (const [w, o] of [[320, { dark: true }], [390, {}], [800, {}], [1366, { dark: true }], [1366, { forced: true }]]) {
+      const T = await open('#sample-worked', Object.assign({ viewport: { width: w, height: 800 } }, o)), p = T.page, at = 'did it work: at ' + w + ' px' + (o.dark ? ', dark' : o.forced ? ', forced colors' : '');
+      const r = await p.evaluate(() => { const vis = (e) => e.getClientRects().length > 0; return { small: Array.from(document.querySelectorAll('#t-main button, #t-main select, #t-main summary, #t-main input')).filter(vis).filter((e) => e.getBoundingClientRect().height < 43.5).map((e) => e.id || e.textContent), out: Array.from(document.querySelectorAll('#t-main *')).filter((e) => vis(e) && !e.closest('.sr-only') && e.getBoundingClientRect().right > innerWidth + 0.5).map((e) => e.className || e.tagName).slice(0, 5), wide: document.documentElement.scrollWidth > innerWidth }; });
+      ok(at + ' nothing leaves the window, every control is 44 px tall', !r.wide && !r.out.length && !r.small.length, JSON.stringify(r));
+      if (!o.forced) { const low = await p.evaluate(LOW); ok(at + ' every word has a contrast of 4.5 to 1 or more', !low.length, JSON.stringify(low.slice(0, 4))); }
+      await T.ctx.close();
+    }
     ok('class plan: no page errors', errors.length === 0, errors.join(' | '));
   } finally {
     await new Promise((r) => server.close(r));
